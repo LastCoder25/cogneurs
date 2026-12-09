@@ -156,8 +156,8 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .htile.avail:hover{border-color:#8af095}.htile.avail.on{border-color:var(--gold);box-shadow:0 0 0 2px #f2b33d66,0 4px 14px #3fbf4f33}
 .htile.avail .tn{color:#eaffe9}.htile.avail .tl,.htile.avail .tw{color:#b9e6bd}.htile.avail .tw b{color:#fff}
 .htile.gift{border-color:var(--gold);background:linear-gradient(180deg,#4a3818,#2e2210)}
-.htile.rest{opacity:.5;background:#1c1512;border-color:#3a2e28;box-shadow:none}.htile.rest:hover{opacity:.8;transform:none}.htile.rest.on{opacity:.85;border-color:var(--gold)}
-.htile.rest canvas{filter:grayscale(.75) brightness(.75)}
+.htile.rest{background:#1c1512;border-color:#3a2e28;box-shadow:none}.htile.rest .tn,.htile.rest .tl,.htile.rest .tw,.htile.rest .tst{color:#cfb898}.htile.rest .tw b{color:#e8d6b8}.htile.rest:hover{transform:none;border-color:#5a4a3e}.htile.rest.on{opacity:.85;border-color:var(--gold)}
+.htile.rest canvas{filter:grayscale(.75) brightness(.7);opacity:.7}
 .htile canvas{width:100%;height:auto;aspect-ratio:1;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .htile .tn{font:400 18px/1.05 "Luckiest Guy",Impact,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .htile .tl{font-size:12px;color:var(--dim);font-weight:700}
@@ -587,7 +587,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .enl i.out{background:#5fd068;color:#1b120b}.enl i.cur{background:#ff9a3c;color:#1b120b;outline:2px solid var(--gold);outline-offset:2px}
 .mev{padding:10px;border-radius:12px;background:#0000002a;margin-top:8px}.mev.on{outline:2px solid var(--gold);background:#f2b33d1a}.mev p{margin:4px 0}
 .wkm{margin:6px 0 0}
-.htile.lockd{opacity:.55;border-style:dashed;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.htile.lockd{color:#cfb898;border-style:dashed;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .htile.lockd .plus{font-size:30px;filter:grayscale(1)}
 /* A1 sélecteur de genre lisible sur téléphone */
 .sexsel button{flex:1 0 auto;min-width:max-content}
@@ -706,7 +706,7 @@ button.tres.wait{cursor:pointer;border:1px solid var(--gold);background:#f2b33d2
 .fxp{margin:4px 0 2px}.frecl{margin:6px 0 2px;font-size:15px}.frecl b.win{color:var(--ok)}.frecl b.loss{color:var(--hit)}
 .skg{grid-column:1/-1;margin:6px 0 0;font:800 13px/1.2 Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}.sktile.cbm::after{content:"✦";position:absolute;top:2px;right:5px;color:var(--gold);font-size:13px}.sktile{position:relative}
 .skn{overflow-wrap:anywhere;hyphens:auto}.fdet summary{min-height:44px;display:flex;align-items:center}.skmod .kx{display:none}.skmod{font-size:15px}
-@media(max-width:400px){.top h1{font-size:17px}.top{gap:4px}.tk{gap:4px}.tic{width:36px;height:36px;min-height:36px;font-size:18px}.trn{padding:3px 6px}.trl .nvw{display:none}.trl small{display:block;font-size:11px;opacity:1}}@media(max-width:360px){.trl small{display:none}.trl .nvw{display:inline;font-size:0}.trl .nvw::before{content:'🎖️';font-size:15px}}
+@media(max-width:400px){.top h1{font-size:17px}.top{gap:4px}.tk{gap:4px}.tic{width:36px;height:36px;min-height:36px;font-size:18px}.trn{padding:3px 6px}.trl .nvw{display:none}.trl small{display:block;font-size:11px;opacity:1}}@media(max-width:440px){.trl small{display:none}.trl .nvw{display:inline;font-size:0}.trl .nvw::before{content:'🎖️';font-size:15px}}
 @media(max-width:400px){.fhead .big{font-size:17px}.fhead{gap:4px}.fhn{width:30px}.fhb{width:40px}}
 .ffl{white-space:nowrap}.fpwr{flex-wrap:nowrap;justify-content:space-between}.fpot{white-space:nowrap}.ffrm i{width:9px;height:9px;flex:none}.ffrm i.e{background:transparent;border:1px solid var(--line);box-sizing:border-box}
 .frecl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:14px;text-align:center}.frecl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fser{min-height:2.9em}.fser p{margin:2px 0 0}
@@ -1002,7 +1002,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 
 .oll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .olr{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;background:var(--panel2);border:2px solid var(--line);border-radius:12px}
-.olr.me{border-color:var(--gold)}.olk{font:400 20px "Luckiest Guy",Impact,sans-serif;text-align:center;color:var(--gold)}
+.olr.me{border-color:var(--gold)}@media(max-width:480px){.olr{grid-template-columns:28px minmax(0,1fr) auto;row-gap:6px}.olr>button{grid-column:1/-1;min-height:44px}.olr .olp small{white-space:normal}}.olk{font:400 20px "Luckiest Guy",Impact,sans-serif;text-align:center;color:var(--gold)}
 .olp{display:flex;flex-direction:column;min-width:0}.olp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.olp small{color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .olz{font-weight:800;color:var(--gold)}.olm{font-size:13px;font-weight:800;color:var(--gold);padding:0 8px}.olr button{min-height:40px;padding:0 12px}
 </style>
@@ -1189,8 +1189,9 @@ const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'
 const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
 const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
 const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
+const PIMEL = { feu:1.6, givre:.6, poison:.7, eclair:.5 }; // mêlée : l'animal imprégné agit par le maître ; chance = IMBP × ce facteur (équilibré à ±3 pts du sort gardé)
 const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.45 + 0.2*i.l : 1; };
-const pimbM = (f, id) => { const i = f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
+const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
 const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.45 + 0.2*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
@@ -1692,7 +1693,7 @@ function simulateMelee(TA, TB){
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
-    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[id] = L; }
+    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
     if (x.pl.biche >= 2) { x.s.str += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
@@ -1753,6 +1754,7 @@ function simulateMelee(TA, TB){
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1];
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
+    { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (a.pl.A >= 2 && d.hp > 0) { d.tox = Math.max(d.tox, a.pl.A === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(a.pl.ad*0.25))); r.tox = r.bleed = true; }
     if (a.pl.chat >= 2 && a.hp > 0 && a.hp < a.max) { const v = Math.min(a.max - a.hp, Math.round(a.max*(a.pl.chat === 3 ? 0.05 : 0.03))); a.hp += v; r.heal += v; }
@@ -4125,7 +4127,7 @@ const DOM = [
   { k:'sal', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
   { k:'dor', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'arm', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
-  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes très rares : météore, fouet, hallebarde, panthère, ours…', 'Débloque aussi les cartes légendaires : grizzly, poêle, poireau…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
+  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'che', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
@@ -5120,7 +5122,7 @@ function rulesHtml(){
         <textarea id="impt" placeholder="Colle ton code ici" aria-label="Code à importer" style="margin-top:6px"></textarea>
         <button type="button" id="imp" style="margin-top:6px">Importer (remplace la partie actuelle)</button><p class="small" id="impm"></p></details>`)}
     ${sec('ℹ️', 'À propos', `<p class="small dim">Les Cogneurs est un hommage aux jeux de combat automatique, inspiré de La Brute (Motion Twin, 2009) ; non affilié à Motion Twin ni à Eternaltwin. Personnages, dessins, sons, équilibrage et code sont originaux.</p>
-      <p class="small dim"><strong>Confidentialité</strong> : aucune donnée ne quitte ton appareil. Pas de compte, pas de publicité, pas de mesure d’audience. Gratuit, sans achat.</p>
+      <p class="small dim"><strong>Confidentialité</strong> : ta partie reste dans ce navigateur. Seul le classement en ligne (bouton 🌐, facultatif) publie ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Pas d’e-mail, pas de compte, pas de publicité, pas de mesure d’audience. Gratuit, sans achat.</p>
       <p class="small dim"><strong>Crédits</strong> : polices Luckiest Guy (Astigmatic, licence Apache 2.0) et Nunito (The Nunito Project Authors, SIL OFL 1.1). Sons synthétisés dans le navigateur.</p>`)}
     <div class="rfoot"><button type="button" id="retuto">🎓 Revoir le tuto</button><button type="button" id="reset">Tout effacer</button></div>`;
 }
@@ -5210,7 +5212,7 @@ function bindSide(R = bodyEl){
   if (form) form.addEventListener('submit', async ev => {
     ev.preventDefault(); const n = nmEl.value.trim().slice(0,14);
     if (!n) { const h = R.querySelector('#mkhint'); h.textContent = 'Donne-lui un nom, ou lance le dé 🎲 à côté du nom.'; h.hidden = false; h.classList.add('warnt'); nmEl.focus(); return; }
-    { const lg = legSel >= 0 ? st.legacy[legSel] : null; if (lg && !legPicks.filter(k => legSk(lg).includes(k)).length) { const h = R.querySelector('#mkhint2'); h.textContent = 'Choisis la compétence héritée ci-dessous, ou touche « Sans héritage ».'; h.hidden = false; h.classList.add('warnt'); const lb = R.querySelector('.legacy'); if (lb) lb.scrollIntoView({ behavior:'smooth', block:'center' }); return; } }
+    { const lg = legSel >= 0 ? st.legacy[legSel] : null; if (lg && !legPicks.filter(k => legSk(lg).includes(k)).length) { const h = R.querySelector('#mkhint2'); h.textContent = 'Choisis la compétence héritée ci-dessous, ou touche « Sans héritage ».'; h.hidden = false; h.classList.add('warnt'); h.scrollIntoView({ behavior:'smooth', block:'center' }); return; } }
     if (form.dataset.done || !canCreate()) return; form.dataset.done = '1';
     const go = R.querySelector('#mkgo'); go.disabled = true; go.textContent = 'Création…';
     const sx = sexOf();
@@ -5270,6 +5272,7 @@ function bindLegacy(){
   box.querySelectorAll('[data-anc]').forEach(btn => btn.addEventListener('click', () => { legSel = +btn.dataset.anc; legPicks = []; box.outerHTML = legacyHtml(); bindLegacy(); }));
   box.querySelectorAll('.pickl').forEach(btn => btn.addEventListener('click', () => {
     const k = btn.dataset.l;
+    { const h2 = document.querySelector('#mkhint2'); if (h2) h2.hidden = true; }
     if (legPicks.includes(k)) { if (legPicks.length > 1) legPicks = legPicks.filter(x => x !== k); }
     else { legPicks.push(k); if (legPicks.length > legMax()) legPicks.shift(); }
     box.querySelectorAll('.pickl').forEach(o => o.setAttribute('aria-pressed', String(legPicks.includes(o.dataset.l))));
@@ -6001,7 +6004,7 @@ function domHtml(){
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
       return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(Math.max(0, domMax() - L))}</span></h3>
         <p class="small"${L ? '' : ' hidden'}>${L ? `<b>Actuel :</b> ${d.d[L - 1]}` : ''}</p>
-        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : '<p class="small win">✔ Niveau maximum</p>'}${d.k === 'for' && L ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
+        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && L ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
     ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}`;
 }
 function fuseDo(b, r){
@@ -6027,7 +6030,7 @@ function unimbDo(b, kind, tgt){
   delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = im.sl; return true;
 }
 let forgeSel = null;
-const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(IMBP[e][l - 1]*100)} % des coups, et +${imbBonus(l, pet)} % de dégâts`;
+const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(Math.min(0.8, IMBP[e][l - 1] + (pet ? 0.1 : 0)) * 100)} % des ${pet ? 'morsures' : 'coups'}, et +${imbBonus(l, pet)} % de dégâts`;
 // toutes les fusions d'un cogneur : possibles (niveau de forge suffisant), verrouillées, déjà faites
 function fuseOpts(b){
   const FL = domLv('for'), o = { can:[], lock:[], has:[] };
@@ -6049,9 +6052,9 @@ const fusePd = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; re
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
   if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));
-    return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
+    return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}${x.need === 4 ? ' (entraîneur niv. 24)' : x.need === 5 ? ' (entraîneur niv. 30)' : ''}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
   const wp = x.t === 'wp', sl = lvOf(b, x.e), l0 = FL >= 5 ? Math.min(MAXLV, sl + 1) : sl;
-  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0, !wp)}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
+  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Cette arme' : 'Cet animal'} ${imbTxt(x.e, l0, !wp)}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}${x.need === 4 ? ' (entraîneur niv. 24)' : x.need === 5 ? ' (entraîneur niv. 30)' : ''}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
 }
 function forgeHtml(){
   const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
@@ -6121,7 +6124,7 @@ function toursHtml(){
     <p class="small wkm">📆 Chaque mois : ${MEV.map(M => `${M.i} ${M.n} <b>${M.on() ? 'aujourd’hui' : fmtD(nextDate(M.id))}</b>`).join(' · ')}</p></section>`;
   const sp = tourSplit(), nRes = all0 => all0, nextM = MEV.filter(M => unl(M.u)).map(M => M.on() ? null : nextDate(M.id)), anyOn = MEV.some(M => unl(M.u) && M.on());
   const nm = nextM.filter(Boolean).sort((a, b) => a - b)[0], pd = st.roster.filter(x => x.pending).length;
-  const TT = [['jour', E.i, 'Aujourd’hui', pd ? `🎁 ${pd} à choisir` : sp.n ? `${sp.n} à jouer` : 'tout est fait ✓', sp.n + pd],
+  const TT = [['jour', E.i, 'Aujourd’hui', pd ? `🎁 ${pd} à choisir` : sp.n ? `${sp.n} à jouer` : (st.roster.some(x => x.lvl >= 3) ? 'tout est fait ✓' : '🔒 dès le niv. 3'), sp.n + pd],
     ['sem', '📅', 'Semaine', `${DAYN[(D + 1) % 7].slice(0, 3)}. : ${EVW[(D + 1) % 7].i}`, 0],
     ['mois', '📆', 'Chaque mois', anyOn ? 'aujourd’hui !' : nm ? fmtD(nm) : '—', anyOn ? 1 : 0],
     ['res', '📜', 'Résultats', st.roster.some(x => (x.tHist || []).length) ? 'derniers' : 'aucun', 0]];
@@ -6293,7 +6296,7 @@ function welcHtml(replay){
 }
 function openWelcome(replay){
   welcI = 0;
-  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); } };
+  const end = skip => { closeOv(); if (!replay) { st.tuto = 1; save(); refresh(); } };
   const bind = () => {
     ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC().length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
     const pv = ovc.querySelector('#wprev'); if (pv) pv.addEventListener('click', () => { welcI--; ovc.innerHTML = welcHtml(replay); bind(); });
@@ -6840,7 +6843,7 @@ async function openOnline(){
   const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); };
   if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
   if (!st.online || !st.online.pseudo) {
-    show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seuls ton pseudo, ton champion et ton score sont publiés. Aucun e-mail n’est demandé.</p>`);
+    show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seront publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Aucun e-mail n’est demandé.</p>`);
     const f = ovc.querySelector('#opf'), inp = ovc.querySelector('#opi'); inp.focus();
     f.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (!PSEUDO_OK.test(v)) { ovc.querySelector('#ope').textContent = '2 à 20 caractères : lettres, chiffres, espace, . _ \' -'; return; } st.online = { pseudo:v }; save(); openOnline(); });
     return;
@@ -6857,7 +6860,7 @@ async function openOnline(){
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
   const li = (r, i) => { const c = r.champion || {}, mine = r.user_id === rows._me;
     return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
-  ovc.querySelector('.onl').innerHTML = `<p class="small dim">Champion publié : <b>${esc(b.name)}</b> (niv. ${b.lvl}) sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length ? `<ol class="oll">${rows.map(li).join('')}</ol>` : '<p class="dim">Personne au classement pour l’instant.</p>'}<p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
+  ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(b.name)}</b> (niv. ${b.lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length ? `<ol class="oll">${rows.map(li).join('')}</ol>` : '<p class="dim">Personne au classement pour l’instant.</p>'}<p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
 }
