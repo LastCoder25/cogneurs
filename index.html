@@ -4761,7 +4761,7 @@ function combatHtml(){
   const apOn = can && unl('auto5') && !tutoOn() && b.fights > 1 && !apBlocked(b), apmN = (st.apMode || 'xp') === 'safe' ? 'Prudent' : 'Rentable', QP = qParts();
   const ctlH = `<div class="arow">${apOn ? `<button type="button" class="ghost" id="apgo" aria-label="Jouer les ${b.fights} jetons">⚡ ${b.fights} jetons</button>` : ''}${QP.btn}</div>${apOn ? `<button type="button" class="modeln" id="apmode" aria-expanded="${modeOpen}" aria-controls="apmodes">Mode : ${apmN} <span aria-hidden="true">›</span></button><span class="seg apm" id="apmodes" role="group" aria-label="Choix des adversaires"${modeOpen ? '' : ' hidden'}>${[['safe', 'Prudent', 'Toujours le combat le plus facile', 'le plus facile'], ['xp', 'Rentable', 'Le meilleur gain d’XP, sans prendre de combat trop risqué', 'plus d’XP']].map(([k, n, t, u]) => `<button type="button" data-apm="${k}" aria-pressed="${(st.apMode || 'xp') === k}" title="${t}">${n}<small>${u}</small></button>`).join('')}</span>` : ''}${QP.body}`;
   const sheet = true;
-  const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur le premier combat du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
+  const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse · L loge · F fiche</p>' : ''}
@@ -4772,7 +4772,7 @@ function combatHtml(){
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${sameEst ? '' : `, ${EST_N[E.t]} ${pcE(E)}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" role="button" data-f="${i}" tabindex="${can ? 0 : -1}"${can ? '' : ' aria-disabled="true"'} aria-label="${esc(lab)}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv" aria-hidden="true" title="Niveau ${r.lvl}">niv. ${r.lvl}</span></span>
       <div class="ri"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}</div>
-        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl*m} XP` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span><span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
+        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span><span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
         <span class="rem" data-rem="${i}" title="${esc(list)}">${em}</span></div>
       <span class="rch" aria-hidden="true">›</span>
       <div class="chips rsk" hidden>${ids.map(id => chip(id, lvOf(r, id))).join('')}</div></div>`; }).join('')}</div>`;
@@ -5074,7 +5074,7 @@ function rulesHtml(){
       <li>Un combat rapporte de l’XP, sauf une défaite contre un adversaire de niveau inférieur. Un adversaire plus fort rapporte plus :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
       <tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>1</td></tr></table>
-      <ul class="rul2"><li>Le <b>premier combat du jour</b> de chaque cogneur compte <b>double</b>.</li>
+      <ul class="rul2"><li>La <b>première victoire du jour</b> de chaque cogneur compte <b>double</b> : une défaite ne l’utilise pas.</li>
       ${unl('auto5') ? `<li><b>⚡ Jouer les jetons</b> enchaîne les combats, <b>un après l’autre</b>, dans l’arène. ${unl('skip') ? '<b>Passer</b> accélère le combat en cours, ' : ''}<b>⏹ Arrêter</b> stoppe la série. Elle s’arrête à chaque niveau gagné et avant tout risque de retraite.</li>` : unl('skip') ? '<li><b>Passer</b> accélère le combat en cours.</li>' : ''}
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, chances, résultat.</li></ul>`)}
     ${sec('🃏', 'Niveaux et cartes', `<ul class="rul2">
@@ -6497,7 +6497,7 @@ function resolveFight(b){
   const saved = !win && b.streak >= RETN && !retired; if (saved) { b.streak = 0; stat('saves'); }
   let gain = 0, dbl = false, ups = 0, jr = null;
   if (!retired) {
-    const base = xpGain(b, foe, win); dbl = base > 0 && b.bonus !== today(); if (base > 0) b.bonus = today();
+    const base = xpGain(b, foe, win); dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today();
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
     gain = base*(dbl ? 2 : 1); b.xp += gain;
     while (b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
