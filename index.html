@@ -1362,6 +1362,28 @@ const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
 const xpNeed = l => l <= 50 ? l + 2 : l + 2 + Math.round((l - 50)*(l + 2)/40);
 // XP selon l'écart de niveau : battre plus fort rapporte plus, taper sur plus faible ne rapporte presque rien
+// Adversaires calibrés sur une courbe fixe par niveau : ils sont ajustés contre trois cogneurs de référence du même niveau,
+// et non contre le cogneur du joueur. Un cogneur au-dessus de la moyenne gagne donc davantage, y compris contre les niveaux supérieurs.
+const REFM = new Map();
+function refMates(lvl){
+  if (!REFM.has(lvl)) { const orig = Math.random, L = []; try { for (let i = 0; i < 3; i++) { Math.random = seeded(hash('refmate' + lvl + ':' + i)); L.push(makeRival(lvl)); } } finally { Math.random = orig; } REFM.set(lvl, L); }
+  return REFM.get(lvl);
+}
+function calibrateRef(refs, r, target){
+  const q = c => refs.reduce((a, m) => a + quickP(m, c, 6), 0)/refs.length;
+  let best = r, bd = Math.abs(q(r) - target), lo = 0.5, hi = 1.8;
+  for (let it = 0; it < 5 && bd > 0.08; it++) {
+    const m = (lo + hi)/2, c = scaleRival(r, m), v = q(c), d = Math.abs(v - target);
+    if (d < bd) { bd = d; best = c; }
+    if (v > target) lo = m; else hi = m;
+  }
+  return best;
+}
+// mélange : 65 % de la force « courbe de référence », 35 % de la force ajustée au cogneur (les faibles ne sont pas écrasés, les forts sont récompensés)
+function blendRival(a, c){
+  const r = JSON.parse(JSON.stringify(a)); for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(Math.exp(0.65*Math.log(a[k]) + 0.35*Math.log(c[k]))));
+  r.hp = Math.max(20, Math.round(Math.exp(0.65*Math.log(a.hp) + 0.35*Math.log(c.hp)))); return r;
+}
 function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl;
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
@@ -4215,7 +4237,7 @@ function matchNote(b, r){
   return Math.abs(bd) < 0.12 ? 'à ta mesure' : best.replace('frappe ', '') + ' que toi';
 }
 function rivalsFor(b){
-  const L = RIV_LV.map((d, i) => calibrate(b, makeRival(Math.max(1, b.lvl + d)), RIV_P[i]));
+  const refs = refMates(b.lvl), L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d)); return blendRival(calibrateRef(refs, r0, RIV_P[i]), calibrate(b, r0, RIV_P[i])); });
   // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
   for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
