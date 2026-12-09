@@ -152,6 +152,11 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
 .htile:hover{transform:translateY(-2px);border-color:#7a5a74}
 .htile.on{border-color:var(--gold);box-shadow:0 0 0 2px #f2b33d44}
+.htile.avail{background:linear-gradient(180deg,#2c5a2f,#1d3d21);border-color:#5fd068;box-shadow:0 0 0 1px #5fd06866,0 4px 14px #3fbf4f33}
+.htile.avail:hover{border-color:#8af095}.htile.avail.on{border-color:var(--gold);box-shadow:0 0 0 2px #f2b33d66,0 4px 14px #3fbf4f33}
+.htile.avail .tn{color:#eaffe9}.htile.avail .tl,.htile.avail .tw{color:#b9e6bd}.htile.avail .tw b{color:#fff}
+.htile.gift{border-color:var(--gold);background:linear-gradient(180deg,#4a3818,#2e2210)}
+.htile.rest{opacity:.5;background:#1c1512;border-color:#3a2e28;box-shadow:none}.htile.rest:hover{opacity:.8;transform:none}.htile.rest.on{opacity:.85;border-color:var(--gold)}
 .htile.rest canvas{filter:grayscale(.75) brightness(.75)}
 .htile canvas{width:100%;height:auto;aspect-ratio:1;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .htile .tn{font:400 18px/1.05 "Luckiest Guy",Impact,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -493,6 +498,14 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .hist details{margin-top:6px}.hist summary{cursor:pointer;font-size:13px;opacity:.8;padding:4px 0}
 @media (max-width:440px){.hst{grid-template-columns:minmax(0,1fr) auto;font-size:13px}.hst .hd{grid-column:1/-1}.hst .hr{font-size:12px}}
 .tokl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.2);font-size:14px}.tokl b{color:var(--gold)}
+.ttabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ttab{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink,#fff1d6);font:inherit;cursor:pointer;min-width:0;text-align:center}
+.ttab .tti{font-size:24px;line-height:1.1}.ttab b{font-size:13px;line-height:1.15}.ttab small{font-size:11px;opacity:.75;line-height:1.15;overflow-wrap:anywhere}
+.ttab.on{border-color:var(--gold);background:#f2b33d26}.ttab.on b{color:var(--gold)}
+.ttb{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#d33c2c;color:#fff;font:800 12px/20px system-ui,sans-serif;font-style:normal;text-align:center;padding:0 5px}
+.tpanel[hidden]{display:none}
+.trows.c1{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.trows.c1 .trow{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px;background:rgba(0,0,0,.22);border-radius:10px}.trows.c1 .tnm{min-width:0}.trows.c1 .tnm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trows.c1 .tres{justify-self:stretch;text-align:center}.trows.c1 .tgo{width:100%}
+@media (max-width:480px){.ttabs{gap:5px}.ttab{padding:8px 2px 7px}.ttab .tti{font-size:21px}.ttab b{font-size:11.5px}.ttab small{font-size:10px}}
 .wkp{margin:0 0 12px;padding:12px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,#3a2614,#26190f)}
 .wkh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:8px}.wkh h3{margin:0}.wkh b{color:var(--gold)}
 .wkd{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -5947,7 +5960,7 @@ function forgeHtml(){
 function toursHtml(){
   const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday();
   const chips = (kind, okF) => `<div class="tchs">${RS.map(([x, i]) => { const why = x.pending ? 'récompense en attente' : okF(x); return `<button type="button" class="tch" data-tin="${kind}:${i}" ${why ? `disabled title="${esc(why)}"` : ''}><b>${esc(x.name)}</b><small>${why ? esc(why) : 'niv. ' + x.lvl}</small></button>`; }).join('')}</div>`;
-  let h = '';
+  let h = '', hm = '', hr = '';
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
   const cupTxt = x => { if (E.solo) return enduTxt(x); if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${rp.name} y va` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
@@ -5956,9 +5969,9 @@ function toursHtml(){
     const rowOf = ([x, i]) => `<div class="trow sc${cols}"><span class="tnm"><b>${esc(x.name)}</b><small>niv. ${x.lvl}${cupOn && E.id === 'cat' && okL(x, 'cat') ? ` · ${catOf(x).n}` : ''}${cupOn && E.solo && x.enduBest ? ` · record ${x.enduBest}` : ''}</small></span>${cell('jour', i, x, tjDone(x), tjTxt(x))}${cupOn ? cell(ck, i, x, evDone(E, x), cupTxt(x)) : ''}</div>`;
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
-    const rows = rA.map(rowOf).join('') + (rB.length ? (rA.length ? `<details class="fdet"><summary>Déjà joués ou verrouillés (${rB.length})</summary>${rB.map(rowOf).join('')}</details>` : rB.map(rowOf).join('')) : '');
+    const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = (rA.length ? wr(rA) : '') + (rB.length ? (rA.length ? `<details class="fdet"><summary>Déjà joués ou verrouillés (${rB.length})</summary>${wr(rB)}</details>` : wr(rB)) : '');
     h += `<div class="tcard solo"><h3>🏆 Tournois individuels <span class="tday">${(() => { const sp = tourSplit(), pd = st.roster.filter(x => x.pending).length; return `${sp.n ? `${sp.n} à jouer${sp.man ? ` · +${sp.man} à lancer à la main` : ''}` : sp.man ? `${sp.man} à lancer à la main` : 'tout est fait'}${pd ? ` · 🎁 ${pd} récompense${pd > 1 ? 's' : ''} à choisir` : ''}`; })()}</span></h3>
-      <p class="small dim"><b>Règle du jour</b> : <b class="rule">${R.n}</b>.${cupOn ? `<br><b>${E.i} ${E.n}</b> : ${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}` : ''}</p>
+      <p class="small dim"><b>Règle du jour</b> : <b class="rule">${R.n}</b>.</p>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
       ${(() => { const q = tourQueueAll();
         return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}
       ${rows}</div>`; }
@@ -5970,7 +5983,7 @@ function toursHtml(){
     else if (E.id === 'boss') body = evDone(E) ? `<p class="small">${esc(st.bossRes || 'Joué')}.</p>` : `<p class="small tlab">Qui l’affronte ? <span class="dim">(niveau ${minL('boss')} ou plus)</span></p>${chips('boss', x => okL(x, 'boss') ? '' : `🔒 niv. ${minL('boss')}`)}`;
     else { const cb = st.cupBest && st.cupBest.wk === weekKey() && st.cupBest[E.id], RW = ['Seizième de finale','Huitième de finale','Quart de finale','Demi-finale','Finale'];
       body = `${cb ? `<p class="small">Meilleur de ton écurie : ${esc(cb.name)}, ${cb.reached === cb.R ? 'vainqueur 🥇' : RW.slice(5 - cb.R)[cb.reached].toLowerCase()}.</p>` : ''}<p class="small tlab">Qui inscrire ? <span class="dim">(une fois par cogneur)</span></p>${chips('cup', x => !okL(x, E.id) ? `🔒 niv. ${minL(E.id)}` : evDone(E, x) ? 'déjà joué' : '')}`; }
-    if (!((E.size || E.solo) && !lk)) { const c = `<div class="tcard today${lk ? ' lock' : ''}"><h3>${E.i} ${E.n} <span class="tday">aujourd’hui, ${DAYN[D]}</span></h3><p class="small dim">${E.desc}</p>${body}</div>`; h = lk ? h + c : c + h; } }
+    if (!((E.size || E.solo) && !lk)) { const c = `<div class="tcard today${lk ? ' lock' : ''}"><h3>${E.i} ${E.n} <span class="tday">aujourd’hui, ${DAYN[D]}</span></h3><details class="fdet"><summary>ℹ️ Règle du tournoi</summary><p class="small dim">${E.desc}</p></details>${body}</div>`; h = lk ? h + c : c + h; } }
   { const mo = MEV.map(M => { const lk = !unl(M.u), lv = (UNL.find(u => u[1] === M.u) || [0])[0], on = M.on(), nd = nextDate(M.id);
       let body;
       if (lk) body = `<span class="small dim">🔒 entraîneur niv. ${lv}</span>`;
@@ -5978,21 +5991,31 @@ function toursHtml(){
       else if (M.id === 'boss') body = evDone(M) ? `<span class="small">${esc(st.bossRes || 'Joué ce mois-ci')}.</span>` : `<p class="small tlab">Aujourd’hui ! Qui l’affronte ? <span class="dim">(niveau ${minL('boss')} ou plus)</span></p>${chips('boss', x => okL(x, 'boss') ? '' : `🔒 niv. ${minL('boss')}`)}`;
       else body = evDone(M) ? `<span class="small">${esc(st.champRes || 'Joué ce mois-ci')}.</span>` : `<p class="small tlab">Aujourd’hui ! Qui représente l’écurie ? <span class="dim">(un seul cogneur, niveau ${minL('champ')} ou plus : choisis bien)</span></p>${chips('champ', x => !okL(x, 'champ') ? `🔒 niv. ${minL('champ')}` : '')}`;
       return `<div class="mev${on && !lk ? ' on' : ''}"><div class="row sp"><b>${M.i} ${M.n}</b><span class="small dim">${M.when}</span></div><p class="small dim">${M.desc}</p>${body}</div>`; }).join('');
-    h += `<div class="tcard month"><h3>📆 Chaque mois</h3>${mo}</div>`; }
+    hm = `<div class="tcard month"><h3>📆 Chaque mois</h3>${mo}</div>`; }
   { const raw = st.roster.flatMap(x => (x.tHist || []).map(h => [x, h])).sort((a, b) => b[1].d < a[1].d ? -1 : b[1].d > a[1].d ? 1 : 0), seenT = new Map(), all = [];
     // épreuve d'équipe : une seule ligne, avec les noms de l'équipe
     for (const [x, hh] of raw) { if (!hh.tm) { all.push([x, hh]); continue; } const k = hh.d + '|' + hh.t, g = seenT.get(k);
       if (g) { g[0].name += ', ' + x.name; continue; } const row = [{ name:x.name, look:x.look }, hh]; seenT.set(k, row); all.push(row); }
     all.splice(12);
-    h += `<div class="tcard"><h3>📜 Derniers résultats</h3>${all.length ? `<ul class="hsl">${all.map(([x, hh]) => histList(x, hh, true)).join('')}</ul><p class="small dim">L’historique complet de chaque cogneur est dans sa fiche.</p>` : '<p class="small dim">Aucun tournoi joué pour l’instant.</p>'}</div>`; }
+    hr = `<div class="tcard"><h3>📜 Derniers résultats</h3>${all.length ? `<ul class="hsl">${all.map(([x, hh]) => histList(x, hh, true)).join('')}</ul><p class="small dim">L’historique complet de chaque cogneur est dans sa fiche.</p>` : '<p class="small dim">Aucun tournoi joué pour l’instant.</p>'}</div>`; }
   const tom = EVW[(D + 1) % 7];
   const plan = `<section class="wkp" aria-label="Planning des tournois de la semaine"><div class="wkh"><h3>📅 Planning de la semaine</h3></div>
     <ol class="wkd">${EVW.map(x => { const lk = !unl(x.u), lv = (UNL.find(u => u[1] === x.u) || [0])[0], now = x.d === D, done = now && !lk && !evPlayable(x);
       const stt = lk ? `🔒 niv. ${lv}` : now ? (done ? '✓ joué' : 'aujourd’hui') : x.d === (D + 1) % 7 ? 'demain' : x.d < D ? 'passé' : 'à venir', sh = lk ? '🔒' : now ? (done ? '✓' : 'auj.') : x.d === (D + 1) % 7 ? 'dem.' : '';
       return `<li class="${now ? 'now' : ''}${x.d < D ? ' past' : ''}${lk ? ' lk' : ''}" title="${DAYN[x.d]} : ${x.n}${lk ? ` (se débloque au niveau ${lv})` : ''}"><span class="wd">${DAYN[x.d].slice(0, 3)}.</span><span class="wi" aria-hidden="true">${x.i}</span><span class="wn">${x.n}</span><span class="ws"><span class="wl">${stt}</span><span class="wsh">${sh}</span></span></li>`; }).join('')}</ol>
     <p class="small wkm">📆 Chaque mois : ${MEV.map(M => `${M.i} ${M.n} <b>${M.on() ? 'aujourd’hui' : fmtD(nextDate(M.id))}</b>`).join(' · ')}</p></section>`;
-  return `${plan}<div class="tcards">${h}</div>`;
+  const sp = tourSplit(), nRes = all0 => all0, nextM = MEV.filter(M => unl(M.u)).map(M => M.on() ? null : nextDate(M.id)), anyOn = MEV.some(M => unl(M.u) && M.on());
+  const nm = nextM.filter(Boolean).sort((a, b) => a - b)[0], pd = st.roster.filter(x => x.pending).length;
+  const TT = [['jour', E.i, 'Aujourd’hui', pd ? `🎁 ${pd} à choisir` : sp.n ? `${sp.n} à jouer` : 'tout est fait ✓', sp.n + pd],
+    ['sem', '📅', 'Semaine', `${DAYN[(D + 1) % 7].slice(0, 3)}. : ${EVW[(D + 1) % 7].i}`, 0],
+    ['mois', '📆', 'Chaque mois', anyOn ? 'aujourd’hui !' : nm ? fmtD(nm) : '—', anyOn ? 1 : 0],
+    ['res', '📜', 'Résultats', st.roster.some(x => (x.tHist || []).length) ? 'derniers' : 'aucun', 0]];
+  if (!TT.some(t => t[0] === tourTab)) tourTab = 'jour';
+  const panel = (k, body) => `<div class="tpanel" data-tp="${k}" role="tabpanel"${tourTab === k ? '' : ' hidden'}>${body}</div>`;
+  return `<div class="ttabs" role="tablist" aria-label="Sections des tournois">${TT.map(([k, ic, n, sub, c]) => `<button type="button" role="tab" class="ttab${tourTab === k ? ' on' : ''}" data-tt="${k}" aria-selected="${tourTab === k}"><span class="tti" aria-hidden="true">${ic}</span><b>${n}</b><small>${sub}</small>${c ? `<i class="ttb" aria-hidden="true">${c}</i>` : ''}</button>`).join('')}</div>
+    ${panel('jour', `<div class="tcards">${h}</div>`)}${panel('sem', plan)}${panel('mois', `<div class="tcards">${hm}</div>`)}${panel('res', `<div class="tcards">${hr}</div>`)}`;
 }
+let tourTab = 'jour';
 function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
@@ -6033,7 +6056,7 @@ function tilesHtml(){
   return order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
-    return `<button type="button" class="htile${i === cur ? ' on' : ''}${b.fights || b.pending ? '' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
+    return `<button type="button" class="htile${i === cur ? ' on' : ''}${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
       ${i === cur ? '<span class="tcur">En jeu</span>' : ''}<canvas data-home="${i}" width="240" height="240"></canvas>
       <span class="tn" title="${esc(b.name)}">${esc(b.name)}</span><span class="tl">niv. ${b.lvl} · ⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}</span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
@@ -6191,6 +6214,7 @@ function bindHome(){
     else if (k === 'prog') { ovc.classList.remove('wide'); openProg(); }
     else openInfo(k); }));
   ovc.querySelectorAll('[data-tlv]').forEach(bt => bt.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.tlv); if (busy || !me() || !me().pending) return; lvBack = true; openLevel(); }));
+  ovc.querySelectorAll('[data-tt]').forEach(bt => bt.addEventListener('click', () => { tourTab = bt.dataset.tt; ovc.querySelectorAll('[data-tt]').forEach(x => { const on = x === bt; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); ovc.querySelectorAll('[data-tp]').forEach(x => { x.hidden = x.dataset.tp !== tourTab; }); }));
   ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMax()) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
   ovc.querySelectorAll('[data-fuse],[data-defuse]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const fu = !!bt.dataset.fuse, [i, id] = (bt.dataset.fuse || bt.dataset.defuse).split(':'), b = st.roster[+i], r = FUSR.find(z => z.id === id); if (!b || !r) return; if (fu && domLv('for') < r.l) return; if (fu ? fuseDo(b, r) : defuseDo(b, r)) { sfx(fu ? 'rare' : 'pick'); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
