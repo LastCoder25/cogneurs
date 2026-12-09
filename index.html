@@ -1388,7 +1388,7 @@ function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl;
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
     return g + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0); }
-  const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : d >= 2 ? 2 : 1) + (sl >= 4 && d >= 1 ? 1 : 0);
+  const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + (sl >= 4 && d >= 1 ? 1 : 0);
 }
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
 // et une carte « +2 » sur une statistique. En mode 3 cartes : deux récompenses.
@@ -5073,7 +5073,7 @@ function rulesHtml(){
         <span class="rchips"><span class="est e2">Facile · 75 % et plus</span><span class="est e1">Serré · 40 à 74 %</span><span class="est e0">Risqué · moins de 40 %</span></span></li>
       <li>Un combat rapporte de l’XP, sauf une défaite contre un adversaire de niveau inférieur. Un adversaire plus fort rapporte plus :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
-      <tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>2</td></tr></table>
+      <tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>1</td></tr></table>
       <ul class="rul2"><li>Le <b>premier combat du jour</b> de chaque cogneur compte <b>double</b>.</li>
       ${unl('auto5') ? `<li><b>⚡ Jouer les jetons</b> enchaîne les combats, <b>un après l’autre</b>, dans l’arène. ${unl('skip') ? '<b>Passer</b> accélère le combat en cours, ' : ''}<b>⏹ Arrêter</b> stoppe la série. Elle s’arrête à chaque niveau gagné et avant tout risque de retraite.</li>` : unl('skip') ? '<li><b>Passer</b> accélère le combat en cours.</li>' : ''}
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, chances, résultat.</li></ul>`)}
