@@ -3505,6 +3505,7 @@ async function runTo(s, x, back){
   if (back) s.dir *= -1;
 }
 function outcome(A, D, h, e){
+  WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined);
   const dir = A.dir;
   if (h.r === 'hit') {
     SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:A.isPet ? '#ffffff' : A.weapon ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
@@ -3536,6 +3537,7 @@ async function strike(A, D, h, fast, e){
   await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
 }
 async function throwStar(A, D, h, e){
+  sfx('throw');
   await tween(A, { arm:-2.6, lean:-0.2 }, 170);
   const hd = handOf(A), boom = e.w === 'boomerang', p = { kind:boom ? 'boom' : 'star', x:hd.x, y:hd.y - 30, dir:A.dir }; PROJ.push(p);
   tween(A, { arm:1.4, lean:0.25 }, 90, 'in');
@@ -3557,7 +3559,7 @@ function charge(h, kind, ms, big){
   return anim(ms, u => { for (let i = 0; i < 3; i++) { const a = rnd()*6.28, r = 30 + rnd()*20; part({ x:h.x + Math.cos(a)*r, y:h.y + Math.sin(a)*r, vx:-Math.cos(a)*r/14, vy:-Math.sin(a)*r/14, size:big ? 4 + u*5 : 2 + u*2, max:220, kind, drag:1 }); } });
 }
 function knock(D, dir, px = 16){ D.flash = 1; tween(D, { flash:0 }, 260); const dx = D.x; tween(D, { x:dx + dir*px, lean:-0.4 }, 90).then(() => tween(D, { x:dx, lean:0 }, 220, 'io')); }
-const SFXK = { shout:'bomb', second:'heal', fire:'fire', burn:0, ice:'ice', bolt:'bolt', tox:0, toxic:'tox', bomb:'bomb', meteor:'meteor', potion:'heal', phoenix:'heal', net:'net', tornado:'net', timestop:'ice' };
+const SFXK = { shout:'cry', second:'heal', fire:'fire', burn:'crack', ice:'ice', bolt:'bolt', tox:0, toxic:'tox', bomb:'bomb', meteor:'meteor', potion:'heal', phoenix:'heal', net:'net', tornado:'wind', timestop:'time' };
 async function play(e){
   logHook(e);
   if (SFXK[e.k]) sfx(SFXK[e.k]);
@@ -3828,7 +3830,7 @@ async function play(e){
     const T = fs[e.t]; text(T.x, chest(T) - 90, 'Étourdi, passe son tour', '#ffe66b', 18, 1000);
     await tween(T, { lean:-0.25 }, 250); await wait(450); T.stun = false; await tween(T, { lean:0 }, 200);
   } else if (e.k === 'ult') {
-    const uc = SK[e.id].c; A.uc = 0; A.ucs = 0; sfx('rare');
+    const uc = SK[e.id].c; A.uc = 0; A.ucs = 0; sfx('ult');
     banner(SK[e.id].n + ' !', uc); screenFlash(uc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
     burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, uc, 8, 650); ring(A.x, A.y, 260, '#ffffff', 5, 850);
     await tween(A, { jump:20, sq:-0.06 }, 160); await tween(A, { jump:0, sq:0 }, 140, 'in');
@@ -4199,54 +4201,114 @@ sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndU
 
 let skipNow = false, quiet = false;
 // ---------- sons (synthétisés, aucun fichier) et vibrations ----------
-let AC = null, MASTER = null;
+let AC = null, MASTER = null, REV = null, WSND = '', VG = 1;
 function audio(){
   if (AC) return AC;
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-  AC = new C(); MASTER = AC.createGain(); MASTER.gain.value = 0.32; MASTER.connect(AC.destination); return AC;
+  AC = new C(); MASTER = AC.createGain(); MASTER.gain.value = 0.55;
+  const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 12; cp.ratio.value = 6; cp.attack.value = 0.003; cp.release.value = 0.2;
+  MASTER.connect(cp); cp.connect(AC.destination);
+  // écho d'arène : une réponse impulsionnelle courte (bruit qui s'éteint), mélangée à faible niveau
+  const n = Math.floor(AC.sampleRate*0.9), ir = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let k = 0; k < n; k++) d[k] = (Math.random()*2 - 1)*Math.pow(1 - k/n, 2.6); }
+  const cv = AC.createConvolver(); cv.buffer = ir; REV = AC.createGain(); REV.gain.value = 0.22; REV.connect(cv); const wet = AC.createGain(); wet.gain.value = 0.5; cv.connect(wet); wet.connect(MASTER);
+  return AC;
 }
 document.addEventListener('pointerdown', () => { if (st && st.snd !== false) { const a = audio(); if (a && a.state === 'suspended') a.resume(); } }, { capture:true });
-function tone(f, t0, d, type = 'square', v = 0.3, f2 = null){
-  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
-  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-  o.connect(g); g.connect(MASTER); o.start(t0); o.stop(t0 + d + 0.02);
+// brique de base : oscillateur avec attaque douce, filtre optionnel, glissando et vibrato
+function tone(f, t0, d, type = 'square', v = 0.3, f2 = null, o = {}){
+  v *= VG;
+  const os = AC.createOscillator(), g = AC.createGain(); os.type = type; os.frequency.setValueAtTime(f, t0);
+  if (f2) os.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+  const at = o.at || 0.004; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+  let out = os; if (o.ft) { const fl = AC.createBiquadFilter(); fl.type = o.ft; fl.frequency.value = o.f || 1000; fl.Q.value = o.q || 1; os.connect(fl); out = fl; }
+  if (o.vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.vib; lg.gain.value = (o.vd || 0.04)*f; l.connect(lg); lg.connect(os.frequency); l.start(t0); l.stop(t0 + d + 0.02); }
+  out.connect(g); g.connect(MASTER); if (REV && o.wet) { const w = AC.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(REV); }
+  os.start(t0); os.stop(t0 + d + 0.02);
 }
-function noise(t0, d, v = 0.3, ft = 'lowpass', f = 1200, f2 = null){
+function noise(t0, d, v = 0.3, ft = 'lowpass', f = 1200, f2 = null, o = {}){
+  v *= VG;
   const n = Math.ceil(AC.sampleRate*d), buf = AC.createBuffer(1, n, AC.sampleRate), a = buf.getChannelData(0);
   for (let i = 0; i < n; i++) a[i] = Math.random()*2 - 1;
   const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
-  src.buffer = buf; fl.type = ft; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + d);
-  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-  src.connect(fl); fl.connect(g); g.connect(MASTER); src.start(t0);
+  src.buffer = buf; fl.type = ft; fl.Q.value = o.q || 1; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+  const at = o.at || 0.003; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+  src.connect(fl); fl.connect(g); g.connect(MASTER); if (REV && o.wet) { const w = AC.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(REV); }
+  src.start(t0);
 }
+// cloche / métal : plusieurs partiels non harmoniques qui s'éteignent à des vitesses différentes
+const bell = (f, t, d, v, rat = [1, 2.76, 5.4, 8.9]) => rat.forEach((m, i) => tone(f*m, t, d/(1 + i*0.7), 'sine', v/(1 + i*0.9), null, { wet:0.5 }));
 const VIB = { crit:30, ko:[40, 40, 60], bomb:50, meteor:[60, 30, 80] };
-function sfx(k){
+const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton:'wood', gourdin:'wood', fleau:'chain', marteau:'hammer', lance:'pierce', trident:'pierce', fouet:'whip', shuriken:'throw', boomerang:'throw', poele:'cow', poireau:'chick' };
+function sfx(k, w){
   if (!st || st.snd === false || quiet || skipNow) return;
   if (VIB[k] && navigator.vibrate && matchMedia('(pointer:coarse)').matches) { try { navigator.vibrate(VIB[k]); } catch (e) {} }
   const a = audio(); if (!a || a.state !== 'running') return;
-  const t = a.currentTime + 0.005, r = Math.random; // le combat est déjà simulé : ce hasard ne change rien
-  {
-    switch (k) {
-      case 'hit': noise(t, 0.09, 0.35, 'lowpass', 1800); tone(150 + r()*30, t, 0.12, 'sine', 0.45, 60); break;
-      case 'crit': noise(t, 0.16, 0.45, 'lowpass', 3000, 500); tone(110, t, 0.22, 'sine', 0.6, 40); tone(880, t, 0.08, 'square', 0.08); break;
-      case 'dodge': noise(t, 0.18, 0.18, 'bandpass', 600, 3000); break;
-      case 'block': tone(1250, t, 0.18, 'triangle', 0.22); tone(1870, t, 0.12, 'triangle', 0.12); noise(t, 0.04, 0.2, 'highpass', 3000); break;
-      case 'ko': tone(90, t, 0.5, 'sine', 0.6, 35); noise(t, 0.3, 0.3, 'lowpass', 600, 100); break;
-      case 'fire': noise(t, 0.45, 0.3, 'lowpass', 300, 2500); break;
-      case 'ice': [1600, 2100, 2600].forEach((f, i) => tone(f, t + i*0.05, 0.25, 'sine', 0.12)); break;
-      case 'bolt': for (let i = 0; i < 4; i++) noise(t + i*0.035, 0.05, 0.4, 'highpass', 2000); tone(70, t, 0.35, 'sawtooth', 0.15, 40); break;
-      case 'tox': noise(t, 0.5, 0.15, 'bandpass', 400, 200); break;
-      case 'bomb': case 'meteor': noise(t, 0.7, 0.55, 'lowpass', 900, 60); tone(70, t, 0.6, 'sine', 0.6, 30); break;
-      case 'heal': [523, 659, 784].forEach((f, i) => tone(f, t + i*0.07, 0.2, 'triangle', 0.15)); break;
-      case 'net': noise(t, 0.25, 0.2, 'bandpass', 1500, 400); break;
-      case 'win': [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i*0.11, i === 3 ? 0.5 : 0.18, 'square', 0.12)); break;
-      case 'lose': [392, 330, 262].forEach((f, i) => tone(f, t + i*0.16, 0.3, 'triangle', 0.18)); break;
-      case 'level': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i*0.07, 0.22, 'square', 0.1)); break;
-      case 'pick': tone(660, t, 0.08, 'square', 0.1); tone(990, t + 0.06, 0.12, 'square', 0.1); break;
-      case 'rare': [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i*0.06, 0.3, 'triangle', 0.14)); break;
-    }
+  const t = a.currentTime + 0.005, r = Math.random, pv = 0.92 + r()*0.16; // hasard de rendu seulement : le combat est déjà simulé
+  const fam = w === undefined ? WFAM[WSND] || (WSND && WSND[0] === '@' ? 'pet' : 'fist') : WFAM[w] || 'fist';
+  VG = { swing:3.2, dodge:3, pet:2.6, throw:2.6, wind:2 }[k] || 1; if (k === 'pet' && w === 'biche') VG = 7;
+  switch (k) {
+    case 'swing': { // le geste, juste avant l'impact
+      if (fam === 'pet') break;
+      if (fam === 'blade' || fam === 'pierce') noise(t, 0.14, 0.2, 'bandpass', 1500*pv, 5200, { q:2 });
+      else if (fam === 'axe' || fam === 'hammer') noise(t, 0.24, 0.26, 'bandpass', 500*pv, 1800, { q:1.4 });
+      else if (fam === 'wood' || fam === 'chain') noise(t, 0.18, 0.2, 'bandpass', 700*pv, 2200, { q:1.5 });
+      else if (fam === 'whip') noise(t, 0.12, 0.2, 'bandpass', 900, 3500, { q:2 });
+      else if (fam === 'fist') noise(t, 0.09, 0.12, 'bandpass', 600, 1800, { q:1.2 });
+      break; }
+    case 'throw': tone(900*pv, t, 0.3, 'sine', 0.05, 600, { vib:34, vd:0.1 }); noise(t, 0.3, 0.12, 'bandpass', 2400, 1600, { q:3 }); break;
+    case 'hit': case 'crit': {
+      const c = k === 'crit', v = c ? 1.35 : 1;
+      if (fam === 'blade') { noise(t, 0.12, 0.34*v, 'highpass', 2600*pv, 5200); tone(170*pv, t, 0.11, 'sine', 0.42*v, 70); bell(1700*pv, t, c ? 0.5 : 0.25, 0.05*v, [1, 2.3]); }
+      else if (fam === 'axe') { noise(t, 0.16, 0.4*v, 'lowpass', 2400, 400); tone(105*pv, t, 0.2, 'sine', 0.6*v, 45); bell(900*pv, t, 0.22, 0.04*v, [1, 2.1]); }
+      else if (fam === 'hammer') { noise(t, 0.2, 0.45*v, 'lowpass', 1800, 250); tone(85*pv, t, 0.3, 'sine', 0.75*v, 32); bell(620*pv, t, 0.45, 0.07*v, [1, 2.4, 4.1]); }
+      else if (fam === 'wood') { noise(t, 0.08, 0.34*v, 'bandpass', 900*pv, 500, { q:1.5 }); tone(190*pv, t, 0.09, 'triangle', 0.5*v, 90); tone(420*pv, t, 0.05, 'sine', 0.2*v, 260); }
+      else if (fam === 'chain') { noise(t, 0.1, 0.34*v, 'lowpass', 2000, 500); tone(140*pv, t, 0.14, 'sine', 0.5*v, 60); for (let q = 0; q < 4; q++) noise(t + 0.02 + q*0.035, 0.04, 0.2, 'highpass', 4200); }
+      else if (fam === 'pierce') { noise(t, 0.06, 0.3*v, 'highpass', 3200, 1800); tone(240*pv, t, 0.07, 'triangle', 0.5*v, 110); tone(120, t + 0.03, 0.1, 'sine', 0.3*v, 60); }
+      else if (fam === 'whip') { noise(t, 0.035, 0.7*v, 'highpass', 1500); noise(t + 0.01, 0.12, 0.25*v, 'bandpass', 3800, 1500, { q:2 }); tone(150, t, 0.08, 'sine', 0.3*v, 80); }
+      else if (fam === 'throw') { noise(t, 0.05, 0.3*v, 'highpass', 3600); tone(300*pv, t, 0.08, 'triangle', 0.35*v, 130); bell(2400*pv, t, 0.2, 0.04*v, [1, 2]); }
+      else if (fam === 'cow') { bell(540*pv, t, 0.55, 0.12*v, [1, 1.48, 2.1]); tone(120, t, 0.1, 'sine', 0.4*v, 60); }
+      else if (fam === 'chick') { tone(1100*pv, t, 0.16, 'sawtooth', 0.14*v, 380, { ft:'bandpass', f:1500, q:2 }); tone(110, t, 0.08, 'sine', 0.35*v, 60); }
+      else if (fam === 'pet') { noise(t, 0.07, 0.25*v, 'lowpass', 1500, 500); tone(180*pv, t, 0.09, 'sine', 0.35*v, 80); noise(t + 0.02, 0.05, 0.12, 'highpass', 3500); }
+      else { noise(t, 0.08, 0.38*v, 'lowpass', 1500, 400); tone(130*pv, t, 0.14, 'sine', 0.55*v, 50); } // poings
+      if (c) { noise(t + 0.02, 0.3, 0.3, 'lowpass', 2500, 300, { wet:0.5 }); crowdSnd('oh', t + 0.05); }
+      break; }
+    case 'dodge': noise(t, 0.2, 0.22, 'bandpass', 500, 3200, { q:1.2 }); tone(500*pv, t, 0.12, 'sine', 0.04, 900); break;
+    case 'block': if (fam === 'pet') { tone(260, t, 0.1, 'triangle', 0.25, 160); noise(t, 0.08, 0.2, 'lowpass', 1200); } else { bell(1250*pv, t, 0.35, 0.16, [1, 1.5, 2.76]); noise(t, 0.05, 0.28, 'highpass', 3000); tone(220, t, 0.07, 'triangle', 0.3, 120); } break;
+    case 'ko': tone(95, t, 0.6, 'sine', 0.7, 32); noise(t, 0.4, 0.34, 'lowpass', 700, 90, { wet:0.4 }); crowdSnd('gasp', t + 0.1); break;
+    case 'fire': noise(t, 0.55, 0.3, 'lowpass', 250, 2800, { at:0.08, wet:0.3 }); for (let q = 0; q < 6; q++) noise(t + 0.1 + q*0.06 + r()*0.04, 0.03, 0.22, 'highpass', 3500 + r()*2000); tone(90, t, 0.4, 'sawtooth', 0.1, 140, { ft:'lowpass', f:300 }); break;
+    case 'ice': [2200, 2900, 3500, 4300].forEach((f, q) => bell(f*pv, t + q*0.045, 0.45, 0.07, [1, 1.5])); noise(t, 0.12, 0.2, 'highpass', 6000); tone(180, t + 0.02, 0.2, 'sine', 0.25, 60); break;
+    case 'bolt': noise(t, 0.04, 0.8, 'highpass', 1500); for (let q = 1; q < 5; q++) noise(t + q*0.03, 0.05, 0.4/q, 'highpass', 2500); tone(60, t + 0.04, 0.6, 'sawtooth', 0.22, 35, { ft:'lowpass', f:200 }); noise(t + 0.05, 0.6, 0.26, 'lowpass', 500, 80, { wet:0.5 }); break;
+    case 'tox': noise(t, 0.6, 0.16, 'bandpass', 380, 180, { q:2, at:0.1 }); for (let q = 0; q < 4; q++) tone(300 + r()*200, t + q*0.1 + r()*0.05, 0.1, 'sine', 0.1, 600); break;
+    case 'bomb': noise(t, 0.8, 0.6, 'lowpass', 1100, 50, { wet:0.4 }); tone(75, t, 0.7, 'sine', 0.75, 28); noise(t + 0.05, 0.25, 0.3, 'highpass', 2500, 800); break;
+    case 'meteor': tone(1400, t, 0.5, 'sine', 0.07, 200); noise(t, 0.5, 0.22, 'bandpass', 2600, 500, { q:2, at:0.2 }); noise(t + 0.45, 1.0, 0.65, 'lowpass', 1000, 45, { wet:0.5 }); tone(65, t + 0.45, 0.9, 'sine', 0.8, 25); break;
+    case 'heal': [523, 659, 784, 1047].forEach((f, q) => tone(f, t + q*0.08, 0.35, 'sine', 0.13, null, { wet:0.4, at:0.01 })); bell(1568, t + 0.3, 0.5, 0.05, [1, 2]); break;
+    case 'net': noise(t, 0.3, 0.2, 'bandpass', 1800, 500, { q:2 }); for (let q = 0; q < 3; q++) noise(t + 0.08 + q*0.06, 0.05, 0.14, 'highpass', 3000); break;
+    case 'wind': noise(t, 0.8, 0.28, 'bandpass', 400, 1800, { q:3, at:0.3, wet:0.2 }); break;
+    case 'ult': tone(180, t, 0.6, 'sawtooth', 0.12, 900, { ft:'lowpass', f:2000, at:0.3, wet:0.3 }); noise(t, 0.6, 0.18, 'highpass', 800, 5000, { at:0.4 }); tone(70, t + 0.55, 0.8, 'sine', 0.8, 28); noise(t + 0.55, 0.6, 0.4, 'lowpass', 2000, 120, { wet:0.5 }); [784, 1175, 1568].forEach((f, q) => bell(f, t + 0.55 + q*0.04, 0.7, 0.06)); crowdSnd('cheer', t + 0.6); break;
+    case 'pet': { const id = w || '', big = id === 'ours' || id === 'grizzly', cat = id === 'chat', deer = id === 'biche';
+      if (big) { tone(95*pv, t, 0.5, 'sawtooth', 0.28, 60, { ft:'lowpass', f:420, vib:22, vd:0.06 }); noise(t, 0.45, 0.14, 'bandpass', 300, 200, { q:2 }); }
+      else if (cat) { tone(520*pv, t, 0.42, 'sawtooth', 0.14, 880, { ft:'bandpass', f:1500, q:3, vib:6, vd:0.03, at:0.06 }); tone(880*pv, t + 0.2, 0.25, 'sawtooth', 0.1, 460, { ft:'bandpass', f:1700, q:3, vib:6 }); }
+      else if (deer) { tone(420*pv, t, 0.3, 'sawtooth', 0.1, 360, { ft:'bandpass', f:900, q:3, vib:28, vd:0.05 }); }
+      else { for (let q = 0; q < 2; q++) { tone((330 - q*30)*pv, t + q*0.16, 0.13, 'sawtooth', 0.2, 190, { ft:'bandpass', f:900, q:2.5 }); noise(t + q*0.16, 0.05, 0.08, 'bandpass', 1500, 900); } }
+      break; }
+    case 'cheer': crowdSnd('cheer', t); break;
+    case 'crack': for (let q = 0; q < 5; q++) noise(t + q*0.05 + r()*0.03, 0.03, 0.16, 'highpass', 3000 + r()*2500); noise(t, 0.3, 0.1, 'lowpass', 300, 900); break;
+    case 'cry': tone(150*pv, t, 0.5, 'sawtooth', 0.22, 210, { ft:'bandpass', f:800, q:2, vib:9, vd:0.04, at:0.05, wet:0.3 }); noise(t, 0.4, 0.14, 'bandpass', 1200, 700, { q:1.5, at:0.08 }); break;
+    case 'time': bell(220, t, 1.2, 0.2, [1, 1.5, 2.01, 3.2]); tone(55, t, 1.0, 'sine', 0.3, 40); [1500, 1100].forEach((f, q) => bell(f, t + 0.15 + q*0.15, 0.5, 0.04, [1, 2])); break;
+    case 'win': [392, 523, 659, 784].forEach((f, q) => { tone(f, t + q*0.12, q === 3 ? 0.9 : 0.24, 'sawtooth', 0.1, null, { ft:'lowpass', f:1800, wet:0.4, at:0.015 }); tone(f*2, t + q*0.12, q === 3 ? 0.9 : 0.24, 'triangle', 0.05, null, { wet:0.4 }); }); crowdSnd('cheer', t + 0.3); break;
+    case 'lose': [330, 311, 262].forEach((f, q) => tone(f*pv, t + q*0.22, q === 2 ? 0.7 : 0.26, 'sawtooth', 0.12, f*0.97, { ft:'lowpass', f:900, vib:5, vd:0.02, wet:0.3, at:0.03 })); break;
+    case 'level': [523, 659, 784, 1047, 1319].forEach((f, q) => { tone(f, t + q*0.08, 0.5, 'triangle', 0.12, null, { wet:0.4, at:0.01 }); bell(f*2, t + q*0.08, 0.5, 0.03, [1, 2.4]); }); crowdSnd('cheer', t + 0.2); break;
+    case 'pick': bell(880*pv, t, 0.25, 0.08, [1, 2.4]); tone(1320, t + 0.05, 0.12, 'sine', 0.06); break;
+    case 'rare': [784, 988, 1175, 1568].forEach((f, q) => bell(f, t + q*0.06, 0.6, 0.07)); noise(t, 0.4, 0.05, 'highpass', 6000, null, { at:0.15 }); break;
   }
+}
+// foule : bruit filtré qui monte et retombe (la voix est suggérée par un filtre à formants, sans échantillon)
+function crowdSnd(kind, t){
+  if (!AC || !MASTER) return;
+  if (kind === 'cheer') { noise(t, 1.3, 0.22, 'bandpass', 900, 1500, { q:0.9, at:0.35, wet:0.35 }); noise(t, 1.1, 0.14, 'bandpass', 2200, 1800, { q:1.2, at:0.3 }); }
+  else if (kind === 'oh') { tone(330, t, 0.45, 'sawtooth', 0.04, 270, { ft:'bandpass', f:700, q:2, at:0.12, wet:0.4 }); noise(t, 0.4, 0.1, 'bandpass', 800, 600, { q:1.2, at:0.12 }); }
+  else if (kind === 'gasp') { noise(t, 0.5, 0.14, 'bandpass', 1500, 900, { q:1.5, at:0.15, wet:0.4 }); tone(260, t + 0.1, 0.5, 'sawtooth', 0.04, 200, { ft:'bandpass', f:600, q:2, at:0.2 }); }
 }
 // Joue un combat. tok : identifiant de la démo (le combat s'arrête dès qu'elle est annulée).
 // « Passer » saute directement au résultat.
