@@ -1164,20 +1164,20 @@ for (const k in PETROLE) UPG[k] = [1, 2, 3];
 // Arme + sort élémentaire : l'arme garde son nom et gagne un effet (b.imb). Animal + sort élémentaire : idem (b.pimb).
 // Le niveau de Forge exigé suit la rareté de la carte la plus rare des deux.
 const FUSR = [
-  { id:'f_tornfeu',    a:'tornade', b:'feu',     n:'Tornade de feu',   ev:'tornado', fx:'fire', c:14, k:1.9,  bn:1, pets:[6, 10], col:'#ff8a3c', d:'Un entonnoir de flammes frappe l’adversaire, l’enflamme et malmène ses animaux.' },
-  { id:'f_tornglace',  a:'tornade', b:'givre',   n:'Tornade de givre', ev:'tornado', fx:'ice',  c:12, k:1.7,  fz:1, pets:[6, 10], col:'#9fe3ff', d:'Un tourbillon glacial : l’adversaire est gelé et perd son tour.' },
-  { id:'f_tornpoison', a:'tornade', b:'poison',  n:'Nuée toxique',     ev:'tornado', fx:'tox',  c:12, k:1.6,  tx:1, pets:[8, 12], col:'#9be15d', d:'Une tornade de gaz verdâtre : empoisonne l’adversaire et fait souffrir ses animaux.' },
-  { id:'f_tempete',    a:'tornade', b:'eclair',  n:'Tempête',          ev:'tornado', fx:'bolt', c:16, k:2.0,  sn:0.4, pets:[6, 10], col:'#c8b6ff', d:'Une tornade chargée d’éclairs : 40 % de chance d’assommer l’adversaire.' },
-  { id:'f_foudreglace',a:'eclair',  b:'givre',   n:'Foudre glacée',    ev:'bolt',    fx:'ice',  c:12, k:1.75, fz:1, col:'#a8e8ff', d:'Un éclair givrant : gros dégâts et gel garanti.' },
-  { id:'f_foudretox',  a:'eclair',  b:'poison',  n:'Foudre toxique',   ev:'bolt',    fx:'tox',  c:11, k:1.6,  tx:1, sn:0.35, col:'#d4f06a', d:'La foudre empoisonne l’adversaire et l’assomme une fois sur trois.' },
-  { id:'f_gaz',        a:'poison',  b:'feu',     n:'Gaz explosif',     ev:'bomb',    fx:'gas',  c:13, k:1.55, tx:1, bn:1, pets:[4, 8], col:'#c8e86a', d:'Une explosion de gaz : dégâts, poison et brûlure à la fois.' },
-  { id:'f_bombeglace', a:'bombe',   b:'givre',   n:'Bombe cryogénique',ev:'bomb',    fx:'ice',  c:13, k:1.6,  fz:1, pets:[4, 8], col:'#9fe3ff', d:'Une bombe qui explose en éclats de glace : l’adversaire est gelé.' },
-  { id:'f_bombeimp',   a:'bombe',   b:'eclair',  n:'Bombe à impulsion',ev:'bomb',    fx:'bolt', c:14, k:1.7,  sn:0.6, pets:[4, 8], col:'#ffe66b', d:'Une bombe électrique : 60 % de chance d’assommer l’adversaire.' },
-  { id:'f_brume',      a:'poison',  b:'givre',   n:'Brume glaciale',   ev:'ice',     fx:'tox',  c:9,  k:1.3,  fz:1, tx:1, col:'#a8e8d0', d:'Une brume qui gèle et empoisonne.' },
-  { id:'f_cometeglace',a:'meteore', b:'givre',   n:'Comète de glace',  ev:'meteor',  fx:'ice',  c:18, k:2.4,  fz:1, once:1, col:'#9fe3ff', d:'Une comète glacée s’écrase : énormes dégâts et gel garanti. Une fois par combat.' },
-  { id:'f_cometeorage',a:'meteore', b:'eclair',  n:'Comète orageuse',  ev:'meteor',  fx:'bolt', c:18, k:2.4,  sn:0.7, once:1, col:'#ffe66b', d:'Un météore électrique : 70 % de chance d’assommer. Une fois par combat.' },
-  { id:'f_feuvamp',    a:'vampire', b:'feu',     n:'Feu vampirique',   ev:'fire',    fx:'vamp', c:12, k:1.6,  bn:1, lh:0.5, col:'#ff6a8a', d:'Une boule de feu qui brûle et te rend la moitié des dégâts en vie.' },
-  { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:9,  k:1.3,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
+  { id:'f_tornfeu',    a:'tornade', b:'feu',     n:'Tornade de feu',   ev:'tornado', fx:'fire', c:24, k:3.32,  bn:1, pets:[6, 10], col:'#ff8a3c', d:'Un entonnoir de flammes frappe l’adversaire, l’enflamme et malmène ses animaux.' },
+  { id:'f_tornglace',  a:'tornade', b:'givre',   n:'Tornade de givre', ev:'tornado', fx:'ice',  c:21, k:2.98,  fz:1, pets:[6, 10], col:'#9fe3ff', d:'Un tourbillon glacial : l’adversaire est gelé et perd son tour.' },
+  { id:'f_tornpoison', a:'tornade', b:'poison',  n:'Nuée toxique',     ev:'tornado', fx:'tox',  c:21, k:2.8,  tx:1, pets:[8, 12], col:'#9be15d', d:'Une tornade de gaz verdâtre : empoisonne l’adversaire et fait souffrir ses animaux.' },
+  { id:'f_tempete',    a:'tornade', b:'eclair',  n:'Tempête',          ev:'tornado', fx:'bolt', c:28, k:3.5,  sn:0.4, pets:[6, 10], col:'#c8b6ff', d:'Une tornade chargée d’éclairs : 40 % de chance d’assommer l’adversaire.' },
+  { id:'f_foudreglace',a:'eclair',  b:'givre',   n:'Foudre glacée',    ev:'bolt',    fx:'ice',  c:21, k:3.06, fz:1, col:'#a8e8ff', d:'Un éclair givrant : gros dégâts et gel garanti.' },
+  { id:'f_foudretox',  a:'eclair',  b:'poison',  n:'Foudre toxique',   ev:'bolt',    fx:'tox',  c:19, k:2.8,  tx:1, sn:0.35, col:'#d4f06a', d:'La foudre empoisonne l’adversaire et l’assomme une fois sur trois.' },
+  { id:'f_gaz',        a:'poison',  b:'feu',     n:'Gaz explosif',     ev:'bomb',    fx:'gas',  c:23, k:2.71, tx:1, bn:1, pets:[4, 8], col:'#c8e86a', d:'Une explosion de gaz : dégâts, poison et brûlure à la fois.' },
+  { id:'f_bombeglace', a:'bombe',   b:'givre',   n:'Bombe cryogénique',ev:'bomb',    fx:'ice',  c:23, k:2.8,  fz:1, pets:[4, 8], col:'#9fe3ff', d:'Une bombe qui explose en éclats de glace : l’adversaire est gelé.' },
+  { id:'f_bombeimp',   a:'bombe',   b:'eclair',  n:'Bombe à impulsion',ev:'bomb',    fx:'bolt', c:24, k:2.98,  sn:0.6, pets:[4, 8], col:'#ffe66b', d:'Une bombe électrique : 60 % de chance d’assommer l’adversaire.' },
+  { id:'f_brume',      a:'poison',  b:'givre',   n:'Brume glaciale',   ev:'ice',     fx:'tox',  c:16, k:2.27,  fz:1, tx:1, col:'#a8e8d0', d:'Une brume qui gèle et empoisonne.' },
+  { id:'f_cometeglace',a:'meteore', b:'givre',   n:'Comète de glace',  ev:'meteor',  fx:'ice',  c:32, k:4.2,  fz:1, once:1, col:'#9fe3ff', d:'Une comète glacée s’écrase : énormes dégâts et gel garanti. Une fois par combat.' },
+  { id:'f_cometeorage',a:'meteore', b:'eclair',  n:'Comète orageuse',  ev:'meteor',  fx:'bolt', c:32, k:4.2,  sn:0.7, once:1, col:'#ffe66b', d:'Un météore électrique : 70 % de chance d’assommer. Une fois par combat.' },
+  { id:'f_feuvamp',    a:'vampire', b:'feu',     n:'Feu vampirique',   ev:'fire',    fx:'vamp', c:21, k:2.8,  bn:1, lh:0.5, col:'#ff6a8a', d:'Une boule de feu qui brûle et te rend la moitié des dégâts en vie.' },
+  { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:16, k:2.27,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
 ];
 const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
 const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }]));
@@ -4101,7 +4101,7 @@ const DOM = [
   { k:'sal', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
   { k:'dor', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'arm', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
-  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes très rares : météore, fouet, hallebarde, panthère, ours…', 'Débloque aussi les cartes légendaires : grizzly, poêle, poireau…', 'Une fusion garde le niveau le plus haut des cartes, et les armes et animaux imprégnés montent d’un niveau.'] },
+  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes très rares : météore, fouet, hallebarde, panthère, ours…', 'Débloque aussi les cartes légendaires : grizzly, poêle, poireau…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'che', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
@@ -5972,7 +5972,7 @@ function domHtml(){
   return `<div class="box"><p><b>${pts} point${pts > 1 ? 's' : ''}</b> <span class="small dim">à dépenser</span></p>
     <details class="fdet"><summary>Comment ça marche ?</summary><p class="small dim">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Passer un bâtiment au niveau N coûte N + 1 points. Tu peux tout reprendre, gratuitement.</p></details></div>
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
-      return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(domMax() - L)}</span></h3>
+      return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(Math.max(0, domMax() - L))}</span></h3>
         <p class="small"${L ? '' : ' hidden'}>${L ? `<b>Actuel :</b> ${d.d[L - 1]}` : ''}</p>
         ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : '<p class="small win">✔ Niveau maximum</p>'}</div>`; }).join('')}</div>
     ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}
@@ -5980,7 +5980,7 @@ function domHtml(){
 }
 function fuseDo(b, r){
   if (!b.sk.includes(r.a) || !b.sk.includes(r.b) || b.sk.includes(r.id)) return false;
-  const la = lvOf(b, r.a), lb = lvOf(b, r.b), start = domLv('for') >= 5 ? Math.max(la, lb) : Math.min(la, lb);
+  const la = lvOf(b, r.a), lb = lvOf(b, r.b), start = Math.min(MAXLV, Math.max(la, lb) + (domLv('for') >= 5 ? 1 : 0));
   b.sk = b.sk.filter(k => k !== r.a && k !== r.b); b.lv = b.lv || {}; delete b.lv[r.a]; delete b.lv[r.b];
   b.sk.push(r.id); b.lv[r.id] = start; b.fus = b.fus || {}; b.fus[r.id] = { la, lb }; return true;
 }
@@ -6013,12 +6013,19 @@ function fuseOpts(b){
   }
   return o;
 }
+// gain de potentiel d'une fusion / imprégnation : on l'applique à une copie du cogneur
+function fusePot(b, x){
+  const c = { name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})) };
+  if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
+  return potential(c) - potential(b);
+}
+const fusePd = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
-  if (x.t === 'ss') { const r = x.r, st0 = FL >= 5 ? Math.max(lvOf(b, r.a), lvOf(b, r.b)) : Math.min(lvOf(b, r.a), lvOf(b, r.b));
-    return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small></span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
+  if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));
+    return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
   const wp = x.t === 'wp', sl = lvOf(b, x.e), l0 = FL >= 5 ? Math.min(MAXLV, sl + 1) : sl;
-  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0)}${wp ? ', et +' + Math.round((0.05 + 0.05*l0)*100) + ' % de dégâts' : ''}. Le sort ${esc(SK[x.e].n)} est absorbé.</small></span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
+  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0)}${wp ? ', et +' + Math.round((0.05 + 0.05*l0)*100) + ' % de dégâts' : ''}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
 }
 function forgeHtml(){
   const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
@@ -6121,7 +6128,7 @@ function refRival(i, lvl){
   return REF.get(k);
 }
 function potential(b){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd]);
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (POT.has(key)) return POT.get(key);
   const orig = Math.random; let w = 0;
   try { for (let i = 0; i < 50; i++) { const r = refRival(i, Math.max(1, b.lvl - 1 + (i % 3))); for (let k = 0; k < 3; k++) { Math.random = seeded(hash('duel' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
