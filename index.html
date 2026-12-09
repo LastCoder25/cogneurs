@@ -147,7 +147,7 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
-.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}
+.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px}
 @media(max-width:640px){.pick3s{grid-template-columns:1fr;gap:8px}.pick3{padding:10px;gap:5px}.p3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;font-size:12.5px}.p3s{grid-template-columns:repeat(4,auto)}}
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
 .htile:hover{transform:translateY(-2px);border-color:#7a5a74}
@@ -4974,23 +4974,23 @@ function ficheHtml(){
       <button type="button" id="retire" ${busy ? 'disabled' : ''}>Mettre à la retraite</button></div>` : ''}`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && (leg.lvl >= 10 || rarOf(k) <= 1));
-let legSel = 0, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
+let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
 const legMax = () => unl('her2') ? 2 : 1;
 function legacyHtml(){
   const legs = st.legacy; if (!legs.length) return '';
-  if (legSel >= legs.length) legSel = 0;
+  if (legSel >= legs.length) legSel = -1;
   const leg = legSel >= 0 ? legs[legSel] : null, ks = leg ? legSk(leg) : [];
-  legPicks = legPicks.filter(k => ks.includes(k)).slice(0, legMax()); if (leg && !legPicks.length && ks[0]) legPicks = [ks[0]];
+  legPicks = legPicks.filter(k => ks.includes(k)).slice(0, legMax());
   const keep = leg && leg.lvl >= 10;
-  return `<div class="legacy"><h3>Héritage</h3>
+  return `<div class="legacy"><h3>Héritage <span class="small dim">(facultatif)</span></h3>
     <div class="seg anc" role="group" aria-label="Ancêtre">${legs.map((l, i) => `<button type="button" data-anc="${i}" aria-pressed="${i === legSel}">${esc(l.from)} <span class="dim small">niv. ${l.lvl}</span></button>`).join('')}<button type="button" data-anc="-1" aria-pressed="${legSel < 0}">Sans héritage</button></div>
-    ${leg ? `<p class="small dim" style="margin:6px 0 8px">${leg.fem ? 'Retraitée' : 'Retraité'} au niveau ${leg.lvl}. Ton nouveau cogneur reprend ${legMax() > 1 ? '<strong>une ou deux</strong> de ses compétences (double héritage)' : 'une de ses compétences'}${keep ? ', <strong>jusqu’au niveau 2</strong> (ancêtre de niveau 10 ou plus)' : ' (au niveau 1 ; jusqu’au niveau 2 si l’ancêtre avait atteint le niveau 10)'}.</p>
+    ${leg ? `<p class="small dim" style="margin:6px 0 8px"><strong style="color:var(--gold)">${legPicks.length ? '✔ Compétence choisie.' : 'Touche la compétence à transmettre :'}</strong> ${leg.fem ? 'Retraitée' : 'Retraité'} au niveau ${leg.lvl}. Ton nouveau cogneur reprend ${legMax() > 1 ? '<strong>une ou deux</strong> de ses compétences (double héritage)' : 'une de ses compétences'}${keep ? ', <strong>jusqu’au niveau 2</strong> (ancêtre de niveau 10 ou plus)' : ' (au niveau 1 ; jusqu’au niveau 2 si l’ancêtre avait atteint le niveau 10)'}.</p>
       <div class="picks">${ks.map(k => { const v = SK[k], R = RAR[rarOf(k)], cb = COMBOS.filter(c => c.a === k || c.b === k), L = keep && leg.lv && leg.lv[k] > 1 ? Math.min(2, leg.lv[k]) : 1;
         return `<button type="button" class="pickl" data-l="${k}" aria-pressed="${legPicks.includes(k)}" style="--rc:${R.c}">
           <span class="pk">${esc(v.k)} <span class="rb">${R.n}</span>${L > 1 ? ` <span class="lvs">niv. ${L}</span>` : ''}</span>
           <span class="pn" style="color:${v.c}">${esc(v.n)}</span>
           <span class="pd">${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}</span>
-          ${cb.length ? `<span class="pc">Combos possibles : ${cb.map(c => `${esc(c.n)} (avec ${esc(SK[c.a === k ? c.b : c.a].n)})`).join(', ')}</span>` : ''}</button>`; }).join('') || '<p class="small dim">Aucune compétence transmissible.</p>'}</div>` : '<p class="small dim" style="margin-top:6px">L’héritage reste disponible pour un prochain cogneur.</p>'}</div>`;
+          ${cb.length ? `<span class="pc">Combos possibles : ${cb.map(c => `${esc(c.n)} (avec ${esc(SK[c.a === k ? c.b : c.a].n)})`).join(', ')}</span>` : ''}</button>`; }).join('') || '<p class="small dim">Aucune compétence transmissible.</p>'}</div>` : '<p class="small dim" style="margin-top:6px">Pas d’héritage : l’ancêtre restera disponible pour un prochain cogneur.</p>'}</div>`;
 }
 let mkSeed = null;
 const mkSex = () => { if (st.sex !== 'f' && st.sex !== 'm') { st.sex = rnd() < 0.5 ? 'f' : 'm'; } return st.sex; };
@@ -5008,9 +5008,10 @@ function createHtml(){
       <div class="mkopt"><h3>Apparence</h3><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
       <p class="small dim" id="mkhint" hidden></p></div></div>
-    <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button><button class="go" type="submit" id="mkgo">Créer</button></form>
-    ${st.legacy.length ? `<p class="small" style="color:var(--gold)">Héritage : ${legSel >= 0 && st.legacy[legSel] ? `une compétence de <strong>${esc(st.legacy[legSel].from)}</strong>` : 'aucun'} · <button type="button" class="legl" onclick="this.closest('.tabbody').querySelector('.legacy').scrollIntoView({behavior:'smooth',block:'start'})">choisir ↓</button></p>` : ''}
+    <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button></form>
+    <p class="small dim" id="mkhint2" hidden></p>
     ${legacyHtml()}
+    <button class="go mkcreate" type="submit" id="mkgo" form="mk">Créer</button>
 `;
 }
 const lvUnlHtml = b => { const L = b.lvl - (b.lvq || 0), u = LVSTEPS().find(t => t[0] === L), pr = L === PROT ? `<p class="lvun wait">⚠️ À partir de maintenant, ${RETN} défaites d’affilée envoient ${esc(b.name)} à la retraite. Choisis des combats Faciles quand la série s’allonge.</p>` : ''; if (!u) return pr;
@@ -5187,6 +5188,7 @@ function bindSide(R = bodyEl){
   if (form) form.addEventListener('submit', async ev => {
     ev.preventDefault(); const n = nmEl.value.trim().slice(0,14);
     if (!n) { const h = R.querySelector('#mkhint'); h.textContent = 'Donne-lui un nom, ou lance le dé 🎲 à côté du nom.'; h.hidden = false; h.classList.add('warnt'); nmEl.focus(); return; }
+    { const lg = legSel >= 0 ? st.legacy[legSel] : null; if (lg && !legPicks.filter(k => legSk(lg).includes(k)).length) { const h = R.querySelector('#mkhint2'); h.textContent = 'Choisis la compétence héritée ci-dessous, ou touche « Sans héritage ».'; h.hidden = false; h.classList.add('warnt'); const lb = R.querySelector('.legacy'); if (lb) lb.scrollIntoView({ behavior:'smooth', block:'center' }); return; } }
     if (form.dataset.done || !canCreate()) return; form.dataset.done = '1';
     const go = R.querySelector('#mkgo'); go.disabled = true; go.textContent = 'Création…';
     const sx = sexOf();
@@ -5202,12 +5204,13 @@ function bindSide(R = bodyEl){
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
       if (!pk && C.some(o => o.b.sk[0] === c.sk[0]) && k < 30) continue;
+      if (pk && C.some(o => styleOf(o.b) === styleOf(c)) && k < 30) continue;
       C.push({ b:c, pot });
     } } finally { Math.random = orig; }
     const b = await pickCandidate(C, pk);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
-    mkSeed = null; st.roster.push(prep(b)); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = 0; legPicks = []; stat('created'); tutoStep(1, 2);
+    mkSeed = null; st.roster.push(prep(b)); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
     checkAch({ b }); save();
     if (st.roster.length === 1) try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {}
     refresh(); reveal(b, pk);
@@ -5222,17 +5225,17 @@ function styleOf(b){
 }
 function pickCandidate(C, pk){
   return new Promise(res => {
-    const row = (l, v, base) => `<span class="pcs"><span>${l}</span><b>${v}</b></span>`;
+    const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
     const card = ({ b, pot }, i) => { const k = b.sk[0], rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
         <span class="p3st">${styleOf(b)}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
         ${b.sk[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk[1]] || ''} ${esc(SK[b.sk[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
-        <span class="p3s">${row('Vie', e.hp)}${row('Force', e.str)}${row('Agilité', e.agi)}${row('Vitesse', e.spd)}</span>
+        <span class="p3s">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4], m = Math.max(...sc); return row('Vie', e.hp, sc[0] === m) + row('Force', e.str, sc[1] === m) + row('Agilité', e.agi, sc[2] === m) + row('Vitesse', e.spd, sc[3] === m); })()}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 10px">Même apparence, ${C.length === 4 ? 'quatre' : 'trois'} profils au choix : statistiques et première compétence.</p>
+      <p class="small dim" style="margin:-4px 0 10px">Même apparence, ${C.length === 4 ? 'quatre' : 'trois'} profils au choix. ${pk ? 'Ton héritage fixe la compétence : seules les <b>statistiques</b> changent (la plus forte est en or).' : 'Ils diffèrent par leur <b>première compétence</b> et leurs <b>statistiques</b> (la plus forte est en or).'}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
     ovc.classList.add('wide');
@@ -6493,7 +6496,7 @@ function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, date:today(), heir:b.heir });
   if (legSk(b).length) st.legacy.unshift({ from:b.name, lvl:b.lvl, fem:!!b.look.fem, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) });
   st.legacy = st.legacy.slice(0, 12);
-  const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = 0; legPicks = [];
+  const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
   addRen((b.best || b.lvl)*5, `retraite de ${b.name}`);
 }
@@ -6554,8 +6557,10 @@ function sageHtml(b){
   const used = !st.test && st.sageDay === today();
   return `<div class="sage"><button type="button" id="sage" ${used ? 'disabled' : ''}>🧙 Consulter le vieux maître</button><span class="small dim">${used ? 'Revient demain.' : 'Estime le potentiel de chaque carte (1×/jour).'}</span></div>`;
 }
+// copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function potDelta(b, o){
-  const c = { lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), look:b.look, name:b.name };
+  const c = potClone(b);
   apply(c, o); return potential(c) - potential(b);
 }
 // Choix automatique : la carte qui fait le plus monter le potentiel (égalité : la première)
@@ -6575,7 +6580,7 @@ const autoCardsBtn = () => '';
 function bindAuto(){}
 function consultSage(){
   const b = me(); if (!b || !b.pending || b.sage || (!st.test && st.sageDay === today())) return;
-  const after = b.pending.map(o => { const c = { lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), look:b.look, name:b.name }; apply(c, o); return potential(c); });
+  const after = b.pending.map(o => { const c = potClone(b); apply(c, o); return potential(c); });
   b.sage = { now:potential(b), after }; st.sageDay = today(); stat('sage'); save();
   document.querySelectorAll('.lvx').forEach(x => { x.outerHTML = offersHtml(b); });
   bindOffers(document);
