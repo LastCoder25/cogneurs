@@ -1186,10 +1186,12 @@ Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'�
 const isFus = id => !!(SK[id] && SK[id].fus);
 // éléments qui peuvent imprégner une arme ou un animal
 const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
-const IMBP = { feu:[0.35, 0.45, 0.55], givre:[0.18, 0.24, 0.3], eclair:[0.18, 0.24, 0.3], poison:[0.45, 0.55, 0.65] };
+const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
 const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
 const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
-const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.05 + 0.05*i.l : 1; };
+const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.45 + 0.2*i.l : 1; };
+const pimbM = (f, id) => { const i = f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
+const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.45 + 0.2*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
 const UCH = { hit:14, crit:21, spell:18, taken:10, avoid:6, full:100 }; // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
@@ -1532,7 +1534,7 @@ function simulate(A, B){
       let h;
       if (rnd() < clamp(0.06 + (d.s.agi - p.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0), 0.03, 0.45)) h = { r:'dodge' };
       else if (rnd() < parry(d)) h = { r:'block' };
-      else h = { r:'hit', dmg:hurt(d, p.dmg*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak), crit:false };
+      else h = { r:'hit', dmg:hurt(d, p.dmg*pimbM(F[p.side].f, p.id)*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak), crit:false };
       const ow = F[p.side];
       { const pi = ow.f && ow.f.pimb && ow.f.pimb[p.id]; if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { d.frozen = true; h.frz = true; } else { d.stun = true; h.stun = true; } } } }
       if (PETROLE[p.id] === 'A' && p.lv >= 2 && h.r === 'hit' && d.hp > 0) { d.tox = Math.max(d.tox, p.lv === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(p.dmg*0.25))); h.tox = h.bleed = true; }
@@ -4908,7 +4910,7 @@ function skTipHtml(b, id){
     ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
     ${avg ? `<p class="kfoot">≈ : valeur moyenne, chaque coup varie un peu. Avant la défense de l’adversaire (Peau de pierre, esquive…).</p>` : ''}`;
 }
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l)}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id))}</span>` : ''}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id))}</span>` : ''}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skTilesHtml(b){
@@ -6001,7 +6003,7 @@ function unimbDo(b, kind, tgt){
   delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = im.sl; return true;
 }
 let forgeSel = null;
-const imbTxt = (e, l) => `${IMBTXT[e]} ${Math.round(IMBP[e][l - 1]*100)} % des coups`;
+const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(IMBP[e][l - 1]*100)} % des coups, et +${imbBonus(l, pet)} % de dégâts`;
 // toutes les fusions d'un cogneur : possibles (niveau de forge suffisant), verrouillées, déjà faites
 function fuseOpts(b){
   const FL = domLv('for'), o = { can:[], lock:[], has:[] };
@@ -6025,7 +6027,7 @@ function forgeLine(x, i, locked){
   if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));
     return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
   const wp = x.t === 'wp', sl = lvOf(b, x.e), l0 = FL >= 5 ? Math.min(MAXLV, sl + 1) : sl;
-  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0)}${wp ? ', et +' + Math.round((0.05 + 0.05*l0)*100) + ' % de dégâts' : ''}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
+  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0, !wp)}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
 }
 function forgeHtml(){
   const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
@@ -6037,7 +6039,7 @@ function forgeHtml(){
   const i = forgeSel, x = st.roster[i], o = fuseOpts(x);
   const has = o.has.map(h => h.t === 'ss'
     ? `<div class="fl"><span class="fln">${ICO[h.r.id]} <b>${esc(h.r.n)}</b> <small class="dim">niv. ${lvOf(x, h.r.id)}</small></span><button type="button" data-fu="dss:${i}:${h.r.id}">Défusionner</button></div>`
-    : `<div class="fl"><span class="fln">${ICO[h.w] || '•'} <b>${esc(SK[h.w].n)} ${ELEM[h.im.e].ic}</b> <small class="dim">niv. ${h.im.l} · ${imbTxt(h.im.e, h.im.l)}</small></span><button type="button" data-fu="d${h.t}:${i}:${h.w}">Défusionner</button></div>`).join('');
+    : `<div class="fl"><span class="fln">${ICO[h.w] || '•'} <b>${esc(SK[h.w].n)} ${ELEM[h.im.e].ic}</b> <small class="dim">niv. ${h.im.l} · ${imbTxt(h.im.e, h.im.l, h.t === 'an')}</small></span><button type="button" data-fu="d${h.t}:${i}:${h.w}">Défusionner</button></div>`).join('');
   const grp = (t, ic, L) => L.length ? `<h4 class="skg">${ic} ${t}</h4>${L.map(z => forgeLine(z, i, false)).join('')}` : '';
   return `<div class="box" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><button type="button" id="fback">← Les cogneurs</button>${head}</div>
     <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl}</span></p>
