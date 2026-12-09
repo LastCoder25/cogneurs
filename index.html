@@ -6113,7 +6113,7 @@ function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
-  const top = (t, sub = '') => `<div class="row hpg"><h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
+  const top = (t, sub = '') => `<div class="row hpg">${homeView === 'forge' ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
@@ -6303,7 +6303,7 @@ function bindHome(){
   paint(ovc);
   ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
   ovc.querySelectorAll('[data-hnew]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); closeOv(); special = 'create'; refresh(); }));
-  const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => openHome());
+  const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => (homeView === 'forge' ? showHome('domaine') : openHome()));
   const hr = ovc.querySelector('#hresume'); if (hr) hr.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(cur); });
   bindAuto(ovc, () => showHome('ecurie')); const rt = ovc.querySelector('#routine'); if (rt) rt.addEventListener('click', () => { ovc.classList.remove('wide'); runRoutine(); });
   const apa = ovc.querySelector('#apall'); if (apa) apa.addEventListener('click', () => { ovc.classList.remove('wide'); playAll(st.roster.slice()); });
