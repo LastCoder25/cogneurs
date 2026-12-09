@@ -6102,7 +6102,7 @@ function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
-  const top = (t, sub = '') => `<div class="row hpg">${homeView === 'ecurie' ? '' : '<button type="button" id="hback">← Retour</button>'}<h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
+  const top = (t, sub = '') => `<div class="row hpg"><h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
@@ -6282,7 +6282,7 @@ function openHome(v){
   if (!v && st.roster.length && !busy) v = 'ecurie';
   if (!v || v === 'hub') { homeOpen = false; if (st.roster.length) { ovc.classList.remove('wide'); selectSlot(cur); } else closeOv(); renderNav(); return; }
   homeView = v;
-  openOv(homeHtml(), { esc:() => openHome() }); homeOpen = true; ovc.classList.add('wide'); bindHome(); topLive(); renderNav();
+  openOv(homeHtml(), { esc:() => {} }); homeOpen = true; ovc.classList.add('wide'); bindHome(); topLive(); renderNav();
 }
 function topLive(){ const t = document.querySelector('.top'); if (t) t.inert = false; }
 function showHome(v){ if (v === 'hub') return openHome(); homeView = v; homeOpen = true; ovc.innerHTML = homeHtml(); ovEl.scrollTop = 0; bindHome(); renderNav(); const f = ovc.querySelector('#hback'); if (f) f.focus();
@@ -6597,7 +6597,7 @@ function renderNav(){
   coachMarks();
 }
 ovEl.addEventListener('mousedown', ev => { if (ev.target !== ovEl || !matchMedia('(hover:hover)').matches) return;
-  if (ovc.querySelector('#tnext, [data-o]')) return; if (homeOpen) openHome(); else if (ovEsc) ovEsc(); else closeOv(); });
+  if (ovc.querySelector('#tnext, [data-o]')) return; if (homeOpen) return; else if (ovEsc) ovEsc(); else closeOv(); });
 function openOv(html, opts = {}){ homeOpen = false;
   if (ovEl.hidden) ovOpener = document.activeElement; ovc.innerHTML = html; ovEl.hidden = false; ovEl.scrollTop = 0; ovEsc = opts.esc || null;
   BG().forEach(el => { el.inert = true; });
