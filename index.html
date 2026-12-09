@@ -4661,7 +4661,7 @@ function paint(root){
 }
 
 $('#ecu').addEventListener('click', () => { if (!(busy && st.roster.length)) openHome(st.roster.length ? 'ecurie' : undefined); });
-$('#xlist').addEventListener('click', () => { if (!busy && st.roster.length) openHome('ecurie'); });
+$('#xlist').addEventListener('click', () => { if (busy || !st.roster.length) return; if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); } openHome('ecurie'); });
 $('#fbtn').addEventListener('click', openFiche);
 $('#fprev').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
 $('#fnext').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + 1) % st.roster.length); });
@@ -6222,12 +6222,15 @@ function openInfo(k){
 const WELC = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien.'],
+  ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b> et au <b>Domaine</b>.'],
   ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu peux en avoir 3 dès le départ, et plus en montant de niveau d’entraîneur.`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon. Bonne nouvelle : <b>une défaite contre lui ne compte pas</b> pour la retraite.'],
   ['🔍', 'La loge et la fiche', 'Le bouton <b>🔍</b> dans l’arène montre tout ce que ton cogneur possède : armes, animaux, compétences. Touche un objet pour son détail. Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 4 bâtiments : salle, dortoir, armurerie, chenil. Pas de panique : tu peux tout reprendre pour choisir autrement.'],
+  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 5 bâtiments : salle, dortoir, armurerie, chenil et forge des sorts. Pas de panique : tu peux tout reprendre pour choisir autrement.'],
+  ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
+  ['🌐', 'Duels entre amis', 'Le bouton <b>🌐</b> en haut publie ton écurie au classement en ligne. Défie l’écurie d’un ami en choisissant ton cogneur et le sien, ou au hasard. Un duel est amical : ni gain, ni perte.'],
   ['🏆', 'Tournois et Panthéon', `Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Dès qu’un cogneur atteint le niveau ${PROT}, ${RETN} défaites d’affilée l’envoient au <b>Panthéon</b>… en léguant une compétence au suivant.`]
 ];
 let welcI = 0;
@@ -6257,7 +6260,7 @@ function coachHtml(where){
     1: where === 'create' && 'Choisis <b>féminin</b> ou <b>masculin</b> et touche <b>🎲 Autre visuel</b> pour changer d’apparence. Donne-lui ensuite un <b>nom</b> (le 🎲 à côté du champ en tire un au hasard), puis touche <b>Créer</b>.',
     2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde ses chances (Facile, Serré, Risqué) et son XP, puis touche <b>sa ligne</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde ses chances (Facile, Serré, Risqué) et son XP.')),
     3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` Il en revient un toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. L’XP remplit la barre : à chaque niveau, une nouvelle carte.`),
-    4: where === 'combat' && !busy && `Touche la <b>barre du bas</b>` + X(` : elle mène à tes <b>cogneurs</b>, aux <b>tournois</b> et au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'}.`)
+    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b> et au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'}.`)
   }[n];
   if (!T) return '';
   return `<div class="coach" role="note"><div class="row sp"><span class="cst">Tuto<span class="cxt"> · étape</span> ${n}/4</span>${where === 'level' ? '' : '<button type="button" class="cskip" data-tuto="skip">Passer<span class="cxt"> le tuto</span></button>'}</div><p>${T}</p>${n === 3 && where === 'combat' ? '<button type="button" class="go cnext" data-tuto="next">Compris →</button>' : ''}</div>`;
@@ -6265,7 +6268,7 @@ function coachHtml(where){
 function coachMarks(){
   document.querySelectorAll('.tpulse').forEach(el => el.classList.remove('tpulse'));
   if (!tutoOn() || (busy && st.roster.length)) return;
-  const sel = { 1:'#nm', 2:'#fsopen:not([disabled]), [data-f]:not([aria-disabled=true])', 4:'#bnav [data-nav=ecurie]' }[st.tuto];
+  const sel = { 1:'#nm', 2:'#fsopen:not([disabled]), [data-f]:not([aria-disabled=true])', 4:'#xlist' }[st.tuto];
   if (sel) document.querySelectorAll(sel).forEach(el => el.classList.add('tpulse'));
 }
 function tutoStep(from, to){ if (st.tuto === from) { st.tuto = to; if (to === 'done' || to === 3) st.tips.bat = 1; save(); } }
