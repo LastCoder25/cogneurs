@@ -6150,8 +6150,8 @@ function tilesHtml(){
   return order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
-    return `<button type="button" class="htile${i === cur ? ' on' : ''}${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
-      ${i === cur ? '<span class="tcur">En jeu</span>' : ''}<canvas data-home="${i}" width="240" height="240"></canvas>
+    return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
+      <canvas data-home="${i}" width="240" height="240"></canvas>
       <span class="tn" title="${esc(b.name)}">${esc(b.name)}</span><span class="tl">niv. ${b.lvl} · ⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}</span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
   }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(slots() - R.length) : '')
