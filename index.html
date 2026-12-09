@@ -816,6 +816,7 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 @media(max-width:360px){.ffrm{gap:1px}.ffrm i{width:9px;height:9px;font-size:7px}}
 /* Création sur petit écran en hauteur : aperçu à côté des choix, pour que le nom et « Créer » restent atteignables */
 @media (max-height:700px) and (max-width:899px) and (orientation:portrait){
+  #ovc .coach{padding:6px 10px;margin:0 0 6px;font-size:13px;line-height:1.3}#ovc .coach .cxt{display:none}
   body.creating .mkrow{flex-direction:row;align-items:center;gap:10px}
   body.creating .mkrow canvas{width:92px;height:101px}
   body.creating .mkopt{flex:1 1 0;gap:4px}
@@ -1127,6 +1128,7 @@ const SK = {
   ours:    { n:'Sanglier', k:'Animal', w:1, c:'#8a5a3c', pet:{ hp:46, dmg:8, agi:2, spd:3 }, d:'Un sanglier massif qui encaisse et renverse (46 PV).' },
   grizzly: { n:'Ours', k:'Animal', w:0.4, c:'#6b4a32', pet:{ hp:80, dmg:12, agi:2, spd:3 }, d:'Un ours énorme : il encaisse tout et frappe comme un mur (80 PV).' },
 };
+Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont pas des compétences
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poings:'👊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
@@ -4266,7 +4268,7 @@ function repair(x){
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
     if (b.lv && typeof b.lv !== 'object') b.lv = {};
-    for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !ELEM[v.e]) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
+    for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
@@ -4692,7 +4694,7 @@ function paint(root){
 }
 
 $('#ecu').addEventListener('click', () => { if (!(busy && st.roster.length)) openHome(st.roster.length ? 'ecurie' : undefined); });
-$('#xlist').addEventListener('click', () => { if (busy || !st.roster.length) return; if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); } openHome('ecurie'); });
+$('#xlist').addEventListener('click', () => { if (busy || !st.roster.length) return; if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); } keepScroll = true; openHome('ecurie'); });
 $('#fbtn').addEventListener('click', openFiche);
 $('#fprev').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
 $('#fnext').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + 1) % st.roster.length); });
@@ -5073,9 +5075,9 @@ function rulesHtml(){
       <li><b>${FIGHTS} jetons</b> par cogneur ; un jeton revient toutes les <b>2 h</b>. <span class="dim">Avec Régénération : 8 jetons, 1 h 30.</span></li>
       <li>Chaque adversaire affiche <b>tes chances</b>, estimées sur 80 combats simulés :
         <span class="rchips"><span class="est e2">Facile · 75 % et plus</span><span class="est e1">Serré · 40 à 74 %</span><span class="est e0">Risqué · moins de 40 %</span></span></li>
-      <li>Un combat rapporte de l’XP, sauf une défaite contre un adversaire de niveau inférieur. Un adversaire plus fort rapporte plus :</li></ul>
+      <li>Un combat rapporte de l’XP, sauf une victoire contre un adversaire de deux niveaux de moins (ou plus) et une défaite contre un adversaire de niveau inférieur. Un adversaire plus fort rapporte plus :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
-      <tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>1</td></tr></table>
+      <tr><td>niveau −2 ou moins</td><td>0</td><td>0</td></tr><tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>1</td></tr></table>
       <ul class="rul2"><li>La <b>première victoire du jour</b> de chaque cogneur compte <b>double</b> : une défaite ne l’utilise pas.</li>
       ${unl('auto5') ? `<li><b>⚡ Jouer les jetons</b> enchaîne les combats, <b>un après l’autre</b>, dans l’arène. ${unl('skip') ? '<b>Passer</b> accélère le combat en cours, ' : ''}<b>⏹ Arrêter</b> stoppe la série. Elle s’arrête à chaque niveau gagné et avant tout risque de retraite.</li>` : unl('skip') ? '<li><b>Passer</b> accélère le combat en cours.</li>' : ''}
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, chances, résultat.</li></ul>`)}
@@ -5466,7 +5468,7 @@ function readSave(code){
   const m = /CGN1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   try { const v = JSON.parse(b64d(m[1])); return v && Array.isArray(v.roster) ? v : null; } catch (_) { return null; }
 }
-const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd }));
+const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, i:b.imb || {}, p:b.pimb || {} }));
 function readFighter(code){
   const m = /CGB1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   let o; try { o = JSON.parse(b64d(m[1])); } catch (_) { return null; }
@@ -5474,7 +5476,8 @@ function readFighter(code){
   const nm0 = o.n.trim().slice(0, 14), name = nm0 && !badName(nm0) ? nm0 : 'Inconnu', num = (v, a, z) => clamp(Math.round(Number(v) || a), a, z);
   const sk = [...new Set(Array.isArray(o.sk) ? o.sk.filter(id => typeof id === 'string' && SK[id]) : [])];
   const lv = {}; if (o.lv && typeof o.lv === 'object') for (const id of sk) if (canUp(id) && Number(o.lv[id]) > 1) lv[id] = num(o.lv[id], 1, MAXLV);
-  return { name, look:lookFor(name, o.f ? 'f' : 'm'), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), w:0, l:0 };
+  const im = {}, pm = {}; for (const [src, dst] of [[o.i, im], [o.p, pm]]) if (src && typeof src === 'object') for (const id of sk) { const v = src[id]; if (v && typeof v === 'object' && Object.hasOwn(ELEM, v.e)) dst[id] = { e:v.e, l:num(v.l, 1, 3), sl:num(v.sl, 1, 3) }; }
+  return { name, imb:im, pimb:pm, look:lookFor(name, o.f ? 'f' : 'm'), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), w:0, l:0 };
 }
 // ---------- Tournois et défis : blocs sous la liste d'adversaires ----------
 const weekKey = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -5643,8 +5646,8 @@ function fightLogHtml(b){
 function histAdd(x, o){ x.tHist = [Object.assign({ d:today() }, o), ...(x.tHist || [])].slice(0, 40); }
 const HMOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const histDate = d => { const [y, m, j] = d.split('-').map(Number), dt = new Date(y, m - 1, j); return `${['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][dt.getDay()]} ${j} ${HMOIS[m - 1]}`; };
-const histRes = (x, h) => h.n != null ? `🔥 ${h.n} adversaire${h.n > 1 ? 's' : ''} battu${h.n > 1 ? 's' : ''}${h.w ? ' : épreuve réussie' : ''}` : h.w ? (h.boss ? '🏅 Victoire' : '🥇 Vainqueur') : h.boss ? 'Défaite' : `${gx(x, 'Éliminé', 'Éliminée')} en ${h.r}`;
-function histList(x, h, who){ return `<li class="hst${h.w ? ' hw' : ''}"><span class="hd">${histDate(h.d)}${who ? ` · <b>${esc(x.name)}</b>` : ''}</span><span class="ht">${h.i} ${esc(h.t)}${h.tm ? ' <small>(équipe)</small>' : ''}</span><span class="hr">${histRes(x, h)}</span></li>`; }
+const histRes = (x, h) => h.n != null ? `🔥 ${+h.n || 0} adversaire${h.n > 1 ? 's' : ''} battu${h.n > 1 ? 's' : ''}${h.w ? ' : épreuve réussie' : ''}` : h.w ? (h.boss ? '🏅 Victoire' : '🥇 Vainqueur') : h.boss ? 'Défaite' : `${gx(x, 'Éliminé', 'Éliminée')} en ${esc(h.r)}`;
+function histList(x, h, who){ return `<li class="hst${h.w ? ' hw' : ''}"><span class="hd">${histDate(h.d)}${who ? ` · <b>${esc(x.name)}</b>` : ''}</span><span class="ht">${esc(h.i)} ${esc(h.t)}${h.tm ? ' <small>(équipe)</small>' : ''}</span><span class="hr">${histRes(x, h)}</span></li>`; }
 let backTours = false, lvBack = false, tourLoss = null, tourQueue = [], routineOn = false, rtStat = null;
 const apPicked = new Map(); // cartes choisies par l'auto pendant la série en cours (b.last est remis à null au combat suivant)
 // file des tournois individuels du jour (du jour + coupe/événement du jour, hors catégorie et endurance)
@@ -5963,7 +5966,7 @@ async function exhibition(foe){
 function idle(){ const b = me(); if (!b) return; setFighters(b); hint.textContent = b.fights ? 'Choisis un adversaire' : ''; renderHeroPills(); }
 // ---------- accueil : tous les cogneurs ----------
 // ---------- accueil : tuiles d'accès (cogneurs, tournois, progression, panthéon, règles) ----------
-let homeView = 'hub';
+let homeView = 'hub', ecuScroll = 0, keepScroll = false;
 function evPlayable(E){
   const ok = st.roster.filter(x => !x.pending && okL(x, E.id));
   if (!unl(E.u) || (MEV.includes(E) ? !E.on() : evToday() !== E)) return false;
@@ -6004,7 +6007,7 @@ function domHtml(){
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
       return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(Math.max(0, domMax() - L))}</span></h3>
         <p class="small"${L ? '' : ' hidden'}>${L ? `<b>Actuel :</b> ${d.d[L - 1]}` : ''}</p>
-        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && L ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
+        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
     ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}`;
 }
 function fuseDo(b, r){
@@ -6016,7 +6019,7 @@ function fuseDo(b, r){
 function defuseDo(b, r){
   if (!b.sk.includes(r.id)) return false;
   const f = (b.fus && b.fus[r.id]) || { la:1, lb:1 }; b.sk = b.sk.filter(k => k !== r.id); b.lv = b.lv || {}; delete b.lv[r.id];
-  for (const [k, L] of [[r.a, f.la], [r.b, f.lb]]) { if (!b.sk.includes(k)) b.sk.push(k); if (L > 1) b.lv[k] = L; }
+  for (const [k, L] of [[r.a, f.la], [r.b, f.lb]]) { if (!b.sk.includes(k)) b.sk.push(k); if (L > 1) b.lv[k] = Math.max(b.lv[k] || 1, L); }
   if (b.fus) delete b.fus[r.id]; return true;
 }
 // imprégnation : une arme (kind 'imb') ou un animal (kind 'pimb') absorbe un sort élémentaire
@@ -6027,7 +6030,7 @@ function imbDo(b, kind, tgt, e){
 }
 function unimbDo(b, kind, tgt){
   const im = b[kind] && b[kind][tgt]; if (!im) return false;
-  delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = im.sl; return true;
+  delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = Math.max(b.lv[im.e] || 1, im.sl); return true;
 }
 let forgeSel = null;
 const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(Math.min(0.8, IMBP[e][l - 1] + (pet ? 0.1 : 0)) * 100)} % des ${pet ? 'morsures' : 'coups'}, et +${imbBonus(l, pet)} % de dégâts`;
@@ -6057,7 +6060,7 @@ function forgeLine(x, i, locked){
   return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Cette arme' : 'Cet animal'} ${imbTxt(x.e, l0, !wp)}. Le sort ${esc(SK[x.e].n)} est absorbé.</small>${locked ? '' : fusePd(b, x)}</span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}${x.need === 4 ? ' (entraîneur niv. 24)' : x.need === 5 ? ' (entraîneur niv. 30)' : ''}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
 }
 function forgeHtml(){
-  const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
+  const FL = domLv('for'); if (!FL && !st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
   const head = `<h3>🔥 Forge des sorts <span class="small dim">niveau ${FL}</span></h3>`;
   if (forgeSel == null || !st.roster[forgeSel]) { forgeSel = null;
     const tiles = st.roster.map((x, i) => { const o = fuseOpts(x); if (!o.can.length && !o.has.length) return '';
@@ -6280,7 +6283,7 @@ const WELC = () => [
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu peux en avoir 3 dès le départ, et plus en montant de niveau d’entraîneur.`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon. Bonne nouvelle : <b>une défaite contre lui ne compte pas</b> pour la retraite.'],
-  ['🔍', 'La loge et la fiche', 'Le bouton <b>🔍</b> dans l’arène montre tout ce que ton cogneur possède : armes, animaux, compétences. Touche un objet pour son détail. Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
+  ['🔍', 'La loge et la fiche', 'Touche <b>⚙</b> puis <b>🔍 Loge</b> : tu vois tout ce que ton cogneur possède : armes, animaux, compétences. Touche un objet pour son détail. Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
   ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 5 bâtiments : salle, dortoir, armurerie, chenil et forge des sorts. Pas de panique : tu peux tout reprendre pour choisir autrement.'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
   ['🌐', 'Duels entre amis', 'Le bouton <b>🌐</b> en haut publie ton écurie au classement en ligne. Défie l’écurie d’un ami en choisissant ton cogneur et le sien, ou au hasard. Un duel est amical : ni gain, ni perte.'],
@@ -6331,13 +6334,14 @@ function openHome(v){
   if (!v || v === 'hub') { homeOpen = false; if (st.roster.length) { ovc.classList.remove('wide'); selectSlot(cur); } else closeOv(); renderNav(); return; }
   homeView = v;
   openOv(homeHtml(), { esc:() => {} }); homeOpen = true; ovc.classList.add('wide'); bindHome(); topLive(); renderNav();
+  if (v === 'ecurie' && keepScroll) ovEl.scrollTop = ecuScroll; keepScroll = false;
 }
 function topLive(){ const t = document.querySelector('.top'); if (t) t.inert = false; }
 function showHome(v){ if (v === 'hub') return openHome(); homeView = v; homeOpen = true; ovc.innerHTML = homeHtml(); ovEl.scrollTop = 0; bindHome(); renderNav(); const f = ovc.querySelector('#hback'); if (f) f.focus();
 }
 function bindHome(){
   paint(ovc);
-  ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
+  ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { if (homeView === 'ecurie') ecuScroll = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
   ovc.querySelectorAll('[data-hnew]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); closeOv(); special = 'create'; refresh(); }));
   const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => (homeView === 'forge' ? showHome('domaine') : openHome()));
   const hr = ovc.querySelector('#hresume'); if (hr) hr.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(cur); });
@@ -6691,7 +6695,7 @@ async function showToast(r){
   if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
-  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'À la retraite' : win ? 'Victoire !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>` + achHtml();
+  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'À la retraite' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>` + achHtml();
   if (ups && !retired) {
     levelFx();
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
@@ -6872,7 +6876,7 @@ function duelPick(row){
     <label class="small" for="dfo">Son cogneur</label><select id="dfo" style="width:100%;min-height:44px;margin:4px 0 10px;font:700 16px Nunito,sans-serif"><option value="r" selected>🎲 Au hasard</option>${opt(foes)}</select>
     <div class="row" style="gap:8px"><button type="button" class="go" id="dgo" data-autofocus>Lancer le duel</button><button type="button" id="dno">Retour</button></div></div>`, { esc:openOnline });
   ovc.querySelector('#dno').addEventListener('click', openOnline);
-  ovc.querySelector('#dgo').addEventListener('click', () => { const m = ovc.querySelector('#dmy').value, f = ovc.querySelector('#dfo').value;
+  ovc.querySelector('#dgo').addEventListener('click', ev => { ev.currentTarget.disabled = true; const m = ovc.querySelector('#dmy').value, f = ovc.querySelector('#dfo').value;
     duelOnline(row, m === 'r' ? Math.floor(Math.random() * st.roster.length) : +m, foes[f === 'r' ? Math.floor(Math.random() * foes.length) : +f]); });
 }
 async function duelOnline(row, idx, foe){
