@@ -2432,7 +2432,8 @@ function drawPet(p, now){
   if (p.sleep) g.translate(0, legH - 2); // couché dans la loge : pattes repliées sous le corps
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const wk = Math.sin(p.walk)*0.55, br = Math.sin(now*(p.sleep ? 0.0025 : 0.006) + p.ph)*(p.sleep ? 1.6 : 1);
-  const leg = (x, a, far) => { if (p.sleep) return; g.save(); g.translate(x, by + 4); g.rotate(a); const lw = grz ? 17 : 11; rr(-lw/2, 0, lw, -by - 2, 6); g.fillStyle = far ? dark : body; g.fill(); g.stroke();
+  const leg = (x, a, far) => { if (p.sleep) return; g.save(); g.translate(x, by + 4); g.rotate(a); const lw = grz ? 17 : goat ? 8 : 11; rr(-lw/2, 0, lw, -by - 2, goat ? 3 : 6); g.fillStyle = far ? dark : body; g.fill(); g.stroke();
+    if (goat) { rr(-lw/2 - 0.5, -by - 9, lw + 1, 8, 2); g.fillStyle = far ? col('#2e2822') : col('#443b31'); g.fill(); g.stroke(); }
     if (grz) { const fy = -by - 4; ell(2, fy, 11, 5.5); g.fillStyle = far ? dark : body; g.fill(); g.stroke(); g.lineWidth = 1.3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(9 - i*0.5, fy - 4 + i*3.4); g.lineTo(15.5 - i*0.8, fy - 3 + i*3.8); g.lineTo(9 - i*0.5, fy - 0.6 + i*3.4); g.closePath(); g.fillStyle = col('#f3e6c8'); g.fill(); g.stroke(); } g.lineWidth = 3.2; }
     g.restore(); };
   leg(rx*0.55, -wk, true); leg(-rx*0.55, wk, true);
@@ -2440,7 +2441,7 @@ function drawPet(p, now){
   g.lineWidth = cat ? 5 : 7; g.strokeStyle = INK; g.beginPath();
   if (grz) { g.lineWidth = 3.2; ell(-rx - 1, by - 8, 8, 6.5); g.fillStyle = body; g.fill(); g.stroke(); }
   else if (bear) { g.lineWidth = 2.5; g.moveTo(-rx + 2, by - 6); g.bezierCurveTo(-rx - 10, by - 10, -rx - 4, by - 20, -rx - 12, by - 18); g.stroke(); }
-  else if (goat) { g.lineWidth = 3.2; ell(-rx - 1, by - 10, 5, 7); g.fillStyle = body; g.fill(); g.stroke(); }
+  else if (goat) { g.lineWidth = 3.2; g.beginPath(); g.moveTo(-rx + 6, by - ry*0.3); g.lineTo(-rx - 5, by - ry - 9); g.lineTo(-rx + 11, by - ry*0.75); g.closePath(); g.fillStyle = body; g.fill(); g.stroke(); }
   else if (fox || cat) {
     const wag = Math.sin(now*0.015 + p.ph)*5; g.lineWidth = 3.2;
     g.save(); g.translate(-rx + 4, by - 4); g.rotate(-0.5 + wag*0.02); ell(-16, -6, 18, fox ? 8 : 7); g.fillStyle = body; g.fill(); g.stroke();
@@ -2462,14 +2463,15 @@ function drawPet(p, now){
     g.strokeStyle = INK; g.lineWidth = 3.2;
   }
   g.fillStyle = 'rgba(255,255,255,.16)'; ell(4, by - ry*0.45, rx*0.6, ry*0.3); g.fill();
+  if (goat) { g.fillStyle = col('#b9ac94'); ell(-rx*0.35, by - ry*0.2 + br*0.6, rx*0.4, ry*0.55); g.fill(); }
   if (!cat && !bear) { g.fillStyle = fox ? col('#fff4e6') : light; ell(rx*0.35, by + ry*0.35, rx*0.35, ry*0.45); g.fill(); }
   if (deer) { g.fillStyle = col('#fff4e6'); for (const [sx, sy] of [[-14, -0.5], [-2, -0.2], [10, -0.6], [-8, 0.3]]) { ell(sx, by + ry*sy, 2.6, 2.2); g.fill(); } }
   if (tab) { g.lineWidth = 2.5; g.strokeStyle = dark; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i*9, by - ry + 1); g.lineTo(i*9 - 3, by - ry*0.1); g.stroke(); } g.strokeStyle = INK; g.lineWidth = 3.2; }
   if (boar) { g.lineWidth = 2.5; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i*8, by - ry + 2); g.lineTo(i*8 - 3, by - ry - 7); g.stroke(); } g.lineWidth = 3.2; }
   leg(rx*0.62, wk, false); leg(-rx*0.5, -wk, false);
   // tête
-  const hr = grz ? 21 : bear ? 18 : cat ? 13 : 14, hx = rx*0.86, hy = by - ry*0.55 - hr*0.4 + br + (p.sleep ? ry*0.75 + hr*0.25 : 0);
-  if (goat) { g.lineWidth = 4.5; g.strokeStyle = col('#8a7a5c'); for (const ex of [-0.45, 0.1]) { g.beginPath(); g.moveTo(hx + hr*ex, hy - hr*0.7); g.quadraticCurveTo(hx + hr*ex - 14, hy - hr*1.9, hx + hr*ex - 18, hy - hr*0.9); g.stroke(); } g.strokeStyle = INK; g.lineWidth = 3.2; }
+  const hr = grz ? 21 : bear ? 18 : goat ? 16 : cat ? 13 : 14, hx = rx*0.86, hy = by - ry*0.55 - hr*0.4 + br + (p.sleep ? ry*0.75 + hr*0.25 : 0);
+  if (goat) { for (const [ex, fr] of [[0.05, 1], [-0.3, 0]]) { const hx0 = hx + hr*ex, hy0 = hy - hr*0.65; g.beginPath(); g.moveTo(hx0, hy0); g.quadraticCurveTo(hx0 - hr*0.3, hy0 - hr*1.9, hx0 - hr*1.5, hy0 - hr*1.15); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); g.lineWidth = 5.4; g.strokeStyle = col(fr ? '#c9b88c' : '#a59670'); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = col('#7a6a48'); for (const t of [0.3, 0.5, 0.7]) { const q = (a, b, c) => (1 - t)*(1 - t)*a + 2*(1 - t)*t*b + t*t*c, x = q(hx0, hx0 - hr*0.3, hx0 - hr*1.5), y = q(hy0, hy0 - hr*1.9, hy0 - hr*1.15); g.beginPath(); g.moveTo(x - 2.6, y - 2); g.lineTo(x + 2.6, y + 2); g.stroke(); } } g.strokeStyle = INK; g.lineWidth = 3.2; }
   if (grz) {
     g.beginPath(); g.moveTo(hx - hr*0.75, hy + hr*0.35); g.lineTo(hx - hr*0.55, hy + hr*1.2); g.lineTo(hx - hr*0.15, hy + hr*0.8); g.lineTo(hx + hr*0.1, hy + hr*1.1); g.lineTo(hx + hr*0.3, hy + hr*0.6); g.closePath(); g.fillStyle = dark; g.fill(); g.stroke();
     for (const ex of [-0.55, 0.35]) { ell(hx + hr*ex, hy - hr*0.8, 8.5, 8.5); g.fillStyle = body; g.fill(); g.stroke(); g.fillStyle = col('#a07a5a'); ell(hx + hr*ex + 0.5, hy - hr*0.78, 4.6, 4.6); g.fill(); }
@@ -2479,21 +2481,24 @@ function drawPet(p, now){
   const open = p.bite > 0.3;
   g.save(); g.translate(hx + hr*0.75, hy + hr*0.3); g.rotate(open ? 0.35 : 0);
   ell(0, 0, hr*(grz ? 0.72 : 0.62), hr*(grz ? 0.52 : 0.42)); g.fillStyle = grz ? col('#cfa87c') : cat && !tab ? dark : fox || tab ? col('#fff4e6') : light; g.fill(); g.stroke(); g.restore();
+  if (goat) { g.save(); g.translate(hx + hr*0.95, hy + hr*0.32); g.rotate(open ? 0.3 : 0.05); rr(-hr*0.55, -hr*0.36, hr*1.2, hr*0.72, hr*0.3); g.fillStyle = col('#efe9da'); g.fill(); g.stroke(); g.restore(); }
   if (boar) { // groin et défenses
     g.save(); g.translate(hx + hr*1.25, hy + hr*0.3); ell(0, 0, 5, 7); g.fillStyle = col('#d98c8c'); g.fill(); g.stroke(); g.fillStyle = INK; ell(-1, -2.5, 1.2, 1.6); g.fill(); ell(-1, 2.5, 1.2, 1.6); g.fill(); g.restore();
     g.lineWidth = 2.5; g.fillStyle = '#fffbe8'; g.beginPath(); g.moveTo(hx + hr*0.8, hy + hr*0.6); g.quadraticCurveTo(hx + hr*1.2, hy + hr*0.7, hx + hr*1.1, hy + hr*0.05); g.lineTo(hx + hr*0.95, hy + hr*0.55); g.closePath(); g.fill(); g.stroke(); g.lineWidth = 3.2;
   }
-  if (goat) { g.beginPath(); g.moveTo(hx + hr*0.7, hy + hr*0.65); g.lineTo(hx + hr*0.85, hy + hr*1.5); g.lineTo(hx + hr*1.05, hy + hr*0.65); g.closePath(); g.fillStyle = col('#cfc6b0'); g.fill(); g.stroke(); }
+  if (goat) { g.beginPath(); g.moveTo(hx + hr*0.85, hy + hr*0.6); g.lineTo(hx + hr*1.0, hy + hr*1.95); g.lineTo(hx + hr*1.3, hy + hr*0.62); g.closePath(); g.fillStyle = col('#f4efe2'); g.fill(); g.stroke(); }
   if (open) { g.save(); g.translate(hx + hr*0.7, hy + hr*0.62); g.rotate(-0.25); ell(0, 0, hr*0.5, hr*0.22); g.fillStyle = col('#7a2230'); g.fill(); g.stroke(); g.restore(); }
-  g.fillStyle = INK; ell(hx + hr*(grz ? 1.4 : 1.3), hy + hr*(grz ? 0.1 : 0.18), grz ? 5.2 : 3.4, grz ? 4 : 2.8); g.fill();
+  g.fillStyle = INK; ell(hx + hr*(grz ? 1.4 : goat ? 1.55 : 1.3), hy + hr*(grz ? 0.1 : goat ? 0.2 : 0.18), grz ? 5.2 : 3.4, grz ? 4 : 2.8); g.fill();
   if (p.sleep) { g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(hx + hr*0.4, hy - hr*0.22, 3.4, 0.25, Math.PI - 0.25); g.stroke(); g.lineWidth = 3.2; }
+  else if (goat) { g.fillStyle = '#f2d04a'; ell(hx + hr*0.4, hy - hr*0.2, 4.2, 3.4); g.fill(); g.lineWidth = 1.6; g.stroke(); g.fillStyle = INK; ell(hx + hr*0.4, hy - hr*0.2, 3.2, 1.1); g.fill(); g.lineWidth = 3.2; }
   else if (cat || fox) { g.fillStyle = '#ffd23f'; ell(hx + hr*0.38, hy - hr*0.18, 3.6, 3.2); g.fill(); g.fillStyle = INK; ell(hx + hr*0.45, hy - hr*0.18, 1.1, 2.8); g.fill(); }
   else { g.fillStyle = INK; ell(hx + hr*0.38, hy - hr*0.2, 2.5, 3); g.fill(); g.fillStyle = '#ffffff'; ell(hx + hr*0.45, hy - hr*0.3, 0.9, 0.9); g.fill(); }
   if (grz) {
     if (open) { g.fillStyle = '#fffbe8'; g.lineWidth = 1.8; for (const fx of [0.72, 1.12]) { g.beginPath(); g.moveTo(hx + hr*fx, hy + hr*0.55); g.lineTo(hx + hr*(fx + 0.1), hy + hr*0.95); g.lineTo(hx + hr*(fx + 0.22), hy + hr*0.55); g.closePath(); g.fill(); g.stroke(); } g.lineWidth = 3.2; }
     g.lineWidth = 3.6; g.beginPath(); g.moveTo(hx + hr*0.02, hy - hr*0.62); g.lineTo(hx + hr*0.72, hy - hr*0.2); g.stroke(); g.lineWidth = 3.2;
   }
-  if (!cat && !bear && !fox && !deer) { g.save(); g.translate(hx - hr*0.35, hy - hr*0.45); g.rotate(0.5 + Math.sin(now*0.01 + p.ph)*0.08); ell(0, 8, 6, 11); g.fillStyle = dark; g.fill(); g.stroke(); g.restore(); }
+  if (goat) { g.save(); g.translate(hx - hr*0.65, hy - hr*0.1); g.rotate(0.35 + Math.sin(now*0.012 + p.ph)*0.06); g.beginPath(); g.moveTo(0, -4); g.lineTo(-hr*1.15, 1); g.lineTo(0, 6); g.closePath(); g.fillStyle = col('#d8cdb6'); g.fill(); g.stroke(); g.restore(); }
+  if (!cat && !bear && !fox && !deer && !goat) { g.save(); g.translate(hx - hr*0.35, hy - hr*0.45); g.rotate(0.5 + Math.sin(now*0.01 + p.ph)*0.08); ell(0, 8, 6, 11); g.fillStyle = dark; g.fill(); g.stroke(); g.restore(); }
   g.restore();
   if (!p.dead && p.hp < p.max && fs.length > 1) {
     const w = 36, x = p.x - w/2, y = p.y - (legH + (bear ? 18 : 11) + ry + hr*2.2)*k - 10;
