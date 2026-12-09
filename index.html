@@ -6019,9 +6019,9 @@ function forgeHtml(){
   const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
   const head = `<h3>🔥 Forge des sorts <span class="small dim">niveau ${FL}</span></h3>`;
   if (forgeSel == null || !st.roster[forgeSel]) { forgeSel = null;
-    const tiles = st.roster.map((x, i) => { const o = fuseOpts(x);
-      return `<button type="button" class="ftile${o.can.length ? ' avail' : ''}" data-fsel="${i}"><b>${esc(x.name)}</b><small>niv. ${x.lvl}</small><span>${o.can.length ? `${o.can.length} fusion${o.can.length > 1 ? 's' : ''} possible${o.can.length > 1 ? 's' : ''}` : 'rien de possible'}</span>${o.has.length ? `<i>🔥 ${o.has.length} en place</i>` : ''}${o.lock.length ? `<em>🔒 ${o.lock.length}</em>` : ''}</button>`; }).join('');
-    return `<div class="box" style="margin-top:10px">${head}<p class="small dim">Chaque cogneur a ses propres fusions, selon les cartes qu’il possède. Touche-en un pour les voir. Le niveau de forge donne accès aux cartes de plus en plus rares ; défusionner est gratuit.</p><div class="ftiles">${tiles}</div></div>`; }
+    const tiles = st.roster.map((x, i) => { const o = fuseOpts(x); if (!o.can.length && !o.has.length) return '';
+      return `<button type="button" class="ftile${o.can.length ? ' avail' : ''}" data-fsel="${i}"><b>${esc(x.name)}</b><small>niv. ${x.lvl}</small><span>${o.can.length ? `${o.can.length} fusion${o.can.length > 1 ? 's' : ''} possible${o.can.length > 1 ? 's' : ''}` : 'rien de nouveau'}</span>${o.has.length ? `<i>🔥 ${o.has.length} en place</i>` : ''}${o.lock.length ? `<em>🔒 ${o.lock.length}</em>` : ''}</button>`; }).join('');
+    return `<div class="box" style="margin-top:10px">${head}<p class="small dim">Chaque cogneur a ses propres fusions, selon les cartes qu’il possède. Touche-en un pour les voir. Le niveau de forge donne accès aux cartes de plus en plus rares ; défusionner est gratuit.</p>${tiles.replace(/<[^>]*>/g, '') ? `<div class="ftiles">${tiles}</div>` : '<p class="small dim"><b>Aucune fusion possible pour l’instant.</b> Les cogneurs qui auront les bonnes cartes apparaîtront ici.</p>'}</div>`; }
   const i = forgeSel, x = st.roster[i], o = fuseOpts(x);
   const has = o.has.map(h => h.t === 'ss'
     ? `<div class="fl"><span class="fln">${ICO[h.r.id]} <b>${esc(h.r.n)}</b> <small class="dim">niv. ${lvOf(x, h.r.id)}</small></span><button type="button" data-fu="dss:${i}:${h.r.id}">Défusionner</button></div>`
@@ -6097,7 +6097,7 @@ function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
-  const top = (t, sub = '') => `<div class="row hpg"><button type="button" id="hback">← Retour</button><h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
+  const top = (t, sub = '') => `<div class="row hpg">${homeView === 'ecurie' ? '' : '<button type="button" id="hback">← Retour</button>'}<h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
