@@ -6635,6 +6635,7 @@ function start(data){
     idle(); special = null; refresh();
     const b = me();
     if (me().pending) selectSlot(cur); // une récompense en attente s'ouvre d'elle-même
+    else if (st.tuto === 'done') openHome('ecurie'); // sinon : la vue d'ensemble de l'écurie, pas la fiche d'un cogneur
   }
   else { refresh(); demoLoop(); if (st.tuto == null) openWelcome(false); }
   save();
