@@ -1474,7 +1474,10 @@ function simulate(A, B){
     if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.03, 0.45)) return { r:'dodge' };
     const crit = rnd() < 0.08 + a.s.agi*0.012 + (w && SK[w].crit || 0);
     const dmg = Math.max(1, Math.round(base(a, w)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
-    p.hp = Math.max(0, p.hp - dmg); return { r:'hit', dmg, crit };
+    const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
+    const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
+    if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
+    return r;
   }
   const ultGo = (a, d) => {
     const id = a.ul, L = U(a, id), O = { ult:true, sure:true };
