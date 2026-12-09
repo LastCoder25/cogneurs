@@ -504,6 +504,11 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .ttab.on{border-color:var(--gold);background:#f2b33d26}.ttab.on b{color:var(--gold)}
 .ttb{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#d33c2c;color:#fff;font:800 12px/20px system-ui,sans-serif;font-style:normal;text-align:center;padding:0 5px}
 .tpanel[hidden]{display:none}
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.ftile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative;min-width:0}
+.ftile b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftile small{opacity:.7}.ftile span{font-size:12.5px;opacity:.75}.ftile i{font-style:normal;font-size:12px;color:var(--gold)}.ftile em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;opacity:.7}
+.ftile.avail{border-color:#5fd068;background:linear-gradient(180deg,#2c5a2f,#1d3d21)}.ftile.avail span{opacity:1;color:#c9f2cc}
+.fl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff12}.fl .fln{display:flex;flex-direction:column;gap:2px;min-width:0}.fl .fld{font-size:12px;opacity:.7;line-height:1.3}.fl button{flex:none}
 .trows.c1{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.trows.c1 .trow{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px;background:rgba(0,0,0,.22);border-radius:10px}.trows.c1 .tnm{min-width:0}.trows.c1 .tnm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trows.c1 .tres{justify-self:stretch;text-align:center}.trows.c1 .tgo{width:100%}
 @media (max-width:480px){.ttabs{gap:5px}.ttab{padding:8px 2px 7px}.ttab .tti{font-size:21px}.ttab b{font-size:11.5px}.ttab small{font-size:10px}}
 .wkp{margin:0 0 12px;padding:12px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,#3a2614,#26190f)}
@@ -860,6 +865,8 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .hbtn{position:absolute;z-index:4;left:6px;bottom:6px;padding:0 12px}
 .hnav{position:absolute;z-index:4;left:6px;bottom:6px;display:flex;gap:6px}.hnav button{width:44px;min-width:44px;padding:0;font-size:24px;line-height:1}
 .hbtn[hidden],.hnav[hidden]{display:none}
+.xbar{flex:0 0 auto;display:flex;padding:4px 6px;background:#1d120c;border-bottom:1px solid var(--line)}.xbar[hidden]{display:none}
+.xbar button{height:36px;min-height:36px;padding:0 14px;background:rgba(26,15,10,.82);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:800 14px Nunito,sans-serif}.xbar button:disabled{opacity:.45}
 @media(min-width:900px){.hbtn,.hnav{bottom:auto;top:8px;left:8px}}
 .gearb{display:none}
 @media(max-width:899px) and (orientation:portrait){
@@ -1010,6 +1017,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
   </header>
   <main class="main">
     <section class="stage" aria-label="Arène">
+      <div class="xbar" id="xbar" hidden><button type="button" id="xlist" title="Fermer la fenêtre du cogneur">✕ <span>Fermer · retour aux cogneurs</span></button></div>
       <div class="tstep" id="tstep" aria-live="polite" hidden></div>
       <div class="view"><canvas id="cv" role="img" aria-label="Arène"></canvas><div class="toast" id="toast" hidden></div><button type="button" class="hbtn" id="fbtn" aria-label="Ouvrir la fiche du cogneur" hidden>Fiche <span aria-hidden="true">›</span></button><div class="hnav" id="hnav" hidden><button type="button" id="fprev" aria-label="Cogneur précédent" title="Cogneur précédent">‹</button><button type="button" id="fnext" aria-label="Cogneur suivant" title="Cogneur suivant">›</button></div></div>
       <div class="bar" id="bar">
@@ -1151,20 +1159,38 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-// ---------- Forge des sorts : deux sorts fusionnent en un seul, plus fort (ajoutés au catalogue après le calcul des tirages : jamais proposés comme récompense) ----------
+// ---------- Forge des sorts : des cartes fusionnent, cogneur par cogneur ----------
+// Sort + sort : une nouvelle carte (ajoutée au catalogue après le calcul des tirages : jamais proposée comme récompense).
+// Arme + sort élémentaire : l'arme garde son nom et gagne un effet (b.imb). Animal + sort élémentaire : idem (b.pimb).
+// Le niveau de Forge exigé suit la rareté de la carte la plus rare des deux.
 const FUSR = [
-  { id:'f_tornfeu', a:'tornade', b:'feu', l:1 }, { id:'f_foudreglace', a:'eclair', b:'givre', l:2 },
-  { id:'f_tempete', a:'tornade', b:'eclair', l:3 }, { id:'f_gaz', a:'poison', b:'feu', l:4 },
+  { id:'f_tornfeu',    a:'tornade', b:'feu',     n:'Tornade de feu',   ev:'tornado', fx:'fire', c:14, k:1.9,  bn:1, pets:[6, 10], col:'#ff8a3c', d:'Un entonnoir de flammes frappe l’adversaire, l’enflamme et malmène ses animaux.' },
+  { id:'f_tornglace',  a:'tornade', b:'givre',   n:'Tornade de givre', ev:'tornado', fx:'ice',  c:12, k:1.7,  fz:1, pets:[6, 10], col:'#9fe3ff', d:'Un tourbillon glacial : l’adversaire est gelé et perd son tour.' },
+  { id:'f_tornpoison', a:'tornade', b:'poison',  n:'Nuée toxique',     ev:'tornado', fx:'tox',  c:12, k:1.6,  tx:1, pets:[8, 12], col:'#9be15d', d:'Une tornade de gaz verdâtre : empoisonne l’adversaire et fait souffrir ses animaux.' },
+  { id:'f_tempete',    a:'tornade', b:'eclair',  n:'Tempête',          ev:'tornado', fx:'bolt', c:16, k:2.0,  sn:0.4, pets:[6, 10], col:'#c8b6ff', d:'Une tornade chargée d’éclairs : 40 % de chance d’assommer l’adversaire.' },
+  { id:'f_foudreglace',a:'eclair',  b:'givre',   n:'Foudre glacée',    ev:'bolt',    fx:'ice',  c:12, k:1.75, fz:1, col:'#a8e8ff', d:'Un éclair givrant : gros dégâts et gel garanti.' },
+  { id:'f_foudretox',  a:'eclair',  b:'poison',  n:'Foudre toxique',   ev:'bolt',    fx:'tox',  c:11, k:1.6,  tx:1, sn:0.35, col:'#d4f06a', d:'La foudre empoisonne l’adversaire et l’assomme une fois sur trois.' },
+  { id:'f_gaz',        a:'poison',  b:'feu',     n:'Gaz explosif',     ev:'bomb',    fx:'gas',  c:13, k:1.55, tx:1, bn:1, pets:[4, 8], col:'#c8e86a', d:'Une explosion de gaz : dégâts, poison et brûlure à la fois.' },
+  { id:'f_bombeglace', a:'bombe',   b:'givre',   n:'Bombe cryogénique',ev:'bomb',    fx:'ice',  c:13, k:1.6,  fz:1, pets:[4, 8], col:'#9fe3ff', d:'Une bombe qui explose en éclats de glace : l’adversaire est gelé.' },
+  { id:'f_bombeimp',   a:'bombe',   b:'eclair',  n:'Bombe à impulsion',ev:'bomb',    fx:'bolt', c:14, k:1.7,  sn:0.6, pets:[4, 8], col:'#ffe66b', d:'Une bombe électrique : 60 % de chance d’assommer l’adversaire.' },
+  { id:'f_brume',      a:'poison',  b:'givre',   n:'Brume glaciale',   ev:'ice',     fx:'tox',  c:9,  k:1.3,  fz:1, tx:1, col:'#a8e8d0', d:'Une brume qui gèle et empoisonne.' },
+  { id:'f_cometeglace',a:'meteore', b:'givre',   n:'Comète de glace',  ev:'meteor',  fx:'ice',  c:18, k:2.4,  fz:1, once:1, col:'#9fe3ff', d:'Une comète glacée s’écrase : énormes dégâts et gel garanti. Une fois par combat.' },
+  { id:'f_cometeorage',a:'meteore', b:'eclair',  n:'Comète orageuse',  ev:'meteor',  fx:'bolt', c:18, k:2.4,  sn:0.7, once:1, col:'#ffe66b', d:'Un météore électrique : 70 % de chance d’assommer. Une fois par combat.' },
+  { id:'f_feuvamp',    a:'vampire', b:'feu',     n:'Feu vampirique',   ev:'fire',    fx:'vamp', c:12, k:1.6,  bn:1, lh:0.5, col:'#ff6a8a', d:'Une boule de feu qui brûle et te rend la moitié des dégâts en vie.' },
+  { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:9,  k:1.3,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
 ];
-const FUSSK = {
-  f_tornfeu:    { n:'Tornade de feu', k:'Sort', fus:true, w:0, c:'#ff8a3c', d:'Un entonnoir de flammes frappe l’adversaire, l’enflamme et malmène ses animaux. Lancé en plus de son coup normal.' },
-  f_foudreglace:{ n:'Foudre glacée', k:'Sort', fus:true, w:0, c:'#a8e8ff', d:'Un éclair givrant : gros dégâts et gel garanti, l’adversaire perd son tour. Lancé en plus de son coup normal.' },
-  f_tempete:    { n:'Tempête', k:'Sort', fus:true, w:0, c:'#c8b6ff', d:'Une tornade chargée d’éclairs : 40 % de chance d’assommer l’adversaire, qui perd son tour. Lancé en plus de son coup normal.' },
-  f_gaz:        { n:'Gaz explosif', k:'Sort', fus:true, w:0, c:'#c8e86a', d:'Une explosion de gaz : dégâts, poison et brûlure à la fois. Lancé en plus de son coup normal.' },
-};
+const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
+const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }]));
 Object.assign(SK, FUSSK); for (const id in FUSSK) UPG[id] = SPM;
-Object.assign(ICO, { f_tornfeu:'🌪️', f_foudreglace:'🧊', f_tempete:'⛈️', f_gaz:'☣️' });
+Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛' });
 const isFus = id => !!(SK[id] && SK[id].fus);
+// éléments qui peuvent imprégner une arme ou un animal
+const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
+const IMBP = { feu:[0.35, 0.45, 0.55], givre:[0.18, 0.24, 0.3], eclair:[0.18, 0.24, 0.3], poison:[0.45, 0.55, 0.65] };
+const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
+const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
+const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.05 + 0.05*i.l : 1; };
+const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
 const UCH = { hit:14, crit:21, spell:18, taken:10, avoid:6, full:100 }; // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
@@ -1177,6 +1203,7 @@ const stars = L => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(MAXLV 
 function lvText(id, L){
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
   if (isWpn(id)) return `+${SK[id].dmg + 2*(L - 1)} dégâts par coup`;
+  if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
   if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
   if (PETROLE[id]) {
     const r = PETROLE[id];
@@ -1188,7 +1215,7 @@ function lvText(id, L){
   }
   switch (id) {
     case 'givre': return `${u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`}, ${pc(FRZ[L - 1])} de gel`;
-    case 'feu': case 'eclair': case 'poison': case 'meteore': case 'bombe': case 'tornade': case 'f_tornfeu': case 'f_foudreglace': case 'f_tempete': case 'f_gaz': return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
+    case 'feu': case 'eclair': case 'poison': case 'meteore': case 'bombe': case 'tornade': return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
     case 'temps': return `l’adversaire perd ${u} tours`;
     case 'chaparde': return `coup critique ×${fr(u, 2)} avec l’arme volée`;
     case 'bond': return `coup ×${fr(u, 2)}`;
@@ -1212,9 +1239,9 @@ function lvText(id, L){
   }
   return '';
 }
-const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri','f_tornfeu','f_foudreglace','f_tempete','f_gaz']; // lancés en plus du coup normal
+const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal
 const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri'], ONCE = ['meteore','temps','chaparde','cri'];
-ACT.push('f_tornfeu','f_foudreglace','f_tempete','f_gaz');
+for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
 const COMBOS = [
   { a:'givre', b:'eclair', n:'Supraconducteur', d:'L’éclair inflige ×2,5 à un adversaire gelé.' },
@@ -1458,7 +1485,7 @@ function simulate(A, B){
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1));
+    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d); r.burn = true; }
@@ -1466,6 +1493,8 @@ function simulate(A, B){
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1];
+      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
     return r;
@@ -1505,6 +1534,7 @@ function simulate(A, B){
       else if (rnd() < parry(d)) h = { r:'block' };
       else h = { r:'hit', dmg:hurt(d, p.dmg*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak), crit:false };
       const ow = F[p.side];
+      { const pi = ow.f && ow.f.pimb && ow.f.pimb[p.id]; if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { d.frozen = true; h.frz = true; } else { d.stun = true; h.stun = true; } } } }
       if (PETROLE[p.id] === 'A' && p.lv >= 2 && h.r === 'hit' && d.hp > 0) { d.tox = Math.max(d.tox, p.lv === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(p.dmg*0.25))); h.tox = h.bleed = true; }
       if (p.id === 'chat' && p.lv >= 2 && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*(p.lv === 3 ? 0.05 : 0.03))); if (v > 0) { ow.hp += v; h.pheal = v; } }
       push({ k:'pet', a:p.side, p:F[p.side].pets.indexOf(p), h });
@@ -1568,21 +1598,13 @@ function simulate(A, B){
       const w = weapon(a), o = hit(a, d, U(a,'bond'), w);
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
-    } else if (move === 'f_tornfeu') {
-      const dmg = hurt(d, (14 + a.s.str*1.9) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) burn(a,d);
-      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
-      push({ k:'tornado', fx:'fire', fn:'Tornade de feu', a:a.i, dmg, heal:heal(a,dmg) });
-    } else if (move === 'f_tempete') {
-      const dmg = hurt(d, (16 + a.s.str*2.0) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d)), sn = d.hp > 0 && rnd() < 0.4; if (sn) d.stun = true;
-      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
-      push({ k:'tornado', fx:'bolt', fn:'Tempête', a:a.i, dmg, stun:sn, heal:heal(a,dmg) });
-    } else if (move === 'f_foudreglace') {
-      const dmg = hurt(d, (12 + a.s.str*1.75) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)), fz = d.hp > 0; if (fz) d.frozen = true;
-      push({ k:'bolt', fx:'ice', fn:'Foudre glacée', a:a.i, dmg, fz, heal:heal(a,dmg) });
-    } else if (move === 'f_gaz') {
-      const dmg = hurt(d, (13 + a.s.str*1.55) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) { poison(a,d); burn(a,d); }
-      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8));
-      push({ k:'bomb', fx:'gas', fn:'Gaz explosif', a:a.i, dmg, heal:heal(a,dmg) });
+    } else if (FUSD[move]) {
+      const F0 = FUSD[move], dmg = hurt(d, (F0.c + a.s.str*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
+      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
+      if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
+      let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
+      push({ k:F0.ev, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
     } else if (move === 'tornade') {
       const dmg = hurt(d, (8 + a.s.str*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
@@ -1697,7 +1719,7 @@ function simulateMelee(TA, TB){
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1));
+    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d); r.burn = true; }
@@ -1705,6 +1727,8 @@ function simulateMelee(TA, TB){
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1];
+      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (a.pl.A >= 2 && d.hp > 0) { d.tox = Math.max(d.tox, a.pl.A === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(a.pl.ad*0.25))); r.tox = r.bleed = true; }
     if (a.pl.chat >= 2 && a.hp > 0 && a.hp < a.max) { const v = Math.min(a.max - a.hp, Math.round(a.max*(a.pl.chat === 3 ? 0.05 : 0.03))); a.hp += v; r.heal += v; }
@@ -1786,21 +1810,13 @@ function simulateMelee(TA, TB){
       const w = weapon(a), o = hit(a, d, U(a,'bond'), w);
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ ...E, k:'smash', w, h:o });
-    } else if (move === 'f_tornfeu') {
-      const v0 = (14 + a.s.str*1.9) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) burn(a,d);
-      const also = splash(a, d, 2, 0.5, v0);
-      push({ ...E, k:'tornado', fx:'fire', fn:'Tornade de feu', dmg, heal:heal(a,dmg), also });
-    } else if (move === 'f_tempete') {
-      const v0 = (16 + a.s.str*2.0) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)), sn = d.hp > 0 && rnd() < 0.4; if (sn) d.stun = true;
-      const also = splash(a, d, 2, 0.5, v0);
-      push({ ...E, k:'tornado', fx:'bolt', fn:'Tempête', dmg, stun:sn, heal:heal(a,dmg), also });
-    } else if (move === 'f_foudreglace') {
-      const dmg = hurt(d, (12 + a.s.str*1.75) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)), fz = d.hp > 0; if (fz) d.frozen = true;
-      push({ ...E, k:'bolt', fx:'ice', fn:'Foudre glacée', dmg, fz, heal:heal(a,dmg) });
-    } else if (move === 'f_gaz') {
-      const v0 = (13 + a.s.str*1.55) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) { poison(a,d); burn(a,d); }
-      const also = splash(a, d, 2, 0.5, v0);
-      push({ ...E, k:'bomb', fx:'gas', fn:'Gaz explosif', dmg, heal:heal(a,dmg), also });
+    } else if (FUSD[move]) {
+      const F0 = FUSD[move], v0 = (F0.c + a.s.str*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
+      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
+      const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
+      let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
+      push({ ...E, k:F0.ev, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
     } else if (move === 'tornade') {
       const v0 = (8 + a.s.str*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
       const bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { d.frozen = true; announce(a,'Blizzard'); }
@@ -2210,7 +2226,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !lgTip.h
 
 // ---------- temps, tweens, effets ----------
 let speed = 1, hs = 0, wt = 0, last = 0, trauma = 0;
-const TORN_C = { none:['rgba(225,240,248,0.62)', 'rgba(120,150,170,0.55)', 'rgba(255,255,255,0.9)'], fire:['rgba(255,205,110,0.66)', 'rgba(215,70,25,0.6)', 'rgba(255,240,170,0.95)'], bolt:['rgba(165,150,210,0.62)', 'rgba(55,50,100,0.66)', 'rgba(230,220,255,0.95)'] };
+const TORN_C = { none:['rgba(225,240,248,0.62)', 'rgba(120,150,170,0.55)', 'rgba(255,255,255,0.9)'], fire:['rgba(255,205,110,0.66)', 'rgba(215,70,25,0.6)', 'rgba(255,240,170,0.95)'], ice:['rgba(215,240,255,0.7)', 'rgba(110,170,225,0.6)', 'rgba(255,255,255,0.95)'], tox:['rgba(190,235,120,0.62)', 'rgba(70,140,40,0.62)', 'rgba(235,255,190,0.95)'], bolt:['rgba(165,150,210,0.62)', 'rgba(55,50,100,0.66)', 'rgba(230,220,255,0.95)'] };
 const CIRC = [], TW = [], WAITS = [], P = [], RINGS = [], TXT = [], BOLTS = [], SLASH = [], PROJ = [];
 const G = { dark:0, flash:0, flashC:'#ffffff', banner:null, cloudX:null };
 const EASE = { lin:u => u, out:u => 1 - (1-u)**3, in:u => u*u*u, io:u => u < 0.5 ? 4*u*u*u : 1 - (-2*u+2)**3/2 };
@@ -3582,7 +3598,7 @@ function outcome(A, D, h, e){
   WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined);
   const dir = A.dir;
   if (h.r === 'hit') {
-    SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:A.isPet ? '#ffffff' : A.weapon ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
+    SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : A.weapon ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
     D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
     impact(D, dir, h.dmg, h.crit);
     if (A.weapon === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
@@ -3590,6 +3606,7 @@ function outcome(A, D, h, e){
     if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
     if (h.tox) { D.tox = 4; burst(D.x, chest(D), 20, 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
     if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); }
+    if (h.frz) { D.frozen = true; burst(D.x, chest(D), 22, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 100, 'Gelé !', '#7fd3ff', 22, 1000); }
     if (h.heal) { A.hp = Math.min(A.max, A.hp + h.heal); healFx(A, h.heal); }
   } else if (h.r === 'dodge') {
     const x0 = D.x;
@@ -3603,6 +3620,15 @@ function outcome(A, D, h, e){
     shake(0.25); stop(60);
     const x0 = D.x; tween(D, { x:x0 + dir*8 }, 70).then(() => tween(D, { x:x0 }, 160));
   }
+}
+// effets d'état communs aux sorts fusionnés (gel, brûlure, poison, étourdissement)
+function fxPost(e, D){
+  if (e.hp[1 - e.a] <= 0) return; let y = 95;
+  const say = (t, c) => { text(D.x, chest(D) - y, t, c, 22, 1100); y += 26; };
+  if (e.fz) { D.frozen = true; burst(D.x, chest(D), 34, 'frost', 5, 3, { max:800 }); burst(D.x, chest(D), 16, 'shard', 7, 5, { g:0.2, max:900 }); ring(D.x, chest(D), 120, '#a8e8ff', 8, 500); say('Gelé !', '#7fd3ff'); }
+  if (e.bn) { D.burn = 3; burst(D.x, chest(D), 36, 'fire', 5, 9, { max:650, up:0.6 }); say('En feu !', '#ff9a3c'); }
+  if (e.tx) { D.tox = 4; burst(D.x, chest(D), 30, 'tox', 3, 7, { max:1100, up:0.3, jx:30, jy:50, drag:0.97 }); say('Empoisonné !', '#9be15d'); }
+  if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
 }
 async function strike(A, D, h, fast, e){
   await tween(A, { arm:-2.4, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
@@ -3637,7 +3663,7 @@ const SFXK = { shout:'cry', second:'heal', fire:'fire', burn:'crack', ice:'ice',
 async function play(e){
   logHook(e);
   if (SFXK[e.k]) sfx(SFXK[e.k]);
-  if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox' }[e.fx]; if (q) sfx(q); }
+  if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
   if (e.k === 'melee') {
     A.weapon = e.w; const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null;
@@ -3681,7 +3707,7 @@ async function play(e){
     A.dir *= -1; await anim(380, u => { A.x = tx + (home - tx)*u; A.jump = Math.sin(Math.PI*u)*40; }); A.jump = 0; A.dir *= -1;
   } else if (e.k === 'fire' || e.k === 'ice' || e.k === 'toxic') {
     const fire = e.k === 'fire', tox = e.k === 'toxic';
-    cast(A, fire ? 'Boule de feu' : tox ? 'Nuage toxique' : 'Souffle de givre', fire ? '#ff7a2f' : tox ? '#9be15d' : '#7fd3ff');
+    cast(A, e.fn || (fire ? 'Boule de feu' : tox ? 'Nuage toxique' : 'Souffle de givre'), fire ? '#ff7a2f' : tox ? '#9be15d' : '#7fd3ff');
     await tween(A, { arm:1.45, armB:1.25, lean:-0.12 }, 180);
     const h = handOf(A);
     await charge(h, fire ? 'fire' : tox ? 'heal' : 'frost', 380, fire);
@@ -3711,11 +3737,12 @@ async function play(e){
       if (e.freeze) { D.frozen = true; text(D.x, chest(D) - 95, 'Gelé !', '#7fd3ff', 24, 1100); screenFlash('#bfeaff', 0.25); }
       shake(0.4); stop(70);
     }
+    if (e.fn) fxPost(e, D);
     if (e.heal) healFx(A, e.heal);
     await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220);
     await wait(150);
   } else if (e.k === 'meteor') {
-    cast(A, 'Météore', '#ff4d2e');
+    cast(A, e.fn || 'Météore', e.fx === 'ice' ? '#9fe3ff' : e.fx === 'bolt' ? '#ffe66b' : '#ff4d2e');
     await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 220);
     tween(G, { dark:0.55 }, 400);
     CIRC.push({ x:D.x, y:D.y + 2, c:'#ff4d2e', r:90*D.k, life:0, max:1700 });
@@ -3731,6 +3758,9 @@ async function play(e){
     burst(ex, ey, 90, 'fire', 8, 11, { max:900, up:1 }); burst(ex, ey, 40, 'ember', 9, 2, { max:1500, g:0.08, drag:0.97 });
     burst(ex, GY, 40, 'dust', 7, 10, { ang:-Math.PI/2, spread:3, max:900, g:0.1 }); burst(ex, ey, 24, 'smoke', 2, 16, { up:1.2, max:1800, jx:60 });
     D.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
+    if (e.fx === 'ice') { burst(ex, ey, 50, 'shard', 9, 5, { g:0.2, max:1100 }); ring(ex, ey, 200, '#a8e8ff', 9, 700); }
+    if (e.fx === 'bolt') { burst(ex, ey, 50, 'elec', 10, 4, { max:600 }); ring(ex, ey, 200, '#ffe66b', 9, 700); }
+    fxPost(e, D);
     text(D.x, chest(D) - 60, String(e.dmg), '#ffb347', e.apo ? 46 : 40, 1200);
     if (e.apo && e.hp[1 - e.a] > 0) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 22); }
     if (e.heal) healFx(A, e.heal);
@@ -3749,7 +3779,7 @@ async function play(e){
     text(D.x, chest(D) - 90, 'Pris au filet !', '#e0b27a', 24, 1100);
     await tween(A, { arm:0.35, lean:0 }, 200); await wait(200);
   } else if (e.k === 'tornado') {
-    cast(A, e.fn || 'Tornade', e.fx === 'fire' ? '#ff8a3c' : e.fx === 'bolt' ? '#c8b6ff' : '#cfe8ef');
+    cast(A, e.fn || 'Tornade', ({ fire:'#ff8a3c', bolt:'#c8b6ff', ice:'#9fe3ff', tox:'#9be15d' })[e.fx] || '#cfe8ef');
     await tween(A, { arm:-2.6, armB:-2.6, lean:-0.1 }, 200);
     tween(G, { dark:0.45 }, 300);
     const tors = [{ x:D.x, y:D.y + 6, s:1 }]; for (const q of D.pets) if (!q.dead) tors.push({ x:q.x, y:q.y + 6, s:0.62 });
@@ -3759,6 +3789,8 @@ async function play(e){
       const grow = Math.min(1, u*3.2), fade = u > 0.78 ? (1 - u)/0.22 : 1;
       for (const p of TP) { p.h = 330*p.s*grow; p.w = 88*p.s*grow; p.a = Math.min(1, u*6)*fade; }
       for (let i = 0; i < 6; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*30 + i*1.1, r = T.w*(0.2 + 0.9*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3.5, vy:-0.6, size:3 + rnd()*5, max:380, kind:i % 3 ? 'dust' : 'smoke' }); }
+      if (e.fx === 'tox') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:-1, size:5 + rnd()*5, max:500, kind:'tox' }); }
+      if (e.fx === 'ice') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:0.6, size:2.5 + rnd()*3, max:600, kind:'snow' }); }
       if (e.fx === 'fire') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:-1.6, size:6 + rnd()*6, max:420, kind:'fire' }); }
       if (e.fx === 'bolt' && rnd() < 0.09) { const T = TP[(rnd()*TP.length) | 0]; BOLTS.push({ x:T.x + (rnd() - 0.5)*T.w*1.2, y:T.y - T.h*0.3, life:0, max:380 }); screenFlash('#e8e0ff', 0.18); }
       const lift = Math.sin(Math.min(1, u*1.25)*Math.PI)*46; D.jump = lift; for (const q of rise) q.jump = lift*0.8;
@@ -3769,8 +3801,7 @@ async function play(e){
     ring(D.x, chest(D), 120, '#e8f6ff', 7, 450); shake(0.5); stop(90);
     text(D.x, chest(D) - 60, String(e.dmg), '#e8f6ff', 28);
     if (e.bz) { D.frozen = true; burst(D.x, chest(D), 30, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 95, 'Gelé !', '#7fd3ff', 24, 1100); }
-    if (e.fx === 'fire' && e.hp[1 - e.a] > 0) { D.burn = 3; burst(D.x, chest(D), 40, 'fire', 5, 9, { max:650, up:0.6 }); text(D.x, chest(D) - 95, 'En feu !', '#ff9a3c', 22, 1100); }
-    if (e.stun) text(D.x, chest(D) - 95, 'Assommé !', '#c8b6ff', 24, 1100);
+    fxPost(e, D);
     if (e.heal) healFx(A, e.heal);
     tween(G, { dark:0 }, 350); await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220); await wait(150);
   } else if (e.k === 'shout') {
@@ -3829,7 +3860,10 @@ async function play(e){
     ring(ex, ey, 150, '#ffffff', 10, 500); ring(ex, ey, 100, '#ffb347', 8, 600);
     burst(ex, ey, 60, 'fire', 7, 10, { max:700, up:0.8 }); burst(ex, ey, 30, 'spark', 9, 4, { max:500 }); burst(ex, ey, 20, 'smoke', 2, 16, { up:1.2, max:1600, jx:50 });
     burst(ex, GY, 26, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:800, g:0.12 });
-    if (e.fx === 'gas') { burst(ex, ey, 56, 'tox', 4, 9, { max:1500, up:0.4, jx:60, jy:70, drag:0.97 }); ring(ex, ey, 180, '#9be15d', 8, 700); screenFlash('#b6e85a', 0.25); if (e.hp[1 - e.a] > 0) { D.tox = 4; D.burn = 3; text(D.x, chest(D) - 100, 'Empoisonné et en feu !', '#b6e85a', 18, 1200); } }
+    if (e.fx === 'gas') { burst(ex, ey, 56, 'tox', 4, 9, { max:1500, up:0.4, jx:60, jy:70, drag:0.97 }); ring(ex, ey, 180, '#9be15d', 8, 700); screenFlash('#b6e85a', 0.25); }
+    if (e.fx === 'ice') { burst(ex, ey, 50, 'shard', 8, 5, { g:0.2, max:1000 }); ring(ex, ey, 170, '#a8e8ff', 8, 650); screenFlash('#cfeeff', 0.3); }
+    if (e.fx === 'bolt') { burst(ex, ey, 50, 'elec', 9, 4, { max:500 }); ring(ex, ey, 170, '#ffe66b', 8, 650); screenFlash('#fff6b0', 0.3); }
+    fxPost(e, D);
     if (e.art && e.hp[1 - e.a] > 0) { D.burn = 3; text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
     text(D.x, chest(D) - 60, String(e.dmg), '#ffd36b', 32);
     if (e.heal) healFx(A, e.heal);
@@ -3880,7 +3914,7 @@ async function play(e){
     }
     tween(G, { dark:0 }, 500); await wait(500);
   } else if (e.k === 'bolt') {
-    cast(A, e.fn || 'Éclair', e.fx === 'ice' ? '#a8e8ff' : '#ffe66b'); G.cloudX = D.x;
+    cast(A, e.fn || 'Éclair', e.fx === 'ice' ? '#a8e8ff' : e.fx === 'tox' ? '#d4f06a' : '#ffe66b'); G.cloudX = D.x;
     await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 200);
     tween(G, { dark:0.62 }, 300);
     CIRC.push({ x:D.x, y:D.y + 2, c:'#7fd3ff', r:70*D.k, life:0, max:1300 });
@@ -3898,8 +3932,8 @@ async function play(e){
     strikeOnce(e.sup);
     D.hp = e.hp[1 - e.a];
     if (e.sup) { D.frozen = false; burst(D.x, chest(D), 30, 'shard', 8, 5, { g:0.2, max:1000 }); await wait(160); strikeOnce(true); }
-    if (e.fz) { D.frozen = true; burst(D.x, chest(D), 34, 'frost', 5, 3, { max:800 }); burst(D.x, chest(D), 18, 'shard', 7, 5, { g:0.2, max:900 }); ring(D.x, chest(D), 120, '#a8e8ff', 8, 500); text(D.x, chest(D) - 95, 'Gelé !', '#7fd3ff', 26, 1100); }
-    text(D.x, chest(D) - 60, String(e.dmg), e.fx === 'ice' ? '#bdeeff' : '#ffe66b', e.sup ? 40 : 30);
+    fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), e.fx === 'ice' ? '#bdeeff' : e.fx === 'tox' ? '#e0ff9a' : '#ffe66b', e.sup ? 40 : 30);
     if (e.heal) healFx(A, e.heal);
     await wait(560);
     tween(G, { dark:0 }, 380).then(() => { G.cloudX = null; }); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
@@ -4062,7 +4096,7 @@ const DOM = [
   { k:'sal', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
   { k:'dor', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'arm', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
-  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusionne Tornade + Boule de feu en Tornade de feu.', 'Débloque aussi : Éclair + Souffle de givre = Foudre glacée.', 'Débloque aussi : Tornade + Éclair = Tempête.', 'Débloque aussi : Nuage toxique + Boule de feu = Gaz explosif.', 'Une fusion garde le niveau le plus haut des deux sorts, au lieu du plus bas.'] },
+  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes très rares : météore, fouet, hallebarde, panthère, ours…', 'Débloque aussi les cartes légendaires : grizzly, poêle, poireau…', 'Une fusion garde le niveau le plus haut des cartes, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'che', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
@@ -4201,6 +4235,8 @@ function repair(x){
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
     if (b.lv && typeof b.lv !== 'object') b.lv = {};
+    for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !ELEM[v.e]) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
+    if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
@@ -4562,20 +4598,20 @@ function describe(e){
       return [t, e.fast ? 'sp-tech' : ''];
     }
     case 'smash': return [`${a} : Bond écrasant sur ${d} : ${res(e.h)}${e.h.stun ? ', étourdi' : ''}`, 'sp-tech'];
-    case 'fire': return [`${a} : Boule de feu, ${e.dmg} dégâts${e.thermal ? ' (Choc thermique)' : ''}, ${d} prend feu`, 'sp-fire'];
-    case 'ice': return [`${a} : Souffle de givre, ${e.dmg} dégâts${e.freeze ? `, ${d} est gelé` : ''}`, 'sp-ice'];
-    case 'bolt': return [`${a} : ${e.fn || 'Éclair'}, ${e.dmg} dégâts${e.sup ? ' (Supraconducteur)' : ''}${e.fz ? `, ${d} est gelé` : ''}`, 'sp-bolt'];
+    case 'fire': return [`${a} : ${e.fn || 'Boule de feu'}, ${e.dmg} dégâts${e.thermal ? ' (Choc thermique)' : ''}, ${d} prend feu${e.fn ? fxLog({ ...e, bn:0 }, d) : ''}`, 'sp-fire'];
+    case 'ice': return [`${a} : ${e.fn || 'Souffle de givre'}, ${e.dmg} dégâts${e.freeze ? `, ${d} est gelé` : ''}${e.fn ? fxLog(e, d) : ''}`, 'sp-ice'];
+    case 'bolt': return [`${a} : ${e.fn || 'Éclair'}, ${e.dmg} dégâts${e.sup ? ' (Supraconducteur)' : ''}${fxLog(e, d)}`, 'sp-bolt'];
     case 'burn': return [`${nm(e.t)} brûle : ${e.dmg}`, 'sp-fire'];
     case 'tox': return [`${nm(e.t)} souffre du poison : ${e.dmg}`, 'sp-tox'];
     case 'toxic': return [`${a} : Nuage toxique, ${e.dmg} dégâts, ${d} est empoisonné`, 'sp-tox'];
-    case 'meteor': return [`${a} : Météore, ${e.dmg} dégâts${e.apo ? ' (Apocalypse)' : ''}`, 'sp-fire'];
+    case 'meteor': return [`${a} : ${e.fn || 'Météore'}, ${e.dmg} dégâts${e.apo ? ' (Apocalypse)' : ''}${fxLog(e, d)}`, 'sp-fire'];
     case 'net': return [`${a} : Filet, ${d} est pris au piège`, 'sp-tech'];
     case 'netted': return [`${nm(e.t)} est empêtré dans le filet et passe son tour`, ''];
-    case 'tornado': return [`${a} : ${e.fn || 'Tornade'}, ${e.dmg} dégâts${e.bz ? `, ${d} est gelé (Blizzard)` : ''}${e.fx === 'fire' ? `, ${d} prend feu` : ''}${e.stun ? `, ${d} est assommé` : ''}`, 'sp-ice'];
+    case 'tornado': return [`${a} : ${e.fn || 'Tornade'}, ${e.dmg} dégâts${e.bz ? `, ${d} est gelé (Blizzard)` : ''}${fxLog(e, d)}`, 'sp-ice'];
     case 'timestop': return [`${a} : Arrêt du temps, ${d} est figé ${e.n} tours`, 'sp-combo'];
     case 'held': return [`${nm(e.t)} est figé dans le temps et passe son tour`, ''];
     case 'steal': return [`${a} : Chapardage, vole ${esc(SK[e.w].n.toLowerCase())} de ${d} et frappe : ${res(e.h)}`, 'sp-tech'];
-    case 'bomb': return [`${a} : ${e.fn || 'Bombe'}, ${e.dmg} dégâts${e.art ? `, ${d} prend feu` : ''}${e.fx === 'gas' ? `, ${d} est empoisonné et en feu` : ''}`, 'sp-tech'];
+    case 'bomb': return [`${a} : ${e.fn || 'Bombe'}, ${e.dmg} dégâts${e.art ? `, ${d} prend feu` : ''}${fxLog(e, d)}`, 'sp-tech'];
     case 'shadow': return [`${a} : Frappe de l’ombre sur ${d} : ${res(e.h)}`, 'sp-tech'];
     case 'potion': return [`${a} boit une potion : +${e.heal} PV`, 'sp-tox'];
     case 'shout': return [`${a} pousse un cri de guerre : ${d} frappe ${Math.round((1 - e.v)*100)} % moins fort`, 'sp-tech'];
@@ -4624,7 +4660,8 @@ function paint(root){
   root.querySelectorAll('canvas[data-h]').forEach(c => portrait(c, st.pantheon[+c.dataset.h], 0.5));
 }
 
-$('#ecu').addEventListener('click', () => { if (!(busy && st.roster.length)) openHome(); });
+$('#ecu').addEventListener('click', () => { if (!(busy && st.roster.length)) openHome(st.roster.length ? 'ecurie' : undefined); });
+$('#xlist').addEventListener('click', () => { if (!busy && st.roster.length) openHome('ecurie'); });
 $('#fbtn').addEventListener('click', openFiche);
 $('#fprev').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
 $('#fnext').addEventListener('click', () => { if (!busy && st.roster.length > 1) selectSlot((cur + 1) % st.roster.length); });
@@ -4866,7 +4903,7 @@ function skTipHtml(b, id){
     ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
     ${avg ? `<p class="kfoot">≈ : valeur moyenne, chaque coup varie un peu. Avant la défense de l’adversaire (Peau de pierre, esquive…).</p>` : ''}`;
 }
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)]; return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}"><span class="ski">${ICO[id] || '•'}</span><span class="skn">${esc(SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id))}</span>` : ''}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l)}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id))}</span>` : ''}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skTilesHtml(b){
@@ -5232,11 +5269,11 @@ function fightSummary(evs, A, B){
       case 'melee': if (e.tp != null) break; for (const h of e.hits) res(a, h, e.fast ? 'Rafale' : wn(e.w)); if (e.c) res(1 - a, e.c, 'Riposte'); break;
       case 'smash': res(a, e.h, 'Bond écrasant'); break;
       case 'shadow': res(a, e.h, 'Frappe de l’ombre'); break;
-      case 'fire': add(a, 'Boule de feu', e.dmg); break;
-      case 'ice': add(a, 'Souffle de givre', e.dmg); break;
+      case 'fire': add(a, e.fn || 'Boule de feu', e.dmg); break;
+      case 'ice': add(a, e.fn || 'Souffle de givre', e.dmg); break;
       case 'bolt': add(a, e.fn || 'Éclair', e.dmg); break;
       case 'toxic': add(a, 'Nuage toxique', e.dmg); break;
-      case 'meteor': add(a, 'Météore', e.dmg); break;
+      case 'meteor': add(a, e.fn || 'Météore', e.dmg); break;
       case 'tornado': add(a, e.fn || 'Tornade', e.dmg); break;
       case 'steal': res(a, e.h, 'Chapardage'); break;
       case 'bomb': add(a, e.fn || 'Bombe', e.dmg); break;
@@ -5464,9 +5501,11 @@ function ruled(f, r){
   const own = f.own || st.roster.includes(f);
   if (!r || r.k === 'classic') return own && !st.roster.includes(f) ? Object.assign({}, f, { own:true }) : f;
   const c = Object.assign({}, f, { own, sk:f.sk.filter(id => r.k === 'nue' ? !isWpn(id) : r.k === 'magie' ? SK[id].k !== 'Sort' : true) });
+  if (r.k === 'magie') { c.imb = null; c.pimb = null; }
   if (r.k === 'menag') c.petMul = 1.5;
   return c;
 }
+const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend feu` : ''}${e.tx ? `, ${d} est empoisonné` : ''}${e.sn ? `, ${d} est assommé` : ''}`;
 const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : ''].filter(Boolean).join(' · ');
 function friendHtml(){
   const can = !busy && me() && !me().pending;
@@ -5946,19 +5985,54 @@ function defuseDo(b, r){
   for (const [k, L] of [[r.a, f.la], [r.b, f.lb]]) { if (!b.sk.includes(k)) b.sk.push(k); if (L > 1) b.lv[k] = L; }
   if (b.fus) delete b.fus[r.id]; return true;
 }
+// imprégnation : une arme (kind 'imb') ou un animal (kind 'pimb') absorbe un sort élémentaire
+function imbDo(b, kind, tgt, e){
+  if (!b.sk.includes(tgt) || !b.sk.includes(e) || !ELEM[e] || (b[kind] && b[kind][tgt])) return false;
+  const sl = lvOf(b, e), l = domLv('for') >= 5 ? Math.min(MAXLV, sl + 1) : sl;
+  b.sk = b.sk.filter(k => k !== e); b.lv = b.lv || {}; delete b.lv[e]; b[kind] = b[kind] || {}; b[kind][tgt] = { e, l, sl }; return true;
+}
+function unimbDo(b, kind, tgt){
+  const im = b[kind] && b[kind][tgt]; if (!im) return false;
+  delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = im.sl; return true;
+}
+let forgeSel = null;
+const imbTxt = (e, l) => `${IMBTXT[e]} ${Math.round(IMBP[e][l - 1]*100)} % des coups`;
+// toutes les fusions d'un cogneur : possibles (niveau de forge suffisant), verrouillées, déjà faites
+function fuseOpts(b){
+  const FL = domLv('for'), o = { can:[], lock:[], has:[] };
+  const put = (need, it) => (need <= FL ? o.can : o.lock).push(Object.assign({ need }, it));
+  for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (b.sk.includes(r.a) && b.sk.includes(r.b)) put(forgeNeed(r.a, r.b), { t:'ss', r }); }
+  for (const [kind, tl, f] of [['imb', 'wp', isWpn], ['pimb', 'an', isPet]]) for (const w of b.sk.filter(f)) {
+    const im = b[kind] && b[kind][w]; if (im) { o.has.push({ t:tl, kind, w, im }); continue; }
+    for (const e of Object.keys(ELEM)) if (b.sk.includes(e)) put(forgeNeed(w, e), { t:tl, kind, w, e });
+  }
+  return o;
+}
+function forgeLine(x, i, locked){
+  const b = st.roster[i], FL = domLv('for');
+  if (x.t === 'ss') { const r = x.r, st0 = FL >= 5 ? Math.max(lvOf(b, r.a), lvOf(b, r.b)) : Math.min(lvOf(b, r.a), lvOf(b, r.b));
+    return `<div class="fl"><span class="fln">${ICO[r.id]} <b>${esc(r.n)}</b> <small class="dim">${SK[r.a].n} ${lvOf(b, r.a)} + ${SK[r.b].n} ${lvOf(b, r.b)}${locked ? '' : ` → niv. ${st0}`}</small><small class="fld">${esc(r.d)}</small></span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="ss:${i}:${r.id}">Fusionner</button>`}</div>`; }
+  const wp = x.t === 'wp', sl = lvOf(b, x.e), l0 = FL >= 5 ? Math.min(MAXLV, sl + 1) : sl;
+  return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Chaque coup' : 'Chaque morsure'} ${imbTxt(x.e, l0)}${wp ? ', et +' + Math.round((0.05 + 0.05*l0)*100) + ' % de dégâts' : ''}. Le sort ${esc(SK[x.e].n)} est absorbé.</small></span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}</span>` : `<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button>`}</div>`;
+}
 function forgeHtml(){
-  const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner deux sorts d’un cogneur en un seul, plus fort.</p></div>`;
-  const rec = FUSR.map(r => { const v = SK[r.id]; return `<li${FL >= r.l ? '' : ' class="dim"'}>${ICO[r.id]} <b>${v.n}</b> = ${SK[r.a].n} + ${SK[r.b].n}${FL >= r.l ? '' : ` <small>(forge niv. ${r.l})</small>`}</li>`; }).join('');
-  const rows = st.roster.map((x, i) => {
-    const can = FUSR.filter(r => FL >= r.l && x.sk.includes(r.a) && x.sk.includes(r.b) && !x.sk.includes(r.id)), has = FUSR.filter(r => x.sk.includes(r.id));
-    if (!can.length && !has.length) return '';
-    return `<div class="box" style="margin-top:6px"><p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl}</span></p>` +
-      can.map(r => { const st0 = FL >= 5 ? Math.max(lvOf(x, r.a), lvOf(x, r.b)) : Math.min(lvOf(x, r.a), lvOf(x, r.b)); return `<div class="row sp" style="gap:8px;flex-wrap:wrap"><span class="small">${SK[r.a].n} ${lvOf(x, r.a)} + ${SK[r.b].n} ${lvOf(x, r.b)} → <b>${SK[r.id].n}</b> niv. ${st0}</span><button type="button" class="go" data-fuse="${i}:${r.id}">Fusionner</button></div>`; }).join('') +
-      has.map(r => `<div class="row sp" style="gap:8px;flex-wrap:wrap"><span class="small">${ICO[r.id]} <b>${SK[r.id].n}</b> niv. ${lvOf(x, r.id)}</span><button type="button" data-defuse="${i}:${r.id}">Défusionner</button></div>`).join('') + '</div>';
-  }).join('');
-  return `<div class="box" style="margin-top:10px"><h3>🔥 Forge des sorts <span class="small dim">niveau ${FL}</span></h3>
-    <p class="small dim">La fusion remplace les deux sorts par un seul, plus puissant. Les deux perdent leurs effets de combo. Défusionner est gratuit et rend les deux sorts à leurs niveaux d’avant.</p>
-    <ul class="small" style="margin:6px 0 0 16px">${rec}</ul>${rows || '<p class="small dim" style="margin-top:8px">Aucun de tes cogneurs n’a encore deux sorts qui se marient.</p>'}</div>`;
+  const FL = domLv('for'); if (!FL) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
+  const head = `<h3>🔥 Forge des sorts <span class="small dim">niveau ${FL}</span></h3>`;
+  if (forgeSel == null || !st.roster[forgeSel]) { forgeSel = null;
+    const tiles = st.roster.map((x, i) => { const o = fuseOpts(x);
+      return `<button type="button" class="ftile${o.can.length ? ' avail' : ''}" data-fsel="${i}"><b>${esc(x.name)}</b><small>niv. ${x.lvl}</small><span>${o.can.length ? `${o.can.length} fusion${o.can.length > 1 ? 's' : ''} possible${o.can.length > 1 ? 's' : ''}` : 'rien de possible'}</span>${o.has.length ? `<i>🔥 ${o.has.length} en place</i>` : ''}${o.lock.length ? `<em>🔒 ${o.lock.length}</em>` : ''}</button>`; }).join('');
+    return `<div class="box" style="margin-top:10px">${head}<p class="small dim">Chaque cogneur a ses propres fusions, selon les cartes qu’il possède. Touche-en un pour les voir. Le niveau de forge donne accès aux cartes de plus en plus rares ; défusionner est gratuit.</p><div class="ftiles">${tiles}</div></div>`; }
+  const i = forgeSel, x = st.roster[i], o = fuseOpts(x);
+  const has = o.has.map(h => h.t === 'ss'
+    ? `<div class="fl"><span class="fln">${ICO[h.r.id]} <b>${esc(h.r.n)}</b> <small class="dim">niv. ${lvOf(x, h.r.id)}</small></span><button type="button" data-fu="dss:${i}:${h.r.id}">Défusionner</button></div>`
+    : `<div class="fl"><span class="fln">${ICO[h.w] || '•'} <b>${esc(SK[h.w].n)} ${ELEM[h.im.e].ic}</b> <small class="dim">niv. ${h.im.l} · ${imbTxt(h.im.e, h.im.l)}</small></span><button type="button" data-fu="d${h.t}:${i}:${h.w}">Défusionner</button></div>`).join('');
+  const grp = (t, ic, L) => L.length ? `<h4 class="skg">${ic} ${t}</h4>${L.map(z => forgeLine(z, i, false)).join('')}` : '';
+  return `<div class="box" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><button type="button" id="fback">← Les cogneurs</button>${head}</div>
+    <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl}</span></p>
+    ${o.has.length ? `<h4 class="skg">✔ En place</h4>${has}` : ''}
+    ${grp('Sort + sort', '✨', o.can.filter(z => z.t === 'ss'))}${grp('Arme + élément', '⚔️', o.can.filter(z => z.t === 'wp'))}${grp('Animal + élément', '🐾', o.can.filter(z => z.t === 'an'))}
+    ${!o.can.length && !o.has.length ? '<p class="small dim">Aucune fusion possible avec ses cartes pour l’instant. Il lui faut par exemple un sort élémentaire (feu, givre, éclair, poison) avec une arme, un animal ou un autre sort.</p>' : ''}
+    ${o.lock.length ? `<details class="fdet"><summary>🔒 ${o.lock.length} verrouillée${o.lock.length > 1 ? 's' : ''} (niveau de forge)</summary>${o.lock.map(z => forgeLine(z, i, true)).join('')}</details>` : ''}</div>`;
 }
 function toursHtml(){
   const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday();
@@ -6197,6 +6271,7 @@ function coachMarks(){
 function tutoStep(from, to){ if (st.tuto === from) { st.tuto = to; if (to === 'done' || to === 3) st.tips.bat = 1; save(); } }
 function openHome(v){
   if (busy && st.roster.length) return;
+  if (!v && st.roster.length && !busy) v = 'ecurie';
   if (!v || v === 'hub') { homeOpen = false; if (st.roster.length) { ovc.classList.remove('wide'); selectSlot(cur); } else closeOv(); renderNav(); return; }
   homeView = v;
   openOv(homeHtml(), { esc:() => openHome() }); homeOpen = true; ovc.classList.add('wide'); bindHome(); topLive(); renderNav();
@@ -6219,7 +6294,13 @@ function bindHome(){
   ovc.querySelectorAll('[data-tlv]').forEach(bt => bt.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.tlv); if (busy || !me() || !me().pending) return; lvBack = true; openLevel(); }));
   ovc.querySelectorAll('[data-tt]').forEach(bt => bt.addEventListener('click', () => { tourTab = bt.dataset.tt; ovc.querySelectorAll('[data-tt]').forEach(x => { const on = x === bt; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); ovc.querySelectorAll('[data-tp]').forEach(x => { x.hidden = x.dataset.tp !== tourTab; }); }));
   ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMax()) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
-  ovc.querySelectorAll('[data-fuse],[data-defuse]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const fu = !!bt.dataset.fuse, [i, id] = (bt.dataset.fuse || bt.dataset.defuse).split(':'), b = st.roster[+i], r = FUSR.find(z => z.id === id); if (!b || !r) return; if (fu && domLv('for') < r.l) return; if (fu ? fuseDo(b, r) : defuseDo(b, r)) { sfx(fu ? 'rare' : 'pick'); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } } }));
+  ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; }));
+  { const fb = ovc.querySelector('#fback'); if (fb) fb.addEventListener('click', () => { forgeSel = null; const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; }); }
+  ovc.querySelectorAll('[data-fu]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, a, e] = bt.dataset.fu.split(':'), b = st.roster[+i]; if (!b) return; let ok = false;
+    if (k === 'ss' || k === 'dss') { const r = FUSD[a]; if (!r) return; if (k === 'ss') { if (domLv('for') < forgeNeed(r.a, r.b)) return; ok = fuseDo(b, r); } else ok = defuseDo(b, r); }
+    else if (k === 'wp' || k === 'an') { if (domLv('for') < forgeNeed(a, e)) return; ok = imbDo(b, k === 'wp' ? 'imb' : 'pimb', a, e); }
+    else ok = unimbDo(b, k === 'dwp' ? 'imb' : 'pimb', a);
+    if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
   ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
@@ -6490,9 +6571,9 @@ const BG = () => document.querySelectorAll('.top,.stage,.side');
 let homeOpen = false;
 function renderNav(){
   const nav = $('#bnav'); if (!nav) return;
-  nav.hidden = !st.roster.length; if (nav.hidden) return;
+  nav.hidden = !st.roster.length; const xb = $('#xbar'); if (xb) { xb.hidden = !st.roster.length || !ovEl.hidden; $('#xlist').disabled = !!busy; } if (nav.hidden) return;
   const act = ovEl.hidden ? 'game' : homeOpen ? homeView : '', off = busy || (!ovEl.hidden && !homeOpen), tf = toursBadge(), pend = st.roster.filter(x => x.pending).length;
-  const I = [['game', '⚔️', 'Arène', ''], ['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
+  const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
   else I.push(['domlock', '🔒', 'Domaine', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
@@ -6502,7 +6583,7 @@ function renderNav(){
     if (k === 'domlock') { const u = UNL.find(x => x[1] === 'domaine'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Domaine de l’écurie</h2></div><p>Le domaine se débloque au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p><p class="small dim">Ton niveau d’entraîneur monte en jouant : la jauge est en haut à droite.</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); return; }
     if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); }
     if (k === 'game' && !homeOpen && tab === 'fiche') { tab = 'combat'; special = null; refresh(); return; }
-    if (k === 'game' || (homeOpen && homeView === k)) { if (homeOpen) openHome(); return; }
+    if (homeOpen && homeView === k) { if (k !== 'ecurie') showHome('ecurie'); return; }
     if (homeOpen) showHome(k); else openHome(k);
   }));
   coachMarks();
@@ -6677,21 +6758,23 @@ async function sbSession(){
   if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
   return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
 }
-const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
 // Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
 function cleanFoe(c){
   const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
   const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
   const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
-  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv,
+  const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
     look:{ skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D } };
 }
+const foesOf = c => { const l = [c].concat(Array.isArray(c.team) ? c.team.slice(0, 9) : []), r = []; for (const x of l) { try { const f = cleanFoe(x || {}); if (f.sk.length) r.push(f); } catch (_) {} } return r; };
 const PSEUDO_OK = /^[\p{L}\p{N} _.'-]{2,20}$/u;
 async function onlinePublish(){
   const b = me(); if (!b || !st.online || !st.online.pseudo) return false;
   const S = await sbSession();
-  await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:b.lvl, renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:snapOf(b), updated_at:new Date().toISOString() }) }, S.at);
+  await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:b.lvl, renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:Object.assign(snapOf(b), { team:st.roster.filter(x => x !== b).slice(0, 9).map(snapOf) }), updated_at:new Date().toISOString() }) }, S.at);
   return true;
 }
 async function openOnline(){
@@ -6717,14 +6800,24 @@ async function openOnline(){
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
   const li = (r, i) => { const c = r.champion || {}, mine = r.user_id === rows._me;
-    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))} · niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
   ovc.querySelector('.onl').innerHTML = `<p class="small dim">Champion publié : <b>${esc(b.name)}</b> (niv. ${b.lvl}) sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length ? `<ol class="oll">${rows.map(li).join('')}</ol>` : '<p class="dim">Personne au classement pour l’instant.</p>'}<p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
-  ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelOnline(rows[+bt.dataset.duel])));
+  ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
 }
-async function duelOnline(row){
-  const b = me(); if (!b || busy) return; let foe;
-  try { foe = cleanFoe(row.champion || {}); if (!foe.sk.length) throw 0; } catch (_) { return; }
+function duelPick(row){
+  const foes = foesOf(row.champion || {}); if (!foes.length || !st.roster.length || busy) return;
+  const opt = (l, f) => l.map((x, i) => `<option value="${i}"${f === i ? ' selected' : ''}>${esc(x.name)} · niv. ${x.lvl}</option>`).join('');
+  openOv(`<h2 id="ovt">⚔ Défier ${esc(row.pseudo)}</h2><div class="ibody"><p class="small dim">Choisis qui se bat de chaque côté, ou laisse le hasard décider.</p>
+    <label class="small" for="dmy">Ton cogneur</label><select id="dmy" style="width:100%;min-height:44px;margin:4px 0 10px;font:700 16px Nunito,sans-serif"><option value="r">🎲 Au hasard</option>${opt(st.roster, cur)}</select>
+    <label class="small" for="dfo">Son cogneur</label><select id="dfo" style="width:100%;min-height:44px;margin:4px 0 10px;font:700 16px Nunito,sans-serif"><option value="r" selected>🎲 Au hasard</option>${opt(foes)}</select>
+    <div class="row" style="gap:8px"><button type="button" class="go" id="dgo" data-autofocus>Lancer le duel</button><button type="button" id="dno">Retour</button></div></div>`, { esc:openOnline });
+  ovc.querySelector('#dno').addEventListener('click', openOnline);
+  ovc.querySelector('#dgo').addEventListener('click', () => { const m = ovc.querySelector('#dmy').value, f = ovc.querySelector('#dfo').value;
+    duelOnline(row, m === 'r' ? Math.floor(Math.random() * st.roster.length) : +m, foes[f === 'r' ? Math.floor(Math.random() * foes.length) : +f]); });
+}
+async function duelOnline(row, idx, foe){
+  if (busy || !foe || !st.roster[idx]) return; cur = idx; const b = me();
   closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false;
   skipBtn.disabled = false; hint.textContent = `${b.name} contre ${foe.name} (${row.pseudo})`; speed = baseSpeed;
   const evs = simulate(b, foe);
