@@ -5976,9 +5976,8 @@ function domHtml(){
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
       return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(Math.max(0, domMax() - L))}</span></h3>
         <p class="small"${L ? '' : ' hidden'}>${L ? `<b>Actuel :</b> ${d.d[L - 1]}` : ''}</p>
-        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : '<p class="small win">✔ Niveau maximum</p>'}</div>`; }).join('')}</div>
-    ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}
-    ${forgeHtml()}`;
+        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : '<p class="small win">✔ Niveau maximum</p>'}${d.k === 'for' && L ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
+    ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}`;
 }
 function fuseDo(b, r){
   if (!b.sk.includes(r.a) || !b.sk.includes(r.b) || b.sk.includes(r.id)) return false;
@@ -6114,6 +6113,7 @@ function homeHtml(){
   const top = (t, sub = '') => `<div class="row hpg"><h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
+  if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · cartes ${aCards() ? 'auto' : 'à choisir'}</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})</button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
@@ -6311,13 +6311,14 @@ function bindHome(){
   ovc.querySelectorAll('[data-tlv]').forEach(bt => bt.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.tlv); if (busy || !me() || !me().pending) return; lvBack = true; openLevel(); }));
   ovc.querySelectorAll('[data-tt]').forEach(bt => bt.addEventListener('click', () => { tourTab = bt.dataset.tt; ovc.querySelectorAll('[data-tt]').forEach(x => { const on = x === bt; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); ovc.querySelectorAll('[data-tp]').forEach(x => { x.hidden = x.dataset.tp !== tourTab; }); }));
   ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMax()) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
-  ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; }));
-  { const fb = ovc.querySelector('#fback'); if (fb) fb.addEventListener('click', () => { forgeSel = null; const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; }); }
+  ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }));
+  ovc.querySelectorAll('[data-forge]').forEach(bt => bt.addEventListener('click', () => { forgeSel = null; showHome('forge'); }));
+  { const fb = ovc.querySelector('#fback'); if (fb) fb.addEventListener('click', () => { forgeSel = null; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }); }
   ovc.querySelectorAll('[data-fu]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, a, e] = bt.dataset.fu.split(':'), b = st.roster[+i]; if (!b) return; let ok = false;
     if (k === 'ss' || k === 'dss') { const r = FUSD[a]; if (!r) return; if (k === 'ss') { if (domLv('for') < forgeNeed(r.a, r.b)) return; ok = fuseDo(b, r); } else ok = defuseDo(b, r); }
     else if (k === 'wp' || k === 'an') { if (domLv('for') < forgeNeed(a, e)) return; ok = imbDo(b, k === 'wp' ? 'imb' : 'pimb', a, e); }
     else ok = unimbDo(b, k === 'dwp' ? 'imb' : 'pimb', a);
-    if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } } }));
+    if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
   ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
@@ -6589,7 +6590,7 @@ let homeOpen = false;
 function renderNav(){
   const nav = $('#bnav'); if (!nav) return;
   nav.hidden = !st.roster.length; const xb = $('#xbar'); if (xb) { xb.hidden = !st.roster.length || !ovEl.hidden; $('#xlist').disabled = !!busy; } if (nav.hidden) return;
-  const act = ovEl.hidden ? 'game' : homeOpen ? homeView : '', off = busy || (!ovEl.hidden && !homeOpen), tf = toursBadge(), pend = st.roster.filter(x => x.pending).length;
+  const act = ovEl.hidden ? 'game' : homeOpen ? (homeView === 'forge' ? 'domaine' : homeView) : '', off = busy || (!ovEl.hidden && !homeOpen), tf = toursBadge(), pend = st.roster.filter(x => x.pending).length;
   const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
   else I.push(['domlock', '🔒', 'Domaine', '']);
