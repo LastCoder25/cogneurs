@@ -147,7 +147,7 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
-.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px}
+.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px}
 @media(max-width:640px){.pick3s{grid-template-columns:1fr;gap:8px}.pick3{padding:10px;gap:5px}.p3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;font-size:12.5px}.p3s{grid-template-columns:repeat(4,auto)}}
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
 .htile:hover{transform:translateY(-2px);border-color:#7a5a74}
@@ -4953,7 +4953,7 @@ function formDots(b){
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="ffl">Forme ${formDots(b)}</span></div>`;
+  return `<div class="fst"><div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -6161,6 +6161,17 @@ function potential(b){
   try { for (let i = 0; i < 50; i++) { const r = refRival(i, Math.max(1, b.lvl - 1 + (i % 3))); for (let k = 0; k < 3; k++) { Math.random = seeded(hash('duel' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
   finally { Math.random = orig; }
   const v = Math.round(w/150*100); POT.set(key, v); return v;
+}
+// « Surclasse son niveau » : victoires attendues contre des adversaires de référence deux niveaux au-dessus
+const OVR = new Map();
+function overRate(b){
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  if (OVR.has(key)) return OVR.get(key);
+  if (OVR.size > 300) OVR.clear();
+  const orig = Math.random; let w = 0;
+  try { for (let i = 0; i < 30; i++) { const r = refRival(i, b.lvl + 2); for (let k = 0; k < 2; k++) { Math.random = seeded(hash('over' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
+  finally { Math.random = orig; }
+  const v = w/60; OVR.set(key, v); return v;
 }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Pour créer un cogneur tout de suite, mets-en un à la retraite depuis sa fiche, onglet Plus.`; };
