@@ -856,6 +856,7 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .lkr,.tall .lkb,.apl .lkb{margin:6px 0}.lkr{display:flex}
 #lktoast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99;max-width:calc(100% - 24px);background:rgba(42,26,48,.97);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;font:800 14px/1.25 Nunito,sans-serif;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #lktoast[hidden]{display:none}
+.gearb{display:none!important}
 body.fich .gearb,body.fich .bar{display:none!important}
 body.fich .hpills{right:4px;top:4px}
 .sab{display:flex;flex-direction:column;gap:6px}.sab h3.skg{margin:12px 0 2px}
@@ -1174,7 +1175,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.78</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.79</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4975,7 +4976,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.78', b:'10/12 22:56' };
+const APP_VER = { v:'v1.79', b:'10/12 22:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
