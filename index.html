@@ -1166,7 +1166,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 /* tableau « par cogneur » : colonnes larges seulement sur grand écran (évite le défilement latéral) */
 @media (min-width:441px){.sc2{grid-template-columns:minmax(0,1fr) minmax(0,108px) minmax(0,108px)}}
 @media (min-width:700px){.sc2{grid-template-columns:minmax(0,1fr) 124px 148px}}
-.ovc{overflow-x:hidden}
+.ovc{overflow-x:hidden;overflow-x:clip}
 .cbf{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0 2px}.cbf button{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;min-height:28px}.cbf button b{opacity:.65;font-weight:800;margin-left:2px}.cbf button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.cbf button.on b{opacity:.8}.lvic .cbg{flex:0 0 100%;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#b9a58f);margin-top:4px;padding-left:2px}.lvic .cbg[hidden],.lvic .ci[hidden]{display:none}
 .cbf+.lvic{justify-content:flex-start}
 .rtb{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 8px}.rsrt{display:flex;gap:5px;flex-wrap:wrap}.rsrt button,.rcm{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.rsrt button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.rcm{margin-left:auto}
@@ -1192,6 +1192,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .olr .ola{display:flex;gap:8px;align-items:center}.olr .ola button:first-child{flex:1}.olr .ola .frs{flex:none;width:48px;margin:0;padding:0;min-width:48px}@media(max-width:480px){.olr>.ola{grid-column:1/-1}.olr .ola button{min-height:44px}}
 .fhl .fhm{flex-direction:row;flex-wrap:wrap;gap:6px;flex:1 1 100%}.fhl .fhm .rzp{display:inline-flex;width:auto}
 .lvic{column-gap:10px;row-gap:8px}.lvic .cgp{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:9px;border-left:2px solid var(--line)}.lvic .cgp:first-child{padding-left:0;border-left:0}.lvic .cgp[hidden]{display:none}.lvic .cgp>.cbg{flex:none;margin:0;padding:0;font-size:15px;text-transform:none;letter-spacing:0;opacity:.85}
+.tsticky{position:sticky;bottom:-2px;z-index:3;margin-top:10px;padding:12px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 35%)}.tlog{margin:6px 0}.tlog>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim,#b9a58f);min-height:32px;display:flex;align-items:center}.tlog .fsum{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1199,7 +1200,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.64</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.65</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5120,7 +5121,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.64', b:'10/12 19:37' };
+const APP_VER = { v:'v1.65', b:'10/12 19:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6644,8 +6645,8 @@ function tourEnd(b, head, msg, res, daily, team){
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && res.champ && !tl && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; }
   openOv(`<div class="row sp"><span class="res ${res.tone || (res.champ ? 'win' : res.R && res.reached === res.R - 1 ? 'mid' : 'loss')}" id="ovt">${res.title || (res.champ ? (team ? 'Victoire !' : gx(b, 'Champion !', 'Championne !')) : res.R && res.reached === res.R - 1 ? (team ? 'Finalistes' : gx(b, 'Finaliste', 'Finaliste')) : team ? 'Éliminés' : 'Tournoi terminé')}</span><span class="dim small">${head}</span></div>
-    ${res.dun ? dunEndHtml(res.dun, res.champ) : `${tourFrise(res)}<p class="msg">${msg}</p><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul>`}${tl ? `<details class="lvf"${res.dun ? '' : ' open'}><summary><span>${res.dun ? 'Pourquoi ?' : `Pourquoi ${esc(tl.who)} a perdu`}</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
-    <div class="row"><button class="go" type="button" id="tnext">${tourQueue.length && !team ? `Suivant (${tourQueue.length} à suivre) ›` : 'Continuer'}</button>${tl ? '<button type="button" id="treplay">🔁 Revoir la défaite</button>' : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
+    ${res.dun ? dunEndHtml(res.dun, res.champ) : `${tourFrise(res)}<p class="msg">${msg}</p>${res.log.length ? `<details class="tlog"><summary>Détail des combats (${res.log.length})</summary><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul></details>` : ''}`}${tl ? `<details class="lvf"><summary><span>${res.dun ? 'Pourquoi ?' : `Pourquoi ${esc(tl.who)} a perdu`}</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
+    <div class="row tsticky"><button class="go" type="button" id="tnext">${tourQueue.length && !team ? `Suivant (${tourQueue.length} à suivre) ›` : 'Continuer'}</button>${tl ? '<button type="button" id="treplay">🔁 Revoir la défaite</button>' : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
   if (tl) ovc.querySelector('#treplay').addEventListener('click', () => { lastFight = tl; backTours = false; replayFight(); });
   ovc.querySelector('#tnext').addEventListener('click', next);
 }
