@@ -1174,7 +1174,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.34</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.35</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1677,7 +1677,8 @@ dunGen();
 const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de duelliste'], robot:['Calibrage', 'Servomoteurs', 'Module de frappe'], squelette:['Os renforcés', 'Lame maudite', 'Danse macabre'], orc:['Rage guerrière', 'Cris de bataille', 'Brutalité'], golem:['Poings de pierre', 'Masse brute', 'Roc en fusion'], elem:['Lame d’éther', 'Frappe astrale', 'Aura tranchante'] },
   sort:{ humain:['Puissance arcanique', 'Concentration', 'Grimoire annoté'], robot:['Surcharge', 'Condensateur', 'Noyau plasma'], squelette:['Savoir interdit', 'Rituel noir', 'Murmures des morts'], orc:['Chamanisme', 'Totem de feu', 'Transe guerrière'], golem:['Veines de magma', 'Cœur de cristal', 'Écho de la roche'], elem:['Harmonie élémentaire', 'Canalisation', 'Résonance'] },
   bete:{ humain:['Dressage', 'Collier clouté', 'Écuelle royale'], robot:['Batterie de secours', 'Blindage de drone', 'Laisse magnétique'], squelette:['Os à ronger', 'Meute d’outre-tombe', 'Sifflet d’ossuaire'], orc:['Ration de viande', 'Fouet de dompteur', 'Hurlement de meute'], golem:['Mousse nourrissante', 'Pierre de lien', 'Ancrage'], elem:['Souffle vital', 'Lien astral', 'Brume protectrice'] } };
-const DUNBV = [0.06, 0.09, 0.13, 0.18, 0.25], DUNBI = { arme:['⚔️', 'w', 'bw'], sort:['🔮', 's', 'bs'], bete:['🐾', 'p', 'bp'] };
+let DUNSB = 0.2, DUNSS = 0.4; // DUNSB : bonus de caractéristiques ; DUNSS : puissance des sorts de donjon // échelle des bonus de caractéristiques des cartes de donjon (équilibrage : ils faisaient trop gagner en combat normal)
+const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 'bw'], sort:['🔮', 's', 'bs'], bete:['🐾', 'p', 'bp'] };
 (function dunBst(){
   const bnA = [1, 2, 2, 3, 4];
   for (const race in DUNRC) { const R = DUNRC[race];
@@ -1690,13 +1691,13 @@ const DUNBV = [0.06, 0.09, 0.13, 0.18, 0.25], DUNBI = { arme:['⚔️', 'w', 'bw
 })();
 
 const DUNIDS = DUNX.map(r => r.id);
-const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1)))} ${STN[k]}`).join(', ');
+const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB)} ${STN[k]}`).join(', ');
 for (const r of DUNX) {
   const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)}.` };
   if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.bt, v:r.bv } }); ICO[r.id] = r.ico; continue; }
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
-  else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
+  else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); r.c = Math.round(r.c*DUNSS); r.k = +(r.k*DUNSS).toFixed(2); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
   else { SK[r.id] = Object.assign(base, { k:'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
   ICO[r.id] = r.ico;
 }
@@ -1887,7 +1888,7 @@ function statParts(b){
     add('hp', 'immortel', Math.round(P.hp.total*UPG.immortel[Li]) - P.hp.total);
     for (const [k, f] of [['str',0.9],['agi',0.9],['spd',0.7],['mag',0.9]]) add(k, 'immortel', Math.max(1, Math.round(P[k].total*(f + (k === 'spd' ? 0.05 : 0.03)*Li))) - P[k].total);
   }
-  for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = 1 + 0.5*(bl(id) - 1); for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
+  for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = (1 + 0.5*(bl(id) - 1))*DUNSB; for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
   return P;
 }
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
@@ -5082,7 +5083,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.34', b:'10/12 16:32' };
+const APP_VER = { v:'v1.35', b:'10/12 16:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5938,7 +5939,7 @@ function rulesHtml(){
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
       <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour et <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
-      <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +13 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
+      <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
