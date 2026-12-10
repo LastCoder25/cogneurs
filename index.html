@@ -147,7 +147,7 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
-.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px}
+.p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px;position:sticky;bottom:8px;z-index:3;box-shadow:0 8px 18px #000b}
 @media(max-width:640px){.pick3s{grid-template-columns:1fr;gap:8px}.pick3{padding:10px;gap:5px}.p3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;font-size:12.5px}.p3s{grid-template-columns:repeat(4,auto)}}
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
 .htile:hover{transform:translateY(-2px);border-color:#7a5a74}
@@ -510,6 +510,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .ftile.avail{border-color:#5fd068;background:linear-gradient(180deg,#2c5a2f,#1d3d21)}.ftile.avail span{opacity:1;color:#c9f2cc}
 .fl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff12}.fl .fln{display:flex;flex-direction:column;gap:2px;min-width:0}.fl .fld{font-size:12px;opacity:.7;line-height:1.3}.fl button{flex:none}
 .trows.c1{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.trows.c1 .trow{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px;background:rgba(0,0,0,.22);border-radius:10px}.trows.c1 .tnm{min-width:0}.trows.c1 .tnm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trows.c1 .tres{justify-self:stretch;text-align:center}.trows.c1 .tgo{width:100%}
+@media (max-width:340px){.ttabs{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.ttabs{gap:5px}.ttab{padding:8px 2px 7px}.ttab .tti{font-size:21px}.ttab b{font-size:11.5px}.ttab small{font-size:10px}}
 .wkp{margin:0 0 12px;padding:12px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(180deg,#3a2614,#26190f)}
 .wkh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:8px}.wkh h3{margin:0}.wkh b{color:var(--gold)}
@@ -791,7 +792,7 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 }
 /* hauteur utile < 700 px : « Combattre » visible sans défiler (bannière et tuto sur 1 ligne, scène réduite) */
 @media(max-width:899px) and (orientation:portrait) and (max-height:700px){
-  body.pick:not(.logeo) .stage{height:clamp(140px,22svh,160px)}
+  body.pick:not(.logeo) .stage{height:clamp(188px,28svh,204px)}
   body:not(.creating) #tabbody .coach{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:6px 10px;margin:0 0 8px}
   body:not(.creating) #tabbody .coach .row{display:contents}
   body:not(.creating) #tabbody .coach .cst{order:1;font-size:12px}
@@ -867,7 +868,8 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .hnav{position:absolute;z-index:4;left:6px;bottom:6px;display:flex;gap:6px}.hnav button{width:44px;min-width:44px;padding:0;font-size:24px;line-height:1}
 .hbtn[hidden],.hnav[hidden]{display:none}
 .xbar{flex:0 0 auto;display:flex;padding:4px 6px;background:#1d120c;border-bottom:1px solid var(--line)}.xbar[hidden]{display:none}
-.xbar button{height:36px;min-height:36px;padding:0 14px;background:rgba(26,15,10,.82);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:800 14px Nunito,sans-serif}.xbar button:disabled{opacity:.45}
+.xbar button{height:44px;min-height:44px;padding:0 14px;background:rgba(26,15,10,.82);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:800 14px Nunito,sans-serif}.xbar button:disabled{opacity:.45}
+@media(max-width:899px){.hbtn{left:auto;right:56px}}
 @media(min-width:900px){.hbtn,.hnav{bottom:auto;top:8px;left:8px}}
 .gearb{display:none}
 @media(max-width:899px) and (orientation:portrait){
@@ -4267,7 +4269,8 @@ function repair(x){
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
-    if (b.lv && typeof b.lv !== 'object') b.lv = {};
+    if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
+    for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
@@ -4765,7 +4768,7 @@ function combatHtml(){
   const apOn = can && unl('auto5') && !tutoOn() && b.fights > 1 && !apBlocked(b), apmN = (st.apMode || 'xp') === 'safe' ? 'Prudent' : 'Rentable', QP = qParts();
   const ctlH = `<div class="arow">${apOn ? `<button type="button" class="ghost" id="apgo" aria-label="Jouer les ${b.fights} jetons">⚡ ${b.fights} jetons</button>` : ''}${QP.btn}</div>${apOn ? `<button type="button" class="modeln" id="apmode" aria-expanded="${modeOpen}" aria-controls="apmodes">Mode : ${apmN} <span aria-hidden="true">›</span></button><span class="seg apm" id="apmodes" role="group" aria-label="Choix des adversaires"${modeOpen ? '' : ' hidden'}>${[['safe', 'Prudent', 'Toujours le combat le plus facile', 'le plus facile'], ['xp', 'Rentable', 'Le meilleur gain d’XP, sans prendre de combat trop risqué', 'plus d’XP']].map(([k, n, t, u]) => `<button type="button" data-apm="${k}" aria-pressed="${(st.apMode || 'xp') === k}" title="${t}">${n}<small>${u}</small></button>`).join('')}</span>` : ''}${QP.body}`;
   const sheet = true;
-  const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
+  const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">1ʳᵉ victoire : XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse · L loge · F fiche</p>' : ''}
@@ -5486,7 +5489,7 @@ const nextWeekTxt = () => { const n = (8 - new Date().getDay()) % 7 || 7; return
 const TRULES = [
   { k:'classic', n:'Classique', d:'les règles habituelles' },
   { k:'nue', n:'Mains nues', d:'aucune arme, tout le monde se bat à mains nues' },
-  { k:'magie', n:'Magie interdite', d:'aucun sort' },
+  { k:'magie', n:'Magie interdite', d:'aucun sort, ultime ni bombe' },
   { k:'menag', n:'Ménagerie', d:'les animaux mordent 50 % plus fort' },
 ];
 const dayRule = () => TRULES[hash('regle:' + today()) % TRULES.length];
@@ -5538,7 +5541,7 @@ function evDone(E, b){
 function ruled(f, r){
   const own = f.own || st.roster.includes(f);
   if (!r || r.k === 'classic') return own && !st.roster.includes(f) ? Object.assign({}, f, { own:true }) : f;
-  const c = Object.assign({}, f, { own, sk:f.sk.filter(id => r.k === 'nue' ? !isWpn(id) : r.k === 'magie' ? SK[id].k !== 'Sort' : true) });
+  const c = Object.assign({}, f, { own, sk:f.sk.filter(id => r.k === 'nue' ? !isWpn(id) : r.k === 'magie' ? SK[id].k !== 'Sort' && !SK[id].ult && id !== 'bombe' : true) });
   if (r.k === 'magie') { c.imb = null; c.pimb = null; }
   if (r.k === 'menag') c.petMul = 1.5;
   return c;
@@ -5745,7 +5748,7 @@ function pickGridHtml(sel, n, id){
     <div class="tmg">${order.map(i => { const x = st.roster[i], a = adv.includes(i), k = n0(x);
       return `<button type="button" class="tmb${a ? ' adv' : ''}" data-tm="${i}" aria-pressed="${sel.includes(i)}" ${x.pending || !okL(x, id) ? 'disabled' : ''}>
         <span class="tmh"><b>${sel.includes(i) ? `${sel.indexOf(i) + 1}. ` : ''}${esc(x.name)}</b>${a ? '<span class="advs" title="En forme">⭐</span>' : ''}<span class="fsc" title="Forme de la semaine sur 100">${okL(x, id) && !x.pending ? formScore(x) : ''}</span></span>
-        <span class="small dim">niv. ${x.lvl}${!okL(x, id) ? ` · 🔒 niv. ${minL(id)} requis` : x.pending ? ' · récompense en attente' : ` · ${k ? `<b class="tpc">${Math.round(100*x.w/k)} %</b><span class="pcl"> de victoires</span><span class="pcs"> vict.</span>` : 'aucun combat'}`}</span>
+        <span class="small dim">niv. ${x.lvl}${!okL(x, id) ? ` · 🔒 cogneur niv. ${minL(id)} requis` : x.pending ? ' · récompense en attente' : ` · ${k ? `<b class="tpc">${Math.round(100*x.w/k)} %</b><span class="pcl"> de victoires</span><span class="pcs"> vict.</span>` : 'aucun combat'}`}</span>
         ${formHtml(x)}</button>`; }).join('')}</div>`;
 }
 // mêlée : le plus résistant (plus de vie) au centre, en 5ᵉ position ; relais : le meilleur en dernier (capitaine)
@@ -6085,7 +6088,7 @@ function toursHtml(){
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
   const cupTxt = x => { if (E.solo) return enduTxt(x); if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${rp.name} y va` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
-  const cell = (kind, i, x, done, txt) => !okL(x, kind === 'jour' ? 'jour' : E.id) ? `<span class="tres lock" title="Accessible à partir du niveau ${minL(kind === 'jour' ? 'jour' : E.id)}">🔒 niv. ${minL(kind === 'jour' ? 'jour' : E.id)}</span>` : x.pending ? `<button type="button" class="tres wait" data-tlv="${i}">🎁 Choisir sa récompense</button>` : done ? `<span class="tres ok">✓ ${esc(txt)}</span>` : `<button type="button" class="go tgo" data-tin="${kind}:${i}" aria-label="Lancer ${kind === 'jour' ? 'le tournoi du jour' : esc(E.n)} avec ${esc(x.name)}">${kind === 'jour' ? '🏆 Du jour' : `${E.i} ${E.solo ? 'Endurance' : E.id === 'cat' ? 'Catégorie' : esc(E.n.replace(/^Coupe\s+(?:à |de |des |du |d’)?/i, '').replace(/^./, c => c.toUpperCase()))}`}</button>`;
+  const cell = (kind, i, x, done, txt) => !okL(x, kind === 'jour' ? 'jour' : E.id) ? `<span class="tres lock" title="Accessible à partir du niveau ${minL(kind === 'jour' ? 'jour' : E.id)}">🔒 cogneur niv. ${minL(kind === 'jour' ? 'jour' : E.id)}</span>` : x.pending ? `<button type="button" class="tres wait" data-tlv="${i}">🎁 Choisir sa récompense</button>` : done ? `<span class="tres ok">✓ ${esc(txt)}</span>` : `<button type="button" class="go tgo" data-tin="${kind}:${i}" aria-label="Lancer ${kind === 'jour' ? 'le tournoi du jour' : esc(E.n)} avec ${esc(x.name)}">${kind === 'jour' ? '🏆 Du jour' : `${E.i} ${E.solo ? 'Endurance' : E.id === 'cat' ? 'Catégorie' : esc(E.n.replace(/^Coupe\s+(?:à |de |des |du |d’)?/i, '').replace(/^./, c => c.toUpperCase()))}`}</button>`;
   { const nJ = st.roster.filter(tjDone).length, nC = cupOn ? st.roster.filter(x => evDone(E, x)).length : 0, cols = cupOn ? 2 : 1;
     const rowOf = ([x, i]) => `<div class="trow sc${cols}"><span class="tnm"><b>${esc(x.name)}</b><small>niv. ${x.lvl}${cupOn && E.id === 'cat' && okL(x, 'cat') ? ` · ${catOf(x).n}` : ''}${cupOn && E.solo && x.enduBest ? ` · record ${x.enduBest}` : ''}</small></span>${cell('jour', i, x, tjDone(x), tjTxt(x))}${cupOn ? cell(ck, i, x, evDone(E, x), cupTxt(x)) : ''}</div>`;
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
@@ -6198,7 +6201,8 @@ function tilesHtml(){
 }
 // ---------- Progression : Renommée, succès, Codex ----------
 let progV = 'ren';
-function openProg(v){ if (busy) return; if (v) progV = v; openOv(progHtml(), { esc:() => st.roster.length ? openHome() : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
+let pFrom = null;
+function openProg(v){ if (busy) return; if (v) progV = v; if (homeOpen) pFrom = homeView === 'forge' ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
 function progHtml(){
   const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
   return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
@@ -6257,7 +6261,7 @@ function codexPage(){
     ${c3 ? `<ul class="cbl">${COMBOS3.filter(c => st.combos[c.n]).map(c => `<li class="on">✨ <b>${esc(c.n)}</b> <span class="small dim">${c.s.map(k => esc(SK[k].n)).join(' + ')}</span><br><span class="small">${esc(c.d)}</span></li>`).join('')}</ul>` : ''}${c3 < COMBOS3.length ? `<p class="small dim cxm">${COMBOS3.length - c3} secret${COMBOS3.length - c3 > 1 ? 's' : ''} à découvrir</p>` : ''}`;
 }
 function bindProg(){
-  ovc.querySelector('#pclose').addEventListener('click', () => st.roster.length && !busy ? openHome() : closeOv());
+  ovc.querySelector('#pclose').addEventListener('click', () => st.roster.length && !busy ? openHome(pFrom || undefined) : closeOv());
   const re = () => { const y = ovEl.scrollTop; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = y; };
   ovc.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => { progV = b.dataset.pv; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = 0; }));
   ovc.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => { st.arena = b.dataset.arena || null; if (st.arena) arenaK = st.arena; save(); buildBg(); re(); }));
@@ -6268,7 +6272,8 @@ function bindProg(){
 function openInfo(k){
   if (busy && st.roster.length) return;
   const pan = k === 'pan', html = `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">${pan ? '🏛️ Panthéon' : '📜 Règles'}</h2><button type="button" id="iback">← Retour</button></div><div class="ibody">${pan ? pantheonHtml() : installHtml() + rulesHtml()}</div>`;
-  const back = () => { if (st.roster.length) openHome(); else closeOv(); };
+  const from = homeOpen ? (homeView === 'forge' ? 'domaine' : homeView) : null;
+  const back = () => { if (st.roster.length) openHome(from || undefined); else closeOv(); };
   openOv(html, { esc:back }); ovc.classList.add('wide'); paint(ovc); bindSide(ovc); topLive();
   ovc.querySelector('#iback').addEventListener('click', back);
   { const b = ovc.querySelector('#pwab'); if (b) b.addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; b.hidden = true; }); }
@@ -6640,7 +6645,9 @@ function renderNav(){
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
   else I.push(['domlock', '🔒', 'Domaine', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
-  nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');
+  const fk = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
+  nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k || (act === 'game' && k === 'ecurie') ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');
+  if (fk) { const nb = nav.querySelector(`[data-nav="${fk}"]`); if (nb && !nb.disabled) nb.focus({ preventScroll:true }); }
   nav.querySelectorAll('[data-nav]').forEach(bt => bt.addEventListener('click', () => {
     if (busy || (!ovEl.hidden && !homeOpen)) return; const k = bt.dataset.nav; tourQueue = []; routineOn = false;
     if (k === 'domlock') { const u = UNL.find(x => x[1] === 'domaine'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Domaine de l’écurie</h2></div><p>Le domaine se débloque au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p><p class="small dim">Ton niveau d’entraîneur monte en jouant : la jauge est en haut à droite.</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); return; }
@@ -6668,6 +6675,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && tab === 'fiche' && !special && !busy && ovEl.hidden && !foesOpen) { e.preventDefault(); tab = 'combat'; refresh(); const fb = document.getElementById('fbtn'); if (fb && !fb.hidden) fb.focus({ preventScroll:true }); return; }
   if (e.key === 'Escape' && foesOpen && ovEl.hidden) { e.preventDefault(); foesOpen = false; renderSide(); return; }
   if (e.key === 'Escape' && apRun && ovEl.hidden) { e.preventDefault(); apStopB.click(); return; }
+  if (e.key === 'Escape' && ovEl.hidden && tab === 'combat' && !special && !busy && !foesOpen && !tutoOn() && st.roster.length && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { e.preventDefault(); openHome('ecurie'); return; }
   if (e.key === 'Escape' && !ovEl.hidden) { const t = ovc.querySelector('#tnext'); if (ovEsc) { e.preventDefault(); ovEsc(); } else if (t) { e.preventDefault(); t.click(); } return; }
   // raccourcis : 1 à 6 combattre, Espace passer (hors saisie et hors fenêtre)
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
