@@ -1176,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.87</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.88</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5066,7 +5066,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.87', b:'10/12 23:33' };
+const APP_VER = { v:'v1.88', b:'10/12 23:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6831,7 +6831,7 @@ const DUN = [
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
-  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable ; s’il retombe sur le tien, il monte d’un niveau (3 max).', ult:true }
+  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable  ; ton ultime peut aussi monter d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
 const dunMax = (dk, b) => Math.min(DUNN(dk), ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
@@ -6858,10 +6858,10 @@ function dunDraw(b, dk, L, taken){
   try {
     if (dk.ult) {
       const ul = b.sk.find(k => SK[k] && SK[k].ult), t = wr(sh(DUNT[L - 1])); // mêmes raretés que les autres donjons, mais un ultime propre à la classe du cogneur
-      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && (!b.sk.includes(k) || lvOf(b, k) < 3)); // retomber sur son ultime le fait monter d’un niveau (rare : 4 ultimes ou plus par rareté et par classe)
+      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k)); // jamais un ultime déjà possédé : la montée de niveau a sa propre chance dans le coffre (dunChest)
       if (!pool.length) return singleStat(b);
       let id = null; for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(k => rarOf(k) === u); if (C.length) { id = C[(rnd()*C.length) | 0]; break; } }
-      const lv = b.sk.includes(id) ? lvOf(b, id) + 1 : 1;
+      const lv = 1;
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
@@ -6910,10 +6910,12 @@ function curBox(b, rep){
   const R = RAR[rarOf(rep)];
   return `<div class="lvcur big" style="--rc:${R.c}"><span class="lvch">📌 Ta carte de donjon équipée</span><b class="lvcn" style="color:${R.c}">${ICO[rep] || '✨'} ${esc(SK[rep].n)}${L > 1 ? ` <span class="dim">niv. ${L}</span>` : ''}</b><span class="small lvce">${isWpn(rep) ? esc(wLine(rep)) + '. ' : ''}${esc(SK[rep].d)}${lt ? ` <b>${esc(lt)}.</b>` : ''}</span>${H.map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('')}${H.length ? '' : '<span class="hn h-info">ℹ Aucune synergie particulière</span>'}</div>`;
 }
+const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < MAXLV && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
+  if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
