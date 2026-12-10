@@ -1172,6 +1172,9 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .rtb{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 8px}.rsrt{display:flex;gap:5px;flex-wrap:wrap}.rsrt button,.rcm{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.rsrt button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.rcm{margin-left:auto}
 .htiles.cmp{grid-template-columns:minmax(0,1fr);gap:5px}.htiles.cmp .htile{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"pt tn tw" "pt tl tst";align-items:center;justify-items:start;text-align:left;column-gap:10px;row-gap:0;padding:5px 10px 5px 6px;border-radius:12px}.htiles.cmp .htile .tpt{grid-area:pt;width:46px}.htiles.cmp .htile .tpt canvas{width:46px;height:46px}.htiles.cmp .htile .tlvb{font-size:9px;padding:0 4px;left:50%;transform:translateX(-50%);bottom:-3px}.htiles.cmp .htile .txb,.htiles.cmp .htile .tnx,.htiles.cmp .htile .twl,.htiles.cmp .htile .tws{display:none}.htiles.cmp .htile .tn{grid-area:tn;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.htiles.cmp .htile .tl{grid-area:tl}.htiles.cmp .htile .tw{grid-area:tw;justify-self:end}.htiles.cmp .htile .tst{grid-area:tst;justify-self:end}.htiles.cmp .htile.new,.htiles.cmp .htile.lockd{display:flex;flex-direction:row;justify-content:center;gap:8px;min-height:44px}
 .fh{display:flex;gap:10px;align-items:center;padding:9px 10px 9px 12px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 14%,transparent),var(--panel2) 70%)}.fh .fhi{font-size:22px;line-height:1;flex:none}.fh p{margin:0;font-size:13px;line-height:1.35;flex:1;min-width:0}.fh .fhx{flex:none;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:30px}
+.cxhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.cxbig{flex:none;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,var(--panel2) 58%,transparent 60%),conic-gradient(var(--gold) var(--p,0%),var(--line) 0);text-align:center}.cxbig b{font-size:22px;color:var(--gold);line-height:1}.cxbig span{font-size:10px;opacity:.75;margin-top:2px;line-height:1.1}.cxst{display:flex;flex-direction:column;gap:3px;font-size:13px}.cxst b{color:var(--gold)}
+.cxd{margin:0 0 7px;border:1px solid var(--line);border-left:4px solid var(--ac,var(--gold));border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac,var(--gold)) 12%,transparent),var(--panel2) 70%)}.cxd summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}.cxd summary::-webkit-details-marker{display:none}.cxdi{font-size:22px}.cxdt{flex:1;min-width:0;display:flex;flex-direction:column}.cxdt small{opacity:.7}.cxdp{font-weight:800;color:var(--ac,var(--gold));background:rgba(0,0,0,.25);border-radius:999px;padding:2px 9px;font-size:12px}.cxd[open] summary{border-bottom:1px solid var(--line)}.cxdb{padding:6px 10px 10px}
+.cxdb .cdx{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}.cxdb .cx{padding:3px;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px}.cxdb .cx .cn,.cxdb .cx .cr{display:none}.cxdb .cx .ci{font-size:22px;width:auto;height:auto;border:0;background:none}.cxdb .cx:not(.on){opacity:.55}
 </style>
 </head>
 <body>
@@ -1179,7 +1182,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.38</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.39</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5088,7 +5091,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.38', b:'10/12 17:50' };
+const APP_VER = { v:'v1.39', b:'10/12 17:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6304,6 +6307,40 @@ function checkCollect(){
   if (IDS.filter(isWpn).every(g)) unlock('arm');
   const n = IDS.filter(g).length; if (n*2 >= IDS.length) unlock('cx50'); if (n >= IDS.length) unlock('cx100');
 }
+// Succès supplémentaires : [clé, nom, condition, palier, test]
+const bestRace = r => Math.max(0, ...[...st.roster, ...st.pantheon].filter(b => raceOf(b) === r).map(b => b.lvl || 0));
+const dunBest = k => Math.max(0, ...[...st.roster, ...st.pantheon].map(b => (b.dunP && b.dunP[k]) || 0));
+const RNM = { humain:'humain', robot:'robot', squelette:'squelette', orc:'orc', golem:'golem', elem:'esprit' };
+const gotN = f => Object.keys(st.got).filter(f).length, gst = k => st.stats[k] || 0;
+const ACHX = [
+  ...Object.entries(RNM).map(([r, n]) => ['r10' + r, 'Un ' + n + ' aguerri', 'Faire monter un cogneur ' + n + ' au niveau 10', r === 'humain' ? 0 : 1, () => bestRace(r) >= 10]),
+  ['r10all', 'Toutes les races', 'Un cogneur de chaque race au niveau 10', 2, () => Object.keys(RNM).every(r => bestRace(r) >= 10)],
+  ['r30gol', 'Colosse de pierre', 'Un golem au niveau 30', 2, () => bestRace('golem') >= 30],
+  ['r30rob', 'Machine de guerre', 'Un robot au niveau 30', 2, () => bestRace('robot') >= 30],
+  ['dk1', 'Premier donjon', 'Réussir un donjon', 0, () => DUN.some(d => dunBest(d.k) >= 1)], ['dk10', 'Spéléologue', 'Tenter 10 donjons', 0, () => gst('dun') >= 10],
+  ['dk50', 'Explorateur des profondeurs', 'Tenter 50 donjons', 1, () => gst('dun') >= 50], ['dk200', 'Seigneur des cellules', 'Tenter 200 donjons', 2, () => gst('dun') >= 200],
+  ['dh1', 'Niveau supérieur', 'Réussir un donjon de niveau 5 ou plus', 1, () => gst('dun5') >= 1], ['dh10', 'Têtes brûlées', 'Réussir 10 donjons de niveau 5 ou plus', 2, () => gst('dun5') >= 10],
+  ...[['arme', 'des armes', 'Donjon des armes'], ['comp', 'des compétences', 'Donjon des compétences'], ['sort', 'des sorts', 'Donjon des sorts'], ['bete', 'des animaux', 'Donjon des animaux'], ['ult', 'de l’Abîme', 'Abîme des ultimes']].map(([k, a, n]) => ['dm' + k, k === 'ult' ? 'Maître de l’Abîme' : 'Maître du donjon ' + a, 'Réussir ' + (k === 'ult' ? 'l’' : 'le ') + n.replace(/^Donjon/, 'donjon') + ' au niveau ' + (k === 'ult' ? 4 : 5) + ' ou plus', 1, () => dunBest(k) >= (k === 'ult' ? 4 : 5)]),
+  ['dall', 'Tour du propriétaire', 'Réussir chacun des 5 donjons au moins une fois (avec n’importe quel cogneur)', 1, () => DUN.every(d => dunBest(d.k) >= 1)],
+  ['dc25', 'Pilleur', 'Obtenir 25 cartes de donjon différentes', 0, () => gotN(id => DUNIDS.includes(id)) >= 25], ['dc100', 'Butin colossal', 'Obtenir 100 cartes de donjon différentes', 1, () => gotN(id => DUNIDS.includes(id)) >= 100],
+  ['dc300', 'Dragon sur son trésor', 'Obtenir 300 cartes de donjon différentes', 2, () => gotN(id => DUNIDS.includes(id)) >= 300],
+  ['cu25', 'Collectionneur', 'Découvrir 25 % de toutes les cartes du Codex', 0, () => cxUniverse().filter(id => st.got[id]).length * 4 >= cxUniverse().length],
+  ['cu50', 'Archiviste', 'Découvrir 50 % de toutes les cartes du Codex', 1, () => cxUniverse().filter(id => st.got[id]).length * 2 >= cxUniverse().length],
+  ['cu75', 'Encyclopédiste', 'Découvrir 75 % de toutes les cartes du Codex', 2, () => cxUniverse().filter(id => st.got[id]).length * 4 >= cxUniverse().length * 3],
+  ['fu5', 'Apprenti forgeron', 'Obtenir 5 cartes de fusion', 0, () => gotN(id => id.startsWith('f_')) >= 5],
+  ['w50', 'Cinquante victoires', 'Gagner 50 combats', 0, () => gst('wins') >= 50], ['w250', 'Habitué des podiums', 'Gagner 250 combats', 1, () => gst('wins') >= 250],
+  ['w1000', 'Mille victoires', 'Gagner 1 000 combats', 2, () => gst('wins') >= 1000], ['f100', 'Cent combats', 'Disputer 100 combats', 0, () => gst('fights') >= 100],
+  ['f1000', 'Gladiateur', 'Disputer 1 000 combats', 1, () => gst('fights') >= 1000],
+  ['s40', 'Increvable', '40 victoires d’affilée avec un même cogneur', 2, () => [...st.roster, ...st.pantheon].some(b => (b.ws || 0) >= 40)],
+  ['t50', 'Roi des tournois', 'Gagner 50 tournois', 2, () => gst('tourW') >= 50], ['t1', 'Premier trophée', 'Gagner un tournoi', 0, () => gst('tourW') >= 1],
+  ['pa1', 'Retraite méritée', 'Envoyer un cogneur au Panthéon', 0, () => st.pantheon.length >= 1], ['pa5', 'Galerie des légendes', '5 cogneurs au Panthéon', 1, () => st.pantheon.length >= 5],
+  ['q10', 'Assidu', 'Terminer 10 défis du jour', 0, () => gst('quests') >= 10], ['q50', 'Infatigable', 'Terminer 50 défis du jour', 1, () => gst('quests') >= 50],
+  ['ro10', 'Écurie pleine', 'Avoir 10 cogneurs en même temps', 1, () => st.roster.length >= 10],
+  ['tl10', 'Entraîneur chevronné', 'Atteindre le niveau 10 d’entraîneur', 1, () => tLv() >= 10],
+  ['tl20', 'Entraîneur légendaire', 'Atteindre le niveau 20 d’entraîneur', 2, () => tLv() >= 20],
+];
+ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
+const checkAchX = () => { for (const a of ACHX) { try { if (!st.ach[a[0]] && a[4]()) unlock(a[0]); } catch (_) {} } };
 function checkAch(c){
   const b = c.b;
   if (c.fight) {
@@ -6324,6 +6361,7 @@ function checkAch(c){
   checkCollect();
   if (b && b.sk) { if (b.sk.some(id => SK[id] && rarOf(id) === 4)) unlock('leg'); if (b.sk.filter(isPet).length >= 3) unlock('meute'); }
   if (st.roster.length >= 5) unlock('e5');
+  checkAchX();
 }
 const b64e = x => { let o = ''; for (const c of new TextEncoder().encode(x)) o += String.fromCharCode(c); return btoa(o); };
 const b64d = x => new TextDecoder().decode(Uint8Array.from(atob(x), c => c.charCodeAt(0)));
@@ -6911,7 +6949,7 @@ async function playDungeon(dk){
   const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
   if (!won) xp = Math.round(xp*0.5);
   if (xp) giveXp(b, xp);
-  if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); }
+  if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
   else dunPenalty(b);
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
@@ -7367,13 +7405,23 @@ function achPage(){
     ${(() => { const card = ([k, n, d, t]) => `<div class="ach t${t}${st.ach[k] ? ' on' : ''}"><b>${st.ach[k] ? ACHI[t] : '🔒'} ${esc(n)}</b><span class="atier">${ACHT[t]} · +${ACHR[t]}</span><span class="ad">${esc(d)}</span></div>`, G = ACH.filter(a => st.ach[a[0]]), T = ACH.filter(a => !st.ach[a[0]]);
       return `${G.length ? `<div class="achs">${G.map(card).join('')}</div>` : ''}${T.length ? `<h3 class="kd">À obtenir <span class="small dim">${T.length}</span></h3><div class="achs">${T.slice(0, 8).map(card).join('')}</div>${T.length > 8 ? `<details><summary class="small">Voir les ${T.length - 8} autres</summary><div class="achs" style="margin-top:6px">${T.slice(8).map(card).join('')}</div></details>` : ''}` : ''}`; })()}`;
 }
+const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_'))])].filter(id => SK[id]);
+function cxAll(tile){
+  const rn = k => k && RACES[k] ? `${RACES[k].i} ${RACES[k].n}` : 'Général', det = (ic, ttl, L, body, ac) => { const g = L.filter(id => st.got[id]).length; return `<details class="cxd" style="--ac:${ac}"><summary><span class="cxdi">${ic}</span><span class="cxdt"><b>${ttl}</b><small>${g} / ${L.length}</small></span><span class="cxdp">${Math.round(100 * g / (L.length || 1))} %</span></summary><div class="cxdb">${body}</div></details>`; };
+  const D = DUN.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
+    return det(d.i, d.n, L, rs.map(r => { const M = L.filter(id => (DUNX.find(x => x.id === id).dr || '') === r); return `<h4 class="skg">${rn(r)} <span class="dim">${M.filter(id => st.got[id]).length}/${M.length}</span></h4><div class="cdx">${M.map(tile).join('')}</div>`; }).join(''), d.k === 'ult' ? '#e06a4a' : '#c9a227'); }).join('');
+  const F = Object.keys(SK).filter(id => id.startsWith('f_'));
+  return `<h3 class="kd">🕳️ Cartes de donjon <span class="small dim">${DUNIDS.filter(id => st.got[id]).length}/${DUNIDS.length}</span></h3>${D}${F.length ? `<h3 class="kd">🔥 Fusions et imprégnations <span class="small dim">${F.filter(id => st.got[id]).length}/${F.length}</span></h3><div class="cdx">${F.map(tile).join('')}</div>` : ''}`;
+}
 function codexPage(){
   const n = IDS.filter(id => st.got[id]).length, c2 = COMBOS.filter(c => st.combos[c.n]).length, c3 = COMBOS3.filter(c => st.combos[c.n]).length;
   const tile = id => { const R = RAR[rarOf(id)], ok = !!st.got[id], lock = MSK.has(id) && !unl('maitre');
     return ok ? `<div class="cx on" style="--rc:${R.c}" title="${esc(SK[id].n)} · ${R.n}"><span class="ci">${ICO[id] || '•'}</span><span class="cn">${esc(SK[id].n)}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`
       : `<div class="cx" style="--rc:${R.c}"><span class="ci">${lock ? '🔒' : '?'}</span><span class="cn">${lock ? 'Maître' : '???'}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`; };
+  const AL = cxUniverse(), na = AL.filter(id => st.got[id]).length;
   return `
-    <div class="row sp"><b>${n}/${IDS.length} récompenses découvertes</b><span class="small dim num">${Math.round(100*n/IDS.length)} %</span></div>${meter(n, IDS.length, 'var(--gold)')}
+    <div class="cxhd"><div class="cxbig" style="--p:${Math.round(100 * na / AL.length)}%"><b class="num">${Math.round(100 * na / AL.length)} %</b><span>Collection complète</span></div><div class="cxst"><span><b class="num">${na}</b> / ${AL.length} cartes</span><span><b class="num">${n}</b> / ${IDS.length} de base</span><span><b class="num">${AL.filter(id => st.got[id] && SK[id] && (rarOf(id) >= 3)).length}</b> épiques ou légendaires</span></div></div>${meter(na, AL.length, 'var(--gold)')}
+    ${cxAll(tile)}
     ${KINDS.map(kd => { const L = IDS.filter(id => SK[id].k === kd); return `<h3 class="kd">${KPL[kd]} <span class="small dim">${L.filter(id => st.got[id]).length}/${L.length}</span></h3>${L.some(id => st.got[id]) ? `<div class="cdx">${L.filter(id => st.got[id]).map(tile).join('')}</div>` : ''}${L.every(id => st.got[id]) ? '' : `<p class="small dim cxm">${L.filter(id => !st.got[id]).length} à découvrir</p>`}`; }).join('')}
     ${Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready).map(([k, r]) => { const L = RSKL.filter(id => SK[id].race === k), g = L.filter(id => st.got[id]).length;
       return `<h3 class="kd">${r.i} Cartes de race : ${r.n} <span class="small dim">${raceOpen(k) ? `${g}/${L.length}` : `🔒 entraîneur niveau ${r.lvl}`}</span></h3>${raceOpen(k) ? `<div class="cdx">${L.map(tile).join('')}</div>` : ''}`; }).join('')}
