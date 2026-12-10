@@ -421,12 +421,12 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 
 /* choix de l'adversaire : cartes plus grandes sur ordinateur, arène réduite sur téléphone tant qu'on choisit */
 @media(min-width:900px){.rival{grid-template-columns:64px minmax(0,1fr) auto;padding:6px 10px 6px 6px;gap:4px 12px}.rival canvas{width:64px;height:64px}.rival .rnm h3{font-size:19px}.rival button.go{min-height:48px;padding:0 16px}}
-@media(max-width:899px) and (orientation:portrait){body.pick .stage{height:clamp(96px,25vw,15svh);position:relative}
+@media(max-width:899px) and (orientation:portrait){body.pick .stage{position:relative}
   body.pick .bar{position:absolute;right:6px;bottom:6px;padding:0;gap:6px;background:none;border:0}
 @media(max-width:380px){.rival button.go{padding:0 10px;font-size:15px}.rival{gap:4px 8px;grid-template-columns:40px minmax(0,1fr) auto}.rival canvas{width:40px;height:40px}.rival .rm{font-size:13px;column-gap:.45em}}
 @media(max-width:350px){.rival{grid-template-columns:minmax(0,1fr) auto}}
   body.pick .bar button{min-width:40px;min-height:40px;padding:0 6px;background:#1f140ecc}}
-@media(max-width:899px) and (orientation:portrait){body.fich .stage{height:clamp(96px,25vw,15svh);position:relative}
+@media(max-width:899px) and (orientation:portrait){body.fich .stage{position:relative}
   body.fich .bar{position:absolute;right:6px;bottom:6px;padding:0;gap:6px;background:none;border:0}
 @media(max-width:380px){.rival button.go{padding:0 10px;font-size:15px}.rival{gap:4px 8px;grid-template-columns:40px minmax(0,1fr) auto}.rival canvas{width:40px;height:40px}.rival .rm{font-size:13px;column-gap:.45em}}
 @media(max-width:350px){.rival{grid-template-columns:minmax(0,1fr) auto}}
@@ -745,7 +745,6 @@ body.pick .bar button,body.fich .bar button{align-items:center;justify-content:c
   body.foes .fsbar{position:sticky;top:-10px;z-index:2;margin:-10px -12px 6px;padding:10px 12px;background:#1a0f0a;border-bottom:2px solid var(--line);gap:8px}
   body.foes .fsx{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0;font-size:20px}
   body.foes .fsbar h2{flex:1}
-  body.pick .stage,body.fich .stage{height:clamp(170px,48vw,27svh)}
   body.pick .bar,body.fich .bar{flex-direction:column;align-items:flex-end;gap:4px;top:auto;bottom:6px}
   body.pick .bar button,body.fich .bar button{min-width:36px;min-height:36px;width:36px;padding:0}
   .lgl{display:none}
@@ -1166,7 +1165,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.73</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.74</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4967,7 +4966,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.73', b:'10/12 22:42' };
+const APP_VER = { v:'v1.74', b:'10/12 22:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5442,7 +5441,8 @@ function renderTop(){
   tkEl.querySelectorAll('[data-info]').forEach(bt => bt.addEventListener('click', () => { if (!busy) openInfo(bt.dataset.info); }));
 }
 function renderTabs(){ tabsEl.innerHTML = ''; tabsEl.hidden = true; } // plus de rangée Arène / Fiche : la Fiche s'ouvre depuis le héros (touche ou « Fiche › »), l'Arène revient par la barre du bas
-function refresh(){ applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); liveTitle(); fitRem(); }
+let btipSig = '';
+function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); liveTitle(); fitRem(); }
 // Ligne d'emojis des adversaires : autant d'icônes qu'il en tient, le reste en « +N » (jamais coupé)
 function fitRem(){
   for (const r of document.querySelectorAll('.rem')) {
@@ -5710,12 +5710,7 @@ function ficheHtml(){
     ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
       return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
     <div class="stats">${statRows(b, 'lite')}</div>
-    <details class="fdet"><summary>Détail et objectif de niveau</summary>
-    ${(() => { const P = statParts(b), L = ['hp','str','agi','spd','mag'].filter(k => P[k].total !== P[k].base).map(k => `${STATN[k]} ${P[k].base}${P[k].total > P[k].base ? '+' : '−'}${Math.abs(P[k].total - P[k].base)}`); return L.length ? `<p class="small dim">Base et bonus : ${L.join(' · ')}</p>` : ''; })()}
-    ${(() => { const nx = LVSTEPS().find(t => t[0] > b.lvl); if (!nx) return ''; const lk = nx[1].filter(x => x[1] && !unl(x[1])).map(x => unlLv(x[1])), t = Math.max(0, ...lk);
-      return `<p class="small nxst">🔓 <b>Niv. ${nx[0]}</b> : ${stepTxt(nx[1])}${t ? ` <span class="dim">· entraîneur niv. ${t}</span>` : ''}</p>`; })()}
-    ${identityHtml(b)}
-    ${combatHtml2(b)}</details>` : ''}
+` : ''}
     ${fv === 'skills' ? `
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.length}${comboIds(b).size ? ' · ✦ combo actif' : ''}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
