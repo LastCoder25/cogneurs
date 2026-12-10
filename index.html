@@ -490,6 +490,10 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .bch{font-weight:800;display:block}.bch.ez{color:#7fe08a}.bch.md{color:#f2b33d}.bch.hd{color:#ff8a7a}
 .dunbox.done{opacity:.72}.dunbox.done .dic{filter:grayscale(.6)}
 .dinfo{margin-left:auto;flex:none;position:relative;top:-3px;box-sizing:border-box;width:34px;min-width:34px;height:34px;min-height:34px;max-height:34px;line-height:1;padding:0;border-radius:50%;font:italic 800 18px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);border:2px solid var(--gold);color:var(--gold)}.hpg .dinfo{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important}.dinfo.on{background:var(--gold);color:#2a1c15}
+.dend{margin:6px 0 12px;padding:12px;border-radius:14px;background:linear-gradient(160deg,rgba(0,0,0,.28),rgba(0,0,0,.1));border:2px solid var(--line)}.dend.win{border-color:#5fd068}.dend.loss{border-color:#e0605a}.dwho{margin:0 0 10px;font-weight:800;font-size:17px}
+.drooms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.dr{position:relative;width:40px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#2a1c15;border:2px solid var(--line);font-weight:900;font-size:15px}.dr i{font-style:normal}.dr.boss{width:48px}
+.dr.win{border-color:#5fd068;background:rgba(95,208,104,.16)}.dr.loss{border-color:#e0605a;background:rgba(224,96,90,.2)}.dr.todo{opacity:.4}.dr b{position:absolute;right:-5px;bottom:-6px;font-size:12px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1b110b}.dr.win b{background:#5fd068}.dr.loss b{background:#e0605a}.dr:not(.win):not(.loss) b{display:none}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}.dc{padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:13.5px;font-weight:700}
 .dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
@@ -1052,7 +1056,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.24</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.25</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4957,7 +4961,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.24', b:'10/12 14:48' };
+const APP_VER = { v:'v1.25', b:'10/12 15:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6404,6 +6408,11 @@ function runTourQueue(){
   if (busy || !me() || me().pending) { tourQueue = []; routineOn = false; openHome('tours'); return; }
   backTours = true; (q[0] === 'cup' ? playCup(evToday().id) : playTournament()).catch(err => { console.error(err); tourQueue = []; routineOn = false; refresh(); });
 }
+// fin de donjon : une frise des salles et quelques pastilles, sans phrases
+function dunEndHtml(d, won){
+  return `<div class="dend ${won ? 'win' : 'loss'}"><p class="dwho">${esc(d.who)}</p><div class="drooms" role="list">${d.rooms.map((r, q) => `<span class="dr ${r.st}${r.boss ? ' boss' : ''}" role="listitem" title="${esc(r.n)} · niv. ${r.lvl}"><i>${r.boss ? '👑' : q + 1}</i><b>${r.st === 'win' ? '✔' : r.st === 'loss' ? '✖' : ''}</b></span>`).join('')}</div>
+    <div class="dchips">${d.chips.map(c => `<span class="dc">${c}</span>`).join('')}</div></div>`;
+}
 function tourEnd(b, head, msg, res, daily, team){
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }
@@ -6412,7 +6421,7 @@ function tourEnd(b, head, msg, res, daily, team){
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && res.champ && !tl && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; }
   openOv(`<div class="row sp"><span class="res ${res.tone || (res.champ ? 'win' : res.R && res.reached === res.R - 1 ? 'mid' : 'loss')}" id="ovt">${res.title || (res.champ ? (team ? 'Victoire !' : gx(b, 'Champion !', 'Championne !')) : res.R && res.reached === res.R - 1 ? (team ? 'Finalistes' : gx(b, 'Finaliste', 'Finaliste')) : team ? 'Éliminés' : 'Tournoi terminé')}</span><span class="dim small">${head}</span></div>
-    <p class="msg">${msg}</p><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul>${tl ? `<details class="lvf" open><summary><span>Pourquoi ${esc(tl.who)} a perdu</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
+    ${res.dun ? dunEndHtml(res.dun, res.champ) : `<p class="msg">${msg}</p><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul>`}${tl ? `<details class="lvf"${res.dun ? '' : ' open'}><summary><span>${res.dun ? 'Pourquoi ?' : `Pourquoi ${esc(tl.who)} a perdu`}</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
     <div class="row"><button class="go" type="button" id="tnext">${tourQueue.length && !team ? `Suivant (${tourQueue.length} à suivre) ›` : 'Continuer'}</button>${tl ? '<button type="button" id="treplay">🔁 Revoir la défaite</button>' : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
   if (tl) ovc.querySelector('#treplay').addEventListener('click', () => { lastFight = tl; backTours = false; replayFight(); });
   ovc.querySelector('#tnext').addEventListener('click', next);
@@ -6762,12 +6771,15 @@ async function playDungeon(dk){
   const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
   if (!won) xp = Math.round(xp*0.5);
   if (xp) giveXp(b, xp);
-  if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L === 5) stat('dun5'); unlock('donjon'); }
+  if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); }
   else dunPenalty(b);
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
-  if (won) { const o = await dunChest(b, dk, L); log.push(o ? `Coffre : <b>${esc(cardInfo(o).n)}</b>` : 'Coffre : rien pris'); }
-  tourEnd(b, `${dk.n} · niveau ${L}`, won ? `<strong>${esc(b.name)}</strong> vient à bout du donjon${L < 5 ? ` : le niveau ${L + 1} s’ouvre pour ${gx(b, 'lui', 'elle')}${dunReq(dk, L + 1) > b.lvl ? ` (dès le niveau ${dunReq(dk, L + 1)})` : ''}` : ' (niveau maximal : tu peux le rejouer chaque jour)'}.${xp ? ` <b>+${xp} XP</b>.` : ''}` : `<strong>${esc(b.name)}</strong> tombe dans la salle ${k + 1}. <b>Sanction :</b> la clé du jour de ce cogneur est perdue et ${gx(b, 'il', 'elle')} ne récupère <b>aucun jeton pendant 6 h</b>${xp ? ` ; consolation : <b>+${xp} XP</b> (moitié)` : ''}. Ça ne compte pas comme une défaite de série.`, { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log }, false);
+  { const rooms = foes.map((f, q) => ({ n:f.name, lvl:f.lvl, boss:q === n - 1, st:q < k ? 'win' : q === k && !won ? 'loss' : 'todo' })), chips = [];
+    if (won) { if (xp) chips.push(`✨ +${xp} XP`); chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
+    else { chips.push('🔑 Clé perdue', '⏳ Pas de jeton pendant 6 h'); if (xp) chips.push(`✨ +${xp} XP`); }
+    if (won) { const o = await dunChest(b, dk, L); chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
+    tourEnd(b, `${dk.i} ${dk.n} · niveau ${L}`, '', { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log:[], dun:{ rooms, chips, who:b.name } }, false); }
 }
 // sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
 const DUNPEN = 6*3600e3;
