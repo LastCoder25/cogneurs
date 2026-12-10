@@ -110,6 +110,19 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .mkrow{display:flex;gap:12px;align-items:center}
 .mkrow canvas{width:110px;height:121px;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .mkopt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rsel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:2px 0 12px}
+.rtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 2px 6px;min-height:72px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.22);line-height:1.15;min-width:0}
+.rtile .ri{font-size:26px}.rtile .rn{font-size:11.5px;font-weight:800;max-width:100%;letter-spacing:-.2px;white-space:nowrap}.rtile .rl{font-size:10px;opacity:.75;white-space:nowrap}
+.rtile[aria-pressed=true]{border-color:var(--gold);background:rgba(242,179,61,.2);box-shadow:0 0 0 2px rgba(242,179,61,.25)}
+.rtile.lk .ri{filter:grayscale(1);opacity:.6}.rtile.lk .rn{opacity:.7}
+body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;margin-bottom:10px}
+.mkrow canvas{width:112px;height:123px}
+.mkopt{flex:1 1 0;justify-content:center;gap:8px}
+.mkopt .sexsel{width:100%}.mkopt .sexsel button{flex:1 1 0;min-width:0;padding:0 4px;font-size:13px}.mkopt .lkd{margin:0;min-height:44px;font-size:14px}
+#mk{display:flex;gap:8px;margin:0 0 10px}#mk input{flex:1 1 0;min-width:0}
+.rlock{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:rgba(242,179,61,.14);border:1px dashed var(--gold);font-size:13px;line-height:1.3}
+.mkcreate:disabled{opacity:.55}
+.mkcreate{box-shadow:0 0 0 8px rgba(43,29,20,.96),0 6px 14px rgba(0,0,0,.35)!important}
 .rpan{margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}.rpan .rh{margin:0 0 8px;line-height:1.3}
 .rbr{display:flex;align-items:center;gap:8px;margin:3px 0}.rbl{width:62px;font-size:13px}.rbt{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.rbt::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.35)}
 .rbt i{position:absolute;top:0;bottom:0;border-radius:6px}.rbt i.pos{background:#5fd068}.rbt i.neg{background:#e0604a}.rbv{width:44px;text-align:right;font-size:13px;font-weight:700}.rbv.pos{color:#7fe08a}.rbv.neg{color:#ff8a7a}
@@ -5372,16 +5385,13 @@ function racePanel(k){
   const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
   const bars = rcSt.map(([q, n]) => { const v = r.st && r.st[q]; return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
   const cards = k === 'humain' ? '' : `<div class="rcd">${grp.map(([, n, f]) => { const L = ex.filter(f); return L.length ? `<div class="rcg"><span class="small dim">${n}</span><span class="rct">${L.map(id => `<button type="button" class="rtl" data-rc="${id}" aria-label="${esc(SK[id].n)}" style="--rc:${SK[id].c}"><span aria-hidden="true">${ICO[id]}</span></button>`).join('')}</span></div>` : ''; }).join('')}<p class="small dim rcdesc" id="rcdesc">Touche une carte pour la découvrir.</p></div>`;
-  return `<div class="rpan"><p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
+  return `<div class="rpan">${raceOpen(k) ? '' : `<p class="rlock">🔒 Se débloque au niveau d’entraîneur <b>${r.lvl}</b> (le tien : ${tLv()}). Aperçu seulement.</p>`}<p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
     <div class="rbars" aria-label="Statistiques de départ">${bars}</div>
     <ul class="rch">${r.good.map(t => `<li class="g">${t}</li>`).join('')}${r.bad.map(t => `<li class="b">${t}</li>`).join('')}</ul>${cards}</div>`;
 }
 function raceHtml(){
   const L = Object.entries(RACES).filter(([k, r]) => r.ready); if (L.length < 2) return '';
-  if (!raceOpen(mkRace)) mkRace = 'humain';
-  const cur = RACES[mkRace];
-  return `<h3>Race</h3><div class="hview racesel" role="group" aria-label="Race du cogneur">${L.map(([k, r]) => raceOpen(k) ? `<button type="button" data-race="${k}" aria-pressed="${mkRace === k}"><span aria-hidden="true">${r.i}</span> ${r.n}</button>` : `<button type="button" class="lockd" data-racelock="${k}" aria-label="${r.n} : verrouillé, niveau d’entraîneur ${r.lvl}">🔒 ${r.n}<span class="small"> · niv. ${r.lvl}</span></button>`).join('')}</div>
-`;
+  return `<div class="rsel" role="group" aria-label="Race du cogneur">${L.map(([k, r]) => { const ok = raceOpen(k); return `<button type="button" class="rtile${ok ? '' : ' lk'}" data-race="${k}" aria-pressed="${mkRace === k}" aria-label="${r.n}${ok ? '' : ` : verrouillé, niveau d’entraîneur ${r.lvl}`}"><span class="ri" aria-hidden="true">${r.i}</span><span class="rn">${r.n}</span><span class="rl">${ok ? (k === 'humain' ? 'de départ' : 'débloqué') : `🔒 niv. ${r.lvl}`}</span></button>`; }).join('')}</div>`;
 }
 function createHtml(){
   const head = `<div class="row sp"><h2 style="margin:0">Crée un cogneur</h2>${st.roster.length ? '<button type="button" id="back">Annuler</button>' : ''}</div>`;
@@ -5392,12 +5402,13 @@ function createHtml(){
       ${st.pantheon.length ? '<button type="button" id="topan" style="margin-top:10px">Voir le Panthéon</button>' : ''}</div>
 `;
   return head + coachHtml('create') + `
+    ${raceHtml()}
     <div class="mkrow"><canvas id="mkpv" width="200" height="220" aria-hidden="true"></canvas>
-      <div class="mkopt">${raceHtml()}<h3>Apparence</h3><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
+      <div class="mkopt"><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
       <p class="small dim" id="mkhint" hidden></p></div></div>
-    <div id="racepan">${Object.values(RACES).filter(r => r.ready).length > 1 ? racePanel(mkRace) : ''}</div>
     <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button></form>
+    <div id="racepan">${Object.values(RACES).filter(r => r.ready).length > 1 ? racePanel(mkRace) : ''}</div>
     <p class="small dim" id="mkhint2" hidden></p>
     <div id="legslot">${legacyHtml()}</div>
     <button class="go mkcreate" type="submit" id="mkgo" form="mk">Créer</button>
@@ -5575,18 +5586,18 @@ function bindSide(R = bodyEl){
   R.querySelectorAll('[data-sex]').forEach(btn => btn.addEventListener('click', () => { st.sex = btn.dataset.sex; mkSeed = newSeed(); save(); R.querySelectorAll('[data-sex]').forEach(o => o.setAttribute('aria-pressed', String(o === btn))); preview(); }));
   R.querySelectorAll('[data-race]').forEach(btn => btn.addEventListener('click', () => {
     mkRace = btn.dataset.race; legSel = -1; legPicks = []; R.querySelectorAll('[data-race]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+    { const go = R.querySelector('#mkgo'); if (go && !form.dataset.done) { go.disabled = !raceOpen(mkRace); go.textContent = raceOpen(mkRace) ? 'Créer' : `🔒 ${RACES[mkRace].n} : niveau ${RACES[mkRace].lvl}`; } }
     const rp = R.querySelector('#racepan'); if (rp) { rp.innerHTML = racePanel(mkRace); bindRacePan(R); }
     const sl = R.querySelector('#legslot'); if (sl) { sl.innerHTML = legacyHtml(); bindLegacy(); }
     const h2 = R.querySelector('#mkhint2'); if (h2) h2.hidden = true; preview();
   }));
-  R.querySelectorAll('[data-racelock]').forEach(btn => btn.addEventListener('click', () => { const r = RACES[btn.dataset.racelock], h = R.querySelector('#mkhint'); if (h) { h.textContent = `${r.i} ${r.n} se débloque au niveau d’entraîneur ${r.lvl} (le tien : ${tLv()}).`; h.hidden = false; h.classList.add('warnt'); } }));
   bindRacePan(R);
   preview();
   if (form) form.addEventListener('submit', async ev => {
     ev.preventDefault(); const n = nmEl.value.trim().slice(0,14);
     if (!n) { const h = R.querySelector('#mkhint'); h.textContent = 'Donne-lui un nom, ou lance le dé 🎲 à côté du nom.'; h.hidden = false; h.classList.add('warnt'); nmEl.focus(); return; }
     { const lg = legSel >= 0 ? st.legacy[legSel] : null; if (lg && !legPicks.filter(k => legSk(lg).includes(k)).length) { const h = R.querySelector('#mkhint2'); h.textContent = 'Choisis la compétence héritée ci-dessous, ou touche « Sans héritage ».'; h.hidden = false; h.classList.add('warnt'); h.scrollIntoView({ behavior:'smooth', block:'center' }); return; } }
-    if (form.dataset.done || !canCreate()) return; form.dataset.done = '1';
+    if (form.dataset.done || !canCreate() || !raceOpen(mkRace)) return; form.dataset.done = '1';
     const go = R.querySelector('#mkgo'); go.disabled = true; go.textContent = 'Création…';
     const sx = sexOf();
     await settle();
