@@ -1193,6 +1193,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fhl .fhm{flex-direction:row;flex-wrap:wrap;gap:6px;flex:1 1 100%}.fhl .fhm .rzp{display:inline-flex;width:auto}
 .lvic{column-gap:10px;row-gap:8px}.lvic .cgp{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:9px;border-left:2px solid var(--line)}.lvic .cgp:first-child{padding-left:0;border-left:0}.lvic .cgp[hidden]{display:none}.lvic .cgp>.cbg{flex:none;margin:0;padding:0;font-size:15px;text-transform:none;letter-spacing:0;opacity:.85}
 .tsticky{position:sticky;bottom:-2px;z-index:3;margin-top:10px;padding:12px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 35%)}.tlog{margin:6px 0}.tlog>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim,#b9a58f);min-height:32px;display:flex;align-items:center}.tlog .fsum{margin-top:4px}
+.fbadge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff1d6;color:#7a2a0a;font-size:13px;font-weight:900;line-height:1.4;text-align:center;vertical-align:1px}.fbl b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1200,7 +1201,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.70</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.71</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5122,7 +5123,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.70', b:'10/12 21:33' };
+const APP_VER = { v:'v1.71', b:'10/12 21:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7126,7 +7127,7 @@ function domHtml(){
       const mx = domMax(), full = L >= mx;
       return `<div class="domc${L ? ' has' : ''}" style="--ac:${d.ac}"><div class="dhd"><span class="dic" aria-hidden="true">${d.i}</span><div class="dtx"><b>${d.n}</b><span class="dseg" role="img" aria-label="niveau ${L} sur ${mx}">${Array.from({ length: mx }, (_, j) => `<i${j < L ? ' class="on"' : ''}></i>`).join('')}</span></div><span class="dlv">${L ? `niv. ${L}` : 'à construire'}</span></div>
         ${L ? `<p class="dcur small"><b>Actuel</b> ${d.d[L - 1]}</p>` : ''}
-        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
+        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? (() => { const F = st.roster.map(x => [x.name, fuseOpts(x).can.length]).filter(z => z[1]), n = F.reduce((t, z) => t + z[1], 0); return `<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge${n ? ` <span class="fbadge" aria-label="${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''}">${n}</span>` : ''}</button>${n ? `<p class="small dim fbl" style="margin:4px 0 0">${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''} : ${F.slice().sort((p, q) => q[1] - p[1]).slice(0, 4).map(z => `${esc(z[0])} <b>${z[1]}</b>`).join(' · ')}${F.length > 4 ? ` · +${F.length - 4} autre${F.length > 5 ? 's' : ''}` : ''}</p>` : ''}`; })() : ''}</div>`; }).join('')}</div>
     ${domSpent() ? (() => { const w = domResetWait(); return `<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button type="button" id="domreset" ${w ? 'disabled' : ''}>${w ? `↺ Reprise possible dans ${w}` : '↺ Tout reprendre (gratuit)'}</button>${w ? '' : '<span class="small dim">Une fois toutes les 24 h.</span>'}</div>`; })() : ''}`;
 }
 function fuseDo(b, r){
