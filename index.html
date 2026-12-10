@@ -1181,6 +1181,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .shcash b{flex:none;white-space:nowrap}.shcash span{min-width:0}
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.sti{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),var(--panel2) 70%)}.sti .stic{font-size:18px;line-height:1}.sti b{font-size:24px;line-height:1.1;color:var(--ac);filter:brightness(1.35)}.sti .stl{font-size:12px;opacity:.75;font-weight:700}
 .strk{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:5px}.strk li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}.stn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1c15;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}.stnm{flex:1;min-width:0;display:flex;flex-direction:column}.stnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stnm small{opacity:.65}.stv{font-weight:800;white-space:nowrap}.stdj{display:flex;flex-wrap:wrap;gap:6px}
+.sea{padding:10px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 16%,transparent),var(--panel2) 70%)}.seah{display:flex;justify-content:space-between;align-items:center;gap:8px}.seap{margin:4px 0 6px;font-size:14px}.seap .num{font-size:26px;font-weight:900;color:var(--gold)}.seat{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.seat span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);opacity:.6}.seat span.on{opacity:1;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}.seat small{opacity:.75;font-weight:600}
 </style>
 </head>
 <body>
@@ -1188,7 +1189,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.43</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.44</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4860,7 +4861,16 @@ const PROT = 5; // pas de retraite avant ce niveau
 const RETN = 4; // défaites d'affilée qui envoient à la retraite
 const DEV = () => /^#dev$/i.test(location.hash); // mode développeur : combats, maître et annulation illimités
 const gx = (f, m, w) => f && f.look && f.look.fem ? w : m;
-const stat = (k, v = 1) => { st.stats[k] = (st.stats[k] || 0) + v; chapCheck(); };
+const SEAP = { wins:1, tourW:5, dun:1, quests:2 }, SEAT = [[25, '🥉 Bronze', 50], [75, '🥈 Argent', 150], [150, '🥇 Or', 400]]; // points de saison, paliers (points, nom, Renommée)
+const wkKey = (d = new Date()) => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+function seasonRoll(){ // nouvelle semaine : on verse la récompense du palier atteint et on repart de zéro
+  const w = wkKey(); if (!st.season) { st.season = { wk:w, pts:0, hist:[] }; return; } if (st.season.wk === w) return;
+  const S = st.season, tier = SEAT.filter(t => S.pts >= t[0]).pop();
+  if (tier) { addRen(tier[2], 'saison ' + tier[1]); S.hist = [{ wk:S.wk, pts:S.pts, t:tier[1], r:tier[2] }].concat(S.hist || []).slice(0, 8); st.seasonMsg = `Saison terminée : ${tier[1]} (${S.pts} pts) · +${tier[2]} Renommée`; }
+  else if (S.pts) { S.hist = [{ wk:S.wk, pts:S.pts, t:'', r:0 }].concat(S.hist || []).slice(0, 8); st.seasonMsg = `Saison terminée avec ${S.pts} pts : le palier Bronze demande ${SEAT[0][0]} pts.`; }
+  st.season = { wk:w, pts:0, hist:S.hist || [] }; if (st.seasonMsg) setTimeout(() => toast(st.seasonMsg), 1200);
+}
+const stat = (k, v = 1) => { st.stats[k] = (st.stats[k] || 0) + v; if (SEAP[k] && st.season) st.season.pts += SEAP[k] * v; chapCheck(); };
 // ---------- Chapitres de carrière : des objectifs par paliers, avec une récompense à chaque chapitre ----------
 const bestLvl = () => Math.max(1, ...st.roster.map(x => Math.max(x.best || 0, x.lvl || 0)), ...st.pantheon.map(x => Math.max(x.best || 0, x.lvl || 0)));
 const CHAP = [
@@ -5100,7 +5110,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.43', b:'10/12 17:58' };
+const APP_VER = { v:'v1.44', b:'10/12 17:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5166,7 +5176,7 @@ function load(){
 }
 // Un ticket par jour écoulé, jusqu'à la réserve maximale
 function refreshDay(){
-  const t = today(); if (st.day === t) return false;
+  seasonRoll(); const t = today(); if (st.day === t) return false;
   const n = Math.round((new Date(t + 'T00:00') - new Date(st.day + 'T00:00'))/864e5) || 0;
   st.day = t; if (n > 0) st.tickets = Math.min(MAXT, st.tickets + n); save(); return true;
 }
@@ -7458,7 +7468,9 @@ function statsPage(){
   const T = (ic, v, l, ac) => `<div class="sti" style="--ac:${ac}"><span class="stic">${ic}</span><b class="num">${v}</b><span class="stl">${l}</span></div>`;
   const rank = A.filter(b => (b.w || 0) + (b.l || 0) > 0).sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 5);
   const rr = DUN.map(d => [d, dunBestAll(d.k)]);
-  return `<div class="stg">${T('⚔️', N.toLocaleString('fr-FR'), 'combats joués', '#c0392b')}${T('🏅', N ? Math.round(100 * W / N) + ' %' : '–', 'de victoires', '#d9a227')}${T('🔥', best, 'meilleure série', '#e07b39')}${T('⭐', top || '–', 'niveau max atteint', '#3d8b40')}${T('🏆', g('tourW'), 'tournois gagnés', '#2e6fb3')}${T('🕳️', g('dun'), 'donjons tentés', '#8e44ad')}${T('📜', g('quests'), 'défis terminés', '#16717a')}${T('📚', Math.round(100 * got / U.length) + ' %', 'du Codex', '#b03a6f')}</div>
+  seasonRoll(); const SE = st.season, nxt = SEAT.find(t => SE.pts < t[0]), cur = SEAT.filter(t => SE.pts >= t[0]).pop(), tgt = nxt ? nxt[0] : SEAT.at(-1)[0], endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
+  const seas = `<div class="sea"><div class="seah"><b>🌟 Saison de la semaine</b><span class="rzp">${endIn} j restant${endIn > 1 ? 's' : ''}</span></div><div class="seap"><span class="num">${SE.pts}</span> pts${cur ? ` · <b>${cur[1]}</b>` : ''}</div>${meter(Math.min(SE.pts, tgt), tgt, 'var(--gold)')}<div class="seat">${SEAT.map(t => `<span class="${SE.pts >= t[0] ? 'on' : ''}">${t[1]} <small>${t[0]} pts · +${t[2]}</small></span>`).join('')}</div><p class="small dim" style="margin:6px 0 0">+1 par victoire, +1 par donjon, +2 par défi du jour, +5 par tournoi gagné. La récompense en Renommée est versée à la fin de la semaine.</p>${st.seasonMsg ? `<p class="small" style="color:var(--gold)">${esc(st.seasonMsg)}</p>` : ''}</div>`;
+  return `${seas}<div class="stg">${T('⚔️', N.toLocaleString('fr-FR'), 'combats joués', '#c0392b')}${T('🏅', N ? Math.round(100 * W / N) + ' %' : '–', 'de victoires', '#d9a227')}${T('🔥', best, 'meilleure série', '#e07b39')}${T('⭐', top || '–', 'niveau max atteint', '#3d8b40')}${T('🏆', g('tourW'), 'tournois gagnés', '#2e6fb3')}${T('🕳️', g('dun'), 'donjons tentés', '#8e44ad')}${T('📜', g('quests'), 'défis terminés', '#16717a')}${T('📚', Math.round(100 * got / U.length) + ' %', 'du Codex', '#b03a6f')}</div>
     <h3 class="kd">Meilleurs cogneurs <span class="small dim">victoires</span></h3>${rank.length ? `<ol class="strk">${rank.map((b, i) => `<li><span class="stn">${i + 1}</span><span class="stnm"><b>${esc(b.name)}</b><small>niv. ${st.pantheon.includes(b) ? b.best || b.lvl : b.lvl}${st.pantheon.includes(b) ? ' · retraité' : ''}</small></span><span class="stv">${b.w || 0} V <span class="dim">/ ${b.l || 0} D</span></span></li>`).join('')}</ol>` : '<p class="small dim">Aucun combat pour l’instant.</p>'}
     <h3 class="kd">Donjons <span class="small dim">meilleur niveau réussi</span></h3><div class="stdj">${rr.map(([d, v]) => `<span class="rzp">${d.i} ${d.k === 'ult' ? 'Abîme' : d.n.replace('Donjon des ', '')} <b>${v || '–'}</b></span>`).join('')}</div>
     <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} retraité${st.pantheon.length > 1 ? 's' : ''}. Combats revus : ${g('replays')}.</p>`;
