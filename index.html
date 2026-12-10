@@ -1174,7 +1174,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.77</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.78</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4975,7 +4975,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.77', b:'10/12 22:49' };
+const APP_VER = { v:'v1.78', b:'10/12 22:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5484,12 +5484,12 @@ function renderSide(){
 function renderHeroCtl(){
   const own = !!me() && !busy && !tourOn && !special && !!st.roster.length;
   const fb = document.getElementById('fbtn'), hn = document.getElementById('hnav');
-  if (fb) fb.hidden = !(own && tab === 'combat');
+  if (fb) fb.hidden = true;
   if (hn) { hn.hidden = !(own && tab === 'fiche' && st.roster.length > 1); hn.querySelectorAll('button').forEach(x => { x.disabled = busy; }); }
   const c = document.body.classList; if (!c.contains('pick') && !c.contains('fich')) setBarOp(false);
 }
 function setBarOp(o){ document.body.classList.toggle('barop', o); const g = document.getElementById('gear'); if (g) g.setAttribute('aria-expanded', String(o)); }
-function openFiche(){ if (busy || tourOn || special || !me() || tab === 'fiche') return; tab = 'fiche'; refresh(); const f = bodyEl.querySelector('[data-fv][aria-pressed=true]'); if (f) f.focus({ preventScroll:true }); }
+function openFiche(){ if (busy || tourOn || special || !me()) return; if (tab !== 'combat') { tab = 'combat'; refresh(); } const f = bodyEl.querySelector('#fichebody'); if (f) f.scrollIntoView({ block:'start' }); }
 function nextFree(b){ return st.roster.findIndex(x => x !== b && (x.fights > 0 || x.pending)); }
 function combatHtml(){
   let sameEst = false;
@@ -5505,7 +5505,7 @@ function combatHtml(){
   const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">1ʳᵉ victoire : XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
-    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse · F fiche</p>' : ''}
+    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { const L = b.rivals.map(r => estimate(b, r)); sameEst = L.length > 1 && L.every(e => e.t === L[0].t && pcE(e) === pcE(L[0])); return sameEst ? `<p class="small dim fshint"><span class="est e${L[0].t}">${EST_N[L[0].t]} · ${pcE(L[0])}</span></p>` : ''; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
@@ -5525,7 +5525,7 @@ function combatHtml(){
   // sur téléphone, les adversaires passent avant la fiche (l'en-tête montre déjà niveau et combats)
   // les adversaires d'abord : c'est l'action principale (l'en-tête montre déjà niveau et combats)
   const coach = coachHtml('combat');
-  return `${tourBox()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}`;
+  return `${tourBox()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}${ficheHtml()}`;
 }
 const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b', mag:'#b57bff' }, SMAX = { hp:160, str:20, agi:20, spd:20, mag:20 };
 function statRows(b, detail){
@@ -5721,9 +5721,8 @@ function ficheHtml(){
   const b = me(), combos = activeCombos(b), E = eff(b);
   const near = COMBOS.filter(c => b.sk.includes(c.a) !== b.sk.includes(c.b)).map(c => ({ c, need:b.sk.includes(c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
-  return `${riskPill(b) ? `<div class="rkrow">${riskPill(b)}</div>` : ''}
+  return `<div id="fichebody">
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
-    <button type="button" class="fgo" id="fgo">⚔️ Aller au combat</button>
     ${`
     ${statusHtml(b)}
     ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
@@ -5735,7 +5734,7 @@ function ficheHtml(){
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
-`;
+</div>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
