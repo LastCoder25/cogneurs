@@ -1194,6 +1194,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .lvic{column-gap:10px;row-gap:8px}.lvic .cgp{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:9px;border-left:2px solid var(--line)}.lvic .cgp:first-child{padding-left:0;border-left:0}.lvic .cgp[hidden]{display:none}.lvic .cgp>.cbg{flex:none;margin:0;padding:0;font-size:15px;text-transform:none;letter-spacing:0;opacity:.85}
 .tsticky{position:sticky;bottom:-2px;z-index:3;margin-top:10px;padding:12px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 35%)}.tlog{margin:6px 0}.tlog>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim,#b9a58f);min-height:32px;display:flex;align-items:center}.tlog .fsum{margin-top:4px}
 .fbadge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff1d6;color:#7a2a0a;font-size:13px;font-weight:900;line-height:1.4;text-align:center;vertical-align:1px}.fbl b{color:var(--gold)}
+.cbf+.lvic{justify-content:center}.lvic .cgp,.lvic .cgp:first-child{justify-content:center;padding:5px 7px;border-left:0;border-radius:14px;background:rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -1201,7 +1202,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.71</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.72</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5123,7 +5124,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.71', b:'10/12 21:52' };
+const APP_VER = { v:'v1.72', b:'10/12 21:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
