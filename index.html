@@ -166,6 +166,8 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
+.lvst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}.lvst .lvn{flex:1 0 100%;font-weight:800}.lvc{display:flex;gap:5px}.lvc span{opacity:.8}.lvc b{color:var(--gold)}
+.p3b{display:grid;gap:5px;padding:2px 0 6px;border-bottom:1px solid var(--line)}.p3r{display:flex;align-items:center;gap:8px;font-size:14px}.p3l{width:62px;opacity:.85}.p3t{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.p3t i{display:block;height:100%;border-radius:5px;background:#9fb0c0}.p3r b{width:30px;text-align:right}.p3r.hi .p3t i{background:var(--gold)}.p3r.hi .p3l,.p3r.hi b{color:var(--gold)}
 .p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px;position:sticky;bottom:8px;z-index:3;box-shadow:0 8px 18px #000b}
 @media(max-width:640px){.pick3s{grid-template-columns:1fr;gap:8px}.pick3{padding:10px;gap:5px}.p3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;font-size:12.5px}.p3s{grid-template-columns:repeat(4,auto)}}
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
@@ -5636,10 +5638,10 @@ function pickCandidate(C, pk){
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
     const card = ({ b, pot }, i) => { const k = b.sk[0], rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
-        <span class="p3st">${styleOf(b)}</span>
+        <span class="p3st">${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' : ''}${styleOf(b)}</span>
+        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
         ${b.sk[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk[1]] || ''} ${esc(SK[b.sk[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
-        <span class="p3s">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4], m = Math.max(...sc); return row('Vie', e.hp, sc[0] === m) + row('Force', e.str, sc[1] === m) + row('Agilité', e.agi, sc[2] === m) + row('Vitesse', e.spd, sc[3] === m); })()}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis ${esc(C[0].b.name)}</h2>
@@ -7022,7 +7024,8 @@ function consultSage(){
 function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEach(btn => { btn.dataset.b = 1; btn.addEventListener('click', e => { if (e.target.closest('.wdet')) return; chooseOffer(+btn.dataset.o); }); });
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
-function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
+const statStrip = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
+function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
 let homeOpen = false;
