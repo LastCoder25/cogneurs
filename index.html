@@ -482,7 +482,13 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .tcard{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .tcard h3{margin:0;font:400 19px/1.15 "Luckiest Guy",Impact,sans-serif}.tcard p{margin:0}.tcard.lock{opacity:.6}.tcard.done{opacity:.8}.tcard .go{align-self:flex-start}
 .tlab{font-weight:800;margin-top:2px!important}
-.dunbox>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style-position:inside}.dunbox>summary h3{margin:0;flex:1}.dnb{flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--gold);color:#2a1c15;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.dunbox{--ac:var(--gold);border-left:5px solid var(--ac);padding:0;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,var(--panel2)),var(--panel2) 70%)}.dunbox>summary{cursor:pointer;display:flex;align-items:center;gap:12px;list-style:none;padding:12px 12px;min-height:68px}.dunbox>summary::-webkit-details-marker{display:none}
+.dunbox .dic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--ac) 22%,#1b110b);border:2px solid color-mix(in srgb,var(--ac) 60%,transparent);box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 12px color-mix(in srgb,var(--ac) 25%,transparent)}
+.dunbox .dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dunbox .dtx b{font-size:17px;line-height:1.2}.dunbox .dtx small{font-size:12.5px;color:var(--dim);line-height:1.3}
+.dunbox .chev{flex:none;font-size:22px;color:var(--dim);transition:transform .2s}.dunbox[open] .chev{transform:rotate(90deg)}.dunbox[open]>summary{border-bottom:1px solid var(--line)}.dunbox>:not(summary){margin-left:12px;margin-right:12px}.dunbox>:last-child{margin-bottom:12px}.dunbox>summary+*{margin-top:10px}
+.dnb{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--gold);color:#2a1c15;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(242,179,61,.25)}
+.dunbox.done{opacity:.72}.dunbox.done .dic{filter:grayscale(.6)}
+.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
@@ -1044,7 +1050,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.13</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.14</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4949,7 +4955,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.13', b:'10/12 13:46' };
+const APP_VER = { v:'v1.14', b:'10/12 13:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6640,11 +6646,11 @@ const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogn
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une arme unique, ou un passif qui renforce toutes ses armes.', f:id => SK[id].dun === 'arme' },
-  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
-  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
-  { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
+  { k:'arme', ac:'#e07a5f', sh:'Arme unique ou passif d’armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une arme unique, ou un passif qui renforce toutes ses armes.', f:id => SK[id].dun === 'arme' },
+  { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
+  { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
+  { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
+  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
 const dunMax = (dk, b) => Math.min(5, ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
@@ -6768,13 +6774,13 @@ function dunPenalty(b){
 }
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now);
-  return `<p class="small dim">1 clé par cogneur, donjon et jour. Choisis le niveau (1 à 5). <b>Défaite : clé perdue et 6 h sans jeton.</b></p>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+  return `<div class="dunintro"><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix (1 à 5).<br><b>Défaite : clé perdue et 6 h sans jeton.</b></p></div>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = [1, 2, 3, 4, 5].map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${L + 2} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${[1, 2, 3, 4, 5].map(L => { const ok = dunOkL(dk, x, L); return `<button type="button" class="dl${L === I.L ? ' on' : ''}" data-dsel="${dk.k}:${i}:${L}" ${ok ? '' : 'disabled'} title="${ok ? `Niveau ${L}` : L > mx ? `Niveau ${L} : gagne d’abord le niveau ${mx}` : `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis`}">${L}</button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
     const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir · niv. ${x.dunRe[dk.k]}</small></button>` : '').join('');
     const nIn = st.roster.filter(x => !dunInfo(dk, x).why).length, nRe = st.roster.filter(x => x.dunRe && x.dunRe[dk.k] && !x.pending).length, nAv = nIn + nRe;
-    return `<details class="box dunbox" data-dk="${dk.k}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><h3>${dk.i} ${esc(dk.n)}</h3>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}</summary><p class="small">${esc(dk.d)} <span class="dim">· 🔑 ${free}/${st.roster.length}</span></p>
+    return `<details class="box dunbox${free ? '' : ' done'}" data-dk="${dk.k}" style="--ac:${dk.ac}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><span class="dic" aria-hidden="true">${dk.i}</span><span class="dtx"><b>${esc(dk.n)}</b><small>${dk.sh} · 🔑 ${free}/${st.roster.length}</small></span>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}<span class="chev" aria-hidden="true">›</span></summary><p class="small">${esc(dk.d)}</p>
       ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</details>`;
   }).join('');
 }
