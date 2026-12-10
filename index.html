@@ -1051,7 +1051,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.18</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.19</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4956,7 +4956,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.18', b:'10/12 14:02' };
+const APP_VER = { v:'v1.19', b:'10/12 14:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6703,7 +6703,8 @@ const dunCanRep = (b, id) => !!id && b.sk.includes(id) && !b.sk.some(k => SK[k] 
 // les adversaires du jour : toujours les mêmes pour un cogneur et un donjon donnés (l'estimation de risque porte donc sur eux)
 function dunFoes(dk, b, L){
   const n = L + 2, orig = Math.random;
-  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + b.lvl)); return Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(b.lvl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
+  const fl = dunReq(dk, L); // la difficulté suit le niveau requis du donjon, pas le niveau du cogneur : un cogneur bien plus fort écrase les salles
+  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + fl)); return Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(fl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
 }
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
 const DUNEST = new Map(), DUNESTN = 14, DUNOPEN = new Set(); // DUNOPEN : donjons dépliés dans l'écran
