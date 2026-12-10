@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:31</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:39</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1468,10 +1468,80 @@ const DUNX = [
   { dk:'bete', kind:'p', id:'d_wyverne',  n:'Wyverne',                w:1.5, col:'#d0602a', role:'A', pet:{ hp:30, dmg:10, agi:7, spd:8 }, k:0.7,  t:'wolf', cl:'#a04a3a', bon:{ str:2, spd:1 },  ico:'🐲', d:'Un petit dragon rapide et brûlant (30 PV).' },
   { dk:'bete', kind:'p', id:'d_cerbere',  n:'Cerbère',                w:0.5, col:'#7a5a5a', role:'D', pet:{ hp:70, dmg:11, agi:3, spd:4 }, k:0.9,  t:'bear', cl:'#3a2a2a', big:true, bon:{ hp:10, str:2 }, ico:'🐺', d:'Le gardien des enfers : il encaisse tout et mord comme trois (70 PV).' },
 ];
+// Cartes de donjon générées : 3 cartes par rareté, par catégorie et par race (les cartes écrites à la main ci-dessus sont celles de l’humain)
+const DUNW = [[40, 34, 30], [18, 14, 11], [8, 5, 3.5], [2.5, 1.6, 1.1], [0.8, 0.5, 0.3]]; // poids : la rareté est lue sur le poids
+const DUNRC = {
+  humain:    { ep:['de recrue', 'de vétéran', 'de capitaine', 'de champion', 'de légende'], col:'#c79a63',
+    W:[['Épée', 5, 1, { crit:.05, parry:.05 }], ['Dague', 2.5, .75, { crit:.08 }], ['Bâton', 3, .9, { parry:.12 }], ['Lance', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Hache', 9, 1.15, { crit:.04 }], ['Fouet', 4, 1, { reach:true, crit:.08 }], ['Fléau', 6, 1.05, { pierce:true }], ['Trident', 6, 1, { reach:true, acc:.1 }]],
+    S:[['Boule', 'fire', 'fire', { bn:1 }], ['Éclat de givre', 'ice', 'ice', { fz:1 }], ['Nuage', 'bomb', 'tox', { tx:1, pets:[4, 8] }], ['Foudre', 'bolt', 'bolt', { sn:.3 }], ['Tourbillon', 'tornado', 'bolt', { pets:[6, 10], sn:.25 }], ['Brasier', 'fire', 'fire', { bn:1, sn:.15 }]],
+    P:{ A:[['Chien', 'dog'], ['Loup', 'wolf']], D:[['Bouc', 'goat'], ['Sanglier', 'boar']], S:[['Chat', 'cat'], ['Biche', 'deer']] }, ic:{ A:'🐕', D:'🐗', S:'🐈' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'str', 'spd'] },
+  robot:     { ep:['de série', 'd’atelier', 'de combat', 'd’élite', 'du prototype'], col:'#7fe3ff',
+    W:[['Scie', 3, .7, { crit:.1 }], ['Clé', 5, 1, { parry:.1 }], ['Pince', 8, 1.15, { stun:.18 }], ['Bras-canon', 6, 1.1, { reach:true }], ['Taser', 3, .85, { stun:.15, crit:.05 }], ['Foreuse', 7, 1.1, { pierce:true }], ['Lame vibrante', 5, .9, { crit:.12, acc:.05 }], ['Lance-rail', 7, 1.1, { reach:true, acc:.1 }], ['Pic hydraulique', 9, 1.2, { pierce:true, stun:.05 }]],
+    S:[['Rayon', 'bolt', 'fire', {}], ['Missile', 'bomb', 'fire', { bn:1, pets:[4, 8] }], ['Impulsion', 'bomb', 'bolt', { sn:.5, pets:[5, 9] }], ['Arc électrique', 'bolt', 'bolt', { sn:.3 }], ['Plasma', 'bolt', 'fire', { bn:1, sn:.2 }], ['Salve', 'bomb', 'fire', { pets:[4, 8] }]],
+    P:{ A:[['Chien mécanique', 'dog'], ['Drone d’assaut', 'wolf']], D:[['Blindé', 'boar'], ['Drone bouclier', 'boar']], S:[['Drone tactique', 'cat'], ['Drone sonde', 'deer']] }, ic:{ A:'🤖', D:'🔰', S:'🎯' }, bw:['str', 'agi', 'mag'], bc:['hp', 'agi', 'mag', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1 },
+  squelette: { ep:['d’os', 'de crypte', 'de nécromant', 'de l’ossuaire', 'du roi mort'], col:'#e8e0c8',
+    W:[['Fémur', 4, .85, { parry:.08 }], ['Sabre', 5, .9, { crit:.12 }], ['Faux', 9, 1.2, { pierce:true }], ['Crâne', 6, 1.1, { stun:.2 }], ['Dague d’os', 2.5, .75, { crit:.1 }], ['Lance d’os', 5, 1, { reach:true }], ['Chaîne', 5, 1, { reach:true, stun:.08 }], ['Hallebarde', 9, 1.15, { reach:true }], ['Épée rouillée', 6, 1, { crit:.06, parry:.06 }]],
+    S:[['Éclat spectral', 'ice', 'vamp', { sn:.25 }], ['Malédiction', 'bomb', 'tox', { tx:1, pets:[4, 8] }], ['Hurlement', 'bomb', 'ice', { fz:1 }], ['Étreinte', 'ice', 'vamp', { fz:1 }], ['Peste', 'bomb', 'tox', { tx:1, sn:.2 }], ['Fantôme', 'ice', 'vamp', { sn:.3 }]],
+    P:{ A:[['Chien d’os', 'dog'], ['Loup spectral', 'wolf']], D:[['Sanglier d’os', 'boar'], ['Ours d’os', 'bear']], S:[['Chat spectral', 'cat'], ['Chauve-souris', 'cat']] }, ic:{ A:'🦴', D:'⚰️', S:'👻' }, bw:['str', 'agi', 'mag'], bc:['hp', 'agi', 'mag', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1 },
+  orc:       { ep:['de gobelin', 'de brute', 'de chef', 'de seigneur de guerre', 'du Waaagh'], col:'#8fbf6a',
+    W:[['Massue', 8, 1.2, { stun:.12 }], ['Machette', 4, .8, { crit:.1 }], ['Grande hache', 11, 1.25, {}], ['Os de géant', 6, 1.05, { pierce:true }], ['Tomahawk', 5, .9, { crit:.1, reach:true }], ['Gourdin', 7, 1.15, { stun:.1 }], ['Fouet à pointes', 4, 1, { reach:true, crit:.1 }], ['Fendoir', 9, 1.15, { crit:.08 }], ['Cognoir', 7, 1.1, { pierce:true, stun:.05 }]],
+    S:[['Rocher', 'meteor', null, { sn:.35 }], ['Rugissement', 'bomb', 'bolt', { sn:.45, pets:[6, 10] }], ['Marmite', 'bomb', 'gas', { tx:1, pets:[3, 6] }], ['Jet de braise', 'fire', 'fire', { bn:1 }], ['Coup de tonnerre', 'bolt', 'bolt', { sn:.35 }], ['Piétinement', 'tornado', 'tox', { sn:.3, pets:[6, 10] }]],
+    P:{ A:[['Loup', 'wolf'], ['Hyène', 'dog']], D:[['Sanglier', 'boar'], ['Ogre', 'bear']], S:[['Squig', 'cat'], ['Corbeau', 'cat']] }, ic:{ A:'🐺', D:'🐗', S:'👾' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['str', 'hp'], bp:['hp', 'str', 'spd'], noVamp:1 },
+  golem:     { ep:['de caillou', 'de granit', 'de cristal', 'de magma', 'du titan'], col:'#9a9a96',
+    W:[['Bloc', 9, 1.3, { stun:.15 }], ['Pioche', 6, 1, {}], ['Tronc', 8, 1.2, {}], ['Lame', 5, .9, { crit:.2 }], ['Marteau-pilon', 10, 1.3, { stun:.2 }], ['Poing', 7, 1.1, { pierce:true }], ['Pic', 7, 1, { reach:true }], ['Maillet', 8, 1.2, { stun:.12, parry:.05 }], ['Éclat', 4, .8, { crit:.15 }]],
+    S:[['Éboulement', 'meteor', null, { sn:.5 }], ['Lierre', 'tornado', 'tox', { fz:1 }], ['Magma', 'fire', 'fire', { bn:1 }], ['Séisme', 'meteor', null, { sn:.4 }], ['Éclats', 'tornado', 'ice', { fz:1, pets:[4, 8] }], ['Cendres', 'fire', 'fire', { bn:1, sn:.15 }]],
+    P:{ A:[['Chien de lave', 'dog'], ['Caillou vivant', 'boar']], D:[['Mur de roche', 'bear'], ['Gardien de pierre', 'boar']], S:[['Cerf de mousse', 'deer'], ['Fée des lichens', 'cat']] }, ic:{ A:'🌋', D:'⛰️', S:'🦌' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['str', 'hp'], bp:['hp', 'str', 'spd'], noVamp:1 },
+  elem:      { ep:['de braise', 'de brume', 'd’orage', 'd’aurore', 'd’éther'], col:'#d9b8ff',
+    W:[['Baguette', 2, .8, { crit:.1 }], ['Bâton arcanique', 3, .9, { crit:.1 }], ['Sceptre', 4, 1.1, { stun:.2 }], ['Orbe', 3, .9, { parry:.1 }], ['Fouet d’éclairs', 3, .9, { reach:true, crit:.1 }], ['Lance de lumière', 4, 1, { reach:true }], ['Rayon', 3, .85, { pierce:true }], ['Faux d’éther', 5, 1.1, { pierce:true, crit:.05 }], ['Prisme', 3, .8, { crit:.15, acc:.05 }]],
+    S:[['Nova', 'bolt', 'bolt', { sn:.2 }], ['Prisme', 'ice', 'ice', { fz:1 }], ['Braise', 'fire', 'fire', { bn:1 }], ['Tempête', 'tornado', 'bolt', { sn:.3, pets:[5, 9] }], ['Poison astral', 'bomb', 'tox', { tx:1 }], ['Comète', 'meteor', null, { sn:.3 }]],
+    P:{ A:[['Feu follet', 'cat'], ['Loup de foudre', 'wolf']], D:[['Ondine', 'boar'], ['Golem d’eau', 'bear']], S:[['Sylphe', 'deer'], ['Esprit follet', 'cat']] }, ic:{ A:'🕯️', D:'💧', S:'🍃' }, bw:['mag', 'agi', 'spd'], bc:['hp', 'mag', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1, noFist:1 }
+};
+const DUNPA = [['pierre', 'acro', 'bouclier'], ['contre', 'poings', 'rage'], ['vampire', 'maitre', 'pyro'], ['premier', 'second', 'sang'], ['phenix', 'brise', 'rage']]; // effets de passif par rareté
+const DUNPN = { pierre:['Peau', '🛡️'], acro:['Esquive', '👣'], bouclier:['Garde', '🔰'], contre:['Riposte', '🔁'], poings:['Poigne', '👊'], rage:['Fureur', '😠'], vampire:['Soif', '🩸'], maitre:['Maîtrise', '🎯'], pyro:['Flamme', '🔥'], premier:['Initiative', '⚡'], second:['Résilience', '💚'], sang:['Frénésie', '💢'], phenix:['Renaissance', '🕯️'], brise:['Brise-garde', '🏴'] };
+const pcs = v => Math.round(v*100) + ' %';
+function dunGen(){
+  const have = {}; for (const r of DUNX) { r.dr = r.dr || 'humain'; const k = r.dr + r.dk + (r.w >= 30 ? 0 : r.w >= 10 ? 1 : r.w >= 3 ? 2 : r.w >= 1 ? 3 : 4); have[k] = (have[k] || 0) + 1; }
+  const out = [], T = [0, 1, 2, 3, 4], bnA = [1, 2, 2, 3, 4];
+  const bon = (rc, pool, t, i) => { const o = {}, a = pool[(t + i) % pool.length], b = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1; o[a] = bnA[t]*m(a); if (t >= 2) o[b] = (o[b] || 0) + [0, 0, 1, 2, 2][t]*m(b); return o; };
+  for (const race in DUNRC) {
+    const R = DUNRC[race];
+    for (const t of T) {
+      const need = k => Math.max(0, 3 - (have[race + k + t] || 0)), ep = R.ep[t];
+      // armes
+      for (let i = 0; i < need('arme'); i++) {
+        const [n, d0, tp, fl] = R.W[(t*3 + i + (race === 'humain' ? 2 : 0)) % R.W.length], r = { dk:'arme', kind:'w', dr:race, id:`g_${race}_w${t}${i}`, n:`${n} ${ep}`, w:DUNW[t][i], col:R.col, dmg:Math.round(d0*(1 + 0.22*t)), tempo:tp, bon:bon(race, R.bw, t, i), ico:'🗡️' }, ds = [];
+        for (const q in fl) { const v = fl[q]; if (v === true) r[q] = true; else r[q] = Math.min(0.45, +(v*(1 + 0.2*t)).toFixed(2)); }
+        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
+        r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = { '1.3': '🔨' }[tp] || (fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'); out.push(r);
+      }
+      // passifs
+      for (let i = 0; i < need('comp'); i++) {
+        let al = DUNPA[t][(i + (race === 'humain' ? 1 : 0)) % 3]; if (R.noVamp && al === 'vampire') al = 'acro'; if (R.noFist && (al === 'poings' || al === 'maitre')) al = 'premier';
+        const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
+      }
+      // sorts
+      for (let i = 0; i < need('sort'); i++) {
+        const [nn, ev, fx, fl] = R.S[(t*3 + i + (race === 'humain' ? 1 : 0)) % R.S.length], met = ev === 'meteor', r = { dk:'sort', kind:'s', dr:race, id:`g_${race}_s${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], ev, c:Math.round(12 + 2.5*t + (met ? 8 : 0)), k:+(2.1 + 0.35*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, bon:bon(race, R.bs, t, i), ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
+        if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.04*t).toFixed(2)) : fl[q]; if (met) r.once = 1;
+        if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
+        r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; out.push(r);
+      }
+      // compagnons : une attaque, une défense, un soutien
+      for (let i = 0; i < need('bete'); i++) {
+        const role = 'ADS'[i], [nn, tt] = R.P[role][t % 2], f = 1 + 0.42*t, g = 1 + 0.4*t, B = { A:[12, 4, 6, 6], D:[26, 3, 2, 3], S:[9, 2, 9, 7] }[role], pet = { hp:Math.round(B[0]*f), dmg:Math.round(B[1]*g), agi:Math.min(14, B[2] + (t >= 3 ? 1 : 0)), spd:Math.min(10, B[3] + (t >= 3 ? 1 : 0)) },
+          r = { dk:'bete', kind:'p', dr:race, id:`g_${race}_p${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], col:R.col, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, bon:bon(race, R.bp, t, i), ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
+        if (role === 'S') r.beh = 'biche'; if (role === 'D' && t >= 4) r.big = true; out.push(r);
+      }
+    }
+  }
+  DUNX.push(...out);
+}
+dunGen();
+
 const DUNIDS = DUNX.map(r => r.id);
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1)))} ${STN[k]}`).join(', ');
 for (const r of DUNX) {
-  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, bon:r.bon, d:`🕳️ Exclusif aux donjons. ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)} (×1,5 au niveau 2, ×2 au niveau 3).` };
+  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ Exclusif aux donjons. ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)} (×1,5 au niveau 2, ×2 au niveau 3).` };
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort', d:base.d.replace(' Bonus :', ' Lancé en plus de son coup normal. Bonus :') }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
@@ -4819,7 +4889,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 12:31' };
+const APP_VER = { v:'v1.0', b:'10/12 12:39' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6502,10 +6572,10 @@ const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogn
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : 6 armes exclusives, introuvables ailleurs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'arme' },
-  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Butin : 7 passifs exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'comp' },
-  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : 6 sorts exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Butin : 6 compagnons exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'bete' },
+  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : des armes exclusives à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'arme' },
+  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Butin : des passifs exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'comp' },
+  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : des sorts exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'sort' },
+  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Butin : des compagnons exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'bete' },
   { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -6538,7 +6608,7 @@ function dunDraw(b, dk, L, taken){
       const id = wp(C);
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
-    const pool = DUNIDS.filter(id => dunOk(id) && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
+    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -6547,7 +6617,7 @@ const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2], 
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? DUNP.bf + DUNP.bc*(L - 1) : DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
-  DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
+  DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
   DUNOK = false;
   return DUNP.sm[L - 1] < 1 ? scaleRival(f, DUNP.sm[L - 1]) : f;
