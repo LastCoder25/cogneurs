@@ -1040,7 +1040,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:29</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:38</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4767,7 +4767,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 10:29' };
+const APP_VER = { v:'v1.0', b:'10/12 10:38' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7445,7 +7445,7 @@ function chooseOffer(i){
   achBanner();
   if (b.pending) setTimeout(() => { if (!busy && me() === b && b.pending && ovEl.hidden) openLevel(); }, 1100);
   else if (apBack) { const f = apBack; apBack = null; setTimeout(() => { if (!busy && ovEl.hidden) f(); }, 900); }
-  else if (lvBack) { lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome('tours'); }, 1100); }
+  else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); }, 1100); }
   else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
 }
 
