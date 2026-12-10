@@ -1183,7 +1183,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.40</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.41</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5092,7 +5092,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.40', b:'10/12 17:53' };
+const APP_VER = { v:'v1.41', b:'10/12 17:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5197,6 +5197,13 @@ document.addEventListener('click', e => { // détail d'une carte du cogneur dans
 });
 apStopB.addEventListener('click', () => { apStopReq = true; apStopB.disabled = true; hint.textContent = 'Arrêt après ce combat…'; });
 const autoSkipBtn = () => '';
+// ---------- rappels : notification quand un jeton est rechargé (le jeu doit rester ouvert) ----------
+const notifOn = () => !!st.notif && 'Notification' in window && Notification.permission === 'granted';
+async function notifPing(t, body){ try { const reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? await navigator.serviceWorker.getRegistration() : null; if (reg && reg.showNotification) await reg.showNotification(t, { body, tag:'cogneurs-jeton', icon:'icon.png' }); else new Notification(t, { body, tag:'cogneurs-jeton' }); } catch (_) {} }
+const NW = new Map();
+setInterval(() => { if (!notifOn() || !st.roster.length) return; const ready = [];
+  for (const b of st.roster) { const k = b.name; if (b.fights <= 0) NW.set(k, 1); else if (NW.get(k)) { NW.delete(k); ready.push(b.name); } }
+  if (ready.length && document.hidden) notifPing('⚔️ Jeton rechargé', ready.length === 1 ? `${ready[0]} est prêt à combattre.` : `${ready.slice(0, 3).join(', ')}${ready.length > 3 ? '…' : ''} sont prêts à combattre.`); }, 20000);
 const sndBtn = document.getElementById('snd');
 function sndUi(){ const on = st.snd !== false; sndBtn.textContent = on ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', 'Son et vibrations'); }
 sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndUi(); if (st.snd) { const a = audio(); if (a) a.resume().then(() => sfx('pick')); } });
@@ -5983,6 +5990,7 @@ function rulesHtml(){
     ${sec('🔗', 'Combos', `${COMBOS.map(c => `<p class="rrw">${st.combos[c.n] ? '✅ ' : ''}<strong style="color:var(--gold)">${esc(c.n)}</strong> = ${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}<br><span class="dim">${esc(c.d)}</span></p>`).join('')}
       <h3 class="kd">Combos majeurs (3 cartes)</h3><p class="small dim">Secrets : un combo majeur se dévoile la première fois qu’un de tes cogneurs le déclenche.</p>
       ${COMBOS3.map(c => st.combos[c.n] ? `<p class="rrw">✨ <strong style="color:#c77dff">${esc(c.n)}</strong> = ${c.s.map(k => esc(SK[k].n)).join(' + ')}<br><span class="dim">${esc(c.d)}</span></p>` : '<p class="dim rrw">❔ ??? (3 cartes)</p>').join('')}`, `déclenchés : ${nc}/${COMBOS.length} · majeurs : ${COMBOS3.filter(c => st.combos[c.n]).length}/${COMBOS3.length}`)}
+    ${sec('🔔', 'Rappels', `<p class="small">Reçois une notification quand un cogneur a récupéré un jeton, si le jeu reste ouvert en arrière-plan (onglet ou application installée).</p><div class="seg" role="group" aria-label="Rappels de jetons"><button type="button" data-nt="1" aria-pressed="${notifOn()}">Activés</button><button type="button" data-nt="0" aria-pressed="${!notifOn()}">Désactivés</button></div><p class="small dim" id="ntm">${'Notification' in window ? (Notification.permission === 'denied' ? 'Les notifications sont bloquées dans ton navigateur : autorise-les dans ses réglages.' : 'Fermer complètement le jeu arrête les rappels : ce n’est pas une vraie notification push.') : 'Ton navigateur ne gère pas les notifications.'}</p>`, notifOn() ? 'activés' : 'désactivés')}
     ${sec('💾', 'Ta sauvegarde', `<p class="small">Ta partie est gardée dans ce navigateur. <b>Copie ton code de temps en temps</b> : il permet de la retrouver sur un autre appareil ou après un nettoyage (Safari efface les données d’un site non ouvert depuis 7 jours).</p>
       <button type="button" id="exp">Copier mon code de sauvegarde</button>${hasBak() ? '<button type="button" id="expb" style="margin-top:6px">Copier la copie de secours</button>' : ''}<textarea id="expt" readonly hidden aria-label="Code de sauvegarde"></textarea><p class="small dim" id="expm"></p>
       <details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:800">Importer un code</summary>
@@ -6035,6 +6043,9 @@ function bindSide(R = bodyEl){
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
   });
   on('#lvl', openLevel);
+  R.querySelectorAll('[data-nt]').forEach(bt => bt.addEventListener('click', async () => { const m = R.querySelector('#ntm');
+    if (bt.dataset.nt === '1') { if (!('Notification' in window)) return; let p = Notification.permission; if (p === 'default') p = await Notification.requestPermission(); if (p !== 'granted') { m.textContent = 'Notifications refusées : autorise-les dans les réglages du navigateur.'; st.notif = false; save(); return; } st.notif = true; notifPing('Rappels activés', 'Tu seras prévenu quand un jeton est rechargé.'); }
+    else st.notif = false; save(); R.querySelectorAll('[data-nt]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.nt === '1') === !!st.notif))); }));
   on('#refill', () => { st.roster.forEach(b => { b.fights = maxF(b); b.ft = null; }); save(); idle(); refresh(); });
   R.onclick = null;
   R.querySelectorAll('[data-skt]').forEach(bt => bt.addEventListener('click', () => {
