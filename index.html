@@ -855,6 +855,17 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .lkr,.tall .lkb,.apl .lkb{margin:6px 0}.lkr{display:flex}
 #lktoast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99;max-width:calc(100% - 24px);background:rgba(42,26,48,.97);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;font:800 14px/1.25 Nunito,sans-serif;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #lktoast[hidden]{display:none}
+.skall{display:none}
+body.fich .skall{display:grid;place-items:center;position:absolute;right:6px;bottom:6px;z-index:6;width:46px;height:46px;min-height:46px;min-width:46px;padding:0;font-size:24px;line-height:1;background:linear-gradient(160deg,#5a3a1c,#2a1a10);border:2px solid var(--gold);border-radius:13px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+body.fich .gearb,body.fich .bar{display:none!important}
+body:has(#ov:not([hidden])) .skall{display:none!important}
+body.fich .hpills{right:4px;top:4px}
+.sab{display:flex;flex-direction:column;gap:6px}.sab h3.skg{margin:12px 0 2px}
+.skc{border:2px solid var(--line);border-left:6px solid var(--rc,var(--line));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 60%)}
+.skc>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;cursor:pointer}.skc>summary::-webkit-details-marker{display:none}
+.skc .sci{font-size:26px;width:34px;text-align:center;flex:none}.skc .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:800}.skc .scn small{font-weight:700;font-size:12px;color:var(--rc)}
+.skc .scl{flex:none;font-size:12px;font-weight:900;background:var(--gold);color:#2a1a10;border-radius:999px;padding:2px 8px}.skc .scc{flex:none;color:var(--gold)}
+.skc[open]{background:#2e1f14}.skc[open]>summary{border-bottom:1px solid var(--line)}.skc .skmod{padding:8px 12px 10px}.skc .skmod>strong,.skc .skmod>.bt-r{display:none}
 .hpills{position:absolute;top:2px;right:6px;display:flex;gap:0;z-index:3}
 @media(max-width:899px){.hpills{right:52px}}.hpills[hidden]{display:none}
 .hp{min-width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:800 14px/1 Nunito,sans-serif;color:#f1ece0}
@@ -1165,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.74</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.75</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1183,6 +1194,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
         <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Son" title="Son et vibrations">🔊</button>
       </div>
       <button type="button" class="gearb" id="gear" aria-label="Réglages de l’arène : zoom, son, vitesse" aria-expanded="false" aria-controls="bar" title="Réglages">⚙</button>
+      <button type="button" class="skall" id="skall" aria-label="Toutes les compétences, avec le détail" title="Toutes les compétences">🧰</button>
     </section>
     <aside class="side">
       <div class="tabs" id="tabs" role="tablist"></div>
@@ -3966,7 +3978,7 @@ function renderBadges(){
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K); }
     box.style.justifyContent = i ? 'flex-end' : 'flex-start';
     const mb = box.querySelector('.badge.more');
-    if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); btip.innerHTML = `<strong>Et aussi</strong> ${extra.map(k => `${ICO[k] || ''} ${esc(SK[k].n)}${lvOf(s.f, k) > 1 ? ` niv. ${lvOf(s.f, k)}` : ''}`).join(' · ')}`; btip.style.top = (box.offsetTop + box.offsetHeight + 6) + 'px'; btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 5000); });
+    if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); if (!busy) skillsAll(s.f); });
     box.querySelectorAll('.badge:not(.more)').forEach(bt => bt.addEventListener('click', () => {
       const k = bt.dataset.k, v = SK[k];
       const R = RAR[rarOf(k)];
@@ -4966,7 +4978,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.74', b:'10/12 22:44' };
+const APP_VER = { v:'v1.75', b:'10/12 22:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5668,6 +5680,18 @@ function skTipHtml(b, id){
 const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id))}</span>` : ''}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
+function skillsAll(b){
+  if (!b) return; const ORD = [...KORD, 'Ultime'], cb = comboIds(b);
+  const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => ORD.indexOf(SK[x].k) - ORD.indexOf(SK[y].k) || rarOf(y) - rarOf(x));
+  let last = '', out = '';
+  for (const id of L) { const v = SK[id], R = RAR[rarOf(id)];
+    if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
+    const lv = lvOf(b, id);
+    out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}</div></details>`; }
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
+  ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
+}
+document.getElementById('skall').addEventListener('click', ev => { ev.stopPropagation(); if (!busy && me()) skillsAll(me()); });
 function skTilesHtml(b){
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => KORD.indexOf(SK[x].k) - KORD.indexOf(SK[y].k)), cb = comboIds(b); let last = '', out = '';
   for (const id of L) { if (SK[id].k !== last) { last = SK[id].k; out += `<h4 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h4>`; } out += skBtn(id, cb.has(id)); }
