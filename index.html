@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.58</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.59</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5119,7 +5119,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.58', b:'10/12 19:22' };
+const APP_VER = { v:'v1.59', b:'10/12 19:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5132,8 +5132,11 @@ async function checkUpdate(){
 async function applyUpdate(){
   try { save(); } catch (_) {}
   try { for (const r of (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? await navigator.serviceWorker.getRegistrations() : [])) await r.unregister(); for (const k of (window.caches ? await caches.keys() : [])) await caches.delete(k); } catch (_) {}
-  location.reload();
+  try { await fetch(location.pathname, { cache:'reload' }); await fetch('version.json?_=' + Date.now(), { cache:'reload' }); } catch (_) {} // force le rafraîchissement du cache HTTP du navigateur
+  try { const u = new URL(location.href); u.searchParams.set('maj', Date.now()); location.replace(u.toString()); } catch (_) { location.reload(); }
+  setTimeout(() => { try { location.reload(); } catch (_) {} }, 2500);
 }
+try { const u = new URL(location.href); if (u.searchParams.has('maj')) { u.searchParams.delete('maj'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (_) {}
 function markUpd(on){ const v = document.getElementById('ver'); if (v) v.classList.toggle('new', !!on); }
 function showUpdBanner(j){ const el = document.getElementById('upd'); if (!el) return; el.innerHTML = `🆕 Nouvelle version : <b>${esc(verTxt(j))}</b><button type="button" class="go" id="updgo">Mettre à jour</button><button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('#updgo').onclick = applyUpdate; el.querySelector('button[aria-label]').onclick = () => { el.hidden = true; }; }
 function openVersion(){
