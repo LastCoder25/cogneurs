@@ -1191,6 +1191,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fhl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fhi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid #888;background:var(--panel2)}.fhi.win{border-left-color:#3fd16a}.fhi.loss{border-left-color:#e24b3b}.fhm{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%}.fhd{font-size:12px;opacity:.75;flex:1;min-width:0}.fhr{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px}.fhi .rzp{display:inline-flex;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:12px;font-weight:700}.fhi .rzr.win{color:#7be08e}.fhi .rzr.loss{color:#f08a7e}
 .olr .ola{display:flex;gap:8px;align-items:center}.olr .ola button:first-child{flex:1}.olr .ola .frs{flex:none;width:48px;margin:0;padding:0;min-width:48px}@media(max-width:480px){.olr>.ola{grid-column:1/-1}.olr .ola button{min-height:44px}}
 .fhl .fhm{flex-direction:row;flex-wrap:wrap;gap:6px;flex:1 1 100%}.fhl .fhm .rzp{display:inline-flex;width:auto}
+.lvic{column-gap:10px;row-gap:8px}.lvic .cgp{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:9px;border-left:2px solid var(--line)}.lvic .cgp:first-child{padding-left:0;border-left:0}.lvic .cgp[hidden]{display:none}.lvic .cgp>.cbg{flex:none;margin:0;padding:0;font-size:15px;text-transform:none;letter-spacing:0;opacity:.85}
 </style>
 </head>
 <body>
@@ -1198,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.59</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.60</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5119,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.59', b:'10/12 19:28' };
+const APP_VER = { v:'v1.60', b:'10/12 19:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7939,10 +7940,10 @@ const ownThemes = b => { const t = new Set(); for (const id of b.sk) synTags(id)
 const KIC = { Sort:'✨', Technique:'🥋', Passif:'🛡️', Booster:'💪', Arme:'⚔️', Animal:'🐾', Ultime:'💥' };
 const cardsBox = b => { const L = b.sk.filter(id => SK[id] && !SK[id].inn).sort((x, y) => (KORD.indexOf(SK[x].k) + 99) % 99 - (KORD.indexOf(SK[y].k) + 99) % 99), ks = [...new Set(L.map(id => SK[id].k))], many = L.length > 10 && ks.length > 1; let last = '';
   const chips = many ? `<div class="cbf" role="group" aria-label="Filtrer les cartes"><button type="button" class="on" data-cf="">Tout <b>${L.length}</b></button>${ks.map(k => `<button type="button" data-cf="${k}">${KIC[k] || ''} ${KPL[k] || k} <b>${L.filter(id => SK[id].k === k).length}</b></button>`).join('')}</div>` : '';
-  return `${chips}<div class="lvic" aria-label="Ses cartes">${L.map(id => { const lv = lvOf(b, id), k = SK[id].k; let h = ''; if (many && k !== last) { last = k; h = `<span class="cbg" data-gk="${k}">${KIC[k] || ''} ${KPL[k] || k}</span>`; } return h + `<button type="button" class="ci" data-k="${k}" data-ci="${id}" data-cl="${lv}" aria-label="${esc(SK[id].n)}" title="${esc(SK[id].n)}" style="--rc:${RAR[rarOf(id)].c}"><span aria-hidden="true">${ICO[id] || '✨'}</span>${lv > 1 ? `<i>${lv}</i>` : ''}</button>`; }).join('')}</div><p class="lvid small" hidden></p>`; };
+  return `${chips}<div class="lvic" aria-label="Ses cartes">${L.map(id => { const lv = lvOf(b, id), k = SK[id].k; let h = ''; if (many && k !== last) { if (last) h = '</span>'; last = k; h += `<span class="cgp" data-gk="${k}"><span class="cbg" title="${esc(KPL[k] || k)}" aria-label="${esc(KPL[k] || k)}">${KIC[k] || ''}</span>`; } return h + `<button type="button" class="ci" data-k="${k}" data-ci="${id}" data-cl="${lv}" aria-label="${esc(SK[id].n)}" title="${esc(SK[id].n)}" style="--rc:${RAR[rarOf(id)].c}"><span aria-hidden="true">${ICO[id] || '✨'}</span>${lv > 1 ? `<i>${lv}</i>` : ''}</button>`; }).join('')}${many ? '</span>' : ''}</div><p class="lvid small" hidden></p>`; };
 document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cf]'); if (!c) return; const w = c.closest('.cbf'), box = w.nextElementSibling, f = c.dataset.cf;
   w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === c));
-  box.querySelectorAll('.ci').forEach(x => { x.hidden = !!f && x.dataset.k !== f; }); box.querySelectorAll('.cbg').forEach(x => { x.hidden = !!f && x.dataset.gk !== f; }); const d = box.nextElementSibling; if (d) d.hidden = true; box.querySelectorAll('.ci.on').forEach(x => x.classList.remove('on')); });
+  box.querySelectorAll('.ci').forEach(x => { x.hidden = !!f && x.dataset.k !== f; }); box.querySelectorAll('.cgp').forEach(x => { x.hidden = !!f && x.dataset.gk !== f; }); const d = box.nextElementSibling; if (d) d.hidden = true; box.querySelectorAll('.ci.on').forEach(x => x.classList.remove('on')); });
 const statStrip = b => statStrip0(b) + cardsBox(b);
 function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
