@@ -166,6 +166,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
+.fgo{display:block;width:100%;margin:0 0 8px;min-height:44px;font-weight:800;background:var(--gold);color:#2a1a08;border:0;border-radius:12px}
 .lvst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}.lvst .lvn{flex:1 0 100%;font-weight:800}.lvc{display:flex;gap:5px}.lvc span{opacity:.8}.lvc b{color:var(--gold)}
 .p3b{display:grid;gap:5px;padding:2px 0 6px;border-bottom:1px solid var(--line)}.p3r{display:flex;align-items:center;gap:8px;font-size:14px}.p3l{width:62px;opacity:.85}.p3t{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.p3t i{display:block;height:100%;border-radius:5px;background:#9fb0c0}.p3r b{width:30px;text-align:right}.p3r.hi .p3t i{background:var(--gold)}.p3r.hi .p3l,.p3r.hi b{color:var(--gold)}
 .p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px;position:sticky;bottom:8px;z-index:3;box-shadow:0 8px 18px #000b}
@@ -5332,6 +5333,7 @@ function ficheHtml(){
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `${riskPill(b) ? `<div class="rkrow">${riskPill(b)}</div>` : ''}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
+    <button type="button" class="fgo" id="fgo">⚔️ Aller au combat</button>
     <div class="seg fseg" role="group" aria-label="Rubrique de la fiche">${V.map(([k, n]) => `<button type="button" data-fv="${k}" aria-pressed="${fv === k}">${n}</button>`).join('')}</div>
     ${fv === 'stats' ? `
     ${statusHtml(b)}
@@ -5561,6 +5563,7 @@ function bindSide(R = bodyEl){
     openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">${ICO[id] || ''} ${esc(SK[id].n)}</h2></div><div class="skmod">${skTipHtml(me(), id)}</div>`, { esc:() => closeOv() });
     ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
   }));
+  on('#fgo', () => { tab = 'combat'; special = null; refresh(); });
   on('#fprev', () => { if (!busy) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
@@ -6768,7 +6771,7 @@ function bindHome(){
 }
 function selectSlot(i){
   if (busy || !st.roster[i]) return; cur = i; toastEl.hidden = true; idle(); save();
-  special = null; if (tab === 'journal') tab = 'combat';
+  special = null; if (tab === 'journal' || !ovEl.hidden) tab = 'combat'; // depuis la liste des cogneurs : on revient à l'arène, pas à la fiche
   refresh(); closeOv(); if (me().pending) openLevel();
 }
 async function reveal(b, inh){
