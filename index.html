@@ -7411,7 +7411,7 @@ const champOf = () => st.roster.reduce((a, x) => x.lvl > a.lvl ? x : a, st.roste
 async function onlinePublish(){
   const b = champOf(); if (!b || !st.online || !st.online.pseudo) return false;
   const S = await sbSession();
-  await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:b.lvl, renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:Object.assign(snapOf(b), { team:st.roster.filter(x => x !== b).slice(0, 9).map(snapOf) }), updated_at:new Date().toISOString() }) }, S.at);
+  await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:tLv(), renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:Object.assign(snapOf(b), { team:st.roster.filter(x => x !== b).slice(0, 9).map(snapOf) }), updated_at:new Date().toISOString() }) }, S.at);
   return true;
 }
 async function openOnline(){
@@ -7442,7 +7442,7 @@ async function openOnline(){
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
   const li = (r, i) => { const c = r.champion || {}, mine = r.user_id === rows._me;
-    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
   ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length ? `<ol class="oll">${rows.map(li).join('')}</ol>` : '<p class="dim">Personne au classement pour l’instant.</p>'}<p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
