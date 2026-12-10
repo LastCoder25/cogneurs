@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.4</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.5</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4927,7 +4927,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.4', b:'10/12 12:59' };
+const APP_VER = { v:'v1.5', b:'10/12 13:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7445,10 +7445,27 @@ function lvFiche(b){
 }
 // indices factuels sur une carte : ils éclairent le choix sans le faire à la place du joueur
 const DEF = ['pierre','bouclier','acro','contre'];
+// synergies : thèmes d'une carte (feu, givre, foudre, poison, critique, vol de vie, esquive)
+const SYN = { feu:'🔥 feu', givre:'❄️ givre', foudre:'⚡ foudre', poison:'☠️ poison', crit:'critique', vol:'vol de vie', esquive:'esquive' };
+function synTags(id){
+  const v = SK[id]; if (!v) return []; const a = v.alias || id, r = FUSD[id] || FUSD[a], t = new Set();
+  if (['feu', 'meteore', 'pyro'].includes(a)) t.add('feu'); if (a === 'givre') t.add('givre'); if (a === 'eclair') t.add('foudre'); if (a === 'poison') t.add('poison');
+  if (a === 'vampire') t.add('vol'); if (['acro', 'felin'].includes(a)) t.add('esquive'); if (['sang', 'ombre'].includes(a)) t.add('crit');
+  if (r) { if (r.bn || r.fx === 'fire') t.add('feu'); if (r.fz || r.fx === 'ice') t.add('givre'); if (r.sn || r.fx === 'bolt') t.add('foudre'); if (r.tx || r.fx === 'tox' || r.fx === 'gas') t.add('poison'); if (r.lh || r.fx === 'vamp') t.add('vol'); }
+  if (v.crit >= 0.1) t.add('crit');
+  return [...t];
+}
+function synHints(b, o, P){
+  const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
+  for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); }
+  const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
+  if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
+  return S;
+}
 function cardHints(b, o){
   const H = [], ok = t => H.push(['ok', t]), warn = t => H.push(['warn', t]), info = t => H.push(['info', t]);
   const P = statParts(b), main = ['str','agi','spd','mag'].sort((x, y) => P[y].total - P[x].total), ws = weaponsOf(b);
-  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? ({ hercule:['str'], arcane:['mag'], felin:['agi'], vif:['spd'] })[o.id] : null;
+  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? (SK[o.id].bon ? Object.keys(SK[o.id].bon) : ({ hercule:['str'], arcane:['mag'], felin:['agi'], vif:['spd'] })[o.id]) : null;
   if (statOf) for (const k of statOf.filter(k => k !== 'hp')) { if (k === main[0]) ok(`Renforce son point fort (${STATN[k]})`); else if (k === main[2]) info(`Relève son point faible (${STATN[k]})`); }
   if (o.t !== 'sk') return H.slice(0, 2);
   const id = o.id;
@@ -7458,7 +7475,7 @@ function cardHints(b, o){
   if (DEF.includes(id) && !b.sk.some(x => DEF.includes(x))) ok('Sa première défense');
   if (id === 'regen') info('Pas plus forte en combat : plus de jetons par jour');
   if (isPet(id) && b.sk.filter(isPet).length >= 2) info(gx(b, 'Il', 'Elle') + ' a déjà ' + b.sk.filter(isPet).length + ' animaux');
-  return H.slice(0, 2);
+  return [...synHints(b, o, P), ...H].slice(0, 2);
 }
 const hintsHtml = (b, o) => cardHints(b, o).map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('');
 function sageHtml(b){
