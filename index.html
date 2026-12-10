@@ -1184,6 +1184,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .sea{padding:10px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 16%,transparent),var(--panel2) 70%)}.seah{display:flex;justify-content:space-between;align-items:center;gap:8px}.seap{margin:4px 0 6px;font-size:14px}.seap .num{font-size:26px;font-weight:900;color:var(--gold)}.seat{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.seat span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);opacity:.6}.seat span.on{opacity:1;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}.seat small{opacity:.75;font-weight:600}
 .stdj .rzp{display:inline-flex;gap:5px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;max-width:100%;overflow:hidden;white-space:nowrap}
 .frs{margin-left:6px;border:1px solid var(--line);background:transparent;color:var(--gold);border-radius:999px;min-width:36px;min-height:36px;font-size:16px;cursor:pointer}
+.frbar{position:absolute;left:0;right:0;bottom:6px;z-index:5;display:flex;justify-content:space-between;gap:8px;padding:0 8px;pointer-events:none}.frbar>div{display:flex;flex-direction:column;gap:3px;padding:4px 7px;border-radius:10px;background:rgba(15,10,8,.72);border:1px solid rgba(255,255,255,.18);max-width:48%}.frbar b{font-size:11px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3e6cf}.frbar .frs1{align-items:flex-end}.frbar span{display:flex;gap:4px}.frbar i{width:20px;height:20px;border-radius:50%;background:#6b6b6b;color:#e6e6e6;font:800 11px/20px Nunito,sans-serif;font-style:normal;text-align:center;opacity:.85}.frbar i.on{background:#3fd16a;color:#0b2a14;opacity:1;box-shadow:0 0 0 2px rgba(63,209,106,.45);animation:frp 1s ease-in-out infinite}.frbar i.ko{background:#e24b3b;color:#fff;opacity:1}@keyframes frp{50%{box-shadow:0 0 0 5px rgba(63,209,106,.15)}}@media (prefers-reduced-motion:reduce){.frbar i.on{animation:none}}
 </style>
 </head>
 <body>
@@ -1191,7 +1192,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.48</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.49</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5112,7 +5113,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.48', b:'10/12 18:27' };
+const APP_VER = { v:'v1.49', b:'10/12 18:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8205,21 +8206,28 @@ function openFriends(back){
   };
   draw();
 }
+function frBar(A, B, nm){ // avancement des deux équipes : rond gris = en attente, vert = au combat, rouge = K.O.
+  const host = cv.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  let el = host.querySelector('.frbar'); if (el) el.remove(); el = document.createElement('div'); el.className = 'frbar'; el.setAttribute('aria-label', 'Avancement des équipes');
+  const side = (T, k, name) => `<div class="frs${k}"><b>${esc(name)}</b><span>${T.map((x, i) => `<i data-d="${k}${i}" title="${esc(x.name)}">${i + 1}</i>`).join('')}</span></div>`;
+  el.innerHTML = side(A, 0, nm[0]) + side(B, 1, nm[1]); host.appendChild(el);
+  return { set(ia, ib, da, db) { const mark = (k, cur, dead) => el.querySelectorAll(`[data-d^="${k}"]`).forEach((d, i) => { d.className = dead[i] ? 'ko' : i === cur ? 'on' : ''; d.textContent = dead[i] ? '✕' : i + 1; }); mark(0, ia, da); mark(1, ib, db); }, off() { el.remove(); } };
+}
 async function friendDuel(mode, mine, F, back, rp){
   if (busy) return; const n = rp ? rp.A.length : Math.min(mine.length, F.T.length), sd = rp ? rp.sd : fSeed();
   const ord = (T, md) => md === 'melee' ? T.slice(0, n).sort((a, b) => maxHp(a) - maxHp(b)) : T.slice(0, n).sort((a, b) => a.lvl - b.lvl);
   const A = rp ? rp.A.map(cleanFoe) : ord(mine, mode).map(x => Object.assign({}, x)), B = rp ? rp.B.map(cleanFoe) : ord(F.T, mode).map(x => Object.assign({}, x)), nm = ['Ton équipe', F.p], orig = Math.random, sA = A.map(snapOf), sB = B.map(snapOf);
   closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed;
-  let winSide = 0, txt = '';
+  let winSide = 0, txt = '', bar = null;
   try {
     if (mode === 'melee') { Math.random = seeded(sd); let evs; try { evs = simulateMelee(A, B); } finally { Math.random = orig; } hint.textContent = `Mêlée : ${nm[0]} contre ${nm[1]}`; await meleeFight(A, B, evs, nm); crowd = null; idle(); winSide = evs.at(-1).win; const hp = evs.at(-1).hpa; txt = `Il restait ${hp.filter((h, i) => (winSide === 0 ? i < n : i >= n) && h > 0).length} combattant(s) debout.`; }
-    else { const ha = A.map(maxHp), hb = B.map(maxHp), kills = [0, 0]; let ia = 0, ib = 0, kk = 0;
+    else { const ha = A.map(maxHp), hb = B.map(maxHp), kills = [0, 0], da = A.map(() => false), db = B.map(() => false); bar = frBar(A, B, nm); let ia = 0, ib = 0, kk = 0;
       while (ia < n && ib < n) { const SA = Object.assign({}, A[ia], { hpNow:ha[ia] }), SB = Object.assign({}, B[ib], { hpNow:hb[ib] }); Math.random = seeded(hash(sd + ':' + (kk++))); let evs; try { evs = simulate(SA, SB); } finally { Math.random = orig; }
-        hint.textContent = `${A[ia].name} contre ${B[ib].name} (${F.p})`; await fight(SA, SB, evs, true); const e = evs.at(-1);
-        if (e.win === 0) { kills[0]++; ha[ia] = rlKeep(A[ia], e.hp[0]); ib++; banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', '#5fd068'); } else { kills[1]++; hb[ib] = rlKeep(B[ib], e.hp[1]); ia++; banner(ia < n ? `${B[ib].name} reste en piste !` : 'Défaite…', '#e24b3b'); }
-        await wait(900); }
+        hint.textContent = `${A[ia].name} contre ${B[ib].name} (${F.p})`; bar.set(ia, ib, da, db); await fight(SA, SB, evs, true); const e = evs.at(-1);
+        if (e.win === 0) { kills[0]++; db[ib] = true; ha[ia] = rlKeep(A[ia], e.hp[0]); ib++; banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', '#5fd068'); } else { kills[1]++; da[ia] = true; hb[ib] = rlKeep(B[ib], e.hp[1]); ia++; banner(ia < n ? `${B[ib].name} reste en piste !` : 'Défaite…', '#e24b3b'); }
+        bar.set(ia < n ? ia : -1, ib < n ? ib : -1, da, db); await wait(900); }
       winSide = ib >= n ? 0 : 1; txt = `K.O. : toi ${kills[0]} · ${F.p} ${kills[1]}`; }
-  } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; }
+  } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; if (bar) bar.off(); }
   speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
   const won = winSide === 0; if (!st.friendHist) st.friendHist = {}; const k = frKey(F.p); if (!rp) st.friendHist[k] = [{ sd, A:sA, B:sB, d:new Date().toLocaleDateString('fr-FR', { day:'numeric', month:'short' }) + ' ' + new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }), m:mode, w:won, n:txt }].concat(st.friendHist[k] || []).slice(0, 30).map((h, i) => i >= 8 ? { d:h.d, m:h.m, w:h.w, n:h.n } : h); if (!rp) save();
   const H = st.friendHist[k], wv = H.filter(h => h.w).length;
