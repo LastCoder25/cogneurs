@@ -1200,7 +1200,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.68</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.69</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5120,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.68', b:'10/12 21:31' };
+const APP_VER = { v:'v1.69', b:'10/12 21:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7229,6 +7229,7 @@ function forgeHtml(){
 }
 // La remise a été supprimée : les cartes qui y étaient rangées retournent chez leur cogneur
 function remRestore(){
+  if (st.dom && st.dom.rem != null) delete st.dom.rem; // points de la remise : rendus (le total dépensé ne compte plus que les bâtiments existants)
   for (const b of st.roster) { if (!b.rem) continue;
     for (const r of b.rem) { if (!r || !SK[r.id] || b.sk.includes(r.id)) continue; b.sk.push(r.id); if (r.lv > 1) { b.lv = b.lv || {}; b.lv[r.id] = r.lv; } for (const k of ['fus', 'imb', 'pimb']) if (r[k]) { b[k] = b[k] || {}; b[k][r.id] = r[k]; } }
     delete b.rem; }
