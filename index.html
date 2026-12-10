@@ -164,7 +164,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .pick3s{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pick3{display:flex;flex-direction:column;gap:8px;text-align:left;padding:12px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;font:inherit;color:inherit;cursor:pointer;min-height:44px;transition:transform .12s}
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
-.p3k{display:flex;gap:8px;align-items:center}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
+.p3k{display:flex;gap:10px;align-items:center;align-self:center;justify-content:center;text-align:center;padding:6px 16px 6px 10px;max-width:100%;border:2px solid var(--rc);border-radius:999px;background:rgba(0,0,0,.28)}.p3k>span:last-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
 .p3d{min-height:3.6em}
 .fgo{display:block;width:100%;margin:0 0 8px;min-height:44px;font-weight:800;background:var(--gold);color:#2a1a08;border:0;border-radius:12px}
 .lvst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}.lvst .lvn{flex:1 0 100%;font-weight:800}.lvc{display:flex;gap:5px}.lvc span{opacity:.8}.lvc b{color:var(--gold)}
@@ -5371,8 +5371,7 @@ function ficheHtml(){
     <div class="box"><h3>Partager ${esc(b.name)}</h3><p class="small dim" style="margin:4px 0 8px">Envoie ce code à un ami pour un combat d’exhibition.</p>
       <button type="button" id="share">Copier le code de mon cogneur</button><textarea id="sharet" readonly hidden aria-label="Code de ton cogneur"></textarea><p class="small dim" id="sharem"></p></div>
     ${friendHtml()}
-    <div class="box"><h3>Retraite</h3><p class="small dim" style="margin:4px 0 8px">Mettre ${esc(b.name)} à la retraite libère une place pour un nouveau cogneur (écurie : ${rosTxt()}). Cette décision est définitive. ${gx(b,'Il','Elle')} entre au Panthéon et ton prochain cogneur pourra hériter d’une de ses compétences.</p>
-      <button type="button" id="retire" ${busy ? 'disabled' : ''}>Mettre à la retraite</button></div>` : ''}`;
+` : ''}`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && okRace(leg.race || 'humain', k) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
@@ -5486,6 +5485,7 @@ function rulesHtml(){
       <p class="small dim">Le potentiel est le pourcentage de victoires sur 150 combats simulés contre des adversaires de référence. Ce n’est qu’un indice : chacun affronte des adversaires à sa mesure.</p>`)}
     ${sec('🏛️', 'Retraite et héritage', `<ul class="rul2">
       <li>Avant le <b>niveau ${PROT}</b>, aucune retraite possible.</li>
+      <li>On ne peut <b>pas</b> mettre un cogneur à la retraite soi-même : seules les défaites décident.</li>
       <li>Ensuite, <b>${RETN} défaites d’affilée</b> et le cogneur part au Panthéon. Une seule victoire remet le compteur à zéro.</li>
       <li>Le jeu te prévient dès qu’il ne reste qu’<b>une défaite</b> avant la retraite : choisis alors un adversaire Facile.</li>
       <li><b>Héritage</b> : un nouveau cogneur peut reprendre une compétence d’un retraité.</li></ul>`)}
@@ -5562,15 +5562,6 @@ function bindSide(R = bodyEl){
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
   });
   on('#lvl', openLevel);
-  const rt = R.querySelector('#retire');
-  if (rt) rt.addEventListener('click', () => {
-    if (busy) return;
-    askSure(rt, `Confirmer : ${me().name} part à la retraite`, () => {
-    const b = me(); retire(b); LOG = []; save();
-    if (st.roster.length) { tab = 'combat'; special = null; idle(); refresh(); openHome('ecurie'); }
-    else { special = 'create'; tab = 'combat'; refresh(); demoLoop(); }
-    });
-  });
   on('#refill', () => { st.roster.forEach(b => { b.fights = maxF(b); b.ft = null; }); save(); idle(); refresh(); });
   R.onclick = null;
   R.querySelectorAll('[data-skt]').forEach(bt => bt.addEventListener('click', () => {
@@ -5657,8 +5648,8 @@ function pickCandidate(C, pk){
     const card = ({ b, pot }, i) => { const k = b.sk[0], rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
         <span class="p3st">${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' : ''}${styleOf(b)}</span>
-        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4, e.mag - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10], ['Magie', e.mag, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
+        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4, e.mag - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10], ['Magie', e.mag, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
         ${b.sk[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk[1]] || ''} ${esc(SK[b.sk[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
@@ -6590,7 +6581,7 @@ function overRate(b){
   const v = w/60; OVR.set(key, v); return v;
 }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
-const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Pour créer un cogneur tout de suite, mets-en un à la retraite depuis sa fiche, onglet Plus.`; };
+const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que par la retraite, après ${RETN} défaites d’affilée (dès le niveau ${PROT}) : on ne peut pas l’y envoyer soi-même.`; };
 function tilesHtml(){
   const can = canCreate();
   const R = st.roster, n = b => (b.w || 0) + (b.l || 0), pct = b => n(b) ? b.w / n(b) : -1;
