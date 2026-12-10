@@ -6459,12 +6459,32 @@ function dunFoe(dk, lvl, boss, L){
 }
 // le butin d'un donjon est un bonus : le suivant remplace le précédent (ou l'améliore)
 const dunCanRep = (b, id) => !!id && b.sk.includes(id) && !b.sk.some(k => SK[k] && (SK[k].need === id || (isFus(k) && FUSD[k] && (FUSD[k].a === id || FUSD[k].b === id))));
+// les adversaires du jour : toujours les mêmes pour un cogneur et un donjon donnés (l'estimation de risque porte donc sur eux)
+function dunFoes(dk, b, L){
+  const n = L + 2, orig = Math.random;
+  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + b.lvl)); return Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(b.lvl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
+}
+// chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
+const DUNEST = new Map(), DUNESTN = 14;
+function dunEst(dk, b, L){
+  const key = JSON.stringify([today(), dk.k, L, b.name, b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  if (DUNEST.has(key)) return DUNEST.get(key);
+  if (DUNEST.size > 200) DUNEST.clear();
+  const foes = dunFoes(dk, b, L), mx = maxHp(b), orig = Math.random; let w = 0;
+  try { for (let t = 0; t < DUNESTN; t++) { Math.random = seeded(hash('dest' + dk.k + b.name + ':' + t)); let hp = mx, ok = true;
+    for (const f of foes) { const e = simulate(Object.assign({}, b, { hpNow:hp }), f).at(-1); if (e.win !== 0) { ok = false; break; } hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + DUNP.reg*mx))); }
+    if (ok) w++; } } finally { Math.random = orig; }
+  const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Équilibré', 'Facile'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
+  DUNEST.set(key, v); return v;
+}
+const dunEstTxt = v => `${v.n} · ${Math.round(v.p*100)} %`, dunEstCls = v => v.t >= 3 ? 'e2' : v.t === 2 ? 'e1' : 'e0';
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < MAXLV && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
   return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
+    ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
     ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', () => { const o = offers[+el.dataset.dc]; apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
@@ -6472,8 +6492,7 @@ async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
   const L = I.L, n = L + 2; st.dun = st.dun || {}; st.dun[dk.k] = Object.assign({}, st.dun[dk.k], { d:today() }); stat('dun'); save();
-  const orig = Math.random; let foes = [];
-  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + b.lvl)); foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(b.lvl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
+  const foes = dunFoes(dk, b, L);
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), log = []; let hp = mx, k = 0, xp = 0;
   tourView = { endu:{ k:0, hp, mx, best:0, foes, ttl:`${dk.i} ${dk.n} · niveau ${L}` } }; refresh();
@@ -6495,7 +6514,7 @@ async function playDungeon(dk){
   else dunPenalty(b);
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
-  if (won) { const o = await dunChest(b, dk, L); log.push(`Coffre : <b>${esc(cardInfo(o).n)}</b>`); }
+  if (won) { const o = await dunChest(b, dk, L); log.push(o ? `Coffre : <b>${esc(cardInfo(o).n)}</b>` : 'Coffre : rien pris'); }
   tourEnd(b, `${dk.n} · niveau ${L}`, won ? `<strong>${esc(b.name)}</strong> vient à bout du donjon${L < 5 ? ` : le niveau ${L + 1} s’ouvre pour ${gx(b, 'lui', 'elle')}${dunReq(dk, L + 1) > b.lvl ? ` (dès le niveau ${dunReq(dk, L + 1)})` : ''}` : ' (niveau maximal : tu peux le rejouer chaque jour)'}.${xp ? ` <b>+${xp} XP</b>.` : ''}` : `<strong>${esc(b.name)}</strong> tombe dans la salle ${k + 1}. <b>Sanction :</b> la clé du jour est perdue et ${gx(b, 'il', 'elle')} ne récupère <b>aucun jeton pendant 6 h</b>${xp ? ` ; consolation : <b>+${xp} XP</b> (moitié)` : ''}. Ça ne compte pas comme une défaite de série.`, { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log }, false);
 }
 // sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
@@ -6511,7 +6530,7 @@ function dunHtml(){
   return `<p class="small dim">Une clé par jour et par donjon. Chaque cogneur ouvre ses propres niveaux, dans l’ordre, selon son niveau. Les salles s’enchaînent avec la vie qui reste (seulement <b>+30 %</b> entre deux salles). À la fin : un coffre de 2 cartes, tu en gardes une. <b>Défaite : la clé du jour est perdue et le cogneur ne récupère aucun jeton pendant 6 h.</b></p>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const used = !st.test && dunD(dk.k).d === today();
     const rows = [1, 2, 3, 4, 5].map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${L + 2} salles)</span><br>${r}</li>`; }).join('');
-    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}`}</small></button>`; }).join('');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>`; }).join('');
     return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">${used ? '· 🔑 clé utilisée' : '· 🔑 clé disponible'}</span></h3><p class="small">${esc(dk.d)}</p>
       <details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details><div class="tchs">${chips}</div></div>`;
   }).join('');
@@ -6985,7 +7004,13 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
-  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; playDungeon(DUN.find(d => d.k === k)).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); }); }));
+  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
+    const b = me(), I = dunInfo(dk, b); if (I.why) { backTours = false; return; }
+    const v = dunEst(dk, b, I.L); // un risque élevé demande confirmation : une défaite coûte la clé et 6 h sans jeton
+    if (v.p >= 0.55) { go(); return; }
+    const out = () => { backTours = false; closeOv(); openHome('donjons'); };
+    openOv(`<h2 id="ovt">⚠️ Donjon ${v.t === 0 ? 'très risqué' : 'risqué'}</h2><p class="msg"><strong>${esc(b.name)}</strong> (niv. ${b.lvl}) n'a que <b>${Math.round(v.p*100)} %</b> de chances de venir à bout de ${esc(dk.n)} niveau ${I.L}.</p><p class="small">En cas de défaite : la clé du jour est perdue et ${esc(b.name)} ne récupère aucun jeton pendant 6 h.</p><div class="row"><button type="button" class="go" id="dyes">Tenter quand même</button><button type="button" id="dno2" data-autofocus>Renoncer</button></div>`, { esc:out });
+    ovc.querySelector('#dno2').addEventListener('click', out); ovc.querySelector('#dyes').addEventListener('click', () => { closeOv(); go(); }); }));
   ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
     if (k === 'equipe') { ovc.classList.remove('wide'); openTeam(); return; }
     if (k === 'melee') { ovc.classList.remove('wide'); openMelee(); return; }
