@@ -1169,6 +1169,8 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .ovc{overflow-x:hidden}
 .cbf{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0 2px}.cbf button{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;min-height:28px}.cbf button b{opacity:.65;font-weight:800;margin-left:2px}.cbf button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.cbf button.on b{opacity:.8}.lvic .cbg{flex:0 0 100%;text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#b9a58f);margin-top:4px;padding-left:2px}.lvic .cbg[hidden],.lvic .ci[hidden]{display:none}
 .cbf+.lvic{justify-content:flex-start}
+.rtb{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 8px}.rsrt{display:flex;gap:5px;flex-wrap:wrap}.rsrt button,.rcm{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.rsrt button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.rcm{margin-left:auto}
+.htiles.cmp{grid-template-columns:minmax(0,1fr);gap:5px}.htiles.cmp .htile{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"pt tn tw" "pt tl tst";align-items:center;justify-items:start;text-align:left;column-gap:10px;row-gap:0;padding:5px 10px 5px 6px;border-radius:12px}.htiles.cmp .htile .tpt{grid-area:pt;width:46px}.htiles.cmp .htile .tpt canvas{width:46px;height:46px}.htiles.cmp .htile .tlvb{font-size:9px;padding:0 4px;left:50%;transform:translateX(-50%);bottom:-3px}.htiles.cmp .htile .txb,.htiles.cmp .htile .tnx,.htiles.cmp .htile .twl,.htiles.cmp .htile .tws{display:none}.htiles.cmp .htile .tn{grid-area:tn;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.htiles.cmp .htile .tl{grid-area:tl}.htiles.cmp .htile .tw{grid-area:tw;justify-self:end}.htiles.cmp .htile .tst{grid-area:tst;justify-self:end}.htiles.cmp .htile.new,.htiles.cmp .htile.lockd{display:flex;flex-direction:row;justify-content:center;gap:8px;min-height:44px}
 </style>
 </head>
 <body>
@@ -1176,7 +1178,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.36</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.37</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5085,7 +5087,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.36', b:'10/12 17:48' };
+const APP_VER = { v:'v1.37', b:'10/12 17:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7263,8 +7265,8 @@ function homeHtml(){
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · cartes ${aCards() ? 'auto' : 'à choisir'}</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})</button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
-    <div class="htiles">${tilesHtml()}</div>
-    <p class="small dim">Classés par victoires (%).</p>`;
+    ${st.roster.length > 2 ? `<div class="rtb"><div class="rsrt" role="group" aria-label="Trier les cogneurs">${[['pct', '🏅 Victoires'], ['lvl', '⭐ Niveau'], ['jet', '⚔ Jetons'], ['nom', '🔤 Nom'], ['gift', '🎁 Récompenses']].map(([k, t]) => `<button type="button" data-rs="${k}" class="${(st.rsort || 'pct') === k ? 'on' : ''}">${t}</button>`).join('')}</div><button type="button" class="rcm${st.rcmp ? ' on' : ''}" id="rcmp" aria-pressed="${!!st.rcmp}" title="Affichage compact">${st.rcmp ? '▦ Cartes' : '☰ Liste'}</button></div>` : ''}
+    <div class="htiles${st.rcmp ? ' cmp' : ''}">${tilesHtml()}</div>`;
 }
 const POT = new Map();
 // Potentiel : 500 combats simulés contre un groupe fixe de 50 adversaires de référence (les mêmes d'un niveau à l'autre, qui progressent
@@ -7300,7 +7302,9 @@ function tilesHtml(){
   const can = canCreate();
   const R = st.roster, n = b => (b.w || 0) + (b.l || 0), pct = b => n(b) ? b.w / n(b) : -1;
   // Tri : % de victoires, puis nombre de combats, puis niveau ; les cogneurs sans combat à la fin
-  const order = R.map((b, i) => i).sort((x, y) => pct(R[y]) - pct(R[x]) || n(R[y]) - n(R[x]) || R[y].lvl - R[x].lvl || R[y].xp - R[x].xp);
+  const base = (x, y) => pct(R[y]) - pct(R[x]) || n(R[y]) - n(R[x]) || R[y].lvl - R[x].lvl || R[y].xp - R[x].xp, rs = st.rsort || 'pct';
+  const keyf = { pct: base, lvl: (x, y) => R[y].lvl - R[x].lvl || base(x, y), jet: (x, y) => R[y].fights - R[x].fights || base(x, y), nom: (x, y) => R[x].name.localeCompare(R[y].name, 'fr') || base(x, y), gift: (x, y) => (!!R[y].pending - !!R[x].pending) || base(x, y) }[rs] || base;
+  const order = R.map((b, i) => i).sort(keyf);
   return order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
@@ -7465,6 +7469,8 @@ function bindHome(){
   ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { if (homeView === 'ecurie') ecuScroll = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
   ovc.querySelectorAll('[data-hnew]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); closeOv(); special = 'create'; refresh(); }));
   const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => (subV() ? showHome('domaine') : openHome()));
+  ovc.querySelectorAll('[data-rs]').forEach(bt => bt.addEventListener('click', () => { st.rsort = bt.dataset.rs; save(); ecuScroll = ovEl.scrollTop; keepScroll = true; showHome('ecurie'); ovEl.scrollTop = ecuScroll; }));
+  const rcm = ovc.querySelector('#rcmp'); if (rcm) rcm.addEventListener('click', () => { st.rcmp = !st.rcmp; save(); showHome('ecurie'); });
   const hr = ovc.querySelector('#hresume'); if (hr) hr.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(cur); });
   bindAuto(ovc, () => showHome('ecurie')); const rt = ovc.querySelector('#routine'); if (rt) rt.addEventListener('click', () => { ovc.classList.remove('wide'); runRoutine(); });
   const apa = ovc.querySelector('#apall'); if (apa) apa.addEventListener('click', () => { ovc.classList.remove('wide'); playAll(st.roster.slice()); });
