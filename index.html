@@ -926,8 +926,8 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
   body.calm #logeb,body.fich #logeb{display:inline-flex}
   body.calm .lgl{display:none}
 }
-/* ===== Refonte (2) Adversaires : la ligne entière est le bouton ===== */
-.rival{position:relative;grid-template-columns:auto minmax(0,1fr) 18px;gap:2px 10px;padding:8px 8px 8px 8px;min-height:72px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* ===== Refonte (2) Adversaires : bouton Attaquer + cellule dépliable ===== */
+.rival{position:relative;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:8px 8px 8px 8px;min-height:72px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rival:hover{border-color:var(--dim)}.rival.jure:hover{border-color:var(--gold)}
 .rival:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .rival[aria-disabled=true]{opacity:.6;cursor:default}.rival[aria-disabled=true]:hover{border-color:var(--line)}
@@ -937,14 +937,17 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .rch{align-self:center;justify-self:end;color:var(--dim);font:400 28px/1 Nunito,system-ui,sans-serif}
 .rival .rlv{height:19px;padding:0 5px;font:900 11.5px/16px Nunito,system-ui,sans-serif;border-width:2px;bottom:-9px;letter-spacing:-.2px}
 .rlv.lw2{background:#1d2a33;border-color:#7fa6c0;color:#a9cfe6}.rlv.lw1{background:#14281a;border-color:#5fd068;color:#8be294}.rlv.l0{background:#2e2410;border-color:var(--gold);color:var(--gold)}.rlv.ls1{background:#3a1f0c;border-color:#ff8a3c;color:#ffb070}.rlv.ls2{background:#3d1212;border-color:#ff5a5a;color:#ff8a8a}
-.rival .ri{align-self:center;min-width:0}
+.rival .ri{align-self:center;min-width:0;cursor:pointer}.rival .ri:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
+.rnm .rch{font:700 15px/1 Nunito,system-ui,sans-serif;color:var(--dim);margin:0;transition:transform .15s}.rival.open .rnm .rch{transform:rotate(180deg)}
+.rival button.atk{align-self:center;min-height:46px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:900;white-space:nowrap}.rival button.atk .ai{font-size:18px}.rival button.atk:disabled{opacity:.5}
+@media(max-width:400px){.rival button.atk{padding:0 10px;min-width:46px;justify-content:center}.rival button.atk .at{display:none}}
 .rival .ri h3{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
 .rival .rm{white-space:normal;overflow:visible;text-overflow:clip;row-gap:0}.rival .rm .sty{white-space:normal}
 .rnm{flex-wrap:wrap;row-gap:2px}.rnm .est{margin-left:0;margin-right:6px}.rnm h3{margin-right:6px}
 .rem{display:flex;min-height:26px;margin:2px 0 0;padding:0;align-items:center;cursor:pointer;max-width:100%;overflow:hidden;white-space:nowrap;font-size:15px;line-height:1.25;letter-spacing:1px;color:var(--dim)}
 .rival .rsk{grid-column:1/-1}
 @media(max-width:380px){.rival{gap:2px 8px;padding:6px 6px}.rival canvas{width:44px;height:44px}.rival .rm{font-size:13px;column-gap:.45em}.rnm h3{font-size:15px}.rlv{font-size:10.5px;padding:0 5px}}
-@media(min-width:900px){.rival{grid-template-columns:auto minmax(0,1fr) 18px;padding:8px 10px 8px 8px;gap:2px 12px}.rival canvas{width:64px;height:64px}}
+@media(min-width:900px){.rival{grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px 8px 8px;gap:2px 12px}.rival canvas{width:64px;height:64px}}
 .bar button[aria-pressed=true],.apm button[aria-pressed=true],.fseg button[aria-pressed=true]{border-color:var(--dim);color:var(--ink);background:#4a3322;box-shadow:inset 0 -3px 0 var(--ink)}
 .modeln{justify-content:flex-start;gap:6px}
 .bar button{min-width:44px}
@@ -1058,7 +1061,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.26</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.27</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4966,7 +4969,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.26', b:'10/12 15:11' };
+const APP_VER = { v:'v1.27', b:'10/12 15:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5490,12 +5493,12 @@ function combatHtml(){
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${sameEst ? '' : `, ${EST_N[E.t]} ${pcE(E)}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
-      return `<div class="rival${r.jure ? ' jure' : ''}" role="button" data-f="${i}" tabindex="${can ? 0 : -1}"${can ? '' : ' aria-disabled="true"'} aria-label="${esc(lab)}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
-      <div class="ri"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}</div>
+      return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
+      <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}<span class="rch" aria-hidden="true">▾</span></div>
         <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span><span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
         ${statLine(r, b)}</div>
-      <span class="rch" aria-hidden="true">›</span>
-      <div class="chips rsk">${ids.map(id => chip(id, lvOf(r, id))).join('')}</div></div>`; }).join('')}</div>`;
+      <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
+      <div class="chips rsk" hidden>${ids.map(id => chip(id, lvOf(r, id))).join('')}</div></div>`; }).join('')}</div>`;
   // plus de jeton : on cache les adversaires, il ne reste que le temps de repos
   const rest = !b.fights && !b.pending && !busy && !st.test;
   const rivOut = rest ? (() => { const j = st.roster.findIndex((x, i) => i !== cur && x.fights > 0 && !x.pending), pj = st.roster.findIndex((x, i) => i !== cur && x.pending);
@@ -5869,10 +5872,11 @@ function rulesHtml(){
 
 function bindSide(R = bodyEl){
   const on = (q, f) => { const el = R.querySelector(q); if (el) el.addEventListener('click', f); };
-  R.querySelectorAll('[data-f]').forEach(row => {
-    const go = () => { if (row.getAttribute('aria-disabled') !== 'true') startFight(+row.dataset.f); };
-    row.addEventListener('click', ev => { if (ev.target.closest('[data-rem]')) return; go(); });
-    row.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === row) { ev.preventDefault(); go(); } });
+  R.querySelectorAll('button[data-f]').forEach(btn => btn.addEventListener('click', ev => { ev.stopPropagation(); if (!btn.disabled) startFight(+btn.dataset.f); }));
+  R.querySelectorAll('.rival[data-rv]').forEach(row => {
+    const tg = () => { const k = row.querySelector('.rsk'), h = row.querySelector('.ri'); if (!k) return; k.hidden = !k.hidden; row.classList.toggle('open', !k.hidden); h.setAttribute('aria-expanded', String(!k.hidden)); };
+    row.addEventListener('click', ev => { if (ev.target.closest('button')) return; tg(); });
+    row.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('ri')) { ev.preventDefault(); tg(); } });
   });
   on('#fsopen', () => { if (busy) return; foesOpen = true; renderSide(); requestAnimationFrame(() => { fitRem(); requestAnimationFrame(fitRem); const x = document.getElementById('fsclose'); if (x) x.focus({ preventScroll:true }); }); const c = R.querySelector('.foesheet'); if (c) c.scrollTop = 0; });
   on('#fsclose', () => { foesOpen = false; renderSide(); const x = document.getElementById('fsopen'); if (x) x.focus({ preventScroll:true }); });
@@ -7312,7 +7316,7 @@ function coachHtml(where){
 function coachMarks(){
   document.querySelectorAll('.tpulse').forEach(el => el.classList.remove('tpulse'));
   if (!tutoOn() || (busy && st.roster.length)) return;
-  const sel = { 1:'#nm', 2:'#fsopen:not([disabled]), [data-f]:not([aria-disabled=true])', 4:'#xlist' }[st.tuto];
+  const sel = { 1:'#nm', 2:'#fsopen:not([disabled]), [data-f]:not([disabled])', 4:'#xlist' }[st.tuto];
   if (sel) document.querySelectorAll(sel).forEach(el => el.classList.add('tpulse'));
 }
 function tutoStep(from, to){ if (st.tuto === from) { st.tuto = to; if (to === 'done' || to === 3) st.tips.bat = 1; save(); } }
@@ -7690,7 +7694,7 @@ function openOv(html, opts = {}){ homeOpen = false;
 }
 let ovOpener = null;
 function refocus(){ setTimeout(() => { if (!ovEl.hidden) return; const a = document.activeElement; if (a && a !== document.body) return;
-  const t = ovOpener && ovOpener.isConnected && !ovOpener.closest('[inert]') && ovOpener.offsetParent ? ovOpener : document.querySelector('.rival[data-f]:not([aria-disabled=true]), #mkgo, #lvl, #ecu'); if (t) t.focus({ preventScroll:true }); }, 60); }
+  const t = ovOpener && ovOpener.isConnected && !ovOpener.closest('[inert]') && ovOpener.offsetParent ? ovOpener : document.querySelector('.rival button[data-f]:not([disabled]), #mkgo, #lvl, #ecu'); if (t) t.focus({ preventScroll:true }); }, 60); }
 function closeOv(){ homeOpen = false; ovEl.hidden = true; ovc.innerHTML = ''; ovc.classList.remove('wide'); ovEsc = null; BG().forEach(el => { el.inert = false; }); refocus(); renderNav(); }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('barop') && ovEl.hidden) { e.preventDefault(); setBarOp(false); document.getElementById('gear').focus({ preventScroll:true }); return; }
@@ -7823,14 +7827,14 @@ function start(data){
 // PC : survol (ou focus) d'un adversaire = liste lisible de ses compétences
 { const tip = document.createElement('div'); tip.className = 'rtip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); let cur = null;
   const hide = () => { tip.hidden = true; cur = null; };
-  const show = r => { const b = me(), f = b && b.rivals && b.rivals[+r.dataset.f]; if (!f || cur === r) return; cur = r;
+  const show = r => { const b = me(), f = b && b.rivals && b.rivals[+r.dataset.rv]; if (!f || cur === r) return; cur = r;
     const ks = f.sk.filter(k => SK[k]).sort((a, c) => rarOf(c) - rarOf(a));
     tip.innerHTML = `<b>${esc(f.name)}</b> <span class="dim">niv. ${f.lvl}</span><ul>${ks.map(k => `<li style="--c:${SK[k].c}"><i></i>${esc(SK[k].n)}${lvOf(f, k) > 1 ? ` <em>niv. ${lvOf(f, k)}</em>` : ''}</li>`).join('')}</ul>`;
     tip.hidden = false; const rc = r.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.max(8, rc.left - tw - 10) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - th - 8, rc.top + rc.height/2 - th/2)) + 'px'; };
   if (matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches) {
-    document.addEventListener('mouseover', ev => { const r = ev.target.closest && ev.target.closest('.rival[data-f]'); if (r && !busy) show(r); else if (!r) hide(); });
-    document.addEventListener('focusin', ev => { const r = ev.target.closest && ev.target.closest('.rival[data-f]'); if (r && !busy) show(r); else hide(); });
+    document.addEventListener('mouseover', ev => { const r = ev.target.closest && ev.target.closest('.rival[data-rv]'); if (r && !busy) show(r); else if (!r) hide(); });
+    document.addEventListener('focusin', ev => { const r = ev.target.closest && ev.target.closest('.rival[data-rv]'); if (r && !busy) show(r); else hide(); });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') hide(); }); document.addEventListener('mousedown', hide);
   } }
 
