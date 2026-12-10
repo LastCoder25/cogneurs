@@ -1189,6 +1189,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fhero{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}.fhn{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.7}.fvs{align-self:center;font-weight:900;color:var(--gold);letter-spacing:.1em}
 .fmos{display:flex;flex-direction:column;gap:8px}.fmo{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),var(--panel2) 70%);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:64px}.fmo[disabled]{opacity:.45;cursor:not-allowed}.fmi{flex:none;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--ac) 30%,#1b120d);display:flex;align-items:center;justify-content:center;font-size:24px}.fmt{flex:1;min-width:0;display:flex;flex-direction:column}.fmt b{font-size:16px}.fmt small{opacity:.75;line-height:1.3}
 .fhl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fhi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid #888;background:var(--panel2)}.fhi.win{border-left-color:#3fd16a}.fhi.loss{border-left-color:#e24b3b}.fhm{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%}.fhd{font-size:12px;opacity:.75;flex:1;min-width:0}.fhr{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px}.fhi .rzp{display:inline-flex;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:12px;font-weight:700}.fhi .rzr.win{color:#7be08e}.fhi .rzr.loss{color:#f08a7e}
+.olr .ola{display:flex;gap:8px;align-items:center}.olr .ola button:first-child{flex:1}.olr .ola .frs{flex:none;width:48px;margin:0;padding:0;min-width:48px}@media(max-width:480px){.olr>.ola{grid-column:1/-1}.olr .ola button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -1196,7 +1197,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.50</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.51</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5117,7 +5118,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.50', b:'10/12 18:35' };
+const APP_VER = { v:'v1.51', b:'10/12 18:51' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8273,7 +8274,7 @@ async function friendDuel(mode, F, back, rp){
 async function openOnline(){
   if (busy && st.roster.length) return;
   const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
-  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div><p style="margin:10px 0 0"><button type="button" id="ofr" class="go">👥 Mes amis : mêlée et un contre un</button></p>`;
+  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div><p style="margin:10px 0 0"><button type="button" id="ofr" class="go">👥 Mes amis</button></p>`;
   const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); ovc.querySelector('#ofr').addEventListener('click', () => openFriends(openOnline)); };
   if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
   if (!st.online || !st.online.pseudo) {
@@ -8298,7 +8299,7 @@ async function openOnline(){
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
   const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
-    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button><button type="button" class="frs" data-frs="${esc(r.pseudo)}" aria-label="Ajouter ${esc(r.pseudo)} aux amis" title="Ajouter aux amis">${(st.friends || []).some(f => frKey(f) === frKey(r.pseudo)) ? '★' : '☆'}</button>`}</li>`; };
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<span class="ola"><button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button><button type="button" class="frs" data-frs="${esc(r.pseudo)}" aria-label="Ajouter ${esc(r.pseudo)} aux amis" title="Ajouter aux amis">${(st.friends || []).some(f => frKey(f) === frKey(r.pseudo)) ? '★' : '☆'}</button></span>`}</li>`; };
   ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div><p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
   ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); ovc.querySelectorAll('[data-duel]').forEach(b2 => b2.addEventListener('click', () => duelPick(rows[+b2.dataset.duel]))); ovc.querySelectorAll('[data-frs]').forEach(bt => bt.addEventListener('click', () => { if (!st.friends) st.friends = []; const p = bt.dataset.frs, i = st.friends.findIndex(f => frKey(f) === frKey(p)); if (i >= 0) st.friends.splice(i, 1); else st.friends.push(p); save(); bt.textContent = i >= 0 ? '☆' : '★'; })); }));
   ovc.querySelectorAll('[data-frs]').forEach(bt => bt.addEventListener('click', () => { if (!st.friends) st.friends = []; const p = bt.dataset.frs, i = st.friends.findIndex(f => frKey(f) === frKey(p)); if (i >= 0) st.friends.splice(i, 1); else st.friends.push(p); save(); bt.textContent = i >= 0 ? '☆' : '★'; }));
