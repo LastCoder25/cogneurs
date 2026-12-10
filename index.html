@@ -1104,7 +1104,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.29</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.30</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5012,7 +5012,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.29', b:'10/12 15:31' };
+const APP_VER = { v:'v1.30', b:'10/12 15:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5867,7 +5867,8 @@ function rulesHtml(){
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
-      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>, 5 niveaux à ouvrir dans l’ordre pour chaque cogneur (niveau de cogneur requis : 1, 4, 8, 14, 22 ; 10 à 40 pour l’abîme des ultimes). Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour et <b>6 h sans jeton</b> pour ce cogneur.</li>
+      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour et <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
+      <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +13 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
@@ -7313,8 +7314,8 @@ function openInfo(k){
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
 const WELC = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
-  ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien.'],
-  ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b> et au <b>Domaine</b>.'],
+  ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
+  ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
   ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu peux en avoir 3 dès le départ, et plus en montant de niveau d’entraîneur.`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
@@ -7322,6 +7323,7 @@ const WELC = () => [
   ['🔍', 'La loge et la fiche', 'Touche <b>⚙</b> puis <b>🔍 Loge</b> : tu vois tout ce que ton cogneur possède : armes, animaux, compétences. Touche un objet pour son détail. Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
   ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 7 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts, reliquaire et remise (pour ranger une carte dont un cogneur ne veut plus). Pas de panique : tu peux tout reprendre pour choisir autrement.'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
+  ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé et 6 h sans jeton</b>.'],
   ['🌐', 'Duels entre amis', 'Le bouton <b>🌐</b> en haut publie ton écurie au classement en ligne. Défie l’écurie d’un ami en choisissant ton cogneur et le sien, ou au hasard. Un duel est amical : ni gain, ni perte.'],
   ['🏆', 'Tournois et Panthéon', `Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Dès qu’un cogneur atteint le niveau ${PROT}, ${RETN} défaites d’affilée l’envoient au <b>Panthéon</b>… en léguant une compétence au suivant.`]
 ];
@@ -7350,9 +7352,9 @@ function coachHtml(where){
   if (!tutoOn()) return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
     1: where === 'create' && 'Choisis <b>féminin</b> ou <b>masculin</b> et touche <b>🎲 Autre visuel</b> pour changer d’apparence. Donne-lui ensuite un <b>nom</b> (le 🎲 à côté du champ en tire un au hasard), puis touche <b>Créer</b>.',
-    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde ses chances (Facile, Serré, Risqué) et son XP, puis touche <b>sa ligne</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde ses chances (Facile, Serré, Risqué) et son XP.')),
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde ses chances (Facile, Serré, Risqué), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde ses chances (Facile, Serré, Risqué), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.')),
     3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` Il en revient un toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. L’XP remplit la barre : à chaque niveau, une nouvelle carte.`),
-    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b> et au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'}.`)
+    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b>, au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'} et aux <b>donjons</b>.`)
   }[n];
   if (!T) return '';
   return `<div class="coach" role="note"><div class="row sp"><span class="cst">Tuto<span class="cxt"> · étape</span> ${n}/4</span>${where === 'level' ? '' : '<button type="button" class="cskip" data-tuto="skip">Passer<span class="cxt"> le tuto</span></button>'}</div><p>${T}</p>${n === 3 && where === 'combat' ? '<button type="button" class="go cnext" data-tuto="next">Compris →</button>' : ''}</div>`;
