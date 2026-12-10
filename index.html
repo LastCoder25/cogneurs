@@ -1200,7 +1200,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.65</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.66</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5121,7 +5121,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.65', b:'10/12 19:38' };
+const APP_VER = { v:'v1.66', b:'10/12 19:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7195,13 +7195,15 @@ function fusePot(b, x){
   if (x.t === 'rm') { c.sk = c.sk.filter(k => k !== x.id); delete c.lv[x.id]; delete c.imb[x.id]; delete c.pimb[x.id]; }
   else if (x.t === 'rb') { c.sk.push(x.id); if (x.lv > 1) c.lv[x.id] = x.lv; if (x.imb) c.imb[x.id] = x.imb; if (x.pimb) c.pimb[x.id] = x.pimb; }
   else if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
-  return potential(c) - potential(b);
+  const d = potential(c) - potential(b);
+  if ((x.t === 'rm' || x.t === 'rb') && Math.abs(d) < 2 && potential(b) >= 90) return Math.round((overRate(c) - overRate(b))*100); // déjà au plafond : on compare contre des adversaires deux niveaux au-dessus
+  return d;
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
 const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">Potentiel : calcul…</span>`; };
-const fusePdNow = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
+const fusePdNow = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; if (x.t === 'rm' || x.t === 'rb') { const w = x.t === 'rm' ? ['▲ Plus fort sans elle', '▼ Moins fort sans elle', '＝ Sans effet notable'] : ['▲ Plus fort avec elle', '▼ Moins fort avec elle', '＝ Sans effet notable'], k = Math.abs(d) < 2 ? 2 : d > 0 ? 0 : 1; return `<span class="pdl ${k === 0 ? 'up' : k === 1 ? 'down' : ''}" title="Variation estimée du potentiel (victoires sur 100 combats de référence)">${w[k]}${k === 2 ? '' : ` (${d > 0 ? '+' : ''}${d})`}</span>`; } return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
   if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));
@@ -7272,9 +7274,9 @@ function remHtml(){
   const stored = L.map((r, j) => { const why = remBackWhy(x, r), ok = !why && SK[r.id];
     return `<div class="fl"><span class="fln">${SK[r.id] ? name(r.id) : '❔ <b>Carte disparue</b>'} <small class="dim">niv. ${r.lv}</small>${why ? `<small class="fld">${esc(why)}</small>` : ok ? fusePd(x, { t:'rb', id:r.id, lv:r.lv, imb:r.imb, pimb:r.pimb }) : ''}</span><button type="button" class="${ok ? 'go' : ''}" data-rm="back:${i}:${j}" ${why && SK[r.id] && !x.sk.includes(r.id) ? 'disabled' : ''}>Remettre</button></div>`; }).join('');
   const cards = x.sk.filter(id => SK[id] && !SK[id].inn).map(id => { const why = remWhy(x, id), off = !!why || full || !!x.pending;
-    return `<div class="fl"><span class="fln">${name(id)} <small class="dim">niv. ${lvOf(x, id)}</small>${why ? `<small class="fld">${esc(why)}</small>` : off ? '' : fusePd(x, { t:'rm', id })}</span><button type="button" data-rm="put:${i}:${id}" ${off ? 'disabled' : ''}>Ranger</button></div>`; }).join('');
+    return `<div class="fl"><span class="fln">${name(id)} <small class="dim">niv. ${lvOf(x, id)}</small>${why ? `<small class="fld">${esc(why)}</small>` : fusePd(x, { t:'rm', id })}</span><button type="button" data-rm="put:${i}:${id}" ${off ? 'disabled' : ''}>Ranger</button></div>`; }).join('');
   return `<div class="box" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><button type="button" id="rback">← Les cogneurs</button>${head}</div>
-    <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl} · rangées ${L.length}/${C}</span></p>
+    <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl} · rangées ${L.length}/${C} · potentiel actuel <b>${potential(x)}</b>/100</span></p><p class="small dim" style="margin:0 0 6px">Sous chaque carte : ce que devient son potentiel si tu la ranges.</p>
     ${x.pending ? '<p class="small dim">⏳ Il a une récompense en attente : choisis-la d’abord.</p>' : ''}
     ${L.length ? `<h4 class="skg">📦 Rangées</h4>${stored}` : ''}
     ${!C ? '<p class="small dim">Construis la remise pour ranger des cartes.</p>' : full ? '<p class="small dim">La remise de ce cogneur est pleine : remets une carte pour en ranger une autre.</p>' : ''}
