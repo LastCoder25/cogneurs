@@ -1129,6 +1129,23 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fl{padding:9px 10px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22)}.fl .fln{gap:3px}.fl .fln b{font-size:15px}.fl button{min-height:40px;min-width:84px}
 .box h3:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .skg{display:flex;align-items:center;gap:8px;margin:12px 0 2px}.skg::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ===== Fin de tournoi : même langage que la fin de donjon ===== */
+.dend.mid{border-color:var(--gold)}.dend.tend{margin:4px 0 10px}.dend.tend .drooms{margin-bottom:10px}
+.fsum{padding:0;background:none;gap:6px;list-style:none}
+.fsum li{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-left:4px solid var(--line);font-size:14px;line-height:1.35}
+
+/* ===== Création + Classement en ligne : même langage visuel ===== */
+.rtile{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.25));border-width:1px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.rtile .ri{font-size:28px}
+.rtile[aria-pressed=true]{background:linear-gradient(180deg,rgba(242,179,61,.32),rgba(242,179,61,.1));border-width:2px;border-color:var(--gold);box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 12px rgba(242,179,61,.3)}
+.rpan{border-left:4px solid var(--gold);border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.1),rgba(0,0,0,.2) 65%)}
+.rpan .rh b{font:400 19px/1.2 "Luckiest Guy",Impact,sans-serif}
+.rbt{height:9px!important}
+.onl>p:first-child{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-left:4px solid var(--gold);margin:0 0 10px}
+.onl form{padding:12px;border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.12),var(--panel2) 70%);border:1px solid var(--line);border-left:5px solid var(--gold)}
+.onl .box{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.1),var(--panel2) 65%)}
+.onl .olp,.onl .olk{border-radius:12px}
 </style>
 </head>
 <body>
@@ -1136,7 +1153,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.32</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.33</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5044,7 +5061,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.32', b:'10/12 15:55' };
+const APP_VER = { v:'v1.33', b:'10/12 16:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6498,6 +6515,13 @@ function dunEndHtml(d, won){
   return `<div class="dend ${won ? 'win' : 'loss'}"><p class="dwho">${esc(d.who)}</p><div class="drooms" role="list">${d.rooms.map((r, q) => `<span class="dr ${r.st}${r.boss ? ' boss' : ''}" role="listitem" title="${esc(r.n)} · niv. ${r.lvl}"><i>${r.boss ? '👑' : q + 1}</i><b>${r.st === 'win' ? '✔' : r.st === 'loss' ? '✖' : ''}</b></span>`).join('')}</div>
     <div class="dchips">${d.chips.map(c => `<span class="dc">${c}</span>`).join('')}</div></div>`;
 }
+function tourFrise(res){
+  if (!res || !Number.isFinite(res.R) || !res.RL || res.R < 1 || res.R > 6) return '';
+  const R = res.R, rn = (res.RL || []).slice(-R), tone = res.champ ? 'win' : res.reached === R - 1 ? 'mid' : 'loss';
+  return `<div class="dend tend ${tone}"><div class="drooms" role="list">${Array.from({ length:R }, (_, q) => { const st = res.champ || q < res.reached ? 'win' : q === res.reached ? 'loss' : 'todo';
+    return `<span class="dr ${st}${q === R - 1 ? ' boss' : ''}" role="listitem" title="${esc(rn[q] || '')}"><i>${q === R - 1 ? '🏆' : q + 1}</i><b>${st === 'win' ? '✔' : st === 'loss' ? '✖' : ''}</b></span>`; }).join('')}</div>
+    <div class="dchips"><span class="dc">${res.champ ? '🥇 Vainqueur' : `Éliminé en ${esc((rn[res.reached] || '').toLowerCase())}`}</span><span class="dc">${R} tour${R > 1 ? 's' : ''}</span></div></div>`;
+}
 function tourEnd(b, head, msg, res, daily, team){
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }
@@ -6506,7 +6530,7 @@ function tourEnd(b, head, msg, res, daily, team){
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && res.champ && !tl && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; }
   openOv(`<div class="row sp"><span class="res ${res.tone || (res.champ ? 'win' : res.R && res.reached === res.R - 1 ? 'mid' : 'loss')}" id="ovt">${res.title || (res.champ ? (team ? 'Victoire !' : gx(b, 'Champion !', 'Championne !')) : res.R && res.reached === res.R - 1 ? (team ? 'Finalistes' : gx(b, 'Finaliste', 'Finaliste')) : team ? 'Éliminés' : 'Tournoi terminé')}</span><span class="dim small">${head}</span></div>
-    ${res.dun ? dunEndHtml(res.dun, res.champ) : `<p class="msg">${msg}</p><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul>`}${tl ? `<details class="lvf"${res.dun ? '' : ' open'}><summary><span>${res.dun ? 'Pourquoi ?' : `Pourquoi ${esc(tl.who)} a perdu`}</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
+    ${res.dun ? dunEndHtml(res.dun, res.champ) : `${tourFrise(res)}<p class="msg">${msg}</p><ul class="fsum">${res.log.map(l => `<li>${l}</li>`).join('')}</ul>`}${tl ? `<details class="lvf"${res.dun ? '' : ' open'}><summary><span>${res.dun ? 'Pourquoi ?' : `Pourquoi ${esc(tl.who)} a perdu`}</span></summary><div class="lvfb">${sumHtml(fightSummary(tl.evs, tl.A, tl.B))}</div></details>` : ''}${achHtml()}
     <div class="row"><button class="go" type="button" id="tnext">${tourQueue.length && !team ? `Suivant (${tourQueue.length} à suivre) ›` : 'Continuer'}</button>${tl ? '<button type="button" id="treplay">🔁 Revoir la défaite</button>' : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
   if (tl) ovc.querySelector('#treplay').addEventListener('click', () => { lastFight = tl; backTours = false; replayFight(); });
   ovc.querySelector('#tnext').addEventListener('click', next);
