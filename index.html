@@ -1190,6 +1190,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fmos{display:flex;flex-direction:column;gap:8px}.fmo{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),var(--panel2) 70%);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:64px}.fmo[disabled]{opacity:.45;cursor:not-allowed}.fmi{flex:none;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--ac) 30%,#1b120d);display:flex;align-items:center;justify-content:center;font-size:24px}.fmt{flex:1;min-width:0;display:flex;flex-direction:column}.fmt b{font-size:16px}.fmt small{opacity:.75;line-height:1.3}
 .fhl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fhi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid #888;background:var(--panel2)}.fhi.win{border-left-color:#3fd16a}.fhi.loss{border-left-color:#e24b3b}.fhm{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%}.fhd{font-size:12px;opacity:.75;flex:1;min-width:0}.fhr{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px}.fhi .rzp{display:inline-flex;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:12px;font-weight:700}.fhi .rzr.win{color:#7be08e}.fhi .rzr.loss{color:#f08a7e}
 .olr .ola{display:flex;gap:8px;align-items:center}.olr .ola button:first-child{flex:1}.olr .ola .frs{flex:none;width:48px;margin:0;padding:0;min-width:48px}@media(max-width:480px){.olr>.ola{grid-column:1/-1}.olr .ola button{min-height:44px}}
+.fhl .fhm{flex-direction:row;flex-wrap:wrap;gap:6px;flex:1 1 100%}.fhl .fhm .rzp{display:inline-flex;width:auto}
 </style>
 </head>
 <body>
@@ -1197,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.54</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.55</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5118,7 +5119,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.54', b:'10/12 19:08' };
+const APP_VER = { v:'v1.55', b:'10/12 19:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8225,6 +8226,8 @@ async function openFriend(p, back){
   openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👤 ${esc(p)}</h2><button type="button" id="fxb">← Classement</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:here });
   ovc.querySelector('#fxb').addEventListener('click', here);
   const [F, rem] = await Promise.all([friendFetch(p).catch(() => undefined), duelRows(p).then(r => r, () => null)]); if (!ovc.querySelector('#fxb')) return;
+  if (Array.isArray(rem)) { const sent = new Set(rem.map(r => +r.sd)), miss = frHist(p).filter(h => h.sd && h.A && h.B && !sent.has(h.sd) && h.m); // combats jamais arrivés sur le serveur : on les renvoie
+    if (miss.length) sbSession().then(S => Promise.all(miss.slice(0, 8).map(h => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:p, mode:h.m, win:!!h.w, sd:h.sd, sa:h.A, sb:h.B }) }, S.at)))).catch(() => {}); }
   const E = duelMerge(p, rem), w = E.filter(h => h.w).length, n = F ? Math.min(mine.length, F.T.length) : 0;
   const mo = ['solo', 'relais', 'melee'].map(m => { const ok = F && (m === 'solo' || (m === 'relais' ? n >= 2 : n >= 5)), [ic, , ds, ac] = FMODE[m];
     return `<button type="button" class="fmo" style="--ac:${ac}" data-fm="${m}" ${ok ? '' : 'disabled'}><span class="fmi" aria-hidden="true">${ic}</span><span class="fmt"><b>${fmName(m, Math.max(n, 2))}</b><small>${m === 'melee' && n < 5 ? 'Demande 5 cogneurs de chaque côté.' : ds}</small></span><span class="frg" aria-hidden="true">›</span></button>`; }).join('');
@@ -8300,12 +8303,28 @@ async function openOnline(){
   const bindFo = () => ovc.querySelectorAll('[data-fo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.fo, openOnline)));
   const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
     return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-fo="${esc(r.pseudo)}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
-  ovc.querySelector('.onl').innerHTML = `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🌐</span><div class="small" style="margin:0">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>.<br>Elle se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.<br><button type="button" id="opn" class="lk" style="min-height:36px;padding:0">Changer de pseudo</button></div></div>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div>`;
+  ovc.querySelector('.onl').innerHTML = `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🌐</span><div class="small" style="margin:0">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>.<br>Elle se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.<br><button type="button" id="opn" class="lk" style="min-height:36px;padding:0">Changer de pseudo</button></div></div><button type="button" id="oin" class="fmo" style="--ac:#2e6fb3;margin:0 0 8px"><span class="fmi" aria-hidden="true">📥</span><span class="fmt"><b>Attaques reçues <span id="oinn"></span></b><small>Les duels lancés contre toi par les autres joueurs</small></span><span class="frg" aria-hidden="true">›</span></button>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div>`;
   ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); bindFo(); }));
   bindFo();
   { const di = ovc.querySelector('#dinfo'); di.hidden = false; di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
+  ovc.querySelector('#oin').addEventListener('click', openInbox);
+  sbSession().then(S => sbFetch(`/rest/v1/duels?select=created_at&to_pseudo=eq.${encodeURIComponent('"' + st.online.pseudo.replace(/"/g, '') + '"')}&created_at=gt.${encodeURIComponent(new Date(+(st.inboxSeen || 0)).toISOString())}&limit=50`, {}, S.at)).then(r => { const n = Array.isArray(r) ? r.length : 0, el = ovc.querySelector('#oinn'); if (el && n) el.innerHTML = `<span class="rzp">${n} nouveau${n > 1 ? 'x' : ''}</span>`; }).catch(() => {});
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
+}
+async function openInbox(){
+  const me0 = (st.online && st.online.pseudo) || '', back = openOnline;
+  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">📥 Attaques reçues</h2><button type="button" id="ixb">← Classement</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:back });
+  ovc.querySelector('#ixb').addEventListener('click', back);
+  let rows = null; try { const S = await sbSession(); rows = await sbFetch(`/rest/v1/duels?select=id,created_at,from_pseudo,to_pseudo,mode,win,sd,sa,sb&to_pseudo=eq.${encodeURIComponent('"' + me0.replace(/"/g, '') + '"')}&order=created_at.desc&limit=40`, {}, S.at) || []; } catch (e) { rows = null; }
+  if (!ovc.querySelector('#ixb')) return; const sc = ovc.querySelector('.ibody'), seen = +(st.inboxSeen || 0);
+  if (rows === null) { sc.innerHTML = '<p class="dim">Historique indisponible (réseau, ou table des duels absente du serveur).</p>'; return; }
+  if (rows.length) { st.inboxSeen = Math.max(...rows.map(r => Date.parse(r.created_at) || 0)); save(); }
+  const w = rows.filter(r => !r.win).length;
+  sc.innerHTML = rows.length ? `<p class="small dim" style="margin:0 0 6px">Les duels que d’autres joueurs ont lancés contre ton écurie. ${w} V / ${rows.length - w} D pour toi. Amical : rien n’est perdu.</p><ul class="fhl">${rows.map((r, j) => { const t = Date.parse(r.created_at) || 0, won = !r.win;
+    return `<li class="fhi ${won ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">👤 ${esc(r.from_pseudo)}</span><span class="rzp">${r.mode === 'solo' ? '🥊 Un contre un' : r.mode === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée'}</span><span class="rzp rzr ${won ? 'win' : 'loss'}">${won ? 'Victoire' : 'Défaite'}</span>${t > seen ? '<span class="rzp">nouveau</span>' : ''}</span><span class="fhd">Lancé par ${esc(r.from_pseudo)} · ${esc(frTime(t))}</span>${Array.isArray(r.sa) && Array.isArray(r.sb) && r.sa.length ? `<button type="button" class="fhr" data-ixrp="${j}">▶ Revoir</button>` : ''}<button type="button" class="fhr" data-ixfo="${esc(r.from_pseudo)}">⚔ Défier en retour</button></li>`; }).join('')}</ul>` : '<p class="dim">Personne ne t’a encore défié.</p>';
+  sc.querySelectorAll('[data-ixrp]').forEach(bt => bt.addEventListener('click', () => { const r = rows[+bt.dataset.ixrp]; friendDuel(r.mode, { p:r.from_pseudo, T:[] }, openInbox, { sd:+r.sd, A:r.sa, B:r.sb, m:r.mode, me:1 }); }));
+  sc.querySelectorAll('[data-ixfo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.ixfo, openInbox)));
 }
 function duelPick(row){
   const foes = foesOf(row.champion || {}); if (!foes.length || !st.roster.length || busy) return;
