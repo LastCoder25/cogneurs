@@ -1197,7 +1197,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.52</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.53</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5118,7 +5118,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.52', b:'10/12 18:55' };
+const APP_VER = { v:'v1.53', b:'10/12 18:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5982,6 +5982,7 @@ function rulesHtml(){
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
       <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour et <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
+      <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver votre historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
@@ -7534,7 +7535,7 @@ const WELC = () => [
   ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 7 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts, reliquaire et remise (pour ranger une carte dont un cogneur ne veut plus). Pas de panique : tu peux tout reprendre pour choisir autrement.'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
   ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé et 6 h sans jeton</b>.'],
-  ['🌐', 'Duels entre amis', 'Le bouton <b>🌐</b> en haut publie ton écurie au classement en ligne. Défie l’écurie d’un ami en choisissant ton cogneur et le sien, ou au hasard. Un duel est amical : ni gain, ni perte.'],
+  ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
   ['🏆', 'Tournois et Panthéon', `Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Dès qu’un cogneur atteint le niveau ${PROT}, ${RETN} défaites d’affilée l’envoient au <b>Panthéon</b>… en léguant une compétence au suivant.`]
 ];
 let welcI = 0;
