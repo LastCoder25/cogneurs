@@ -1097,6 +1097,22 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .wkd li{border:1px solid var(--line);background:rgba(0,0,0,.25)}.wkd li.now{border-color:var(--gold);outline:none;box-shadow:0 0 10px rgba(242,179,61,.35)}
 .tch{border-width:1.5px}
 .sc2{grid-template-columns:minmax(0,1fr) 124px 148px}
+
+/* ===== Refonte liste des cogneurs ===== */
+.htile{padding:6px 6px 9px;gap:5px;border-radius:16px}
+.htile .tpt{position:relative;display:block;width:100%}
+.htile .tlvb{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;height:20px;padding:0 9px;border-radius:10px;background:#2e2410;border:2px solid var(--gold);color:var(--gold);font:900 12px/16px Nunito,system-ui,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.htile.rest .tlvb{background:#241c16;border-color:#6a5a4e;color:#cfb898}
+.htile .tgf{position:absolute;top:4px;right:4px;font-size:20px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));animation:tgfb 1.6s ease-in-out infinite}
+@keyframes tgfb{50%{transform:translateY(-3px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.htile .tgf{animation:none}}
+.htile .txb{display:block;width:78%;height:5px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:6px}.htile .txb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7fd3ff,#4ea8ff)}
+.htile .tl{display:flex;align-items:center;justify-content:center;gap:5px}
+.htile .tjt{display:inline-flex;gap:2px}.htile .tjt i{width:5px;height:9px;border-radius:2px;background:rgba(255,255,255,.18)}.htile .tjt i.on{background:#ffd36b}
+@media(max-width:400px){.htile .tjt{display:none}}
+.htile.avail{background:linear-gradient(180deg,#2f6133,#1b3a1f)}
+.htile.gift{box-shadow:0 0 0 1px rgba(242,179,61,.5),0 4px 16px rgba(242,179,61,.25)}
+.htile .tw b{font-size:14px}
 </style>
 </head>
 <body>
@@ -1104,7 +1120,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.30</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.31</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5012,7 +5028,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.30', b:'10/12 15:52' };
+const APP_VER = { v:'v1.31', b:'10/12 15:53' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7223,8 +7239,9 @@ function tilesHtml(){
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
     return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
-      <canvas data-home="${i}" width="240" height="240"></canvas>
-      <span class="tn" title="${esc(b.name)}">${esc(b.name)}</span><span class="tl">niv. ${b.lvl} · ⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}</span>
+      <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}</span>
+      <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
+      <span class="tn" title="${esc(b.name)}">${esc(b.name)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}</span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
   }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(slots() - R.length) : '')
     + SLOTL.filter(x => x[0] > tLv() && x[1] > R.length).slice(0, 1).map(x => `<div class="htile lockd" role="img" aria-label="Place verrouillée : entraîneur niveau ${x[0]}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${x[0]}</b></span></div>`).join('');
