@@ -1191,7 +1191,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.47</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.48</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5112,7 +5112,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.47', b:'10/12 18:25' };
+const APP_VER = { v:'v1.48', b:'10/12 18:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8173,19 +8173,25 @@ async function friendFetch(p){
   const R = (r || []).filter(x => frKey(x.pseudo) === frKey(p) && x.champion && Array.isArray(x.champion.sk) && x.champion.sk.length).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0];
   if (!R) return null; const T = top5(foesOf(R.champion)); return T.length ? { p:R.pseudo, niveau:+R.niveau || 1, T, at:R.updated_at } : null;
 }
+async function friendPlayers(){
+  const S = await sbSession(), rows = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,champion,updated_at&order=pseudo.asc&limit=300', {}, S.at), best = new Map();
+  for (const r of rows || []) { if (!r.champion || !Array.isArray(r.champion.sk) || !r.champion.sk.length) continue; const k = frKey(r.pseudo), o = best.get(k); if (!o || (o.user_id !== S.uid && r.user_id === S.uid) || String(r.updated_at) > String(o.updated_at)) best.set(k, r); }
+  return [...best.values()].filter(r => r.user_id !== S.uid && frKey(r.pseudo) !== frKey(st.online && st.online.pseudo || '')).sort((a, b) => String(a.pseudo).localeCompare(String(b.pseudo), 'fr'));
+}
 function openFriends(back){
   if (!st.friends) st.friends = []; const q = s => ovc.querySelector(s), mine = top5(st.roster);
   const tl = T => T.map(x => `<span class="rzp">${esc(x.name)} <b>${x.lvl}</b></span>`).join('');
   const draw = async () => {
     openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👥 Mes amis</h2><button type="button" id="fxb">← Retour</button></div><div class="ibody">
-      <p class="small dim">Défie un ami avec <b>tes 5 meilleurs</b> contre <b>ses 5 meilleurs</b>, en mêlée ou en un contre un enchaînés. Amical : ni XP, ni jeton. Ton ami doit avoir publié son écurie au classement.</p>
+      <p class="small dim">Défie un ami avec <b>tes 5 meilleurs</b> contre <b>ses 5 meilleurs</b>, en mêlée ou en un contre un enchaînés. Amical : ni XP, ni jeton. Tous les joueurs du classement sont proposés.</p>
       <div class="box"><h3>Ton équipe</h3><div class="stdj">${tl(mine)}</div></div>
-      <form id="fxf" class="row" style="gap:8px;flex-wrap:wrap"><label for="fxi" style="position:absolute;left:-9999px">Pseudo de ton ami</label><input id="fxi" maxlength="20" autocomplete="off" placeholder="Pseudo de ton ami" style="flex:1 1 160px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:inherit;font:inherit"><button type="submit" class="go">＋ Ajouter</button></form><p class="small" id="fxe" role="status"></p>
-      <div id="fxl">${st.friends.length ? '<p class="dim small">Chargement…</p>' : '<p class="dim small">Aucun ami pour l’instant : ajoute son pseudo (tu peux aussi le faire depuis le classement avec ★).</p>'}</div></div>`, { esc:back });
+      <form id="fxf" class="row" style="gap:8px;flex-wrap:wrap"><label for="fxi" style="position:absolute;left:-9999px">Ajouter un joueur du classement</label><select id="fxi" style="flex:1 1 180px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:inherit;font:700 16px Nunito,sans-serif" disabled><option>Chargement du classement…</option></select><button type="submit" class="go" id="fxa" disabled>＋ Ajouter</button></form><p class="small" id="fxe" role="status"></p>
+      <div id="fxl">${st.friends.length ? '<p class="dim small">Chargement…</p>' : '<p class="dim small">Aucun ami pour l’instant : choisis un joueur dans la liste ci-dessus (ou ★ dans le classement).</p>'}</div></div>`, { esc:back });
     q('#fxb').addEventListener('click', back);
-    q('#fxf').addEventListener('submit', async ev => { ev.preventDefault(); const v = q('#fxi').value.trim().replace(/\s+/g, ' '), e = q('#fxe'); if (!PSEUDO_OK.test(v)) { e.textContent = 'Pseudo invalide.'; return; }
-      if (st.friends.some(x => frKey(x) === frKey(v))) { e.textContent = 'Déjà dans ta liste.'; return; } if (frKey(v) === frKey(st.online && st.online.pseudo || '')) { e.textContent = 'C’est toi !'; return; }
-      e.textContent = 'Recherche…'; try { const F = await friendFetch(v); if (!F) { e.textContent = 'Aucune écurie publiée sous ce pseudo : ton ami doit d’abord ouvrir le classement.'; return; } st.friends.push(F.p); save(); draw(); } catch (_) { e.textContent = 'Réseau indisponible, réessaie.'; } });
+    friendPlayers().then(P => { const sel = q('#fxi'); if (!sel) return; const free = P.filter(r => !st.friends.some(f => frKey(f) === frKey(r.pseudo)));
+      sel.innerHTML = free.length ? '<option value="">Choisir un joueur du classement…</option>' + free.map(r => `<option value="${esc(r.pseudo)}">${esc(r.pseudo)} · niv. ${+(r.champion || {}).lvl || +r.niveau || 1}</option>`).join('') : `<option value="">${P.length ? 'Tous les joueurs sont déjà dans ta liste' : 'Aucun autre joueur au classement'}</option>`;
+      sel.disabled = !free.length; q('#fxa').disabled = !free.length; }).catch(() => { const sel = q('#fxi'); if (sel) sel.innerHTML = '<option value="">Classement indisponible</option>'; });
+    q('#fxf').addEventListener('submit', ev => { ev.preventDefault(); const v = q('#fxi').value, e = q('#fxe'); if (!v) { e.textContent = 'Choisis d’abord un joueur dans la liste.'; return; } if (!st.friends.some(x => frKey(x) === frKey(v))) st.friends.push(v); save(); draw(); });
     if (!st.friends.length) return;
     const L = await Promise.all(st.friends.map(p => friendFetch(p).catch(() => undefined))); if (!q('#fxl')) return;
     q('#fxl').innerHTML = st.friends.map((p, i) => { const F = L[i], H = frHist(p), w = H.filter(h => h.w).length;
