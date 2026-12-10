@@ -1078,10 +1078,10 @@ const RAR = [
 const rarOf = id => { const w = SK[id].w; return w >= 30 ? 0 : w >= 10 ? 1 : w >= 3 ? 2 : w >= 1 ? 3 : 4; };
 const SK = {
   // Sorts
-  feu:     { n:'Boule de feu', k:'Sort', w:32, c:'#ff7a2f', d:'Lance une boule de feu qui enflamme l’adversaire pendant 3 tours. Lancé en plus de son coup normal.' },
+  feu:     { n:'Boule de feu', k:'Sort', w:32, c:'#ff7a2f', d:'Lance une boule de feu qui enflamme l’adversaire pendant 3 tours. Les brûlures s’additionnent (jusqu’à ×3). Lancé en plus de son coup normal.' },
   givre:   { n:'Souffle de givre', k:'Sort', w:28, c:'#7fd3ff', d:'Projette des éclats de glace. 60 % de chance de geler : l’adversaire perd son tour. Lancé en plus de son coup normal.' },
   eclair:  { n:'Éclair', k:'Sort', w:30, c:'#ffe66b', d:'La foudre tombe sur l’adversaire. Gros dégâts. Lancé en plus de son coup normal.' },
-  poison:  { n:'Nuage toxique', k:'Sort', w:13, c:'#9be15d', d:'Un nuage vert empoisonne l’adversaire pendant 4 tours. Lancé en plus de son coup normal.' },
+  poison:  { n:'Nuage toxique', k:'Sort', w:13, c:'#9be15d', d:'Un nuage vert empoisonne l’adversaire pendant 4 tours. Les poisons s’additionnent (jusqu’à ×3). Lancé en plus de son coup normal.' },
   tornade: { n:'Tornade', k:'Sort', w:6, c:'#cfe8ef', d:'Un tourbillon frappe l’adversaire et malmène ses animaux. Lancé en plus de son coup normal.' },
   temps:   { n:'Arrêt du temps', k:'Sort', w:0.5, c:'#9fb8ff', d:'Une fois par combat, fige l’adversaire : il passe ses 3 prochains tours. Lancé en plus de son coup normal.' },
   meteore: { n:'Météore', k:'Sort', w:1.6, c:'#ff4d2e', d:'Une fois par combat, un rocher en feu tombe du ciel : énormes dégâts et brûlure. Lancé en plus de son coup normal.' },
@@ -1630,8 +1630,8 @@ function simulate(A, B){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { if (immun(d,'burn')) return; d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
-  const poison = (a,d) => { if (immun(d,'tox')) return; d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
+  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(a.s.str*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   const push = e => {
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
@@ -1862,8 +1862,8 @@ function simulateMelee(TA, TB){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { if (immun(d,'burn')) return; d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
-  const poison = (a,d) => { if (immun(d,'tox')) return; d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
+  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(a.s.str*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   const target = a => { const E = alive(1 - a.side); if (!E.length) return null; const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
@@ -7028,7 +7028,7 @@ function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEa
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
 const statStrip = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
-function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
+function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${b.pending.some(o => cardEffect(b, o)) ? statStrip(b) : ''}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
 let homeOpen = false;
