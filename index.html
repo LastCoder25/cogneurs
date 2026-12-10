@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.5</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.6</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4927,7 +4927,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.5', b:'10/12 13:04' };
+const APP_VER = { v:'v1.6', b:'10/12 13:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7457,7 +7457,7 @@ function synTags(id){
 }
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
-  for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); }
+  for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
   return S;
@@ -7514,7 +7514,10 @@ function consultSage(){
 function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEach(btn => { btn.dataset.b = 1; btn.addEventListener('click', e => { if (e.target.closest('.wdet')) return; chooseOffer(+btn.dataset.o); }); });
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
-const statStrip = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
+const statStrip0 = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
+const ownThemes = b => { const t = new Set(); for (const id of b.sk) synTags(id).forEach(x => t.add(x)); return [...t]; };
+const cardsBox = b => { const th = ownThemes(b), L = b.sk.filter(id => SK[id] && !SK[id].inn); return `<details class="lvf"><summary><span>🃏 Ses cartes (${L.length})</span><span class="dim small">${th.length ? th.map(x => SYN[x]).join(' · ') : 'aucun thème de combat'}</span></summary><div class="lvfb"><div class="chips">${L.map(id => chip(id, lvOf(b, id))).join('')}</div></div></details>`; };
+const statStrip = b => statStrip0(b) + cardsBox(b);
 function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
