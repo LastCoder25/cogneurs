@@ -1175,6 +1175,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .cxhd{display:flex;align-items:center;gap:12px;margin-bottom:6px}.cxbig{flex:none;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,var(--panel2) 58%,transparent 60%),conic-gradient(var(--gold) var(--p,0%),var(--line) 0);text-align:center}.cxbig b{font-size:22px;color:var(--gold);line-height:1}.cxbig span{font-size:10px;opacity:.75;margin-top:2px;line-height:1.1}.cxst{display:flex;flex-direction:column;gap:3px;font-size:13px}.cxst b{color:var(--gold)}
 .cxd{margin:0 0 7px;border:1px solid var(--line);border-left:4px solid var(--ac,var(--gold));border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac,var(--gold)) 12%,transparent),var(--panel2) 70%)}.cxd summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}.cxd summary::-webkit-details-marker{display:none}.cxdi{font-size:22px}.cxdt{flex:1;min-width:0;display:flex;flex-direction:column}.cxdt small{opacity:.7}.cxdp{font-weight:800;color:var(--ac,var(--gold));background:rgba(0,0,0,.25);border-radius:999px;padding:2px 9px;font-size:12px}.cxd[open] summary{border-bottom:1px solid var(--line)}.cxdb{padding:6px 10px 10px}
 .cxdb .cdx{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}.cxdb .cx{padding:3px;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px}.cxdb .cx .cn,.cxdb .cx .cr{display:none}.cxdb .cx .ci{font-size:22px;width:auto;height:auto;border:0;background:none}.cxdb .cx:not(.on){opacity:.55}
+.oflt{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ofg{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ofl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.65;width:68px;flex:none}.ofg button{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.ofg button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1182,7 +1183,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.39</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.40</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5091,7 +5092,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.39', b:'10/12 17:52' };
+const APP_VER = { v:'v1.40', b:'10/12 17:53' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8068,6 +8069,19 @@ async function onlinePublish(){
   await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:tLv(), renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:Object.assign(snapOf(b), { team:st.roster.filter(x => x !== b).slice(0, 9).map(snapOf) }), updated_at:new Date().toISOString() }) }, S.at);
   return true;
 }
+let OFL = { per:'all', lv:'all', so:'ren' };
+const OLV = { all:[0, 999, 'Tous'], a:[1, 9, '1-9'], b:[10, 19, '10-19'], c:[20, 29, '20-29'], d:[30, 39, '30-39'], e:[40, 999, '40+'] };
+function olFilters(){
+  const grp = (k, t, L) => `<div class="ofg" role="group" aria-label="${t}"><span class="ofl">${t}</span>${L.map(([v, n]) => `<button type="button" data-of="${k}:${v}" class="${OFL[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  return `<div class="oflt">${grp('per', 'Période', [['all', 'Tout'], ['w', '7 jours']])}${grp('lv', 'Champion', Object.entries(OLV).map(([v, x]) => [v, x[2]]))}${grp('so', 'Tri', [['ren', 'Renommée'], ['lvl', 'Niveau'], ['win', 'Victoires']])}</div>`;
+}
+function olList(rows, li){
+  const wk = Date.now() - 7 * 864e5, [lo, hi] = OLV[OFL.lv] || OLV.all, lv = r => +((r.champion || {}).lvl) || 0;
+  const L = rows.filter(r => (OFL.per !== 'w' || Date.parse(r.updated_at) >= wk) && lv(r) >= lo && lv(r) <= hi);
+  L.sort(OFL.so === 'lvl' ? (a, b) => lv(b) - lv(a) || b.renommee - a.renommee : OFL.so === 'win' ? (a, b) => b.victoires - a.victoires || b.renommee - a.renommee : (a, b) => b.renommee - a.renommee || b.niveau - a.niveau);
+  const T = L.slice(0, 30);
+  return T.length ? `<ol class="oll">${T.map(li).join('')}</ol>` : '<p class="dim">Personne ne correspond à ces filtres.</p>';
+}
 async function openOnline(){
   if (busy && st.roster.length) return;
   const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
@@ -8091,13 +8105,14 @@ async function openOnline(){
     rows = rows.filter(r => !FAKE(r) && r.champion && Array.isArray(r.champion.sk) && r.champion.sk.length);
     { // un même pseudo = une seule écurie : on garde la ligne de ta session, sinon la plus récente (les anciennes sessions restent en base)
       const best = new Map(); for (const r of rows) { const k = String(r.pseudo).trim().toLowerCase(), o = best.get(k); if (!o || (r.user_id === S.uid && o.user_id !== S.uid) || (o.user_id !== S.uid && String(r.updated_at) > String(o.updated_at))) best.set(k, r); }
-      rows = rows.filter(r => best.get(String(r.pseudo).trim().toLowerCase()) === r).slice(0, 30); } rows._me = S.uid;
+      rows = rows.filter(r => best.get(String(r.pseudo).trim().toLowerCase()) === r).slice(0, 120); } rows._me = S.uid;
   } catch (e) { err = 'Classement indisponible pour le moment. Vérifie ta connexion et réessaie.'; }
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
-  const li = (r, i) => { const c = r.champion || {}, mine = r.user_id === rows._me;
-    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${i + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
-  ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length ? `<ol class="oll">${rows.map(li).join('')}</ol>` : '<p class="dim">Personne au classement pour l’instant.</p>'}<p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
+  const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
+  ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div><p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
+  ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); ovc.querySelectorAll('[data-duel]').forEach(b2 => b2.addEventListener('click', () => duelPick(rows[+b2.dataset.duel]))); }));
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
 }
