@@ -7424,8 +7424,10 @@ async function openOnline(){
   try {
     await onlinePublish();
     const S = await sbSession();
-    rows = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,renommee,victoires,defaites,champion&order=renommee.desc,niveau.desc&limit=30', {}, S.at);
-    rows = rows.filter(r => r.champion && Array.isArray(r.champion.sk) && r.champion.sk.length); rows._me = S.uid;
+    rows = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,renommee,victoires,defaites,champion&order=renommee.desc,niveau.desc&limit=120', {}, S.at);
+    // écuries de test laissées par les essais : pseudo « Testeur » / « Moi » avec un bilan de jeu d'essai
+    const FAKE = r => /^(testeur|moi)$/i.test(String(r.pseudo).trim()) && [[412, 188], [20, 10]].some(([v, d]) => +r.victoires === v && +r.defaites === d);
+    rows = rows.filter(r => !FAKE(r) && r.champion && Array.isArray(r.champion.sk) && r.champion.sk.length).slice(0, 30); rows._me = S.uid;
   } catch (e) { err = 'Classement indisponible pour le moment. Vérifie ta connexion et réessaie.'; }
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
