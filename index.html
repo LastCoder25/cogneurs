@@ -1176,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.88</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.89</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5066,7 +5066,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.88', b:'10/12 23:40' };
+const APP_VER = { v:'v1.89', b:'10/12 23:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7110,7 +7110,11 @@ const dunBonus = b => new Set(Object.values(b.dunC || {}));
 // Les donjons ont changé : les anciennes cartes de donjon (cartes communes) sont retirées, et le cogneur peut choisir à nouveau une récompense exclusive par donjon déjà réussi
 function dunMigrate(){
   for (const b of st.roster) {
-    if ((b.dunMg || 0) >= 5) continue;
+    if ((b.dunMg || 0) >= 6) continue;
+    if ((b.dunMg || 0) >= 5) { // version 6 (Abîme des ultimes refondu) : ultimes retirés, clé et progression de l’Abîme remises à zéro
+      b.dunMg = 6; b.sk = b.sk.filter(x => !(SK[x] && SK[x].ult)); if (b.lv) for (const k of Object.keys(b.lv)) if (SK[k] && SK[k].ult) delete b.lv[k];
+      for (const o of ['dunP', 'dunSel', 'dunK', 'dunRe']) if (b[o]) { b[o] = Object.assign({}, b[o]); delete b[o].ult; }
+      if (!b.sk.length) b.sk.push('epee'); continue; }
     if ((b.dunMg || 0) < 3) { b.dunMg = 3; // version 3 (passifs de catégorie) : toutes les cartes de donjon déjà choisies sont retirées, pour rechoisir
     const dc = Object.assign({}, b.dunC);
     for (const k of Object.keys(b.dunP || {})) {
@@ -7121,7 +7125,7 @@ function dunMigrate(){
     }
     b.dunC = dc; if (!b.sk.length) b.sk.push('epee'); }
     // version 5 (difficulté recalée, niveaux 6 à 8) : clés rendues, récompenses de donjon retirées (et coffres gratuits en attente), progression remise au niveau 1 de chaque donjon
-    b.dunMg = 5; b.dunP = {}; b.dunSel = {};
+    b.dunMg = 6; b.dunP = {}; b.dunSel = {};
     for (const k of Object.keys(b.dunC || {})) { const id = b.dunC[k]; if (id && SK[id] && dunCanRep(b, id)) { b.sk = b.sk.filter(x => x !== id); if (b.lv) delete b.lv[id]; if (b.imb) delete b.imb[id]; if (b.pimb) delete b.pimb[id]; } }
     b.dunC = {}; b.dunRe = {}; b.dunK = {}; if (b.noRg > Date.now()) b.noRg = 0; if (!b.sk.length) b.sk.push('epee');
   }
