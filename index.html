@@ -1479,9 +1479,11 @@ function chance(id){ return `1 chance sur ${fr(Math.max(2, Math.round(1/pChance(
 
 // ================== BRUTES ==================
 // Tirage pondéré sur tout le catalogue (la catégorie pèse la somme de ses objets).
+let RB = 0; // niveau du Reliquaire (Domaine) pendant le tirage des récompenses de niveau : plus de cartes rares
 function wpick(minT = 0, race = 'humain'){
-  let t = 4, r = rnd()*TIERP.slice(minT).reduce((a, v) => a + v, 0);
-  for (let i = minT; i < 5; i++) { r -= TIERP[i]; if (r <= 0) { t = i; break; } }
+  const TP = RB ? TIERP.map((v, i) => v*(1 + 0.3*RB*i)) : TIERP;
+  let t = 4, r = rnd()*TP.slice(minT).reduce((a, v) => a + v, 0);
+  for (let i = minT; i < 5; i++) { r -= TP[i]; if (r <= 0) { t = i; break; } }
   if (race !== 'humain') { // une race ne tire que ses propres cartes et les cartes communes autorisées
     const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
     let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
@@ -1589,6 +1591,7 @@ function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, 2)
 function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 function levelChoices(b, n = 2){
   const out = [], seen = new Set(), rc = raceOf(b);
+  RB = st.roster.includes(b) ? domLv('rel') : 0;
   for (let i = 0; i < n - 1; i++) {
     // tous les 5 niveaux : la première récompense est rare ou mieux
     let id = wpick(0, rc);
@@ -1611,6 +1614,7 @@ function levelChoices(b, n = 2){
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   out.push(singleStat(b));
+  RB = 0;
   return out.sort(() => rnd() - 0.5);
 }
 function apply(b, o){
@@ -4559,6 +4563,7 @@ const DOM = [
   { k:'dor', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'arm', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
   { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
+  { k:'rel', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
   { k:'che', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
