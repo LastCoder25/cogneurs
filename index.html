@@ -1050,7 +1050,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.15</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.16</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4955,7 +4955,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.15', b:'10/12 13:51' };
+const APP_VER = { v:'v1.16', b:'10/12 13:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6918,7 +6918,7 @@ const dunBonus = b => new Set(Object.values(b.dunC || {}));
 // Les donjons ont changé : les anciennes cartes de donjon (cartes communes) sont retirées, et le cogneur peut choisir à nouveau une récompense exclusive par donjon déjà réussi
 function dunMigrate(){
   for (const b of st.roster) {
-    if ((b.dunMg || 0) >= 2) continue; b.dunMg = 2; // version 2 : toutes les cartes de donjon déjà choisies sont retirées, pour rechoisir parmi la nouvelle variété
+    if ((b.dunMg || 0) >= 3) continue; b.dunMg = 3; // version 3 (passifs de catégorie) : toutes les cartes de donjon déjà choisies sont retirées, pour rechoisir
     const dc = Object.assign({}, b.dunC);
     for (const k of Object.keys(b.dunP || {})) {
       if (k === 'ult' || !(b.dunP[k] > 0)) continue;
