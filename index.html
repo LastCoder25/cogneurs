@@ -494,7 +494,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .drooms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.dr{position:relative;width:40px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#2a1c15;border:2px solid var(--line);font-weight:900;font-size:15px}.dr i{font-style:normal}.dr.boss{width:48px}
 .dr.win{border-color:#5fd068;background:rgba(95,208,104,.16)}.dr.loss{border-color:#e0605a;background:rgba(224,96,90,.2)}.dr.todo{opacity:.4}.dr b{position:absolute;right:-5px;bottom:-6px;font-size:12px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1b110b}.dr.win b{background:#5fd068}.dr.loss b{background:#e0605a}.dr:not(.win):not(.loss) b{display:none}
 .dchips{display:flex;flex-wrap:wrap;gap:6px}.dc{padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:13.5px;font-weight:700}
-.dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2}
+.dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2;flex:none}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
@@ -720,7 +720,21 @@ button.tres.wait{cursor:pointer;border:1px solid var(--gold);background:#f2b33d2
 .rq{grid-auto-rows:1fr}.rq>div{justify-content:center}
 .rnm{flex-wrap:wrap;row-gap:2px}.rnm h3{flex:1 1 6.5ch;overflow-wrap:anywhere}.rnm .est{flex:none}
 .tall{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 22px}.tall .small{flex:1 1 100%}.tall .go{min-height:44px}
-.domg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}.domc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px}.domc h3{margin:0 0 6px;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.domc .dpip{color:var(--gold);font-size:14px;letter-spacing:2px}.domc button{margin-top:6px;min-height:44px;width:100%}
+.domg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}
+.domc{--ac:var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 12%,var(--panel2)),var(--panel2) 70%);border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:12px;padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.domc:not(.has){border-left-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.domc .dhd{display:flex;align-items:center;gap:12px}
+.domc .dic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;background:color-mix(in srgb,var(--ac) 22%,#1b110b);border:2px solid color-mix(in srgb,var(--ac) 60%,transparent);box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 12px color-mix(in srgb,var(--ac) 25%,transparent)}
+.domc:not(.has) .dic{filter:grayscale(.45)}
+.domc .dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.domc .dtx b{font-size:17px;line-height:1.15}
+.domc .dseg{display:flex;gap:4px}.domc .dseg i{flex:1;max-width:34px;height:7px;border-radius:4px;background:rgba(255,255,255,.12)}.domc .dseg i.on{background:var(--ac);box-shadow:0 0 6px color-mix(in srgb,var(--ac) 60%,transparent)}
+.domc .dlv{flex:none;font:800 12.5px/1 Nunito,system-ui,sans-serif;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.3);border:1.5px solid color-mix(in srgb,var(--ac) 60%,transparent);color:var(--ink);white-space:nowrap}.domc:not(.has) .dlv{color:var(--dim);border-color:var(--line)}
+.domc p{margin:0;line-height:1.35}.domc .dcur b,.domc .dnx .dar{display:inline-block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:6px;margin-right:5px;vertical-align:1px}
+.domc .dcur b{background:color-mix(in srgb,var(--ac) 25%,transparent);color:var(--ink)}.domc .dnx{color:var(--dim)}.domc .dnx .dar{background:rgba(255,255,255,.1);color:var(--dim)}
+.domc button{margin-top:4px;min-height:44px;width:100%}
+.dompts{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.2),var(--panel2) 75%);border:2px solid var(--gold);margin-top:4px}
+.dompts .dpn{font:900 36px/1 Nunito,system-ui,sans-serif;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.4);min-width:44px;text-align:center}
+.dompts .dpl{display:flex;flex-direction:column;font-weight:800;font-size:15px;line-height:1.25}.dompts .dpl small{font-size:12.5px;color:var(--dim);font-weight:700}
 .hub.big .hubt:nth-child(5):last-child{grid-column:1/-1}
 .rival.jure{border-color:var(--gold);box-shadow:0 0 0 1px rgba(242,179,61,.35) inset}.rm .jtag{flex-basis:100%;color:var(--gold);font-weight:800;font-size:12px;white-space:normal!important}
 .rm .sty{flex-basis:100%;font-size:12px;opacity:.85;white-space:normal!important}
@@ -1061,7 +1075,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.27</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.28</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4789,13 +4803,13 @@ UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
-  { k:'sal', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
-  { k:'dor', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
-  { k:'arm', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
-  { k:'for', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
-  { k:'rel', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
-  { k:'rem', i:'📦', n:'Remise', d:['Range 1 carte par cogneur dont il ne veut plus : elle ne compte plus, mais tu peux la remettre quand tu veux (son niveau est gardé).', 'Range jusqu’à 2 cartes par cogneur.', 'Range jusqu’à 3 cartes par cogneur.', 'Range jusqu’à 4 cartes par cogneur.', 'Range jusqu’à 5 cartes par cogneur.'] },
-  { k:'che', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
+  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
+  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
+  { k:'arm', ac:'#c0c8d4', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
+  { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
+  { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
+  { k:'rem', ac:'#c9a45a', i:'📦', n:'Remise', d:['Range 1 carte par cogneur dont il ne veut plus : elle ne compte plus, mais tu peux la remettre quand tu veux (son niveau est gardé).', 'Range jusqu’à 2 cartes par cogneur.', 'Range jusqu’à 3 cartes par cogneur.', 'Range jusqu’à 4 cartes par cogneur.', 'Range jusqu’à 5 cartes par cogneur.'] },
+  { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
 const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3;
@@ -4969,7 +4983,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.27', b:'10/12 15:12' };
+const APP_VER = { v:'v1.28', b:'10/12 15:23' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6904,12 +6918,13 @@ function hubHtml(){
 }
 function domHtml(){
   const pts = domPts(), tot = domTot();
-  return `<div class="box"><p><b>${pts} point${pts > 1 ? 's' : ''}</b> <span class="small dim">à dépenser</span></p>
-    <details class="fdet"><summary>Comment ça marche ?</summary><p class="small dim">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Passer un bâtiment au niveau N coûte N + 1 points. Tu peux tout reprendre, gratuitement.</p></details></div>
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🏰</span><p class="small" style="margin:0">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé.<br>Passer un bâtiment au niveau N coûte N + 1 points. <b>Tu peux tout reprendre, gratuitement.</b></p></div>
+    <div class="dompts"><span class="dpn">${pts}</span><span class="dpl">point${pts > 1 ? 's' : ''} de Domaine<small>${tot - pts} dépensé${tot - pts > 1 ? 's' : ''} sur ${tot}</small></span></div>
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
-      return `<div class="domc"><h3>${d.i} ${d.n} <span class="dpip" aria-label="niveau ${L} sur ${domMax()}">${'●'.repeat(L)}${'○'.repeat(Math.max(0, domMax() - L))}</span></h3>
-        <p class="small"${L ? '' : ' hidden'}>${L ? `<b>Actuel :</b> ${d.d[L - 1]}` : ''}</p>
-        ${L < domMax() ? `<p class="small dim">${L ? '→ ' : ''}${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}${d.k === 'rem' && (L || remStored()) ? '<button type="button" class="go" data-remo="1" style="margin-top:8px;width:100%">📦 Ouvrir la remise</button>' : ''}</div>`; }).join('')}</div>
+      const mx = domMax(), full = L >= mx;
+      return `<div class="domc${L ? ' has' : ''}" style="--ac:${d.ac}"><div class="dhd"><span class="dic" aria-hidden="true">${d.i}</span><div class="dtx"><b>${d.n}</b><span class="dseg" role="img" aria-label="niveau ${L} sur ${mx}">${Array.from({ length: mx }, (_, j) => `<i${j < L ? ' class="on"' : ''}></i>`).join('')}</span></div><span class="dlv">${L ? `niv. ${L}` : 'à construire'}</span></div>
+        ${L ? `<p class="dcur small"><b>Actuel</b> ${d.d[L - 1]}</p>` : ''}
+        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}${d.k === 'rem' && (L || remStored()) ? '<button type="button" class="go" data-remo="1" style="margin-top:8px;width:100%">📦 Ouvrir la remise</button>' : ''}</div>`; }).join('')}</div>
     ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}`;
 }
 function fuseDo(b, r){
@@ -7127,7 +7142,7 @@ function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
-  const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue et 6 h sans jeton.">i</button>' : ''}</div>`;
+  const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue et 6 h sans jeton.">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
   if (homeView === 'donjons') return top('🕳️ Donjons') + dunHtml();
