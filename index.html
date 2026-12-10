@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.60</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.61</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5120,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.60', b:'10/12 19:29' };
+const APP_VER = { v:'v1.61', b:'10/12 19:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5449,7 +5449,7 @@ async function meleeFight(TA, TB, evs, names){
   setCrowd(TA, TB, names); document.body.classList.add('fighting');
   if (aSkip()) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
-    await wait(500);
+    await wait(1500); // laisse l’écran s’installer avant le premier coup
     for (const e of evs) {
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
@@ -5475,7 +5475,7 @@ async function fight(A, B, tok, auto){
   const evs = Array.isArray(tok) ? (quiet = false, tok) : simulate(A, B);
   if (Array.isArray(tok)) tok = null;
   try {
-    await wait(500);
+    await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
       if (tok != null && tok !== demo) break;
