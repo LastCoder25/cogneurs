@@ -168,7 +168,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .p3d{min-height:3.6em}
 .fgo{display:block;width:100%;margin:0 0 8px;min-height:44px;font-weight:800;background:var(--gold);color:#2a1a08;border:0;border-radius:12px}
 .lvst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}.lvst .lvn{flex:1 0 100%;font-weight:800}.lvc{display:flex;gap:5px}.lvc span{opacity:.8}.lvc b{color:var(--gold)}
-.p3b{display:grid;gap:5px;padding:2px 0 6px;border-bottom:1px solid var(--line)}.p3r{display:flex;align-items:center;gap:8px;font-size:14px}.p3l{width:62px;opacity:.85}.p3t{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.p3t i{display:block;height:100%;border-radius:5px;background:#9fb0c0}.p3r b{width:30px;text-align:right}.p3r.hi .p3t i{background:var(--gold)}.p3r.hi .p3l,.p3r.hi b{color:var(--gold)}
+.p3b{display:grid;gap:3px;padding:2px 0 6px;border-bottom:1px solid var(--line)}.p3r{display:flex;align-items:center;gap:8px;font-size:13px}.p3l{width:62px;opacity:.85}.p3t{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.p3t i{display:block;height:100%;border-radius:5px;background:#9fb0c0}.p3r b{width:30px;text-align:right}.p3r.hi .p3t i{background:var(--gold)}.p3r.hi .p3l,.p3r.hi b{color:var(--gold)}
 .p3s{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fovr{font-size:13px;font-weight:800;color:#ffb020;margin-top:2px}.pcs{display:flex;justify-content:space-between;font-size:14px}.pcs span{opacity:.75}.pcs.hi b{color:var(--gold)}.pcs.hi span{opacity:1;color:var(--gold)}.p3p{margin-top:2px;opacity:.9}.mkcreate{width:100%;margin-top:12px;min-height:48px;position:sticky;bottom:8px;z-index:3;box-shadow:0 8px 18px #000b}
 @media(max-width:640px){.pick3s{grid-template-columns:1fr;gap:8px}.pick3{padding:10px;gap:5px}.p3d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0;font-size:12.5px}.p3s{grid-template-columns:repeat(4,auto)}}
 .htile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:0;transition:transform .12s,border-color .12s}
@@ -1112,6 +1112,7 @@ const SK = {
   phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 35 % de vie.' },
   // Boosters (très courants, mais on en cumule difficilement plusieurs)
   hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,5 (au moins +2).' },
+  arcane:  { n:'Savoir arcanique', k:'Booster', w:55, c:'#b57bff', d:'Magie ×1,5 (au moins +2). Les sorts, brûlures et poisons en profitent.' },
   felin:   { n:'Souplesse d’anguille', k:'Booster', w:50, c:'#7fd3ff', d:'Agilité ×1,5 (au moins +2).' },
   vif:     { n:'Pieds légers', k:'Booster', w:50, c:'#ffe66b', d:'Vitesse ×1,5 (au moins +2).' },
   colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,3 (au moins +10).' },
@@ -1155,7 +1156,7 @@ const SK = {
 Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont pas des compétences
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poings:'👊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
-  hercule:'💪', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
+  hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);
@@ -1174,7 +1175,7 @@ const wLine = id => `+${SK[id].dmg} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
 const arsenal = b => Math.max(0, weaponsOf(b).length - 1);
-const BOOST = ['hercule','felin','vif','colosse','immortel'];
+const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[3, 4, 5], chaparde:[1.6, 1.9, 2.2],
@@ -1284,17 +1285,17 @@ for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
   humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et tous les animaux.', st:{}, good:['✨ Toute la magie : feu, givre, poison, tornade, météore…','🐾 Les animaux : chat, chien, loup, ours…','💚 Soins, vampirisme, renaissance du phénix'], bad:['Aucun bonus de départ'], t:[] },
-  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], agi:2, hpm:0.84, dm:0.9, d:'Mécanique et précis : électricité, missiles, blindage.',
-    st:{ hp:[-0.42, '−16 %'], agi:[0.5, '+2'] }, good:['🔥 Insensible à la brûlure','☠️ Insensible au poison','⚡ Électricité : éclair, rayon laser, EMP, missiles','🛸 Des drones à la place des animaux','🔧 Des armes de robot'], bad:['💚 Ni soin ni vampirisme','❄️ Pas de givre, de feu, de poison ni de tornade'], t:[],
+  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.84, dm:0.9, d:'Mécanique et précis : électricité, missiles, blindage.',
+    st:{ hp:[-0.42, '−16 %'] }, good:['🔮 Beaucoup de magie (énergie)','🔥 Insensible à la brûlure','☠️ Insensible au poison','⚡ Électricité : éclair, rayon laser, EMP, missiles','🛸 Des drones à la place des animaux','🔧 Des armes de robot'], bad:['💚 Ni soin ni vampirisme','❄️ Pas de givre, de feu, de poison ni de tornade'], t:[],
     ok:['eclair','bombe','u_titan','u_mur','u_meute'] },
-  squelette:{ n:'Squelette', i:'💀', lvl:13, ready:true, imm:['tox'], agi:1, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
-    st:{ hp:[-0.3, '−12 %'], agi:[0.25, '+1'] }, good:['☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
+  squelette:{ n:'Squelette', i:'💀', lvl:13, ready:true, imm:['tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
+    st:{ hp:[-0.3, '−12 %'] }, good:['🔮 Beaucoup de magie, peu de force','☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
     ok:['ombre','u_mur','u_meute'] },
-  orc:{ n:'Orc', i:'👹', lvl:17, ready:true, str:2, agi:-1, dm:0.85, d:'Brute des collines : force, rage et gros rochers.',
-    st:{ str:[0.5, '+2'], agi:[-0.25, '−1'] }, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
+  orc:{ n:'Orc', i:'👹', lvl:17, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.74, d:'Brute des collines : force, rage et gros rochers.',
+    st:{}, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['🔮 Presque aucune magie : ses rochers et cris utilisent la Force','💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
     ok:['bombe','u_titan','u_fureur','u_meute'] },
-  golem:{ n:'Golem', i:'🗿', lvl:22, ready:true, imm:['tox'], str:1, hpm:1.25, spm:0.7, dm:0.88, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
-    st:{ hp:[0.6, '+25 %'], str:[0.25, '+1'], spd:[-0.6, '−30 %'] }, good:['🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
+  golem:{ n:'Golem', i:'🗿', lvl:22, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.15, spm:0.7, dm:0.76, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
+    st:{ hp:[0.6, '+25 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
 };
 const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
@@ -1376,6 +1377,7 @@ for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.rac
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
+for (const k in RACES) if (RACES[k].sp === 'str') RACEOK[k].delete('arcane');
 const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
 const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
 const RPC = {};
@@ -1417,8 +1419,8 @@ const COMBOS3 = [
   { s:['filet','trident','bouclier'], n:'Rétiaire', d:'Le filet immobilise 2 tours de plus, et contre un adversaire pris dans le filet, chaque coup est critique.' },
 ];
 const isMajor = n => COMBOS3.some(c => c.n === n);
-const STATN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie' };
-const STATK = ['str','agi','spd','hp'];
+const STATN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };
+const STATK = ['str','agi','spd','hp','mag'];
 const SKINS = ['#f2c9a0','#e0a878','#c68650','#9a6338','#6e4528','#f5d6b8'];
 const HAIRS = ['#2b1d14','#5a3a1e','#a0522d','#d9a441','#e8e0d0','#b8342a','#3b3b46'];
 const CLOTH = ['#c0392b','#2e6fb3','#3d8b40','#8e44ad','#d68910','#16717a','#b03a6f'];
@@ -1485,9 +1487,10 @@ function lookFor(name, sex, seed, race){
   return L;
 }
 function newFighter(name, sex, seed, race){
-  const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, sk:[], look:lookFor(name, sex, seed, race) };
-  for (let i = 0; i < 6; i++) b[pick(['str','agi','spd'])]++;
-  if (race && RACES[race]) for (const q of ['str', 'agi', 'spd']) if (RACES[race][q]) b[q] += RACES[race][q];
+  const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, mag:2, sk:[], look:lookFor(name, sex, seed, race) };
+  const rc = (race && RACES[race]) || {}, no = rc.no || [], ks = ['str','agi','spd','mag'].filter(k => !no.includes(k));
+  for (let i = 0; i < 8; i++) b[pick(ks)]++; // 8 points au hasard entre 4 statistiques (en moyenne 4 chacune)
+  for (const q of ['str', 'agi', 'spd', 'mag']) { if (no.includes(q)) b[q] = 0; else if (rc.bon && rc.bon[q]) b[q] = Math.max(q === 'mag' ? 0 : 1, b[q] + rc.bon[q]); }
   b.sk.push(firstPerk(b));
   return b;
 }
@@ -1497,20 +1500,24 @@ function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
 function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
-  const P = {}; for (const k of STATK) P[k] = { base:b[k], total:b[k], parts:[] };
+  const P = {}; for (const k of STATK) { const v = k === 'mag' && b.mag == null ? b.str : b[k]; P[k] = { base:v, total:v, parts:[] }; }
   const add = (k, id, v) => { if (v) { P[k].parts.push({ id, v }); P[k].total += v; } };
   { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); if (rc && rc.spm) add('spd', raceOf(b), Math.round(P.spd.total*rc.spm) - P.spd.total); }
   if (has('hercule')) add('str', 'hercule', up(P.str.total) - P.str.total);
+  if (has('arcane')) add('mag', 'arcane', up(P.mag.total) - P.mag.total);
   if (has('felin')) add('agi', 'felin', up(P.agi.total) - P.agi.total);
   if (has('vif')) add('spd', 'vif', up(P.spd.total) - P.spd.total);
   if (has('colosse')) add('hp', 'colosse', Math.max(P.hp.total + 10, Math.round(P.hp.total*1.3)) - P.hp.total);
   if (has('immortel')) {
     add('hp', 'immortel', Math.round(P.hp.total*2.2) - P.hp.total);
-    for (const [k, f] of [['str',0.9],['agi',0.9],['spd',0.7]]) add(k, 'immortel', Math.max(1, Math.round(P[k].total*f)) - P[k].total);
+    for (const [k, f] of [['str',0.9],['agi',0.9],['spd',0.7],['mag',0.9]]) add(k, 'immortel', Math.max(1, Math.round(P[k].total*f)) - P[k].total);
   }
   return P;
 }
-function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total }; }
+function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
+// puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
+const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag);
+const spw = a => spwOf(a.f, a.s);
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
 const xpNeed = l => l <= 50 ? l + 2 : l + 2 + Math.round((l - 50)*(l + 2)/40);
@@ -1535,6 +1542,7 @@ function calibrateRef(refs, r, target){
 // mélange : 65 % de la force « courbe de référence », 35 % de la force ajustée au cogneur (les faibles ne sont pas écrasés, les forts sont récompensés)
 function blendRival(a, c){
   const r = JSON.parse(JSON.stringify(a)); for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(Math.exp(0.65*Math.log(a[k]) + 0.35*Math.log(c[k]))));
+  { const m = (o, v) => Math.max(0.5, o.mag == null ? o.str : o.mag); r.mag = Math.max(0, Math.round(Math.exp(0.65*Math.log(m(a)) + 0.35*Math.log(m(c))))); }
   r.hp = Math.max(20, Math.round(Math.exp(0.65*Math.log(a.hp) + 0.35*Math.log(c.hp)))); return r;
 }
 function xpGain(b, foe, win){
@@ -1546,8 +1554,12 @@ function xpGain(b, foe, win){
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
 // et une carte « +2 » sur une statistique. En mode 3 cartes : deux récompenses.
 const statV = (s, v) => s === 'hp' ? v*6 : v;
-function singleStat(){ const s = pick(STATK); return { t:'st', s, v:statV(s, 2) }; }
-function doubleStat(){ const a = pick(STATK); let b; do b = pick(STATK); while (b === a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
+function statPick(b, not){
+  const w = Object.assign({ hp:1, str:1, agi:1, spd:1, mag:1 }, (b && (RACES[raceOf(b)] || {}).sw) || {}), ks = STATK.filter(k => k !== not && w[k] > 0);
+  let q = rnd()*ks.reduce((a, k) => a + w[k], 0); for (const k of ks) { q -= w[k]; if (q <= 0) return k; } return ks[ks.length - 1];
+}
+function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, 2) }; }
+function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 function levelChoices(b, n = 2){
   const out = [], seen = new Set(), rc = raceOf(b);
   for (let i = 0; i < n - 1; i++) {
@@ -1559,7 +1571,7 @@ function levelChoices(b, n = 2){
     if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['arm', isWpn], ['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0, rc); if (w) id = w; } }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && lvOf(b, id) < MAXLV && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
-    else out.push(doubleStat());
+    else out.push(doubleStat(b));
   }
   // Ultimes : une carte rare qui peut prendre la place d'un des choix (garantie aux paliers 10, 20 et 30)
   if (b.lvl >= 8 && out.length) {
@@ -1571,10 +1583,11 @@ function levelChoices(b, n = 2){
     } else if (ul && lvOf(b, ul) < MAXLV && rnd() < 0.08) out[Math.floor(rnd()*out.length)] = { t:'up', id:ul, to:lvOf(b, ul) + 1 };
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  out.push(singleStat());
+  out.push(singleStat(b));
   return out.sort(() => rnd() - 0.5);
 }
 function apply(b, o){
+  if (b.mag == null) b.mag = b.str;
   if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; }
   else if (o.t === 'up') { b.lv = b.lv || {}; b.lv[o.id] = o.to; }
   else if (o.t === 'ult') { const i = b.sk.indexOf(o.old); if (i >= 0) b.sk.splice(i, 1); if (b.lv) delete b.lv[o.old]; b.sk.push(o.id); }
@@ -1630,15 +1643,15 @@ function simulate(A, B){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(a.s.str*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
+  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(spw(a)*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(spw(a)*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   const push = e => {
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
       x.rise = false; x.reborn = true; x.hp = Math.round(x.max*U(x,'phenix')); x.burn = 0; x.tox = 0; x.frozen = x.stun = false; x.net = 0; x.held = 0;
       const o = { k:'phoenix', a:x.i };
-      if (both(x,'phenix','feu')) { const d = F[1 - x.i]; announce(x,'Renaissance ardente'); o.dmg = hurt(d, 6 + x.s.str); if (d.hp > 0) burn(x, d); o.ardent = true; }
+      if (both(x,'phenix','feu')) { const d = F[1 - x.i]; announce(x,'Renaissance ardente'); o.dmg = hurt(d, 6 + spw(x)); if (d.hp > 0) burn(x, d); o.ardent = true; }
       stamp(o); flush();
     }
   };
@@ -1690,12 +1703,12 @@ function simulate(A, B){
     a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
-    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + a.s.str*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + a.s.str*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
-    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + a.s.str*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', a:a.i, p:a.pets.indexOf(p), h }); } }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + a.s.str*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:true, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:true, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
   };
@@ -1736,22 +1749,22 @@ function simulate(A, B){
     const acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0))).sort(() => rnd() - 0.5);
     const move = acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
     if (move === 'feu') {
-      let v = (5 + a.s.str*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
+      let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
       if (th) { v *= 2; d.frozen = false; announce(a,'Choc thermique'); }
       const dmg = hurt(d, v); if (d.hp > 0) burn(a,d);
       push({ k:'fire', a:a.i, dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + a.s.str*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
       push({ k:'ice', a:a.i, dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
-      let v = (7 + a.s.str*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
+      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
       if (sup) { v *= 2.5; d.frozen = false; announce(a,'Supraconducteur'); }
       const dmg = hurt(d, v); push({ k:'bolt', a:a.i, dmg, sup, heal:heal(a,dmg) });
     } else if (move === 'poison') {
-      const dmg = hurt(d, (3 + a.s.str*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a,d);
+      const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a,d);
       push({ k:'toxic', a:a.i, dmg, heal:heal(a,dmg) });
     } else if (move === 'meteore') {
-      let v = (12 + a.s.str*1.4) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
+      let v = (12 + spw(a)*1.4) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
       if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
       const dmg = hurt(d, v); if (d.hp > 0) { burn(a,d); if (apo) d.stun = true; }
       push({ k:'meteor', a:a.i, dmg, apo, heal:heal(a,dmg) });
@@ -1762,7 +1775,7 @@ function simulate(A, B){
       push({ k:'net', a:a.i });
       if (trap && d.hp > 0) { const w = weapon(a), o = hit(a, d, U(a,'bond'), w, { sure:true, crit:true }); push({ k:'smash', a:a.i, w, h:o }); }
     } else if (move === 'bombe') {
-      const dmg = hurt(d, (9 + a.s.str*1.2) * U(a,'bombe') * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
+      const dmg = hurt(d, (9 + spw(a)*1.2) * U(a,'bombe') * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
       if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8));
       push({ k:'bomb', a:a.i, dmg, art, heal:heal(a,dmg) });
@@ -1776,14 +1789,14 @@ function simulate(A, B){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], dmg = hurt(d, (F0.c + a.s.str*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
       const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ k:F0.ev, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
     } else if (move === 'tornade') {
-      const dmg = hurt(d, (8 + a.s.str*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
+      const dmg = hurt(d, (8 + spw(a)*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
       const bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { d.frozen = true; announce(a,'Blizzard'); }
       push({ k:'tornado', a:a.i, dmg, bz, heal:heal(a,dmg) });
@@ -1862,8 +1875,8 @@ function simulateMelee(TA, TB){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(a.s.str*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
+  const burn = (a,d) => { if (immun(d,'burn')) return; let bd = 2 + Math.round(spw(a)*0.4); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d) => { if (immun(d,'tox')) return; const bd = 2 + Math.round(spw(a)*0.35); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   const target = a => { const E = alive(1 - a.side); if (!E.length) return null; const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
@@ -1874,7 +1887,7 @@ function simulateMelee(TA, TB){
       const x = F.find(y => y.rise); if (!x) break;
       x.rise = false; x.reborn = true; x.hp = Math.round(x.max*U(x,'phenix')); x.burn = 0; x.tox = 0; x.frozen = x.stun = false; x.net = 0; x.held = 0;
       const o = { k:'phoenix', a:x.i };
-      if (both(x,'phenix','feu')) { const d = target(x); if (d) { announce(x,'Renaissance ardente'); o.d = d.i; o.dmg = hurt(d, 6 + x.s.str); if (d.hp > 0) burn(x, d); o.ardent = true; } }
+      if (both(x,'phenix','feu')) { const d = target(x); if (d) { announce(x,'Renaissance ardente'); o.d = d.i; o.dmg = hurt(d, 6 + spw(x)); if (d.hp > 0) burn(x, d); o.ardent = true; } }
       stamp(o); flush();
     }
   };
@@ -1922,12 +1935,12 @@ function simulateMelee(TA, TB){
     a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
-    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + a.s.str*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + a.s.str*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); const also = splash(a, d, 2, 0.5, (4 + a.s.str*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
-    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + a.s.str*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); const also = splash(a, d, 2, 0.5, (4 + spw(a)*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { const w = null, hits = []; for (let i = 0; i < 3 && d.hp > 0; i++) hits.push({ r:'hit', dmg:hurt(d, Math.max(a.pl.ad, 3 + a.s.str*0.3)*1.1*L*(0.85 + rnd()*0.3)*a.weak), crit:false }); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + a.s.str*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:true, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:true, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
   };
@@ -1949,22 +1962,22 @@ function simulateMelee(TA, TB){
     const move = acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
     const E = { a:a.i, d:d.i };
     if (move === 'feu') {
-      let v = (5 + a.s.str*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
+      let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
       if (th) { v *= 2; d.frozen = false; announce(a,'Choc thermique'); }
       const dmg = hurt(d, v); if (d.hp > 0) burn(a,d);
       push({ ...E, k:'fire', dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + a.s.str*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
       push({ ...E, k:'ice', dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
-      let v = (7 + a.s.str*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
+      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
       if (sup) { v *= 2.5; d.frozen = false; announce(a,'Supraconducteur'); }
       const dmg = hurt(d, v); push({ ...E, k:'bolt', dmg, sup, heal:heal(a,dmg) });
     } else if (move === 'poison') {
-      const dmg = hurt(d, (3 + a.s.str*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a,d);
+      const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a,d);
       push({ ...E, k:'toxic', dmg, heal:heal(a,dmg) });
     } else if (move === 'meteore') {
-      const v0 = (12 + a.s.str*1.4) * U(a,'meteore'); let v = v0 * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
+      const v0 = (12 + spw(a)*1.4) * U(a,'meteore'); let v = v0 * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
       if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
       const dmg = hurt(d, v); if (d.hp > 0) { burn(a,d); if (apo) d.stun = true; }
       const also = splash(a, d, 1, 0.4, v0);
@@ -1976,7 +1989,7 @@ function simulateMelee(TA, TB){
       push({ ...E, k:'net' });
       if (trap && d.hp > 0) { const w = weapon(a), o = hit(a, d, U(a,'bond'), w, { sure:true, crit:true }); push({ ...E, k:'smash', w, h:o }); }
     } else if (move === 'bombe') {
-      const v0 = (9 + a.s.str*1.2) * U(a,'bombe'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
+      const v0 = (9 + spw(a)*1.2) * U(a,'bombe'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
       if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
       const also = splash(a, d, 2, 0.5, v0);
       push({ ...E, k:'bomb', dmg, art, heal:heal(a,dmg), also });
@@ -1990,14 +2003,14 @@ function simulateMelee(TA, TB){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ ...E, k:'smash', w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], v0 = (F0.c + a.s.str*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], v0 = (F0.c + spw(a)*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
       const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ ...E, k:F0.ev, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
     } else if (move === 'tornade') {
-      const v0 = (8 + a.s.str*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
+      const v0 = (8 + spw(a)*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
       const bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { d.frozen = true; announce(a,'Blizzard'); }
       const also = splash(a, d, 2, 0.5, v0);
       push({ ...E, k:'tornado', dmg, bz, heal:heal(a,dmg), also });
@@ -2379,7 +2392,7 @@ function renderLoge(){
   const P = statParts(b), bar = (k, v) => `<span class="lgbr"><i style="width:${clamp(v/SMAX[k]*100, 4, 100)}%;background:${SCOL[k]}"></i></span>`;
   h += `<button type="button" class="lgboard" data-lgs="1" style="${px(G.board.x0, G.board.y0)};width:${((G.board.x1 - G.board.x0)*K).toFixed(0)}px;height:${((G.board.y1 - G.board.y0)*K).toFixed(0)}px" aria-label="Statistiques de ${esc(b.name)}">
     <span class="lgn"><b>${esc(b.name)}</b> niv. ${b.lvl}</span><span class="lgx"><i style="width:${Math.round(b.xp/xpNeed(b.lvl)*100)}%"></i></span><span class="lgs">${b.xp}/${xpNeed(b.lvl)} XP · ${maxHp(b)} PV</span>
-    ${['str','agi','spd'].map(k => `<span class="lgr"><span>${STATN[k]}</span>${bar(k, P[k].total)}<b>${P[k].total}</b></span>`).join('')}<span class="lgs">${b.w} V · ${b.l} D${b.w + b.l ? ` · ${Math.round(100*b.w/(b.w + b.l))} %` : ''}</span></button>`;
+    ${['str','agi','spd','mag'].map(k => `<span class="lgr"><span>${STATN[k]}</span>${bar(k, P[k].total)}<b>${P[k].total}</b></span>`).join('')}<span class="lgs">${b.w} V · ${b.l} D${b.w + b.l ? ` · ${Math.round(100*b.w/(b.w + b.l))} %` : ''}</span></button>`;
   // compétences sur l'étagère
   { const fsv = Math.max(innerWidth <= 640 ? 12 : 0, clamp(7.4*K, 10, 14.5))*1.05; h += `<span class="lgh" style="${px(G.cab.x0 + 6, G.cab.y0 - 2)}">✨ ${(G.cab.x1 - G.cab.x0)*K - 6 >= 13*0.75*fsv ? 'Compétences' : 'Compét.'}</span>`; }
   I.ap.forEach((k, i) => { const c = i % G.cab.cols, r = i/G.cab.cols | 0, cw = (G.cab.x1 - G.cab.x0)/G.cab.cols; h += item(k, G.cab.x0 + cw*(c + 0.5), G.cab.y0 + 18 + G.cab.cell*(r + 0.5), 'ap'); });
@@ -2815,7 +2828,7 @@ function necklace(fem, col){
 // ---------- l'allure suit les compétences (et grandit avec leur niveau) ----------
 function skillFx(f){
   const h = id => f.sk && f.sk.includes(id) ? lvOf(f, id) : 0, o = {};
-  for (const id of ['hercule','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','poings','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
+  for (const id of ['hercule','arcane','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','poings','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
   try { o.laurel = f.lvl >= 20 && (f.own || st.roster.includes(f) || st.pantheon.includes(f)) && unl('neige'); } catch (_) {}
   return o;
 }
@@ -4566,6 +4579,7 @@ function quickP(b, r, n){
 function scaleRival(base, m){
   const r = JSON.parse(JSON.stringify(base));
   for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(base[k]*m));
+  r.mag = Math.max(0, Math.round((base.mag == null ? base.str : base.mag)*m));
   r.hp = Math.max(20, Math.round(base.hp*m)); return r;
 }
 function calibrate(b, r, target){
@@ -4592,7 +4606,7 @@ function foeKind(r){
   return p >= 2 && p >= w && p >= m ? '🐾 Dresseur' : m >= 2 && m >= w ? '🔮 Mage' : w >= 2 ? '⚔️ Guerrier' : '🥊 Bagarreur';
 }
 function matchNote(b, r){
-  const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'frappe plus fort', 'frappe moins fort'], ['hp', 'plus résistant', 'plus fragile']];
+  const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'frappe plus fort', 'frappe moins fort'], ['mag', 'plus magique', 'moins magique'], ['hp', 'plus résistant', 'plus fragile']];
   let best = null, bd = 0;
   for (const [k, up, dn] of T) { const d = (B[k] - A[k])/Math.max(1, A[k]); if (Math.abs(d) > Math.abs(bd)) { bd = d; best = d > 0 ? up : dn; } }
   return Math.abs(bd) < 0.12 ? 'à ta mesure' : best.replace('frappe ', '') + ' que toi';
@@ -4605,7 +4619,7 @@ function rivalsFor(b){
   return L;
 }
 function prep(b){
-  b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
+  b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && !Array.isArray(b.pending)) b.pending = null;
   if (b.pending && !b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || SK[o.id]))) b.pending = levelChoices(b, st.cards);
   if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
@@ -4622,7 +4636,7 @@ function repair(x){
   for (const b of x.roster) {
     b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
-    b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999);
+    b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
@@ -5149,10 +5163,10 @@ function combatHtml(){
   const coach = coachHtml('combat');
   return `${tourBox()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}`;
 }
-const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b' }, SMAX = { hp:160, str:20, agi:20, spd:20 };
+const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b', mag:'#b57bff' }, SMAX = { hp:160, str:20, agi:20, spd:20, mag:20 };
 function statRows(b, detail){
   const P = statParts(b);
-  return ['hp','str','agi','spd'].map(k => {
+  return ['hp','str','agi','spd','mag'].map(k => {
     const x = P[k], bonus = x.total - x.base, m = SMAX[k];
     const wb = clamp(Math.min(x.base, x.total)/m*100, 3, 100), wx = bonus > 0 ? clamp(bonus/m*100, 0, 100 - wb) : 0;
     const bar = `<div class="meter"><i style="width:${wb}%;background:${SCOL[k]};display:inline-block"></i>${wx ? `<i class="bon" style="width:${wx}%;background:${SCOL[k]};display:inline-block"></i>` : ''}</div>`;
@@ -5211,15 +5225,15 @@ function recordHtml(b){
 }
 // Détail chiffré d'une compétence pour CE cogneur : [libellé, calcul, résultat]
 function skCalc(b, id){
-  const P = statParts(b), E = eff(b), S = E.str, has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
+  const P = statParts(b), E = eff(b), S = E.str, SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? 2 : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
   const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : has('poings') ? U('poings') : 0);
   const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : has('poings') ? ` + ${U('poings')} Poings` : ''}`;
-  const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${S} Force × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + S*c)*m }; };
+  const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${SP} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
   const opts = ws.length ? [...ws, ...(has('poings') ? [null] : [])] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
   const avgTxt = opts.length > 1 ? 'selon l’arme tenue' : opts[0] ? `avec ${SK[opts[0]].n}` : 'à mains nues';
-  const bd = (2 + S*0.4) * (has('feu') && has('pyro') ? 2 : 1), bdTxt = `2 + ${S} × 0,4${has('feu') && has('pyro') ? ', ×2 Brasier' : ''}`;
+  const bd = (2 + SP*0.4) * (has('feu') && has('pyro') ? 2 : 1), bdTxt = `2 + ${SP} × 0,4${has('feu') && has('pyro') ? ', ×2 Brasier' : ''}`;
   const L = [];
   // Boosters : on part de la valeur juste avant ce bonus
   const up = (k, label, min, f = 1.5) => {
@@ -5231,17 +5245,18 @@ function skCalc(b, id){
   };
   switch (id) {
     case 'hercule': up('str', 'Force', 2); break;
+    case 'arcane': up('mag', 'Magie', 2); break;
     case 'felin': up('agi', 'Agilité', 2); break;
     case 'vif': up('spd', 'Vitesse', 2); break;
     case 'colosse': up('hp', 'Vie', 10, 1.3); break;
-    case 'immortel': for (const [k, l] of [['hp','Vie'],['str','Force'],['agi','Agilité'],['spd','Vitesse']]) {
-        let before = P[k].base; for (const q of P[k].parts) { if (q.id === id) { const fm = { hp:2.2, str:0.9, agi:0.9, spd:0.7 }[k], m = before*fm; L.push([l, `${before} × ${fr(fm, 2)} = ${n(m)}${Math.round(m) !== m ? ', arrondi' : ''}`, `${before} → ${before + q.v}`]); } before += q.v; } } break;
+    case 'immortel': for (const [k, l] of [['hp','Vie'],['str','Force'],['agi','Agilité'],['spd','Vitesse'],['mag','Magie']]) {
+        let before = P[k].base; for (const q of P[k].parts) { if (q.id === id) { const fm = { hp:2.2, str:0.9, agi:0.9, spd:0.7, mag:0.9 }[k], m = before*fm; L.push([l, `${before} × ${fr(fm, 2)} = ${n(m)}${Math.round(m) !== m ? ', arrondi' : ''}`, `${before} → ${before + q.v}`]); } before += q.v; } } break;
     case 'feu': { const x = spell('feu', 5, 0.9); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`], ['Total', 'impact + brûlure', `≈ ${r(x.v) + r(bd)*3}`]);
       if (has('givre')) L.push(['Choc thermique', 'sur un adversaire gelé : impact ×2', `≈ ${r(x.v*2)}`]); break; }
     case 'givre': { const x = spell('givre', 3, 0.6); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Gel', 'l’adversaire perd son prochain tour', pc(FRZ[lvl - 1])]); break; }
     case 'eclair': { const x = spell('eclair', 7, 1.1); L.push(['Impact', x.t, `≈ ${r(x.v)}`]);
       if (has('givre')) L.push(['Supraconducteur', 'sur un adversaire gelé : ×2,5', `≈ ${r(x.v*2.5)}`]); break; }
-    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + S*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${S} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); break; }
+    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + SP*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${SP} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); break; }
     case 'meteore': { const apo = has('feu'), x = spell('meteore', 12, 1.4); L.push(['Impact', `${x.t}${apo ? ', ×1,4 Apocalypse' : ''}`, `≈ ${r(x.v*(apo ? 1.4 : 1))}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`]); if (apo) L.push(['Apocalypse', 'étourdit en plus', '1 tour']); break; }
     case 'bond': L.push(['Coup normal', hitTxt(opts[0]), `≈ ${r(hitD(opts[0]))}`], ['Bond', `coup × ${n(U('bond'))}, ${avgTxt}`, range(v => v*U('bond'))]);
       if (has('marteau')) L.push(['Séisme', 'le bond qui touche étourdit', '1 tour']); break;
@@ -5253,7 +5268,7 @@ function skCalc(b, id){
     case 'bombe': { const x = spell('bombe', 9, 1.2); L.push(['Impact', `${x.t}, imparable`, `≈ ${r(x.v)}`], ['Animaux', 'chaque animal adverse', '4 à 8']);
       if (has('pyro')) L.push(['Artificier', `brûlure ${bdTxt}, 3 tours`, `${r(bd)} × 3`]); break; }
     case 'ombre': L.push(['Coup normal', hitTxt(opts[0]), `≈ ${r(hitD(opts[0]))}`], ['Frappe', `× ${n(U('ombre'))}, critique garanti × 1,8, ${avgTxt}`, range(v => v*U('ombre')*1.8)]);
-      if (has('poison')) L.push(['Lame empoisonnée', `poison 2 + ${S} × 0,35, 4 tours`, `${r(2 + S*0.35)} × 4`]); break;
+      if (has('poison')) L.push(['Lame empoisonnée', `poison 2 + ${SP} × 0,35, 4 tours`, `${r(2 + SP*0.35)} × 4`]); break;
     case 'pierre': L.push(['Dégâts subis', `tous les coups reçus × ${n(U('pierre'))}`, `−${pc(1 - U('pierre'))}`]); break;
     case 'acro': L.push(['Esquive', `6 % de base + ${pc(U('acro'))} Acrobate (adversaire aussi agile que toi)`, pc(0.06 + U('acro'))], ['Écart d’agilité', '+2,5 % par point d’avance, plafond 45 %', '']); break;
     case 'rage': L.push(['Seuil', `${E.hp} PV × 40 %`, `sous ${r(E.hp*0.4)} PV`], ['Coup normal', `${r(hitD(opts[0]))} × ${n(U('rage'))}`, `≈ ${r(hitD(opts[0])*U('rage'))}`]); break;
@@ -5272,7 +5287,7 @@ function skCalc(b, id){
     case 'second': L.push(['Soin', `${E.hp} PV max × ${pc(U('second'))}, une fois sous 30 %`, `+${r(E.hp*U('second'))} PV`]); break;
     case 'brise': L.push(['Dégâts', 'tous tes coups', `×${n(U('brise'))}`], ['Imparable', 'ni blocage ni Peau de pierre', '']); break;
     case 'phenix': L.push(['Renaissance', `${E.hp} PV max × ${pc(U('phenix'))}`, `${r(E.hp*U('phenix'))} PV`]);
-      if (has('feu')) L.push(['Renaissance ardente', `6 + ${S} Force, puis brûlure`, `≈ ${6 + S}`]); break;
+      if (has('feu')) L.push(['Renaissance ardente', `6 + ${SP} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
     default:
       if (isWpn(id)) { const W = SK[id];
         if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg} + 2 × ${lvl - 1} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
@@ -5341,7 +5356,7 @@ function ficheHtml(){
       return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
     <div class="stats">${statRows(b, 'lite')}</div>
     <details class="fdet"><summary>Détail et objectif de niveau</summary>
-    ${(() => { const P = statParts(b), L = ['hp','str','agi','spd'].filter(k => P[k].total !== P[k].base).map(k => `${STATN[k]} ${P[k].base}${P[k].total > P[k].base ? '+' : '−'}${Math.abs(P[k].total - P[k].base)}`); return L.length ? `<p class="small dim">Base et bonus : ${L.join(' · ')}</p>` : ''; })()}
+    ${(() => { const P = statParts(b), L = ['hp','str','agi','spd','mag'].filter(k => P[k].total !== P[k].base).map(k => `${STATN[k]} ${P[k].base}${P[k].total > P[k].base ? '+' : '−'}${Math.abs(P[k].total - P[k].base)}`); return L.length ? `<p class="small dim">Base et bonus : ${L.join(' · ')}</p>` : ''; })()}
     ${(() => { const nx = LVSTEPS().find(t => t[0] > b.lvl); if (!nx) return ''; const lk = nx[1].filter(x => x[1] && !unl(x[1])).map(x => unlLv(x[1])), t = Math.max(0, ...lk);
       return `<p class="small nxst">🔓 <b>Niv. ${nx[0]}</b> : ${stepTxt(nx[1])}${t ? ` <span class="dim">· entraîneur niv. ${t}</span>` : ''}</p>`; })()}
     ${identityHtml(b)}
@@ -5384,10 +5399,10 @@ const raceOpen = k => k === 'humain' || (!!RACES[k] && RACES[k].ready && unl('ra
 let mkRace = 'humain';
 const mkSex = () => { if (st.sex !== 'f' && st.sex !== 'm') { st.sex = rnd() < 0.5 ? 'f' : 'm'; } return st.sex; };
 const newSeed = () => Math.random().toString(36).slice(2, 10);
-const rcSt = [['hp', 'Vie'], ['str', 'Force'], ['agi', 'Agilité'], ['spd', 'Vitesse']];
+const rcSt = [['hp', 'Vie'], ['str', 'Force'], ['agi', 'Agilité'], ['spd', 'Vitesse'], ['mag', 'Magie']];
 function racePanel(k){
   const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
-  const bars = rcSt.map(([q, n]) => { const v = r.st && r.st[q]; return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
+  const bars = rcSt.map(([q, n]) => { const bq = r.bon && r.bon[q], v = bq ? [bq/4, (bq > 0 ? '+' : '−') + Math.abs(bq)] : r.st && r.st[q]; return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
   const cards = k === 'humain' ? '' : `<div class="rcd">${grp.map(([, n, f]) => { const L = ex.filter(f); return L.length ? `<div class="rcg"><span class="small dim">${n}</span><span class="rct">${L.map(id => `<button type="button" class="rtl" data-rc="${id}" aria-label="${esc(SK[id].n)}" style="--rc:${SK[id].c}"><span aria-hidden="true">${ICO[id]}</span></button>`).join('')}</span></div>` : ''; }).join('')}<p class="small dim rcdesc" id="rcdesc">Touche une carte pour la découvrir.</p></div>`;
   return `<div class="rpan">${raceOpen(k) ? '' : `<p class="rlock">🔒 Se débloque au niveau d’entraîneur <b>${r.lvl}</b> (le tien : ${tLv()}). Aperçu seulement.</p>`}<p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
     <div class="rbars" aria-label="Statistiques de départ">${bars}</div>
@@ -5632,8 +5647,8 @@ function bindSide(R = bodyEl){
 // Fenêtre « choisis ton cogneur » : 3 candidats ; Échap ou Annuler ne coûte rien
 // Style d'un candidat en un mot, d'après sa statistique dominante
 function styleOf(b){
-  const e = eff(b), sc = [['Costaud', (e.hp - 60)/3], ['Puissant', e.str - 4], ['Agile', e.agi - 4], ['Rapide', e.spd - 4]].sort((x, y) => y[1] - x[1]);
-  if (sc[0][1] < 0.5 || sc[0][1] - sc[3][1] < 1) return 'Équilibré';
+  const e = eff(b), sc = [['Costaud', (e.hp - 60)/3], ['Puissant', e.str - 4], ['Agile', e.agi - 4], ['Rapide', e.spd - 4], ['Magicien', spwOf(b, e) - 4]].sort((x, y) => y[1] - x[1]);
+  if (sc[0][1] < 0.5 || sc[0][1] - sc[4][1] < 1) return 'Équilibré';
   return sc[0][1] - sc[1][1] < 0.5 ? `${sc[0][0]} et ${sc[1][0].toLowerCase()}` : sc[0][0];
 }
 function pickCandidate(C, pk){
@@ -5642,7 +5657,7 @@ function pickCandidate(C, pk){
     const card = ({ b, pot }, i) => { const k = b.sk[0], rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
         <span class="p3st">${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' : ''}${styleOf(b)}</span>
-        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
+        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4, e.mag - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10], ['Magie', e.mag, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
         ${b.sk[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk[1]] || ''} ${esc(SK[b.sk[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
@@ -5676,7 +5691,7 @@ function bindLegacy(){
 const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Facile'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
 function estimate(b, r){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd]);
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
   if (EST.has(key)) return EST.get(key);
   if (EST.size > 400) EST.clear();
   const orig = Math.random; let w = 0;
@@ -5859,7 +5874,7 @@ function readSave(code){
   const m = /CGN1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   try { const v = JSON.parse(b64d(m[1])); return v && Array.isArray(v.roster) ? v : null; } catch (_) { return null; }
 }
-const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, i:b.imb || {}, p:b.pimb || {}, r:raceOf(b) }));
+const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, i:b.imb || {}, p:b.pimb || {}, r:raceOf(b) }));
 function readFighter(code){
   const m = /CGB1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   let o; try { o = JSON.parse(b64d(m[1])); } catch (_) { return null; }
@@ -5868,7 +5883,7 @@ function readFighter(code){
   const sk = [...new Set(Array.isArray(o.sk) ? o.sk.filter(id => typeof id === 'string' && SK[id]) : [])];
   const lv = {}; if (o.lv && typeof o.lv === 'object') for (const id of sk) if (canUp(id) && Number(o.lv[id]) > 1) lv[id] = num(o.lv[id], 1, MAXLV);
   const im = {}, pm = {}; for (const [src, dst] of [[o.i, im], [o.p, pm]]) if (src && typeof src === 'object') for (const id of sk) { const v = src[id]; if (v && typeof v === 'object' && Object.hasOwn(ELEM, v.e)) dst[id] = { e:v.e, l:num(v.l, 1, 3), sl:num(v.sl, 1, 3) }; }
-  return { name, imb:im, pimb:pm, look:lookFor(name, o.f ? 'f' : 'm', undefined, typeof o.r === 'string' && RACES[o.r] && RACES[o.r].ready ? o.r : undefined), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), w:0, l:0 };
+  return { name, imb:im, pimb:pm, look:lookFor(name, o.f ? 'f' : 'm', undefined, typeof o.r === 'string' && RACES[o.r] && RACES[o.r].ready ? o.r : undefined), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), mag:num(o.mag == null ? o.str : o.mag, 0, 200), w:0, l:0 };
 }
 // ---------- Tournois et défis : blocs sous la liste d'adversaires ----------
 const weekKey = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -6438,7 +6453,7 @@ function fuseOpts(b){
 }
 // gain de potentiel d'une fusion / imprégnation : on l'applique à une copie du cogneur
 function fusePot(b, x){
-  const c = { name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})) };
+  const c = { name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})) };
   if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
   return potential(c) - potential(b);
 }
@@ -6556,7 +6571,7 @@ function refRival(i, lvl){
   return REF.get(k);
 }
 function potential(b){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (POT.has(key)) return POT.get(key);
   const orig = Math.random; let w = 0;
   try { for (let i = 0; i < 50; i++) { const r = refRival(i, Math.max(1, b.lvl - 1 + (i % 3))); for (let k = 0; k < 3; k++) { Math.random = seeded(hash('duel' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
@@ -6566,7 +6581,7 @@ function potential(b){
 // « Surclasse son niveau » : victoires attendues contre des adversaires de référence deux niveaux au-dessus
 const OVR = new Map();
 function overRate(b){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (OVR.has(key)) return OVR.get(key);
   if (OVR.size > 300) OVR.clear();
   const orig = Math.random; let w = 0;
@@ -6932,7 +6947,7 @@ function resolveFight(b){
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr };
 }
 function retire(b){
-  st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, date:today(), heir:b.heir });
+  st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
   if (legSk(b).length) st.legacy.unshift({ from:b.name, race:raceOf(b), lvl:b.lvl, fem:!!b.look.fem, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) });
   st.legacy = st.legacy.slice(0, 12);
   const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
@@ -6960,14 +6975,14 @@ function cardHtml(b, o, i){
 }
 // effet chiffré d'une carte sur les statistiques du cogneur (avant → après)
 function cardEffect(b, o){
-  const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
+  const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
   const P0 = statParts(b); apply(c, o); const P1 = statParts(c);
-  const d = ['hp','str','agi','spd'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${P0[k].total} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${P1[k].total}</b>`);
+  const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${P0[k].total} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${P1[k].total}</b>`);
   return d.length ? `<span class="eff">${d.join(' · ')}</span>` : '';
 }
 // mini-fiche affichée au moment de choisir sa récompense
 function lvFiche(b){
-  const P = statParts(b), sum = ['hp','str','agi','spd'].map(k => `${STATN[k]} <b>${P[k].total}</b>`).join(' · ');
+  const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${P[k].total}</b>`).join(' · ');
   return `<details class="lvf"><summary><span>Fiche de ${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
     <div class="lvfb"><div class="stats">${statRows(b, true)}</div>
     <div class="chips">${b.sk.map(id => chip(id, lvOf(b, id))).join('')}</div>
@@ -6977,8 +6992,8 @@ function lvFiche(b){
 const DEF = ['pierre','bouclier','acro','contre'];
 function cardHints(b, o){
   const H = [], ok = t => H.push(['ok', t]), warn = t => H.push(['warn', t]), info = t => H.push(['info', t]);
-  const P = statParts(b), main = ['str','agi','spd'].sort((x, y) => P[y].total - P[x].total), ws = weaponsOf(b);
-  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? ({ hercule:['str'], felin:['agi'], vif:['spd'] })[o.id] : null;
+  const P = statParts(b), main = ['str','agi','spd','mag'].sort((x, y) => P[y].total - P[x].total), ws = weaponsOf(b);
+  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? ({ hercule:['str'], arcane:['mag'], felin:['agi'], vif:['spd'] })[o.id] : null;
   if (statOf) for (const k of statOf.filter(k => k !== 'hp')) { if (k === main[0]) ok(`Renforce son point fort (${STATN[k]})`); else if (k === main[2]) info(`Relève son point faible (${STATN[k]})`); }
   if (o.t !== 'sk') return H.slice(0, 2);
   const id = o.id;
@@ -6997,7 +7012,7 @@ function sageHtml(b){
   return `<div class="sage"><button type="button" id="sage" ${used ? 'disabled' : ''}>🧙 Consulter le vieux maître</button><span class="small dim">${used ? 'Revient demain.' : 'Estime le potentiel de chaque carte (1×/jour).'}</span></div>`;
 }
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
-const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function potDelta(b, o){
   const c = potClone(b);
   apply(c, o); return potential(c) - potential(b);
@@ -7007,7 +7022,7 @@ function autoPick(b){
   for (let n = 0; b.pending && n < 12; n++) {
     let bi = 0, bd = -1e9; b.pending.forEach((o, i) => { const d = potDelta(b, o); if (d > bd) { bd = d; bi = i; } });
     const o = b.pending[bi], lvq = b.lvq || 0;
-    const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights };
+    const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights };
     apply(b, o); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
     if (!apPicked.has(b)) apPicked.set(b, []); apPicked.get(b).push(b.last.n);
     if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); }
@@ -7027,7 +7042,7 @@ function consultSage(){
 function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEach(btn => { btn.dataset.b = 1; btn.addEventListener('click', e => { if (e.target.closest('.wdet')) return; chooseOffer(+btn.dataset.o); }); });
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
-const statStrip = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
+const statStrip = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
 function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${b.pending.some(o => cardEffect(b, o)) ? statStrip(b) : ''}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
@@ -7133,7 +7148,7 @@ function levelFx(){
 // Filet de sécurité : annuler sa dernière récompense, une fois par jour et par cogneur, avant le combat suivant
 function undoChoice(){
   const b = me(); if (!b || !b.last || busy || (!st.test && b.undoDay === today())) return;
-  Object.assign(b, { hp:b.last.snap.hp, str:b.last.snap.str, agi:b.last.snap.agi, spd:b.last.snap.spd, sk:b.last.snap.sk, lv:b.last.snap.lv, fights:Math.max(0, b.fights - (b.sk.includes('regen') && !b.last.snap.sk.includes('regen') ? 2 : 0)) });
+  Object.assign(b, { hp:b.last.snap.hp, str:b.last.snap.str, agi:b.last.snap.agi, spd:b.last.snap.spd, mag:b.last.snap.mag, sk:b.last.snap.sk, lv:b.last.snap.lv, fights:Math.max(0, b.fights - (b.sk.includes('regen') && !b.last.snap.sk.includes('regen') ? 2 : 0)) });
   b.pending = b.last.pending; b.sage = b.last.sage; b.lvq = b.last.lvq || 0; b.last = null; b.undoDay = today(); stat('undo'); save();
   idle(); refresh(); openLevel();
 }
@@ -7147,7 +7162,7 @@ function lastHtml(b){
 }
 function chooseOffer(i){
   const b = me(); if (!b || !b.pending) return; const o = b.pending[i];
-  const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights }, lvq = b.lvq || 0;
+  const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights }, lvq = b.lvq || 0;
   apply(b, o); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
@@ -7224,14 +7239,14 @@ async function sbSession(){
   if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
   return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
 }
-const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
 // Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
 function cleanFoe(c){
   const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
   const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
   const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
   const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
-  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb),
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
     look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
 }
