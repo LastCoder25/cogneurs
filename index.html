@@ -1176,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.84</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.85</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1214,7 +1214,7 @@ const RAR = [
   { n:'Épique', c:'#c77dff' },
   { n:'Légendaire', c:'#ffb020' },
 ];
-const rarOf = id => { const w = SK[id].w; return w >= 30 ? 0 : w >= 10 ? 1 : w >= 3 ? 2 : w >= 1 ? 3 : 4; };
+const rarOf = id => { if (SK[id].rar != null) return SK[id].rar; const w = SK[id].w; return w >= 30 ? 0 : w >= 10 ? 1 : w >= 3 ? 2 : w >= 1 ? 3 : 4; };
 const SK = {
   // Sorts
   feu:     { n:'Boule de feu', k:'Sort', w:32, c:'#ff7a2f', d:'Lance une boule de feu qui enflamme l’adversaire pendant 3 tours. Les brûlures s’additionnent (jusqu’à ×3). Lancé en plus de son coup normal.' },
@@ -1569,6 +1569,62 @@ const RULT = [
   { id:'u_stellaire', race:'elem',      n:'Renaissance stellaire', ico:'🌟', eng:'u_phenix',   c:'#ffe0a0', w:1.5, d:'L’esprit se régénère en lumière : tu te soignes de 14 % de ta vie et tu embrases l’adversaire.' }
 ];
 for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5]; ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
+// ultimes de donjon supplémentaires : 2 par rareté et par classe (les ultimes existants complètent les rangs Rare, Épique et Légendaire). Même mécanique qu'un ultime de base (eng), puissance selon la rareté.
+const ULTPM = [0.6, 0.8, 1, 1.1, 1.3]; // puissance par rareté (les ultimes d'origine restent à ×1)
+const RULT2 = [
+  // humain
+  { id:'u_h_poing',   race:'humain', rar:0, n:'Coup de poing franc',  ico:'👊', eng:'u_titan',    c:'#d8b88a', d:'Un direct du droit : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_h_rafale',  race:'humain', rar:0, n:'Rafale de coups',      ico:'🥊', eng:'u_tempete',  c:'#c9d6e0', d:'4 coups enchaînés à toute vitesse.' },
+  { id:'u_h_foudre',  race:'humain', rar:1, n:'Décharge d’énergie',   ico:'⚡', eng:'u_jugement', c:'#ffe98a', d:'Une décharge qui étourdit l’adversaire.' },
+  { id:'u_h_braise',  race:'humain', rar:1, n:'Boule incandescente',  ico:'🔥', eng:'u_pluie',    c:'#ff9a5a', d:'Une masse de feu s’abat sur l’adversaire : dégâts et brûlure.' },
+  { id:'u_h_apoc',    race:'humain', rar:4, n:'Apocalypse',           ico:'☄️', eng:'u_pluie',    c:'#ff5a2a', d:'Le ciel entier s’embrase : dégâts énormes et brûlure.' },
+  // robot
+  { id:'u_r_calib',   race:'robot', rar:0, n:'Tir de calibrage',      ico:'🔫', eng:'u_tempete',  c:'#b8c8d8', d:'4 tirs enchaînés à toute vitesse.' },
+  { id:'u_r_sonde',   race:'robot', rar:0, n:'Choc de sonde',         ico:'🔩', eng:'u_titan',    c:'#a8b4c0', d:'Un impact mécanique : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_r_statique',race:'robot', rar:1, n:'Décharge statique',     ico:'🔌', eng:'u_jugement', c:'#9fe8ff', d:'Une décharge électrique qui étourdit l’adversaire.' },
+  { id:'u_r_cryo',    race:'robot', rar:1, n:'Jet cryogénique',       ico:'🧊', eng:'u_zero',     c:'#9fdcff', d:'Un jet d’azote : dégâts de givre et l’adversaire est gelé.' },
+  { id:'u_r_marteau', race:'robot', rar:2, n:'Marteau hydraulique',   ico:'🔨', eng:'u_titan',    c:'#8fa8c0', d:'Un coup écrasant : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_r_missile', race:'robot', rar:2, n:'Missiles à tête chercheuse', ico:'🚀', eng:'u_pluie', c:'#ff9a6a', d:'Une volée de missiles : dégâts et brûlure.' },
+  { id:'u_r_armag',   race:'robot', rar:4, n:'Protocole Armageddon',  ico:'☢️', eng:'u_pluie',    c:'#ff5a3a', d:'Tous les systèmes d’armes tirent : dégâts énormes et brûlure.' },
+  { id:'u_r_fusion',  race:'robot', rar:4, n:'Cœur de fusion',        ico:'🔆', eng:'u_phenix',   c:'#ffd27a', d:'Le réacteur te régénère largement et embrase l’adversaire.' },
+  // squelette
+  { id:'u_s_os',      race:'squelette', rar:0, n:'Coup d’os',         ico:'🦴', eng:'u_titan',    c:'#e8e0c8', d:'Un coup sec de tibia : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_s_cliquet', race:'squelette', rar:0, n:'Cliquetis furieux', ico:'💀', eng:'u_tempete',  c:'#d8d0b8', d:'4 coups d’os enchaînés à toute vitesse.' },
+  { id:'u_s_froid',   race:'squelette', rar:1, n:'Froid d’outre-tombe', ico:'🥶', eng:'u_zero',   c:'#a8e0ff', d:'Un souffle glacé : dégâts de givre et l’adversaire est gelé.' },
+  { id:'u_s_follet',  race:'squelette', rar:1, n:'Feu follet',        ico:'👻', eng:'u_pluie',    c:'#9fffd0', d:'Des flammes spectrales : dégâts et brûlure.' },
+  { id:'u_s_faux',    race:'squelette', rar:2, n:'Faux du trépas',    ico:'⚰️', eng:'u_titan',    c:'#c8b8ff', d:'Un fauchage mortel : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_s_etreinte',race:'squelette', rar:2, n:'Étreinte spectrale',ico:'🫂', eng:'u_sang',     c:'#b8a0ff', d:'Un coup qui te rend toute la vie qu’il inflige.' },
+  { id:'u_s_damnes',  race:'squelette', rar:4, n:'Appel des damnés',  ico:'👹', eng:'u_tempete',  c:'#b070ff', d:'Les damnés surgissent : 4 coups enchaînés d’une violence rare.' },
+  { id:'u_s_resu',    race:'squelette', rar:4, n:'Résurrection impie',ico:'🕯️', eng:'u_phenix',   c:'#d8b0ff', d:'Les os se ressoudent : tu te soignes largement et tu embrases l’adversaire.' },
+  // orc
+  { id:'u_o_gourdin', race:'orc', rar:0, n:'Coup de gourdin',         ico:'🏏', eng:'u_titan',    c:'#c89a5a', d:'Un énorme coup de gourdin : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_o_jet',     race:'orc', rar:0, n:'Jets de haches',          ico:'🪓', eng:'u_tempete',  c:'#c0c0b0', d:'4 haches lancées à toute vitesse.' },
+  { id:'u_o_bagarre', race:'orc', rar:1, n:'Bagarre de taverne',      ico:'🍺', eng:'u_tempete',  c:'#e0a050', d:'Tout le monde cogne : 4 coups enchaînés.' },
+  { id:'u_o_totem',   race:'orc', rar:1, n:'Totem de braise',         ico:'🗿', eng:'u_pluie',    c:'#ff8a3a', d:'Le totem crache le feu : dégâts et brûlure.' },
+  { id:'u_o_berserk', race:'orc', rar:2, n:'Berserk',                 ico:'😡', eng:'u_fureur',   c:'#ff4a3a', d:'2 tours : dégâts +35 % et vol de vie.' },
+  { id:'u_o_boucliers',race:'orc',rar:2, n:'Mur de boucliers',        ico:'🛡️', eng:'u_mur',      c:'#b89a6a', d:'Le clan fait bloc : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
+  { id:'u_o_seigneur',race:'orc', rar:4, n:'Seigneur de guerre',      ico:'👑', eng:'u_titan',    c:'#ff7a3c', d:'Le coup du chef : jamais esquivé ni paré, toujours critique, et d’une puissance terrible.' },
+  { id:'u_o_haches',  race:'orc', rar:4, n:'Tempête de haches',       ico:'⚔️', eng:'u_tempete',  c:'#ffb060', d:'Un ouragan de haches : 4 coups enchaînés, plus puissants.' },
+  // golem
+  { id:'u_g_poing',   race:'golem', rar:0, n:'Poing de pierre',       ico:'🪨', eng:'u_titan',    c:'#a89a8a', d:'Un coup de roc : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_g_eboulis', race:'golem', rar:0, n:'Éboulis',               ico:'⛰️', eng:'u_tempete',  c:'#9a948a', d:'Une pluie de cailloux : 4 coups enchaînés.' },
+  { id:'u_g_lave',    race:'golem', rar:1, n:'Coulée de lave',        ico:'🌋', eng:'u_pluie',    c:'#ff8a4a', d:'La lave jaillit : dégâts et brûlure.' },
+  { id:'u_g_gel',     race:'golem', rar:1, n:'Gel de roche',          ico:'🧊', eng:'u_zero',     c:'#a8d0e0', d:'La pierre givre : dégâts de froid et l’adversaire est gelé.' },
+  { id:'u_g_cristal', race:'golem', rar:2, n:'Carapace de cristal',   ico:'💎', eng:'u_mur',      c:'#9fe0ff', d:'Une carapace de cristal : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
+  { id:'u_g_ecrase',  race:'golem', rar:2, n:'Écrasement',            ico:'🗻', eng:'u_sang',     c:'#8a7a6a', d:'Un coup écrasant qui te rend toute la vie qu’il inflige.' },
+  { id:'u_g_montagne',race:'golem', rar:4, n:'Montagne vivante',      ico:'🏔️', eng:'u_mur',      c:'#b8b8b0', d:'Tu deviens montagne : pendant 2 à 3 tours, tu subis 40 % de dégâts en moins.' },
+  { id:'u_g_cata',    race:'golem', rar:4, n:'Cataclysme tellurique', ico:'🌍', eng:'u_pluie',    c:'#ff6a2a', d:'La terre s’ouvre : dégâts énormes et brûlure.' },
+  // élémentaire
+  { id:'u_e_etincelle',race:'elem', rar:0, n:'Étincelle',             ico:'✨', eng:'u_jugement', c:'#fff0a0', d:'Une étincelle qui étourdit l’adversaire.' },
+  { id:'u_e_souffle', race:'elem', rar:0, n:'Souffle glacé',          ico:'🌬️', eng:'u_zero',     c:'#c8ecff', d:'Un souffle de givre : l’adversaire est gelé.' },
+  { id:'u_e_braise',  race:'elem', rar:1, n:'Braise astrale',         ico:'🔥', eng:'u_pluie',    c:'#ffb070', d:'Une braise venue des étoiles : dégâts et brûlure.' },
+  { id:'u_e_lumiere', race:'elem', rar:1, n:'Lumière apaisante',      ico:'🌤️', eng:'u_phenix',   c:'#fff0c0', d:'Tu te soignes et tu embrases l’adversaire.' },
+  { id:'u_e_globulaire',race:'elem',rar:2,n:'Foudre globulaire',      ico:'🔮', eng:'u_jugement', c:'#d8c0ff', d:'Une sphère de foudre qui étourdit l’adversaire.' },
+  { id:'u_e_comete',  race:'elem', rar:2, n:'Comète',                 ico:'☄️', eng:'u_pluie',    c:'#ffc0a0', d:'Une comète s’écrase : dégâts et brûlure.' },
+  { id:'u_e_bigbang', race:'elem', rar:4, n:'Big bang',               ico:'💥', eng:'u_pluie',    c:'#ffe0ff', d:'Tout commence par une explosion : dégâts énormes et brûlure.' },
+  { id:'u_e_trou',    race:'elem', rar:4, n:'Trou noir',              ico:'🕳️', eng:'u_sang',     c:'#8a60d0', d:'Un coup qui aspire tout et te rend toute la vie qu’il inflige.' }
+];
+for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
@@ -1967,9 +2023,9 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${v.d}${o.lv ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:o.lv ? o.lv + 1 : rarOf(o.id) }; }
-  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? o.to + 1 : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
-  if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
+  if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv > 1 ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
 }
@@ -1978,7 +2034,7 @@ function activeCombos(b){ return COMBOS.filter(c => b.sk.includes(c.a) && b.sk.i
 function makeRival(lvl){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx).split(' ')[0], sx);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
-  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
+  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; return b;
 }
 
@@ -4978,7 +5034,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.84', b:'10/12 23:17' };
+const APP_VER = { v:'v1.85', b:'10/12 23:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6743,7 +6799,7 @@ const DUN = [
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
-  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
+  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable ; déjà possédé, il monte d’un niveau.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
 const dunMax = (dk, b) => Math.min(DUNN(dk), ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
@@ -6769,10 +6825,11 @@ function dunDraw(b, dk, L, taken){
   const wp = L => { let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1]; };
   try {
     if (dk.ult) {
-      const lv = wr(sh(DUNU[L - 1])) + 1, ul = b.sk.find(k => SK[k] && SK[k].ult);
-      const C = ULTIDS.filter(k => okRace(rc, k) && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && (!b.sk.includes(k) || lvOf(b, k) < lv));
-      if (!C.length) return singleStat(b);
-      const id = wp(C);
+      const ul = b.sk.find(k => SK[k] && SK[k].ult), t = wr(sh(DUNT[L - 1])); // mêmes raretés que les autres donjons, mais un ultime propre à la classe du cogneur
+      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && (!b.sk.includes(k) || lvOf(b, k) < 3));
+      if (!pool.length) return singleStat(b);
+      let id = null; for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(k => rarOf(k) === u); if (C.length) { id = C[(rnd()*C.length) | 0]; break; } }
+      const lv = b.sk.includes(id) ? lvOf(b, id) + 1 : 1;
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
@@ -6786,7 +6843,7 @@ const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
   DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !SK[id].bst && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
-  if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
+  if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || f.sk.some(isPet))), 1);
   DUNOK = false;
   const m = (dk.ult ? DUNP.su : DUNP.sm)[L - 1]; // réglé pour qu'un cogneur au niveau requis réussisse environ une fois sur deux
   return m < 1 ? scaleRival(f, m) : f;
@@ -6875,7 +6932,7 @@ function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now);
   return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue et 6 h sans jeton.</b></p></div>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
-    const rows = dunNums(dk).map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
+    const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
     const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir · niv. ${x.dunRe[dk.k]}</small></button>` : '').join('');
     const best = st.roster.reduce((m, x) => { const I = dunInfo(dk, x); if (I.why) return m; const p = dunEst(dk, x, I.L).p; return m == null || p > m ? p : m; }, null);
