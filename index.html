@@ -1190,11 +1190,17 @@ const FUSR = [
   { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:16, k:2.27,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
   { id:'f_plasma',     race:'robot', a:'r_laser', b:'eclair', n:'Canon à plasma', ev:'bolt', fx:'fire', c:24, k:3.2, sn:0.3, col:'#ff7a4a', d:'Le rayon laser chargé d’électricité : très gros dégâts, et 30 % de chance d’assommer.' },
   { id:'f_bombemp',    race:'robot', a:'r_emp',   b:'bombe',  n:'Bombe à EMP',    ev:'bomb', fx:'bolt', c:18, k:2.4, sn:0.8, pets:[6, 10], col:'#7fe3ff', d:'Une bombe qui grille l’électronique : 80 % de chance d’assommer, animaux malmenés.' },
+  { id:'f_peste',      race:'squelette', a:'s_spectre', b:'s_malediction', n:'Peste noire', ev:'bomb', fx:'tox', c:20, k:2.7, tx:1, sn:0.3, pets:[5, 9], col:'#9be15d', d:'Une vague de peste : dégâts, poison, et 30 % de chance d’assommer.' },
+  { id:'f_effroi',     race:'squelette', a:'s_hurlement', b:'s_spectre', n:'Cri du revenant', ev:'ice', fx:'vamp', c:18, k:2.5, fz:1, col:'#c8b8ff', d:'Un cri d’outre-tombe : gros dégâts et gel garanti.' },
+  { id:'f_avalanche',  race:'orc', a:'o_rocher', b:'o_rugissement', n:'Avalanche', ev:'meteor', c:26, k:3.6, sn:0.6, once:1, col:'#a07a4a', d:'Une avalanche de rochers : énormes dégâts, 60 % de chance d’assommer. Une fois par combat.' },
+  { id:'f_gazorc',     race:'orc', a:'o_marmite', b:'o_rugissement', n:'Gaz de guerre', ev:'bomb', fx:'gas', c:18, k:2.5, tx:1, sn:0.5, pets:[4, 8], col:'#c8e86a', d:'Un nuage nauséabond : poison et 50 % de chance d’assommer.' },
+  { id:'f_eruption',   race:'golem', a:'g_eboulement', b:'g_magma', n:'Éruption', ev:'meteor', fx:'fire', c:28, k:3.8, bn:1, once:1, col:'#ff7a1a', d:'Le sol explose : énormes dégâts et brûlure. Une fois par combat.' },
+  { id:'f_racines',    race:'golem', a:'g_lierre', b:'g_eboulement', n:'Racines de roc', ev:'tornado', fx:'tox', c:20, k:2.8, fz:1, sn:0.3, col:'#7fa05a', d:'Des racines de pierre emprisonnent l’adversaire : gel garanti, 30 % d’assommer.' },
 ];
 const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
 const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }]));
 Object.assign(SK, FUSSK); for (const id in FUSSK) UPG[id] = SPM;
-Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛', f_plasma:'🔆', f_bombemp:'📡' });
+Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛', f_plasma:'🔆', f_bombemp:'📡', f_peste:'🤢', f_effroi:'👻', f_avalanche:'🏔️', f_gazorc:'☁️', f_eruption:'🌋', f_racines:'🌿' });
 const isFus = id => !!(SK[id] && SK[id].fus);
 // éléments qui peuvent imprégner une arme ou un animal
 const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
@@ -1262,9 +1268,18 @@ for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
   humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et tous les animaux.', st:{}, good:['✨ Toute la magie : feu, givre, poison, tornade, météore…','🐾 Les animaux : chat, chien, loup, ours…','💚 Soins, vampirisme, renaissance du phénix'], bad:['Aucun bonus de départ'], t:[] },
-  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], agi:2, hpm:0.84, d:'Mécanique et précis : électricité, missiles, blindage.',
+  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], agi:2, hpm:0.84, dm:0.9, d:'Mécanique et précis : électricité, missiles, blindage.',
     st:{ hp:[-0.42, '−16 %'], agi:[0.5, '+2'] }, good:['🔥 Insensible à la brûlure','☠️ Insensible au poison','⚡ Électricité : éclair, rayon laser, EMP, missiles','🛸 Des drones à la place des animaux','🔧 Des armes de robot'], bad:['💚 Ni soin ni vampirisme','❄️ Pas de givre, de feu, de poison ni de tornade'], t:[],
     ok:['eclair','bombe','u_titan','u_mur','u_meute'] },
+  squelette:{ n:'Squelette', i:'💀', lvl:13, ready:true, imm:['tox'], agi:1, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
+    st:{ hp:[-0.3, '−12 %'], agi:[0.25, '+1'] }, good:['☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
+    ok:['ombre','u_mur','u_meute'] },
+  orc:{ n:'Orc', i:'👹', lvl:17, ready:true, str:2, agi:-1, dm:0.85, d:'Brute des collines : force, rage et gros rochers.',
+    st:{ str:[0.5, '+2'], agi:[-0.25, '−1'] }, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
+    ok:['bombe','u_titan','u_fureur','u_meute'] },
+  golem:{ n:'Golem', i:'🗿', lvl:22, ready:true, imm:['tox'], str:1, hpm:1.25, spm:0.7, dm:0.88, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
+    st:{ hp:[0.6, '+25 %'], str:[0.25, '+1'], spd:[-0.6, '−30 %'] }, good:['🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
+    ok:['u_titan','u_mur','u_meute'] },
 };
 const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
 const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
@@ -1272,27 +1287,72 @@ const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.5, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 50 % de chance d’assommer l’adversaire, et ses animaux encaissent.' },
   { id:'r_missile', race:'robot', n:'Salve de missiles', ev:'bomb', fx:'fire', c:17, k:2.15, bn:1, pets:[4, 8], col:'#ffb04a', w:3, ico:'🚀', d:'Une salve de missiles : dégâts, brûlure, et ses animaux sont malmenés.' },
 ];
+RSP.push(
+  { id:'s_spectre',    race:'squelette', n:'Éclat spectral',     ev:'ice',  fx:'vamp', c:15, k:2.3, sn:0.25, col:'#c8b8ff', w:9, ico:'👻', d:'Un éclat de l’au-delà : dégâts, et 25 % de chance d’assommer.' },
+  { id:'s_malediction',race:'squelette', n:'Malédiction',        ev:'bomb', fx:'tox',  c:10, k:1.7, tx:1, pets:[4, 8], col:'#9be15d', w:6, ico:'🪦', d:'Une malédiction empoisonne l’adversaire, et ses animaux souffrent.' },
+  { id:'s_hurlement',  race:'squelette', n:'Hurlement des morts',ev:'bomb', fx:'ice',  c:10, k:1.6, fz:1, once:1, col:'#9fe3ff', w:3, ico:'😱', d:'Un hurlement d’effroi : l’adversaire est gelé. Une fois par combat.' },
+  { id:'o_rocher',     race:'orc', n:'Rocher jeté',      ev:'meteor', c:20, k:3.0, sn:0.35, once:1, col:'#a07a4a', w:5, ico:'🪨', d:'Un énorme rocher s’abat : gros dégâts, 35 % de chance d’assommer. Une fois par combat.' },
+  { id:'o_rugissement',race:'orc', n:'Rugissement',      ev:'bomb', fx:'bolt', c:10, k:1.5, sn:0.45, pets:[6, 10], col:'#ff9a5a', w:8, ico:'🗣️', d:'Un cri qui secoue le champ de bataille : 45 % de chance d’assommer, ses animaux fuient.' },
+  { id:'o_marmite',    race:'orc', n:'Marmite du gobelin',ev:'bomb', fx:'gas',  c:12, k:1.9, tx:1, pets:[3, 6], col:'#9be15d', w:6, ico:'🍲', d:'Une potion douteuse : dégâts et poison.' },
+  { id:'g_eboulement', race:'golem', n:'Éboulement',     ev:'meteor', c:22, k:3.2, sn:0.5, once:1, col:'#9a9a96', w:4, ico:'⛰️', d:'Un pan de montagne s’effondre : gros dégâts, 50 % de chance d’assommer. Une fois par combat.' },
+  { id:'g_lierre',     race:'golem', n:'Lierre étouffant', ev:'tornado', fx:'tox', c:12, k:1.9, fz:1, col:'#5fa84a', w:8, ico:'🌿', d:'Des lianes entravent l’adversaire : il est immobilisé et perd son tour.' },
+  { id:'g_magma',      race:'golem', n:'Jet de magma',     ev:'fire', fx:'fire', c:16, k:2.4, bn:1, col:'#ff7a1a', w:8, ico:'🌋', d:'De la lave en fusion : dégâts et brûlure.' },
+);
 const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), sous un autre nom
   { id:'r_blind',  race:'robot', alias:'pierre', n:'Blindage',    w:10, c:'#9db3c7', ico:'🛡️', d:'Plaques d’acier : −25 % de dégâts sur tous les coups reçus.' },
   { id:'r_surcad', race:'robot', alias:'rage',   n:'Surcadence',  w:8,  c:'#ff7a4a', ico:'⚙️', d:'Sous 40 % de vie, le processeur s’emballe : dégâts ×1,5.' },
-  { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:2,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 35 % de vie.' },
+  { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:0.5,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 35 % de vie.' },
+  { id:'s_armure',  race:'squelette', alias:'pierre', n:'Armure d’os',     w:10, c:'#e8e0c8', ico:'🦴', d:'Une carapace d’os : −25 % de dégâts sur tous les coups reçus.' },
+  { id:'s_fureur',  race:'squelette', alias:'rage',   n:'Fureur macabre',  w:8,  c:'#c8b8ff', ico:'☠️', d:'Sous 40 % de vie, les morts se déchaînent : dégâts ×1,5.' },
+  { id:'s_revient', race:'squelette', alias:'phenix', n:'Reconstitution',  w:0.5,  c:'#f1ead8', ico:'⚰️', d:'Une fois par combat, se reconstitue avec 35 % de vie.' },
+  { id:'o_peau',    race:'orc', alias:'pierre', n:'Peau épaisse',     w:10, c:'#8fbf6a', ico:'🟢', d:'Cuir d’orc : −25 % de dégâts sur tous les coups reçus.' },
+  { id:'o_fureur',  race:'orc', alias:'rage',   n:'Fureur d’orc',     w:8,  c:'#ff7a4a', ico:'😠', d:'Sous 40 % de vie, l’orc devient fou de rage : dégâts ×1,5.' },
+  { id:'o_vengeance',race:'orc', alias:'contre', n:'Vengeance',        w:6,  c:'#ffb02e', ico:'💢', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
+  { id:'g_granit',  race:'golem', alias:'pierre', n:'Peau de granit',  w:10, c:'#9a9a96', ico:'🪨', d:'Une écorce de granit : −25 % de dégâts sur tous les coups reçus.' },
+  { id:'g_colere',  race:'golem', alias:'rage',   n:'Colère tellurique',w:8, c:'#ff7a1a', ico:'🌋', d:'Sous 40 % de vie, le golem se fissure et cogne plus fort : dégâts ×1,5.' },
+  { id:'g_eclats',  race:'golem', alias:'contre', n:'Éclats de cristal',w:6, c:'#8fe0ff', ico:'💎', d:'Les coups reçus font jaillir des éclats : 30 % de riposte.' },
 ];
 const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
   { id:'r_clef',   race:'robot', n:'Clé à molette',      w:40, c:'#c9d3dc', dmg:5, tempo:1, parry:0.1, ico:'🔧', d:'Solide et polyvalente : +10 % de chance de parer.' },
   { id:'r_scie',   race:'robot', n:'Scie circulaire',    w:14, c:'#c9d3dc', dmg:3, tempo:0.7, crit:0.1, ico:'🪚', d:'Tourne à toute vitesse : frappe très souvent, +10 % de critiques.' },
   { id:'r_pince',  race:'robot', n:'Pince hydraulique',  w:5,  c:'#ffb02e', dmg:8, tempo:1.15, stun:0.2, ico:'🦀', d:'Écrase : 20 % de chance d’étourdir.' },
   { id:'r_canon',  race:'robot', n:'Bras-canon',         w:3,  c:'#ff7a4a', dmg:6, tempo:1.1, reach:true, ico:'🔫', d:'Tire de loin : l’adversaire ne peut pas riposter.' },
+  { id:'s_femur',  race:'squelette', n:'Fémur',             w:40, c:'#f1ead8', dmg:4, tempo:0.85, parry:0.08, ico:'🦴', d:'Léger et rapide : +8 % de chance de parer.' },
+  { id:'s_sabre',  race:'squelette', n:'Sabre d’abordage',  w:14, c:'#cfd8e0', dmg:5, tempo:0.9, crit:0.12, ico:'🏴‍☠️', d:'Une lame de pirate : +12 % de critiques.' },
+  { id:'s_faux',   race:'squelette', n:'Faux',              w:5,  c:'#cfd8e0', dmg:9, tempo:1.2, pierce:true, ico:'🌾', d:'Fauche tout : ses coups ne peuvent pas être bloqués.' },
+  { id:'s_crane',  race:'squelette', n:'Crâne maudit',      w:3,  c:'#c8b8ff', dmg:6, tempo:1.1, stun:0.25, ico:'💀', d:'25 % de chance d’étourdir.' },
+  { id:'o_massue', race:'orc', n:'Massue cloutée',    w:30, c:'#c58a4a', dmg:8, tempo:1.2, stun:0.12, ico:'🏏', d:'12 % de chance d’étourdir.' },
+  { id:'o_machette',race:'orc', n:'Machette',         w:30, c:'#cfd8e0', dmg:4, tempo:0.8, crit:0.1, ico:'🔪', d:'Rapide : +10 % de critiques.' },
+  { id:'o_hache',  race:'orc', n:'Grande hache',      w:4,  c:'#cfd8e0', dmg:11, tempo:1.25, ico:'🪓', d:'Des coups énormes.' },
+  { id:'o_os',     race:'orc', n:'Os de géant',       w:5,  c:'#f1ead8', dmg:6, tempo:1.05, pierce:true, ico:'🍖', d:'Ses coups ne peuvent pas être bloqués.' },
+  { id:'g_bloc',   race:'golem', n:'Bloc de pierre',  w:30, c:'#9a9a96', dmg:9, tempo:1.3, stun:0.15, ico:'🪨', d:'15 % de chance d’étourdir.' },
+  { id:'g_pioche', race:'golem', n:'Pioche',          w:30, c:'#cfd8e0', dmg:6, tempo:1, ico:'⛏️', d:'Solide et régulière.' },
+  { id:'g_tronc',  race:'golem', n:'Tronc d’arbre',   w:8,  c:'#8b5a2b', dmg:8, tempo:1.2, ico:'🌳', d:'Un arbre arraché : de gros coups.' },
+  { id:'g_cristal',race:'golem', n:'Lame de cristal', w:3,  c:'#8fe0ff', dmg:5, tempo:0.9, crit:0.2, ico:'💎', d:'Tranchante : +20 % de critiques.' },
 ];
-for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; for (const q of ['crit','parry','stun','reach']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
+for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; for (const q of ['crit','parry','stun','reach','pierce']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
 const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutien) que les animaux
   { id:'r_drone',    race:'robot', n:'Drone d’attaque', role:'A', w:18, c:'#7fe3ff', pet:{ hp:12, dmg:4, agi:6, spd:7 }, k:0.68, ico:'🛸', d:'Un petit drone armé qui tire sur l’adversaire (12 PV).' },
   { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon (24 PV).' },
   { id:'r_bouclier', race:'robot', n:'Drone bouclier',  role:'D', w:9,  c:'#8fc0ff', pet:{ hp:30, dmg:3, agi:2, spd:4 }, k:0.78, ico:'🔰', d:'Un disque blindé qui se met devant toi (30 PV).' },
   { id:'r_leurre',   race:'robot', n:'Drone tactique',  role:'S', w:6,  c:'#f08a3c', pet:{ hp:10, dmg:2, agi:9, spd:7 }, k:0.62, ico:'🎯', d:'Un drone d’analyse : il affûte tes réglages (10 PV).' },
+  { id:'s_chien',  race:'squelette', n:'Chien squelette', role:'A', w:18, c:'#efe8d4', pet:{ hp:13, dmg:4, agi:6, spd:6 }, k:0.52, t:'dog', cl:'#efe8d4', ico:'🦴', d:'Un chien d’os qui mord sans faim (13 PV).' },
+  { id:'s_chien2', race:'squelette', n:'Loup spectral',   role:'A', w:3,  c:'#c8b8ff', pet:{ hp:24, dmg:7, agi:8, spd:7 }, k:0.64, t:'wolf', cl:'#b8a8e8', ico:'🐺', d:'Un loup fantôme rapide et mordant (24 PV).' },
+  { id:'s_garde',  race:'squelette', n:'Sanglier d’os',   role:'D', w:9,  c:'#e8e0c8', pet:{ hp:32, dmg:4, agi:2, spd:3 }, k:0.8, t:'boar', cl:'#e8e0c8', ico:'⚰️', d:'Un sanglier de squelette qui encaisse (32 PV).' },
+  { id:'s_chat',   race:'squelette', n:'Chat spectral',   role:'S', w:6,  c:'#8a63c8', pet:{ hp:9, dmg:2, agi:10, spd:7 }, k:0.44, t:'cat', cl:'#5b3a8c', ico:'👻', d:'Un chat fantôme qui renforce ta force (9 PV).' },
+  { id:'o_loup',   race:'orc', n:'Loup des collines', role:'A', w:12, c:'#9aa3ad', pet:{ hp:22, dmg:6, agi:7, spd:7 }, k:0.64, t:'wolf', cl:'#6b6f75', ico:'🐺', d:'Le compagnon des chevaucheurs (22 PV).' },
+  { id:'o_sanglier',race:'orc', n:'Sanglier de guerre',role:'D', w:5,  c:'#8a5a3c', pet:{ hp:44, dmg:7, agi:2, spd:3 }, k:0.82, t:'boar', ico:'🐗', d:'Il charge et encaisse à ta place (44 PV).' },
+  { id:'o_squig',  race:'orc', n:'Squig',             role:'S', w:6,  c:'#6a9a3a', pet:{ hp:12, dmg:3, agi:8, spd:6 }, k:0.46, t:'cat', cl:'#6a9a3a', ico:'👾', d:'Une boule verte à dents qui t’enrage (12 PV).' },
+  { id:'o_ogre',   race:'orc', n:'Ogre',              role:'D', w:0.4, c:'#5f7a4a', pet:{ hp:80, dmg:12, agi:2, spd:3 }, k:0.9, t:'bear', cl:'#5f7a4a', big:true, ico:'👹', d:'Un ogre énorme : il encaisse tout et frappe fort (80 PV).' },
+  { id:'g_pierre', race:'golem', n:'Élémentaire de pierre', role:'A', w:12, c:'#9a9a96', pet:{ hp:20, dmg:5, agi:2, spd:3 }, k:0.7, t:'boar', cl:'#9a9a96', ico:'🗿', d:'Un caillou vivant qui cogne (20 PV).' },
+  { id:'g_lave',   race:'golem', n:'Chien de lave',     role:'A', w:5,  c:'#d0602a', pet:{ hp:18, dmg:6, agi:6, spd:6 }, k:0.55, t:'dog', cl:'#d0602a', ico:'🌋', d:'Un chien de magma, rapide et brûlant (18 PV).' },
+  { id:'g_cerf',   race:'golem', n:'Cerf de mousse',    role:'S', w:6,  c:'#6a8a4a', pet:{ hp:16, dmg:2, agi:7, spd:5 }, k:0.5, t:'deer', cl:'#6a8a4a', ico:'🦌', d:'Un cerf couvert de mousse qui te donne de la force (16 PV).' },
+  { id:'g_mur',    race:'golem', n:'Mur de roche',      role:'D', w:0.5, c:'#76766f', pet:{ hp:70, dmg:9, agi:1, spd:2 }, k:0.9, t:'bear', cl:'#76766f', big:true, ico:'⛰️', d:'Une masse de roche qui encaisse tout (70 PV).' },
 ];
-const PBEH = { r_leurre:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
-for (const r of RPETS) { SK[r.id] = { n:r.n, k:'Drone', w:r.w, c:r.c, pet:r.pet, race:r.race, d:r.d }; PETROLE[r.id] = r.role; UPG[r.id] = [1, 2, 3]; ICO[r.id] = r.ico; }
+const PBEH = { r_leurre:'biche', s_chat:'biche', o_squig:'biche', g_cerf:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
+for (const r of RPETS) { SK[r.id] = { n:r.n, k:r.race === 'robot' ? 'Drone' : 'Compagnon', w:r.w, c:r.c, pet:r.pet, race:r.race, d:r.d }; PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); UPG[r.id] = [1, 2, 3]; ICO[r.id] = r.ico; }
 for (const r of RSP) {
+  if (r.once) ONCE.push(r.id);
   SK[r.id] = { n:r.n, k:'Technique', w:r.w, c:r.col, race:r.race, d:`${r.d} Lancé en plus de son coup normal.` };
   FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id);
 }
@@ -1411,7 +1471,7 @@ function lookFor(name, sex, seed, race){
 function newFighter(name, sex, seed, race){
   const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, sk:[], look:lookFor(name, sex, seed, race) };
   for (let i = 0; i < 6; i++) b[pick(['str','agi','spd'])]++;
-  if (race && RACES[race] && RACES[race].agi) b.agi += RACES[race].agi;
+  if (race && RACES[race]) for (const q of ['str', 'agi', 'spd']) if (RACES[race][q]) b[q] += RACES[race][q];
   b.sk.push(firstPerk(b));
   return b;
 }
@@ -1423,7 +1483,7 @@ function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
   const P = {}; for (const k of STATK) P[k] = { base:b[k], total:b[k], parts:[] };
   const add = (k, id, v) => { if (v) { P[k].parts.push({ id, v }); P[k].total += v; } };
-  { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); }
+  { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); if (rc && rc.spm) add('spd', raceOf(b), Math.round(P.spd.total*rc.spm) - P.spd.total); }
   if (has('hercule')) add('str', 'hercule', up(P.str.total) - P.str.total);
   if (has('felin')) add('agi', 'felin', up(P.agi.total) - P.agi.total);
   if (has('vif')) add('spd', 'vif', up(P.spd.total) - P.spd.total);
@@ -1568,7 +1628,7 @@ function simulate(A, B){
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak; if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -1804,7 +1864,7 @@ function simulateMelee(TA, TB){
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak; if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -2531,7 +2591,8 @@ function shuriken(r, col = c => c){
 }
 // Animaux : chien, bouc, renard, loup, sanglier (même squelette, pièces différentes)
 const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.map(r => [r.id, r.k])) };
-const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer' };
+const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.filter(r => r.t).map(r => [r.id, r.t])) };
+const PETC = Object.fromEntries(RPETS.filter(r => r.cl).map(r => [r.id, r.cl]));
 const RPETD = { r_drone:'a', r_drone2:'b', r_bouclier:'s', r_leurre:'t' };
 function drawDrone(p, now){
   const kd = RPETD[p.id], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
@@ -2550,7 +2611,7 @@ function drawPet(p, now){
   if (p.alpha < 0.01) return;
   if (RPETD[p.id]) { drawDrone(p, now); return; }
   const id = p.id, k = p.k, T = PETT[id] || 'dog', boar = T === 'boar', grz = T === 'bear', bear = boar || grz, tab = T === 'cat', cat = T === 'wolf' || tab, goat = T === 'goat', fox = T === 'fox', deer = T === 'deer';
-  const baseC = deer ? '#c79a63' : grz ? '#6b4a32' : boar ? '#5a3b2a' : tab ? '#e09a48' : cat ? '#7d8590' : goat ? '#e8e2d4' : fox ? '#d9772e' : '#c98b4f';
+  const baseC = PETC[id] || (deer ? '#c79a63' : grz ? '#6b4a32' : boar ? '#5a3b2a' : tab ? '#e09a48' : cat ? '#7d8590' : goat ? '#e8e2d4' : fox ? '#d9772e' : '#c98b4f');
   const col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c;
   const body = col(baseC), dark = col(shade(baseC, -0.3)), light = col(shade(baseC, 0.3));
   const legH = deer ? 30 : bear ? 26 : cat ? 24 : 22, by = -(legH + (bear ? 18 : 11)), rx = bear ? 40 : cat ? 38 : 30, ry = bear ? 24 : cat ? 12 : deer ? 12 : 15;
@@ -2972,6 +3033,7 @@ const ROB = [ // 3 modèles de robot : classique, ménager, combat
 const glowF = (c, b, fn) => { g.save(); g.shadowColor = c; g.shadowBlur = b; fn(); g.restore(); };
 const RDRAW = {
   robot:{
+    tw(L){ return ROB[L.rv || 0].tw; },
     leg(L, col, far){ const o = ROB[L.rv || 0], fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
       rr(-o.lw/2, 0, o.lw, 42, o.lr); fc(far ? o.d : o.c); rr(-o.lw/2 - 2, 31, o.lw + 12, 11, 4); fc(far ? shade(o.boot, -0.2) : o.boot); },
     arm(L, col, front, hb){ const o = ROB[L.rv || 0], aw = o.aw + hb*2, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
@@ -3306,9 +3368,113 @@ function headFxF(fx){
   if (fx.felin) { g.strokeStyle = 'rgba(40,20,20,.75)'; g.lineWidth = 2; g.beginPath(); for (const sx of [-1, 1]) for (const y of [4, 8]) { g.moveTo(sx*11, y - 1); g.lineTo(sx*18, y); } g.stroke(); g.strokeStyle = INK; }
   if (fx.rage) { g.strokeStyle = '#e23b3b'; g.lineWidth = 2.4; const cx = 11, cy = -13; for (let i = 0; i < 4; i++) { const a = i*Math.PI/2; g.beginPath(); g.arc(cx + Math.cos(a + Math.PI/4)*4.5, cy + Math.sin(a + Math.PI/4)*4.5, 2.6, a + Math.PI*0.75, a + Math.PI*1.75); g.stroke(); } g.strokeStyle = INK; }
 }
+
+// ----- Squelette : os, orbites, côtes (3 modèles : classique, pirate, nécromancien)
+const boneOf = L => L.rv === 2 ? '#d9d2c0' : '#f1ead8';
+const polyF = (pts, c, st = true) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = c; g.fill(); if (st) g.stroke(); };
+RDRAW.squelette = {
+  tw(){ return 46; },
+  leg(L, col, far){ const b = boneOf(L); g.fillStyle = col(far ? shade(b, -0.18) : b); rr(-5, 0, 10, 38, 5); g.fill(); g.stroke(); ell(-6, 2, 7, 7); g.fill(); g.stroke(); ell(6, 2, 7, 7); g.fill(); g.stroke(); rr(-12, 34, 24, 9, 4); g.fill(); g.stroke(); },
+  arm(L, col, front, hb){ const b = boneOf(L); g.fillStyle = col(front ? b : shade(b, -0.18)); rr(-5 - hb, -2, 10 + hb*2, 32, 5); g.fill(); g.stroke(); ell(0, 32, 9 + hb, 9 + hb); g.fill(); g.stroke(); },
+  shoulder(L, col, x, front, hb){ const b = boneOf(L); ell(x, -92, 8.5 + hb, 8.5 + hb); g.fillStyle = col(L.rv === 2 ? '#7a52b8' : front ? b : shade(b, -0.18)); g.fill(); g.stroke(); },
+  torso(L, col){ const b = boneOf(L), v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+    g.save(); g.translate(8, 0); g.lineWidth = 3;
+    if (v === 2) { polyF([[-30, -112], [30, -112], [40, -22], [-40, -22]], col('#5b3a8c')); g.save(); g.beginPath(); g.moveTo(-40, -26); g.lineTo(40, -26); g.lineWidth = 6; g.strokeStyle = col('#f2c14e'); g.stroke(); g.restore(); rr(-24, -112, 48, 10, 4); fc('#7a52b8'); }
+    else { rr(-22, -112, 44, 70, 10); fc('#241a2b'); g.beginPath(); g.moveTo(0, -112); g.lineTo(0, -44); g.lineWidth = 6; g.strokeStyle = col(b); g.stroke(); g.lineWidth = 3; g.strokeStyle = INK;
+      for (let i = 0; i < 4; i++) { const y = -102 + i*13, w = 20 - i*2; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(sd*w, y - 4, sd*w*0.9, y + 9); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3.4; g.strokeStyle = col(b); g.stroke(); } }
+      g.lineWidth = 3; g.strokeStyle = INK; rr(-18, -50, 36, 10, 5); fc(b);
+      if (v === 1) { rr(-24, -56, 48, 10, 3); fc('#7a3d12'); rr(-5, -58, 10, 14, 2); fc('#f2c14e'); } }
+    g.restore(); },
+  head(L, col, br){ const b = L.rv === 2 ? '#e6dfcc' : boneOf(L), v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+    g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round';
+    rr(-13, -127, 26, 14, 5); fc(b); g.save(); g.lineWidth = 2; for (const x of [-7, -2, 3, 8]) { g.beginPath(); g.moveTo(x, -127); g.lineTo(x, -114); g.stroke(); } g.restore();
+    ell(0, -143, 23, 25); fc(b);
+    for (const sd of [-1, 1]) { ell(sd*9, -146, 7.5, 8.5); g.fillStyle = v === 2 ? '#0c0710' : '#17110c'; g.fill(); if (v === 2) { g.save(); g.shadowColor = '#59e0ff'; g.shadowBlur = 12; ell(sd*9, -146, 3.4, 3.4); g.fillStyle = col('#59e0ff'); g.fill(); g.restore(); } }
+    polyF([[0, -138], [-3.4, -131], [3.4, -131]], '#17110c', false);
+    if (v === 1) { ell(-9, -146, 10, 10); fc('#17110c'); g.beginPath(); g.moveTo(-9, -156); g.lineTo(18, -176); g.moveTo(-9, -136); g.lineTo(-22, -122); g.lineWidth = 2; g.stroke(); g.lineWidth = 3;
+      g.beginPath(); g.moveTo(-24, -152); g.quadraticCurveTo(0, -182, 24, -152); g.lineTo(26, -160); g.quadraticCurveTo(0, -192, -26, -160); g.closePath(); fc('#d63a3a'); polyF([[22, -160], [38, -148], [30, -170]], col('#d63a3a')); polyF([[20, -158], [36, -166], [34, -140]], col('#b32a2a')); }
+    if (v === 2) { g.beginPath(); g.moveTo(-32, -118); g.quadraticCurveTo(-34, -178, 0, -184); g.quadraticCurveTo(34, -178, 32, -118); g.quadraticCurveTo(26, -126, 22, -138); g.quadraticCurveTo(0, -172, -22, -138); g.quadraticCurveTo(-26, -126, -32, -118); fc('#5b3a8c'); }
+    g.restore(); },
+};
+// ----- Orc : peau verte, défenses (orc, gobelin, brute)
+const ORCP = [{ sk:'#6aa84f', d:'#4f8a3a', pants:'#5b3f26' }, { sk:'#9bcf62', d:'#7fb04c', pants:'#7a5a3a' }, { sk:'#51714a', d:'#3f5a3a', pants:'#3a3030' }];
+RDRAW.orc = {
+  tw(){ return 56; },
+  leg(L, col, far){ const o = ORCP[L.rv || 0]; g.fillStyle = col(far ? shade(o.pants, -0.25) : o.pants); rr(-11, 0, 22, 42, 9); g.fill(); g.stroke(); g.fillStyle = col('#3a2418'); rr(-12, 34, 30, 11, 4); g.fill(); g.stroke(); },
+  arm(L, col, front, hb){ const o = ORCP[L.rv || 0], w = 12 + hb; g.fillStyle = col(front ? o.sk : o.d); rr(-w, -2, w*2, 33, 11); g.fill(); g.stroke(); g.fillStyle = col('#6b4423'); rr(-w, 18, w*2, 9, 3); g.fill(); g.stroke(); g.fillStyle = col(front ? o.sk : o.d); ell(0, 32, 13 + hb, 13 + hb); g.fill(); g.stroke(); },
+  shoulder(L, col, x, front, hb){ const o = ORCP[L.rv || 0]; ell(x, -92, 12 + hb, 12 + hb); g.fillStyle = col(front ? o.sk : o.d); g.fill(); g.stroke(); },
+  torso(L, col){ const o = ORCP[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+    g.save(); g.translate(8, 0); g.lineWidth = 3;
+    rr(-30, -114, 62, 72, 20); fc(o.sk); g.fillStyle = 'rgba(0,0,0,.16)'; ell(-12, -76, 7, 26); g.fill(); g.fillStyle = 'rgba(255,255,255,.14)'; ell(14, -86, 9, 12); g.fill();
+    rr(-30, -58, 62, 16, 6); fc(v === 1 ? '#8a5a2e' : v === 2 ? '#22262d' : '#6b4423'); polyF([[-12, -44], [12, -44], [8, -22], [-8, -22]], col(v === 1 ? '#c9a23a' : v === 2 ? '#5a4a3a' : '#8a5a2e'));
+    if (v === 2) { polyF([[-38, -108], [-30, -128], [-8, -114], [-12, -100]], col('#6b4423')); for (const [x, y] of [[-34, -122], [-24, -120], [-14, -112]]) polyF([[x - 3, y], [x + 3, y], [x, y - 11]], col('#cfd8e0')); }
+    g.restore(); },
+  head(L, col, br){ const o = ORCP[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+    g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round';
+    if (v === 0) {
+      for (const sd of [-1, 1]) polyF([[sd*22, -150], [sd*40, -158], [sd*24, -138]], col(o.sk));
+      ell(0, -140, 25, 25); fc(o.sk); g.beginPath(); g.moveTo(0, -164); g.quadraticCurveTo(10, -176, 4, -184); g.lineWidth = 6; g.stroke(); g.lineWidth = 3;
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*18, -158); g.lineTo(sd*4, -150); g.lineWidth = 4.5; g.stroke(); g.lineWidth = 3; ell(sd*9, -146, 4.6, 3.6); fc('#ffe14a'); ell(sd*9, -146, 1.6, 1.6); g.fillStyle = INK; g.fill(); }
+      rr(-14, -134, 28, 12, 6); fc(o.d); polyF([[-9, -131], [-5, -131], [-7, -148]], '#fff6e0'); polyF([[5, -131], [9, -131], [7, -148]], '#fff6e0');
+    } else if (v === 1) {
+      for (const sd of [-1, 1]) { polyF([[sd*20, -148], [sd*58, -170], [sd*22, -134]], col(o.sk)); polyF([[sd*26, -148], [sd*46, -160], [sd*26, -140]], col('#e79a8a'), false); }
+      ell(0, -139, 23, 22); fc(o.sk); polyF([[-20, -156], [0, -174], [20, -156], [14, -150], [-14, -150]], col('#b04a3a')); rr(-20, -158, 40, 6, 3); fc('#8a2f2f');
+      for (const sd of [-1, 1]) { ell(sd*9, -142, 6.6, 6.6); fc('#ffffff'); ell(sd*9 + 1, -141, 3, 3); g.fillStyle = INK; g.fill(); }
+      polyF([[-4, -140], [4, -140], [0, -126]], col('#86bd52')); g.beginPath(); g.moveTo(-12, -131); g.quadraticCurveTo(0, -120, 12, -131); g.lineWidth = 2.6; g.stroke(); g.lineWidth = 3;
+    } else {
+      for (const sd of [-1, 1]) polyF([[sd*24, -146], [sd*38, -150], [sd*26, -134]], col(o.sk));
+      rr(-28, -162, 56, 46, 20); fc(o.sk); polyF([[-4, -162], [4, -162], [7, -190], [-7, -190]], col('#d63a3a')); polyF([[-12, -160], [-5, -160], [-8, -180]], col('#d63a3a')); polyF([[5, -160], [12, -160], [8, -180]], col('#d63a3a'));
+      g.beginPath(); g.moveTo(-20, -154); g.lineTo(-6, -138); g.lineWidth = 2.4; g.strokeStyle = '#d9a0a0'; g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*20, -153); g.lineTo(sd*4, -146); g.lineWidth = 5; g.stroke(); g.lineWidth = 3; ell(sd*10, -143, 4, 3.4); fc('#ff5a3a'); }
+      rr(-20, -134, 40, 16, 8); fc(o.d); polyF([[-14, -132], [-8, -132], [-11, -154]], '#fff6e0'); polyF([[8, -132], [14, -132], [11, -154]], '#fff6e0');
+    }
+    g.restore(); },
+};
+// ----- Golem : pierre, mousse, lave
+const GOLP = [{ c:'#9a9a96', d:'#76766f' }, { c:'#8a6a4a', d:'#6b4f35' }, { c:'#4a3a3a', d:'#352828' }];
+const lavaGlow = (col, fn) => { g.save(); g.shadowColor = '#ff7a1a'; g.shadowBlur = 12; fn(); g.restore(); };
+RDRAW.golem = {
+  tw(){ return 64; },
+  leg(L, col, far){ const o = GOLP[L.rv || 0], c = far ? o.d : o.c; g.fillStyle = col(c); rr(-14, 0, 28, 42, 6); g.fill(); g.stroke(); g.fillStyle = col(shade(c, -0.15)); rr(-17, 30, 34, 14, 4); g.fill(); g.stroke(); },
+  arm(L, col, front, hb){ const o = GOLP[L.rv || 0], w = 14 + hb; g.fillStyle = col(front ? o.c : o.d); rr(-w, -2, w*2, 32, 8); g.fill(); g.stroke(); ell(0, 32, 14 + hb, 13 + hb); g.fill(); g.stroke(); if (L.rv === 1 && front) { ell(-4, 8, 8, 4); g.fillStyle = col('#5fa84a'); g.fill(); } },
+  shoulder(L, col, x, front, hb){ const o = GOLP[L.rv || 0]; ell(x, -92, 14 + hb, 12 + hb); g.fillStyle = col(front ? o.c : o.d); g.fill(); g.stroke(); },
+  torso(L, col){ const o = GOLP[L.rv || 0], v = L.rv || 0;
+    g.save(); g.translate(8, 0); g.lineWidth = 3;
+    polyF([[-30, -44], [-36, -100], [-22, -116], [22, -118], [38, -100], [32, -44]], col(o.c));
+    g.save(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-10, -100); g.lineTo(-2, -88); g.lineTo(-12, -78); g.moveTo(14, -60); g.lineTo(8, -70); g.lineTo(18, -80); g.stroke(); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-26, -108, 22, 5);
+    if (v === 1) for (const [x, y, rx, ry] of [[-18, -108, 16, 6], [20, -110, 14, 5], [-6, -50, 12, 4]]) { ell(x, y, rx, ry); g.fillStyle = col('#5fa84a'); g.fill(); }
+    if (v === 2) lavaGlow(col, () => { g.strokeStyle = '#ff9a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, -108); g.lineTo(-4, -92); g.lineTo(-16, -78); g.lineTo(-8, -62); g.moveTo(16, -104); g.lineTo(8, -88); g.lineTo(20, -74); g.stroke(); });
+    g.restore(); },
+  head(L, col, br){ const o = GOLP[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+    g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = INK;
+    rr(-12, -134, 24, 8, 2); fc(v === 2 ? '#2b1f1f' : '#5d5d57');
+    rr(-26, -172, 52, 46, 8); fc(v === 0 ? '#a9a9a3' : v === 1 ? '#9b7a56' : '#5a4646');
+    if (v === 0) { g.fillStyle = col('#7d7d76'); rr(-24, -158, 48, 8, 2); g.fill(); for (const sd of [-1, 1]) lavaGlow(col, () => { rr(sd*11 - 5, -150, 10, 9, 2); g.fillStyle = col('#ffb02e'); g.fill(); }); }
+    if (v === 1) { ell(-14, -170, 14, 6); g.fillStyle = col('#5fa84a'); g.fill(); ell(8, -172, 10, 5); g.fill(); for (const sd of [-1, 1]) { ell(sd*11, -146, 6, 6); fc('#fff6b0'); ell(sd*11, -146, 2.5, 2.5); g.fillStyle = INK; g.fill(); }
+      g.beginPath(); g.arc(0, -138, 8, 0.2, 2.9); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(4, -172); g.quadraticCurveTo(10, -184, 8, -194); g.strokeStyle = col('#3f7d2e'); g.stroke(); g.strokeStyle = INK;
+      for (let i = 0; i < 5; i++) { const a = i*1.256; ell(8 + Math.cos(a)*7, -198 + Math.sin(a)*7, 4.6, 4.6); fc('#ff8ab8'); } ell(8, -198, 3.6, 3.6); fc('#ffe14a'); }
+    if (v === 2) { for (const sd of [-1, 1]) lavaGlow(col, () => { ell(sd*11, -146, 6, 5); g.fillStyle = col('#ffe14a'); g.fill(); });
+      for (const [x, h, w] of [[-14, 18, 7], [0, 26, 9], [14, 16, 7]]) { g.save(); g.translate(x, -172); lavaGlow(col, () => { g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w*0.2, -h*0.5, 0, -h); g.quadraticCurveTo(w*0.4, -h*0.4, w, 0); g.closePath(); g.fillStyle = col('#ff9a2a'); g.fill(); }); g.restore(); } }
+    g.restore(); },
+};
+Object.assign(RWDRAW, {
+  s_femur(col){ rr(-3,14,6,62,3); g.fillStyle = col('#f1ead8'); g.fill(); g.stroke(); for (const y of [14, 76]) for (const dx of [-4, 4]) { ell(dx,y,5,5); g.fill(); g.stroke(); } },
+  s_sabre(col){ rr(-2.5,22,5,12,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); rr(-10,32,20,5,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-4,37); g.quadraticCurveTo(-8,64,6,86); g.quadraticCurveTo(8,60,4,37); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); },
+  s_faux(col){ rr(-2.5,-10,5,100,2); g.fillStyle = col('#7a5a3a'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0,86); g.quadraticCurveTo(26,96,34,72); g.quadraticCurveTo(20,88,0,76); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
+  s_crane(col){ rr(-2.5,14,5,50,2); g.fillStyle = col('#5b3a8c'); g.fill(); g.stroke(); ell(0,74,12,11); g.fillStyle = col('#f1ead8'); g.fill(); g.stroke(); for (const dx of [-4.5, 4.5]) { ell(dx,73,3.2,3.6); g.fillStyle = INK; g.fill(); } },
+  o_massue(col){ rr(-3,16,6,50,3); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-8,62); g.quadraticCurveTo(-16,84,0,96); g.quadraticCurveTo(16,84,8,62); g.closePath(); g.fillStyle = col('#a8743a'); g.fill(); g.stroke(); for (const [x, y] of [[-12,76],[12,76],[0,98],[-6,64],[6,64]]) { g.beginPath(); g.moveTo(x-2.5,y); g.lineTo(x*1.25,y+(y>90?6:2)); g.lineTo(x+2.5,y); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); } },
+  o_machette(col){ rr(-2.5,20,5,14,2); g.fillStyle = col('#5b3a1a'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-5,34); g.lineTo(-5,70); g.quadraticCurveTo(-4,84,8,86); g.lineTo(6,34); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
+  o_hache(col){ rr(-3,10,6,70,2); g.fillStyle = col('#6b4423'); g.fill(); g.stroke(); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*2,60); g.quadraticCurveTo(sd*34,48,sd*30,72); g.quadraticCurveTo(sd*34,92,sd*2,84); g.closePath(); g.fillStyle = col('#9aa3ad'); g.fill(); g.stroke(); } },
+  o_os(col){ rr(-4,14,8,74,4); g.fillStyle = col('#f1ead8'); g.fill(); g.stroke(); for (const y of [14, 88]) for (const dx of [-6, 6]) { ell(dx,y,7,7); g.fill(); g.stroke(); } },
+  g_bloc(col){ rr(-3,16,6,40,3); g.fillStyle = col('#7a5a3a'); g.fill(); g.stroke(); polyF([[-18,56],[-22,76],[-8,92],[14,90],[22,72],[14,56]], col('#9a9a96')); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-10,62,10,4); },
+  g_pioche(col){ rr(-3,10,6,74,2); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-26,80); g.quadraticCurveTo(0,100,26,80); g.quadraticCurveTo(0,92,-26,80); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
+  g_tronc(col){ rr(-9,12,18,80,5); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; for (const y of [30, 52, 74]) { g.beginPath(); g.moveTo(-9,y); g.lineTo(-2,y+4); g.stroke(); } g.strokeStyle = INK; g.lineWidth = 2.5; ell(0,92,9,3.5); g.fillStyle = col('#c9a06a'); g.fill(); g.stroke(); },
+  g_cristal(col){ rr(-2.5,22,5,12,2); g.fillStyle = col('#4a4a52'); g.fill(); g.stroke(); rr(-9,32,18,5,2); g.fillStyle = col('#8fe0ff'); g.fill(); g.stroke(); polyF([[-5,37],[-7,70],[0,92],[7,70],[5,37]], col('#8fe0ff')); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1,40); g.lineTo(-1,76); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+});
 // Vue de face (loge) d'une race : mêmes pièces, centrées
 function drawRaceFront(L, br, fx){
-  const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = (ROB[L.rv || 0].tw)/2 + 6 + hb;
+  const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
   g.lineWidth = 3;
   for (const [x, far] of [[-11, true], [11, false]]) { g.save(); g.translate(x, -44); RC.leg(L, id, far); g.restore(); }
   for (const sd of [-1, 1]) { g.save(); g.translate(sd*ax, -92); RC.arm(L, id, sd > 0, hb); g.restore(); RC.shoulder(L, id, sd*ax, sd > 0, hb); }
