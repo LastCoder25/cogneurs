@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.61</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.62</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5120,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.61', b:'10/12 19:31' };
+const APP_VER = { v:'v1.62', b:'10/12 19:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7843,7 +7843,7 @@ function wNote(b){
 }
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null;
-  const pd = (() => { if (b.sage) return ''; const d = potDelta(b, o); if (!d || Math.abs(d) < 2) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; })();
+  const pd = (() => { if (b.sage) return ''; const d = potDelta(b, o); if (!Number.isFinite(d)) return ''; if (Math.abs(d) < 2) return `<span class="pdl" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">＝ ${potential(b) >= 98 ? 'Potentiel déjà au maximum' : 'Potentiel inchangé'}</span>`; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : '▼'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; })();
   return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}><button type="button" class="ob">
     <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}${pd}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${b.sage ? `<span class="sagev">🧙 Potentiel estimé : <b style="color:${potCol(b.sage.after[i])}">${b.sage.after[i]}</b> <span class="dim">(actuel ${b.sage.now})</span></span>` : ''}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b)}</details>` : ''}</div>`;
