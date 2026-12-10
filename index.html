@@ -1197,7 +1197,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.53</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.54</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5118,7 +5118,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.53', b:'10/12 18:56' };
+const APP_VER = { v:'v1.54', b:'10/12 19:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8273,7 +8273,7 @@ async function friendDuel(mode, F, back, rp){
 async function openOnline(){
   if (busy && st.roster.length) return;
   const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
-  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div>`;
+  const frame = body => `<div class="row sp stk" style="gap:8px"><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" class="dinfo" id="dinfo" hidden aria-expanded="false" aria-controls="dinfop" aria-label="Infos sur ton écurie publiée" title="Infos sur ton écurie publiée" style="margin-left:0">i</button></div><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div>`;
   const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); };
   if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
   if (!st.online || !st.online.pseudo) {
@@ -8300,9 +8300,10 @@ async function openOnline(){
   const bindFo = () => ovc.querySelectorAll('[data-fo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.fo, openOnline)));
   const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
     return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-fo="${esc(r.pseudo)}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
-  ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div><p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
+  ovc.querySelector('.onl').innerHTML = `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🌐</span><div class="small" style="margin:0">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>.<br>Elle se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.<br><button type="button" id="opn" class="lk" style="min-height:36px;padding:0">Changer de pseudo</button></div></div>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div>`;
   ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); bindFo(); }));
   bindFo();
+  { const di = ovc.querySelector('#dinfo'); di.hidden = false; di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
 }
