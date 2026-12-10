@@ -1200,7 +1200,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.66</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.67</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5121,7 +5121,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.66', b:'10/12 19:56' };
+const APP_VER = { v:'v1.67', b:'10/12 19:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7273,7 +7273,7 @@ function remHtml(){
   const i = remSel, x = st.roster[i], L = remList(x), full = L.length >= C, name = id => `${ICO[id] || '✨'} <b>${esc(SK[id].n)}</b>`;
   const stored = L.map((r, j) => { const why = remBackWhy(x, r), ok = !why && SK[r.id];
     return `<div class="fl"><span class="fln">${SK[r.id] ? name(r.id) : '❔ <b>Carte disparue</b>'} <small class="dim">niv. ${r.lv}</small>${why ? `<small class="fld">${esc(why)}</small>` : ok ? fusePd(x, { t:'rb', id:r.id, lv:r.lv, imb:r.imb, pimb:r.pimb }) : ''}</span><button type="button" class="${ok ? 'go' : ''}" data-rm="back:${i}:${j}" ${why && SK[r.id] && !x.sk.includes(r.id) ? 'disabled' : ''}>Remettre</button></div>`; }).join('');
-  const cards = x.sk.filter(id => SK[id] && !SK[id].inn).map(id => { const why = remWhy(x, id), off = !!why || full || !!x.pending;
+  const dbn = dunBonus(x), cards = x.sk.filter(id => SK[id] && !SK[id].inn && !dbn.has(id)).map(id => { const why = remWhy(x, id), off = !!why || full || !!x.pending;
     return `<div class="fl"><span class="fln">${name(id)} <small class="dim">niv. ${lvOf(x, id)}</small>${why ? `<small class="fld">${esc(why)}</small>` : fusePd(x, { t:'rm', id })}</span><button type="button" data-rm="put:${i}:${id}" ${off ? 'disabled' : ''}>Ranger</button></div>`; }).join('');
   return `<div class="box" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><button type="button" id="rback">← Les cogneurs</button>${head}</div>
     <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl} · rangées ${L.length}/${C} · potentiel actuel <b>${potential(x)}</b>/100</span></p><p class="small dim" style="margin:0 0 6px">Sous chaque carte : ce que devient son potentiel si tu la ranges.</p>
