@@ -1197,7 +1197,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.51</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.52</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5118,7 +5118,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.51', b:'10/12 18:51' };
+const APP_VER = { v:'v1.52', b:'10/12 18:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8220,8 +8220,8 @@ function openFriends(back){
 }
 // écran 2 : un ami → formats de combat + historique commun
 async function openFriend(p, back){
-  const mine = top5(st.roster), here = () => openFriends(back);
-  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👤 ${esc(p)}</h2><button type="button" id="fxb">← Mes amis</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:here });
+  const mine = top5(st.roster), here = () => back();
+  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👤 ${esc(p)}</h2><button type="button" id="fxb">← Classement</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:here });
   ovc.querySelector('#fxb').addEventListener('click', here);
   const [F, rem] = await Promise.all([friendFetch(p).catch(() => undefined), duelRows(p).then(r => r, () => null)]); if (!ovc.querySelector('#fxb')) return;
   const E = duelMerge(p, rem), w = E.filter(h => h.w).length, n = F ? Math.min(mine.length, F.T.length) : 0;
@@ -8230,12 +8230,10 @@ async function openFriend(p, back){
   const li = (h, j) => `<li class="fhi ${h.w ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">${h.by === 'me' ? '🫵 Toi' : '👤 ' + esc(p)}</span><span class="rzp">${esc(h.m === 'solo' ? '🥊 Un contre un' : h.m === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée')}</span><span class="rzp rzr ${h.w ? 'win' : 'loss'}">${h.w ? 'Victoire' : 'Défaite'}</span></span><span class="fhd">${h.by === 'me' ? 'Lancé par toi' : 'Lancé par ' + esc(p)}${h.t ? ' · ' + esc(frTime(h.t)) : h.d ? ' · ' + esc(h.d) : ''}</span>${h.sd && h.A && h.B ? `<button type="button" class="fhr" data-frrp="${j}">▶ Revoir</button>` : '<span class="small dim">non rejouable</span>'}</li>`;
   const sc = ovc.querySelector('.ibody');
   sc.innerHTML = F ? `<div class="fhero"><div class="fhl2"><span class="fhn">Ton équipe</span><div class="stdj">${frPills(mine)}</div></div><div class="fvs">VS</div><div class="fhl2"><span class="fhn">${esc(F.p)}</span><div class="stdj">${frPills(F.T)}</div></div></div>
-    <h3 class="kd">Choisis un format</h3><div class="fmos">${mo}</div><p class="small dim" style="margin:6px 0 0">Amical : ni XP, ni jeton. Tu affrontes l’équipe que ${esc(F.p)} a publiée.</p>
+    <h3 class="kd">Choisis un format</h3><div class="fmos">${mo}</div><p class="small dim" style="margin:6px 0 0">Amical : ni XP, ni jeton. Tu affrontes l’équipe que ${esc(F.p)} a publiée au classement.</p>
     <h3 class="kd">📜 Historique <span class="small dim">${E.length ? `${w} V / ${E.length - w} D pour toi` : ''}</span></h3>
     ${E.length ? `<ul class="fhl">${E.slice(0, 30).map(li).join('')}</ul>` : '<p class="dim small">Aucun combat pour l’instant.</p>'}
-    ${rem === null ? '<p class="small dim">⚠️ L’historique partagé (combats lancés par ton ami) n’est pas activé sur le serveur : seuls tes combats, enregistrés sur cet appareil, apparaissent.</p>' : ''}
-    <p style="margin-top:10px"><button type="button" class="lk" id="fdel">Retirer cet ami</button></p>` : `<p class="dim">${F === null ? 'Écurie introuvable : ton ami n’a pas (ou plus) publié son écurie au classement.' : 'Réseau indisponible. Réessaie plus tard.'}</p><p><button type="button" class="lk" id="fdel">Retirer cet ami</button></p>`;
-  sc.querySelector('#fdel').addEventListener('click', () => { st.friends = st.friends.filter(x => frKey(x) !== frKey(p)); save(); here(); });
+    ${rem === null ? '<p class="small dim">⚠️ L’historique partagé (combats lancés par ton ami) n’est pas activé sur le serveur : seuls tes combats, enregistrés sur cet appareil, apparaissent.</p>' : ''}` : `<p class="dim">${F === null ? 'Écurie introuvable : ce joueur n’a pas (ou plus) publié son écurie au classement.' : 'Réseau indisponible. Réessaie plus tard.'}</p>`;
   sc.querySelectorAll('[data-fm]').forEach(bt => bt.addEventListener('click', () => friendDuel(bt.dataset.fm, F, back)));
   sc.querySelectorAll('[data-frrp]').forEach(bt => bt.addEventListener('click', () => { const h = E[+bt.dataset.frrp]; friendDuel(h.m, { p:F ? F.p : p, T:[] }, back, { sd:h.sd, A:h.A, B:h.B, m:h.m, me:h.by === 'me' ? 0 : 1 }); }));
 }
@@ -8274,8 +8272,8 @@ async function friendDuel(mode, F, back, rp){
 async function openOnline(){
   if (busy && st.roster.length) return;
   const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
-  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div><p style="margin:10px 0 0"><button type="button" id="ofr" class="go">👥 Mes amis</button></p>`;
-  const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); ovc.querySelector('#ofr').addEventListener('click', () => openFriends(openOnline)); };
+  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div>`;
+  const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); };
   if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
   if (!st.online || !st.online.pseudo) {
     show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seront publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Aucun e-mail n’est demandé.</p>`);
@@ -8298,11 +8296,12 @@ async function openOnline(){
   } catch (e) { err = 'Classement indisponible pour le moment. Vérifie ta connexion et réessaie.'; }
   if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
   if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
+  const bindFo = () => ovc.querySelectorAll('[data-fo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.fo, openOnline)));
   const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
-    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<span class="ola"><button type="button" data-duel="${i}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button><button type="button" class="frs" data-frs="${esc(r.pseudo)}" aria-label="Ajouter ${esc(r.pseudo)} aux amis" title="Ajouter aux amis">${(st.friends || []).some(f => frKey(f) === frKey(r.pseudo)) ? '★' : '☆'}</button></span>`}</li>`; };
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-fo="${esc(r.pseudo)}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
   ovc.querySelector('.onl').innerHTML = `<p class="small dim">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>. Il se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.</p>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div><p class="small dim"><button type="button" id="opn" class="lk" style="min-height:36px">Changer de pseudo</button></p>`;
-  ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); ovc.querySelectorAll('[data-duel]').forEach(b2 => b2.addEventListener('click', () => duelPick(rows[+b2.dataset.duel]))); ovc.querySelectorAll('[data-frs]').forEach(bt => bt.addEventListener('click', () => { if (!st.friends) st.friends = []; const p = bt.dataset.frs, i = st.friends.findIndex(f => frKey(f) === frKey(p)); if (i >= 0) st.friends.splice(i, 1); else st.friends.push(p); save(); bt.textContent = i >= 0 ? '☆' : '★'; })); }));
-  ovc.querySelectorAll('[data-frs]').forEach(bt => bt.addEventListener('click', () => { if (!st.friends) st.friends = []; const p = bt.dataset.frs, i = st.friends.findIndex(f => frKey(f) === frKey(p)); if (i >= 0) st.friends.splice(i, 1); else st.friends.push(p); save(); bt.textContent = i >= 0 ? '☆' : '★'; }));
+  ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); bindFo(); }));
+  bindFo();
   ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
   ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
 }
