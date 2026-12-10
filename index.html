@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.63</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.64</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1702,7 +1702,7 @@ dunGen();
 const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de duelliste'], robot:['Calibrage', 'Servomoteurs', 'Module de frappe'], squelette:['Os renforcés', 'Lame maudite', 'Danse macabre'], orc:['Rage guerrière', 'Cris de bataille', 'Brutalité'], golem:['Poings de pierre', 'Masse brute', 'Roc en fusion'], elem:['Lame d’éther', 'Frappe astrale', 'Aura tranchante'] },
   sort:{ humain:['Puissance arcanique', 'Concentration', 'Grimoire annoté'], robot:['Surcharge', 'Condensateur', 'Noyau plasma'], squelette:['Savoir interdit', 'Rituel noir', 'Murmures des morts'], orc:['Chamanisme', 'Totem de feu', 'Transe guerrière'], golem:['Veines de magma', 'Cœur de cristal', 'Écho de la roche'], elem:['Harmonie élémentaire', 'Canalisation', 'Résonance'] },
   bete:{ humain:['Dressage', 'Collier clouté', 'Écuelle royale'], robot:['Batterie de secours', 'Blindage de drone', 'Laisse magnétique'], squelette:['Os à ronger', 'Meute d’outre-tombe', 'Sifflet d’ossuaire'], orc:['Ration de viande', 'Fouet de dompteur', 'Hurlement de meute'], golem:['Mousse nourrissante', 'Pierre de lien', 'Ancrage'], elem:['Souffle vital', 'Lien astral', 'Brume protectrice'] } };
-let DUNSB = 0.2, DUNSS = 0.4; // DUNSB : bonus de caractéristiques ; DUNSS : puissance des sorts de donjon // échelle des bonus de caractéristiques des cartes de donjon (équilibrage : ils faisaient trop gagner en combat normal)
+let DUNSB = 0, DUNSS = 0.4; // DUNSB : bonus de caractéristiques ; DUNSS : puissance des sorts de donjon // échelle des bonus de caractéristiques des cartes de donjon (équilibrage : ils faisaient trop gagner en combat normal)
 const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 'bw'], sort:['🔮', 's', 'bs'], bete:['🐾', 'p', 'bp'] };
 (function dunBst(){
   const bnA = [1, 2, 2, 3, 4];
@@ -5120,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.63', b:'10/12 19:37' };
+const APP_VER = { v:'v1.64', b:'10/12 19:37' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
