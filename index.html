@@ -1176,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.86</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.87</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1624,6 +1624,38 @@ const RULT2 = [
   { id:'u_e_bigbang', race:'elem', rar:4, n:'Big bang',               ico:'💥', eng:'u_pluie',    c:'#ffe0ff', d:'Tout commence par une explosion : dégâts énormes et brûlure.' },
   { id:'u_e_trou',    race:'elem', rar:4, n:'Trou noir',              ico:'🕳️', eng:'u_sang',     c:'#8a60d0', d:'Un coup qui aspire tout et te rend toute la vie qu’il inflige.' }
 ];
+const ENGD = { u_titan:'jamais esquivé ni paré, toujours critique.', u_tempete:'4 coups enchaînés à toute vitesse.', u_jugement:'l’adversaire est étourdi.', u_pluie:'dégâts et brûlure.', u_zero:'dégâts de givre et l’adversaire est gelé.', u_phenix:'tu te soignes et tu embrases l’adversaire.', u_sang:'te rend toute la vie qu’il inflige.', u_mur:'pendant 2 tours, tu subis 40 % de dégâts en moins.', u_fureur:'2 tours : dégâts +35 % et vol de vie.' };
+// [id, classe, rareté, nom, icône, mécanique, couleur, phrase d'ambiance]
+const RULT3 = [
+  ['u_h_uppercut','humain',0,'Uppercut','🤜','u_titan','#d8b88a','Un crochet venu du sol'], ['u_h_jab','humain',0,'Jabs éclairs','👊','u_tempete','#c9d6e0','Une grêle de petits coups secs'],
+  ['u_h_nord','humain',1,'Gel du nord','❄️','u_zero','#b8e4ff','Le vent glacé des montagnes'], ['u_h_portee','humain',1,'Foudre portée','🌩️','u_jugement','#ffe98a','Un éclair qui tombe à ta main'],
+  ['u_h_celeste','humain',4,'Jugement céleste','⚖️','u_jugement','#fff2a0','Le ciel rend sa sentence'], ['u_h_divine','humain',4,'Renaissance divine','🌅','u_phenix','#ffd890','Une lumière sacrée te relève'],
+  ['u_r_verin','robot',0,'Coup de vérin','🦾','u_titan','#a8b4c0','Le piston part à pleine pression'], ['u_r_mitrail','robot',0,'Mitraillette légère','🔫','u_tempete','#b8c8d8','Le canon crache sans s’arrêter'],
+  ['u_r_arc','robot',1,'Arc électrique','⚡','u_jugement','#9fe8ff','Un arc saute entre les contacts'], ['u_r_flamme','robot',1,'Lance-flammes','🔥','u_pluie','#ff9a5a','Le réservoir se vide d’un coup'],
+  ['u_r_rail','robot',2,'Canon à rail','🛰️','u_titan','#8fa8c0','Un projectile à vitesse folle'], ['u_r_magnet','robot',2,'Bouclier magnétique','🧲','u_mur','#9fb4c8','Le champ se resserre autour de toi'],
+  ['u_r_nano','robot',3,'Nanoréparation','🧬','u_phenix','#9fffd0','Des milliers de nanorobots à l’œuvre'],
+  ['u_r_singu','robot',4,'Singularité','🌀','u_sang','#8a70e0','Un puits qui aspire tout'], ['u_r_over','robot',4,'Overdrive absolu','🔴','u_fureur','#ff4a4a','Tous les limiteurs sautent'],
+  ['u_s_griffes','squelette',0,'Griffes d’os','🦴','u_tempete','#e0d8c0','Des phalanges qui lacèrent'], ['u_s_crane','squelette',0,'Crâne lancé','💀','u_titan','#d8d0b8','Un crâne en boulet de canon'],
+  ['u_s_brume','squelette',1,'Brume funèbre','🌫️','u_zero','#b8e0f0','Un brouillard de tombeau'], ['u_s_maled','squelette',1,'Malédiction ardente','🕯️','u_pluie','#ffa060','Une flamme qui ne s’éteint pas'],
+  ['u_s_lame','squelette',2,'Lame spectrale','🗡️','u_jugement','#c8b8ff','Une lame venue d’ailleurs'], ['u_s_vampi','squelette',2,'Vampirisme macabre','🧛','u_sang','#b070d0','La vie des vivants t’appelle'],
+  ['u_s_banshee','squelette',3,'Cri de banshee','😱','u_jugement','#d0c8ff','Un hurlement à glacer les os'],
+  ['u_s_liche','squelette',4,'Roi liche','👑','u_titan','#b8a0ff','Le coup d’un roi des morts'], ['u_s_tombes','squelette',4,'Pluie de tombes','🪦','u_pluie','#c090ff','Le cimetière s’abat du ciel'],
+  ['u_o_botte','orc',0,'Coup de botte','🥾','u_titan','#c89a5a','Un coup de pied bien placé'], ['u_o_cailloux','orc',0,'Volée de cailloux','🪨','u_tempete','#b8a888','Tout ce qui traîne sert de projectile'],
+  ['u_o_camp','orc',1,'Feu de camp','🏕️','u_pluie','#ff9a4a','Les braises volent dans tous les sens'], ['u_o_trophee','orc',1,'Trophée sanglant','🦷','u_sang','#d85a4a','Le butin se paie en vie'],
+  ['u_o_sanglier','orc',2,'Charge de sanglier','🐗','u_titan','#d9733c','La monture fonce sans freiner'], ['u_o_hachefeu','orc',2,'Hache de feu','🪓','u_pluie','#ff7a3a','Une lame chauffée à blanc'],
+  ['u_o_rugir','orc',3,'Rugissement de pierre','🗣️','u_jugement','#e0a060','Un cri à faire trembler les murs'],
+  ['u_o_ancest','orc',4,'Fureur ancestrale','🔥','u_fureur','#ff5a3a','La rage de tous les ancêtres'], ['u_o_esprits','orc',4,'Colère des esprits','👁️','u_jugement','#ffb870','Les esprits de la steppe s’éveillent'],
+  ['u_g_gravats','golem',0,'Gravats','🧱','u_tempete','#a89a8a','Une pluie de cailloux'], ['u_g_belier','golem',0,'Bélier de roche','🐏','u_titan','#9a8a7a','Une charge de pierre brute'],
+  ['u_g_magma','golem',1,'Souffle de magma','🌋','u_pluie','#ff8a4a','Le cœur de la montagne s’ouvre'], ['u_g_mineral','golem',1,'Givre minéral','🧊','u_zero','#a8d0e0','Le froid gagne la roche'],
+  ['u_g_granit','golem',2,'Mur de granit','🧱','u_mur','#b8b8b0','Un bloc dressé devant toi'], ['u_g_local','golem',2,'Séisme local','🫨','u_titan','#a8987a','Le sol s’ouvre sous ses pieds'],
+  ['u_g_eclat','golem',3,'Éclat de cristal','💎','u_jugement','#b8e8ff','Un cristal qui éclate en lumière'],
+  ['u_g_avalanche','golem',4,'Avalanche','🏔️','u_zero','#d8f0ff','Une montagne de neige et de pierre'], ['u_g_titan','golem',4,'Titan de pierre','🗿','u_titan','#c8b8a0','Le colosse se réveille'],
+  ['u_e_brise','elem',0,'Brise','🍃','u_tempete','#c8f0d8','Des rafales rapides et tranchantes'], ['u_e_etardente','elem',0,'Étincelle ardente','🎇','u_pluie','#ffc890','Une gerbe d’étincelles brûlantes'],
+  ['u_e_aube','elem',1,'Rayon d’aube','🌄','u_jugement','#ffe8a0','La lumière frappe d’un coup'], ['u_e_bruine','elem',1,'Bruine gelée','🌨️','u_zero','#d0ecff','Une pluie fine qui gèle tout'],
+  ['u_e_aurore','elem',2,'Aurore','🌈','u_phenix','#ffd8f0','Une lumière qui soigne et qui brûle'], ['u_e_sable','elem',2,'Tempête de sable','🏜️','u_tempete','#e8d098','Le désert se lève'],
+  ['u_e_collapse','elem',4,'Supernova effondrée','🌌','u_sang','#9a70e0','L’étoile s’éteint en t’offrant sa force'], ['u_e_eclipse','elem',4,'Éclipse','🌑','u_pluie','#c8a0ff','Le jour s’éteint, tout brûle']
+];
+for (const [id, race, rar, n, ico, eng, c, fl] of RULT3) RULT2.push({ id, race, rar, n, ico, eng, c, d:`${fl} : ${ENGD[eng]}` });
 for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
@@ -5034,7 +5066,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.86', b:'10/12 23:30' };
+const APP_VER = { v:'v1.87', b:'10/12 23:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6799,7 +6831,7 @@ const DUN = [
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
-  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable, toujours un ultime que tu n’as pas.', ult:true }
+  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable ; s’il retombe sur le tien, il monte d’un niveau (3 max).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
 const dunMax = (dk, b) => Math.min(DUNN(dk), ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
@@ -6826,10 +6858,10 @@ function dunDraw(b, dk, L, taken){
   try {
     if (dk.ult) {
       const ul = b.sk.find(k => SK[k] && SK[k].ult), t = wr(sh(DUNT[L - 1])); // mêmes raretés que les autres donjons, mais un ultime propre à la classe du cogneur
-      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k)); // jamais un ultime déjà possédé : pas de montée de niveau facile avec si peu d’ultimes par rareté
+      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && (!b.sk.includes(k) || lvOf(b, k) < 3)); // retomber sur son ultime le fait monter d’un niveau (rare : 4 ultimes ou plus par rareté et par classe)
       if (!pool.length) return singleStat(b);
       let id = null; for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(k => rarOf(k) === u); if (C.length) { id = C[(rnd()*C.length) | 0]; break; } }
-      const lv = 1;
+      const lv = b.sk.includes(id) ? lvOf(b, id) + 1 : 1;
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
