@@ -1176,6 +1176,9 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .cxd{margin:0 0 7px;border:1px solid var(--line);border-left:4px solid var(--ac,var(--gold));border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac,var(--gold)) 12%,transparent),var(--panel2) 70%)}.cxd summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}.cxd summary::-webkit-details-marker{display:none}.cxdi{font-size:22px}.cxdt{flex:1;min-width:0;display:flex;flex-direction:column}.cxdt small{opacity:.7}.cxdp{font-weight:800;color:var(--ac,var(--gold));background:rgba(0,0,0,.25);border-radius:999px;padding:2px 9px;font-size:12px}.cxd[open] summary{border-bottom:1px solid var(--line)}.cxdb{padding:6px 10px 10px}
 .cxdb .cdx{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}.cxdb .cx{padding:3px;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px}.cxdb .cx .cn,.cxdb .cx .cr{display:none}.cxdb .cx .ci{font-size:22px;width:auto;height:auto;border:0;background:none}.cxdb .cx:not(.on){opacity:.55}
 .oflt{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ofg{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ofl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.65;width:68px;flex:none}.ofg button{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.ofg button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}
+.shcash{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 14%,transparent),var(--panel2) 70%);margin-bottom:6px}.shcash b{font-size:26px;color:var(--gold);line-height:1}.shcash span{display:flex;flex-direction:column;font-size:13px;font-weight:700}.shcash small{font-weight:600;opacity:.65;font-size:11px}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 10px}.shi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:center}.shi.own{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}.shsw{display:block;width:100%;height:46px;border-radius:8px;border:1px solid rgba(0,0,0,.4)}.shsw.shr{display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(180deg,#2c2118,#4a3624)}.shn{font-size:12px;font-weight:800;line-height:1.15;min-height:28px;display:flex;align-items:center}.shb{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:30px}.shb.on{background:var(--gold);color:#2a1c15}.shb.buy:not([disabled]){background:var(--gold);color:#2a1c15}.shb[disabled]{opacity:.4;cursor:not-allowed}.shown,.shlk{font-size:11px;font-weight:800;opacity:.75;min-height:30px;display:flex;align-items:center}
+.shcash b{flex:none;white-space:nowrap}.shcash span{min-width:0}
 </style>
 </head>
 <body>
@@ -1183,7 +1186,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.41</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.42</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2457,6 +2460,7 @@ function ell(x,y,rx,ry){ g.beginPath(); g.ellipse(x,y,Math.max(0.1,rx),Math.max(
 
 const CROWD = [];
 const ARENA = {
+  base: { n:'Arène de pierre', top:'#16181f', sky:['#1c2029','#2f3643','#4a5262'], glow:['rgba(255,255,255,.12)','rgba(255,255,255,0)'], stars:0, mount:['#2b313d','#202530'], stand:'#262b36', wall:['#5a5f6b','#383c46'], rail:'#8a8f9a', sand:['#9a8a6e','#b4a486','#7a6c54'], grain:['rgba(60,50,35,.25)','rgba(255,245,225,.18)'], crowd:['#3a3f4c','#2d313c'] },
   crep: { n:'Crépuscule', top:'#140f30', sky:['#1b1640','#6b2f5c','#e98a4f'], glow:['rgba(255,214,140,.9)','rgba(255,140,80,0)'], stars:40, mount:['#4a2550','#33193d'], stand:'#2a1530', wall:['#6a3a2c','#3f2120'], rail:'#8a5236', sand:['#b97a45','#d39a5e','#8a5a33'], grain:['rgba(80,45,20,.25)','rgba(255,230,190,.2)'], crowd:['#3a1c40','#2d1533'] },
   desert: { n:'Canyon', top:'#2a1408', sky:['#3b1c2a','#c2553a','#f4b55e'], glow:['rgba(255,226,150,.95)','rgba(255,170,80,0)'], stars:8, sun:true, sunY:52, land:'mesa', mount:['#9c4a2c','#73311d'], stand:'#4a2418', wall:['#a0623a','#6a3a22'], rail:'#c88a4a', sand:['#d9a45e','#ecc07a','#a8743e'], grain:['rgba(110,60,20,.25)','rgba(255,240,200,.25)'], crowd:['#5a2a1c','#4a2016'] },
   foret: { n:'Clairière', top:'#0c1a12', sky:['#16301f','#4f7a44','#d6e39a'], glow:['rgba(255,245,190,.75)','rgba(220,240,160,0)'], stars:0, land:'trees', mount:['#2c5432','#1b3a22'], stand:'#1d2a18', wall:['#6a5530','#40331c'], rail:'#8a6e3c', sand:['#7d8a3e','#98a24e','#5c6a2c'], grain:['rgba(40,60,20,.3)','rgba(230,245,170,.22)'], crowd:['#1a2a16','#142012'] },
@@ -2469,10 +2473,11 @@ const ARENA = {
 const BANC = ['#c0392b','#2e6fb3','#3d8b40','#8e44ad','#d68910','#16717a','#b03a6f','#2b2b33'];
 const BANE = ['🦁','🐺','🦅','🐉','💀','⚔️','🔥','⭐','🐗','🌙','👑','🍀'];
 // l'arène change à chaque combat (tirage parmi les décors disponibles), sauf si le joueur en a fixé une
-const arenaPool = () => Object.keys(ARENA).filter(k => !ARENA[k].lock || unl(ARENA[k].lock));
-let arenaK = 'crep'; const arnR = seeded((Date.now() % 2147483646) + 1);
-function curArena(){ try { const P = arenaPool(); return ARENA[st.arena && P.includes(st.arena) ? st.arena : P.includes(arenaK) ? arenaK : 'crep']; } catch (_) { return ARENA.crep; } }
-function rollArena(){ try { if (st.arena && arenaPool().includes(st.arena)) { buildBg(); return; } const P = arenaPool().filter(k => k !== arenaK); arenaK = P[Math.floor(arnR()*P.length)] || 'crep'; buildBg(); } catch (_) {} }
+const shop = () => st.shop || (st.shop = { own:{}, spent:0 });
+const arenaPool = () => Object.keys(ARENA).filter(k => k === 'base' || shop().own['a_' + k]);
+let arenaK = 'base'; const arnR = seeded((Date.now() % 2147483646) + 1);
+function curArena(){ try { const P = arenaPool(); return ARENA[st.arena && P.includes(st.arena) ? st.arena : P.includes(arenaK) ? arenaK : 'base']; } catch (_) { return ARENA.base; } }
+function rollArena(){ try { if (st.arena && arenaPool().includes(st.arena)) { buildBg(); return; } const P = arenaPool().filter(k => k !== arenaK); arenaK = P[Math.floor(arnR()*P.length)] || 'base'; buildBg(); } catch (_) {} }
 function curBan(){ try { return unl('banniere') && st.ban ? st.ban : null; } catch (_) { return null; } }
 const banEmo = () => { const B = curBan(); return B ? BANE[B.e] + ' ' : ''; };
 function buildBg(){
@@ -2613,7 +2618,8 @@ const WROOM = [
   { k:'cour', n:'Cour d’entraînement', wall:'outdoor', floor:'grass', fc:['#6a8a3a','#3a5020'], light:'none', gate:'arch', props:['dummy','rack','banner','barrels'] },
   { k:'forge', n:'Armurerie', wall:'stone', wc:['#140e0c','#2c201a'], sc:[74,64,60], floor:'flags', fc:['#3a3230','#1c1614'], light:'forge', gate:'arch', props:['forge','shields','banner','anvil'] },
 ];
-const roomOf = f => WROOM[hash('salle:' + ((f && f.name) || '')) % WROOM.length];
+const roomPool = () => WROOM.filter(r => r.k === 'pierre' || shop().own['r_' + r.k]);
+const roomOf = f => { const O = roomPool(); return O[hash('salle:' + ((f && f.name) || '')) % O.length]; };
 const waitGate = () => ({ x:LW - Math.min(150, LW*0.2) - 18, w:Math.min(150, LW*0.2) });
 function buildWait(A, BN){
   A = A || curArena(); BN = BN === undefined ? curBan() : BN;
@@ -5092,7 +5098,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.41', b:'10/12 17:54' };
+const APP_VER = { v:'v1.42', b:'10/12 17:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7400,10 +7406,28 @@ function renPage(){
       return `<div class="box"><h3>Ensuite <span class="small dim">· niveau d’entraîneur</span></h3>${todo.length ? `<ul class="unl">${todo.slice(0, 4).map(li).join('')}</ul>${todo.length > 4 ? `<details><summary class="small">Voir les ${todo.length - 4} suivants</summary><ul class="unl">${todo.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="small dim">Tout est débloqué !</p>'}${got.length ? `<details><summary class="small">Déjà débloqué (${got.length})</summary><ul class="unl">${got.map(li).join('')}</ul></details>` : ''}</div>`; })()}
     ${customHtml()}`;
 }
+const SHOP = [ // [clé, nom, prix en Renommée, famille]
+  ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
+  ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+const shopCash = () => Math.max(0, Math.round((st.ren || 0) - (shop().spent || 0)));
+function shopHtml(){
+  const P = arenaPool(), fix = st.arena && P.includes(st.arena) ? st.arena : '', cash = shopCash(), own = shop().own;
+  const prev = k => { const A = ARENA[k]; return A ? `background:linear-gradient(180deg,${A.sky[0]},${A.sky[1]} 55%,${A.sand ? A.sand[0] : A.sky[2]})` : ''; };
+  const tile = ([k, n, price, f]) => { const have = own[k], lk = f === 'a' && ARENA[k.slice(2)] && ARENA[k.slice(2)].lock && !unl(ARENA[k.slice(2)].lock), ok = !lk && cash >= price;
+    const sw = f === 'a' ? `<span class="shsw" style="${prev(k.slice(2))}"></span>` : `<span class="shsw shr">${({ tente:'⛺', grange:'🌾', taverne:'🍺', cour:'🏋️', forge:'⚒️' })[k.slice(2)] || '🏠'}</span>`;
+    const act = have ? (f === 'a' ? `<button type="button" class="shb${fix === k.slice(2) ? ' on' : ''}" data-arena="${k.slice(2)}" aria-pressed="${fix === k.slice(2)}">${fix === k.slice(2) ? '✓ Fixé' : 'Fixer'}</button>` : '<span class="shown">✓ Acheté</span>')
+      : lk ? `<span class="shlk">🔒 Entraîneur niv. ${UNL.find(u => u[1] === ARENA[k.slice(2)].lock)[0]}</span>` : `<button type="button" class="shb buy" data-buy="${k}" ${ok ? '' : 'disabled'}>🎖️ ${price}</button>`;
+    return `<div class="shi${have ? ' own' : ''}">${sw}<span class="shn">${n}</span>${act}</div>`; };
+  return `<div class="box shop"><h3>🛍️ Boutique</h3><div class="shcash"><b class="num">${cash.toLocaleString('fr-FR')}</b><span>Renommée à dépenser<small>Dépenser ne fait pas baisser ton niveau d’entraîneur.</small></span></div>
+    <h4 class="skg">Décors d’arène <span class="dim">${P.length}/${Object.keys(ARENA).length}</span></h4>
+    <div class="arn" role="group" aria-label="Décor de l’arène"><button type="button" data-arena="" aria-pressed="${!fix}">🎲 Au hasard parmi mes décors</button></div>
+    <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
+    <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
+    <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div></div>`;
+}
 function customHtml(){
   let h = '';
-  { const P = arenaPool(), fix = st.arena && P.includes(st.arena) ? st.arena : '';
-    h += `<div class="box"><h3>Décor de l’arène</h3><div class="arn" role="group" aria-label="Décor de l’arène"><button type="button" data-arena="" aria-pressed="${!fix}">🎲 Au hasard</button>${P.map(k => `<button type="button" data-arena="${k}" aria-pressed="${fix === k}">${ARENA[k].n}</button>`).join('')}${Object.keys(ARENA).filter(k => !P.includes(k)).map(k => `<button type="button" disabled title="Entraîneur niveau ${UNL.find(u => u[1] === ARENA[k].lock)[0]}">🔒 ${ARENA[k].n}</button>`).join('')}</div></div>`; }
+  h += shopHtml();
   if (unl('banniere')) { const B = st.ban || { c:-1, e:-1 };
     h += `<div class="box"><h3>Bannière de l’écurie</h3>
       <div class="bans" role="group" aria-label="Couleur">${BANC.map((c, i) => `<button type="button" class="banc" data-banc="${i}" aria-pressed="${B.c === i}" style="--bc:${c}" aria-label="Couleur ${i + 1}"></button>`).join('')}</div>
@@ -7446,6 +7470,7 @@ function bindProg(){
   ovc.querySelector('#pclose').addEventListener('click', () => st.roster.length && !busy ? openHome(pFrom || undefined) : closeOv());
   const re = () => { const y = ovEl.scrollTop; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = y; };
   ovc.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => { progV = b.dataset.pv; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = 0; }));
+  ovc.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const it = SHOP.find(x => x[0] === b.dataset.buy); if (!it || shop().own[it[0]] || shopCash() < it[2]) return; shop().own[it[0]] = 1; shop().spent = (shop().spent || 0) + it[2]; save(); sfx('pick'); re(); }));
   ovc.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => { st.arena = b.dataset.arena || null; if (st.arena) arenaK = st.arena; save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-banc]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { c:+b.dataset.banc }); save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-bane]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { e:+b.dataset.bane }); save(); buildBg(); re(); }));
