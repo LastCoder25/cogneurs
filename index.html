@@ -1182,6 +1182,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.sti{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),var(--panel2) 70%)}.sti .stic{font-size:18px;line-height:1}.sti b{font-size:24px;line-height:1.1;color:var(--ac);filter:brightness(1.35)}.sti .stl{font-size:12px;opacity:.75;font-weight:700}
 .strk{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:5px}.strk li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}.stn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1c15;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}.stnm{flex:1;min-width:0;display:flex;flex-direction:column}.stnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stnm small{opacity:.65}.stv{font-weight:800;white-space:nowrap}.stdj{display:flex;flex-wrap:wrap;gap:6px}
 .sea{padding:10px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 16%,transparent),var(--panel2) 70%)}.seah{display:flex;justify-content:space-between;align-items:center;gap:8px}.seap{margin:4px 0 6px;font-size:14px}.seap .num{font-size:26px;font-weight:900;color:var(--gold)}.seat{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.seat span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);opacity:.6}.seat span.on{opacity:1;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}.seat small{opacity:.75;font-weight:600}
+.stdj .rzp{display:inline-flex;gap:5px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;max-width:100%;overflow:hidden;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1189,7 +1190,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.44</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.45</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5110,7 +5111,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.44', b:'10/12 17:59' };
+const APP_VER = { v:'v1.45', b:'10/12 18:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8163,11 +8164,57 @@ function olList(rows, li){
   const T = L.slice(0, 30);
   return T.length ? `<ol class="oll">${T.map(li).join('')}</ol>` : '<p class="dim">Personne ne correspond à ces filtres.</p>';
 }
+// ---------- Duel entre amis : codes d'équipe échangés, résultat identique des deux côtés (graine commune) ----------
+const teamCode = () => { const T = st.roster.slice().sort((a, b) => b.lvl - a.lvl || (b.xp || 0) - (a.xp || 0)).slice(0, 5); return 'CGT1.' + b64e(JSON.stringify({ p:st.online && st.online.pseudo || '', t:T.map(snapOf) })); };
+function readTeam(code){
+  const m = /CGT1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
+  try { const o = JSON.parse(b64d(m[1])); const T = (Array.isArray(o.t) ? o.t.slice(0, 5) : []).map(x => { try { return cleanFoe(x || {}); } catch (_) { return null; } }).filter(f => f && f.sk.length);
+    return T.length ? { p:String(o.p || 'Ton ami').slice(0, 20) || 'Ton ami', T, code:m[0] } : null; } catch (_) { return null; }
+}
+function openFriends(back){
+  const mine = st.roster.slice().sort((a, b) => b.lvl - a.lvl || (b.xp || 0) - (a.xp || 0)).slice(0, 5), my = teamCode();
+  const tl = T => T.map(x => `<span class="rzp">${esc(x.name)} <b>${x.lvl}</b></span>`).join('');
+  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👥 Duel entre amis</h2><button type="button" id="fxb">← Retour</button></div><div class="ibody">
+    <p class="small dim">Échange ton code avec ton ami (message, mail…). Chacun colle le code de l’autre : <b>vous voyez le même combat, avec le même résultat</b>. Amical : ni XP, ni jeton.</p>
+    <div class="box"><h3>Ton équipe <span class="small dim">tes ${mine.length} plus hauts niveaux</span></h3><div class="stdj">${tl(mine)}</div><button type="button" id="fxc" style="margin-top:8px">📋 Copier mon code d’équipe</button><p class="small dim" id="fxm"></p></div>
+    <div class="box"><h3>Équipe de ton ami</h3><textarea id="fxt" placeholder="Colle ici le code de ton ami (CGT1.…)" aria-label="Code de l’ami" style="width:100%;min-height:70px"></textarea><div id="fxo" class="small" style="margin-top:6px"></div></div></div>`, { esc:back });
+  const q = s => ovc.querySelector(s); q('#fxb').addEventListener('click', back);
+  q('#fxc').addEventListener('click', () => copyOut(my, { hidden:false, value:'', focus(){}, select(){} }, q('#fxm')));
+  q('#fxt').addEventListener('input', () => { const R = readTeam(q('#fxt').value), o = q('#fxo'); if (!q('#fxt').value.trim()) { o.innerHTML = ''; return; }
+    if (!R) { o.innerHTML = '<p role="alert" style="color:#e88">Code non reconnu : il doit commencer par CGT1.</p>'; return; }
+    const n = Math.min(R.T.length, mine.length), mel = n === 5;
+    o.innerHTML = `<p><b>${esc(R.p)}</b> : <span class="stdj" style="display:inline-flex">${tl(R.T)}</span></p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fxm5" ${mel ? '' : 'disabled'}>⚔️ Mêlée ${n} contre ${n}</button><button type="button" class="go" id="fxr" >🔗 Un contre un enchaînés</button></div><p class="small dim">${mel ? '' : 'La mêlée demande 5 cogneurs de chaque côté. '}Un contre un : le gagnant reste en piste (avec sa vie, +10 %) jusqu’à sa défaite.</p>`;
+    const go = mode => { friendDuel(mode, mine, R, 1, back); }; const a = q('#fxm5'), b = q('#fxr'); if (a && mel) a.addEventListener('click', () => go('melee')); b.addEventListener('click', () => go('relais')); });
+}
+async function friendDuel(mode, mine, R, manche, back){
+  if (busy) return; const mc = teamCode(), left = mc < R.code, TL = left ? mine : R.T, TR = left ? R.T : mine, n = Math.min(TL.length, TR.length);
+  const ord = (T, md) => md === 'melee' ? T.slice(0, n).sort((a, b) => maxHp(a) - maxHp(b)) : T.slice(0, n).sort((a, b) => a.lvl - b.lvl);
+  const A = ord(TL, mode).map(x => Object.assign({}, x)), B = ord(TR, mode).map(x => Object.assign({}, x)), me0 = left ? 0 : 1, key = 'amis' + [mc, R.code].sort().join('|') + mode + manche, nm = ['', ''];
+  nm[me0] = 'Ton équipe'; nm[1 - me0] = R.p; const orig = Math.random;
+  closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed;
+  let winSide = 0, txt = '';
+  try {
+    if (mode === 'melee') { Math.random = seeded(hash(key)); let evs; try { evs = simulateMelee(A, B); } finally { Math.random = orig; }
+      hint.textContent = `Mêlée : ${nm[0]} contre ${nm[1]}`; await meleeFight(A, B, evs, nm); crowd = null; idle(); winSide = evs.at(-1).win; txt = `Il restait ${evs.at(-1).hpa.filter((h, i) => (winSide === 0 ? i < n : i >= n) && h > 0).length} combattant(s) debout.`; }
+    else { const ha = A.map(maxHp), hb = B.map(maxHp), kills = [0, 0]; let ia = 0, ib = 0, k = 0;
+      while (ia < n && ib < n) { Math.random = seeded(hash(key + ':' + (k++))); let evs; const SA = Object.assign({}, A[ia], { hpNow:ha[ia] }), SB = Object.assign({}, B[ib], { hpNow:hb[ib] });
+        try { evs = simulate(SA, SB); } finally { Math.random = orig; }
+        hint.textContent = `${nm[0]} : ${A[ia].name} contre ${nm[1]} : ${B[ib].name}`; await fight(SA, SB, evs, true); const e = evs.at(-1);
+        if (e.win === 0) { kills[0]++; ha[ia] = rlKeep(A[ia], e.hp[0]); ib++; banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', '#5fd068'); } else { kills[1]++; hb[ib] = rlKeep(B[ib], e.hp[1]); ia++; banner(ia < n ? `${B[ib].name} reste en piste !` : 'Victoire !', '#f2b33d'); }
+        await wait(900); }
+      winSide = ib >= n ? 0 : 1; txt = `${nm[0]} : ${kills[0]} K.O. · ${nm[1]} : ${kills[1]} K.O.`; }
+  } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; }
+  speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
+  const won = winSide === me0;
+  openOv(`<h2 id="ovt" class="res ${won ? 'win' : 'loss'}">${won ? 'Victoire !' : 'Défaite…'}</h2><p><b>${esc(nm[winSide])}</b> l’emporte ${mode === 'melee' ? 'la mêlée' : 'le un contre un enchaîné'} (manche ${manche}).</p><p class="small dim">${txt}<br>Ton ami voit exactement le même résultat. Amical : aucun gain, aucune perte.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fxn" data-autofocus>Manche suivante</button><button type="button" id="fxq">Fermer</button></div>`, { esc:() => closeOv() });
+  ovc.querySelector('#fxq').addEventListener('click', () => closeOv());
+  ovc.querySelector('#fxn').addEventListener('click', () => friendDuel(mode, mine, R, manche + 1, back));
+}
 async function openOnline(){
   if (busy && st.roster.length) return;
   const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
-  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div>`;
-  const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); };
+  const frame = body => `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div><p style="margin:10px 0 0"><button type="button" id="ofr" class="go">👥 Duel entre amis (5 contre 5)</button></p>`;
+  const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); ovc.querySelector('#ofr').addEventListener('click', () => openFriends(openOnline)); };
   if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
   if (!st.online || !st.online.pseudo) {
     show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seront publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Aucun e-mail n’est demandé.</p>`);
