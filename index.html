@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:44</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.1</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4927,13 +4927,13 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 12:44' };
-const verTxt = x => `${x.v} · ${x.b}`;
+const APP_VER = { v:'v1.1', b:'10/12 12:48' };
+const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
   const urls = ['version.json', 'https://lastcoder25.github.io/cogneurs/version.json'];
   for (const u of urls) {
-    try { const r = await fetch(`${u}?_=${Date.now()}`, { cache:'no-store' }); if (!r.ok) continue; const j = await r.json(); if (j && j.b && j.v) { updInfo = j; return { ok:true, remote:j, newer:j.b !== APP_VER.b || j.v !== APP_VER.v }; } } catch (_) {}
+    try { const r = await fetch(`${u}?_=${Date.now()}`, { cache:'no-store' }); if (!r.ok) continue; const j = await r.json(); if (j && j.b && j.v) { updInfo = j; return { ok:true, remote:j, newer:j.v !== APP_VER.v }; } } catch (_) {}
   }
   return { ok:false };
 }
