@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:58</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:31</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4819,7 +4819,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 10:58' };
+const APP_VER = { v:'v1.0', b:'10/12 12:31' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5748,7 +5748,7 @@ function bindSide(R = bodyEl){
     if (busy) { m.textContent = 'Attends la fin du combat.'; m.className = 'small warnt'; return; }
     if (!v) { m.textContent = 'Code illisible : il doit commencer par CGN1.'; m.className = 'small warnt'; return; }
     if (!ib.dataset.sure) { ib.dataset.sure = '1'; ib.textContent = `Confirmer : remplacer par cette partie (${v.roster.length} cogneur${v.roster.length > 1 ? 's' : ''})`; ib.classList.add('danger'); return; }
-    if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
+    if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); dunMigrate(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
   });
   on('#lvl', openLevel);
@@ -6626,8 +6626,9 @@ function dunHtml(){
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = [1, 2, 3, 4, 5].map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${L + 2} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${[1, 2, 3, 4, 5].map(L => { const ok = dunOkL(dk, x, L); return `<button type="button" class="dl${L === I.L ? ' on' : ''}" data-dsel="${dk.k}:${i}:${L}" ${ok ? '' : 'disabled'} title="${ok ? `Niveau ${L}` : L > mx ? `Niveau ${L} : gagne d’abord le niveau ${mx}` : `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis`}">${L}</button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
+    const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir une récompense · niveau ${x.dunRe[dk.k]}</small></button>` : '').join('');
     return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">· 🔑 ${free}/${st.roster.length} clé${st.roster.length > 1 ? 's' : ''}</span></h3><p class="small">${esc(dk.d)}</p>
-      <details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</div>`;
+      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Les récompenses de donjon sont devenues exclusives : l’ancienne carte a été retirée, choisis-en une nouvelle (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</div>`;
   }).join('');
 }
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
@@ -6760,6 +6761,21 @@ const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(Math.min(0.8, IMBP[e][l
 // toutes les fusions d'un cogneur : possibles (niveau de forge suffisant), verrouillées, déjà faites
 // les cartes bonus de donjon (remplaçables) ne se fusionnent pas et ne s'imprègnent pas
 const dunBonus = b => new Set(Object.values(b.dunC || {}));
+// Les donjons ont changé : les anciennes cartes de donjon (cartes communes) sont retirées, et le cogneur peut choisir à nouveau une récompense exclusive par donjon déjà réussi
+function dunMigrate(){
+  for (const b of st.roster) {
+    if (b.dunMg) continue; b.dunMg = 1; // une seule fois par cogneur
+    const dc = Object.assign({}, b.dunC);
+    for (const k of Object.keys(b.dunP || {})) {
+      if (k === 'ult' || !(b.dunP[k] > 0) || (SK[dc[k]] && SK[dc[k]].dun)) continue;
+      const id = dc[k];
+      if (id && SK[id] && dunCanRep(b, id)) { b.sk = b.sk.filter(x => x !== id); if (b.lv) delete b.lv[id]; if (b.imb) delete b.imb[id]; if (b.pimb) delete b.pimb[id]; }
+      delete dc[k]; b.dunRe = Object.assign({}, b.dunRe); b.dunRe[k] = b.dunP[k];
+    }
+    b.dunC = dc; if (!b.sk.length) b.sk.push('epee');
+  }
+}
+const dunReN = () => st.roster.reduce((n, x) => n + Object.keys(x.dunRe || {}).length, 0);
 function fuseOpts(b){
   const FL = domLv('for'), o = { can:[], lock:[], has:[] }, bn = dunBonus(b);
   const put = (need, it) => (need <= FL ? o.can : o.lock).push(Object.assign({ need }, it));
@@ -7101,6 +7117,7 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
+  ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
   ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
   ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
     const b = me(), I = dunInfo(dk, b); if (I.why) { backTours = false; return; }
@@ -7384,7 +7401,7 @@ function renderNav(){
   const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
   else I.push(['domlock', '🔒', 'Domaine', '']);
-  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why)) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : ''] : ['donlock', '🔒', 'Donjons', '']);
+  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', (dunReN() || DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why))) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : ''] : ['donlock', '🔒', 'Donjons', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
   const fk = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
   nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k || (act === 'game' && k === 'ecurie') ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');
@@ -7516,7 +7533,7 @@ function start(data){
   if (saved && saved.roster) st = repair(Object.assign(fresh(), saved));
   if (!DEV()) { st.test = false; st.cards = 3; }
   if (!st.lifo) { st.legacy.reverse(); st.lifo = true; } // l'héritage propose d'abord la retraite la plus récente
-  renMigrate(); st.roster.forEach(prep); syncM(); sndUi();
+  renMigrate(); dunMigrate(); st.roster.forEach(prep); syncM(); sndUi();
   if (st.tuto == null && (st.roster.length || st.pantheon.length || st.stats.fights)) st.tuto = 'done';
   // combats interrompus (page fermée ou rechargée pendant l'animation) : on applique le résultat déjà tiré
   const cut = [];
