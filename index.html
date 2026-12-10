@@ -505,7 +505,8 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .tcal li.now{background:#f2b33d22;outline:2px solid var(--gold);font-weight:800}.tcal li.past{opacity:.5}
 .tcd{text-transform:capitalize;color:var(--dim);font-weight:800}.tcs{font-size:12px;color:var(--dim);font-weight:700;white-space:nowrap}
 .tcd .ds{display:none}@media (max-width:480px){.tcd .dl{display:none}.tcd .ds{display:inline}.tcal li{grid-template-columns:2.8em 1fr auto;gap:6px;font-size:12.5px;padding:4px 6px}.tcs{font-size:11px}}
-.brandw{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:none}.ver{font:700 10.5px/1 Nunito,sans-serif;color:var(--dim);letter-spacing:.04em;padding-left:2px;opacity:.9}
+.brandw{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:none}.ver{all:unset;cursor:pointer;font:700 10.5px/1 Nunito,sans-serif;color:var(--dim);letter-spacing:.04em;padding:6px 4px 4px 2px;opacity:.9}.ver:hover{color:var(--ink)}.ver:focus-visible{outline:2px solid var(--gold);border-radius:4px}.ver.new{color:var(--gold);opacity:1}.ver.new::after{content:' 🆕'}
+.upd{top:auto;bottom:76px;background:#173a22;border-color:var(--ok)}.upd .go{margin-left:8px;min-height:36px;padding:0 12px;position:static;background:var(--gold);color:#2a1606;border:0;border-radius:10px;font-weight:900}
 .hhome{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:8px;outline-offset:3px}.hhome:focus-visible{outline:2px solid var(--gold)}.hhome:hover:not(:disabled){filter:brightness(1.15)}.hhome:disabled{cursor:default}
 .stable{min-width:0}
 .rsth{margin:0 0 4px;font-weight:800;font-size:17px;display:flex;gap:6px;min-width:0}.rsth b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold)}
@@ -1036,9 +1037,10 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 </head>
 <body>
 <div class="sw" id="sw" role="alert" hidden></div>
+<div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><span class="ver" id="ver" title="Version de l’application">v1.0 · 10/12 10:27</span></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:29</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4764,6 +4766,39 @@ function askSure(btn, label, run){
   btn._ask = off; cf.addEventListener('click', () => { if (cf.disabled) return; off(); run(); });
   btn.textContent = 'Annuler'; btn.after(cf);
 }
+// ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
+const APP_VER = { v:'v1.0', b:'10/12 10:29' };
+const verTxt = x => `${x.v} · ${x.b}`;
+let updInfo = null; // dernière version distante connue
+async function checkUpdate(){
+  const urls = ['version.json', 'https://lastcoder25.github.io/cogneurs/version.json'];
+  for (const u of urls) {
+    try { const r = await fetch(`${u}?_=${Date.now()}`, { cache:'no-store' }); if (!r.ok) continue; const j = await r.json(); if (j && j.b && j.v) { updInfo = j; return { ok:true, remote:j, newer:j.b !== APP_VER.b || j.v !== APP_VER.v }; } } catch (_) {}
+  }
+  return { ok:false };
+}
+async function applyUpdate(){
+  try { save(); } catch (_) {}
+  try { for (const r of (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? await navigator.serviceWorker.getRegistrations() : [])) await r.unregister(); for (const k of (window.caches ? await caches.keys() : [])) await caches.delete(k); } catch (_) {}
+  location.reload();
+}
+function markUpd(on){ const v = document.getElementById('ver'); if (v) v.classList.toggle('new', !!on); }
+function showUpdBanner(j){ const el = document.getElementById('upd'); if (!el) return; el.innerHTML = `🆕 Nouvelle version : <b>${esc(verTxt(j))}</b><button type="button" class="go" id="updgo">Mettre à jour</button><button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('#updgo').onclick = applyUpdate; el.querySelector('button[aria-label]').onclick = () => { el.hidden = true; }; }
+function openVersion(){
+  if (busy) return;
+  const body = html => { openOv(`<div class="row hpg"><button type="button" id="vback">← Retour</button><h2 id="ovt" style="margin:0">🆕 Version</h2></div><div class="ibody">${html}</div>`, { esc:() => closeOv() }); ovc.querySelector('#vback').addEventListener('click', () => closeOv()); };
+  const draw = res => {
+    const cur = `<p>Version installée : <b>${esc(verTxt(APP_VER))}</b></p>`;
+    if (!res) body(`${cur}<p class="small dim">Recherche de la dernière version…</p>`);
+    else if (!res.ok) body(`${cur}<p class="small" role="alert">Impossible de vérifier pour le moment (hors ligne, ou l’accès est bloqué ici).</p><div class="row"><button type="button" class="go" id="vchk">Réessayer</button><button type="button" id="vupd">Recharger l’application</button></div>`);
+    else if (res.newer) body(`${cur}<p>Dernière version disponible : <b>${esc(verTxt(res.remote))}</b> 🆕</p><div class="row"><button type="button" class="go" id="vupd">Mettre à jour maintenant</button></div><p class="small dim">Ta progression est conservée : seule l’application est rechargée.</p>`);
+    else body(`${cur}<p>✅ Tu es sur la dernière version.</p><div class="row"><button type="button" id="vchk">Vérifier à nouveau</button></div>`);
+    const c = ovc.querySelector('#vchk'), u = ovc.querySelector('#vupd'); if (c) c.addEventListener('click', run); if (u) u.addEventListener('click', applyUpdate);
+  };
+  const run = async () => { draw(null); const r = await checkUpdate(); markUpd(r.ok && r.newer); if (ovc.querySelector('#vback')) draw(r); };
+  run();
+}
+{ const v = document.getElementById('ver'); if (v) { v.textContent = verTxt(APP_VER); v.addEventListener('click', openVersion); } }
 function showSW(msg){ const el = document.getElementById('sw'); if (!msg) { el.hidden = true; return; } el.innerHTML = `${esc(msg)}<button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; }; }
 function save(){
   st.cur = cur;
@@ -7440,6 +7475,7 @@ function start(data){
   else { refresh(); demoLoop(); if (st.tuto == null) openWelcome(false); }
   save();
   if (loadWarn) showSW(loadWarn);
+  if (location.protocol !== 'file:') setTimeout(() => checkUpdate().then(r => { if (r.ok && r.newer) { markUpd(true); showUpdBanner(r.remote); } }), 2500);
 }
 
 // PC : survol (ou focus) d'un adversaire = liste lisible de ses compétences
