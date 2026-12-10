@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:43</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:44</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4927,7 +4927,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 12:43' };
+const APP_VER = { v:'v1.0', b:'10/12 12:44' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6736,7 +6736,7 @@ function dunHtml(){
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${[1, 2, 3, 4, 5].map(L => { const ok = dunOkL(dk, x, L); return `<button type="button" class="dl${L === I.L ? ' on' : ''}" data-dsel="${dk.k}:${i}:${L}" ${ok ? '' : 'disabled'} title="${ok ? `Niveau ${L}` : L > mx ? `Niveau ${L} : gagne d’abord le niveau ${mx}` : `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis`}">${L}</button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
     const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir une récompense · niveau ${x.dunRe[dk.k]}</small></button>` : '').join('');
     return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">· 🔑 ${free}/${st.roster.length} clé${st.roster.length > 1 ? 's' : ''}</span></h3><p class="small">${esc(dk.d)}</p>
-      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Les récompenses de donjon sont devenues exclusives : l’ancienne carte a été retirée, choisis-en une nouvelle (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</div>`;
+      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Les récompenses de donjon sont devenues exclusives : la carte de donjon précédente a été retirée : choisis-en une nouvelle parmi la nouvelle sélection (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</div>`;
   }).join('');
 }
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
@@ -6872,13 +6872,13 @@ const dunBonus = b => new Set(Object.values(b.dunC || {}));
 // Les donjons ont changé : les anciennes cartes de donjon (cartes communes) sont retirées, et le cogneur peut choisir à nouveau une récompense exclusive par donjon déjà réussi
 function dunMigrate(){
   for (const b of st.roster) {
-    if (b.dunMg) continue; b.dunMg = 1; // une seule fois par cogneur
+    if ((b.dunMg || 0) >= 2) continue; b.dunMg = 2; // version 2 : toutes les cartes de donjon déjà choisies sont retirées, pour rechoisir parmi la nouvelle variété
     const dc = Object.assign({}, b.dunC);
     for (const k of Object.keys(b.dunP || {})) {
-      if (k === 'ult' || !(b.dunP[k] > 0) || (SK[dc[k]] && SK[dc[k]].dun)) continue;
+      if (k === 'ult' || !(b.dunP[k] > 0)) continue;
       const id = dc[k];
       if (id && SK[id] && dunCanRep(b, id)) { b.sk = b.sk.filter(x => x !== id); if (b.lv) delete b.lv[id]; if (b.imb) delete b.imb[id]; if (b.pimb) delete b.pimb[id]; }
-      delete dc[k]; b.dunRe = Object.assign({}, b.dunRe); b.dunRe[k] = b.dunP[k];
+      delete dc[k]; b.dunRe = Object.assign({}, b.dunRe); b.dunRe[k] = Math.max(b.dunRe[k] || 0, b.dunP[k]);
     }
     b.dunC = dc; if (!b.sk.length) b.sk.push('epee');
   }
