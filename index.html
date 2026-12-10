@@ -483,6 +483,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .tcard h3{margin:0;font:400 19px/1.15 "Luckiest Guy",Impact,sans-serif}.tcard p{margin:0}.tcard.lock{opacity:.6}.tcard.done{opacity:.8}.tcard .go{align-self:flex-start}
 .tlab{font-weight:800;margin-top:2px!important}
 .dunbox>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style-position:inside}.dunbox>summary h3{margin:0;flex:1}.dnb{flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--gold);color:#2a1c15;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
 .tchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.tch b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tch{min-width:0}
 .tch{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 12px;border-radius:12px;background:#2a1c15;border:2px solid var(--gold);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -1042,7 +1043,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.7</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.8</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4928,7 +4929,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.7', b:'10/12 13:10' };
+const APP_VER = { v:'v1.8', b:'10/12 13:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5023,6 +5024,14 @@ function lockToast(n){ n = +n;
   t.textContent = `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, 2600);
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lk]'); if (b) lockToast(+b.dataset.lk); });
+document.addEventListener('click', e => { // détail d'une carte du cogneur dans les choix de récompense
+  const t = e.target.closest && e.target.closest('[data-ci]'); if (!t) return;
+  const box = t.closest('.lvic'), det = box && box.nextElementSibling, id = t.dataset.ci, v = SK[id], L = +t.dataset.cl || 1; if (!det || !v) return;
+  const on = t.classList.contains('on'); box.querySelectorAll('.ci.on').forEach(x => x.classList.remove('on'));
+  if (on) { det.hidden = true; return; }
+  t.classList.add('on'); const lt = canUp(id) ? lvText(id, L) : '';
+  det.innerHTML = `<b style="color:${RAR[rarOf(id)].c}">${esc(v.n)}</b> <span class="dim">· ${RAR[rarOf(id)].n}${L > 1 ? ` · niv. ${L}` : ''}</span><br>${esc(v.d)}${lt ? `<br><span class="dim">${esc(lt)}</span>` : ''}`; det.hidden = false;
+});
 apStopB.addEventListener('click', () => { apStopReq = true; apStopB.disabled = true; hint.textContent = 'Arrêt après ce combat…'; });
 const autoSkipBtn = () => '';
 const sndBtn = document.getElementById('snd');
@@ -7519,7 +7528,7 @@ function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEa
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
 const statStrip0 = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
 const ownThemes = b => { const t = new Set(); for (const id of b.sk) synTags(id).forEach(x => t.add(x)); return [...t]; };
-const cardsBox = b => { const th = ownThemes(b), L = b.sk.filter(id => SK[id] && !SK[id].inn); return `<details class="lvf"><summary><span>🃏 Ses cartes (${L.length})</span><span class="dim small">${th.length ? th.map(x => SYN[x]).join(' · ') : 'aucun thème de combat'}</span></summary><div class="lvfb"><div class="chips">${L.map(id => chip(id, lvOf(b, id))).join('')}</div></div></details>`; };
+const cardsBox = b => { const L = b.sk.filter(id => SK[id] && !SK[id].inn); return `<div class="lvic" aria-label="Ses cartes">${L.map(id => { const lv = lvOf(b, id); return `<button type="button" class="ci" data-ci="${id}" data-cl="${lv}" aria-label="${esc(SK[id].n)}" title="${esc(SK[id].n)}" style="--rc:${RAR[rarOf(id)].c}"><span aria-hidden="true">${ICO[id] || '✨'}</span>${lv > 1 ? `<i>${lv}</i>` : ''}</button>`; }).join('')}</div><p class="lvid small" hidden></p>`; };
 const statStrip = b => statStrip0(b) + cardsBox(b);
 function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
