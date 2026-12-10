@@ -110,6 +110,7 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .mkrow{display:flex;gap:12px;align-items:center}
 .mkrow canvas{width:110px;height:121px;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .mkopt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.racesel{flex-wrap:wrap;max-width:100%}.racesel button{padding:0 9px;white-space:nowrap}.racesel .lockd{color:#cfb898;border-style:dashed}.racet{margin:2px 0 6px;padding-left:16px;line-height:1.35}
 .sexsel{flex-wrap:nowrap;max-width:100%}.sexsel button{padding:0 9px;white-space:nowrap}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .pickl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;min-height:0;border-radius:12px;border-color:var(--line)}
@@ -1143,7 +1144,7 @@ const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
 const MSK = new Set(['cri','sang','second','brise']);
 let MON = false;
 const TIERWS = [false, true].map(m => [0, 1, 2, 3, 4].map(t => IDS.filter(k => !SK[k].ult && rarOf(k) === t && (m || !MSK.has(k))).reduce((a, k) => a + SK[k].w, 0)));
-const pChance = id => TIERP[rarOf(id)]*SK[id].w/TIERWS[MON ? 1 : 0][rarOf(id)];
+const pChance = id => SK[id].race ? racePChance(id) : TIERP[rarOf(id)]*SK[id].w/TIERWS[MON ? 1 : 0][rarOf(id)];
 const BIGP = new Set(['ours', 'grizzly']);
 const petHp = (f, id) => Math.round(SK[id].pet.hp*(id === 'grizzly' && f.sk.includes('colosse') ? 1.5 : 1)*(['chien','panthere','chat'].every(k => f.sk.includes(k)) ? 1.8 : 1));
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
@@ -1182,11 +1183,13 @@ const FUSR = [
   { id:'f_cometeorage',a:'meteore', b:'eclair',  n:'Comète orageuse',  ev:'meteor',  fx:'bolt', c:32, k:4.2,  sn:0.7, once:1, col:'#ffe66b', d:'Un météore électrique : 70 % de chance d’assommer. Une fois par combat.' },
   { id:'f_feuvamp',    a:'vampire', b:'feu',     n:'Feu vampirique',   ev:'fire',    fx:'vamp', c:21, k:2.8,  bn:1, lh:0.5, col:'#ff6a8a', d:'Une boule de feu qui brûle et te rend la moitié des dégâts en vie.' },
   { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:16, k:2.27,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
+  { id:'f_plasma',     race:'robot', a:'r_laser', b:'eclair', n:'Canon à plasma', ev:'bolt', fx:'fire', c:24, k:3.2, sn:0.3, col:'#ff7a4a', d:'Le rayon laser chargé d’électricité : très gros dégâts, et 30 % de chance d’assommer.' },
+  { id:'f_bombemp',    race:'robot', a:'r_emp',   b:'bombe',  n:'Bombe à EMP',    ev:'bomb', fx:'bolt', c:18, k:2.4, sn:0.8, pets:[6, 10], col:'#7fe3ff', d:'Une bombe qui grille l’électronique : 80 % de chance d’assommer, animaux malmenés.' },
 ];
 const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
 const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }]));
 Object.assign(SK, FUSSK); for (const id in FUSSK) UPG[id] = SPM;
-Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛' });
+Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛', f_plasma:'🔆', f_bombemp:'📡' });
 const isFus = id => !!(SK[id] && SK[id].fus);
 // éléments qui peuvent imprégner une arme ou un animal
 const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
@@ -1208,6 +1211,7 @@ const wDmg = (b, w) => SK[w].dmg + 2*(lvOf(b, w) - 1) + Math.floor((b.lvl || 1)/
 const stars = L => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(MAXLV - L)}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
+  if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
   if (isWpn(id)) return `+${SK[id].dmg + 2*(L - 1)} dégâts par coup`;
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
@@ -1249,6 +1253,41 @@ function lvText(id, L){
 const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal
 const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri'], ONCE = ['meteore','temps','chaparde','cri'];
 for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
+// ---------- Races jouables : chacune a ses propres cartes, sans croisement avec les autres ----------
+// imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
+const RACES = {
+  humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et le reste du catalogue.', t:['Feu, givre, poison, tornade, météore… : toute la magie élémentaire','Soins, vampirisme et renaissance du phénix'] },
+  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], agi:2, hpm:0.84, d:'Mécanique et précis : électricité, missiles, blindage.',
+    t:['Agilité +2 au départ, mais 16 % de vie en moins','Insensible au poison et à la brûlure','Ni soin ni vampirisme','Cartes à lui : rayon laser, impulsion EMP, missiles, blindage, surcadence, redémarrage'],
+    ok:['eclair','bombe','u_titan','u_mur','u_meute'] },
+};
+const RCOMMON = new Set(Object.keys(SK).filter(k => ['Arme','Animal','Booster'].includes(SK[k].k)).concat(['bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
+const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
+  { id:'r_laser',   race:'robot', n:'Rayon laser',       ev:'bolt', fx:'fire', c:16, k:2.3, col:'#ff5a5a', w:9, ico:'🔴', d:'Un rayon rouge perfore l’adversaire : gros dégâts.' },
+  { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.5, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 50 % de chance d’assommer l’adversaire, et ses animaux encaissent.' },
+  { id:'r_missile', race:'robot', n:'Salve de missiles', ev:'bomb', fx:'fire', c:17, k:2.15, bn:1, pets:[4, 8], col:'#ffb04a', w:3, ico:'🚀', d:'Une salve de missiles : dégâts, brûlure, et ses animaux sont malmenés.' },
+];
+const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), sous un autre nom
+  { id:'r_blind',  race:'robot', alias:'pierre', n:'Blindage',    w:10, c:'#9db3c7', ico:'🛡️', d:'Plaques d’acier : −25 % de dégâts sur tous les coups reçus.' },
+  { id:'r_surcad', race:'robot', alias:'rage',   n:'Surcadence',  w:8,  c:'#ff7a4a', ico:'⚙️', d:'Sous 40 % de vie, le processeur s’emballe : dégâts ×1,5.' },
+  { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:2,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 35 % de vie.' },
+];
+for (const r of RSP) {
+  SK[r.id] = { n:r.n, k:'Technique', w:r.w, c:r.col, race:r.race, d:`${r.d} Lancé en plus de son coup normal.` };
+  FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id);
+}
+for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
+for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
+const RSKL = Object.keys(SK).filter(k => SK[k].race);
+const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
+const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
+const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
+const RPC = {};
+function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult))); }
+function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
+const immun = (x, k) => { const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
+// Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues
+const rAl = f => { if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv = Object.assign({}, f.lv || {}), sk = f.sk.slice(); for (const k of f.sk) { const a = SK[k] && SK[k].alias; if (a && !sk.includes(a)) { sk.push(a); if (lv[k]) lv[a] = lv[k]; } } return Object.assign({}, f, { sk, lv }); };
 const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
 const COMBOS = [
   { a:'givre', b:'eclair', n:'Supraconducteur', d:'L’éclair inflige ×2,5 à un adversaire gelé.' },
@@ -1316,15 +1355,22 @@ function chance(id){ return `1 chance sur ${fr(Math.max(2, Math.round(1/pChance(
 
 // ================== BRUTES ==================
 // Tirage pondéré sur tout le catalogue (la catégorie pèse la somme de ses objets).
-function wpick(minT = 0){
+function wpick(minT = 0, race = 'humain'){
   let t = 4, r = rnd()*TIERP.slice(minT).reduce((a, v) => a + v, 0);
   for (let i = minT; i < 5; i++) { r -= TIERP[i]; if (r <= 0) { t = i; break; } }
+  if (race !== 'humain') { // une race ne tire que ses propres cartes et les cartes communes autorisées
+    const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
+    let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
+  }
   const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
   for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
 }
 function blocked(b, id){
   const v = SK[id];
   if (b.sk.includes(id)) return true;
+  if (!okRace(raceOf(b), id)) return true;
+  if (v.alias && b.sk.includes(v.alias)) return true;
+  if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (v.need && !b.sk.includes(v.need)) return true;
   if (BOOST.includes(id)) {
     const n = b.sk.filter(s => BOOST.includes(s)).length;
@@ -1333,25 +1379,29 @@ function blocked(b, id){
   return false;
 }
 // Allure tirée du nom (toujours la même pour un même nom) ; sex : 'f', 'm' ou rien (au hasard)
-function lookFor(name, sex, seed){
+function lookFor(name, sex, seed, race){
   const key = seed || name; // l'apparence peut venir d'une graine propre, indépendante du nom
   const r = seeded(hash(key.toLowerCase()) % 2147483646 + 1), p = a => a[Math.floor(r()*a.length)];
   const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
   const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
-  return Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
+  Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % 3; L.big = 1; }
+  return L;
 }
-function newFighter(name, sex, seed){
-  const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, sk:[], look:lookFor(name, sex, seed) };
+function newFighter(name, sex, seed, race){
+  const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, sk:[], look:lookFor(name, sex, seed, race) };
   for (let i = 0; i < 6; i++) b[pick(['str','agi','spd'])]++;
+  if (race && RACES[race] && RACES[race].agi) b.agi += RACES[race].agi;
   b.sk.push(firstPerk(b));
   return b;
 }
-function firstPerk(b){ let id; do id = wpick(); while (blocked(b, id)); return id; }
+function firstPerk(b){ let id; do id = wpick(0, raceOf(b)); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
 function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
   const P = {}; for (const k of STATK) P[k] = { base:b[k], total:b[k], parts:[] };
   const add = (k, id, v) => { if (v) { P[k].parts.push({ id, v }); P[k].total += v; } };
+  { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); }
   if (has('hercule')) add('str', 'hercule', up(P.str.total) - P.str.total);
   if (has('felin')) add('agi', 'felin', up(P.agi.total) - P.agi.total);
   if (has('vif')) add('spd', 'vif', up(P.spd.total) - P.spd.total);
@@ -1401,14 +1451,14 @@ const statV = (s, v) => s === 'hp' ? v*6 : v;
 function singleStat(){ const s = pick(STATK); return { t:'st', s, v:statV(s, 2) }; }
 function doubleStat(){ const a = pick(STATK); let b; do b = pick(STATK); while (b === a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 function levelChoices(b, n = 2){
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), rc = raceOf(b);
   for (let i = 0; i < n - 1; i++) {
     // tous les 5 niveaux : la première récompense est rare ou mieux
-    let id = wpick();
+    let id = wpick(0, rc);
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     if (i === 0 && pups.length && b.lvl % 5 !== 0 && rnd() < 0.16 + 0.04*(st.roster.includes(b) ? domLv('che') : 0)) { const q = pick(pups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; }
-    if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < MAXLV)) break; }
-    if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['arm', isWpn], ['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0); if (w) id = w; } }
+    if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < MAXLV)) break; }
+    if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['arm', isWpn], ['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0, rc); if (w) id = w; } }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && lvOf(b, id) < MAXLV && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat());
@@ -1416,7 +1466,7 @@ function levelChoices(b, n = 2){
   // Ultimes : une carte rare qui peut prendre la place d'un des choix (garantie aux paliers 10, 20 et 30)
   if (b.lvl >= 8 && out.length) {
     const ul = b.sk.find(k => SK[k] && SK[k].ult), pal = [10, 20, 30].includes(b.lvl) && st.roster.includes(b);
-    const cand = ULTIDS.filter(k => !b.sk.includes(k) && (!SK[k].needPet || b.sk.some(isPet)));
+    const cand = ULTIDS.filter(k => !b.sk.includes(k) && okRace(rc, k) && (!SK[k].needPet || b.sk.some(isPet)));
     if (cand.length && (pal || rnd() < 0.10)) {
       let q = rnd()*cand.reduce((a, k) => a + SK[k].w, 0), id = cand[0]; for (const k of cand) { q -= SK[k].w; if (q <= 0) { id = k; break; } }
       out[Math.floor(rnd()*out.length)] = ul ? { t:'ult', id, old:ul } : { t:'sk', id };
@@ -1450,7 +1500,7 @@ function makeRival(lvl){
 
 // ================== SIMULATION ==================
 function simulate(A, B){
-  const F = [A,B].map((f,i) => {
+  const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:Math.max(0, f.sk.filter(isWpn).length - 1),
@@ -1482,8 +1532,8 @@ function simulate(A, B){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
-  const poison = (a,d) => { d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
+  const burn = (a,d) => { if (immun(d,'burn')) return; d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
+  const poison = (a,d) => { if (immun(d,'tox')) return; d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
   const push = e => {
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
@@ -1688,6 +1738,7 @@ function simulate(A, B){
 // de préférence un proche (même couloir). Les animaux restent à la loge. Sorts de zone : tornade, bombe et météore touchent aussi des voisins.
 // Événements : a = combattant global qui agit, d = sa cible, t = victime (brûlure, poison…), hpa = PV de tous après l'événement.
 function simulateMelee(TA, TB){
+  TA = TA.map(rAl); TB = TB.map(rAl);
   const F = [];
   [TA, TB].forEach((T, side) => T.forEach((f, lane) => { const s = eff(f);
     F.push({ f, s, side, lane, i:F.length, hp:s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
@@ -1713,8 +1764,8 @@ function simulateMelee(TA, TB){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d) => { d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
-  const poison = (a,d) => { d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
+  const burn = (a,d) => { if (immun(d,'burn')) return; d.burn = 3; d.burnD = 2 + Math.round(a.s.str*0.4); if (both(a,'feu','pyro')) { d.burnD *= 2; announce(a,'Brasier'); } };
+  const poison = (a,d) => { if (immun(d,'tox')) return; d.tox = 4; d.toxD = 2 + Math.round(a.s.str*0.35); };
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   const target = a => { const E = alive(1 - a.side); if (!E.length) return null; const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
@@ -2864,12 +2915,68 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
   });
   if (D.acc === 3) scar();
 }
+
+// ---------- Dessin des races : pièces de rechange (jambe, bras, torse, tête) à la place du corps humain ----------
+const ROB = [ // 3 modèles de robot : classique, ménager, combat
+  { c:'#8fa4b8', d:'#6b7f93', boot:'#4a5663', lr:4, ar:4, tw:46, lw:18, aw:16, tr:14 },
+  { c:'#f08a3c', d:'#c96a24', boot:'#7a3d12', lr:12, ar:12, tw:46, lw:20, aw:16, tr:22 },
+  { c:'#4a5260', d:'#353b46', boot:'#22262d', lr:5, ar:5, tw:52, lw:22, aw:19, tr:14 },
+];
+const glowF = (c, b, fn) => { g.save(); g.shadowColor = c; g.shadowBlur = b; fn(); g.restore(); };
+const RDRAW = {
+  robot:{
+    leg(L, col, far){ const o = ROB[L.rv || 0], fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+      rr(-o.lw/2, 0, o.lw, 42, o.lr); fc(far ? o.d : o.c); rr(-o.lw/2 - 2, 31, o.lw + 12, 11, 4); fc(far ? shade(o.boot, -0.2) : o.boot); },
+    arm(L, col, front, hb){ const o = ROB[L.rv || 0], aw = o.aw + hb*2, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+      rr(-aw/2, -2, aw, 33, Math.min(o.ar, aw/2)); fc(front ? o.c : o.d); ell(0, 32, aw*0.62, aw*0.62); fc(front ? o.c : o.d);
+      if (L.rv === 2) { g.fillStyle = col('#ffb02e'); g.fillRect(-aw/2 + 1, 14, aw - 2, 4); } },
+    shoulder(L, col, x, front, hb){ const o = ROB[L.rv || 0]; ell(x, -92, 10 + hb, 10 + hb); g.fillStyle = col(front ? (L.rv === 1 ? '#7a7a85' : '#5d6e7e') : shade(o.d, -0.1)); g.fill(); g.stroke(); },
+    torso(L, col){ const o = ROB[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+      g.save(); g.translate(8, 0); g.lineWidth = 3;
+      rr(-o.tw/2, -112, o.tw, 70, o.tr); fc(o.c);
+      if (v === 0) {
+        rr(-14, -100, 28, 24, 4); fc('#33414f'); for (const [x, c] of [[-7, '#7dffb0'], [0, '#ffd45a'], [7, '#ff7a6a']]) { ell(x, -88, 3.4, 3.4); glowF(col(c), 8, () => fc(c)); }
+        rr(-24, -56, 48, 8, 2); fc('#5d6e7e'); for (const x of [-16, 0, 16]) { ell(x, -52, 1.8, 1.8); fc('#cfd8e0'); }
+      } else if (v === 1) {
+        ell(0, -76, 19, 21); fc('#ffd9a8'); g.save(); g.lineWidth = 2; g.beginPath(); g.arc(0, -76, 11, 0, 6.3); g.stroke(); g.beginPath(); g.moveTo(0, -87); g.lineTo(0, -65); g.moveTo(-11, -76); g.lineTo(11, -76); g.stroke(); g.restore();
+        rr(-22, -54, 44, 7, 3); fc('#e07a2c');
+      } else {
+        rr(-17, -100, 34, 26, 4); fc('#262b33'); g.save(); g.lineWidth = 2; for (let y = -96; y < -76; y += 6) { g.beginPath(); g.moveTo(-13, y); g.lineTo(13, y); g.stroke(); } g.restore();
+        glowF(col('#ff3b2f'), 14, () => { ell(0, -108, 4, 4); fc('#ff3b2f'); });
+        g.save(); rr(-27, -56, 54, 9, 2); fc('#ffb02e'); rr(-27, -56, 54, 9, 2); g.clip(); g.fillStyle = col('#2b1a12'); for (let x = -32; x < 28; x += 12) { g.beginPath(); g.moveTo(x, -47); g.lineTo(x + 6, -56); g.lineTo(x + 12, -56); g.lineTo(x + 6, -47); g.fill(); } g.restore();
+        for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*24, -108); g.lineTo(sd*40, -121); g.lineTo(sd*36, -98); g.closePath(); fc('#6c7685'); }
+      }
+      g.restore(); },
+    head(L, col, br){ const v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+      g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round';
+      if (v === 0) {
+        rr(-3, -124, 6, 14, 2); fc('#5d6e7e');
+        rr(-25, -168, 50, 46, 7); fc('#9db3c7'); rr(-19, -154, 38, 15, 6); fc('#17222c');
+        glowF(col('#4be3ff'), 12, () => { rr(-16, -151, 32, 9, 4); g.fillStyle = col('#4be3ff'); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-12, -150, 10, 2.5);
+        rr(-8, -132, 16, 5, 2); fc('#33414f');
+        g.beginPath(); g.moveTo(0, -168); g.lineTo(0, -184); g.stroke(); ell(0, -187, 5, 5); glowF(col('#ff5a4a'), 10, () => fc('#ff5a4a'));
+        for (const sd of [-1, 1]) { rr(sd*25 - (sd > 0 ? 0 : 6), -152, 6, 18, 3); fc('#6b7f93'); }
+      } else if (v === 1) {
+        rr(-3, -124, 6, 14, 2); fc('#7a7a85');
+        ell(0, -144, 28, 26); fc('#c9d3dc'); ell(0, -146, 21, 17); fc('#17222c');
+        for (const x of [-9, 9]) { ell(x, -146, 8, 8); fc('#ffffff'); ell(x + 1.5, -145, 3.5, 3.5); g.fillStyle = '#17222c'; g.fill(); }
+        g.beginPath(); g.moveTo(-8, -137); g.quadraticCurveTo(0, -132, 8, -137); g.lineWidth = 2.5; g.strokeStyle = col('#4be3ff'); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(0, -170); for (let i = 0; i < 5; i++) g.lineTo(i % 2 ? -4 : 4, -176 - i*4); g.stroke(); ell(0, -198, 5, 5); glowF(col('#ffe14a'), 10, () => fc('#ffe14a'));
+        for (const sd of [-1, 1]) { rr(sd*28 - 4, -150, 8, 14, 3); fc('#e07a2c'); }
+      } else {
+        rr(-10, -132, 20, 8, 2); fc('#262b33');
+        rr(-24, -170, 48, 44, 12); fc('#5d6675'); rr(-6, -182, 12, 14, 3); fc('#ff6a3c'); rr(-20, -156, 40, 18, 8); fc('#14171c');
+        glowF(col('#ff3b2f'), 16, () => { ell(0, -147, 9, 9); g.fillStyle = col('#ff3b2f'); g.fill(); }); ell(-2, -150, 3, 3); g.fillStyle = '#ffd0c8'; g.fill();
+      }
+      g.restore(); },
+  },
+};
 function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
   const toxT = s.tox > 0 && now ? 0.24 + 0.1*Math.sin(now*0.006 + s.ph) : 0, burnT = s.burn > 0 && now ? 0.1 + 0.05*Math.sin(now*0.03 + s.ph) : 0;
   const col = c => zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,'#7fcf3a',toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c;
-  const skin = col(L.skin), skinD = col(shade(L.skin,-0.2)), cloth = col(L.cloth), clothD = col(shade(L.cloth,-0.28));
+  const skin = col(L.skin), skinD = col(shade(L.skin,-0.2)), cloth = col(L.cloth), clothD = col(shade(L.cloth,-0.28)), RC = L.race && RDRAW[L.race];
   g.save();
   if (fs.length > 1 && (crowd ? s.side === 0 : isOwn(s))) { g.globalAlpha = s.alpha*0.55; g.strokeStyle = '#f2b33d'; g.lineWidth = 3; ell(s.x, s.y - 2*k, 46*k, 10*Math.min(1, k + 0.3)); g.stroke(); }
   if ((s.awall || s.afury) && !s.down) {
@@ -2891,6 +2998,7 @@ function drawFighter(s, now){
   const wk = Math.sin(s.walk)*0.6;
   const leg = (x, a, far) => {
     g.save(); g.translate(x, -44); g.rotate(a);
+    if (RC) { RC.leg(L, col, far); g.restore(); return; }
     if (L.fem) {
       rr(-7.5,0,15,30,7); g.fillStyle = far ? skinD : skin; g.fill(); g.stroke();
       rr(-8.5,23,17,12,4); g.fillStyle = col(far ? '#24160d' : '#4a2c1a'); g.fill(); g.stroke();
@@ -2907,6 +3015,7 @@ function drawFighter(s, now){
   const arm = (x, a, front) => {
     g.save(); g.translate(x, -92); g.rotate(-a);
     if (front && s.weapon) { g.save(); g.translate(0, 3); drawWeapon(s.weapon, col); g.restore(); }
+    if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
     if (hb) { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2; g.beginPath(); g.arc(-aw*0.15, 12, aw*0.7, -0.5, 1.1); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3; }
@@ -2931,6 +3040,7 @@ function drawFighter(s, now){
   leg(9, -wk, false);
   // torse
   g.save(); g.translate(0, br*0.8);
+  if (RC) RC.torso(L, col); else {
   const P2 = new Path2D();
   if (L.fem) { P2.moveTo(-18,-42); P2.bezierCurveTo(-12,-54,-24,-80,-20,-98); P2.quadraticCurveTo(0,-106,19,-98); P2.bezierCurveTo(31,-91,31,-76,22,-70); P2.bezierCurveTo(14,-63,12,-52,18,-42); P2.quadraticCurveTo(0,-37,-18,-42); P2.closePath(); }
   else { P2.moveTo(-15,-42); P2.bezierCurveTo(-17,-62,-23,-88,-17,-101); P2.quadraticCurveTo(5,-114,30,-101); if (D.belly) P2.bezierCurveTo(44,-90,50,-58,19,-42); else P2.bezierCurveTo(42,-88,33,-62,19,-42); P2.quadraticCurveTo(0,-36,-15,-42); P2.closePath(); }
@@ -2980,16 +3090,18 @@ function drawFighter(s, now){
     g.fillStyle = col('#f2c14e'); rr(6,-52,9,10,2); g.fill(); g.lineWidth = 2; g.stroke();
   }
   g.lineWidth = 2.5; g.beginPath(); if (L.fem) { if (D.top !== 1) { g.moveTo(-12,-93); g.quadraticCurveTo(4,-80,14,-94); } } else { g.moveTo(-13,-92); g.quadraticCurveTo(3,-76,15,-92); } g.stroke();
-  if (D.acc === 5) piece('collier', 1, () => necklace(L.fem, col));
+  }
+  if (D.acc === 5 && !RC) piece('collier', 1, () => necklace(L.fem, col));
   if (fx.potion) { const by = L.fem ? -50 : -52; rr(-27,by - 3,9,13,3); g.fillStyle = col('#4fd17a'); g.fill(); g.lineWidth = 2; g.stroke(); rr(-25,by - 7,5,5,1); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-25.5,by - 1,2,6); }
   if (fx.bombe) { const by = L.fem ? -42 : -40; ell(-13,by,6.5,6.5); g.fillStyle = col('#2b2b33'); g.fill(); g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(-10,by - 6); g.quadraticCurveTo(-6,by - 12,-2,by - 10); g.stroke(); g.fillStyle = '#ffd23f'; ell(-2,by - 10,2,2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; ell(-15,by - 2,1.8,1.4); g.fill(); }
   g.restore();
   // tête
-  g.save(); g.translate(8, -122 + br*0.6); g.scale(1.18, 1.18);
+  if (RC) RC.head(L, col, br);
+  else { g.save(); g.translate(8, -122 + br*0.6); g.scale(1.18, 1.18);
   if (L.fem) femHead(L, D, s, col, skin, skinD, zapOn);
   else maleHead(L, D, s, col, skin, skinD, zapOn);
   headFx(fx, L);
-  g.restore();
+  g.restore(); }
   g.lineWidth = 3;
   arm(15, s.arm + sway, true);
   fxFront(s, fx, now);
@@ -3147,6 +3259,15 @@ function headFxF(fx){
   if (fx.felin) { g.strokeStyle = 'rgba(40,20,20,.75)'; g.lineWidth = 2; g.beginPath(); for (const sx of [-1, 1]) for (const y of [4, 8]) { g.moveTo(sx*11, y - 1); g.lineTo(sx*18, y); } g.stroke(); g.strokeStyle = INK; }
   if (fx.rage) { g.strokeStyle = '#e23b3b'; g.lineWidth = 2.4; const cx = 11, cy = -13; for (let i = 0; i < 4; i++) { const a = i*Math.PI/2; g.beginPath(); g.arc(cx + Math.cos(a + Math.PI/4)*4.5, cy + Math.sin(a + Math.PI/4)*4.5, 2.6, a + Math.PI*0.75, a + Math.PI*1.75); g.stroke(); } g.strokeStyle = INK; }
 }
+// Vue de face (loge) d'une race : mêmes pièces, centrées
+function drawRaceFront(L, br, fx){
+  const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = (ROB[L.rv || 0].tw)/2 + 6 + hb;
+  g.lineWidth = 3;
+  for (const [x, far] of [[-11, true], [11, false]]) { g.save(); g.translate(x, -44); RC.leg(L, id, far); g.restore(); }
+  for (const sd of [-1, 1]) { g.save(); g.translate(sd*ax, -92); RC.arm(L, id, sd > 0, hb); g.restore(); RC.shoulder(L, id, sd*ax, sd > 0, hb); }
+  g.save(); g.translate(-8, br*0.8); RC.torso(L, id); g.restore();
+  g.save(); g.translate(-8, 0); RC.head(L, id, br); g.restore();
+}
 function drawFront(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f)), fem = L.fem;
   const skin = L.skin, skinD = shade(L.skin, -0.2), cloth = L.cloth, clothD = shade(L.cloth, -0.28);
@@ -3155,6 +3276,7 @@ function drawFront(s, now){
   const br = now && !reduce ? Math.sin(now*0.003 + s.ph) : 0;
   g.translate(s.x, s.y); g.scale(k, k);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 3;
+  if (L.race && RDRAW[L.race]) { drawRaceFront(L, br, fx); g.restore(); return; }
   fxBack(s, fx, now, c => c);
   // jambes et bottes
   for (const sx of [-1, 1]) {
@@ -4127,6 +4249,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
 ];
 for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place dans l’écurie`, `Tu peux avoir ${n} cogneurs en même temps.`]);
+for (const [k, r] of Object.entries(RACES)) if (k !== 'humain' && r.ready) UNL.push([r.lvl, 'race_' + k, `Race : ${r.n}`, `${r.i} Nouvelle race à la création d’un cogneur : ${r.d} Cartes, sorts et héritage à part.`]);
 UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
@@ -4144,7 +4267,7 @@ const domSpent = () => DOM.reduce((a, d) => { let c = 0; for (let n = 1; n <= ((
 const domTot = () => Math.max(0, tLv() - 4) + 2*chapDone();
 const domPts = () => domTot() - domSpent();
 const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMax() && domPts() >= domCost(l + 1); });
-const domWpick = (test, minT) => { for (let i = 0; i < 40; i++) { const id = wpick(minT); if (test(id)) return id; } return null; };
+const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id = wpick(minT, race); if (test(id)) return id; } return null; };
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
 for (const [k, n] of [['equipe', 3], ['melee', 5], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n + 2) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
 const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
@@ -4272,6 +4395,7 @@ function repair(x){
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
+    if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
@@ -4874,7 +4998,7 @@ function skCalc(b, id){
     const m = before*f, mn = k === 'hp' ? Math.max(before + min, Math.round(m)) : Math.max(before + min, Math.ceil(m));
     const rd = k === 'hp' ? Math.round(m) : Math.ceil(m);
     L.push([label, `${before} × ${n(f)} = ${n(m)}${before + min > rd ? `, mais au moins +${min}` : rd !== m ? ', arrondi au-dessus' : ''}`, `${before} → ${mn}`], ['Bonus', '', `+${mn - before}`]);
-    if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id].n}`).join('')}`, `= ${P[k].total}`]);
+    if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id] ? SK[q.id].n : 'race ' + RACES[q.id].n}`).join('')}`, `= ${P[k].total}`]);
   };
   switch (id) {
     case 'hercule': up('str', 'Force', 2); break;
@@ -4984,7 +5108,7 @@ function ficheHtml(){
     ${fv === 'stats' ? `
     ${statusHtml(b)}
     ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
-      return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
+      return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
     <div class="stats">${statRows(b, 'lite')}</div>
     <details class="fdet"><summary>Détail et objectif de niveau</summary>
     ${(() => { const P = statParts(b), L = ['hp','str','agi','spd'].filter(k => P[k].total !== P[k].base).map(k => `${STATN[k]} ${P[k].base}${P[k].total > P[k].base ? '+' : '−'}${Math.abs(P[k].total - P[k].base)}`); return L.length ? `<p class="small dim">Base et bonus : ${L.join(' · ')}</p>` : ''; })()}
@@ -5005,17 +5129,18 @@ function ficheHtml(){
     <div class="box"><h3>Retraite</h3><p class="small dim" style="margin:4px 0 8px">Mettre ${esc(b.name)} à la retraite libère une place pour un nouveau cogneur (écurie : ${rosTxt()}). Cette décision est définitive. ${gx(b,'Il','Elle')} entre au Panthéon et ton prochain cogneur pourra hériter d’une de ses compétences.</p>
       <button type="button" id="retire" ${busy ? 'disabled' : ''}>Mettre à la retraite</button></div>` : ''}`;
 }
-const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && (leg.lvl >= 10 || rarOf(k) <= 1));
+const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && okRace(leg.race || 'humain', k) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
 const legMax = () => unl('her2') ? 2 : 1;
 function legacyHtml(){
   const legs = st.legacy; if (!legs.length) return '';
-  if (legSel >= legs.length) legSel = -1;
+  if (legSel >= legs.length || (legSel >= 0 && (legs[legSel].race || 'humain') !== mkRace)) legSel = -1;
+  if (!legs.some(l => (l.race || 'humain') === mkRace)) return '';
   const leg = legSel >= 0 ? legs[legSel] : null, ks = leg ? legSk(leg) : [];
   legPicks = legPicks.filter(k => ks.includes(k)).slice(0, legMax());
   const keep = leg && leg.lvl >= 10;
   return `<div class="legacy"><h3>Héritage <span class="small dim">(facultatif)</span></h3>
-    <div class="seg anc" role="group" aria-label="Ancêtre">${legs.map((l, i) => `<button type="button" data-anc="${i}" aria-pressed="${i === legSel}">${esc(l.from)} <span class="dim small">niv. ${l.lvl}</span></button>`).join('')}<button type="button" data-anc="-1" aria-pressed="${legSel < 0}">Sans héritage</button></div>
+    <div class="seg anc" role="group" aria-label="Ancêtre">${legs.map((l, i) => (l.race || 'humain') !== mkRace ? '' : `<button type="button" data-anc="${i}" aria-pressed="${i === legSel}">${esc(l.from)} <span class="dim small">niv. ${l.lvl}</span></button>`).join('')}<button type="button" data-anc="-1" aria-pressed="${legSel < 0}">Sans héritage</button></div>
     ${leg ? `<p class="small dim" style="margin:6px 0 8px"><strong style="color:var(--gold)">${legPicks.length ? '✔ Compétence choisie.' : 'Touche la compétence à transmettre :'}</strong> ${leg.fem ? 'Retraitée' : 'Retraité'} au niveau ${leg.lvl}. Ton nouveau cogneur reprend ${legMax() > 1 ? '<strong>une ou deux</strong> de ses compétences (double héritage)' : 'une de ses compétences'}${keep ? ', <strong>jusqu’au niveau 2</strong> (ancêtre de niveau 10 ou plus)' : ' (au niveau 1 ; jusqu’au niveau 2 si l’ancêtre avait atteint le niveau 10)'}.</p>
       <div class="picks">${ks.map(k => { const v = SK[k], R = RAR[rarOf(k)], cb = COMBOS.filter(c => c.a === k || c.b === k), L = keep && leg.lv && leg.lv[k] > 1 ? Math.min(2, leg.lv[k]) : 1;
         return `<button type="button" class="pickl" data-l="${k}" aria-pressed="${legPicks.includes(k)}" style="--rc:${R.c}">
@@ -5025,8 +5150,17 @@ function legacyHtml(){
           ${cb.length ? `<span class="pc">Combos possibles : ${cb.map(c => `${esc(c.n)} (avec ${esc(SK[c.a === k ? c.b : c.a].n)})`).join(', ')}</span>` : ''}</button>`; }).join('') || '<p class="small dim">Aucune compétence transmissible.</p>'}</div>` : '<p class="small dim" style="margin-top:6px">Pas d’héritage : l’ancêtre restera disponible pour un prochain cogneur.</p>'}</div>`;
 }
 let mkSeed = null;
+const raceOpen = k => k === 'humain' || (!!RACES[k] && RACES[k].ready && unl('race_' + k));
+let mkRace = 'humain';
 const mkSex = () => { if (st.sex !== 'f' && st.sex !== 'm') { st.sex = rnd() < 0.5 ? 'f' : 'm'; } return st.sex; };
 const newSeed = () => Math.random().toString(36).slice(2, 10);
+function raceHtml(){
+  const L = Object.entries(RACES).filter(([k, r]) => r.ready); if (L.length < 2) return '';
+  if (!raceOpen(mkRace)) mkRace = 'humain';
+  const cur = RACES[mkRace];
+  return `<h3>Race</h3><div class="hview racesel" role="group" aria-label="Race du cogneur">${L.map(([k, r]) => raceOpen(k) ? `<button type="button" data-race="${k}" aria-pressed="${mkRace === k}"><span aria-hidden="true">${r.i}</span> ${r.n}</button>` : `<button type="button" class="lockd" data-racelock="${k}" aria-label="${r.n} : verrouillé, niveau d’entraîneur ${r.lvl}">🔒 ${r.n}<span class="small"> · niv. ${r.lvl}</span></button>`).join('')}</div>
+    <ul class="small dim racet" id="racet">${cur.t.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
 function createHtml(){
   const head = `<div class="row sp"><h2 style="margin:0">Crée un cogneur</h2>${st.roster.length ? '<button type="button" id="back">Annuler</button>' : ''}</div>`;
   if (st.roster.length >= slots()) return head + `<p class="dim">Ton écurie est pleine (${rosTxt()}). ${fullTxt()}</p>`;
@@ -5037,12 +5171,12 @@ function createHtml(){
 `;
   return head + coachHtml('create') + `
     <div class="mkrow"><canvas id="mkpv" width="200" height="220" aria-hidden="true"></canvas>
-      <div class="mkopt"><h3>Apparence</h3><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
+      <div class="mkopt">${raceHtml()}<h3>Apparence</h3><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
       <p class="small dim" id="mkhint" hidden></p></div></div>
     <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button></form>
     <p class="small dim" id="mkhint2" hidden></p>
-    ${legacyHtml()}
+    <div id="legslot">${legacyHtml()}</div>
     <button class="go mkcreate" type="submit" id="mkgo" form="mk">Créer</button>
 `;
 }
@@ -5120,7 +5254,7 @@ function rulesHtml(){
       <div class="seg" role="group" aria-label="Mode test"><button type="button" data-test="1" aria-pressed="${!!st.test}">Activé</button><button type="button" data-test="0" aria-pressed="${!st.test}">Désactivé</button></div>
       ${st.test ? '<button type="button" id="refill" style="margin-top:8px">Recharger tous les combats</button>' : ''}</div>` : ''}
     ${sec('📚', `Les ${IDS.length} récompenses`, `<div class="rars">${RAR.map((R, r) => `<span style="color:${R.c};border-color:${R.c}">${R.n} : ${cnt[r]}</span>`).join('')}</div>
-      ${KINDS.map(kd => `<h3 class="kd">${KPL[kd]}</h3>` + IDS.filter(id => SK[id].k === kd).map(id => { const v = SK[id], R = RAR[rarOf(id)]; return `<p class="rrw"><strong style="color:${R.c}">${esc(v.n)}</strong><span class="rl" style="color:${R.c}">${R.n} · ${MSK.has(id) && !MON ? 'récompense de maître (entraîneur niveau 7)' : chance(id)}</span><br><span class="dim">${isWpn(id) ? wLine(id) + '. ' : ''}${esc(v.d)}</span></p>`; }).join('')).join('')}`, 'compétences, armes, animaux')}
+      ${KINDS.map(kd => `<h3 class="kd">${KPL[kd]}</h3>` + IDS.filter(id => SK[id].k === kd).map(id => { const v = SK[id], R = RAR[rarOf(id)]; return `<p class="rrw"><strong style="color:${R.c}">${esc(v.n)}</strong><span class="rl" style="color:${R.c}">${R.n} · ${MSK.has(id) && !MON ? 'récompense de maître (entraîneur niveau 7)' : chance(id)}</span><br><span class="dim">${isWpn(id) ? wLine(id) + '. ' : ''}${esc(v.d)}</span></p>`; }).join('')).join('')}${Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready && raceOpen(k)).map(([k, r]) => `<h3 class="kd">${r.i} Cartes de race : ${r.n}</h3>` + RSKL.filter(id => SK[id].race === k && !isFus(id)).map(id => { const v = SK[id], R = RAR[rarOf(id)]; return `<p class="rrw"><strong style="color:${R.c}">${esc(v.n)}</strong><span class="rl" style="color:${R.c}">${R.n} · ${chance(id)}</span><br><span class="dim">${esc(v.d)}</span></p>`; }).join('')).join('')}`, 'compétences, armes, animaux')}
     ${sec('🔗', 'Combos', `${COMBOS.map(c => `<p class="rrw">${st.combos[c.n] ? '✅ ' : ''}<strong style="color:var(--gold)">${esc(c.n)}</strong> = ${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}<br><span class="dim">${esc(c.d)}</span></p>`).join('')}
       <h3 class="kd">Combos majeurs (3 cartes)</h3><p class="small dim">Secrets : un combo majeur se dévoile la première fois qu’un de tes cogneurs le déclenche.</p>
       ${COMBOS3.map(c => st.combos[c.n] ? `<p class="rrw">✨ <strong style="color:#c77dff">${esc(c.n)}</strong> = ${c.s.map(k => esc(SK[k].n)).join(' + ')}<br><span class="dim">${esc(c.d)}</span></p>` : '<p class="dim rrw">❔ ??? (3 cartes)</p>').join('')}`, `déclenchés : ${nc}/${COMBOS.length} · majeurs : ${COMBOS3.filter(c => st.combos[c.n]).length}/${COMBOS3.length}`)}
@@ -5212,10 +5346,17 @@ function bindSide(R = bodyEl){
     nmEl.value = randName(sexOf()); dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
   });
   const preview = () => {
-    if (!pv) return; bigPortrait(pv, { look:lookFor('Cogneur', sexOf(), mkSeed), sk:[], hp:60, str:2, agi:2, spd:2 });
+    if (!pv) return; bigPortrait(pv, { look:lookFor('Cogneur', sexOf(), mkSeed, mkRace), sk:[], hp:60, str:2, agi:2, spd:2 });
   };
   const lk = R.querySelector('#lkdice'); if (lk) lk.addEventListener('click', () => { mkSeed = newSeed(); preview(); });
   R.querySelectorAll('[data-sex]').forEach(btn => btn.addEventListener('click', () => { st.sex = btn.dataset.sex; mkSeed = newSeed(); save(); R.querySelectorAll('[data-sex]').forEach(o => o.setAttribute('aria-pressed', String(o === btn))); preview(); }));
+  R.querySelectorAll('[data-race]').forEach(btn => btn.addEventListener('click', () => {
+    mkRace = btn.dataset.race; legSel = -1; legPicks = []; R.querySelectorAll('[data-race]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+    const ul = R.querySelector('#racet'); if (ul) ul.innerHTML = RACES[mkRace].t.map(t => `<li>${esc(t)}</li>`).join('');
+    const sl = R.querySelector('#legslot'); if (sl) { sl.innerHTML = legacyHtml(); bindLegacy(); }
+    const h2 = R.querySelector('#mkhint2'); if (h2) h2.hidden = true; preview();
+  }));
+  R.querySelectorAll('[data-racelock]').forEach(btn => btn.addEventListener('click', () => { const r = RACES[btn.dataset.racelock], h = R.querySelector('#mkhint'); if (h) { h.textContent = `${r.i} ${r.n} se débloque au niveau d’entraîneur ${r.lvl} (le tien : ${tLv()}).`; h.hidden = false; h.classList.add('warnt'); } }));
   preview();
   if (form) form.addEventListener('submit', async ev => {
     ev.preventDefault(); const n = nmEl.value.trim().slice(0,14);
@@ -5231,7 +5372,7 @@ function bindSide(R = bodyEl){
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+')));
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
-      const c = newFighter(n, sx, mkSeed);
+      const c = newFighter(n, sx, mkSeed, mkRace);
       if (pk) { c.sk = pks.slice(); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
@@ -5474,7 +5615,7 @@ function readSave(code){
   const m = /CGN1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   try { const v = JSON.parse(b64d(m[1])); return v && Array.isArray(v.roster) ? v : null; } catch (_) { return null; }
 }
-const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, i:b.imb || {}, p:b.pimb || {} }));
+const fighterCode = b => 'CGB1.' + b64e(JSON.stringify({ n:b.name, f:b.look.fem ? 1 : 0, l:b.lvl, sk:b.sk, lv:b.lv || {}, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, i:b.imb || {}, p:b.pimb || {}, r:raceOf(b) }));
 function readFighter(code){
   const m = /CGB1\.([A-Za-z0-9+/=]+)/.exec(String(code).replace(/\s+/g, '')); if (!m) return null;
   let o; try { o = JSON.parse(b64d(m[1])); } catch (_) { return null; }
@@ -5483,7 +5624,7 @@ function readFighter(code){
   const sk = [...new Set(Array.isArray(o.sk) ? o.sk.filter(id => typeof id === 'string' && SK[id]) : [])];
   const lv = {}; if (o.lv && typeof o.lv === 'object') for (const id of sk) if (canUp(id) && Number(o.lv[id]) > 1) lv[id] = num(o.lv[id], 1, MAXLV);
   const im = {}, pm = {}; for (const [src, dst] of [[o.i, im], [o.p, pm]]) if (src && typeof src === 'object') for (const id of sk) { const v = src[id]; if (v && typeof v === 'object' && Object.hasOwn(ELEM, v.e)) dst[id] = { e:v.e, l:num(v.l, 1, 3), sl:num(v.sl, 1, 3) }; }
-  return { name, imb:im, pimb:pm, look:lookFor(name, o.f ? 'f' : 'm'), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), w:0, l:0 };
+  return { name, imb:im, pimb:pm, look:lookFor(name, o.f ? 'f' : 'm', undefined, typeof o.r === 'string' && RACES[o.r] && RACES[o.r].ready ? o.r : undefined), lvl:num(o.l, 1, 300), sk, lv, hp:num(o.hp, 30, 2000), str:num(o.str, 1, 200), agi:num(o.agi, 1, 200), spd:num(o.spd, 1, 200), w:0, l:0 };
 }
 // ---------- Tournois et défis : blocs sous la liste d'adversaires ----------
 const weekKey = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -6262,6 +6403,8 @@ function codexPage(){
   return `
     <div class="row sp"><b>${n}/${IDS.length} récompenses découvertes</b><span class="small dim num">${Math.round(100*n/IDS.length)} %</span></div>${meter(n, IDS.length, 'var(--gold)')}
     ${KINDS.map(kd => { const L = IDS.filter(id => SK[id].k === kd); return `<h3 class="kd">${KPL[kd]} <span class="small dim">${L.filter(id => st.got[id]).length}/${L.length}</span></h3>${L.some(id => st.got[id]) ? `<div class="cdx">${L.filter(id => st.got[id]).map(tile).join('')}</div>` : ''}${L.every(id => st.got[id]) ? '' : `<p class="small dim cxm">${L.filter(id => !st.got[id]).length} à découvrir</p>`}`; }).join('')}
+    ${Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready).map(([k, r]) => { const L = RSKL.filter(id => SK[id].race === k), g = L.filter(id => st.got[id]).length;
+      return `<h3 class="kd">${r.i} Cartes de race : ${r.n} <span class="small dim">${raceOpen(k) ? `${g}/${L.length}` : `🔒 entraîneur niveau ${r.lvl}`}</span></h3>${raceOpen(k) ? `<div class="cdx">${L.map(tile).join('')}</div>` : ''}`; }).join('')}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
     <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span></li>`).join('')}</ul></details>
     <h3 class="kd">Combos majeurs à 3 cartes <span class="small dim">${c3}/${COMBOS3.length} découverts</span></h3>
@@ -6546,7 +6689,7 @@ function resolveFight(b){
 }
 function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, date:today(), heir:b.heir });
-  if (legSk(b).length) st.legacy.unshift({ from:b.name, lvl:b.lvl, fem:!!b.look.fem, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) });
+  if (legSk(b).length) st.legacy.unshift({ from:b.name, race:raceOf(b), lvl:b.lvl, fem:!!b.look.fem, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) });
   st.legacy = st.legacy.slice(0, 12);
   const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
@@ -6845,7 +6988,7 @@ function cleanFoe(c){
   const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
   return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
-    look:{ skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D } };
+    look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
 }
 const foesOf = c => { const l = [c].concat(Array.isArray(c.team) ? c.team.slice(0, 9) : []), r = []; for (const x of l) { try { const f = cleanFoe(x || {}); if (f.sk.length) r.push(f); } catch (_) {} } return r; };
 const PSEUDO_OK = /^[\p{L}\p{N} _.'-]{2,20}$/u;
