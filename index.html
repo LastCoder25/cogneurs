@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:39</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 12:43</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1323,7 +1323,8 @@ const RACES = {
     st:{ hp:[0.6, '+25 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
 };
-const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
+const RCOMMON0 = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
+const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['bond','rafale','filet'])); // les races n'ont plus d'armes ni de passifs génériques : elles ont les leurs
 const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_laser',   race:'robot', n:'Rayon laser',       ev:'bolt', fx:'fire', c:16, k:2.3, col:'#ff5a5a', w:9, ico:'🔴', d:'Un rayon rouge perfore l’adversaire : gros dégâts.' },
   { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.5, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 50 % de chance d’assommer l’adversaire, et ses animaux encaissent.' },
@@ -1492,7 +1493,7 @@ const DUNRC = {
     S:[['Éboulement', 'meteor', null, { sn:.5 }], ['Lierre', 'tornado', 'tox', { fz:1 }], ['Magma', 'fire', 'fire', { bn:1 }], ['Séisme', 'meteor', null, { sn:.4 }], ['Éclats', 'tornado', 'ice', { fz:1, pets:[4, 8] }], ['Cendres', 'fire', 'fire', { bn:1, sn:.15 }]],
     P:{ A:[['Chien de lave', 'dog'], ['Caillou vivant', 'boar']], D:[['Mur de roche', 'bear'], ['Gardien de pierre', 'boar']], S:[['Cerf de mousse', 'deer'], ['Fée des lichens', 'cat']] }, ic:{ A:'🌋', D:'⛰️', S:'🦌' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['str', 'hp'], bp:['hp', 'str', 'spd'], noVamp:1 },
   elem:      { ep:['de braise', 'de brume', 'd’orage', 'd’aurore', 'd’éther'], col:'#d9b8ff',
-    W:[['Baguette', 2, .8, { crit:.1 }], ['Bâton arcanique', 3, .9, { crit:.1 }], ['Sceptre', 4, 1.1, { stun:.2 }], ['Orbe', 3, .9, { parry:.1 }], ['Fouet d’éclairs', 3, .9, { reach:true, crit:.1 }], ['Lance de lumière', 4, 1, { reach:true }], ['Rayon', 3, .85, { pierce:true }], ['Faux d’éther', 5, 1.1, { pierce:true, crit:.05 }], ['Prisme', 3, .8, { crit:.15, acc:.05 }]],
+    W:[['Baguette', 2, .8, { crit:.1 }], ['Bâton arcanique', 3, .9, { crit:.1 }], ['Sceptre', 4, 1.1, { stun:.2 }], ['Orbe', 3, .9, { parry:.1 }], ['Fouet d’éclairs', 3, .9, { reach:true, crit:.1 }], ['Lance de lumière', 4, 1, { reach:true }], ['Rayon', 3, .85, { pierce:true }], ['Faux d’éther', 5, 1.1, { pierce:true, crit:.05 }], ['Éclat prismatique', 3, .8, { crit:.15, acc:.05 }]],
     S:[['Nova', 'bolt', 'bolt', { sn:.2 }], ['Prisme', 'ice', 'ice', { fz:1 }], ['Braise', 'fire', 'fire', { bn:1 }], ['Tempête', 'tornado', 'bolt', { sn:.3, pets:[5, 9] }], ['Poison astral', 'bomb', 'tox', { tx:1 }], ['Comète', 'meteor', null, { sn:.3 }]],
     P:{ A:[['Feu follet', 'cat'], ['Loup de foudre', 'wolf']], D:[['Ondine', 'boar'], ['Golem d’eau', 'bear']], S:[['Sylphe', 'deer'], ['Esprit follet', 'cat']] }, ic:{ A:'🕯️', D:'💧', S:'🍃' }, bw:['mag', 'agi', 'spd'], bc:['hp', 'mag', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1, noFist:1 }
 };
@@ -1548,12 +1549,49 @@ for (const r of DUNX) {
   else { SK[r.id] = Object.assign(base, { k:'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
   ICO[r.id] = r.ico;
 }
+// ---------- Cartes de race pour les montées de niveau : 3 de plus par rareté, catégorie et race (indépendantes de celles des donjons) ----------
+const RLEP = {
+  humain:['de fer', 'd’acier', 'de mithril', 'd’orichalque', 'céleste'], robot:['en tôle', 'en titane', 'au plasma', 'au tungstène', 'quantique'],
+  squelette:['de tibia', 'de sépulcre', 'de spectre', 'de liche', 'de l’abîme'], orc:['de bois', 'de fer noir', 'de sang', 'd’écrasecrâne', 'du fléau'],
+  golem:['de terre', 'de basalte', 'd’obsidienne', 'd’émeraude', 'd’adamantium'], elem:['de souffle', 'de rosée', 'd’étincelle', 'de lune', 'd’infini']
+};
+const RGEN = [];
+for (const race in DUNRC) {
+  const R = DUNRC[race], ep = RLEP[race];
+  for (let t = 0; t < 5; t++) {
+    for (let i = 0; i < 3; i++) {
+      const w = DUNW[t][i], id = `x_${race}_`;
+      { const [n, d0, tp, fl] = R.W[(t*3 + i + 4) % R.W.length], r = { kind:'w', id:`${id}w${t}${i}`, n:`${n} ${ep[t]}`, w, dmg:Math.round(d0*(1 + 0.1*t)), tempo:tp }, ds = [];
+        for (const q in fl) r[q] = fl[q] === true ? true : Math.min(0.4, +(fl[q]*(1 + 0.12*t)).toFixed(2));
+        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
+        r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'; RGEN.push(r); }
+      { let al = DUNPA[t][(i + 2) % 3]; if ((R.noVamp && al === 'vampire') || (R.noFist && (al === 'poings' || al === 'maitre'))) al = ['bouclier', 'acro', 'pierre', 'premier', 'contre'].find(x => !DUNPA[t].includes(x) && !RGEN.some(q => q.kind === 'c' && q.race === undefined && q.id.startsWith(`x_${race}_c${t}`) && q.alias === x)) || 'pierre';
+        const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:`${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
+      { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:`${nn} ${ep[t]}`, w, ev, c:Math.round(11 + 2*t + (met ? 8 : 0)), k:+(1.9 + 0.3*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
+        if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.03*t).toFixed(2)) : fl[q]; if (met) r.once = 1;
+        if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
+        r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; RGEN.push(r); }
+      { const role = 'ADS'[i], [nn, tt] = R.P[role][(t + 1) % 2], f = 1 + 0.38*t, g = 1 + 0.35*t, B = { A:[11, 4, 6, 6], D:[24, 3, 2, 3], S:[9, 2, 9, 7] }[role], pet = { hp:Math.round(B[0]*f), dmg:Math.round(B[1]*g), agi:Math.min(14, B[2] + (t >= 3 ? 1 : 0)), spd:Math.min(10, B[3] + (t >= 3 ? 1 : 0)) },
+          r = { kind:'p', id:`${id}p${t}${i}`, n:`${nn} ${ep[t]}`, w, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, col:R.col, ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
+        if (role === 'S') r.beh = 'biche'; if (role === 'D' && t >= 4) r.big = true; RGEN.push(r); }
+    }
+  }
+  for (const r of RGEN) r.race = r.race || (r.id.split('_')[1]);
+}
+for (const r of RGEN) {
+  const base = { n:r.n, w:r.w, c:r.col || '#f2b33d', race:r.race, d:r.d };
+  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
+  else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
+  else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort', d:r.d + ' Lancé en plus de son coup normal.' }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
+  else { SK[r.id] = Object.assign(base, { k:r.race === 'robot' ? 'Drone' : r.race === 'humain' ? 'Animal' : 'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
+  ICO[r.id] = r.ico;
+}
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
 for (const k in RACES) if (RACES[k].sp === 'str') RACEOK[k].delete('arcane');
 // races purement magiques : ni armes de corps à corps, ni Force de taureau
-for (const k in RACES) if (RACES[k].arc) { RACEOK[k] = new Set([...RCOMMON].filter(id => SK[id].k === 'Booster' || ['pierre','acro','contre','premier'].includes(id)).concat(RACES[k].ok || [])); RACEOK[k].delete('hercule'); }
+for (const k in RACES) if (RACES[k].arc) { RACEOK[k] = new Set([...RCOMMON0].filter(id => SK[id].k === 'Booster' || ['pierre','acro','contre','premier'].includes(id)).concat(RACES[k].ok || [])); RACEOK[k].delete('hercule'); }
 const isArc = f => !!(RACES[raceOf(f)] || {}).arc;
 const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : e.str; // statistique de l’attaque de base (l’Orbe : 75 % de la Magie)
 const atw = a => atwOf(a.f, a.s);
@@ -1638,7 +1676,7 @@ function wpick(minT = 0, race = 'humain'){
   const TP = RB ? TIERP.map((v, i) => v*(1 + 0.3*RB*i)) : TIERP;
   let t = 4, r = rnd()*TP.slice(minT).reduce((a, v) => a + v, 0);
   for (let i = minT; i < 5; i++) { r -= TP[i]; if (r <= 0) { t = i; break; } }
-  if (race !== 'humain') { // une race ne tire que ses propres cartes et les cartes communes autorisées
+  { // une race ne tire que ses propres cartes et les cartes communes autorisées
     const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
     let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
   }
@@ -1677,7 +1715,7 @@ function newFighter(name, sex, seed, race){
   if (rc.arc) b.sk.unshift('e_orbe');
   return b;
 }
-function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k) && !SK[k].inn) : null; let id;
+function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k) && !SK[k].inn && rarOf(k) <= 1) : null; let id;
   if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
   do id = wpick(0, rc); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
@@ -2801,9 +2839,9 @@ function shuriken(r, col = c => c){
   g.fillStyle = INK; ell(0,0,2.2,2.2); g.fill();
 }
 // Animaux : chien, bouc, renard, loup, sanglier (même squelette, pièces différentes)
-const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).map(r => [r.id, r.k])) };
-const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).filter(r => r.t).map(r => [r.id, r.t])) };
-const PETC = Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).filter(r => r.cl).map(r => [r.id, r.cl]));
+const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p'), RGEN.filter(r => r.kind === 'p')).map(r => [r.id, r.k])) };
+const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p'), RGEN.filter(r => r.kind === 'p')).filter(r => r.t).map(r => [r.id, r.t])) };
+const PETC = Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p'), RGEN.filter(r => r.kind === 'p')).filter(r => r.cl).map(r => [r.id, r.cl]));
 const RPETD = { r_drone:'a', r_drone2:'b', r_bouclier:'s', r_leurre:'t' };
 function drawDrone(p, now){
   const kd = RPETD[p.id], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
@@ -4889,7 +4927,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 12:39' };
+const APP_VER = { v:'v1.0', b:'10/12 12:43' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5631,7 +5669,7 @@ function ficheHtml(){
     ${friendHtml()}
 ` : ''}`;
 }
-const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && okRace(leg.race || 'humain', k) && (leg.lvl >= 10 || rarOf(k) <= 1));
+const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
 const legMax = () => unl('her2') ? 2 : 1;
 function legacyHtml(){
