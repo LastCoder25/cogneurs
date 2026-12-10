@@ -4471,6 +4471,8 @@ function tickFights(now = Date.now()){
   let ch = false;
   for (const b of st.roster) {
     const mx = maxF(b), ms = regenH(b)*3600e3;
+    if (b.noRg > now) { if (b.fights < mx && b.ft !== b.noRg - (b.ftp || 0)) { b.ft = b.noRg - (b.ftp || 0); ch = true; } continue; }
+    if (b.noRg) { b.noRg = 0; b.ftp = 0; ch = true; }
     if (b.fights >= mx) { if (b.ft) { b.ft = null; ch = true; } continue; }
     if (!b.ft) { b.ft = now; ch = true; continue; }
     while (b.fights < mx && now - b.ft >= ms) { b.fights++; b.ft += ms; ch = true; }
@@ -4544,7 +4546,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
   [8, 'her2', 'Double héritage', 'Un nouveau cogneur peut hériter de 2 compétences.'],
-  [10, 'donjons', 'Donjons', 'Cinq donjons (armes, compétences, sorts, animaux, ultimes), une clé par jour et par donjon : à la fin, un coffre de 2 cartes.'],
+  [1, 'donjons', 'Donjons', 'Cinq donjons (armes, compétences, sorts, animaux, ultimes), une clé par jour et par donjon : à la fin, un coffre de 2 cartes.'],
   [9, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
@@ -4692,6 +4694,7 @@ function rivalsFor(b){
 }
 function prep(b){
   if (isArc(b) && !b.sk.includes('e_orbe')) b.sk.unshift('e_orbe');
+  if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && !Array.isArray(b.pending)) b.pending = null;
   if (b.pending && !b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || SK[o.id]))) b.pending = levelChoices(b, st.cards);
@@ -5550,8 +5553,8 @@ function rulesHtml(){
       <li>À chaque niveau : <b>${n} cartes au choix</b>, compétence, arme, animal ou statistiques. Plusieurs niveaux d’un coup = une carte par niveau.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
-      <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas, dès le niveau d’entraîneur 10). Chaque race a aussi son ultime exclusif.</li>
-      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour et par donjon</b>, 5 niveaux à ouvrir dans l’ordre (niveau de cogneur et d’entraîneur requis). Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte seulement la clé du jour.</li>
+      <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
+      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour et par donjon</b>, 5 niveaux à ouvrir dans l’ordre pour chaque cogneur (niveau de cogneur requis : 1, 4, 8, 14, 22 ; 10 à 40 pour l’abîme des ultimes). Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour et <b>6 h sans jeton</b> pour ce cogneur.</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
@@ -6383,7 +6386,7 @@ const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.
   <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
 
 // ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
-const DUNLV = [[5,10],[12,15],[20,20],[30,25],[40,30]], DUNLU = [[20,10],[26,15],[32,20],[38,25],[45,30]]; // [niveau du cogneur, niveau d'entraîneur]
+const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogneur requis pour chaque niveau de donjon
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
 const dunOk = id => { const v = SK[id]; return !!v && !v.ult && !v.inn && !isFus(id) && (MON || !MSK.has(id)); };
 const DUN = [
@@ -6394,14 +6397,13 @@ const DUN = [
   { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunD = k => (st.dun && st.dun[k]) || { done:0, d:'' };
-const dunLvl = dk => Math.min(5, dunD(dk.k).done + 1);
+const dunLvl = (dk, b) => Math.min(5, ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // la progression est propre à chaque cogneur
 const dunReq = (dk, L) => (dk.ult ? DUNLU : DUNLV)[L - 1];
 // pourquoi un cogneur ne peut pas entrer aujourd'hui ('' = il peut)
 function dunInfo(dk, b){
-  const L = dunLvl(dk), [fl, tl] = dunReq(dk, L);
+  const L = dunLvl(dk, b), fl = dunReq(dk, L);
   if (!unl('donjons')) return { L, why:'verrouillé' };
   if (!st.test && dunD(dk.k).d === today()) return { L, why:'clé déjà utilisée' };
-  if (tLv() < tl && !st.test) return { L, why:`entraîneur niv. ${tl} requis` };
   if (b.pending) return { L, why:'récompense en attente' };
   if (b.lvl < fl && !st.test) return { L, why:`niv. ${fl} requis` };
   return { L, why:'' };
@@ -6423,13 +6425,13 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:2, reg:.3 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:2, reg:.3, sm:[.55, .65, .72, .8, .88], xl:3 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? DUNP.bf + DUNP.bc*(L - 1) : DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
-  if (!dk.ult) take(IDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb : DUNP.x);
+  if (!dk.ult) take(IDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb : L >= DUNP.xl ? DUNP.x : 0);
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
-  return f;
+  return DUNP.sm[L - 1] < 1 ? scaleRival(f, DUNP.sm[L - 1]) : f;
 }
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [];
@@ -6442,7 +6444,7 @@ function dunChest(b, dk, L){
 async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
-  const L = I.L, n = L + 2; st.dun = st.dun || {}; const D = st.dun[dk.k] = Object.assign({ done:0 }, st.dun[dk.k], { d:today() }); stat('dun'); save();
+  const L = I.L, n = L + 2; st.dun = st.dun || {}; st.dun[dk.k] = Object.assign({}, st.dun[dk.k], { d:today() }); stat('dun'); save();
   const orig = Math.random; let foes = [];
   try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + b.lvl)); foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(b.lvl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
@@ -6462,20 +6464,29 @@ async function playDungeon(dk){
   const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
   if (!won) xp = Math.round(xp*0.5);
   if (xp) giveXp(b, xp);
-  if (won) { D.done = Math.max(D.done || 0, L); if (L === 5) stat('dun5'); unlock('donjon'); }
+  if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L === 5) stat('dun5'); unlock('donjon'); }
+  else dunPenalty(b);
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
   if (won) { const o = await dunChest(b, dk, L); log.push(`Coffre : <b>${esc(cardInfo(o).n)}</b>`); }
-  tourEnd(b, `${dk.n} · niveau ${L}`, won ? `<strong>${esc(b.name)}</strong> vient à bout du donjon${L < 5 ? ` : le niveau ${L + 1} s’ouvre${(() => { const q = dunReq(dk, L + 1), m = []; if (q[0] > b.lvl) m.push(`cogneur niv. ${q[0]}`); if (q[1] > tLv()) m.push(`entraîneur niv. ${q[1]}`); return m.length ? ` (requis : ${m.join(', ')})` : ''; })()}` : ' (niveau maximal : tu peux le rejouer chaque jour)'}.${xp ? ` <b>+${xp} XP</b>.` : ''}` : `<strong>${esc(b.name)}</strong> tombe dans la salle ${k + 1}. La clé du jour est perdue, mais rien d’autre : pas de malus, et ça ne compte pas comme une défaite${xp ? ` : <b>+${xp} XP</b> (moitié)` : ''}.`, { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log }, false);
+  tourEnd(b, `${dk.n} · niveau ${L}`, won ? `<strong>${esc(b.name)}</strong> vient à bout du donjon${L < 5 ? ` : le niveau ${L + 1} s’ouvre pour ${gx(b, 'lui', 'elle')}${dunReq(dk, L + 1) > b.lvl ? ` (dès le niveau ${dunReq(dk, L + 1)})` : ''}` : ' (niveau maximal : tu peux le rejouer chaque jour)'}.${xp ? ` <b>+${xp} XP</b>.` : ''}` : `<strong>${esc(b.name)}</strong> tombe dans la salle ${k + 1}. <b>Sanction :</b> la clé du jour est perdue et ${gx(b, 'il', 'elle')} ne récupère <b>aucun jeton pendant 6 h</b>${xp ? ` ; consolation : <b>+${xp} XP</b> (moitié)` : ''}. Ça ne compte pas comme une défaite de série.`, { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log }, false);
+}
+// sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
+const DUNPEN = 6*3600e3;
+function dunPenalty(b){
+  const now = Date.now(), ms = regenH(b)*3600e3, actif = b.noRg > now;
+  if (!actif) b.ftp = b.ft ? Math.min(ms, Math.max(0, now - b.ft)) : 0; // progression de la minuterie, gardée pendant le gel
+  b.noRg = Math.max(actif ? b.noRg : 0, now + DUNPEN);
+  if (b.fights < maxF(b)) b.ft = b.noRg - b.ftp;
 }
 function dunHtml(){
-  const T = tLv();
-  return `<p class="small dim">Une clé par jour et par donjon. Les salles s’enchaînent avec la vie qui reste (seulement <b>+30 %</b> entre deux salles) ; une défaite coûte la clé du jour mais rien d’autre. Réussis un niveau pour ouvrir le suivant (meilleures raretés) ; tu joues chaque jour ton plus haut niveau ouvert. À la fin : un coffre de 2 cartes, tu en gardes une.</p>` + DUN.map(dk => {
-    const L = dunLvl(dk), [fl, tl] = dunReq(dk, L), used = !st.test && dunD(dk.k).d === today(), tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1];
-    const rar = dk.ult ? tbl.map((v, i) => v ? `Puissance ${i + 1} : ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n}</span> ${v} %` : '').filter(Boolean).join(' · ');
-    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : 'niv. ' + x.lvl}</small></button>`; }).join('');
+  const now = Date.now(), pen = st.roster.filter(x => x.noRg > now);
+  return `<p class="small dim">Une clé par jour et par donjon. Chaque cogneur ouvre ses propres niveaux, dans l’ordre, selon son niveau. Les salles s’enchaînent avec la vie qui reste (seulement <b>+30 %</b> entre deux salles). À la fin : un coffre de 2 cartes, tu en gardes une. <b>Défaite : la clé du jour est perdue et le cogneur ne récupère aucun jeton pendant 6 h.</b></p>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+    const used = !st.test && dunD(dk.k).d === today();
+    const rows = [1, 2, 3, 4, 5].map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${L + 2} salles)</span><br>${r}</li>`; }).join('');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}`}</small></button>`; }).join('');
     return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">${used ? '· 🔑 clé utilisée' : '· 🔑 clé disponible'}</span></h3><p class="small">${esc(dk.d)}</p>
-      <p class="small">Niveau ${L}/5${dunD(dk.k).done >= 5 ? ' (max)' : ''} · ${L + 2} salles · requis : cogneur niv. ${fl}, entraîneur niv. ${tl}${T < tl ? ' 🔒' : ''}</p><p class="small dim">Coffre : ${rar}</p><div class="tchs">${chips}</div></div>`;
+      <details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details><div class="tchs">${chips}</div></div>`;
   }).join('');
 }
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
