@@ -1394,6 +1394,15 @@ for (const r of RSP) {
   SK[r.id] = { n:r.n, k:'Technique', w:r.w, c:r.col, race:r.race, d:`${r.d} Lancé en plus de son coup normal.` };
   FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id);
 }
+// ultimes exclusifs de race : même mécanique qu'un ultime existant (eng), mais nom, couleur et puissance propres à la race
+const RULT = [
+  { id:'u_surcharge', race:'robot',     n:'Surcharge du réacteur', ico:'⚛️', eng:'u_jugement', c:'#7fe3ff', w:2, d:'Le réacteur explose en un arc électrique : gros dégâts et l’adversaire est étourdi.' },
+  { id:'u_macabre',   race:'squelette', n:'Danse macabre',         ico:'☠️', eng:'u_sang',     c:'#c8b8ff', w:2, d:'Les os frappent à l’unisson : un coup immense qui te rend toute la vie qu’il inflige.' },
+  { id:'u_waaagh',    race:'orc',       n:'WAAAGH !',              ico:'👹', eng:'u_fureur',   c:'#ff7a3c', w:2, d:'Le cri de guerre : 2 tours de dégâts +35 % et de vol de vie.' },
+  { id:'u_seisme',    race:'golem',     n:'Séisme',                ico:'🌋', eng:'u_titan',    c:'#b08a5a', w:2, d:'Le sol se fend sous le poing du colosse : un coup colossal, jamais esquivé ni paré, toujours critique.' },
+  { id:'u_supernova', race:'elem',      n:'Supernova',             ico:'💫', eng:'u_pluie',    c:'#ffd0ff', w:2, d:'L’esprit se consume en lumière : gros dégâts de magie et brûlure.' }
+];
+for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5]; ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
@@ -1723,8 +1732,8 @@ function simulate(A, B){
     return r;
   }
   const ultGo = (a, d) => {
-    const id = a.ul, L = U(a, id), O = { ult:true, sure:true };
-    a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id });
+    const uid = a.ul, id = SK[uid].eng || uid, L = U(a, uid), O = { ult:true, sure:true };
+    a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id:uid });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
     else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
@@ -1955,8 +1964,8 @@ function simulateMelee(TA, TB){
   const splash = (a, d, n, k, v0) => near(d, n).map(x => [x.i, hurt(x, v0*k*(0.9 + rnd()*0.2)*mul(a, x))]);
   const over = () => !alive(0).length || !alive(1).length;
   const ultGo = (a, d) => {
-    const id = a.ul, L = U(a, id), O = { ult:true, sure:true };
-    a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id });
+    const uid = a.ul, id = SK[uid].eng || uid, L = U(a, uid), O = { ult:true, sure:true };
+    a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id:uid });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
     else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
@@ -5541,6 +5550,8 @@ function rulesHtml(){
       <li>À chaque niveau : <b>${n} cartes au choix</b>, compétence, arme, animal ou statistiques. Plusieurs niveaux d’un coup = une carte par niveau.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
+      <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas, dès le niveau d’entraîneur 10). Chaque race a aussi son ultime exclusif.</li>
+      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour et par donjon</b>, 5 niveaux à ouvrir dans l’ordre (niveau de cogneur et d’entraîneur requis). Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte seulement la clé du jour.</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
