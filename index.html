@@ -855,10 +855,7 @@ details.box>summary,.qbox summary,.fdet summary{min-height:44px}
 .lkr,.tall .lkb,.apl .lkb{margin:6px 0}.lkr{display:flex}
 #lktoast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99;max-width:calc(100% - 24px);background:rgba(42,26,48,.97);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;font:800 14px/1.25 Nunito,sans-serif;color:var(--ink);text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #lktoast[hidden]{display:none}
-.skall{display:none}
-body.fich .skall{display:grid;place-items:center;position:absolute;right:6px;bottom:6px;z-index:6;width:46px;height:46px;min-height:46px;min-width:46px;padding:0;font-size:24px;line-height:1;background:linear-gradient(160deg,#5a3a1c,#2a1a10);border:2px solid var(--gold);border-radius:13px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 body.fich .gearb,body.fich .bar{display:none!important}
-body:has(#ov:not([hidden])) .skall{display:none!important}
 body.fich .hpills{right:4px;top:4px}
 .sab{display:flex;flex-direction:column;gap:6px}.sab h3.skg{margin:12px 0 2px}
 .skc{border:2px solid var(--line);border-left:6px solid var(--rc,var(--line));border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 60%)}
@@ -1176,7 +1173,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.75</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.76</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1194,7 +1191,6 @@ body.calm .gearb,body.fich .gearb{z-index:4}
         <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Son" title="Son et vibrations">🔊</button>
       </div>
       <button type="button" class="gearb" id="gear" aria-label="Réglages de l’arène : zoom, son, vitesse" aria-expanded="false" aria-controls="bar" title="Réglages">⚙</button>
-      <button type="button" class="skall" id="skall" aria-label="Toutes les compétences, avec le détail" title="Toutes les compétences">🧰</button>
     </section>
     <aside class="side">
       <div class="tabs" id="tabs" role="tablist"></div>
@@ -4978,7 +4974,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.75', b:'10/12 22:46' };
+const APP_VER = { v:'v1.76', b:'10/12 22:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5691,7 +5687,6 @@ function skillsAll(b){
   openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
 }
-document.getElementById('skall').addEventListener('click', ev => { ev.stopPropagation(); if (!busy && me()) skillsAll(me()); });
 function skTilesHtml(b){
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => KORD.indexOf(SK[x].k) - KORD.indexOf(SK[y].k)), cb = comboIds(b); let last = '', out = '';
   for (const id of L) { if (SK[id].k !== last) { last = SK[id].k; out += `<h4 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h4>`; } out += skBtn(id, cb.has(id)); }
@@ -5728,24 +5723,23 @@ function ficheHtml(){
   return `${riskPill(b) ? `<div class="rkrow">${riskPill(b)}</div>` : ''}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     <button type="button" class="fgo" id="fgo">⚔️ Aller au combat</button>
-    <div class="seg fseg" role="group" aria-label="Rubrique de la fiche">${V.map(([k, n]) => `<button type="button" data-fv="${k}" aria-pressed="${fv === k}">${n}</button>`).join('')}</div>
-    ${fv === 'stats' ? `
+    ${`
     ${statusHtml(b)}
     ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
       return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
     <div class="stats">${statRows(b, 'lite')}</div>
-` : ''}
-    ${fv === 'skills' ? `
+`}
+    ${`
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.length}${comboIds(b).size ? ' · ✦ combo actif' : ''}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
-    ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>` : ''}
-    ${fv === 'more' ? `
+    ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
+    <details class="fdet"><summary>⚙️ Plus : historique, partage, amis</summary>${`
     <button type="button" class="ghost fhist" id="fhist" ${busy ? 'disabled' : ''} aria-label="Historique des combats et des tournois">🕘 Historique</button>
     <div class="box"><h3>Partager ${esc(b.name)}</h3><p class="small dim" style="margin:4px 0 8px">Envoie ce code à un ami pour un combat d’exhibition.</p>
       <button type="button" id="share">Copier le code de mon cogneur</button><textarea id="sharet" readonly hidden aria-label="Code de ton cogneur"></textarea><p class="small dim" id="sharem"></p></div>
     ${friendHtml()}
-` : ''}`;
+`}</details>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
