@@ -1175,7 +1175,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.79</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.80</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4471,12 +4471,13 @@ async function play(e){
     cast(A, e.fn || 'Tornade', ({ fire:'#ff8a3c', bolt:'#c8b6ff', ice:'#9fe3ff', tox:'#9be15d' })[e.fx] || '#cfe8ef');
     await tween(A, { arm:-2.6, armB:-2.6, lean:-0.1 }, 200);
     tween(G, { dark:0.45 }, 300);
-    const tors = [{ x:D.x, y:D.y + 6, s:1 }]; for (const q of D.pets) if (!q.dead) tors.push({ x:q.x, y:q.y + 6, s:0.62 });
-    const TP = tors.map(o => { const p = { kind:'tornado', x:o.x, y:o.y, h:0, w:0, a:0, s:o.s, tint:e.fx }; PROJ.push(p); return p; });
+    const grp = [D, ...D.pets.filter(q => !q.dead)], gx0 = Math.min(...grp.map(q => q.x)), gx1 = Math.max(...grp.map(q => q.x)); // une seule tornade, au milieu de l'équipe visée
+    const tors = [{ x:(gx0 + gx1)/2, y:D.y + 6, s:1 + Math.min(0.35, (gx1 - gx0)/400), sp:gx1 - gx0 }];
+    const TP = tors.map(o => { const p = { kind:'tornado', x:o.x, y:o.y, h:0, w:0, a:0, s:o.s, sp:o.sp, tint:e.fx }; PROJ.push(p); return p; });
     const rise = D.pets.filter(q => !q.dead);
     await anim(1100, u => {
       const grow = Math.min(1, u*3.2), fade = u > 0.78 ? (1 - u)/0.22 : 1;
-      for (const p of TP) { p.h = 330*p.s*grow; p.w = 88*p.s*grow; p.a = Math.min(1, u*6)*fade; }
+      for (const p of TP) { p.h = 330*p.s*grow; p.w = (88*p.s + (p.sp || 0)*0.3)*grow; p.a = Math.min(1, u*6)*fade; }
       for (let i = 0; i < 6; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*30 + i*1.1, r = T.w*(0.2 + 0.9*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3.5, vy:-0.6, size:3 + rnd()*5, max:380, kind:i % 3 ? 'dust' : 'smoke' }); }
       if (e.fx === 'tox') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:-1, size:5 + rnd()*5, max:500, kind:'tox' }); }
       if (e.fx === 'ice') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:0.6, size:2.5 + rnd()*3, max:600, kind:'snow' }); }
@@ -4976,7 +4977,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.79', b:'10/12 22:58' };
+const APP_VER = { v:'v1.80', b:'10/12 23:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
