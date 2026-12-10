@@ -110,9 +110,9 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .mkrow{display:flex;gap:12px;align-items:center}
 .mkrow canvas{width:110px;height:121px;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .mkopt{display:flex;flex-direction:column;gap:6px;min-width:0}
-.rsel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:2px 0 12px}
+.rsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:2px 0 12px}
 .rtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 2px 6px;min-height:72px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.22);line-height:1.15;min-width:0}
-.rtile .ri{font-size:26px}.rtile .rn{font-size:11.5px;font-weight:800;max-width:100%;letter-spacing:-.2px;white-space:nowrap}.rtile .rl{font-size:10px;opacity:.75;white-space:nowrap}
+.rtile .ri{font-size:26px}.rtile .rn{font-size:10.5px;font-weight:800;max-width:100%;letter-spacing:-.4px;white-space:nowrap}.rtile .rl{font-size:9px;opacity:.75;white-space:nowrap;letter-spacing:-.3px}
 .rtile[aria-pressed=true]{border-color:var(--gold);background:rgba(242,179,61,.2);box-shadow:0 0 0 2px rgba(242,179,61,.25)}
 .rtile.lk .ri{filter:grayscale(1);opacity:.6}.rtile.lk .rn{opacity:.7}
 body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;margin-bottom:10px}
@@ -1212,6 +1212,8 @@ const FUSR = [
   { id:'f_avalanche',  race:'orc', a:'o_rocher', b:'o_rugissement', n:'Avalanche', ev:'meteor', c:26, k:3.6, sn:0.6, once:1, col:'#a07a4a', d:'Une avalanche de rochers : énormes dégâts, 60 % de chance d’assommer. Une fois par combat.' },
   { id:'f_gazorc',     race:'orc', a:'o_marmite', b:'o_rugissement', n:'Gaz de guerre', ev:'bomb', fx:'gas', c:18, k:2.5, tx:1, sn:0.5, pets:[4, 8], col:'#c8e86a', d:'Un nuage nauséabond : poison et 50 % de chance d’assommer.' },
   { id:'f_eruption',   race:'golem', a:'g_eboulement', b:'g_magma', n:'Éruption', ev:'meteor', fx:'fire', c:28, k:3.8, bn:1, once:1, col:'#ff7a1a', d:'Le sol explose : énormes dégâts et brûlure. Une fois par combat.' },
+  { id:'f_zenith',     race:'elem', a:'e_nova', b:'e_cataclysme', n:'Zénith', ev:'bolt', fx:'bolt', c:24, k:3.3, sn:0.3, col:'#e0c0ff', d:'Toute la magie à la fois : très gros dégâts, et 30 % de chance d’assommer.' },
+  { id:'f_cristal',    race:'elem', a:'e_prisme', b:'e_braise', n:'Cristal ardent', ev:'ice', fx:'fire', c:20, k:2.8, bn:1, fz:1, col:'#ffb8a0', d:'Un cristal brûlant : dégâts, brûlure, et l’adversaire est gelé.' },
   { id:'f_racines',    race:'golem', a:'g_lierre', b:'g_eboulement', n:'Racines de roc', ev:'tornado', fx:'tox', c:20, k:2.8, fz:1, sn:0.3, col:'#7fa05a', d:'Des racines de pierre emprisonnent l’adversaire : gel garanti, 30 % d’assommer.' },
 ];
 const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
@@ -1294,6 +1296,9 @@ const RACES = {
   orc:{ n:'Orc', i:'👹', lvl:17, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.74, d:'Brute des collines : force, rage et gros rochers.',
     st:{}, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['🔮 Presque aucune magie : ses rochers et cris utilisent la Force','💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
     ok:['bombe','u_titan','u_fureur','u_meute'] },
+  elem:{ n:'Esprit', i:'🌀', lvl:30, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.62, dm:0.55, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
+    st:{ hp:[-0.76, '−38 %'], str:[-1, '0'], mag:[0.3, '+1'] }, good:['🔮 Toute sa puissance est dans la Magie','🌀 Orbe d’énergie : son attaque de base ne dépend que de la Magie','✨ Toute la magie élémentaire : feu, givre, éclair, poison, météore…','🕯️ Des esprits élémentaires comme compagnons'], bad:['💪 Aucune Force : pas d’armes de corps à corps ni de Force de taureau','🛡️ Très fragile : −38 % de vie'], t:[],
+    ok:['feu','givre','eclair','poison','tornade','temps','meteore','bombe','pyro','phenix','u_jugement','u_pluie','u_zero','u_phenix','u_mur'] },
   golem:{ n:'Golem', i:'🗿', lvl:22, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.15, spm:0.7, dm:0.76, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
     st:{ hp:[0.6, '+25 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
@@ -1313,6 +1318,10 @@ RSP.push(
   { id:'o_marmite',    race:'orc', n:'Marmite du gobelin',ev:'bomb', fx:'gas',  c:12, k:1.9, tx:1, pets:[3, 6], col:'#9be15d', w:6, ico:'🍲', d:'Une potion douteuse : dégâts et poison.' },
   { id:'g_eboulement', race:'golem', n:'Éboulement',     ev:'meteor', c:22, k:3.2, sn:0.5, once:1, col:'#9a9a96', w:4, ico:'⛰️', d:'Un pan de montagne s’effondre : gros dégâts, 50 % de chance d’assommer. Une fois par combat.' },
   { id:'g_lierre',     race:'golem', n:'Lierre étouffant', ev:'tornado', fx:'tox', c:12, k:1.9, fz:1, col:'#5fa84a', w:8, ico:'🌿', d:'Des lianes entravent l’adversaire : il est immobilisé et perd son tour.' },
+  { id:'e_nova',       race:'elem', n:'Nova arcanique', ev:'bolt', fx:'bolt', c:14, k:2.4, sn:0.2, col:'#d9b8ff', w:9, ico:'💫', d:'Une explosion de mana pur : gros dégâts, et 20 % de chance d’assommer.' },
+  { id:'e_prisme',     race:'elem', n:'Prisme de givre', ev:'ice', fx:'ice', c:11, k:2.0, fz:1, col:'#9fe3ff', w:6, ico:'🔷', d:'Un prisme de cristal gèle l’adversaire : il perd son tour.' },
+  { id:'e_braise',     race:'elem', n:'Braise vivante', ev:'fire', fx:'fire', c:13, k:2.3, bn:1, col:'#ff8a3c', w:8, ico:'🔥', d:'Une braise qui ne s’éteint pas : dégâts et brûlure.' },
+  { id:'e_cataclysme', race:'elem', n:'Cataclysme', ev:'meteor', c:22, k:3.1, sn:0.35, once:1, col:'#ff6adf', w:4, ico:'☄️', d:'Un déchaînement d’énergie brute : gros dégâts, 35 % de chance d’assommer. Une fois par combat.' },
   { id:'g_magma',      race:'golem', n:'Jet de magma',     ev:'fire', fx:'fire', c:16, k:2.4, bn:1, col:'#ff7a1a', w:8, ico:'🌋', d:'De la lave en fusion : dégâts et brûlure.' },
 );
 const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), sous un autre nom
@@ -1325,6 +1334,10 @@ const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), 
   { id:'o_peau',    race:'orc', alias:'pierre', n:'Peau épaisse',     w:10, c:'#8fbf6a', ico:'🟢', d:'Cuir d’orc : −25 % de dégâts sur tous les coups reçus.' },
   { id:'o_fureur',  race:'orc', alias:'rage',   n:'Fureur d’orc',     w:8,  c:'#ff7a4a', ico:'😠', d:'Sous 40 % de vie, l’orc devient fou de rage : dégâts ×1,5.' },
   { id:'o_vengeance',race:'orc', alias:'contre', n:'Vengeance',        w:6,  c:'#ffb02e', ico:'💢', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
+  { id:'e_barriere', race:'elem', alias:'pierre', n:'Barrière de mana', w:10, c:'#8fb8ff', ico:'💠', d:'Un bouclier d’énergie : −25 % de dégâts sur tous les coups reçus.' },
+  { id:'e_surcharge',race:'elem', alias:'rage',   n:'Surcharge arcanique', w:8, c:'#ff7ae0', ico:'⚡', d:'Sous 40 % de vie, la magie déborde : dégâts ×1,5.' },
+  { id:'e_miroir',  race:'elem', alias:'contre', n:'Miroir de mana',  w:6,  c:'#c8f0ff', ico:'🪞', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
+  { id:'e_reforme', race:'elem', alias:'phenix', n:'Reformation',     w:0.5, c:'#d9b8ff', ico:'♻️', d:'Une fois par combat, se reforme avec 35 % de vie.' },
   { id:'g_granit',  race:'golem', alias:'pierre', n:'Peau de granit',  w:10, c:'#9a9a96', ico:'🪨', d:'Une écorce de granit : −25 % de dégâts sur tous les coups reçus.' },
   { id:'g_colere',  race:'golem', alias:'rage',   n:'Colère tellurique',w:8, c:'#ff7a1a', ico:'🌋', d:'Sous 40 % de vie, le golem se fissure et cogne plus fort : dégâts ×1,5.' },
   { id:'g_eclats',  race:'golem', alias:'contre', n:'Éclats de cristal',w:6, c:'#8fe0ff', ico:'💎', d:'Les coups reçus font jaillir des éclats : 30 % de riposte.' },
@@ -1342,12 +1355,15 @@ const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
   { id:'o_machette',race:'orc', n:'Machette',         w:30, c:'#cfd8e0', dmg:4, tempo:0.8, crit:0.1, ico:'🔪', d:'Rapide : +10 % de critiques.' },
   { id:'o_hache',  race:'orc', n:'Grande hache',      w:4,  c:'#cfd8e0', dmg:11, tempo:1.25, ico:'🪓', d:'Des coups énormes.' },
   { id:'o_os',     race:'orc', n:'Os de géant',       w:5,  c:'#f1ead8', dmg:6, tempo:1.05, pierce:true, ico:'🍖', d:'Ses coups ne peuvent pas être bloqués.' },
+  { id:'e_orbe',   race:'elem', n:'Orbe d’énergie',    w:60, c:'#d9b8ff', dmg:2, tempo:0.9, inn:1, ico:'🔮', d:'Son attaque de base : une boule d’énergie dont les dégâts dépendent de la Magie.' },
+  { id:'e_baton',  race:'elem', n:'Bâton arcanique',   w:30, c:'#b99cff', dmg:3, tempo:0.9, crit:0.1, ico:'🪄', d:'Canalise la magie : +10 % de critiques.' },
+  { id:'e_sceptre',race:'elem', n:'Sceptre de cristal',w:6,  c:'#8fe0ff', dmg:5, tempo:1.1, stun:0.2, ico:'💎', d:'20 % de chance d’étourdir.' },
   { id:'g_bloc',   race:'golem', n:'Bloc de pierre',  w:30, c:'#9a9a96', dmg:9, tempo:1.3, stun:0.15, ico:'🪨', d:'15 % de chance d’étourdir.' },
   { id:'g_pioche', race:'golem', n:'Pioche',          w:30, c:'#cfd8e0', dmg:6, tempo:1, ico:'⛏️', d:'Solide et régulière.' },
   { id:'g_tronc',  race:'golem', n:'Tronc d’arbre',   w:8,  c:'#8b5a2b', dmg:8, tempo:1.2, ico:'🌳', d:'Un arbre arraché : de gros coups.' },
   { id:'g_cristal',race:'golem', n:'Lame de cristal', w:3,  c:'#8fe0ff', dmg:5, tempo:0.9, crit:0.2, ico:'💎', d:'Tranchante : +20 % de critiques.' },
 ];
-for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; for (const q of ['crit','parry','stun','reach','pierce']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
+for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; if (r.inn) SK[r.id].inn = true; for (const q of ['crit','parry','stun','reach','pierce']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
 const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutien) que les animaux
   { id:'r_drone',    race:'robot', n:'Drone d’attaque', role:'A', w:18, c:'#7fe3ff', pet:{ hp:12, dmg:4, agi:6, spd:7 }, k:0.68, ico:'🛸', d:'Un petit drone armé qui tire sur l’adversaire (12 PV).' },
   { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon (24 PV).' },
@@ -1361,12 +1377,16 @@ const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutie
   { id:'o_sanglier',race:'orc', n:'Sanglier de guerre',role:'D', w:5,  c:'#8a5a3c', pet:{ hp:44, dmg:7, agi:2, spd:3 }, k:0.82, t:'boar', ico:'🐗', d:'Il charge et encaisse à ta place (44 PV).' },
   { id:'o_squig',  race:'orc', n:'Squig',             role:'S', w:6,  c:'#6a9a3a', pet:{ hp:12, dmg:3, agi:8, spd:6 }, k:0.46, t:'cat', cl:'#6a9a3a', ico:'👾', d:'Une boule verte à dents qui t’enrage (12 PV).' },
   { id:'o_ogre',   race:'orc', n:'Ogre',              role:'D', w:0.4, c:'#5f7a4a', pet:{ hp:80, dmg:12, agi:2, spd:3 }, k:0.9, t:'bear', cl:'#5f7a4a', big:true, ico:'👹', d:'Un ogre énorme : il encaisse tout et frappe fort (80 PV).' },
+  { id:'e_feufollet', race:'elem', n:'Feu follet', role:'A', w:16, c:'#ff9a3c', pet:{ hp:11, dmg:4, agi:8, spd:7 }, k:0.5, t:'cat', cl:'#ff9a3c', ico:'🕯️', d:'Une flamme vivante qui harcèle l’adversaire (11 PV).' },
+  { id:'e_foudre',  race:'elem', n:'Loup de foudre',  role:'A', w:3,  c:'#d8c0ff', pet:{ hp:22, dmg:7, agi:8, spd:8 }, k:0.64, t:'wolf', cl:'#d8c0ff', ico:'⚡', d:'Un loup d’orage, rapide et mordant (22 PV).' },
+  { id:'e_ondine',  race:'elem', n:'Ondine',          role:'D', w:9,  c:'#4ea8ff', pet:{ hp:30, dmg:3, agi:2, spd:4 }, k:0.8, t:'boar', cl:'#4ea8ff', ico:'💧', d:'Une onde épaisse qui encaisse à ta place (30 PV).' },
+  { id:'e_sylphe',  race:'elem', n:'Sylphe',          role:'S', w:6,  c:'#c8f0ff', pet:{ hp:9, dmg:2, agi:10, spd:7 }, k:0.44, t:'deer', cl:'#c8f0ff', ico:'🍃', d:'Un souffle vivant qui renforce ta magie (9 PV).' },
   { id:'g_pierre', race:'golem', n:'Élémentaire de pierre', role:'A', w:12, c:'#9a9a96', pet:{ hp:20, dmg:5, agi:2, spd:3 }, k:0.7, t:'boar', cl:'#9a9a96', ico:'🗿', d:'Un caillou vivant qui cogne (20 PV).' },
   { id:'g_lave',   race:'golem', n:'Chien de lave',     role:'A', w:5,  c:'#d0602a', pet:{ hp:18, dmg:6, agi:6, spd:6 }, k:0.55, t:'dog', cl:'#d0602a', ico:'🌋', d:'Un chien de magma, rapide et brûlant (18 PV).' },
   { id:'g_cerf',   race:'golem', n:'Cerf de mousse',    role:'S', w:6,  c:'#6a8a4a', pet:{ hp:16, dmg:2, agi:7, spd:5 }, k:0.5, t:'deer', cl:'#6a8a4a', ico:'🦌', d:'Un cerf couvert de mousse qui te donne de la force (16 PV).' },
   { id:'g_mur',    race:'golem', n:'Mur de roche',      role:'D', w:0.5, c:'#76766f', pet:{ hp:70, dmg:9, agi:1, spd:2 }, k:0.9, t:'bear', cl:'#76766f', big:true, ico:'⛰️', d:'Une masse de roche qui encaisse tout (70 PV).' },
 ];
-const PBEH = { r_leurre:'biche', s_chat:'biche', o_squig:'biche', g_cerf:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
+const PBEH = { r_leurre:'biche', s_chat:'biche', o_squig:'biche', g_cerf:'biche', e_sylphe:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
 for (const r of RPETS) { SK[r.id] = { n:r.n, k:r.race === 'robot' ? 'Drone' : 'Compagnon', w:r.w, c:r.c, pet:r.pet, race:r.race, d:r.d }; PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); UPG[r.id] = [1, 2, 3]; ICO[r.id] = r.ico; }
 for (const r of RSP) {
   if (r.once) ONCE.push(r.id);
@@ -1376,12 +1396,18 @@ for (const r of RSP) {
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
+const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
 for (const k in RACES) if (RACES[k].sp === 'str') RACEOK[k].delete('arcane');
+// races purement magiques : ni armes de corps à corps, ni Force de taureau
+for (const k in RACES) if (RACES[k].arc) { RACEOK[k] = new Set([...RCOMMON].filter(id => SK[id].k === 'Booster' || ['pierre','acro','contre','premier'].includes(id)).concat(RACES[k].ok || [])); RACEOK[k].delete('hercule'); }
+const isArc = f => !!(RACES[raceOf(f)] || {}).arc;
+const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : e.str; // statistique de l’attaque de base (l’Orbe : 75 % de la Magie)
+const atw = a => atwOf(a.f, a.s);
 const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
 const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
 const RPC = {};
-function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult))); }
+function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn))); }
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
 const immun = (x, k) => { const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
 // Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues
@@ -1492,9 +1518,10 @@ function newFighter(name, sex, seed, race){
   for (let i = 0; i < 8; i++) b[pick(ks)]++; // 8 points au hasard entre 4 statistiques (en moyenne 4 chacune)
   for (const q of ['str', 'agi', 'spd', 'mag']) { if (no.includes(q)) b[q] = 0; else if (rc.bon && rc.bon[q]) b[q] = Math.max(q === 'mag' ? 0 : 1, b[q] + rc.bon[q]); }
   b.sk.push(firstPerk(b));
+  if (rc.arc) b.sk.unshift('e_orbe');
   return b;
 }
-function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k)) : null; let id;
+function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k) && !SK[k].inn) : null; let id;
   if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
   do id = wpick(0, rc); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
@@ -1633,7 +1660,7 @@ function simulate(A, B){
     for (const p of x.pets) if (PETROLE[p.id] === 'A' && p.lv === 3) p.dmg *= 1.15;
     for (const p of x.pets) { // soutiens : bonus de statistiques pendant le combat
       if (p.id === 'chat' && p.lv === 3) x.s.agi += 1;
-      if ((PBEH[p.id] || p.id) === 'biche' && p.lv >= 2) { x.s.str += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
+      if ((PBEH[p.id] || p.id) === 'biche' && p.lv >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
     }
     if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
   }
@@ -1663,7 +1690,7 @@ function simulate(A, B){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => 3 + a.s.str*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? 2 : 1) : has(a,'poings') ? U(a,'poings') : 0);
+  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? 2 : 1) : has(a,'poings') ? U(a,'poings') : 0);
   function hit(a, d, m, w, o = {}){
     const W = w ? SK[w] : null;
     if (!o.sure) {
@@ -1861,7 +1888,7 @@ function simulateMelee(TA, TB){
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
     for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
-    if (x.pl.biche >= 2) { x.s.str += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
+    if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
   const ev = []; let pend = [];
   const has = (x,s) => x.f.sk.includes(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
@@ -1899,7 +1926,7 @@ function simulateMelee(TA, TB){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => 3 + a.s.str*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? 2 : 1) : has(a,'poings') ? U(a,'poings') : 0);
+  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? 2 : 1) : has(a,'poings') ? U(a,'poings') : 0);
   function hit(a, d, m, w, o = {}){
     const W = w ? SK[w] : null;
     if (!o.sure) {
@@ -3501,6 +3528,38 @@ Object.assign(RWDRAW, {
   g_tronc(col){ rr(-9,12,18,80,5); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; for (const y of [30, 52, 74]) { g.beginPath(); g.moveTo(-9,y); g.lineTo(-2,y+4); g.stroke(); } g.strokeStyle = INK; g.lineWidth = 2.5; ell(0,92,9,3.5); g.fillStyle = col('#c9a06a'); g.fill(); g.stroke(); },
   g_cristal(col){ rr(-2.5,22,5,12,2); g.fillStyle = col('#4a4a52'); g.fill(); g.stroke(); rr(-9,32,18,5,2); g.fillStyle = col('#8fe0ff'); g.fill(); g.stroke(); polyF([[-5,37],[-7,70],[0,92],[7,70],[5,37]], col('#8fe0ff')); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1,40); g.lineTo(-1,76); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
 });
+// Esprit (race purement magique) : corps d'énergie flottant, trois variantes (feu, givre, orage)
+const ELP = [{ c:'#ff8a3c', d:'#c2491d', l:'#ffd08a', g:'#ff7a1a' }, { c:'#7fd3ff', d:'#3f86c8', l:'#e0f6ff', g:'#8fe0ff' }, { c:'#c8a0ff', d:'#7a4fc8', l:'#fff2a0', g:'#d9b8ff' }];
+const elGlow = (o, fn, b = 14) => { g.save(); g.shadowColor = o.g; g.shadowBlur = b; fn(); g.restore(); };
+RDRAW.elem = {
+  tw(){ return 50; },
+  leg(L, col, far){ const o = ELP[L.rv || 0]; g.save(); g.globalAlpha *= far ? 0.55 : 0.8; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(-14, 26, far ? 2 : -2, far ? 34 : 46); g.quadraticCurveTo(12, 24, 12, 0); g.closePath(); g.fillStyle = col(far ? o.d : o.c); g.fill(); g.restore(); },
+  arm(L, col, front, hb){ const o = ELP[L.rv || 0], w = 8 + hb; g.save(); g.globalAlpha *= front ? 0.95 : 0.7; rr(-w, -2, w*2, 28, w); g.fillStyle = col(front ? o.c : o.d); g.fill(); g.stroke(); g.restore(); elGlow(o, () => { ell(0, 30, 9 + hb, 9 + hb); g.fillStyle = col(o.l); g.fill(); g.stroke(); }, 10); },
+  shoulder(L, col, x, front, hb){ const o = ELP[L.rv || 0]; elGlow(o, () => { ell(x, -92, 11 + hb, 11 + hb); g.fillStyle = col(front ? o.l : o.c); g.fill(); g.stroke(); }, 8); },
+  torso(L, col){ const o = ELP[L.rv || 0], v = L.rv || 0;
+    g.save(); g.translate(8, 0); g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-28, -104); g.quadraticCurveTo(-38, -76, -20, -44); g.lineTo(20, -44); g.quadraticCurveTo(38, -76, 28, -104); g.quadraticCurveTo(0, -120, -28, -104); g.closePath();
+    const gr = g.createLinearGradient(0, -118, 0, -44); gr.addColorStop(0, col(o.l)); gr.addColorStop(0.45, col(o.c)); gr.addColorStop(1, col(o.d)); g.fillStyle = gr; g.fill(); g.stroke();
+    elGlow(o, () => { ell(0, -80, 10, 13); g.fillStyle = col('#ffffff'); g.fill(); ell(0, -80, 6, 8); g.fillStyle = col(o.l); g.fill(); }, 16);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath();
+    if (v === 0) { g.moveTo(-18, -60); g.quadraticCurveTo(-8, -72, -16, -88); g.moveTo(16, -58); g.quadraticCurveTo(8, -70, 18, -92); }
+    else if (v === 1) { g.moveTo(-14, -100); g.lineTo(-6, -84); g.lineTo(-16, -72); g.moveTo(14, -100); g.lineTo(6, -84); g.lineTo(16, -70); }
+    else { g.moveTo(-18, -96); g.lineTo(-8, -86); g.lineTo(-16, -78); g.lineTo(-6, -66); g.moveTo(18, -96); g.lineTo(8, -88); g.lineTo(16, -76); }
+    g.stroke(); g.restore(); g.restore(); },
+  head(L, col, br){ const o = ELP[L.rv || 0], v = L.rv || 0;
+    g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = INK;
+    elGlow(o, () => { ell(0, -152, 25, 27); const gr = g.createRadialGradient(-6, -160, 4, 0, -152, 28); gr.addColorStop(0, col(o.l)); gr.addColorStop(1, col(o.c)); g.fillStyle = gr; g.fill(); g.stroke(); }, 14);
+    if (v === 0) for (const [x, h, w] of [[-12, 18, 7], [0, 28, 9], [12, 16, 7]]) { g.save(); g.translate(x, -174); elGlow(o, () => { g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(-w*0.2, -h*0.5, 0, -h); g.quadraticCurveTo(w*0.4, -h*0.4, w, 0); g.closePath(); g.fillStyle = col('#ffb02e'); g.fill(); }, 10); g.restore(); }
+    if (v === 1) for (const [x, h, w] of [[-14, 20, 5], [0, 30, 6], [14, 18, 5]]) { polyF([[x - w, -172], [x, -172 - h], [x + w, -172]], col(o.l)); }
+    if (v === 2) { g.save(); g.strokeStyle = col('#fff2a0'); g.lineWidth = 3; g.beginPath(); g.moveTo(-6, -176); g.lineTo(2, -190); g.lineTo(-2, -192); g.lineTo(8, -208); g.stroke(); g.restore(); }
+    for (const sd of [-1, 1]) elGlow(o, () => { rr(sd*10 - 5, -156, 10, 6, 3); g.fillStyle = col('#ffffff'); g.fill(); }, 8);
+    g.restore(); },
+};
+Object.assign(RWDRAW, {
+  e_orbe(col){ elGlow({ g:'#d9b8ff' }, () => { ell(0, 40, 13, 13); const gr = g.createRadialGradient(-4, 36, 2, 0, 40, 14); gr.addColorStop(0, col('#ffffff')); gr.addColorStop(1, col('#b99cff')); g.fillStyle = gr; g.fill(); g.stroke(); }, 18); },
+  e_baton(col){ rr(-3,-6,6,90,3); g.fillStyle = col('#6b4a8c'); g.fill(); g.stroke(); elGlow({ g:'#b99cff' }, () => { ell(0, 88, 9, 9); g.fillStyle = col('#d9b8ff'); g.fill(); g.stroke(); }, 14); },
+  e_sceptre(col){ rr(-2.5,14,5,56,2); g.fillStyle = col('#4a4a62'); g.fill(); g.stroke(); elGlow({ g:'#8fe0ff' }, () => { polyF([[-8,70],[0,60],[8,70],[5,92],[-5,92]], col('#8fe0ff')); }, 14); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1,70); g.lineTo(-1,88); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+});
 // Vue de face (loge) d'une race : mêmes pièces, centrées
 function drawRaceFront(L, br, fx){
   const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
@@ -4619,6 +4678,7 @@ function rivalsFor(b){
   return L;
 }
 function prep(b){
+  if (isArc(b) && !b.sk.includes('e_orbe')) b.sk.unshift('e_orbe');
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && !Array.isArray(b.pending)) b.pending = null;
   if (b.pending && !b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || SK[o.id]))) b.pending = levelChoices(b, st.cards);
@@ -4636,7 +4696,7 @@ function repair(x){
   for (const b of x.roster) {
     b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
-    b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','str','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
+    b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
@@ -5178,7 +5238,7 @@ function statRows(b, detail){
 // Effets en combat qui ne passent pas par les statistiques
 function combatHtml2(b){
   const E = eff(b), has = s => b.sk.includes(s), pc = v => `${fr(v*100)}\u00a0%`, ws = [...new Set(weaponsOf(b))], U = id => upv(b, id);
-  const baseD = 3 + E.str*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? 2 : 1));
+  const baseD = 3 + atwOf(b, E)*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? 2 : 1));
   const L = [];
   L.push(['Dégâts par coup', `${Math.round(baseD + (has('poings') ? U('poings') : 0))} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
     [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('poings') ? `+ ${U('poings')} Poings d’acier` : '', has('maitre') ? 'bonus d’arme ×2 Fine lame' : ''].filter(Boolean).join(' ')]);
@@ -5225,7 +5285,7 @@ function recordHtml(b){
 }
 // Détail chiffré d'une compétence pour CE cogneur : [libellé, calcul, résultat]
 function skCalc(b, id){
-  const P = statParts(b), E = eff(b), S = E.str, SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
+  const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? 2 : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
   const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : has('poings') ? U('poings') : 0);
   const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : has('poings') ? ` + ${U('poings')} Poings` : ''}`;
@@ -5373,7 +5433,7 @@ function ficheHtml(){
     ${friendHtml()}
 ` : ''}`;
 }
-const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && okRace(leg.race || 'humain', k) && (leg.lvl >= 10 || rarOf(k) <= 1));
+const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && okRace(leg.race || 'humain', k) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
 const legMax = () => unl('her2') ? 2 : 1;
 function legacyHtml(){
@@ -5401,7 +5461,7 @@ const newSeed = () => Math.random().toString(36).slice(2, 10);
 const rcSt = [['hp', 'Vie'], ['str', 'Force'], ['agi', 'Agilité'], ['spd', 'Vitesse'], ['mag', 'Magie']];
 function racePanel(k){
   const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
-  const bars = rcSt.map(([q, n]) => { const bq = r.bon && r.bon[q], v = bq ? [bq/4, (bq > 0 ? '+' : '−') + Math.abs(bq)] : r.st && r.st[q]; return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
+  const bars = rcSt.map(([q, n]) => { const bq = r.bon && r.bon[q], v = (r.st && r.st[q]) || (bq ? [bq/4, (bq > 0 ? '+' : '−') + Math.abs(bq)] : null); return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
   const cards = k === 'humain' ? '' : `<div class="rcd">${grp.map(([, n, f]) => { const L = ex.filter(f); return L.length ? `<div class="rcg"><span class="small dim">${n}</span><span class="rct">${L.map(id => `<button type="button" class="rtl" data-rc="${id}" aria-label="${esc(SK[id].n)}" style="--rc:${SK[id].c}"><span aria-hidden="true">${ICO[id]}</span></button>`).join('')}</span></div>` : ''; }).join('')}<p class="small dim rcdesc" id="rcdesc">Touche une carte pour la découvrir.</p></div>`;
   return `<div class="rpan">${raceOpen(k) ? '' : `<p class="rlock">🔒 Se débloque au niveau d’entraîneur <b>${r.lvl}</b> (le tien : ${tLv()}). Aperçu seulement.</p>`}<p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
     <div class="rbars" aria-label="Statistiques de départ">${bars}</div>
@@ -5619,10 +5679,10 @@ function bindSide(R = bodyEl){
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+')));
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
       const c = newFighter(n, sx, mkSeed, mkRace);
-      if (pk) { c.sk = pks.slice(); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
+      if (pk) { c.sk = pks.slice(); if (isArc(c)) c.sk.unshift('e_orbe'); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
-      if (!pk && C.some(o => o.b.sk[0] === c.sk[0]) && k < 30) continue;
+      if (!pk && C.some(o => topSk(o.b) === topSk(c)) && k < 30) continue;
       if (pk && C.some(o => styleOf(o.b) === styleOf(c)) && k < 30) continue;
       C.push({ b:c, pot });
     } } finally { Math.random = orig; }
@@ -5645,12 +5705,12 @@ function styleOf(b){
 function pickCandidate(C, pk){
   return new Promise(res => {
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
-    const card = ({ b, pot }, i) => { const k = b.sk[0], rk = rarOf(k), e = eff(b);
+    const card = ({ b, pot }, i) => { const k = topSk(b), rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
         <span class="p3st">${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' : ''}${styleOf(b)}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
         <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4, e.mag - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10], ['Magie', e.mag, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
-        ${b.sk[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk[1]] || ''} ${esc(SK[b.sk[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
+        ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis ${esc(C[0].b.name)}</h2>
@@ -6786,7 +6846,7 @@ async function reveal(b, inh){
   s.sq = 0.25; tween(s, { sq:0 }, 300);
   ring(s.x, GY + 4, 160, '#ffe2b0', 9, 500); burst(s.x, GY, 40, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); shake(0.8); stop(120);
   await wait(400);
-  const k = b.sk[0], rk = rarOf(k); banner(SK[k].n, rk >= 1 ? RAR[rk].c : SK[k].c);
+  const k = topSk(b), rk = rarOf(k); banner(SK[k].n, rk >= 1 ? RAR[rk].c : SK[k].c);
   burst(s.x, s.y - 80, 40, 'spark', 7, 4, { max:700 });
   if (rk >= 2) { text(s.x, s.y - 200, RAR[rk].n + ' !', RAR[rk].c, 26, 1600); screenFlash(RAR[rk].c, 0.35); ring(s.x, GY, 200, RAR[rk].c, 9, 800); }
   s.weapon = bestW(b); s.cheer = true;
