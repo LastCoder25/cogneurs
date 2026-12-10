@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.57</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.58</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4186,8 +4186,8 @@ function updateFighters(dt, now){
 const isOwn = s => !!s && !!s.f && st.roster.some(b => b.name === s.f.name);
 function hudGeom(own, ul){
   const zn = Math.max(1, 15/(20*K)), z = Math.max(1, 12/(13*K)), zb = Math.min(z, 1.5);
-  const nameY = 12 + 18*zn, barY = nameY + 8, barH = 14*zb, xpY = barY + barH + 2, xpH = 8*zb;
-  const uH = ul ? 7*zb : 0, uY = (own ? xpY + xpH : barY + barH) + 2, tagY = (own ? xpY + xpH : barY + barH) + (ul ? uH + 2 : 0) + 4 + 12*z;
+  const nameY = 12 + 18*zn, barY = nameY + 8, barH = 14*zb, xpH = 8*zb;
+  const uH = ul ? 7*zb : 0, uY = barY + barH + 2, xpY = ul ? uY + uH + 2 : barY + barH + 2, tagY = (own ? xpY + xpH : ul ? uY + uH : barY + barH) + 4 + 12*z; // vie, puis ultime, puis XP
   return { zn, z, zb, nameY, barY, barH, xpY, xpH, uY, uH, tagY, end:tagY + 6 };
 }
 let HUD_END = 80;
@@ -4212,7 +4212,7 @@ function hud(){
     g.fillStyle = r > 0.5 ? '#5fd068' : r > 0.25 ? '#f2b33d' : '#ff5a3c'; g.fillRect(x + 2, by + 2, (bw - 4)*r, bh - 4);
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 2, by + 2, bw - 4, 3);
     g.restore();
-    // barre d'XP (seulement pour tes cogneurs) juste sous la barre de vie
+    // barre d'XP (seulement pour tes cogneurs) sous la barre d'ultime
     if (own) {
       const need = xpNeed(s.f.lvl), xr = clamp(s.f.xp/need, 0, 1);
       rr(x, G2.xpY, bw, G2.xpH, G2.xpH/2); g.fillStyle = '#190f0a'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
@@ -5119,7 +5119,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.57', b:'10/12 19:22' };
+const APP_VER = { v:'v1.58', b:'10/12 19:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
