@@ -1603,15 +1603,6 @@ function levelChoices(b, n = 2){
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && lvOf(b, id) < MAXLV && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
   }
-  // Ultimes : une carte rare qui peut prendre la place d'un des choix (garantie aux paliers 10, 20 et 30)
-  if (b.lvl >= 8 && out.length) {
-    const ul = b.sk.find(k => SK[k] && SK[k].ult), pal = [10, 20, 30].includes(b.lvl) && st.roster.includes(b);
-    const cand = ULTIDS.filter(k => !b.sk.includes(k) && okRace(rc, k) && (!SK[k].needPet || b.sk.some(isPet)));
-    if (cand.length && (pal || rnd() < 0.10)) {
-      let q = rnd()*cand.reduce((a, k) => a + SK[k].w, 0), id = cand[0]; for (const k of cand) { q -= SK[k].w; if (q <= 0) { id = k; break; } }
-      out[Math.floor(rnd()*out.length)] = ul ? { t:'ult', id, old:ul } : { t:'sk', id };
-    } else if (ul && lvOf(b, ul) < MAXLV && rnd() < 0.08) out[Math.floor(rnd()*out.length)] = { t:'up', id:ul, to:lvOf(b, ul) + 1 };
-  }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   out.push(singleStat(b));
   RB = 0;
@@ -1619,16 +1610,16 @@ function levelChoices(b, n = 2){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
-  if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; }
+  if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
   else if (o.t === 'up') { b.lv = b.lv || {}; b.lv[o.id] = o.to; }
-  else if (o.t === 'ult') { const i = b.sk.indexOf(o.old); if (i >= 0) b.sk.splice(i, 1); if (b.lv) delete b.lv[o.old]; b.sk.push(o.id); }
+  else if (o.t === 'ult') { const i = b.sk.indexOf(o.old); if (i >= 0) b.sk.splice(i, 1); if (b.lv) delete b.lv[o.old]; b.sk.push(o.id); if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
   else if (o.t === 'st2') { b[o.s[0]] += o.v[0]; b[o.s[1]] += o.v[1]; }
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k, n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.d, c:v.c, r:rarOf(o.id) }; }
-  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
-  if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}`, c:v.c, r:rarOf(o.id) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k, n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${v.d}${o.lv ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? o.to + 1 : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
+  if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:o.lv ? o.lv + 1 : rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
 }
@@ -1637,6 +1628,7 @@ function activeCombos(b){ return COMBOS.filter(c => b.sk.includes(c.a) && b.sk.i
 function makeRival(lvl){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx).split(' ')[0], sx);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
+  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; return b;
 }
 
@@ -4542,6 +4534,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
   [8, 'her2', 'Double héritage', 'Un nouveau cogneur peut hériter de 2 compétences.'],
+  [10, 'donjons', 'Donjons', 'Cinq donjons (armes, compétences, sorts, animaux, ultimes), une clé par jour et par donjon : à la fin, un coffre de 2 cartes.'],
   [9, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
@@ -6137,7 +6130,7 @@ function tourEnd(b, head, msg, res, daily, team){
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }
   if (daily) questProgress({ tour:true, b }); checkAch({ b }); save(); idle(); refresh();
-  const next = () => { closeOv(); if (tourQueue.length && !team) { runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { backTours = false; openHome('tours'); } };
+  const next = () => { closeOv(); if (tourQueue.length && !team) { runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { const bt = backTours; backTours = false; openHome(bt === 'dun' ? 'donjons' : 'tours'); } };
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && res.champ && !tl && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; }
   openOv(`<div class="row sp"><span class="res ${res.tone || (res.champ ? 'win' : res.R && res.reached === res.R - 1 ? 'mid' : 'loss')}" id="ovt">${res.title || (res.champ ? (team ? 'Victoire !' : gx(b, 'Champion !', 'Championne !')) : res.R && res.reached === res.R - 1 ? (team ? 'Finalistes' : gx(b, 'Finaliste', 'Finaliste')) : team ? 'Éliminés' : 'Tournoi terminé')}</span><span class="dim small">${head}</span></div>
@@ -6369,8 +6362,105 @@ async function playEndurance(){
   await wait(400);
   tourEnd(b, 'Épreuve d’endurance', `<strong>${esc(b.name)}</strong> ${n >= ENDN ? `a battu les ${ENDN} adversaires : épreuve réussie !` : stop ? `s’arrête après ${n} victoire${n > 1 ? 's' : ''} et encaisse tout son gain.` : `tient ${n} combat${n > 1 ? 's' : ''} avant de tomber${n ? ' : la moitié de l’XP est perdue' : ''}.`}${n > best0 ? ` <b>${best0 ? `Nouveau record</b> (ancien : ${best0}).` : 'Premier record</b>.'}` : ` Record : ${best0}.`}${xp ? ` <b>+${xp} XP</b>.` : ''}`, { champ:n >= ENDN, log, title:n >= ENDN ? 'Épreuve réussie !' : n > best0 ? 'Nouveau record !' : 'Épreuve terminée', tone:n >= ENDN || n > best0 ? 'win' : 'mid' });
 }
-const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>🔥 Épreuve d’endurance</h3><div class="enl">${E.foes.map((f, j) => `<i class="${j < E.k ? 'out' : j === E.k ? 'cur' : ''}" title="${esc(f.name)}, niveau ${f.lvl}">${j + 1}</i>`).join('')}</div>
-  <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b> · record : ${E.best}</p></div>`; };
+const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.ttl || '🔥 Épreuve d’endurance'}</h3><div class="enl">${E.foes.map((f, j) => `<i class="${j < E.k ? 'out' : j === E.k ? 'cur' : ''}" title="${esc(f.name)}, niveau ${f.lvl}">${j + 1}</i>`).join('')}</div>
+  <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
+
+// ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
+const DUNLV = [[5,10],[12,15],[20,20],[30,25],[40,30]], DUNLU = [[20,10],[26,15],[32,20],[38,25],[45,30]]; // [niveau du cogneur, niveau d'entraîneur]
+const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
+const dunOk = id => { const v = SK[id]; return !!v && !v.ult && !v.inn && !isFus(id) && (MON || !MSK.has(id)); };
+const DUN = [
+  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Une arme au choix à la fin.', f:id => isWpn(id) },
+  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Passifs, techniques et boosters.', f:id => !isWpn(id) && !isPet(id) && ['Passif','Technique','Booster'].includes(SK[id].k) },
+  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Sorts de feu, de givre, de foudre et sorts de race.', f:id => SK[id].k === 'Sort' },
+  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Un compagnon à la fin.', f:isPet },
+  { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
+];
+const dunD = k => (st.dun && st.dun[k]) || { done:0, d:'' };
+const dunLvl = dk => Math.min(5, dunD(dk.k).done + 1);
+const dunReq = (dk, L) => (dk.ult ? DUNLU : DUNLV)[L - 1];
+// pourquoi un cogneur ne peut pas entrer aujourd'hui ('' = il peut)
+function dunInfo(dk, b){
+  const L = dunLvl(dk), [fl, tl] = dunReq(dk, L);
+  if (!unl('donjons')) return { L, why:'verrouillé' };
+  if (!st.test && dunD(dk.k).d === today()) return { L, why:'clé déjà utilisée' };
+  if (tLv() < tl && !st.test) return { L, why:`entraîneur niv. ${tl} requis` };
+  if (b.pending) return { L, why:'récompense en attente' };
+  if (b.lvl < fl && !st.test) return { L, why:`niv. ${fl} requis` };
+  return { L, why:'' };
+}
+function dunDraw(b, dk, L, taken){
+  const rc = raceOf(b); RB = st.roster.includes(b) ? domLv('rel') : 0;
+  const sh = a => a.map((v, i) => v*(1 + 0.3*RB*i)), wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
+  const wp = L => { let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1]; };
+  try {
+    if (dk.ult) {
+      const lv = wr(sh(DUNU[L - 1])) + 1, ul = b.sk.find(k => SK[k] && SK[k].ult);
+      const C = ULTIDS.filter(k => okRace(rc, k) && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && (!b.sk.includes(k) || lvOf(b, k) < lv));
+      if (!C.length) return singleStat(b);
+      const id = wp(C);
+      return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
+    }
+    const pool = IDS.filter(id => dunOk(id) && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
+    for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
+    return singleStat(b);
+  } finally { RB = 0; }
+}
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:2, reg:.3 }; // réglage de la difficulté
+const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? DUNP.bf + DUNP.bc*(L - 1) : DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1))));
+function dunFoe(dk, lvl, boss, L){
+  const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
+  if (!dk.ult) take(IDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb : DUNP.x);
+  if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
+  return f;
+}
+function dunChest(b, dk, L){
+  const taken = new Set(), offers = [];
+  for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); offers.push(o); }
+  return new Promise(res => {
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes.</p><div class="lvx">${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div>`, { esc:() => {} });
+    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', () => { const o = offers[+el.dataset.dc]; apply(b, o); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
+  });
+}
+async function playDungeon(dk){
+  const b = me(); if (!b || busy || b.pending) return;
+  const I = dunInfo(dk, b); if (I.why) return;
+  const L = I.L, n = L + 2; st.dun = st.dun || {}; const D = st.dun[dk.k] = Object.assign({ done:0 }, st.dun[dk.k], { d:today() }); stat('dun'); save();
+  const orig = Math.random; let foes = [];
+  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + b.lvl)); foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(b.lvl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
+  closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
+  const mx = maxHp(b), log = []; let hp = mx, k = 0, xp = 0;
+  tourView = { endu:{ k:0, hp, mx, best:0, foes, ttl:`${dk.i} ${dk.n} · niveau ${L}` } }; refresh();
+  for (; k < n; k++) {
+    const f = foes[k]; Object.assign(tourView.endu, { k, hp }); renderSide();
+    setStep(dk.n, [{ n:k === n - 1 ? 'Gardien du donjon' : `Salle ${k + 1}/${n}`, s:'cur' }], `${hp}/${mx} PV`);
+    skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `${dk.n} : ${b.name} (${hp} PV) contre ${f.name}, niveau ${f.lvl}`; banner(k === n - 1 ? 'Gardien du donjon' : `Salle ${k + 1}`, '#ff9a3c');
+    const A = Object.assign({}, b, { own:true, hpNow:hp }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0;
+    fhAdd(b, { k:'t', t:dk.n, l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
+    log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
+    if (!win) break;
+    hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + DUNP.reg*mx))); addRen(b.lvl*0.4, 'donjon'); xp += lvXp(b, 0.04);
+    await wait(700);
+  }
+  const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
+  if (!won) xp = Math.round(xp*0.5);
+  if (xp) giveXp(b, xp);
+  if (won) { D.done = Math.max(D.done || 0, L); if (L === 5) stat('dun5'); unlock('donjon'); }
+  histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
+  save(); await wait(400);
+  if (won) { const o = await dunChest(b, dk, L); log.push(`Coffre : <b>${esc(cardInfo(o).n)}</b>`); }
+  tourEnd(b, `${dk.n} · niveau ${L}`, won ? `<strong>${esc(b.name)}</strong> vient à bout du donjon${L < 5 ? ` : le niveau ${L + 1} s’ouvre${(() => { const q = dunReq(dk, L + 1), m = []; if (q[0] > b.lvl) m.push(`cogneur niv. ${q[0]}`); if (q[1] > tLv()) m.push(`entraîneur niv. ${q[1]}`); return m.length ? ` (requis : ${m.join(', ')})` : ''; })()}` : ' (niveau maximal : tu peux le rejouer chaque jour)'}.${xp ? ` <b>+${xp} XP</b>.` : ''}` : `<strong>${esc(b.name)}</strong> tombe dans la salle ${k + 1}. La clé du jour est perdue, mais rien d’autre : pas de malus, et ça ne compte pas comme une défaite${xp ? ` : <b>+${xp} XP</b> (moitié)` : ''}.`, { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log }, false);
+}
+function dunHtml(){
+  const T = tLv();
+  return `<p class="small dim">Une clé par jour et par donjon. Les salles s’enchaînent avec la vie qui reste (seulement <b>+30 %</b> entre deux salles) ; une défaite coûte la clé du jour mais rien d’autre. Réussis un niveau pour ouvrir le suivant (meilleures raretés) ; tu joues chaque jour ton plus haut niveau ouvert. À la fin : un coffre de 2 cartes, tu en gardes une.</p>` + DUN.map(dk => {
+    const L = dunLvl(dk), [fl, tl] = dunReq(dk, L), used = !st.test && dunD(dk.k).d === today(), tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1];
+    const rar = dk.ult ? tbl.map((v, i) => v ? `Puissance ${i + 1} : ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n}</span> ${v} %` : '').filter(Boolean).join(' · ');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : 'niv. ' + x.lvl}</small></button>`; }).join('');
+    return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">${used ? '· 🔑 clé utilisée' : '· 🔑 clé disponible'}</span></h3><p class="small">${esc(dk.d)}</p>
+      <p class="small">Niveau ${L}/5${dunD(dk.k).done >= 5 ? ' (max)' : ''} · ${L + 2} salles · requis : cogneur niv. ${fl}, entraîneur niv. ${tl}${T < tl ? ' 🔒' : ''}</p><p class="small dim">Coffre : ${rar}</p><div class="tchs">${chips}</div></div>`;
+  }).join('');
+}
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
 async function playChamp(){
   const E = MEV[1], b = me(), mo = monthKey();
@@ -6610,6 +6700,7 @@ function homeHtml(){
   const top = (t, sub = '') => `<div class="row hpg">${homeView === 'forge' ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2></div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
+  if (homeView === 'donjons') return top('🕳️ Donjons') + dunHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
@@ -6834,6 +6925,7 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
+  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; playDungeon(DUN.find(d => d.k === k)).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); }); }));
   ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
     if (k === 'equipe') { ovc.classList.remove('wide'); openTeam(); return; }
     if (k === 'melee') { ovc.classList.remove('wide'); openMelee(); return; }
@@ -7109,12 +7201,14 @@ function renderNav(){
   const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
   else I.push(['domlock', '🔒', 'Domaine', '']);
+  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why)) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : ''] : ['donlock', '🔒', 'Donjons', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
   const fk = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
   nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k || (act === 'game' && k === 'ecurie') ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');
   if (fk) { const nb = nav.querySelector(`[data-nav="${fk}"]`); if (nb && !nb.disabled) nb.focus({ preventScroll:true }); }
   nav.querySelectorAll('[data-nav]').forEach(bt => bt.addEventListener('click', () => {
     if (busy || (!ovEl.hidden && !homeOpen)) return; const k = bt.dataset.nav; tourQueue = []; routineOn = false;
+    if (k === 'donlock') { const u = UNL.find(x => x[1] === 'donjons'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Donjons</h2></div><p>Les donjons se débloquent au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); return; }
     if (k === 'domlock') { const u = UNL.find(x => x[1] === 'domaine'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Domaine de l’écurie</h2></div><p>Le domaine se débloque au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p><p class="small dim">Ton niveau d’entraîneur monte en jouant : la jauge est en haut à droite.</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); return; }
     if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); }
     if (k === 'game' && !homeOpen && tab === 'fiche') { tab = 'combat'; special = null; refresh(); return; }
