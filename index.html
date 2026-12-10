@@ -1040,7 +1040,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:49</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.0 · 10/12 10:57</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1246,6 +1246,12 @@ const wDmg = (b, w) => SK[w].dmg + 2*(lvOf(b, w) - 1) + Math.floor((b.lvl || 1)/
 const stars = L => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(MAXLV - L)}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
+  const t = lvText0(id, L), v = SK[id];
+  if (!v || !v.bon) return t;
+  const u = UPG[id] ? UPG[id][L - 1] : 1, base = t || (FUSD[id] ? (u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`) : '');
+  return (base ? base + ' · ' : '') + bonTxt(v, L);
+}
+function lvText0(id, L){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
   if (isWpn(id)) return `+${SK[id].dmg + 2*(L - 1)} dégâts par coup${L > 1 ? `, +${6*(L - 1)}\u00a0% de critique, +${3*(L - 1)}\u00a0% de précision` : ''}`;
@@ -1428,6 +1434,49 @@ const RULT = [
 for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5]; ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
+// ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
+const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };
+const DUNX = [
+  // Donjon des armes
+  { dk:'arme', kind:'w', id:'d_geolier',  n:'Épée du geôlier',        w:40,  col:'#c9d3dc', dmg:6,  tempo:1,    crit:0.06, parry:0.08, bon:{ str:1 }, ico:'🗡️', d:'Équilibrée : +6 % de critiques et +8 % de parade.' },
+  { dk:'arme', kind:'w', id:'d_jumelles', n:'Dagues jumelles',        w:14,  col:'#c9d3dc', dmg:4,  tempo:0.7,  crit:0.12, stun:0.06,  bon:{ agi:2 }, ico:'⚔️', d:'Très rapides : +12 % de critiques, 6 % d’étourdir.' },
+  { dk:'arme', kind:'w', id:'d_masse',    n:'Masse du bourreau',      w:12,  col:'#b8b0a8', dmg:9,  tempo:1.2,  stun:0.14, pierce:true, bon:{ str:2 }, ico:'🔨', d:'Gros coups impossibles à bloquer, 14 % d’étourdir.' },
+  { dk:'arme', kind:'w', id:'d_pique',    n:'Pique de la garde',      w:5,   col:'#cfd8e0', dmg:8,  tempo:1,    reach:true, acc:0.1, crit:0.08, bon:{ spd:2 }, ico:'🔱', d:'Frappe de loin, dure à esquiver (−10 %), +8 % de critiques.' },
+  { dk:'arme', kind:'w', id:'d_hache',    n:'Hache du seigneur-démon',w:1.5, col:'#ff7a4a', dmg:12, tempo:1.1,  crit:0.15, pierce:true, bon:{ str:3 }, ico:'🪓', d:'Énormes coups imparables, +15 % de critiques.' },
+  { dk:'arme', kind:'w', id:'d_lame',     n:'Lame du roi déchu',      w:0.5, col:'#e8c35a', dmg:10, tempo:0.85, crit:0.2,  stun:0.12, parry:0.1, bon:{ str:2, agi:2 }, ico:'👑', d:'Rapide et royale : +20 % de critiques, 12 % d’étourdir, +10 % de parade.' },
+  // Donjon des compétences
+  { dk:'comp', kind:'c', id:'d_cotte',    n:'Cotte du geôlier',       w:40,  col:'#f2b33d', alias:'pierre',  bon:{ hp:8 },          ico:'🛡️', d:'Une lourde cotte de mailles : −25 % de dégâts sur tous les coups reçus.' },
+  { dk:'comp', kind:'c', id:'d_pas',      n:'Pas feutrés',            w:30,  col:'#f2b33d', alias:'acro',    bon:{ agi:2 },         ico:'👣', d:'Tu glisses entre les coups : +15 % de chance d’esquiver.' },
+  { dk:'comp', kind:'c', id:'d_fureur',   n:'Fureur du prisonnier',   w:14,  col:'#ff7a4a', alias:'rage',    bon:{ str:2 },         ico:'⛓️', d:'Sous 40 % de vie, la rage de la cellule explose : dégâts ×1,5.' },
+  { dk:'comp', kind:'c', id:'d_garde',    n:'Garde de fer',           w:12,  col:'#f2b33d', alias:'contre',  bon:{ hp:5, str:1 },   ico:'🔗', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
+  { dk:'comp', kind:'c', id:'d_dragon',   n:'Sang de dragon',         w:5,   col:'#ff5a5a', alias:'vampire', bon:{ hp:8 },          ico:'🩸', d:'Tu récupères 30 % des dégâts que tu infliges.' },
+  { dk:'comp', kind:'c', id:'d_survivant',n:'Souffle du survivant',   w:1.5, col:'#ffb020', alias:'phenix',  bon:{ hp:10 },         ico:'🕯️', d:'Une fois par combat, tu reviens avec 35 % de vie.' },
+  { dk:'comp', kind:'c', id:'d_conquerant',n:'Marque du conquérant',  w:0.5, col:'#f2b33d', alias:'brise',   bon:{ str:2, spd:2 },  ico:'🏴', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 15 % de dégâts en plus.' },
+  // Donjon des sorts
+  { dk:'sort', kind:'s', id:'d_flamme',   n:'Flamme des cachots',     w:40,  ev:'fire',   fx:'fire', c:13, k:2.3, bn:1,            col:'#ff8a3c', bon:{ mag:1 },          ico:'🔥', d:'Une flamme tenace : dégâts et brûlure.' },
+  { dk:'sort', kind:'s', id:'d_givre',    n:'Givre des oubliettes',   w:14,  ev:'ice',    fx:'ice',  c:14, k:2.2, fz:1,            col:'#9fe3ff', bon:{ mag:2 },          ico:'🥶', d:'Le froid des cellules : dégâts, et l’adversaire est gelé.' },
+  { dk:'sort', kind:'s', id:'d_venin',    n:'Venin du basilic',       w:12,  ev:'bomb',   fx:'tox',  c:12, k:2.1, tx:1, pets:[4, 8], col:'#9be15d', bon:{ hp:6 },       ico:'🐍', d:'Un crachat de venin : dégâts, poison, et ses animaux souffrent.' },
+  { dk:'sort', kind:'s', id:'d_chaine',   n:'Chaîne d’éclairs',       w:5,   ev:'bolt',   fx:'bolt', c:15, k:2.5, sn:0.3,           col:'#ffe66b', bon:{ mag:3 },          ico:'⛓️', d:'Des éclairs enchaînés : gros dégâts, 30 % de chance d’assommer.' },
+  { dk:'sort', kind:'s', id:'d_demon',    n:'Souffle du démon',       w:1.5, ev:'meteor', fx:'fire', c:24, k:3.3, bn:1, sn:0.3, once:1, col:'#ff4d2e', bon:{ mag:4 }, ico:'👿', d:'Un souffle infernal : énormes dégâts, brûlure, 30 % d’assommer. Une fois par combat.' },
+  { dk:'sort', kind:'s', id:'d_liche',    n:'Sceau du roi liche',     w:0.5, ev:'bolt',   fx:'vamp', c:20, k:2.8, fz:1, lh:0.5, once:1, col:'#c8b8ff', bon:{ mag:3, hp:8 }, ico:'💀', d:'Un sceau mortel : gros dégâts, gel garanti, et tu récupères la moitié des dégâts en vie. Une fois par combat.' },
+  // Donjon des animaux
+  { dk:'bete', kind:'p', id:'d_molosse',  n:'Molosse des cachots',    w:40,  col:'#b08a5a', role:'A', pet:{ hp:16, dmg:5,  agi:5, spd:6 }, k:0.55, t:'dog',  cl:'#8a6a4a', bon:{ hp:4 },          ico:'🐕', d:'Un gros chien de garde qui mord fort (16 PV).' },
+  { dk:'bete', kind:'p', id:'d_chauve',   n:'Chauve-souris géante',   w:14,  col:'#8a63c8', role:'S', pet:{ hp:9,  dmg:2,  agi:10,spd:8 }, k:0.44, t:'cat',  cl:'#4a3a6a', bon:{ spd:2 }, beh:'biche', ico:'🦇', d:'Elle voltige autour de toi et renforce ta force (9 PV).' },
+  { dk:'bete', kind:'p', id:'d_gargouille',n:'Gargouille',            w:12,  col:'#9a9aa6', role:'D', pet:{ hp:34, dmg:4,  agi:2, spd:3 }, k:0.8,  t:'boar', cl:'#7a7a86', bon:{ hp:8 },          ico:'🗿', d:'Une statue vivante qui encaisse à ta place (34 PV).' },
+  { dk:'bete', kind:'p', id:'d_basilic',  n:'Basilic',                w:5,   col:'#6fbf6a', role:'A', pet:{ hp:22, dmg:8,  agi:6, spd:6 }, k:0.62, t:'wolf', cl:'#4a8a4a', bon:{ str:2 },         ico:'🦎', d:'Un reptile au regard mortel (22 PV).' },
+  { dk:'bete', kind:'p', id:'d_wyverne',  n:'Wyverne',                w:1.5, col:'#d0602a', role:'A', pet:{ hp:30, dmg:10, agi:7, spd:8 }, k:0.7,  t:'wolf', cl:'#a04a3a', bon:{ str:2, spd:1 },  ico:'🐲', d:'Un petit dragon rapide et brûlant (30 PV).' },
+  { dk:'bete', kind:'p', id:'d_cerbere',  n:'Cerbère',                w:0.5, col:'#7a5a5a', role:'D', pet:{ hp:70, dmg:11, agi:3, spd:4 }, k:0.9,  t:'bear', cl:'#3a2a2a', big:true, bon:{ hp:10, str:2 }, ico:'🐺', d:'Le gardien des enfers : il encaisse tout et mord comme trois (70 PV).' },
+];
+const DUNIDS = DUNX.map(r => r.id);
+const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1)))} ${STN[k]}`).join(', ');
+for (const r of DUNX) {
+  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, bon:r.bon, d:`🕳️ Exclusif aux donjons. ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)} (×1,5 au niveau 2, ×2 au niveau 3).` };
+  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
+  else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
+  else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort', d:base.d.replace(' Bonus :', ' Lancé en plus de son coup normal. Bonus :') }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
+  else { SK[r.id] = Object.assign(base, { k:'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
+  ICO[r.id] = r.ico;
+}
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
@@ -1438,7 +1487,8 @@ const isArc = f => !!(RACES[raceOf(f)] || {}).arc;
 const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : e.str; // statistique de l’attaque de base (l’Orbe : 75 % de la Magie)
 const atw = a => atwOf(a.f, a.s);
 const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
-const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
+let DUNOK = false; // vrai seulement pendant un tirage de donjon
+const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.dun) return DUNOK; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
 const RPC = {};
 function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn))); }
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
@@ -1577,6 +1627,7 @@ function statParts(b){
     add('hp', 'immortel', Math.round(P.hp.total*UPG.immortel[Li]) - P.hp.total);
     for (const [k, f] of [['str',0.9],['agi',0.9],['spd',0.7],['mag',0.9]]) add(k, 'immortel', Math.max(1, Math.round(P[k].total*(f + (k === 'spd' ? 0.05 : 0.03)*Li))) - P[k].total);
   }
+  for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = 1 + 0.5*(bl(id) - 1); for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
   return P;
 }
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
@@ -2679,9 +2730,9 @@ function shuriken(r, col = c => c){
   g.fillStyle = INK; ell(0,0,2.2,2.2); g.fill();
 }
 // Animaux : chien, bouc, renard, loup, sanglier (même squelette, pièces différentes)
-const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.map(r => [r.id, r.k])) };
-const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.filter(r => r.t).map(r => [r.id, r.t])) };
-const PETC = Object.fromEntries(RPETS.filter(r => r.cl).map(r => [r.id, r.cl]));
+const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).map(r => [r.id, r.k])) };
+const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).filter(r => r.t).map(r => [r.id, r.t])) };
+const PETC = Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p')).filter(r => r.cl).map(r => [r.id, r.cl]));
 const RPETD = { r_drone:'a', r_drone2:'b', r_bouclier:'s', r_leurre:'t' };
 function drawDrone(p, now){
   const kd = RPETD[p.id], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
@@ -4767,7 +4818,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.0', b:'10/12 10:49' };
+const APP_VER = { v:'v1.0', b:'10/12 10:57' };
 const verTxt = x => `${x.v} · ${x.b}`;
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6448,12 +6499,12 @@ const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.
 // ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
 const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogneur requis pour chaque niveau de donjon
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
-const dunOk = id => { const v = SK[id]; return !!v && !v.ult && !v.inn && !isFus(id) && (MON || !MSK.has(id)); };
+const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Une arme au choix à la fin.', f:id => isWpn(id) },
-  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Passifs, techniques et boosters.', f:id => !isWpn(id) && !isPet(id) && ['Passif','Technique','Booster'].includes(SK[id].k) },
-  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Sorts de feu, de givre, de foudre et sorts de race.', f:id => SK[id].k === 'Sort' },
-  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Un compagnon à la fin.', f:isPet },
+  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : 6 armes exclusives, introuvables ailleurs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'arme' },
+  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Butin : 7 passifs exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'comp' },
+  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : 6 sorts exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'sort' },
+  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Butin : 6 compagnons exclusifs, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'bete' },
   { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -6469,7 +6520,7 @@ function dunInfo(dk, b){
   return { L, why:'' };
 }
 function dunDraw(b, dk, L, taken){
-  const rc = raceOf(b); RB = st.roster.includes(b) ? domLv('rel') : 0;
+  const rc = raceOf(b); RB = st.roster.includes(b) ? domLv('rel') : 0; DUNOK = true;
   const sh = a => a.map((v, i) => v*(1 + 0.3*RB*i)), wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
   const wp = L => { let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1]; };
   try {
@@ -6480,17 +6531,18 @@ function dunDraw(b, dk, L, taken){
       const id = wp(C);
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
-    const pool = IDS.filter(id => dunOk(id) && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
+    const pool = DUNIDS.filter(id => dunOk(id) && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
-  } finally { RB = 0; }
+  } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:2, reg:.3, sm:[.55, .65, .72, .8, .88], xl:3 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2], reg:.3, sm:[.55, .65, .72, .8, .88], xl:5 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? DUNP.bf + DUNP.bc*(L - 1) : DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
-  if (!dk.ult) take(IDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb : L >= DUNP.xl ? DUNP.x : 0);
+  DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
+  DUNOK = false;
   return DUNP.sm[L - 1] < 1 ? scaleRival(f, DUNP.sm[L - 1]) : f;
 }
 // le butin d'un donjon est un bonus : le suivant remplace le précédent (ou l'améliore)
