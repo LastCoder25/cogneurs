@@ -110,6 +110,11 @@ input{font:700 16px Nunito,sans-serif;color:var(--ink);background:#190f0a;border
 .mkrow{display:flex;gap:12px;align-items:center}
 .mkrow canvas{width:110px;height:121px;flex:none;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#6b3a2c,#190f0a 70%)}
 .mkopt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rpan{margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}.rpan .rh{margin:0 0 8px;line-height:1.3}
+.rbr{display:flex;align-items:center;gap:8px;margin:3px 0}.rbl{width:62px;font-size:13px}.rbt{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.rbt::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.35)}
+.rbt i{position:absolute;top:0;bottom:0;border-radius:6px}.rbt i.pos{background:#5fd068}.rbt i.neg{background:#e0604a}.rbv{width:44px;text-align:right;font-size:13px;font-weight:700}.rbv.pos{color:#7fe08a}.rbv.neg{color:#ff8a7a}
+.rch{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.rch li{font-size:12.5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);line-height:1.25}.rch li.g{border-color:#4f8a58;background:rgba(95,208,104,.1)}.rch li.b{border-color:#9a4a3c;background:rgba(224,96,74,.1)}
+.rcd{margin-top:8px}.rcg{display:flex;align-items:center;gap:8px;margin:4px 0}.rcg>.small{width:74px;flex:none}.rct{display:flex;flex-wrap:wrap;gap:6px}.rtl{min-width:44px;min-height:44px;padding:0;font-size:22px;border-radius:10px;border:2px solid var(--rc,#888)}.rtl[aria-pressed=true]{background:rgba(255,255,255,.18)}.rcdesc{margin:6px 0 0;line-height:1.35}
 .racesel{flex-wrap:wrap;max-width:100%}.racesel button{padding:0 9px;white-space:nowrap}.racesel .lockd{color:#cfb898;border-style:dashed}.racet{margin:2px 0 6px;padding-left:16px;line-height:1.35}
 .sexsel{flex-wrap:nowrap;max-width:100%}.sexsel button{padding:0 9px;white-space:nowrap}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
@@ -1256,12 +1261,12 @@ for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 // ---------- Races jouables : chacune a ses propres cartes, sans croisement avec les autres ----------
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
-  humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et le reste du catalogue.', t:['Feu, givre, poison, tornade, météore… : toute la magie élémentaire','Soins, vampirisme et renaissance du phénix'] },
+  humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et tous les animaux.', st:{}, good:['✨ Toute la magie : feu, givre, poison, tornade, météore…','🐾 Les animaux : chat, chien, loup, ours…','💚 Soins, vampirisme, renaissance du phénix'], bad:['Aucun bonus de départ'], t:[] },
   robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], agi:2, hpm:0.84, d:'Mécanique et précis : électricité, missiles, blindage.',
-    t:['Agilité +2 au départ, mais 16 % de vie en moins','Insensible au poison et à la brûlure','Ni soin ni vampirisme','Cartes à lui : rayon laser, impulsion EMP, missiles, blindage, surcadence, redémarrage'],
+    st:{ hp:[-0.42, '−16 %'], agi:[0.5, '+2'] }, good:['🔥 Insensible à la brûlure','☠️ Insensible au poison','⚡ Électricité : éclair, rayon laser, EMP, missiles','🛸 Des drones à la place des animaux','🔧 Des armes de robot'], bad:['💚 Ni soin ni vampirisme','❄️ Pas de givre, de feu, de poison ni de tornade'], t:[],
     ok:['eclair','bombe','u_titan','u_mur','u_meute'] },
 };
-const RCOMMON = new Set(Object.keys(SK).filter(k => ['Arme','Animal','Booster'].includes(SK[k].k)).concat(['bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
+const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
 const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_laser',   race:'robot', n:'Rayon laser',       ev:'bolt', fx:'fire', c:16, k:2.3, col:'#ff5a5a', w:9, ico:'🔴', d:'Un rayon rouge perfore l’adversaire : gros dégâts.' },
   { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.5, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 50 % de chance d’assommer l’adversaire, et ses animaux encaissent.' },
@@ -1272,6 +1277,21 @@ const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), 
   { id:'r_surcad', race:'robot', alias:'rage',   n:'Surcadence',  w:8,  c:'#ff7a4a', ico:'⚙️', d:'Sous 40 % de vie, le processeur s’emballe : dégâts ×1,5.' },
   { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:2,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 35 % de vie.' },
 ];
+const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
+  { id:'r_clef',   race:'robot', n:'Clé à molette',      w:40, c:'#c9d3dc', dmg:5, tempo:1, parry:0.1, ico:'🔧', d:'Solide et polyvalente : +10 % de chance de parer.' },
+  { id:'r_scie',   race:'robot', n:'Scie circulaire',    w:14, c:'#c9d3dc', dmg:3, tempo:0.7, crit:0.1, ico:'🪚', d:'Tourne à toute vitesse : frappe très souvent, +10 % de critiques.' },
+  { id:'r_pince',  race:'robot', n:'Pince hydraulique',  w:5,  c:'#ffb02e', dmg:8, tempo:1.15, stun:0.2, ico:'🦀', d:'Écrase : 20 % de chance d’étourdir.' },
+  { id:'r_canon',  race:'robot', n:'Bras-canon',         w:3,  c:'#ff7a4a', dmg:6, tempo:1.1, reach:true, ico:'🔫', d:'Tire de loin : l’adversaire ne peut pas riposter.' },
+];
+for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; for (const q of ['crit','parry','stun','reach']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
+const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutien) que les animaux
+  { id:'r_drone',    race:'robot', n:'Drone d’attaque', role:'A', w:18, c:'#7fe3ff', pet:{ hp:12, dmg:4, agi:6, spd:7 }, k:0.68, ico:'🛸', d:'Un petit drone armé qui tire sur l’adversaire (12 PV).' },
+  { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon (24 PV).' },
+  { id:'r_bouclier', race:'robot', n:'Drone bouclier',  role:'D', w:9,  c:'#8fc0ff', pet:{ hp:30, dmg:3, agi:2, spd:4 }, k:0.78, ico:'🔰', d:'Un disque blindé qui se met devant toi (30 PV).' },
+  { id:'r_leurre',   race:'robot', n:'Drone tactique',  role:'S', w:6,  c:'#f08a3c', pet:{ hp:10, dmg:2, agi:9, spd:7 }, k:0.62, ico:'🎯', d:'Un drone d’analyse : il affûte tes réglages (10 PV).' },
+];
+const PBEH = { r_leurre:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
+for (const r of RPETS) { SK[r.id] = { n:r.n, k:'Drone', w:r.w, c:r.c, pet:r.pet, race:r.race, d:r.d }; PETROLE[r.id] = r.role; UPG[r.id] = [1, 2, 3]; ICO[r.id] = r.ico; }
 for (const r of RSP) {
   SK[r.id] = { n:r.n, k:'Technique', w:r.w, c:r.col, race:r.race, d:`${r.d} Lancé en plus de son coup normal.` };
   FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id);
@@ -1395,7 +1415,9 @@ function newFighter(name, sex, seed, race){
   b.sk.push(firstPerk(b));
   return b;
 }
-function firstPerk(b){ let id; do id = wpick(0, raceOf(b)); while (blocked(b, id)); return id; }
+function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k)) : null; let id;
+  if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
+  do id = wpick(0, rc); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
 function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
@@ -1522,7 +1544,7 @@ function simulate(A, B){
     for (const p of x.pets) if (PETROLE[p.id] === 'A' && p.lv === 3) p.dmg *= 1.15;
     for (const p of x.pets) { // soutiens : bonus de statistiques pendant le combat
       if (p.id === 'chat' && p.lv === 3) x.s.agi += 1;
-      if (p.id === 'biche' && p.lv >= 2) { x.s.str += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
+      if ((PBEH[p.id] || p.id) === 'biche' && p.lv >= 2) { x.s.str += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
     }
     if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
   }
@@ -1748,7 +1770,7 @@ function simulateMelee(TA, TB){
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
-    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
+    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
     if (x.pl.biche >= 2) { x.s.str += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
@@ -2423,8 +2445,18 @@ function shade(c, t){
   const A = hx(c), f = v => Math.round(clamp(t < 0 ? v*(1 + t) : v + (255 - v)*t, 0, 255)).toString(16).padStart(2,'0');
   return shC[key] = '#' + f(A[0]) + f(A[1]) + f(A[2]);
 }
+const RWDRAW = {
+  r_clef(col){ rr(-3,16,6,50,3); g.fillStyle = col('#c9d3dc'); g.fill(); g.stroke(); g.beginPath(); g.arc(0,74,11,0.55,Math.PI*2 - 0.55); g.lineWidth = 7; g.stroke(); g.strokeStyle = col('#c9d3dc'); g.lineWidth = 4; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  r_scie(col){ rr(-3,16,6,30,3); g.fillStyle = col('#7a4a1a'); g.fill(); g.stroke(); ell(0,58,17,17); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
+    g.beginPath(); for (let i = 0; i < 16; i++) { const a = i*Math.PI/8, r0 = 17, r1 = 22; g.moveTo(Math.cos(a)*r0, 58 + Math.sin(a)*r0); g.lineTo(Math.cos(a + 0.2)*r1, 58 + Math.sin(a + 0.2)*r1); g.lineTo(Math.cos(a + 0.39)*r0, 58 + Math.sin(a + 0.39)*r0); } g.stroke(); ell(0,58,5,5); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); },
+  r_pince(col){ rr(-3,16,6,44,3); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); rr(-8,56,16,10,3); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*7,64); g.lineTo(sd*13,80); g.lineTo(sd*4,92); g.lineTo(sd*2,80); g.lineTo(sd*3,66); g.closePath(); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); } },
+  r_canon(col){ rr(-6,18,12,16,3); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); rr(-7,32,14,56,4); g.fillStyle = col('#5d6675'); g.fill(); g.stroke(); rr(-9,84,18,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
+};
 function drawWeapon(id, col){
   g.lineWidth = 2.5;
+  if (RWDRAW[id]) { RWDRAW[id](col); return; }
   if (id === 'dague') { rr(-2.5,24,5,10,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-3.5,34); g.lineTo(0,56); g.lineTo(3.5,34); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); }
   else if (id === 'epee') {
     rr(-2.5,22,5,12,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); rr(-10,32,20,5,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
@@ -2498,10 +2530,25 @@ function shuriken(r, col = c => c){
   g.fillStyle = INK; ell(0,0,2.2,2.2); g.fill();
 }
 // Animaux : chien, bouc, renard, loup, sanglier (même squelette, pièces différentes)
-const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5 };
+const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, chat:0.42, grizzly:0.9, biche:0.5, ...Object.fromEntries(RPETS.map(r => [r.id, r.k])) };
 const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer' };
+const RPETD = { r_drone:'a', r_drone2:'b', r_bouclier:'s', r_leurre:'t' };
+function drawDrone(p, now){
+  const kd = RPETD[p.id], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  const hov = p.down ? 12 : (p.sleep ? 14 : 44 + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
+  g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, 22*k*(1 - hov/200), 5*k); g.fill(); g.globalAlpha = p.alpha;
+  g.translate(p.x, p.y - p.jump - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
+  g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
+  const rotor = (x, y, w) => { ell(x, y, w*(0.35 + 0.65*spin), 3); g.fillStyle = 'rgba(200,225,240,.7)'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); };
+  if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = '#4be3ff'; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col('#4be3ff'); g.fill(); g.restore(); }
+  else if (kd === 'b') { rotor(-18, -26, 17); rotor(18, -26, 17); rr(-28, -15, 56, 30, 11); fc('#4a5260'); g.save(); rr(-28, -15, 56, 30, 11); g.clip(); g.fillStyle = col('#ffb02e'); for (let x = -34; x < 30; x += 14) { g.beginPath(); g.moveTo(x, 15); g.lineTo(x + 7, 5); g.lineTo(x + 14, 5); g.lineTo(x + 7, 15); g.fill(); } g.restore(); rr(24, -8, 18, 6, 2); fc('#33414f'); rr(24, 3, 18, 6, 2); fc('#33414f'); g.save(); g.shadowColor = '#ff3b2f'; g.shadowBlur = 10; ell(8, -4, 5, 5); g.fillStyle = col('#ff3b2f'); g.fill(); g.restore(); }
+  else if (kd === 's') { rotor(0, -22, 13); ell(0, 0, 26, 14); fc('#9db3c7'); ell(0, -4, 14, 7); fc('#5d6e7e'); g.save(); g.globalAlpha = p.alpha*(0.55 + 0.2*Math.sin(now*0.008 + p.ph)); ell(0, -2, 34, 30); g.fillStyle = 'rgba(120,170,235,.28)'; g.fill(); g.strokeStyle = '#8fc0ff'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  else { rotor(0, -24, 12); g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -24); g.stroke(); ell(0, 0, 16, 16); fc('#f08a3c'); ell(4, -2, 7, 7); fc('#17222c'); g.save(); g.shadowColor = '#ffe14a'; g.shadowBlur = 8; ell(5, -2, 3, 3); g.fillStyle = col('#ffe14a'); g.fill(); g.restore(); g.strokeStyle = 'rgba(120,220,255,.8)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 18, 18, 5, 0, 0, 7); g.stroke(); }
+  g.restore();
+}
 function drawPet(p, now){
   if (p.alpha < 0.01) return;
+  if (RPETD[p.id]) { drawDrone(p, now); return; }
   const id = p.id, k = p.k, T = PETT[id] || 'dog', boar = T === 'boar', grz = T === 'bear', bear = boar || grz, tab = T === 'cat', cat = T === 'wolf' || tab, goat = T === 'goat', fox = T === 'fox', deer = T === 'deer';
   const baseC = deer ? '#c79a63' : grz ? '#6b4a32' : boar ? '#5a3b2a' : tab ? '#e09a48' : cat ? '#7d8590' : goat ? '#e8e2d4' : fox ? '#d9772e' : '#c98b4f';
   const col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c;
@@ -5154,12 +5201,21 @@ const raceOpen = k => k === 'humain' || (!!RACES[k] && RACES[k].ready && unl('ra
 let mkRace = 'humain';
 const mkSex = () => { if (st.sex !== 'f' && st.sex !== 'm') { st.sex = rnd() < 0.5 ? 'f' : 'm'; } return st.sex; };
 const newSeed = () => Math.random().toString(36).slice(2, 10);
+const rcSt = [['hp', 'Vie'], ['str', 'Force'], ['agi', 'Agilité'], ['spd', 'Vitesse']];
+function racePanel(k){
+  const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
+  const bars = rcSt.map(([q, n]) => { const v = r.st && r.st[q]; return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
+  const cards = k === 'humain' ? '' : `<div class="rcd">${grp.map(([, n, f]) => { const L = ex.filter(f); return L.length ? `<div class="rcg"><span class="small dim">${n}</span><span class="rct">${L.map(id => `<button type="button" class="rtl" data-rc="${id}" aria-label="${esc(SK[id].n)}" style="--rc:${SK[id].c}"><span aria-hidden="true">${ICO[id]}</span></button>`).join('')}</span></div>` : ''; }).join('')}<p class="small dim rcdesc" id="rcdesc">Touche une carte pour la découvrir.</p></div>`;
+  return `<div class="rpan"><p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
+    <div class="rbars" aria-label="Statistiques de départ">${bars}</div>
+    <ul class="rch">${r.good.map(t => `<li class="g">${t}</li>`).join('')}${r.bad.map(t => `<li class="b">${t}</li>`).join('')}</ul>${cards}</div>`;
+}
 function raceHtml(){
   const L = Object.entries(RACES).filter(([k, r]) => r.ready); if (L.length < 2) return '';
   if (!raceOpen(mkRace)) mkRace = 'humain';
   const cur = RACES[mkRace];
   return `<h3>Race</h3><div class="hview racesel" role="group" aria-label="Race du cogneur">${L.map(([k, r]) => raceOpen(k) ? `<button type="button" data-race="${k}" aria-pressed="${mkRace === k}"><span aria-hidden="true">${r.i}</span> ${r.n}</button>` : `<button type="button" class="lockd" data-racelock="${k}" aria-label="${r.n} : verrouillé, niveau d’entraîneur ${r.lvl}">🔒 ${r.n}<span class="small"> · niv. ${r.lvl}</span></button>`).join('')}</div>
-    <ul class="small dim racet" id="racet">${cur.t.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+`;
 }
 function createHtml(){
   const head = `<div class="row sp"><h2 style="margin:0">Crée un cogneur</h2>${st.roster.length ? '<button type="button" id="back">Annuler</button>' : ''}</div>`;
@@ -5174,6 +5230,7 @@ function createHtml(){
       <div class="mkopt">${raceHtml()}<h3>Apparence</h3><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
       <p class="small dim" id="mkhint" hidden></p></div></div>
+    <div id="racepan">${Object.values(RACES).filter(r => r.ready).length > 1 ? racePanel(mkRace) : ''}</div>
     <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button></form>
     <p class="small dim" id="mkhint2" hidden></p>
     <div id="legslot">${legacyHtml()}</div>
@@ -5352,11 +5409,12 @@ function bindSide(R = bodyEl){
   R.querySelectorAll('[data-sex]').forEach(btn => btn.addEventListener('click', () => { st.sex = btn.dataset.sex; mkSeed = newSeed(); save(); R.querySelectorAll('[data-sex]').forEach(o => o.setAttribute('aria-pressed', String(o === btn))); preview(); }));
   R.querySelectorAll('[data-race]').forEach(btn => btn.addEventListener('click', () => {
     mkRace = btn.dataset.race; legSel = -1; legPicks = []; R.querySelectorAll('[data-race]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
-    const ul = R.querySelector('#racet'); if (ul) ul.innerHTML = RACES[mkRace].t.map(t => `<li>${esc(t)}</li>`).join('');
+    const rp = R.querySelector('#racepan'); if (rp) { rp.innerHTML = racePanel(mkRace); bindRacePan(R); }
     const sl = R.querySelector('#legslot'); if (sl) { sl.innerHTML = legacyHtml(); bindLegacy(); }
     const h2 = R.querySelector('#mkhint2'); if (h2) h2.hidden = true; preview();
   }));
   R.querySelectorAll('[data-racelock]').forEach(btn => btn.addEventListener('click', () => { const r = RACES[btn.dataset.racelock], h = R.querySelector('#mkhint'); if (h) { h.textContent = `${r.i} ${r.n} se débloque au niveau d’entraîneur ${r.lvl} (le tien : ${tLv()}).`; h.hidden = false; h.classList.add('warnt'); } }));
+  bindRacePan(R);
   preview();
   if (form) form.addEventListener('submit', async ev => {
     ev.preventDefault(); const n = nmEl.value.trim().slice(0,14);
@@ -5415,6 +5473,10 @@ function pickCandidate(C, pk){
     ovc.querySelectorAll('[data-p]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(C[+btn.dataset.p].b); }));
     ovc.querySelector('#p3x').addEventListener('click', () => done(null));
   });
+}
+function bindRacePan(R){
+  R.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.rc, v = SK[id], d = R.querySelector('#rcdesc'); R.querySelectorAll('[data-rc]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    if (d) d.innerHTML = `<b style="color:${v.c}">${ICO[id]} ${esc(v.n)}</b> · ${esc(v.k)} · ${RAR[rarOf(id)].n}<br>${isWpn(id) ? wLine(id) + '. ' : isPet(id) ? `${ROLEN[PETROLE[id]]}. ` : ''}${esc(v.d)}`; }));
 }
 function bindLegacy(){
   const box = bodyEl.querySelector('.legacy'); if (!box) return;
