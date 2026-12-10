@@ -1068,6 +1068,35 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .olr.me{border-color:var(--gold)}@media(max-width:480px){.olr{grid-template-columns:28px minmax(0,1fr) auto;row-gap:6px}.olr>button{grid-column:1/-1;min-height:44px}.olr .olp small{white-space:normal}}.olk{font:400 20px "Luckiest Guy",Impact,sans-serif;text-align:center;color:var(--gold)}
 .olp{display:flex;flex-direction:column;min-width:0}.olp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.olp small{color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .olz{font-weight:800;color:var(--gold)}.olm{font-size:13px;font-weight:800;color:var(--gold);padding:0 8px}.olr button{min-height:40px;padding:0 12px}
+
+/* ===== Refonte Tournois ===== */
+.ttab{background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 85%,#fff 6%),var(--panel2));box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .1s}
+.ttab:active{transform:translateY(1px)}
+.ttab.on{background:linear-gradient(180deg,rgba(242,179,61,.32),rgba(242,179,61,.12));box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 12px rgba(242,179,61,.25)}
+.ttab.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-2px;height:3px;border-radius:2px;background:var(--gold)}
+.ttab small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:480px){.ttab b{font-size:10.5px;letter-spacing:-.3px;white-space:nowrap}.ttab{padding-left:1px;padding-right:1px}}
+.tcard{border-width:1px;border-left:5px solid var(--line);background:linear-gradient(100deg,rgba(255,255,255,.04),var(--panel2) 60%);padding:12px 12px 12px}
+.tcard.solo{border-left-color:var(--gold);background:linear-gradient(100deg,rgba(242,179,61,.12),var(--panel2) 65%)}
+.tcard.today{border-left-color:#ff8a3c;border-color:var(--line);background:linear-gradient(100deg,rgba(255,138,60,.14),var(--panel2) 65%)}
+.tcard.month{border-left-color:#b57bff;background:linear-gradient(100deg,rgba(181,123,255,.12),var(--panel2) 65%)}
+.tcard h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tday{margin:0;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.28);border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--gold);font:800 12.5px/1.2 Nunito,sans-serif}
+.trule{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}.trule span{font:900 11px/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}.trule b{font:800 13px/1 Nunito,sans-serif;padding:5px 10px;border-radius:999px;background:rgba(95,208,104,.14);border:1.5px solid #5fd068;color:#8be294}
+.tall .go{width:100%;min-height:48px;font-size:17px}
+.trow{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.24);padding:8px 10px}
+.trow .tnm{flex-direction:row;align-items:center;gap:8px}.trow .tnm b{font-size:16px;flex:0 1 auto}
+.trow .tnm small{opacity:1;flex:none;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);font:800 11.5px/1.3 Nunito,sans-serif;color:var(--dim)}
+.trow .tgo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-height:40px;padding:4px 8px}
+.trow .tres{padding:8px 4px;border-radius:10px;background:rgba(0,0,0,.2)}.trow .tres.ok{background:rgba(95,208,104,.1)}.trow .tres.lock{color:var(--dim);font-size:12px}
+.trows.c1 .trow{border-left-width:1px}
+.mev{border:1px solid var(--line);border-left:4px solid #b57bff;padding:10px 12px}.mev.on{border-left-color:var(--gold)}.mev.lk{opacity:.65}
+.mev .mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mev .mic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(181,123,255,.2);border:2px solid rgba(181,123,255,.5)}.mev.on .mic{background:rgba(242,179,61,.22);border-color:var(--gold)}
+.mev .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.mev .mh b{font-size:16px;line-height:1.2}.mev .mwh{font:800 12px/1.2 Nunito,sans-serif;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.3);color:var(--dim)}
+.wkp{border-width:1px;border-left:5px solid var(--gold)}
+.wkd li{border:1px solid var(--line);background:rgba(0,0,0,.25)}.wkd li.now{border-color:var(--gold);outline:none;box-shadow:0 0 10px rgba(242,179,61,.35)}
+.tch{border-width:1.5px}
+.sc2{grid-template-columns:minmax(0,1fr) 124px 148px}
 </style>
 </head>
 <body>
@@ -1075,7 +1104,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.28</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.29</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4983,7 +5012,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.28', b:'10/12 15:23' };
+const APP_VER = { v:'v1.29', b:'10/12 15:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7086,14 +7115,14 @@ function toursHtml(){
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
   const cupTxt = x => { if (E.solo) return enduTxt(x); if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${rp.name} y va` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
-  const cell = (kind, i, x, done, txt) => !okL(x, kind === 'jour' ? 'jour' : E.id) ? `<span class="tres lock" title="Accessible à partir du niveau ${minL(kind === 'jour' ? 'jour' : E.id)}">🔒 cogneur niv. ${minL(kind === 'jour' ? 'jour' : E.id)}</span>` : x.pending ? `<button type="button" class="tres wait" data-tlv="${i}">🎁 Choisir sa récompense</button>` : done ? `<span class="tres ok">✓ ${esc(txt)}</span>` : `<button type="button" class="go tgo" data-tin="${kind}:${i}" aria-label="Lancer ${kind === 'jour' ? 'le tournoi du jour' : esc(E.n)} avec ${esc(x.name)}">${kind === 'jour' ? '🏆 Du jour' : `${E.i} ${E.solo ? 'Endurance' : E.id === 'cat' ? 'Catégorie' : esc(E.n.replace(/^Coupe\s+(?:à |de |des |du |d’)?/i, '').replace(/^./, c => c.toUpperCase()))}`}</button>`;
+  const cell = (kind, i, x, done, txt) => !okL(x, kind === 'jour' ? 'jour' : E.id) ? `<span class="tres lock" title="Accessible à partir du niveau ${minL(kind === 'jour' ? 'jour' : E.id)}">🔒 cogneur niv. ${minL(kind === 'jour' ? 'jour' : E.id)}</span>` : x.pending ? `<button type="button" class="tres wait" data-tlv="${i}">🎁 Choisir sa récompense</button>` : done ? `<span class="tres ok">✓ ${esc(txt)}</span>` : `<button type="button" class="go tgo" data-tin="${kind}:${i}" aria-label="Lancer ${kind === 'jour' ? 'le tournoi du jour' : esc(E.n)} avec ${esc(x.name)}">${kind === 'jour' ? '🏆 Du jour' : `${E.i} ${E.solo ? 'Endurance' : E.id === 'cat' ? 'Catégorie' : esc(E.n.replace(/^Coupe\s+(?:à |de |des |du |d’)?/i, '').replace(/^(?:la |le |les |l’)/i, '').replace(/^./, c => c.toUpperCase()))}`}</button>`;
   { const nJ = st.roster.filter(tjDone).length, nC = cupOn ? st.roster.filter(x => evDone(E, x)).length : 0, cols = cupOn ? 2 : 1;
     const rowOf = ([x, i]) => `<div class="trow sc${cols}"><span class="tnm"><b>${esc(x.name)}</b><small>niv. ${x.lvl}${cupOn && E.id === 'cat' && okL(x, 'cat') ? ` · ${catOf(x).n}` : ''}${cupOn && E.solo && x.enduBest ? ` · record ${x.enduBest}` : ''}</small></span>${cell('jour', i, x, tjDone(x), tjTxt(x))}${cupOn ? cell(ck, i, x, evDone(E, x), cupTxt(x)) : ''}</div>`;
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
     const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = (rA.length ? wr(rA) : '') + (rB.length ? (rA.length ? `<details class="fdet"><summary>Déjà joués ou verrouillés (${rB.length})</summary>${wr(rB)}</details>` : wr(rB)) : '');
     h += `<div class="tcard solo"><h3>🏆 Tournois individuels <span class="tday">${(() => { const sp = tourSplit(), pd = st.roster.filter(x => x.pending).length; return `${sp.n ? `${sp.n} à jouer${sp.man ? ` · +${sp.man} à lancer à la main` : ''}` : sp.man ? `${sp.man} à lancer à la main` : 'tout est fait'}${pd ? ` · 🎁 ${pd} récompense${pd > 1 ? 's' : ''} à choisir` : ''}`; })()}</span></h3>
-      <p class="small dim"><b>Règle du jour</b> : <b class="rule">${R.n}</b>.</p>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
+      <p class="trule"><span>Règle du jour</span><b>${R.n}</b></p>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
       ${(() => { const q = tourQueueAll();
         return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}
       ${rows}</div>`; }
@@ -7112,7 +7141,7 @@ function toursHtml(){
       else if (!on) body = `<span class="small">Prochain : <b>${fmtD(nd)}</b></span>`;
       else if (M.id === 'boss') body = evDone(M) ? `<span class="small">${esc(st.bossRes || 'Joué ce mois-ci')}.</span>` : `<p class="small tlab">Aujourd’hui ! Qui l’affronte ? <span class="dim">(niveau ${minL('boss')} ou plus)</span></p>${chips('boss', x => okL(x, 'boss') ? '' : `🔒 niv. ${minL('boss')}`)}`;
       else body = evDone(M) ? `<span class="small">${esc(st.champRes || 'Joué ce mois-ci')}.</span>` : `<p class="small tlab">Aujourd’hui ! Qui représente l’écurie ? <span class="dim">(un seul cogneur, niveau ${minL('champ')} ou plus : choisis bien)</span></p>${chips('champ', x => !okL(x, 'champ') ? `🔒 niv. ${minL('champ')}` : '')}`;
-      return `<div class="mev${on && !lk ? ' on' : ''}"><div class="row sp"><b>${M.i} ${M.n}</b><span class="small dim">${M.when}</span></div><p class="small dim">${M.desc}</p>${body}</div>`; }).join('');
+      return `<div class="mev${on && !lk ? ' on' : ''}${lk ? ' lk' : ''}"><div class="mh"><span class="mic" aria-hidden="true">${M.i}</span><div class="mt"><b>${M.n}</b><span class="mwh">${M.when}</span></div></div><p class="small dim">${M.desc}</p>${body}</div>`; }).join('');
     hm = `<div class="tcard month"><h3>📆 Chaque mois</h3>${mo}</div>`; }
   { const raw = st.roster.flatMap(x => (x.tHist || []).map(h => [x, h])).sort((a, b) => b[1].d < a[1].d ? -1 : b[1].d > a[1].d ? 1 : 0), seenT = new Map(), all = [];
     // épreuve d'équipe : une seule ligne, avec les noms de l'équipe
