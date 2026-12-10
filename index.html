@@ -1038,7 +1038,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw" id="sw" role="alert" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><span class="ver" id="ver" title="Version de l’application">v1.0 · 10/12 10:24</span></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><span class="ver" id="ver" title="Version de l’application">v1.0 · 10/12 10:27</span></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6531,9 +6531,9 @@ function dunHtml(){
   return `<p class="small dim">Chaque cogneur a <b>sa propre clé</b> par jour et par donjon, et ouvre ses propres niveaux, dans l’ordre, selon son niveau. Les salles s’enchaînent avec la vie qui reste (seulement <b>+30 %</b> entre deux salles). À la fin : un coffre de 2 cartes, tu en gardes une. <b>Défaite : la clé du jour de ce cogneur est perdue et le cogneur ne récupère aucun jeton pendant 6 h.</b></p>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = [1, 2, 3, 4, 5].map(L => { const tbl = dk.ult ? DUNU[L - 1] : DUNT[L - 1], r = dk.ult ? tbl.map((v, i) => v ? `P${i + 1} ${v} %` : '').filter(Boolean).join(' · ') : tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${L + 2} salles)</span><br>${r}</li>`; }).join('');
-    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>`; }).join('');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; return `<button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>`; }).join('');
     return `<div class="box"><h3>${dk.i} ${esc(dk.n)} <span class="dim small">· 🔑 ${free}/${st.roster.length} clé${st.roster.length > 1 ? 's' : ''}</span></h3><p class="small">${esc(dk.d)}</p>
-      <details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details><div class="tchs">${chips}</div></div>`;
+      <details class="fdet"><summary>Niveaux et raretés du coffre</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</div>`;
   }).join('');
 }
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
