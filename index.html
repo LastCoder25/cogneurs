@@ -1171,6 +1171,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .cbf+.lvic{justify-content:flex-start}
 .rtb{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:2px 0 8px}.rsrt{display:flex;gap:5px;flex-wrap:wrap}.rsrt button,.rcm{border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}.rsrt button.on{background:var(--gold);color:#2a1c15;border-color:var(--gold)}.rcm{margin-left:auto}
 .htiles.cmp{grid-template-columns:minmax(0,1fr);gap:5px}.htiles.cmp .htile{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"pt tn tw" "pt tl tst";align-items:center;justify-items:start;text-align:left;column-gap:10px;row-gap:0;padding:5px 10px 5px 6px;border-radius:12px}.htiles.cmp .htile .tpt{grid-area:pt;width:46px}.htiles.cmp .htile .tpt canvas{width:46px;height:46px}.htiles.cmp .htile .tlvb{font-size:9px;padding:0 4px;left:50%;transform:translateX(-50%);bottom:-3px}.htiles.cmp .htile .txb,.htiles.cmp .htile .tnx,.htiles.cmp .htile .twl,.htiles.cmp .htile .tws{display:none}.htiles.cmp .htile .tn{grid-area:tn;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.htiles.cmp .htile .tl{grid-area:tl}.htiles.cmp .htile .tw{grid-area:tw;justify-self:end}.htiles.cmp .htile .tst{grid-area:tst;justify-self:end}.htiles.cmp .htile.new,.htiles.cmp .htile.lockd{display:flex;flex-direction:row;justify-content:center;gap:8px;min-height:44px}
+.fh{display:flex;gap:10px;align-items:center;padding:9px 10px 9px 12px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 14%,transparent),var(--panel2) 70%)}.fh .fhi{font-size:22px;line-height:1;flex:none}.fh p{margin:0;font-size:13px;line-height:1.35;flex:1;min-width:0}.fh .fhx{flex:none;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:30px}
 </style>
 </head>
 <body>
@@ -1178,7 +1179,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.37</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.38</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5087,7 +5088,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.37', b:'10/12 17:49' };
+const APP_VER = { v:'v1.38', b:'10/12 17:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6205,6 +6206,8 @@ const TIPS = [
   ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon.'],
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : compétence, arme, animal ou statistiques.'],
   ['ret', `Dès le niveau ${PROT}, <b>${RETN} défaites d’affilée</b> = retraite au Panthéon.`]];
+const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
   const n = st.stats.fights || 0, ok = [true, n >= 1, n >= 2];
   if (n >= 25 || tLv() >= 4) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
@@ -7257,9 +7260,9 @@ function homeHtml(){
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
   const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue et 6 h sans jeton.">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
-  if (homeView === 'tours') return top('🏆 Tournois') + toursHtml();
-  if (homeView === 'domaine') return top('🏰 Domaine') + domHtml();
-  if (homeView === 'donjons') return top('🕳️ Donjons') + dunHtml();
+  if (homeView === 'tours') return top('🏆 Tournois') + fh('tours', '🏆', 'Le tournoi change <b>chaque jour</b> de la semaine. Inscris un cogneur qui a le niveau demandé, puis joue-le : gagner rapporte de la <b>Renommée</b>.') + toursHtml();
+  if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Ici, tu dépenses tes <b>points de Domaine</b> pour améliorer les bâtiments de l’écurie : des bonus qui profitent à <b>tous</b> tes cogneurs.') + domHtml();
+  if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b>. Choisis un cogneur et un niveau : plus il est haut, meilleure est la carte… mais plus c’est risqué. <b>1 clé par jour</b>.') + dunHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
   if (homeView === 'remise') return top('📦 Remise') + remHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
