@@ -1179,6 +1179,8 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .shcash{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--gold);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 14%,transparent),var(--panel2) 70%);margin-bottom:6px}.shcash b{font-size:26px;color:var(--gold);line-height:1}.shcash span{display:flex;flex-direction:column;font-size:13px;font-weight:700}.shcash small{font-weight:600;opacity:.65;font-size:11px}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 10px}.shi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:center}.shi.own{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}.shsw{display:block;width:100%;height:46px;border-radius:8px;border:1px solid rgba(0,0,0,.4)}.shsw.shr{display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(180deg,#2c2118,#4a3624)}.shn{font-size:12px;font-weight:800;line-height:1.15;min-height:28px;display:flex;align-items:center}.shb{border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:30px}.shb.on{background:var(--gold);color:#2a1c15}.shb.buy:not([disabled]){background:var(--gold);color:#2a1c15}.shb[disabled]{opacity:.4;cursor:not-allowed}.shown,.shlk{font-size:11px;font-weight:800;opacity:.75;min-height:30px;display:flex;align-items:center}
 .shcash b{flex:none;white-space:nowrap}.shcash span{min-width:0}
+.stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.sti{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent),var(--panel2) 70%)}.sti .stic{font-size:18px;line-height:1}.sti b{font-size:24px;line-height:1.1;color:var(--ac);filter:brightness(1.35)}.sti .stl{font-size:12px;opacity:.75;font-weight:700}
+.strk{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:5px}.strk li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}.stn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1c15;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}.stnm{flex:1;min-width:0;display:flex;flex-direction:column}.stnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stnm small{opacity:.65}.stv{font-weight:800;white-space:nowrap}.stdj{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -1186,7 +1188,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.42</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.43</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5098,7 +5100,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.42', b:'10/12 17:56' };
+const APP_VER = { v:'v1.43', b:'10/12 17:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5187,10 +5189,11 @@ spdBtn.addEventListener('click', () => {
 });
 // annonce d'un bouton verrouillé : une ligne, sans changer de page
 let lkT = 0;
-function lockToast(n){ n = +n;
+function toast(msg){ lockToast(0, msg); }
+function lockToast(n, msg){ n = +n;
   let t = document.getElementById('lktoast');
   if (!t) { t = document.createElement('div'); t.id = 'lktoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.textContent = `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, 2600);
+  t.textContent = msg || `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, 2600);
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lk]'); if (b) lockToast(+b.dataset.lk); });
 document.addEventListener('click', e => { // détail d'une carte du cogneur dans les choix de récompense
@@ -7380,9 +7383,9 @@ let progV = 'ren';
 let pFrom = null;
 function openProg(v){ if (busy) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
 function progHtml(){
-  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
+  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex'],['stats','Stats']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
   return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
-    <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : renPage()}`;
+    <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : progV === 'stats' ? statsPage() : renPage()}`;
 }
 function chapPage(){
   chapCheck(); const cur = CHAP.findIndex((c, i) => !(st.chap || {})[i]);
@@ -7449,6 +7452,18 @@ function cxAll(tile){
   const F = Object.keys(SK).filter(id => id.startsWith('f_'));
   return `<h3 class="kd">🕳️ Cartes de donjon <span class="small dim">${DUNIDS.filter(id => st.got[id]).length}/${DUNIDS.length}</span></h3>${D}${F.length ? `<h3 class="kd">🔥 Fusions et imprégnations <span class="small dim">${F.filter(id => st.got[id]).length}/${F.length}</span></h3><div class="cdx">${F.map(tile).join('')}</div>` : ''}`;
 }
+function statsPage(){
+  const A = [...st.roster, ...st.pantheon], S = st.stats, g = k => S[k] || 0, W = A.reduce((t, b) => t + (b.w || 0), 0), L = A.reduce((t, b) => t + (b.l || 0), 0), N = W + L;
+  const best = A.reduce((m, b) => Math.max(m, b.bws || b.ws || 0), 0), top = Math.max(0, ...A.map(b => Math.max(b.lvl || 0, st.pantheon.includes(b) ? b.best || 0 : 0))), U = cxUniverse(), got = U.filter(id => st.got[id]).length;
+  const T = (ic, v, l, ac) => `<div class="sti" style="--ac:${ac}"><span class="stic">${ic}</span><b class="num">${v}</b><span class="stl">${l}</span></div>`;
+  const rank = A.filter(b => (b.w || 0) + (b.l || 0) > 0).sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 5);
+  const rr = DUN.map(d => [d, dunBestAll(d.k)]);
+  return `<div class="stg">${T('⚔️', N.toLocaleString('fr-FR'), 'combats joués', '#c0392b')}${T('🏅', N ? Math.round(100 * W / N) + ' %' : '–', 'de victoires', '#d9a227')}${T('🔥', best, 'meilleure série', '#e07b39')}${T('⭐', top || '–', 'niveau max atteint', '#3d8b40')}${T('🏆', g('tourW'), 'tournois gagnés', '#2e6fb3')}${T('🕳️', g('dun'), 'donjons tentés', '#8e44ad')}${T('📜', g('quests'), 'défis terminés', '#16717a')}${T('📚', Math.round(100 * got / U.length) + ' %', 'du Codex', '#b03a6f')}</div>
+    <h3 class="kd">Meilleurs cogneurs <span class="small dim">victoires</span></h3>${rank.length ? `<ol class="strk">${rank.map((b, i) => `<li><span class="stn">${i + 1}</span><span class="stnm"><b>${esc(b.name)}</b><small>niv. ${st.pantheon.includes(b) ? b.best || b.lvl : b.lvl}${st.pantheon.includes(b) ? ' · retraité' : ''}</small></span><span class="stv">${b.w || 0} V <span class="dim">/ ${b.l || 0} D</span></span></li>`).join('')}</ol>` : '<p class="small dim">Aucun combat pour l’instant.</p>'}
+    <h3 class="kd">Donjons <span class="small dim">meilleur niveau réussi</span></h3><div class="stdj">${rr.map(([d, v]) => `<span class="rzp">${d.i} ${d.k === 'ult' ? 'Abîme' : d.n.replace('Donjon des ', '')} <b>${v || '–'}</b></span>`).join('')}</div>
+    <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} retraité${st.pantheon.length > 1 ? 's' : ''}. Combats revus : ${g('replays')}.</p>`;
+}
+const dunBestAll = k => Math.max(0, ...[...st.roster, ...st.pantheon].map(b => (b.dunP && b.dunP[k]) || 0));
 function codexPage(){
   const n = IDS.filter(id => st.got[id]).length, c2 = COMBOS.filter(c => st.combos[c.n]).length, c3 = COMBOS3.filter(c => st.combos[c.n]).length;
   const tile = id => { const R = RAR[rarOf(id)], ok = !!st.got[id], lock = MSK.has(id) && !unl('maitre');
@@ -7621,6 +7636,24 @@ async function reveal(b, inh){
   await tween(s, { arm:0.35 }, 260); s.cheer = false; if (!busy) hint.textContent = 'Choisis un adversaire';
 }
 // « Revoir le combat » : on rejoue exactement les mêmes événements, sans aucun effet sur la partie
+// ---------- partage d'un combat : graine + deux instantanés compacts dans un lien ----------
+const fSeed = () => 1 + Math.floor(Math.random() * 2147483645);
+function simSeed(A, B, sd){ const m = Math.random; Math.random = seeded(sd); try { return simulate(A, B); } finally { Math.random = m; } }
+const shareUrl = lf => location.origin.replace(/^null$|^file:\/\/$/, '') + location.pathname + '#cb=' + b64e(JSON.stringify({ s:lf.sd, a:snapOf(lf.A), b:snapOf(lf.B), w:st.online && st.online.pseudo || '' }));
+async function shareFight(){
+  const lf = lastFight; if (!lf || !lf.sd) return; const url = shareUrl(lf), msg = `${lf.A.name} contre ${lf.B.name} : regarde ce combat !`;
+  try { if (navigator.share) { await navigator.share({ title:'Les Cogneurs', text:msg, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Lien du combat copié'); } catch (_) { prompt('Copie ce lien :', url); }
+}
+function sharedFightOpen(){
+  const m = /#cb=([A-Za-z0-9+/=]+)/.exec(location.hash); if (!m) return;
+  try { const o = JSON.parse(b64d(m[1])), A = cleanFoe(o.a), B = cleanFoe(o.b); if (!A.sk.length || !B.sk.length || !(o.s > 0)) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    openOv(`<h2 id="ovt">🥊 Combat partagé</h2><div class="ibody"><p><b>${esc(A.name)}</b> <span class="dim">niv. ${A.lvl}</span> contre <b>${esc(B.name)}</b> <span class="dim">niv. ${B.lvl}</span>${o.w ? `<br><span class="small dim">Envoyé par ${esc(String(o.w).slice(0, 20))}</span>` : ''}</p><p class="small dim">Un simple visionnage : aucun effet sur ta partie.</p><div class="row" style="gap:8px"><button type="button" class="go" id="scw" data-autofocus>▶ Regarder le combat</button><button type="button" id="scx">Fermer</button></div></div>`, { esc:() => closeOv() });
+    ovc.querySelector('#scx').addEventListener('click', () => closeOv());
+    ovc.querySelector('#scw').addEventListener('click', () => { lastFight = { A, B, evs:simSeed(A, B, o.s), who:'', sd:o.s }; replayFight(); });
+  } catch (_) {}
+}
 let lastFight = null;
 async function replayFight(){
   if (!lastFight || busy) return;
@@ -7647,8 +7680,8 @@ async function apAnim(b, i, label){
   busy = true; refresh(); busy = false;
   skipBtn.disabled = false; hint.textContent = `${b.name} contre ${foe.name}`; speed = baseSpeed;
   setStep('⚡ Combats enchaînés', [{ n:label, s:'cur' }], `${b.name} contre ${foe.name}`);
-  const snapA = JSON.parse(JSON.stringify(b)), snapB = JSON.parse(JSON.stringify(foe)), evs = simulate(b, foe);
-  b.inFight = { A:snapA, foe:snapB, evs, tier, lvl0, streak0, p:E0.p, auto:1 }; save();
+  const snapA = JSON.parse(JSON.stringify(b)), snapB = JSON.parse(JSON.stringify(foe)), sd = fSeed(), evs = simSeed(b, foe, sd);
+  b.inFight = { A:snapA, foe:snapB, evs, sd, tier, lvl0, streak0, p:E0.p, auto:1 }; save();
   await fight(b, foe, evs, true);
   busy = true; speed = baseSpeed; skipBtn.disabled = true;
   if (!st.roster.includes(b) || !b.inFight) return null;
@@ -7714,8 +7747,8 @@ async function startFight(i){
   skipBtn.disabled = false; hint.textContent = `${b.name} contre ${foe.name}`; speed = baseSpeed;
   const snapA = JSON.parse(JSON.stringify(b)), snapB = JSON.parse(JSON.stringify(foe));
   // le résultat est calculé et sauvegardé AVANT l'animation : recharger la page ne l'annule pas
-  const evs = simulate(b, foe);
-  b.inFight = { A:snapA, foe:snapB, evs, tier, lvl0, streak0, p:E0.p }; save();
+  const sd = fSeed(), evs = simSeed(b, foe, sd);
+  b.inFight = { A:snapA, foe:snapB, evs, sd, tier, lvl0, streak0, p:E0.p }; save();
   await fight(b, foe, evs, true);
   if (!st.roster.includes(b) || !b.inFight) { busy = false; skipBtn.disabled = true; return; } // partie remplacée pendant le combat
   speed = baseSpeed; skipBtn.disabled = true;
@@ -7726,9 +7759,9 @@ async function startFight(i){
 }
 // Applique le résultat d'un combat déjà simulé (fin d'animation, ou combat interrompu par un rechargement)
 function resolveFight(b){
-  const { A:snapA, foe, evs, tier, lvl0, streak0, p:pE, auto } = b.inFight; b.inFight = null;
+  const { A:snapA, foe, evs, tier, lvl0, streak0, p:pE, auto, sd } = b.inFight; b.inFight = null;
   const end = evs.at(-1), win = end.win === 0;
-  lastFight = { A:snapA, B:foe, evs, who:b.name };
+  lastFight = { A:snapA, B:foe, evs, who:b.name, sd };
   if (win) { b.w++; b.streak = 0; b.ws = (b.ws || 0) + 1; b.bws = Math.max(b.bws || 0, b.ws); stat('wins'); } else { b.l++; if (!foe.jure) b.streak++; b.ws = 0; } // une défaite contre le rival juré ne compte pas pour la retraite
   b.rec = ((b.rec || '') + (win ? 'V' : 'D')).slice(-10);
   const retired = !win && b.streak >= RETN && b.lvl >= PROT;
@@ -7969,14 +8002,14 @@ async function showToast(r){
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
   const main = retired ? (st.roster.length ? 'Retour à l’écurie' : canCreate() ? 'Créer un nouveau cogneur' : 'Voir le Panthéon') : b.fights ? 'Adversaire suivant' : 'Continuer';
-  openOv(`${head()}<div class="row vbtns"><button class="go" type="button" id="tnext">${main}</button><button type="button" id="treplay">🔁 Revoir</button>${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
+  openOv(`${head()}<div class="row vbtns"><button class="go" type="button" id="tnext">${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
   ovc.querySelector('#tnext').addEventListener('click', () => {
     closeOv(); tab = 'combat'; special = null;
     if (retired) { if (st.roster.length) { idle(); refresh(); openHome(); } else { if (canCreate()) special = 'create'; refresh(); demoLoop(); if (!canCreate()) openInfo('pan'); } }
     else { idle(); foesOpen = !!b.fights && !b.pending; refresh(); const r = bodyEl.querySelector('.rival'); if (r && matchMedia('(max-width:899px)').matches) r.scrollIntoView({ behavior:'smooth', block:'center' }); }
   });
   const tp = ovc.querySelector('#tplay'); if (tp) tp.addEventListener('click', () => selectSlot(nx));
-  const rp = ovc.querySelector('#treplay'); if (rp) rp.addEventListener('click', replayFight);
+  const rp = ovc.querySelector('#treplay'); if (rp) rp.addEventListener('click', replayFight); const rsh = ovc.querySelector('#tshare'); if (rsh) rsh.addEventListener('click', shareFight);
 }
 function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');
@@ -8202,6 +8235,7 @@ new ResizeObserver(() => { const v = cv.parentElement; if (Math.abs(v.clientWidt
 { let dq = null; const wd = () => { if (dq) dq.onchange = null; dq = matchMedia(`(resolution: ${devicePixelRatio}dppx)`); dq.onchange = () => { resize(); wd(); }; }; wd(); }
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+setTimeout(sharedFightOpen, 900);
 }
 </script>
 </body>
