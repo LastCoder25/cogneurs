@@ -490,7 +490,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .bch{font-weight:800;display:block}.bch.ez{color:#7fe08a}.bch.md{color:#f2b33d}.bch.hd{color:#ff8a7a}
 .dunbox.done{opacity:.72}.dunbox.done .dic{filter:grayscale(.6)}
 .dinfo{margin-left:auto;flex:none;position:relative;top:-3px;box-sizing:border-box;width:34px;min-width:34px;height:34px;min-height:34px;max-height:34px;line-height:1;padding:0;border-radius:50%;font:italic 800 18px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);border:2px solid var(--gold);color:var(--gold)}.hpg .dinfo{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important}.dinfo.on{background:var(--gold);color:#2a1c15}
-.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2}
+.dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
@@ -1052,7 +1052,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.23</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.24</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4957,7 +4957,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.23', b:'10/12 14:44' };
+const APP_VER = { v:'v1.24', b:'10/12 14:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
