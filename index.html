@@ -1044,7 +1044,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.11</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.12</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1246,7 +1246,8 @@ const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 const upv = (b, id) => UPG[id][lvOf(b, id) - 1];
-const wDmg = (b, w) => SK[w].dmg + 2*(lvOf(b, w) - 1) + Math.floor((b.lvl || 1)/8); // + 1 dégât tous les 8 niveaux du cogneur
+const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; }; // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
+const wDmg = (b, w) => (SK[w].dmg + 2*(lvOf(b, w) - 1) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w')); // + 1 dégât tous les 8 niveaux du cogneur
 const stars = L => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(MAXLV - L)}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
@@ -1542,10 +1543,27 @@ function dunGen(){
 }
 dunGen();
 
+// Passifs de donjon qui renforcent toute une catégorie (armes, sorts, animaux) : 3 par rareté et par race, sans bonus de carte à eux seuls
+const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de duelliste'], robot:['Calibrage', 'Servomoteurs', 'Module de frappe'], squelette:['Os renforcés', 'Lame maudite', 'Danse macabre'], orc:['Rage guerrière', 'Cris de bataille', 'Brutalité'], golem:['Poings de pierre', 'Masse brute', 'Roc en fusion'], elem:['Lame d’éther', 'Frappe astrale', 'Aura tranchante'] },
+  sort:{ humain:['Puissance arcanique', 'Concentration', 'Grimoire annoté'], robot:['Surcharge', 'Condensateur', 'Noyau plasma'], squelette:['Savoir interdit', 'Rituel noir', 'Murmures des morts'], orc:['Chamanisme', 'Totem de feu', 'Transe guerrière'], golem:['Veines de magma', 'Cœur de cristal', 'Écho de la roche'], elem:['Harmonie élémentaire', 'Canalisation', 'Résonance'] },
+  bete:{ humain:['Dressage', 'Collier clouté', 'Écuelle royale'], robot:['Batterie de secours', 'Blindage de drone', 'Laisse magnétique'], squelette:['Os à ronger', 'Meute d’outre-tombe', 'Sifflet d’ossuaire'], orc:['Ration de viande', 'Fouet de dompteur', 'Hurlement de meute'], golem:['Mousse nourrissante', 'Pierre de lien', 'Ancrage'], elem:['Souffle vital', 'Lien astral', 'Brume protectrice'] } };
+const DUNBV = [0.06, 0.09, 0.13, 0.18, 0.25], DUNBI = { arme:['⚔️', 'w', 'bw'], sort:['🔮', 's', 'bs'], bete:['🐾', 'p', 'bp'] };
+(function dunBst(){
+  const bnA = [1, 2, 2, 3, 4];
+  for (const race in DUNRC) { const R = DUNRC[race];
+    for (const dk in DUNBI) { const [ic, bt, pk] = DUNBI[dk];
+      for (let t = 0; t < 5; t++) for (let i = 0; i < 3; i++) {
+        const pool = R[pk], a = pool[(t + i) % pool.length], b2 = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1, bon = {}; bon[a] = bnA[t]*m(a); if (t >= 2) bon[b2] = (bon[b2] || 0) + [0, 0, 1, 2, 2][t]*m(b2);
+        const v = +(DUNBV[t]*(1 + 0.08*i)).toFixed(2), d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.`, p:`Ses animaux ont +${pcs(v)} de dégâts et de PV.` }[bt];
+        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:ic, bt, bv:v, d });
+      } } }
+})();
+
 const DUNIDS = DUNX.map(r => r.id);
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1)))} ${STN[k]}`).join(', ');
 for (const r of DUNX) {
   const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)}.` };
+  if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.bt, v:r.bv } }); ICO[r.id] = r.ico; continue; }
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
@@ -1744,7 +1762,7 @@ function statParts(b){
 }
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
 // puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
-const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag);
+const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'));
 const spw = a => spwOf(a.f, a.s);
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
@@ -1839,7 +1857,7 @@ function simulate(A, B){
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? 30 : 0, wall:0, fury:0,
-      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, h = petHp(f, id); return { id, side:i, hp:h, max:h, dmg:p.dmg*(1 + 0.012*((f.lvl || 1) - 1)), agi:p.agi, spd:p.spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3) }; }) };
+      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pb = 1 + bst(f, 'p'), h = Math.round(petHp(f, id)*pb); return { id, side:i, hp:h, max:h, dmg:p.dmg*(1 + 0.012*((f.lvl || 1) - 1))*pb, agi:p.agi, spd:p.spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3) }; }) };
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
@@ -2082,7 +2100,7 @@ function simulateMelee(TA, TB){
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
-    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
+    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))*(1 + bst(x.f, 'p'))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
@@ -4931,7 +4949,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.11', b:'10/12 13:34' };
+const APP_VER = { v:'v1.12', b:'10/12 13:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6622,10 +6640,10 @@ const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogn
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une arme unique.', f:id => SK[id].dun === 'arme' },
+  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une arme unique, ou un passif qui renforce toutes ses armes.', f:id => SK[id].dun === 'arme' },
   { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
-  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un compagnon unique.', f:id => SK[id].dun === 'bete' },
+  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
+  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (il en faut au moins un).', f:id => SK[id].dun === 'bete' },
   { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -6643,6 +6661,7 @@ function dunInfo(dk, b){
   if (!unl('donjons')) return { L, why:'verrouillé' };
   if (dunUsed(b, dk)) return { L, why:'clé utilisée' };
   if (b.pending) return { L, why:'récompense en attente' };
+  if (dk.k === 'bete' && !b.sk.some(isPet)) return { L, why:'il lui faut un animal' };
   if (b.lvl < fl && !st.test) return { L, why:`niv. ${fl} requis` };
   return { L, why:'' };
 }
@@ -6658,7 +6677,9 @@ function dunDraw(b, dk, L, taken){
       const id = wp(C);
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
-    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && !blocked(b, id)), t = wr(sh(DUNT[L - 1]));
+    if (dk.k === 'bete' && !b.sk.some(isPet)) return singleStat(b); // jamais de compagnon : sans animal, le coffre donne des stats
+    const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
+    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -6667,7 +6688,7 @@ const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2], 
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? DUNP.bf + DUNP.bc*(L - 1) : DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
-  DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
+  DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !SK[id].bst && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && (!SK[k].needPet || f.sk.some(isPet))), 1);
   DUNOK = false;
   return DUNP.sm[L - 1] < 1 ? scaleRival(f, DUNP.sm[L - 1]) : f;
@@ -7538,6 +7559,7 @@ function synTags(id){
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
   for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
+  if (v.bst) { const n = v.bst.t === 'w' ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
   return S;
