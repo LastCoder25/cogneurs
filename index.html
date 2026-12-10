@@ -1041,7 +1041,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.1</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.2</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1542,7 +1542,7 @@ dunGen();
 const DUNIDS = DUNX.map(r => r.id);
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => `+${Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1)))} ${STN[k]}`).join(', ');
 for (const r of DUNX) {
-  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ Exclusif aux donjons. ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)} (×1,5 au niveau 2, ×2 au niveau 3).` };
+  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ Butin de donjon : unique, et actif dans tous tes combats. ${r.d} Bonus : ${bonTxt({ bon:r.bon }, 1)} (×1,5 au niveau 2, ×2 au niveau 3).` };
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort', d:base.d.replace(' Bonus :', ' Lancé en plus de son coup normal. Bonus :') }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
@@ -4927,7 +4927,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1', b:'10/12 12:48' };
+const APP_VER = { v:'v1.2', b:'10/12 12:51' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6610,10 +6610,10 @@ const DUNLV = [1, 4, 8, 14, 22], DUNLU = [10, 16, 22, 30, 40]; // niveau de cogn
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75]];
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : des armes exclusives à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'arme' },
-  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Butin : des passifs exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'comp' },
-  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : des sorts exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Butin : des compagnons exclusifs à ta race (3 par rareté), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'bete' },
+  { k:'arme', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : des armes uniques à ta race, qu’on ne trouve qu’ici mais qui servent dans tous tes combats (tournois, duels, entraînement), avec un bonus de caractéristiques.', f:id => SK[id].dun === 'arme' },
+  { k:'comp', i:'📜', n:'Donjon des compétences', d:'Des duellistes redoutables. Butin : des passifs uniques à ta race, qu’on ne trouve qu’ici mais qui servent dans tous tes combats, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'comp' },
+  { k:'sort', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : des sorts uniques à ta race, qu’on ne trouve qu’ici mais qui servent dans tous tes combats, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'sort' },
+  { k:'bete', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs et leurs bêtes. Butin : des compagnons uniques à ta race, qu’on ne trouve qu’ici mais qui servent dans tous tes combats, avec un bonus de caractéristiques.', f:id => SK[id].dun === 'bete' },
   { k:'ult', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Ici, la rareté est la puissance de l’ultime (1 à 3).', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
