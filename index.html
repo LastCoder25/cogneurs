@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.56</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.57</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1395,7 +1395,7 @@ const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; r
 const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.25 + 0.1*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
-const UCH = { hit:14, crit:21, spell:18, taken:10, avoid:6, full:100 }; // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
+const UCH = { hit:22, crit:32, spell:26, taken:15, avoid:9, full:100 }; // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
@@ -2099,12 +2099,12 @@ function simulate(A, B){
     a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id:uid });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
-    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
-    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55 + d.max*0.24)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', a:a.i, p:a.pets.indexOf(p), h }); } }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:true, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:true, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
   };
@@ -2331,12 +2331,12 @@ function simulateMelee(TA, TB){
     a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id:uid });
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
-    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); const also = splash(a, d, 2, 0.5, (4 + spw(a)*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
-    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55 + d.max*0.24)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); const also = splash(a, d, 2, 0.5, (4 + spw(a)*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { const w = null, hits = []; for (let i = 0; i < 3 && d.hp > 0; i++) hits.push({ r:'hit', dmg:hurt(d, Math.max(a.pl.ad, 3 + a.s.str*0.3)*1.1*L*(0.85 + rnd()*0.3)*a.weak), crit:false }); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:true, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:true, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
   };
@@ -5119,7 +5119,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.56', b:'10/12 19:20' };
+const APP_VER = { v:'v1.57', b:'10/12 19:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
