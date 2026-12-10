@@ -1200,7 +1200,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.67</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.68</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1863,7 +1863,7 @@ function wpick(minT = 0, race = 'humain'){
 }
 function blocked(b, id){
   const v = SK[id];
-  if (b.sk.includes(id) || (b.rem || []).some(r => r.id === id)) return true;
+  if (b.sk.includes(id)) return true;
   if (!okRace(raceOf(b), id)) return true;
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
@@ -4918,7 +4918,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau automatiques.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
-  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 7 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts, reliquaire et remise (pour ranger une carte dont un cogneur ne veut plus).'],
+  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 6 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts et reliquaire.'],
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
@@ -4946,7 +4946,6 @@ const DOM = [
   { k:'arm', ac:'#c0c8d4', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
-  { k:'rem', ac:'#c9a45a', i:'📦', n:'Remise', d:['Range 1 carte par cogneur dont il ne veut plus : elle ne compte plus, mais tu peux la remettre quand tu veux (son niveau est gardé).', 'Range jusqu’à 2 cartes par cogneur.', 'Range jusqu’à 3 cartes par cogneur.', 'Range jusqu’à 4 cartes par cogneur.', 'Range jusqu’à 5 cartes par cogneur.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
@@ -5121,7 +5120,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.67', b:'10/12 19:58' };
+const APP_VER = { v:'v1.68', b:'10/12 21:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6073,7 +6072,7 @@ function bindSide(R = bodyEl){
     if (busy) { m.textContent = 'Attends la fin du combat.'; m.className = 'small warnt'; return; }
     if (!v) { m.textContent = 'Code illisible : il doit commencer par CGN1.'; m.className = 'small warnt'; return; }
     if (!ib.dataset.sure) { ib.dataset.sure = '1'; ib.textContent = `Confirmer : remplacer par cette partie (${v.roster.length} cogneur${v.roster.length > 1 ? 's' : ''})`; ib.classList.add('danger'); return; }
-    if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); dunMigrate(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
+    if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
   });
   on('#lvl', openLevel);
@@ -7125,7 +7124,7 @@ function domHtml(){
       const mx = domMax(), full = L >= mx;
       return `<div class="domc${L ? ' has' : ''}" style="--ac:${d.ac}"><div class="dhd"><span class="dic" aria-hidden="true">${d.i}</span><div class="dtx"><b>${d.n}</b><span class="dseg" role="img" aria-label="niveau ${L} sur ${mx}">${Array.from({ length: mx }, (_, j) => `<i${j < L ? ' class="on"' : ''}></i>`).join('')}</span></div><span class="dlv">${L ? `niv. ${L}` : 'à construire'}</span></div>
         ${L ? `<p class="dcur small"><b>Actuel</b> ${d.d[L - 1]}</p>` : ''}
-        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}${d.k === 'rem' && (L || remStored()) ? '<button type="button" class="go" data-remo="1" style="margin-top:8px;width:100%">📦 Ouvrir la remise</button>' : ''}</div>`; }).join('')}</div>
+        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? '<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge</button>' : ''}</div>`; }).join('')}</div>
     ${domSpent() ? '<div class="row" style="margin-top:10px"><button type="button" id="domreset">↺ Tout reprendre (gratuit)</button></div>' : ''}`;
 }
 function fuseDo(b, r){
@@ -7153,7 +7152,7 @@ function unimbDo(b, kind, tgt){
   delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = Math.max(b.lv[im.e] || 1, im.sl); return true;
 }
 let forgeSel = null;
-const subV = () => homeView === 'forge' || homeView === 'remise';
+const subV = () => homeView === 'forge';
 const imbTxt = (e, l, pet) => `${IMBTXT[e]} ${Math.round(Math.min(0.8, IMBP[e][l - 1] + (pet ? 0.1 : 0)) * 100)} % des ${pet ? 'morsures' : 'coups'}, et +${imbBonus(l, pet)} % de dégâts`;
 // toutes les fusions d'un cogneur : possibles (niveau de forge suffisant), verrouillées, déjà faites
 // les cartes bonus de donjon (remplaçables) ne se fusionnent pas et ne s'imprègnent pas
@@ -7192,18 +7191,14 @@ function fuseOpts(b){
 // gain de potentiel d'une fusion / imprégnation : on l'applique à une copie du cogneur
 function fusePot(b, x){
   const c = { name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})) };
-  if (x.t === 'rm') { c.sk = c.sk.filter(k => k !== x.id); delete c.lv[x.id]; delete c.imb[x.id]; delete c.pimb[x.id]; }
-  else if (x.t === 'rb') { c.sk.push(x.id); if (x.lv > 1) c.lv[x.id] = x.lv; if (x.imb) c.imb[x.id] = x.imb; if (x.pimb) c.pimb[x.id] = x.pimb; }
-  else if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
-  const d = potential(c) - potential(b);
-  if ((x.t === 'rm' || x.t === 'rb') && Math.abs(d) < 2 && potential(b) >= 90) return Math.round((overRate(c) - overRate(b))*100); // déjà au plafond : on compare contre des adversaires deux niveaux au-dessus
-  return d;
+  if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
+  return potential(c) - potential(b);
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
 const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">Potentiel : calcul…</span>`; };
-const fusePdNow = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; if (x.t === 'rm' || x.t === 'rb') { const w = x.t === 'rm' ? ['▲ Plus fort sans elle', '▼ Moins fort sans elle', '＝ Sans effet notable'] : ['▲ Plus fort avec elle', '▼ Moins fort avec elle', '＝ Sans effet notable'], k = Math.abs(d) < 2 ? 2 : d > 0 ? 0 : 1; return `<span class="pdl ${k === 0 ? 'up' : k === 1 ? 'down' : ''}" title="Variation estimée du potentiel (victoires sur 100 combats de référence)">${w[k]}${k === 2 ? '' : ` (${d > 0 ? '+' : ''}${d})`}</span>`; } return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
+const fusePdNow = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
   if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));
@@ -7232,55 +7227,11 @@ function forgeHtml(){
     ${!o.can.length && !o.has.length ? '<p class="small dim">Aucune fusion possible avec ses cartes pour l’instant. Il lui faut par exemple un sort élémentaire (feu, givre, éclair, poison) avec une arme, un animal ou un autre sort.</p>' : ''}
     ${o.lock.length ? `<details class="fdet"><summary>🔒 ${o.lock.length} verrouillée${o.lock.length > 1 ? 's' : ''} (niveau de forge)</summary>${o.lock.map(z => forgeLine(z, i, true)).join('')}</details>` : ''}</div>`;
 }
-// ---------- Remise : ranger une carte d'un cogneur (stats, combats et récompenses l'ignorent) et la remettre plus tard ----------
-let remSel = null;
-const remCap = () => domLv('rem'), remList = b => b.rem || [], remStored = () => st.roster.some(x => remList(x).length);
-function remWhy(b, id){ // pourquoi cette carte ne peut pas être rangée (vide : possible)
-  const v = SK[id]; if (!v) return 'carte inconnue';
-  if (v.inn) return 'carte innée';
-  if (dunBonus(b).has(id)) return 'bonus de donjon : il se remplace au donjon';
-  if (b.sk.filter(k => SK[k] && !SK[k].inn).length < 2) return 'sa dernière carte';
-  if (!dunCanRep(b, id)) return 'une autre carte en dépend';
-  if (isPet(id) && b.sk.some(k => SK[k] && SK[k].needPet) && b.sk.filter(isPet).length < 2) return 'son ultime a besoin d’un animal';
-  return '';
-}
-function remPut(b, id){
-  if (b.pending || remWhy(b, id) || remList(b).length >= remCap()) return false;
-  const r = { id, lv: lvOf(b, id) };
-  for (const k of ['fus', 'imb', 'pimb']) if (b[k] && b[k][id]) { r[k] = b[k][id]; delete b[k][id]; }
-  b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id];
-  b.rem = remList(b).concat([r]); return true;
-}
-function remBackWhy(b, r){
-  const v = SK[r.id]; if (!v) return 'carte disparue';
-  if (b.sk.includes(r.id)) return 'déjà dans ses cartes';
-  if (v.need && !b.sk.includes(v.need)) return `il lui faut d’abord ${SK[v.need].n}`;
-  return '';
-}
-function remBack(b, i){
-  const r = remList(b)[i]; if (!r) return false;
-  if (!SK[r.id] || b.sk.includes(r.id)) { b.rem = remList(b).filter((_, j) => j !== i); return true; } // carte disparue ou déjà revenue : on libère la place
-  if (remBackWhy(b, r)) return false;
-  b.sk.push(r.id); if (r.lv > 1) { b.lv = b.lv || {}; b.lv[r.id] = r.lv; }
-  for (const k of ['fus', 'imb', 'pimb']) if (r[k]) { b[k] = b[k] || {}; b[k][r.id] = r[k]; }
-  b.rem = remList(b).filter((_, j) => j !== i); return true;
-}
-function remHtml(){
-  const C = remCap(), head = `<h3>📦 Remise <span class="small dim">${C ? `${C} place${C > 1 ? 's' : ''} par cogneur` : 'non construite'}</span></h3>`;
-  if (remSel == null || !st.roster[remSel]) { remSel = null;
-    return `<div class="box" style="margin-top:10px">${head}<p class="small dim">Range une carte dont un cogneur ne veut plus : elle ne compte plus (stats, combats, récompenses) et son niveau est gardé. Tu peux la remettre quand tu veux. Touche un cogneur.</p>
-      <div class="ftiles">${st.roster.map((x, i) => `<button type="button" class="ftile${remList(x).length ? ' avail' : ''}" data-rsel="${i}"><b>${esc(x.name)}</b><small>niv. ${x.lvl}</small><span>📦 ${remList(x).length}/${C}</span></button>`).join('')}</div></div>`; }
-  const i = remSel, x = st.roster[i], L = remList(x), full = L.length >= C, name = id => `${ICO[id] || '✨'} <b>${esc(SK[id].n)}</b>`;
-  const stored = L.map((r, j) => { const why = remBackWhy(x, r), ok = !why && SK[r.id];
-    return `<div class="fl"><span class="fln">${SK[r.id] ? name(r.id) : '❔ <b>Carte disparue</b>'} <small class="dim">niv. ${r.lv}</small>${why ? `<small class="fld">${esc(why)}</small>` : ok ? fusePd(x, { t:'rb', id:r.id, lv:r.lv, imb:r.imb, pimb:r.pimb }) : ''}</span><button type="button" class="${ok ? 'go' : ''}" data-rm="back:${i}:${j}" ${why && SK[r.id] && !x.sk.includes(r.id) ? 'disabled' : ''}>Remettre</button></div>`; }).join('');
-  const dbn = dunBonus(x), cards = x.sk.filter(id => SK[id] && !SK[id].inn && !dbn.has(id)).map(id => { const why = remWhy(x, id), off = !!why || full || !!x.pending;
-    return `<div class="fl"><span class="fln">${name(id)} <small class="dim">niv. ${lvOf(x, id)}</small>${why ? `<small class="fld">${esc(why)}</small>` : fusePd(x, { t:'rm', id })}</span><button type="button" data-rm="put:${i}:${id}" ${off ? 'disabled' : ''}>Ranger</button></div>`; }).join('');
-  return `<div class="box" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><button type="button" id="rback">← Les cogneurs</button>${head}</div>
-    <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl} · rangées ${L.length}/${C} · potentiel actuel <b>${potential(x)}</b>/100</span></p><p class="small dim" style="margin:0 0 6px">Sous chaque carte : ce que devient son potentiel si tu la ranges.</p>
-    ${x.pending ? '<p class="small dim">⏳ Il a une récompense en attente : choisis-la d’abord.</p>' : ''}
-    ${L.length ? `<h4 class="skg">📦 Rangées</h4>${stored}` : ''}
-    ${!C ? '<p class="small dim">Construis la remise pour ranger des cartes.</p>' : full ? '<p class="small dim">La remise de ce cogneur est pleine : remets une carte pour en ranger une autre.</p>' : ''}
-    <h4 class="skg">🃏 Ses cartes</h4>${cards}</div>`;
+// La remise a été supprimée : les cartes qui y étaient rangées retournent chez leur cogneur
+function remRestore(){
+  for (const b of st.roster) { if (!b.rem) continue;
+    for (const r of b.rem) { if (!r || !SK[r.id] || b.sk.includes(r.id)) continue; b.sk.push(r.id); if (r.lv > 1) { b.lv = b.lv || {}; b.lv[r.id] = r.lv; } for (const k of ['fus', 'imb', 'pimb']) if (r[k]) { b[k] = b[k] || {}; b[k][r.id] = r[k]; } }
+    delete b.rem; }
 }
 function toursHtml(){
   const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday();
@@ -7350,7 +7301,6 @@ function homeHtml(){
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Ici, tu dépenses tes <b>points de Domaine</b> pour améliorer les bâtiments de l’écurie : des bonus qui profitent à <b>tous</b> tes cogneurs.') + domHtml();
   if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b>. Choisis un cogneur et un niveau : plus il est haut, meilleure est la carte… mais plus c’est risqué. <b>1 clé par jour</b>.') + dunHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
-  if (homeView === 'remise') return top('📦 Remise') + remHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · cartes ${aCards() ? 'auto' : 'à choisir'}</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})</button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
@@ -7540,7 +7490,7 @@ const WELC = () => [
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon. Bonne nouvelle : <b>une défaite contre lui ne compte pas</b> pour la retraite.'],
   ['🔍', 'La loge et la fiche', 'Touche <b>⚙</b> puis <b>🔍 Loge</b> : tu vois tout ce que ton cogneur possède : armes, animaux, compétences. Touche un objet pour son détail. Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 7 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts, reliquaire et remise (pour ranger une carte dont un cogneur ne veut plus). Pas de panique : tu peux tout reprendre pour choisir autrement.'],
+  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 6 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts et reliquaire. Pas de panique : tu peux tout reprendre pour choisir autrement.'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
   ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé et 6 h sans jeton</b>.'],
   ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
@@ -7615,11 +7565,6 @@ function bindHome(){
   ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMax()) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
   ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }));
   { const di = ovc.querySelector('#dinfo'); if (di) di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
-  ovc.querySelectorAll('[data-remo]').forEach(bt => bt.addEventListener('click', () => { remSel = null; showHome('remise'); }));
-  ovc.querySelectorAll('[data-rsel]').forEach(bt => bt.addEventListener('click', () => { remSel = +bt.dataset.rsel; showHome('remise'); }));
-  { const rb = ovc.querySelector('#rback'); if (rb) rb.addEventListener('click', () => { remSel = null; showHome('remise'); }); }
-  ovc.querySelectorAll('[data-rm]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, a] = bt.dataset.rm.split(':'), b = st.roster[+i]; if (!b) return;
-    const ok = k === 'put' ? remPut(b, a) : remBack(b, +a); if (ok) { sfx('pick'); POT.clear(); save(); const y = ovEl.scrollTop; showHome('remise'); ovEl.scrollTop = y; } }));
   ovc.querySelectorAll('[data-forge]').forEach(bt => bt.addEventListener('click', () => { forgeSel = null; showHome('forge'); }));
   { const fb = ovc.querySelector('#fback'); if (fb) fb.addEventListener('click', () => { forgeSel = null; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }); }
   ovc.querySelectorAll('[data-fu]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, a, e] = bt.dataset.fu.split(':'), b = st.roster[+i]; if (!b) return; let ok = false;
@@ -8091,7 +8036,7 @@ function start(data){
   if (saved && saved.roster) st = repair(Object.assign(fresh(), saved));
   if (!DEV()) { st.test = false; st.cards = 3; }
   if (!st.lifo) { st.legacy.reverse(); st.lifo = true; } // l'héritage propose d'abord la retraite la plus récente
-  renMigrate(); dunMigrate(); st.roster.forEach(prep); syncM(); sndUi();
+  renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); sndUi();
   if (st.tuto == null && (st.roster.length || st.pantheon.length || st.stats.fights)) st.tuto = 'done';
   // combats interrompus (page fermée ou rechargée pendant l'animation) : on applique le résultat déjà tiré
   const cut = [];
