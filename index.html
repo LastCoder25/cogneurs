@@ -464,7 +464,8 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2;flex:none}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
-.dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dl.lk{opacity:.45;border-style:dashed}.dl{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-height:38px}.dl .dq{font-style:normal;font-size:9px;font-weight:700;opacity:.75}.dl.on .dq{opacity:.9}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
+.dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.lvcur.big{border:2px solid var(--rc,var(--gold));border-left-width:6px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 65%);padding:8px 12px;margin:0 0 10px}.lvcur.big summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer}.lvcur.big summary::-webkit-details-marker{display:none}.lvcur.big .lvch{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.lvcur.big .chev{margin-left:auto}.lvcur.big details[open] .chev{transform:rotate(90deg)}.lvcur.big .skmod{padding:6px 0 4px}.lvcur.big .skmod>strong,.lvcur.big .skmod>.bt-r{display:none}
+.dl.lk{opacity:.45;border-style:dashed}.dl{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-height:38px}.dl .dq{font-style:normal;font-size:9px;font-weight:700;opacity:.75}.dl.on .dq{opacity:.9}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
 .tchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.tch b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tch{min-width:0}
 .tch{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 12px;border-radius:12px;background:#2a1c15;border:2px solid var(--gold);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .tch b{font-size:15px}.tch small{font-size:11.5px;color:var(--dim);font-weight:700}.tch:not(:disabled):hover{background:#3a2a1e}.tch:disabled{border-color:var(--line);opacity:.55;cursor:default}
@@ -1175,7 +1176,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.82</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.83</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4977,7 +4978,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.82', b:'10/12 23:10' };
+const APP_VER = { v:'v1.83', b:'10/12 23:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6817,14 +6818,15 @@ function curBox(b, rep){
   if (!rep || !SK[rep]) return '';
   const b2 = Object.assign({}, b, { sk:b.sk.filter(x => x !== rep) }), L = lvOf(b, rep), lt = canUp(rep) ? lvText(rep, L) : '';
   const H = synHints(b2, { t:'sk', id:rep }, statParts(b2)).slice(0, 2);
-  return `<div class="lvcur"><span class="small dim">Carte de donjon actuelle</span><br><b style="color:${RAR[rarOf(rep)].c}">${ICO[rep] || '✨'} ${esc(SK[rep].n)}</b>${L > 1 ? ` <span class="dim">niv. ${L}</span>` : ''}${lt ? `<br><span class="small dim">${esc(lt)}</span>` : ''}${H.map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('')}${H.length ? '' : '<span class="hn h-info">ℹ Aucune synergie particulière</span>'}</div>`;
+  const R = RAR[rarOf(rep)];
+  return `<div class="lvcur big" style="--rc:${R.c}"><details open><summary><span class="lvch">📌 Ta carte de donjon équipée</span><b style="color:${R.c}">${ICO[rep] || '✨'} ${esc(SK[rep].n)}${L > 1 ? ` <span class="dim">niv. ${L}</span>` : ''}</b><span class="chev" aria-hidden="true">›</span></summary><div class="skmod">${skTipHtml(b, rep)}</div></details>${H.map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('')}${H.length ? '' : '<span class="hn h-info">ℹ Aucune synergie particulière si elle est remplacée</span>'}</div>`;
 }
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < MAXLV && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
   return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${statStrip(b)}${curBox(b, rep)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
     ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', () => { const o = offers[+el.dataset.dc]; apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
