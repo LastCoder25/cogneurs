@@ -1095,7 +1095,7 @@ const SK = {
   colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,3 (au moins +10).' },
   immortel:{ n:'Tête de mule', k:'Booster', w:0.2, c:'#ffb020', d:'Vie ×2,2, mais vitesse −30 % et force, agilité −10 %.' },
   // Armes
-  epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:4, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
+  epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:5, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
   dague:   { n:'Dague', k:'Arme', w:75, c:'#d8dde6', dmg:2, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
   baton:   { n:'Bâton', k:'Arme', w:65, c:'#d8dde6', dmg:3, tempo:0.9, parry:0.12, d:'En main, +12 % de chance de parer les coups.' },
   lance:   { n:'Lance', k:'Arme', w:45, c:'#d8dde6', dmg:5, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter.' },
@@ -1194,9 +1194,9 @@ const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 
 const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
 const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
 const PIMEL = { feu:1.6, givre:.6, poison:.7, eclair:.5 }; // mêlée : l'animal imprégné agit par le maître ; chance = IMBP × ce facteur (équilibré à ±3 pts du sort gardé)
-const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.45 + 0.2*i.l : 1; };
+const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.25 + 0.1*i.l : 1; };
 const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
-const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.45 + 0.2*l)*100);
+const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.25 + 0.1*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
 const UCH = { hit:14, crit:21, spell:18, taken:10, avoid:6, full:100 }; // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
@@ -1522,7 +1522,7 @@ function simulate(A, B){
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
-    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1];
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
@@ -1654,7 +1654,7 @@ function simulate(A, B){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w));
+      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n }));
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
@@ -1756,7 +1756,7 @@ function simulateMelee(TA, TB){
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
-    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1];
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
@@ -1865,7 +1865,7 @@ function simulateMelee(TA, TB){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w));
+      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n }));
       push({ ...E, k:'melee', w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
@@ -1899,10 +1899,12 @@ const hxC = {};
 const hx = c => hxC[c] || (hxC[c] = [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)]);
 const mix = (a,b,t) => { const A = hx(a), B = hx(b); return `rgb(${A[0]+(B[0]-A[0])*t|0},${A[1]+(B[1]-A[1])*t|0},${A[2]+(B[2]-A[2])*t|0})`; };
 
+// résolution adaptative : si les combats tournent sous ~40 images/s, le canvas descend d'un palier (2 → 1,5 → 1), mémorisé
+let dprCap = (() => { try { const q = +localStorage.getItem('cogneurs-q'); return q >= 1 && q <= 2 ? q : 2; } catch (_) { return 2; } })(), qSum = 0, qN = 0;
 function resize(){
   const v = cv.parentElement;
   W = Math.max(200, v.clientWidth); H = Math.max(180, v.clientHeight);
-  dpr = Math.min(2, devicePixelRatio || 1);
+  dpr = Math.min(dprCap, devicePixelRatio || 1);
   cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
   K = Math.min(H/360, W/(W < 500 ? 440 : 520)); LW = W/K; LH = H/K; OY = LH - 360;
   buildBg(); layout(); if (typeof renderBadges === 'function' && fs.length) { renderBadges(); renderLoge(); }
@@ -3588,7 +3590,8 @@ function boltPts(b){
   return lines;
 }
 function frame(ts){
-  const rdt = Math.min(50, ts - (last || ts)); last = ts;
+  const raw = ts - (last || ts), rdt = Math.min(50, raw); last = ts;
+  if (busy && raw > 0 && raw < 200 && dprCap > 1 && (devicePixelRatio || 1) > 1) { qSum += raw; if (++qN >= 60) { if (qSum/qN > 26) { dprCap = dprCap > 1.5 ? 1.5 : 1; try { localStorage.setItem('cogneurs-q', String(dprCap)); } catch (_) {} resize(); } qSum = 0; qN = 0; } }
   let dt = rdt*speed;
   if (hs > 0) { hs -= rdt*speed; dt = 0; }
   wt += dt; step(dt); updateFighters(dt, ts);
@@ -6054,7 +6057,11 @@ function fusePot(b, x){
   if (!(x.t === 'ss' ? fuseDo(c, x.r) : imbDo(c, x.t === 'wp' ? 'imb' : 'pimb', x.w, x.e))) return null;
   return potential(c) - potential(b);
 }
-const fusePd = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
+// le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
+const pdQ = []; let pdN = 0, pdT = 0;
+const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">Potentiel : calcul…</span>`; };
+const fusePdNow = (b, x) => { const d = fusePot(b, x); if (d == null) return ''; return `<span class="pdl ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" title="Variation estimée du potentiel (victoires contre des adversaires de référence)">${d > 0 ? '▲' : d < 0 ? '▼' : '＝'} Potentiel ${d > 0 ? '+' : ''}${d}</span>`; };
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
   if (x.t === 'ss') { const r = x.r, st0 = Math.min(MAXLV, Math.max(lvOf(b, r.a), lvOf(b, r.b)) + (FL >= 5 ? 1 : 0));

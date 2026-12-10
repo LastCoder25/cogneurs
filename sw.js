@@ -5,6 +5,10 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return; // classement en ligne et duels : toujours directement sur le réseau
-  // réseau d'abord (version la plus récente), le cache sert quand on est hors ligne
-  e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(ch => ch.put(r, c)); } return res; }).catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
+  // réseau d'abord (version la plus récente), mais au plus 3 s : sur un réseau lent, le cache (déjà là) sert tout de suite
+  // et la requête continue en arrière-plan pour mettre le cache à jour
+  const net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(ch => ch.put(r, c)); } return res; });
+  const cached = () => caches.match(r).then(m => m || caches.match('index.html'));
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(Promise.race([net, new Promise(res => setTimeout(() => res(null), 3000))]).then(res => res || cached()).catch(cached));
 });
