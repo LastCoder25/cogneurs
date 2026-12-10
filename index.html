@@ -1096,7 +1096,6 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .wkp{border-width:1px;border-left:5px solid var(--gold)}
 .wkd li{border:1px solid var(--line);background:rgba(0,0,0,.25)}.wkd li.now{border-color:var(--gold);outline:none;box-shadow:0 0 10px rgba(242,179,61,.35)}
 .tch{border-width:1.5px}
-.sc2{grid-template-columns:minmax(0,1fr) 124px 148px}
 
 /* ===== Refonte liste des cogneurs ===== */
 .htile{padding:6px 6px 9px;gap:5px;border-radius:16px}
@@ -1146,6 +1145,28 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .onl form{padding:12px;border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.12),var(--panel2) 70%);border:1px solid var(--line);border-left:5px solid var(--gold)}
 .onl .box{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;background:linear-gradient(100deg,rgba(242,179,61,.1),var(--panel2) 65%)}
 .onl .olp,.onl .olk{border-radius:12px}
+
+/* ===== Résultats des tournois en pastilles ===== */
+.hsl{gap:8px}
+.hst{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:linear-gradient(100deg,rgba(255,255,255,.05),rgba(0,0,0,.22) 70%);border:1px solid var(--line);border-left:4px solid var(--line);font-size:14px}
+.hst.hw{border-left-color:var(--gold)}
+.hst .rzi{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(0,0,0,.3);border:2px solid var(--line)}
+.hst.hw .rzi{border-color:var(--gold);background:rgba(242,179,61,.18)}
+.hst .rzm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.hst .rzt{font-size:15px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.hst .rzt small{font-weight:700;opacity:.7}
+.hst .rzl{display:flex;flex-wrap:wrap;gap:5px}
+.hst .rzp{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.32);border:1.5px solid var(--line);font:800 12px/1.35 Nunito,system-ui,sans-serif;color:var(--dim);max-width:100%;overflow-wrap:anywhere;white-space:normal;opacity:1}
+.hst .rzw{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.hst .rzr{color:var(--ink)}
+.hst .rzr.win{background:rgba(242,179,61,.2);border-color:var(--gold);color:var(--gold)}
+.hst .rzr.mid{background:rgba(255,138,60,.15);border-color:#ff8a3c;color:#ffb070}
+.hst .rzr.loss{background:rgba(224,96,90,.16);border-color:#e0605a;color:#ff9a94}
+.hst .rzr.end{background:rgba(127,211,255,.12);border-color:#7fd3ff;color:#a9e0ff}
+@media (max-width:440px){.hst{display:flex;font-size:13px}.hst .hr{font-size:inherit}}
+/* tableau « par cogneur » : colonnes larges seulement sur grand écran (évite le défilement latéral) */
+@media (min-width:441px){.sc2{grid-template-columns:minmax(0,1fr) minmax(0,108px) minmax(0,108px)}}
+@media (min-width:700px){.sc2{grid-template-columns:minmax(0,1fr) 124px 148px}}
+.ovc{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -1153,7 +1174,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.33</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.34</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5061,7 +5082,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.33', b:'10/12 16:08' };
+const APP_VER = { v:'v1.34', b:'10/12 16:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6486,7 +6507,9 @@ function histAdd(x, o){ x.tHist = [Object.assign({ d:today() }, o), ...(x.tHist 
 const HMOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const histDate = d => { const [y, m, j] = d.split('-').map(Number), dt = new Date(y, m - 1, j); return `${['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][dt.getDay()]} ${j} ${HMOIS[m - 1]}`; };
 const histRes = (x, h) => h.n != null ? `🔥 ${+h.n || 0} adversaire${h.n > 1 ? 's' : ''} battu${h.n > 1 ? 's' : ''}${h.w ? ' : épreuve réussie' : ''}` : h.w ? (h.boss ? '🏅 Victoire' : '🥇 Vainqueur') : h.boss ? 'Défaite' : `${gx(x, 'Éliminé', 'Éliminée')} en ${esc(h.r)}`;
-function histList(x, h, who){ return `<li class="hst${h.w ? ' hw' : ''}"><span class="hd">${histDate(h.d)}${who ? ` · <b>${esc(x.name)}</b>` : ''}</span><span class="ht">${esc(h.i)} ${esc(h.t)}${h.tm ? ' <small>(équipe)</small>' : ''}</span><span class="hr">${histRes(x, h)}</span></li>`; }
+function histList(x, h, who){
+  const res = histRes(x, h), kind = h.n != null ? (h.w ? 'win' : 'end') : h.w ? 'win' : h.boss || /^(trente|seizi|huiti)/.test(h.r || '') ? 'loss' : 'mid';
+  return `<li class="hst${h.w ? ' hw' : ''}"><span class="rzi" aria-hidden="true">${esc(h.i)}</span><span class="rzm"><b class="rzt">${esc(h.t)}${h.tm ? ' <small>(équipe)</small>' : ''}</b><span class="rzl"><span class="rzp">${histDate(h.d)}</span>${who ? `<span class="rzp rzw">${esc(x.name)}</span>` : ''}<span class="rzp rzr ${kind}">${res}</span></span></span></li>`; }
 let backTours = false, lvBack = false, tourLoss = null, tourQueue = [], routineOn = false, rtStat = null;
 const apPicked = new Map(); // cartes choisies par l'auto pendant la série en cours (b.last est remis à null au combat suivant)
 // file des tournois individuels du jour (du jour + coupe/événement du jour, hors catégorie et endurance)
