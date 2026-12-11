@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.198</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.199</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5953,7 +5953,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.198', b:'11/12 23:02' };
+const APP_VER = { v:'v1.199', b:'11/12 23:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7899,7 +7899,7 @@ function dunChest(b, dk, L){
 async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
-  const L = I.L, n = dunRooms(L); b.dunK = Object.assign({}, b.dunK); b.dunK[dk.k] = today(); stat('dun'); save();
+  const L = I.L, n = dunRooms(L); b.dunK = Object.assign({}, b.dunK); b.dunK[dk.k] = today(); b.inDun = { k:dk.k, L }; stat('dun'); save();
   const foes = dunFoes(dk, b, L), dd = clamp(2*dunReq(dk, L)/Math.max(1, b.lvl), 0.25, 1); // un donjon bien en dessous du niveau du cogneur rapporte moins d'XP et de Renommée (jusqu'à ÷4)
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), log = []; let hp = mx, uc = 0, k = 0, xp = 0;
@@ -7915,7 +7915,7 @@ async function playDungeon(dk){
     uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += lvXp(b, 0.04*dd);
     await wait(700);
   }
-  const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
+  delete b.inDun; const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
   if (!won) xp = Math.round(xp*0.5);
   if (xp) giveXp(b, xp);
   if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
@@ -7925,7 +7925,7 @@ async function playDungeon(dk){
   { const rooms = foes.map((f, q) => ({ n:f.name, lvl:f.lvl, boss:q === n - 1, st:q < k ? 'win' : q === k && !won ? 'loss' : 'todo' })), chips = [];
     if (won) { if (xp) chips.push(`✨ +${xp} XP`); chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
     else { chips.push('🔑 Clé perdue'); if (dk.ult) chips.push('⏳ Pas de jeton pendant 6 h'); if (xp) chips.push(`✨ +${xp} XP`); }
-    if (won) { const o = await dunChest(b, dk, L); chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
+    if (won) { b.dunRe = Object.assign({}, b.dunRe); b.dunRe[dk.k] = L; save(); const o = await dunChest(b, dk, L); b.dunRe = Object.assign({}, b.dunRe); delete b.dunRe[dk.k]; save(); chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
     tourEnd(b, `${dk.i} ${dk.n} · niveau ${L}`, '', { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log:[], dun:{ rooms, chips, who:b.name } }, false); }
 }
 // sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
@@ -9185,6 +9185,7 @@ function start(data){
   for (const b of st.roster.slice()) if (b.inFight && Array.isArray(b.inFight.evs) && b.inFight.foe) { try { const r = resolveFight(b); cut.push(`${b.name} : ${r.retired ? 'défaite, et départ à la retraite' : r.win ? 'victoire' : 'défaite'} contre ${r.foe.name}`); } catch (e) { b.inFight = null; } } else if (b.inFight) b.inFight = null;
   if (st.wbPend) { const x = st.roster.find(q => q.name === st.wbPend); st.wbPend = null; if (x) { const ren = addRen(x.lvl*3, 'boss du monde'); histAdd(x, { t:'Boss du monde', i:'🌍', boss:1, w:false }); st.wbRes = `${x.name} a fui le boss du monde`; cut.push(`${x.name} : boss du monde interrompu, compté comme une défaite (+${ren} Renommée)`); } }
   for (const b of st.roster) if (b.tjDay === today() && b.tjRes == null && b.tjCut !== today()) { b.tjCut = today(); cut.push(`${b.name} : tournoi interrompu, le résultat est compté`); }
+  for (const b of st.roster) if (b.inDun) { const dk = DUN.find(d => d.k === b.inDun.k); delete b.inDun; if (dk && dk.ult) dunPenalty(b); cut.push(`${b.name} : donjon interrompu, compté comme une défaite (clé perdue)`); }
   if (cut.length) { stat('cutFights'); save(); loadWarn = (loadWarn ? loadWarn + ' ' : '') + 'Combat interrompu, résultat compté : ' + cut.join(' · ') + '.'; }
   cur = Number.isInteger(st.cur) && st.cur >= 0 && st.cur < st.roster.length ? st.cur : 0;
   stat('sessions'); if (st.stats.lastDay !== today()) { st.stats.lastDay = today(); stat('days'); }
@@ -9455,6 +9456,13 @@ async function duelOnline(row, idx, foe){
   ovc.querySelector('#onb2').addEventListener('click', openOnline); ovc.querySelector('#onx').addEventListener('click', () => closeOv());
 }
 addEventListener('storage', e => { if (e.key !== KEY || staleTab || e.newValue == null) return; staleTab = true; const d = document.createElement('div'); d.setAttribute('role', 'alertdialog'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,12,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:17px'; d.innerHTML = '<div>La partie a été modifiée dans un autre onglet.<br>Recharge pour continuer sans perdre ta progression.</div><button style="min-height:48px;padding:0 24px;font-size:17px">Recharger</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); });
+try { history.replaceState({ cg:0 }, ''); history.pushState({ cg:1 }, ''); } catch (_) {}
+addEventListener('popstate', () => { // le geste « retour » ferme d'abord ce qui est ouvert, au lieu de quitter le jeu en plein combat
+  const open = (!ovEl.hidden && !homeOpen) || busy || foesOpen || special || tab === 'fiche';
+  if (!open) return;
+  try { history.pushState({ cg:1 }, ''); } catch (_) {}
+  if (!busy) document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
+});
 addEventListener('hashchange', () => { if (!DEV()) { st.test = false; st.cards = 3; } syncM(); save(); refresh(); });
 setInterval(() => {
   document.querySelectorAll('[data-mid]').forEach(el => { el.textContent = dur(midnightMs()); });
