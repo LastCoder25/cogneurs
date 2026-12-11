@@ -976,8 +976,8 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .ovc .lvf summary{padding:10px 2px;font-size:15px}.ovc .lvf summary span:first-child{color:var(--ink);font-weight:700}
 .ovc .lvf summary::marker{color:var(--gold)}
 .ovc .achn.ren{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;background:rgba(242,179,61,.12);border:1.5px solid rgba(242,179,61,.45);border-radius:999px;padding:5px 12px;color:var(--gold);margin:0}
-.vbtns{flex-wrap:wrap;gap:8px}.vbtns .go{flex:1 1 55%}.vbtns #treplay{flex:0 0 auto}
-.vbtns .vnext{flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;padding:9px 12px}
+.vbtns{flex-wrap:wrap;gap:8px;margin-top:10px}.vbtns .go{flex:1 1 100%;order:1}.vbtns #treplay,.vbtns #tshare{flex:1 1 0;order:3;min-width:0;white-space:nowrap}
+.vbtns .vnext{flex:1 1 100%;order:2;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;padding:9px 12px}
 .vbtns .vnext small{font-size:12px;opacity:.75;font-weight:600}
 .ovc .lvf summary{list-style:none}.ovc .lvf summary::-webkit-details-marker{display:none}.ovc .lvf summary::after{content:'›';margin-left:auto;color:var(--gold);font-size:20px;line-height:1;transition:transform .2s}.ovc .lvf[open] summary::after{transform:rotate(90deg)}
 
@@ -1177,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.96</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.97</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5099,7 +5099,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.96', b:'11/12 07:41' };
+const APP_VER = { v:'v1.97', b:'11/12 07:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7955,7 +7955,7 @@ async function showToast(r){
   if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
-  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'À la retraite' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>` + achHtml();
+  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'À la retraite' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   if (ups && !retired) {
     levelFx();
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
