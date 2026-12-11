@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.133</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.134</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5680,9 +5680,12 @@ function milestones(b){ queueMicrotask(chapCheck); for (const [L, v] of MILE) if
 // Gain d'XP hors combat classé (tournois, vieux maître)
 // XP de tournoi : une part de ce qu'il faut pour le prochain niveau (un trophée garde sa valeur à tout niveau)
 const lvXp = (b, f) => Math.max(1, Math.round(xpNeed(b.lvl)*f));
+const LVMAX = 100; // plafond de niveau d'un cogneur
 function giveXp(b, n){
+  if (b.lvl >= LVMAX) { b.xp = 0; return 0; }
   b.xp += n; let ups = 0;
-  while (b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
+  while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
+  if (b.lvl >= LVMAX) b.xp = 0;
   if (ups) {
     if (b.lvl >= PROT && b.lvl - ups < PROT) b.streak = 0;
     b.best = Math.max(b.best || 1, b.lvl); milestones(b);
@@ -5820,7 +5823,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.133', b:'11/12 14:29' };
+const APP_VER = { v:'v1.134', b:'11/12 14:34' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7224,10 +7227,15 @@ function friendHtml(){
       <textarea id="chal" placeholder="CGB1…" aria-label="Code du cogneur à défier"></textarea>
       <button type="button" id="chalgo" style="margin-top:6px" ${can ? '' : 'disabled'}>Lancer le défi</button><p class="small" id="chalm"></p></details>`;
 }
-function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3 === 2 ? 1 : 0)){
-  const out = [b], orig = Math.random;
-  try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); out.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
+// Adversaires de tournoi calibrés sur la force réelle du cogneur (comme à l'arène) : p = chances visées par combat contre un adversaire type
+// (un multiplicateur commun à tout le tableau : un champion fort n'écrase plus tout, un cogneur faible n'est pas écrasé)
+function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3 === 2 ? 1 : 0), p = 0.8){
+  const out = [b], orig = Math.random, rs = [];
+  try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); rs.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
   finally { Math.random = orig; }
+  let m = 1;
+  if (p && b.lvl >= 5) { const pr = rs[0], c = calibrate(b, pr, p); m = clamp(c.hp/pr.hp, 0.7, 1.9); }
+  for (const r of rs) out.push(m === 1 ? r : scaleRival(r, m));
   return out;
 }
 // Tableau en cours : colonnes par tour, le cogneur du joueur en doré
@@ -7375,7 +7383,7 @@ async function playTournament(){
   const L = b.lvl, rule = dayRule();
   b.tjDay = today(); b.tjRes = null; st.tourDay = today(); stat('tours'); save();
   let xp = 0;
-  const res = await runBracket({ b, field:tourField(b), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi du jour', settle:res => {
+  const res = await runBracket({ b, field:tourField(b, 8, undefined, undefined, 0.92), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi du jour', settle:res => {
     addRen(L*res.reached, 'tournoi du jour');
     histAdd(b, { t:'Tournoi du jour', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); }
@@ -7390,7 +7398,7 @@ async function playCup(id){
   const L = b.lvl, T = id === 'cat' ? catOf(b).t : E.n; b.evW = Object.assign({}, b.evW, { [id]:wk }); if (id === 'semaine') b.wkT = wk; stat('weeklies'); save();
   const rule = E.rule ? TRULES.find(r => r.k === E.rule) : null;
   let xp = 0;
-  const res = await runBracket({ b, field:id === 'cat' ? tourField(b, E.size, id + wk + catOf(b).k, catLv(b)) : tourField(b, E.size, id + wk), rule, key:id + wk + ':' + L, title:T, settle:res => {
+  const res = await runBracket({ b, field:id === 'cat' ? tourField(b, E.size, id + wk + catOf(b).k, catLv(b), 0.88) : tourField(b, E.size, id + wk, undefined, E.size >= 32 ? 0.8 : 0.88), rule, key:id + wk + ':' + L, title:T, settle:res => {
     addRen((E.size >= 32 ? 3 : 2)*L*res.reached, E.n.toLowerCase());
     histAdd(b, { t:T, i:E.i, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.troW = (b.troW || 0) + 1; stat('tourW'); unlock(id === 'grand' ? 'grand' : 'hebdo'); xp = lvXp(b, E.size >= 32 ? 0.8 : 0.6); giveXp(b, xp); }
@@ -7776,7 +7784,7 @@ async function playChamp(){
   const L = b.lvl; b.chMo = mo; st.chMo = mo; stat('champs'); save();
   const lab = HMOIS[new Date().getMonth()] + ' ' + new Date().getFullYear();
   let xp = 0;
-  const res = await runBracket({ b, field:tourField(b, 64, 'champ' + mo), rule:null, key:'ch' + mo + ':' + L, title:'Championnat du mois', settle:res => {
+  const res = await runBracket({ b, field:tourField(b, 64, 'champ' + mo, undefined, 0.78), rule:null, key:'ch' + mo + ':' + L, title:'Championnat du mois', settle:res => {
     addRen(4*L*res.reached, 'championnat du mois');
     histAdd(b, { t:'Championnat du mois', i:'👑', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.troC = [...(b.troC || []), lab]; stat('tourW'); unlock('champm'); xp = lvXp(b, 1.2); giveXp(b, xp); }
@@ -8509,7 +8517,8 @@ function resolveFight(b){
     const base = xpGain(b, foe, win); dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today();
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
     gain = base*(dbl ? 2 : 1); b.xp += gain;
-    while (b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
+    while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
+  if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
     b.best = Math.max(b.best, b.lvl); milestones(b);
     if (ups) { b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné
