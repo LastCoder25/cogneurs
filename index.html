@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.111</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.112</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4418,8 +4418,10 @@ function updateFighters(dt, now){
   for (const s of (crowd || fs)) {
     if (s.tox > 0 && rnd() < dt*0.02) part({ x:s.x + (rnd()-0.5)*40*s.k, y:s.y - 30 - rnd()*90, vx:(rnd()-0.5)*0.4, vy:-0.6 - rnd()*0.6, size:3 + rnd()*3, max:700, kind:'tox' });
     const dx = Math.abs(s.x - s.px); if (dx > 0.05 && !s.jump) s.walk += dx*0.11; else s.walk *= 0.85; s.px = s.x;
-    s.shown += (s.hp - s.shown)*Math.min(1, dt*0.02);
-    if (s.chip > s.shown) s.chip -= dt*0.03*(s.max/60); else s.chip = s.shown;
+    if (!crowd && !reduce) hpTrack(s);
+    if (s.hfx && s.hfx.loss) s.chip = s.shown;
+    else { s.shown += (s.hp - s.shown)*Math.min(1, dt*0.02);
+      if (s.chip > s.shown) s.chip -= dt*0.03*(s.max/60); else s.chip = s.shown; }
     const q = (reduce ? 0.4 : 1), fx = s.fx || {};
     if (s.burn > 0 && !s.frozen) { if (rnd() < dt*0.05*q) part({ x:s.x + (rnd()-0.5)*44*s.k, y:s.y - 10 - rnd()*100*s.k, vx:(rnd()-0.5)*0.5, vy:-1 - rnd()*1.3, size:4 + rnd()*5, max:380 + rnd()*200, kind:'fire', drag:0.97 });
       if (rnd() < dt*0.012*q) part({ x:s.x + (rnd()-0.5)*30*s.k, y:s.y - 120*s.k - rnd()*30, vx:(rnd()-0.5)*0.4, vy:-0.6 - rnd()*0.5, size:6 + rnd()*6, max:1300, kind:'smoke', drag:0.99 });
@@ -4443,8 +4445,80 @@ function hudGeom(own, ul){
   const uH = ul ? 7*zb : 0, uY = barY + barH + 2, xpY = ul ? uY + uH + 2 : barY + barH + 2, tagY = (own ? xpY + xpH : ul ? uY + uH : barY + barH) + 4 + 12*z; // vie, puis ultime, puis XP
   return { zn, z, zb, nameY, barY, barH, xpY, xpH, uY, uH, tagY, end:tagY + 6 };
 }
+
+// ---------- effets de barre de vie, propres à chaque race ----------
+const HPP = []; let hpT = 0;
+const hpAdd = o => { if (HPP.length < 260) HPP.push(Object.assign({ vx:0, vy:0, g:0, life:0, max:700, w:3, h:3, rot:0, vr:0, add:false, c:'#fff' }, o)); };
+function hpPart(){
+  const t = performance.now(), dt = Math.min(50, t - (hpT || t)); hpT = t; const k = dt/16.7;
+  for (let i = HPP.length - 1; i >= 0; i--) { const p = HPP[i]; p.life += dt; if (p.life >= p.max) { HPP.splice(i, 1); continue; } p.vy += p.g*k; p.x += p.vx*k; p.y += p.vy*k; p.vx *= 0.985; p.rot += p.vr*k; }
+}
+function hpPartDraw(){
+  if (!HPP.length) return; g.save();
+  for (const p of HPP) { const u = p.life/p.max; g.globalAlpha = Math.max(0, 1 - u*u); g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.w/2, -p.h/2, p.w, p.h); g.restore(); }
+  g.restore();
+}
+function hpTrack(s){
+  if (s._lh == null) { s._lh = s.hp; return; }
+  if (s.hp === s._lh) return;
+  const to = Math.max(0, s.hp), from = s.hfx && s.hfx.loss ? s.shown : (s.hfx ? s.shown : s.shown), prev = s._lh; s._lh = s.hp;
+  if (Math.abs(s.shown - to) < 0.01 || (prev <= to && s.shown >= to)) { s.hfx = null; return; }
+  if (to < from) s.hfx = { loss:true, from, to, t0:performance.now(), t:0, burst:false };
+  else s.hfx = { loss:false, from:s.shown, to, t0:performance.now(), t:0, burst:false };
+}
+function hpBolt(x1, y, x2, h, col, amp, n){ // éclair horizontal ou vertical en zigzag (x1 → x2)
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+  const pts = []; for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1)*i/n, y + (i === 0 || i === n ? 0 : (Math.random() - 0.5)*amp)]);
+  for (const [w, c] of [[5, col], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = w > 3 ? 0.55 : 1; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); }
+  g.restore();
+}
+function hpLoss(F, s, rc, bx, by, bw, bh){
+  const t = performance.now() - F.t0; F.t = t; const x0 = bx + bw*F.to/s.max, x1 = bx + bw*F.from/s.max, w = x1 - x0;
+  const T = { robot:[300, 220], humain:[0, 240], squelette:[0, 320], orc:[0, 280], golem:[0, 320], elem:[0, 260] }[rc] || [0, 240], tb = T[0] + T[1];
+  const body = F.from/s.max > 0.5 ? '#5fd068' : F.from/s.max > 0.25 ? '#f2b33d' : '#ff5a3c', ph = 0.5 + 0.5*Math.sin(t*0.03);
+  if (!F.burst) {
+    let col = '#ff5a3c';
+    if (rc === 'robot') col = t < T[0] ? body : ph > 0.5 ? '#ff3b2f' : '#ff8a7a';
+    else if (rc === 'squelette') col = '#e8e0c8'; else if (rc === 'golem') col = '#8d8f8a'; else if (rc === 'elem') col = mix('#c9a0ff', '#ffffff', ph*0.5); else col = ph > 0.5 ? '#ff3b2f' : '#ff8a7a';
+    g.fillStyle = col; g.fillRect(x0, by, w, bh);
+    if (rc === 'squelette' || rc === 'golem') { g.strokeStyle = 'rgba(25,22,20,.7)'; g.lineWidth = 1.4; g.beginPath(); for (let i = 1; i < 5; i++) { const cx = x0 + w*i/5; g.moveTo(cx, by); g.lineTo(cx - 2, by + bh*0.4); g.lineTo(cx + 2, by + bh*0.7); g.lineTo(cx, by + bh); } g.stroke(); }
+    if (rc === 'robot' && t < T[0]) { const u = t/T[0], ax = x1 - w*u; g.fillStyle = 'rgba(8,20,30,.55)'; g.fillRect(ax, by, x1 - ax, bh); }
+    if (t >= tb) {
+      F.burst = true; s.shown = F.to; s.chip = F.to;
+      const n = rc === 'orc' ? 12 : 16;
+      for (let i = 0; i < n; i++) {
+        const px = x0 + Math.random()*w, py = by + Math.random()*bh, o = { x:px, y:py };
+        if (rc === 'robot') hpAdd({ ...o, vx:(Math.random() - 0.5)*5, vy:(Math.random() - 0.7)*4, g:0.18, max:600, w:3 + Math.random()*3, h:3 + Math.random()*3, c:i % 3 ? '#7dff8a' : '#e8ffe8', add:true, rot:Math.random()*3, vr:0.2 });
+        else if (rc === 'squelette') hpAdd({ ...o, vx:(Math.random() - 0.5)*1.4, vy:Math.random()*0.8, g:0.08, max:1000, w:2 + Math.random()*3, h:2 + Math.random()*3, c:i % 3 ? '#e8e0c8' : '#b9b09a', vr:0.1 });
+        else if (rc === 'orc') hpAdd({ ...o, vx:(Math.random() - 0.5)*7, vy:(Math.random() - 0.8)*5, g:0.3, max:800, w:4 + Math.random()*4, h:3 + Math.random()*3, c:i % 3 ? '#e24b3b' : '#8a5a32', vr:0.3 });
+        else if (rc === 'golem') hpAdd({ ...o, vx:(Math.random() - 0.5)*2, vy:Math.random()*1, g:0.4, max:800, w:3 + Math.random()*4, h:3 + Math.random()*3, c:i % 4 ? '#8d8f8a' : '#6fa04a', vr:0.15 });
+        else if (rc === 'elem') hpAdd({ ...o, vx:(Math.random() - 0.5)*1.2, vy:-0.5 - Math.random()*1.5, g:-0.01, max:1100, w:3, h:3, c:['#ffd9ff', '#a8e8ff', '#fff2a8'][i % 3], add:true, vr:0.2 });
+        else hpAdd({ ...o, vx:(Math.random() - 0.5)*3, vy:(Math.random() - 0.4)*3, g:0.25, max:700, w:3 + Math.random()*3, h:3 + Math.random()*3, c:i % 2 ? '#e24b3b' : '#ff9a8a', vr:0.25 });
+      }
+    }
+  } else if (rc === 'robot') { const u = (t - tb)/200; if (u < 1) { g.fillStyle = `rgba(125,255,138,${0.6*(1 - u)})`; g.fillRect(x0, by, w, bh); } }
+  if (t > tb + 220) s.hfx = null;
+}
+function hpGain(F, s, rc, bx, by, bw, bh){
+  const t = performance.now() - F.t0; F.t = t;
+  const x0 = bx + bw*F.from/s.max, x1 = bx + bw*Math.min(s.max, F.to)/s.max, w = Math.max(1, x1 - x0), u = Math.min(1, t/450);
+  g.fillStyle = `rgba(255,255,255,${0.55*(1 - u)})`; g.fillRect(x0, by, w, bh);
+  if (!F.burst) { F.burst = true; const C = { robot:'#7dff8a', humain:'#7dff8a', squelette:'#c8f5e0', orc:'#b7e36a', golem:'#9ad06a', elem:'#ffd9ff' }[rc] || '#7dff8a';
+    for (let i = 0; i < 12; i++) hpAdd({ x:x0 + Math.random()*w, y:by + bh*0.6, vx:(Math.random() - 0.5)*0.8, vy:-0.6 - Math.random()*1.4, g:-0.01, max:800, w:3, h:3, c:C, add:true }); }
+  if (t > 520) s.hfx = null;
+}
+function hpOver(F, s, rc, bx, by, bw, bh){ // éclairs du robot par-dessus la barre (non rognés)
+  if (rc !== 'robot' || reduce) return;
+  const x0 = bx + bw*Math.min(F.from, F.to)/s.max, x1 = bx + bw*Math.max(F.from, F.to)/s.max, ym = by + bh/2, t = F.t;
+  if (F.loss) {
+    if (F.burst) return;
+    if (t < 300) { const ax = x1 - (x1 - x0)*(t/300); hpBolt(x1, ym, ax, bh, '#4be3ff', bh*0.9, 7); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ax, by - 2); g.lineTo(ax + (Math.random() - 0.5)*5, ym); g.lineTo(ax + (Math.random() - 0.5)*5, by + bh + 2); g.stroke(); g.restore(); }
+    else if (Math.random() < 0.6) hpBolt(x0, ym, x1, bh, '#ff6a5a', bh*0.7, 6);
+  } else if (t < 450) { const ax = x0 + (x1 - x0)*(t/450); hpBolt(x0, ym, ax, bh, '#7dff8a', bh*0.9, 7); }
+}
 let HUD_END = 80;
 function hud(){
+  hpPart();
   if (crowd) { crowdHud(); return; }
   if (!fs.length) return;
   const bw = Math.min(230, LW*0.38);
@@ -4459,12 +4533,17 @@ function hud(){
     g.strokeText(label, tx, G2.nameY); g.fillStyle = own ? '#ffe2a0' : '#fff1d6'; g.fillText(label, tx, G2.nameY);
     const by = G2.barY, bh = G2.barH;
     rr(x, by, bw, bh, bh/2); g.fillStyle = '#190f0a'; g.fill(); g.lineWidth = 2.5; g.stroke();
-    const r = s.shown/s.max, c = Math.max(0, s.chip/s.max);
-    g.save(); rr(x + 2, by + 2, bw - 4, bh - 4, (bh - 4)/2); g.clip();
-    g.fillStyle = '#ffe7c2'; g.fillRect(x + 2, by + 2, (bw - 4)*c, bh - 4);
-    g.fillStyle = r > 0.5 ? '#5fd068' : r > 0.25 ? '#f2b33d' : '#ff5a3c'; g.fillRect(x + 2, by + 2, (bw - 4)*r, bh - 4);
+    const F = s.hfx && s.hfx.loss ? s.hfx : null, GF = s.hfx && !s.hfx.loss ? s.hfx : null, rc = raceOf(s.f);
+    const r = (F ? F.to : s.shown)/s.max, c = Math.max(0, s.chip/s.max), cr = F && !F.burst ? F.from/s.max : r;
+    g.save(); if (F && !F.burst && rc === 'orc' && F.t > 0) g.translate((Math.random() - 0.5)*5, (Math.random() - 0.5)*2);
+    rr(x + 2, by + 2, bw - 4, bh - 4, (bh - 4)/2); g.clip();
+    if (!F) { g.fillStyle = '#ffe7c2'; g.fillRect(x + 2, by + 2, (bw - 4)*c, bh - 4); }
+    g.fillStyle = cr > 0.5 ? '#5fd068' : cr > 0.25 ? '#f2b33d' : '#ff5a3c'; g.fillRect(x + 2, by + 2, (bw - 4)*r, bh - 4);
+    if (F) hpLoss(F, s, rc, x + 2, by + 2, bw - 4, bh - 4);
+    if (GF) hpGain(GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 2, by + 2, bw - 4, 3);
     g.restore();
+    if (F || GF) hpOver(F || GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
     // barre d'XP (seulement pour tes cogneurs) sous la barre d'ultime
     if (own) {
       const need = xpNeed(s.f.lvl), xr = clamp(s.f.xp/need, 0, 1);
@@ -4479,12 +4558,13 @@ function hud(){
       { const fz = Math.max(8, G2.uH*1.25); g.save(); g.font = `900 ${fz}px Nunito,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = INK; const tx = x + bw/2, ty = G2.uY + G2.uH/2 + 0.5, tt = full ? 'ULTIME PRÊT' : 'ULTIME'; g.strokeText(tt, tx, ty); g.fillStyle = full ? '#fff6c8' : '#e8c27a'; g.fillText(tt, tx, ty); g.restore(); }
     }
     g.font = `800 ${Math.round(13*G2.z)}px Nunito, sans-serif`; g.fillStyle = '#fff1d6';
-    const tags = [`${Math.max(0, Math.round(s.shown))} / ${s.max}`];
+    const tags = [`${Math.max(0, Math.round(s.hfx && s.hfx.loss ? s.hp : s.shown))} / ${s.max}`];
     if (own) tags.push(`${s.f.xp}/${xpNeed(s.f.lvl)} XP`);
     if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`empoisonné\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet');
     g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(tags.join('  ·  '), tx, G2.tagY); g.fillText(tags.join('  ·  '), tx, G2.tagY);
   });
   g.textAlign = 'left';
+  hpPartDraw();
 }
 
 // ---------- boucle ----------
@@ -5465,7 +5545,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.111', b:'11/12 09:21' };
+const APP_VER = { v:'v1.112', b:'11/12 09:26' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
