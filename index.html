@@ -1225,7 +1225,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.209</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.210</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1388,7 +1388,7 @@ const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd
   if (pe.s === 'b') { if (ro === 'A') { m.d *= 1.15; m.bleed += 1; } else if (ro === 'D') m.rep = 0.3; else m.lead = Math.max(m.lead, 1) + 0.5; }
   if (pe.ap) { if (ro === 'A') { m.d *= 1.25; m.bleed = Math.max(m.bleed, 1); } else if (ro === 'D') { m.h *= 1.2; m.gb += 0.1; } else { m.heal *= 1.5; m.lead *= 1.5; } }
   m.gb = Math.min(0.5, m.gb); return m; };
-const petOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
+const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
   if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
   if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
   if (k === 'e') { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EVOB; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
@@ -1606,7 +1606,7 @@ const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && 
 const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
 const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
-const qOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
+const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
   if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 25) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
 // Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 95.
 // Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
@@ -1618,7 +1618,7 @@ const gCat = id => { const v = SK[id]; if (!v || v.ult || v.pet || v.race || v.s
 const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) && !SK[id].evo) return null; if (QEVO[id]) return b.qevo && b.qevo[id] && b.qevo[id].af ? 2 : null; return SK[id].evo ? 1 : 0; };
 const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
 const gCount = (b, id, c) => gPicks(b, id).split(c).length - 1;
-const gOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
+const gOffer = b => { if (b.lvl < EVOMIN) return null;
   const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || lvOf(b, id) < maxLv(id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
   if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
@@ -1724,8 +1724,8 @@ for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; 
 Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
-  if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
-  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || b.sk.find(k => isWpn(k) && lvOf(b, k) >= maxLv(k) && WEVO.some(r => r.evo === k)); if (!base) return null;
+  if (b.lvl < EVOMIN) return null;
+  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || raceOf(b) === 'humain' && b.sk.find(k => isWpn(k) && lvOf(b, k) >= maxLv(k) && WEVO.some(r => r.evo === k)); if (!base) return null;
   return (isWpn(base) ? WEVO : EVOR).filter(r => r.evo === base).map(r => ({ t:'sk', id:r.id, rep:base }));
 };
 // Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
@@ -1747,7 +1747,7 @@ const techName = (id, te) => { if (!te) return SK[id].n; const E = te.e && ELEM[
 const cleanTimb = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of TECHEV) { const v = o[id]; if (!v || typeof v !== 'object' || (sk && !sk.includes(id))) continue; const t = {};
   if (v.f && TFORM[id][v.f]) t.f = v.f; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; if (Object.keys(t).length) r[id] = t; } return r; };
 const techOffer = b => {
-  if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
+  if (b.lvl < EVOMIN) return null;
   for (const id of TECHEV) {
     if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue;
     const te = (b.timb && b.timb[id]) || {};
@@ -2155,6 +2155,18 @@ for (const r of RGEN) {
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
   else { SK[r.id] = Object.assign(base, { k:r.race === 'robot' ? 'Drone' : r.race === 'humain' ? 'Animal' : 'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
   ICO[r.id] = r.ico;
+}
+// Évolutions des sorts de base de chaque race : même mécanique que l'humain (au niveau 3 du sort, deux branches qui remplacent le sort)
+const REVOW = { robot:['turbo', 'oméga'], squelette:['funeste', 'macabre'], orc:['féroce', 'barbare'], golem:['titanesque', 'granitique'], elem:['prismatique', 'cosmique'] };
+for (const race of Object.keys(REVOW)) for (let i = 0; i < 3; i++) {
+  const bid = `x_${race}_s0${i}`, bs = FUSD[bid]; if (!bs || bs.once || !SK[bid]) continue;
+  const m1 = { fire:{ bn:1, bm:2 }, gas:{ tx:1, tm:2 }, tox:{ tx:1, tm:2 }, bolt:{ sn:0.25 }, ice:{ fz:1 }, vamp:{ fz:1 } }[bs.fx] || { sn:0.2 }, t1 = m1.bn ? 'brûlure deux fois plus forte' : m1.tx ? 'poison deux fois plus virulent' : m1.fz ? 'gel garanti' : '25 % de chance d’assommer';
+  const m2 = i % 2 ? { sn:0.35, lh:0.25 } : { sn:0.35, pets:[4, 8] }, t2 = i % 2 ? '35 % de chance d’assommer et 25 % des dégâts rendus en vie' : '35 % de chance d’assommer, et les animaux adverses sont touchés';
+  [[1, REVOW[race][0], 1.35, 1.1, m1, `Plus de dégâts, ${t1}.`], [2, REVOW[race][1], 1.2, 1.05, m2, `Dégâts en hausse, ${t2}.`]].forEach(([rar, suf, cm, km, mod, txt], j) => {
+    const r = Object.assign({}, bs, mod, { id:`${race}_ev${i}${j}`, evo:bid, race, n:`${bs.n} ${suf}`, rar, c:+(bs.c*cm).toFixed(1), k:+(bs.k*km).toFixed(2), w:0, d:`${txt}` }); delete r.once; delete r.kind; delete r.dk;
+    EVOR.push(r);
+    FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:bid, race, rar, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); });
+  EVOB.push(bid);
 }
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
@@ -6031,7 +6043,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.209', b:'11/12 23:39' };
+const APP_VER = { v:'v1.210', b:'11/12 23:42' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
