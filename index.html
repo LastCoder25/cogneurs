@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.162</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.163</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5900,7 +5900,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.162', b:'11/12 17:21' };
+const APP_VER = { v:'v1.163', b:'11/12 17:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7320,7 +7320,7 @@ function ruled(f, r){
   return c;
 }
 const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend feu` : ''}${e.tx ? `, ${d} est empoisonné` : ''}${e.sn ? `, ${d} est assommé` : ''}`;
-const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : ''].filter(Boolean).join(' · ');
+const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : ''].filter(Boolean).join(' · ');
 function friendHtml(){
   const can = !busy && me() && !me().pending;
   return `<details class="box"><summary>Défier le cogneur d’un ami</summary>
@@ -7885,6 +7885,63 @@ function dunHtml(){
       ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</details>`;
   }).join('') + (hid ? `<p class="small dim" id="dunhidn">${hid} donjon${hid > 1 ? 's' : ''} masqué${hid > 1 ? 's' : ''} : aucun cogneur disponible.</p>` : '');
 }
+// ---------- La Tour infinie : une ascension par cogneur et par jour, d'étage en étage jusqu'à la première défaite ----------
+// Les adversaires sont des cogneurs de plus en plus réincarnés, calibrés sur ton cogneur réel : l'étage atteint mesure sa vraie force.
+// Un boss garde chaque dixième étage.
+const TOWMIN = 50, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
+const twDone = x => x.twDay === today(), twBoss = F => F % 10 === 0, twBest = x => (x.tw && x.tw.best) || 0;
+const twP = F => Math.max(0.04, 0.82*Math.pow(0.94, F - 1))*(twBoss(F) ? 0.7 : 1); // chances visées à l'étage F
+const twRen = F => 8*F + (twBoss(F) ? 40*F : 0);
+function towerFoe(b, F){
+  const orig = Math.random, boss = twBoss(F); let m;
+  try { Math.random = seeded(hash('tour' + b.name + ':' + F + ':' + today()));
+    const lv = b.lvl + Math.floor(F/6); m = makeRival(lv);
+    const rc = clamp(1 + Math.floor(F/3), 1, 9), more = rc - (m.rc || 0);
+    if (more > 0) { const T = more*rBonus(Math.max(55, lv - 5)), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
+    m.rc = rc;
+    if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['phenix', 'bouclier', 'sang', 'rage']) if (!m.sk.includes(q)) m.sk.push(q); m.name = k + (F > 100 ? ' ' + ROM[Math.min(5, Math.floor(F/100))] : ''); m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
+    const nm = m.name; m = calibrate(b, m, twP(F)); m.name = nm; m.rc = rc; m.tw = F;
+  } finally { Math.random = orig; }
+  return m;
+}
+function twAsk(b, F, ren, foe){
+  return new Promise(res => {
+    openOv(`<div class="row sp"><span class="res win" id="ovt">Étage ${F} franchi !</span><span class="dim small">🗼 La Tour</span></div>
+      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. <b>+${ren} Renommée</b>.<br>Prochain étage : environ ${Math.round(twP(F + 1)*100)} % de chances${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
+      <div class="row tsticky"><button class="go" type="button" id="twgo">⬆️ Monter à l’étage ${F + 1}</button><button type="button" id="twstop">🚪 S’arrêter ici</button></div>`, { esc:() => { closeOv(); res(false); } });
+    ovc.querySelector('#twgo').addEventListener('click', () => { closeOv(); res(true); });
+    ovc.querySelector('#twstop').addEventListener('click', () => { closeOv(); res(false); });
+  });
+}
+async function playTower(b){
+  if (!b || busy || b.pending || b.lvl < TOWMIN || twDone(b)) return;
+  b.twDay = today(); b.tw = Object.assign({ best:0, runs:0, boss:0 }, b.tw); b.tw.runs++; stat('tower'); save();
+  closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
+  let F = 0, xp = 0, ren = 0; const log = []; let lost = null;
+  for (;;) {
+    F++; const foe = towerFoe(b, F);
+    skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🗼 Étage ${F} : ${b.name} contre ${foe.name}`; banner(twBoss(F) ? `Étage ${F} · ${foe.name}` : `Étage ${F}`, twBoss(F) ? '#ff5c7a' : '#8fd0ff');
+    const evs = await fight(ruled(b, null), foe), win = evs.at(-1).win === 0;
+    skipBtn.disabled = true; speed = baseSpeed;
+    if (!win) { lost = foe; F--; break; }
+    const r = twRen(F), gx0 = Math.min(10, xpGain(b, foe, true)); ren += r; xp += gx0; addRen(r, 'la Tour');
+    log.push(`Étage ${F} : ${esc(foe.name)}${twBoss(F) ? ' (boss)' : ''} battu`); b.tw.best = Math.max(b.tw.best, F);
+    if (twBoss(F) && b.tw.boss < F/10) b.tw.boss = F/10;
+    save(); await wait(300);
+    if (!(await twAsk(b, F, r, foe))) break;
+  }
+  if (xp) giveXp(b, xp);
+  if (lost) log.push(`Étage ${F + 1} : battu par ${esc(lost.name)}`);
+  histAdd(b, { t:'La Tour', i:'🗼', n:F, w:false });
+  await wait(300);
+  tourEnd(b, 'La Tour', F ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${b.tw.best}. <b>+${ren} Renommée${xp ? `, +${xp} XP` : ''}</b>.` : `${esc(b.name)} chute dès le premier étage. Reviens demain, plus fort.`, { champ:F > 0, title:F ? `Étage ${F}` : 'Défaite', tone:F ? 'win' : 'loss', log });
+}
+function towerHtml(){
+  const hi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
+  const rows = st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
+  return `<details class="box dunbox" style="--ac:#8fd0ff"${hi ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `Infinie · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWMIN}</small></span></summary>
+    <p class="small dim" style="margin:6px 0">Monte d’étage en étage jusqu’à ta première défaite. Les adversaires sont de plus en plus réincarnés et de plus en plus forts ; un <b>boss</b> garde chaque dixième étage. Chaque étage franchi rapporte de la Renommée.</p>${hi ? `<div class="tchs">${rows}</div>` : ''}</details>`;
+}
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
 async function playChamp(){
   const E = MEV[1], b = me(), mo = monthKey();
@@ -8164,7 +8221,7 @@ function homeHtml(){
   const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue et 6 h sans jeton.">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + fh('tours', '🏆', 'Le tournoi change <b>chaque jour</b> de la semaine. Inscris un cogneur qui a le niveau demandé, puis joue-le : gagner rapporte de la <b>Renommée</b>.') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Ici, tu dépenses tes <b>points de Domaine</b> pour améliorer les bâtiments de l’écurie : des bonus qui profitent à <b>tous</b> tes cogneurs.') + domHtml();
-  if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b>. Choisis un cogneur et un niveau : plus il est haut, meilleure est la carte… mais plus c’est risqué. <b>1 clé par jour</b>.') + dunHtml();
+  if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b>. Choisis un cogneur et un niveau : plus il est haut, meilleure est la carte… mais plus c’est risqué. <b>1 clé par jour</b>.') + towerHtml() + dunHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
@@ -8453,6 +8510,7 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { if (domResetWait()) return; if (!r.dataset.ok) { r.dataset.ok = 1; r.classList.add('go'); r.textContent = 'Confirmer : prochaine reprise dans 24 h'; setTimeout(() => { if (r.isConnected) { delete r.dataset.ok; r.classList.remove('go'); r.textContent = '↺ Tout reprendre (gratuit)'; } }, 5000); return; } st.domRs = Date.now(); st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
+  ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); playTower(me()); }));
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
   ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (bt.dataset.why) { lockToast(0, bt.dataset.why); return; } const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
