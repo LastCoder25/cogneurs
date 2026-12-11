@@ -688,6 +688,15 @@ button.tres.wait{cursor:pointer;border:1px solid var(--gold);background:#f2b33d2
 .rcal tr.tod td{background:#f2b33d1f}.rcal tr.tod td:first-child{color:var(--gold);font-weight:800}.rtod{font-size:11px;color:#2a1806;background:var(--gold);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .rsb .xpt{margin:4px 0 10px}
 .rrw{margin:0 0 10px;font-size:14px;line-height:1.45}
+.fwx{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at center,rgba(20,12,30,.78),rgba(0,0,0,.96) 75%);animation:fwIn .7s ease both;overflow:hidden;cursor:pointer}
+.fwx canvas{width:min(70vw,260px);height:auto;animation:fwGo 3.3s ease-in .5s forwards}
+.fwt{text-align:center;color:#f4e9d2;animation:fwTx 3.6s ease both}.fwt b{display:block;font-size:1.5rem;letter-spacing:.04em}.fwt span{opacity:.75;font-size:.95rem}
+.fwx i{position:absolute;bottom:-12px;width:6px;height:6px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px rgba(255,170,70,.8);opacity:0;animation:fwUp var(--d) ease-in var(--w) forwards}
+@keyframes fwIn{from{opacity:0}to{opacity:1}}
+@keyframes fwGo{0%{opacity:1;filter:none;transform:none}30%{filter:grayscale(1) brightness(1.25);transform:scale(1.04)}100%{opacity:0;filter:grayscale(1) blur(7px);transform:translateY(-130px) scale(.88)}}
+@keyframes fwTx{0%,12%{opacity:0;transform:translateY(10px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fwUp{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-85vh) translateX(var(--x))}}
+@media (prefers-reduced-motion:reduce){.fwx canvas,.fwx i{animation:none}.fwx i{display:none}.fwx canvas{opacity:.5;filter:grayscale(1)}}
 .rfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:14px 0 4px}.rfoot button{min-height:44px}
 .rq{grid-auto-rows:1fr}.rq>div{justify-content:center}
 .rnm{flex-wrap:wrap;row-gap:2px}.rnm h3{flex:1 1 6.5ch;overflow-wrap:anywhere}.rnm .est{flex:none}
@@ -1199,7 +1208,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.146</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.147</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5827,7 +5836,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.146', b:'11/12 16:05' };
+const APP_VER = { v:'v1.147', b:'11/12 16:06' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6812,7 +6821,7 @@ function bindSide(R = bodyEl){
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
     const b = me(); if (!b) return;
-    askSure(dl, `Confirmer : supprimer ${b.name} (trace au Panthéon, ni héritage ni Renommée)`, () => deleteFighter(b));
+    askSure(dl, `Confirmer : supprimer ${b.name} (trace au Panthéon, ni héritage ni Renommée)`, async () => { await farewellFx(b); deleteFighter(b); });
   });
   const rs = R.querySelector('#reset');
   if (rs) rs.addEventListener('click', () => {
@@ -8561,6 +8570,16 @@ function resolveFight(b){
   }
   chapCheck();
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr };
+}
+// adieu définitif : animation plein écran (touche pour passer), puis suppression
+function farewellFx(b){
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'fwx'; d.setAttribute('role', 'status');
+    d.innerHTML = `<canvas width="240" height="240"></canvas><div class="fwt"><b>Adieu, ${esc(b.name)}</b><span>${gx(b, 'Il', 'Elle')} quitte l’écurie pour toujours…</span></div>${Array.from({ length:36 }, () => `<i style="left:${Math.round(rnd()*100)}%;--w:${(0.4 + rnd()*2).toFixed(2)}s;--d:${(2 + rnd()*1.6).toFixed(2)}s;--x:${Math.round((rnd() - 0.5)*120)}px"></i>`).join('')}`;
+    document.body.append(d); bigPortrait(d.querySelector('canvas'), b);
+    let done = false; const end = () => { if (done) return; done = true; d.remove(); res(); };
+    d.addEventListener('click', end); setTimeout(end, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1500 : 3800);
+  });
 }
 // suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
