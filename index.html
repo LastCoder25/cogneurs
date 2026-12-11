@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.110</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.111</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2890,6 +2890,7 @@ function step(dt){
     else if (p.kind === 'ice') for (let i = 0; i < 2; i++) part({ x:p.x + (rnd()-0.5)*14, y:p.y + (rnd()-0.5)*14, vx:-p.dir*(0.5 + rnd()), vy:(rnd()-0.5), size:2 + rnd()*2, max:380, kind:'frost' });
     else if (p.kind === 'tox') { for (let i = 0; i < 2; i++) part({ x:p.x + (rnd()-0.5)*18, y:p.y + (rnd()-0.5)*18, vx:-p.dir*(0.4 + rnd()), vy:-0.3 - rnd()*0.5, size:3 + rnd()*4, max:600, kind:'tox' }); }
     else if (p.kind === 'meteor') { for (let i = 0; i < 6; i++) part({ x:p.x + (rnd()-0.5)*26, y:p.y + (rnd()-0.5)*26, vx:-p.vx*0.12 + (rnd()-0.5), vy:-p.vy*0.12 + (rnd()-0.5), size:8 + rnd()*10, max:420, kind:'fire' }); if (rnd() < 0.5) part({ x:p.x, y:p.y, vx:(rnd()-0.5), vy:(rnd()-0.5), size:10 + rnd()*8, max:1200, kind:'smoke' }); if (rnd() < 0.5) part({ x:p.x, y:p.y, vx:(rnd()-0.5)*4, vy:(rnd()-0.5)*4, max:900, kind:'ember', drag:0.98 }); }
+    else if (p.kind === 'shot') { if (p.pk && rnd() < 0.9) part({ x:p.x - p.dir*6 + (rnd()-0.5)*6, y:p.y + (rnd()-0.5)*6, vx:-p.dir*(0.5 + rnd()), vy:(rnd()-0.5)*0.8, size:p.st === 'missile' ? 5 : 4, max:p.pk === 'smoke' ? 520 : 320, kind:p.pk }); }
     else if (p.kind === 'bomb') { if (rnd() < 0.8) part({ x:p.x + 7, y:p.y - 13, vx:(rnd()-0.5)*3, vy:-rnd()*3, size:3, max:220, kind:'spark' }); }
   }
 }
@@ -4564,6 +4565,12 @@ function render(now){
       ctx.fillStyle = 'rgba(255,255,255,.35)'; ell(-4, -5, 4, 3); ctx.fill();
       ctx.fillStyle = '#5a5560'; ctx.fillRect(-3, -17, 6, 5); ctx.strokeStyle = '#c99a5a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0,-17); ctx.quadraticCurveTo(5,-22,7,-14); ctx.stroke();
       ctx.restore();
+    } else if (p.kind === 'shot') {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir, 1); ctx.lineCap = 'round';
+      if (p.st === 'laser') { ctx.shadowColor = p.c; ctx.shadowBlur = 12; ctx.strokeStyle = p.c; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(8, 0); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke(); }
+      else if (p.st === 'missile') { ctx.strokeStyle = INK; ctx.lineWidth = 2.4; rr(-12, -4, 22, 8, 3); ctx.fillStyle = '#c9ced6'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(18, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fillStyle = '#e8503a'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-17, -9); ctx.lineTo(-6, -4); ctx.moveTo(-12, 4); ctx.lineTo(-17, 9); ctx.lineTo(-6, 4); ctx.fillStyle = '#7a8290'; ctx.fill(); ctx.stroke(); ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 10; ctx.fillStyle = '#ffd36b'; ell(-16 - Math.sin(now*0.05)*2, 0, 6, 3); ctx.fill(); }
+      else { ctx.shadowColor = p.c; ctx.shadowBlur = 16; ctx.fillStyle = p.c; ell(0, 0, 10 + Math.sin(now*0.04), 10); ctx.fill(); ctx.fillStyle = '#ffffff'; ell(1, -1, 4.5, 4.5); ctx.fill(); }
+      ctx.restore();
     } else if (p.kind === 'net') {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.strokeStyle = '#c99a5a'; ctx.lineWidth = 2;
       ell(0, 0, p.r, p.r*0.8); ctx.save(); ctx.clip();
@@ -4673,6 +4680,14 @@ function setHp(e){
     });
   });
 }
+function petShot(id){ // compagnons qui tirent de loin : drones des robots, esprits élémentaires, esprit des lichens, dalle de pierre
+  const F = droneKind(id), r = petRaceOf(id), role = PETROLE[id];
+  if (F) return F === 'b' || id === 'r_drone2' ? { st:'missile', c:'#ff9a3c', n:2, pk:'smoke', f:'Missiles' } : F === 's' ? { st:'orb', c:'#8fc0ff', pk:'spark', f:'Impulsion' } : F === 't' ? { st:'laser', c:'#ffe14a', n:1 } : { st:'laser', c:'#4be3ff', n:2 };
+  if (r === 'elem') return role === 'D' ? { st:'orb', c:'#5ab4ff', pk:'frost' } : role === 'S' ? { st:'orb', c:'#e8fbff', pk:'spark' } : { st:'orb', c:'#ff8a3c', pk:'fire' };
+  const cf = creatureForm(id); if (cf === 'sprite') return { st:'orb', c:'#9be15d', pk:'tox' }; if (cf === 'slab') return { st:'orb', c:'#a9a59d', pk:'smoke' };
+  return null;
+}
+function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (F ? (F === 't' ? 54 : F === 's' ? 36 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
 async function runTo(s, x, back){
   if (back) s.dir *= -1;
   await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
@@ -4763,6 +4778,21 @@ async function play(e){
     }
   } else if (e.k === 'pet') {
     const Pt = fs[e.a].pets[e.p]; if (!Pt) return;
+    const RG = petShot(Pt.id);
+    if (RG) { // tir à distance : le compagnon reste en place
+      await tween(Pt, { lean:-0.25, bite:1 }, 110);
+      const volley = RG.n || 1, fly1 = async (i) => {
+        const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx('swing');
+        await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : RG.st === 'missile' ? 380 : 300, RG.st === 'missile' ? 'in' : undefined);
+        PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 10, RG.pk === 'fire' ? 'fire' : RG.pk === 'frost' ? 'frost' : RG.pk === 'tox' ? 'tox' : 'spark', 4, 6, { max:380 }); ring(p.x, p.y, RG.st === 'missile' ? 60 : 34, RG.c, 4, 260);
+      };
+      for (let i = 0; i < volley - 1; i++) { fly1(i); await wait(130); }
+      await fly1(volley - 1);
+      outcome(Pt, D, e.h, e);
+      if (e.h.pheal) healFx(fs[e.a], e.h.pheal);
+      await tween(Pt, { lean:0, bite:0 }, 140, 'in'); await wait(120);
+      return;
+    }
     const back = Pt.hx;
     await runTo(Pt, D.x - Pt.dir*(BIGP.has(Pt.id) ? 62 : 44));
     await tween(Pt, { jump:BIGP.has(Pt.id) ? 10 : 26, lean:-0.4, bite:1 }, 130);
@@ -5435,7 +5465,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.110', b:'11/12 09:15' };
+const APP_VER = { v:'v1.111', b:'11/12 09:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
