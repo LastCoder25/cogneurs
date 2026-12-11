@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.201</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.202</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1237,7 +1237,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
         <span class="hint" id="hint" aria-live="polite">Démonstration en cours</span>
         <span class="grow"></span>
         <button type="button" id="spd" aria-label="Vitesse des combats ×1" title="Vitesse des combats (touche V)">×1</button>
-        <button type="button" id="skip" disabled>Passer</button>
+        <button type="button" id="skip" disabled title="Passe l’animation du combat (Espace) : disponible pendant un combat">Passer</button>
         <button type="button" id="apstop" hidden title="Arrêter la série après ce combat">⏹ Arrêter</button>
         <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Son" title="Son et vibrations">🔊</button>
       </div>
@@ -5780,8 +5780,8 @@ function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
     <div class="wbox"><span class="wk">UN NOUVEAU MONDE S’OUVRE</span><div class="wi" aria-hidden="true">${R.i}</div><h2 class="wn">${esc(R.n)}</h2><p class="wd">${esc(R.d)}</p>
     <ul class="wl"><li>🧬 Nouvelle race à la création d’un cogneur</li><li>⚔️ Des ${esc(rcName(k, 1))} dans tes combats</li>${(R.good || [])[3] || (R.good || [])[0] ? `<li>${esc((R.good[3] || R.good[0]))}</li>` : ''}</ul>
     <button type="button" class="go wgo">Découvrir</button></div>`;
-  document.body.appendChild(el); sfx('rare'); setTimeout(() => sfx('level'), 450);
-  const close = () => { if (!el.isConnected) return; el.classList.add('out'); document.removeEventListener('keydown', onk, true); setTimeout(() => { el.remove(); worldOn = false; refresh(); }, 350); };
+  document.body.appendChild(el); BG().forEach(x => { x.inert = true; }); sfx('rare'); setTimeout(() => sfx('level'), 450);
+  const close = () => { if (!el.isConnected) return; BG().forEach(x => { x.inert = !ovEl.hidden; }); el.classList.add('out'); document.removeEventListener('keydown', onk, true); setTimeout(() => { el.remove(); worldOn = false; refresh(); }, 350); };
   const onk = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
   document.addEventListener('keydown', onk, true); const bt = el.querySelector('.wgo'); bt.addEventListener('click', close); bt.focus({ preventScroll:true });
 }
@@ -5955,7 +5955,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.201', b:'11/12 23:08' };
+const APP_VER = { v:'v1.202', b:'11/12 23:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
