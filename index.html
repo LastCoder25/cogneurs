@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.119</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.120</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5564,7 +5564,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.119', b:'11/12 09:55' };
+const APP_VER = { v:'v1.120', b:'11/12 09:57' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7795,7 +7795,7 @@ function refRival(i, lvl){
   return REF.get(k);
 }
 function potential(b){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  const key = JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (POT.has(key)) return POT.get(key);
   const orig = Math.random; let w = 0;
   try { for (let i = 0; i < 50; i++) { const r = refRival(i, Math.max(1, b.lvl - 1 + (i % 3))); for (let k = 0; k < 10; k++) { Math.random = seeded(hash('duel' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
@@ -7805,7 +7805,7 @@ function potential(b){
 // « Surclasse son niveau » : victoires attendues contre des adversaires de référence deux niveaux au-dessus
 const OVR = new Map();
 function overRate(b){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
+  const key = JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (OVR.has(key)) return OVR.get(key);
   if (OVR.size > 300) OVR.clear();
   const orig = Math.random; let w = 0;
