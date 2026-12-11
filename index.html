@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.178</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.179</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4135,7 +4135,7 @@ function drawFighter(s, now){
   fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  arm(L.fem ? -15 : -10, s.armB - sway, false);
+  arm(L.fem ? -15 : -10, (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB) - sway, false); // arme à deux mains : la main libre suit le manche
   leg(9, -wk, false);
   // torse
   g.save(); g.translate(0, br*0.8);
@@ -5153,7 +5153,7 @@ function fxPost(e, D){
   if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
 }
 async function strike(A, D, h, fast, e){
-  await tween(A, { arm:-2.4, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
+  await tween(A, { arm:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
   await tween(A, { arm:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
   outcome(A, D, h, e);
   await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
@@ -5174,15 +5174,17 @@ async function shootArrow(A, D, h, e){
 async function throwStar(A, D, h, e){
   if (e.w === 'arc') return shootArrow(A, D, h, e);
   sfx('throw');
-  await tween(A, { arm:-2.6, lean:-0.2 }, 170);
-  const hd = handOf(A), boom = e.w === 'boomerang', p = { kind:boom ? 'boom' : 'star', x:hd.x, y:hd.y - 30, dir:A.dir }; PROJ.push(p);
-  tween(A, { arm:1.4, lean:0.25 }, 90, 'in');
+  const boom = e.w === 'boomerang', held = A.weapon;
+  await tween(A, { arm:-2.2, lean:-0.2 }, 170);
+  await tween(A, { arm:1.3, lean:0.2 }, 90, 'in'); // le geste part vers l'avant : le projectile quitte la main
+  const hd = handOf(A), p = { kind:boom ? 'boom' : 'star', x:hd.x + A.dir*30*A.k, y:hd.y + 4*A.k, dir:A.dir }; PROJ.push(p); A.weapon = null; // l'arme n'est plus en main pendant le vol
   const tx = h.r === 'dodge' ? D.x + A.dir*120 : D.x - A.dir*10;
   await tween(p, { x:tx, y:chest(D) }, h.r === 'dodge' ? 420 : 300, 'lin');
   PROJ.splice(PROJ.indexOf(p), 1);
   outcome(A, D, h, e);
   if (h.r === 'hit') burst(D.x, chest(D), 10, 'spark', 5, 3, { max:300 });
-  if (boom) { PROJ.push(p); await tween(p, { x:hd.x, y:hd.y - 50 }, 380, 'io'); PROJ.splice(PROJ.indexOf(p), 1); }
+  if (boom) { PROJ.push(p); const h2 = handOf(A); await tween(p, { x:h2.x + A.dir*30*A.k, y:h2.y + 4*A.k }, 380, 'io'); PROJ.splice(PROJ.indexOf(p), 1); }
+  A.weapon = held;
   await tween(A, { arm:0.35, lean:0 }, 200);
 }
 let logHook = () => {};
@@ -5207,7 +5209,7 @@ async function play(e){
     if (e.fast) { cast(A, 'Rafale', '#ff8a8a'); await wait(450); }
     if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(160); }
     else {
-      const gap = (W && W.reach ? 100 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
+      const gap = (W && W.reach ? 120 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
       await runTo(A, T.x - A.dir*gap);
       for (const h of e.hits) { await strike(A, T, h, e.fast, e); if (T.hp <= 0) break; if (e.fast) await wait(40); }
       if (e.c) { await wait(120); D.weapon = e.cw; text(D.x, chest(D) - 110, 'Riposte !', '#f2b33d', 20); await strike(D, A, e.c, false, e); }
@@ -5319,7 +5321,7 @@ async function play(e){
     tween(G, { dark:0 }, 450); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
   } else if (e.k === 'net') {
     cast(A, 'Filet', '#e0b27a');
-    await tween(A, { arm:-2.5, lean:-0.2 }, 200);
+    await tween(A, { arm:-2.15, lean:-0.2 }, 200);
     const h = handOf(A), p = { kind:'net', x:h.x, y:h.y - 40, r:8, rot:0 }; PROJ.push(p);
     tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
     const sx = p.x, sy = p.y, ex = D.x, ey = chest(D) - 20;
@@ -5331,7 +5333,7 @@ async function play(e){
     await tween(A, { arm:0.35, lean:0 }, 200); await wait(200);
   } else if (e.k === 'tornado') {
     cast(A, e.fn || 'Tornade', ({ fire:'#ff8a3c', bolt:'#c8b6ff', ice:'#9fe3ff', tox:'#9be15d' })[e.fx] || '#cfe8ef');
-    await tween(A, { arm:-2.6, armB:-2.6, lean:-0.1 }, 200);
+    await tween(A, { arm:-2.15, armB:-2.15, lean:-0.1 }, 200);
     tween(G, { dark:0.45 }, 300);
     const grp = [D, ...D.pets.filter(q => !q.dead)], gx0 = Math.min(...grp.map(q => q.x)), gx1 = Math.max(...grp.map(q => q.x)); // une seule tornade, au milieu de l'équipe visée
     const tors = [{ x:(gx0 + gx1)/2, y:D.y + 6, s:1 + Math.min(0.35, (gx1 - gx0)/400), sp:gx1 - gx0 }];
@@ -5358,7 +5360,7 @@ async function play(e){
     tween(G, { dark:0 }, 350); await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220); await wait(150);
   } else if (e.k === 'shout') {
     text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Cri de guerre !', '#ff8a8a', 28, 1200);
-    await tween(A, { arm:-2.6, armB:-2.6, sq:-0.08, lean:-0.15 }, 180);
+    await tween(A, { arm:-2.15, armB:-2.15, sq:-0.08, lean:-0.15 }, 180);
     for (let i = 0; i < 3; i++) setTimeout(() => ring(A.x + A.dir*20, chest(A) - 30, 170 + i*40, '#ff8a8a', 6, 520), i*120);
     shake(0.4); screenFlash('#ff8a8a', 0.15);
     await tween(D, { lean:0.3 }, 200); text(D.x, chest(D) - 90, `Frappe ${Math.round((1 - e.v)*100)}\u00a0% moins fort`, '#ff8a8a', 18, 1100);
@@ -5400,7 +5402,7 @@ async function play(e){
     T.x = x0; T.lean = 0; T.net = false; burst(T.x, chest(T), 24, 'rope', 4, 3, { max:800, g:0.15 }); await wait(250);
   } else if (e.k === 'bomb') {
     cast(A, e.fn || 'Bombe', e.fx === 'gas' ? '#c8e86a' : '#ff8a8a');
-    await tween(A, { arm:-2.6, lean:-0.2 }, 200);
+    await tween(A, { arm:-2.15, lean:-0.2 }, 200);
     const h = handOf(A), p = { kind:'bomb', x:h.x, y:h.y - 40, rot:0 }; PROJ.push(p);
     tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
     const sx = p.x, sy = p.y, ex = D.x - A.dir*10, ey = D.y - 14;
@@ -5915,7 +5917,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.178', b:'11/12 18:38' };
+const APP_VER = { v:'v1.179', b:'11/12 18:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
