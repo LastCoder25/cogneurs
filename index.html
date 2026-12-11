@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.172</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.173</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2022,12 +2022,13 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
     for (const dk in DUNBI) { const [ic, bt, pk] = DUNBI[dk];
       for (let t = 0; t < 5; t++) for (let i = 0; i < 3; i++) {
         const pool = R[pk], a = pool[(t + i) % pool.length], b2 = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1, bon = {}; bon[a] = bnA[t]*m(a); if (t >= 2) bon[b2] = (bon[b2] || 0) + [0, 0, 1, 2, 2][t]*m(b2);
-        let v = +(DUNBV[t]*(1 + 0.08*i)).toFixed(2), bh, bm, d;
+        let v = +(DUNBV[t]*(1 + 0.08*i)).toFixed(2), bh, bm, d, ef = bt;
+        if (bt === 'w' && i === 1) { ef = 'wc'; v = +DUNBV[t].toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +DUNBV[t].toFixed(2); } // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
           v = +DUNBV[t].toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
           d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`;
-        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[bt];
-        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:ic, bt, bv:v, bh, bm, d });
+        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[ef];
+        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:ef === 'wc' ? '🎯' : ef === 'wt' ? '⚡' : ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
 
@@ -2035,7 +2036,7 @@ const DUNIDS = DUNX.map(r => r.id);
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${n} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
 for (const r of DUNX) {
   const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
-  if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }
+  if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.ef || r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); r.c = Math.round(r.c*DUNSS); r.k = +(r.k*DUNSS).toFixed(2); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
@@ -2464,7 +2465,7 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
+  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt')) : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -2485,7 +2486,7 @@ function simulate(A, B){
       if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -2504,7 +2505,7 @@ function simulate(A, B){
   }
   function hitPet(a, p, w){
     if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.03, 0.45)) return { r:'dodge' };
-    const crit = rnd() < 0.08 + a.s.agi*0.012 + (w && SK[w].crit || 0);
+    const crit = rnd() < 0.08 + a.s.agi*0.012 + (w && SK[w].crit || 0) + (w ? bst(a.f, 'wc') : 0);
     const dmg = Math.max(1, Math.round(base(a, w)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
     const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
     const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
@@ -2727,7 +2728,7 @@ function simulateMelee(TA, TB){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
+  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt')) : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -2747,7 +2748,7 @@ function simulateMelee(TA, TB){
       if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -5904,7 +5905,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.172', b:'11/12 18:09' };
+const APP_VER = { v:'v1.173', b:'11/12 18:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7743,7 +7744,7 @@ const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,
 const DUNN = dk => dk.ult ? 6 : 8, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // niveaux de donjon (8, 6 pour l’Abîme) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', ac:'#e07a5f', sh:'Amélioration ou passif d’armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une amélioration d’une de tes armes, ou un passif qui renforce toutes ses armes. Les armes elles-mêmes viennent des niveaux du cogneur.', f:id => SK[id].dun === 'arme' },
+  { k:'arme', ac:'#e07a5f', sh:'Passifs qui renforcent les armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : uniquement des passifs qui renforcent toutes tes armes (dégâts, critiques, cadence de frappe). Les armes et leurs améliorations viennent des niveaux du cogneur.', f:id => SK[id].dun === 'arme' },
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
@@ -7830,17 +7831,10 @@ function curBox(b, rep){
 }
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
-function dunWpnUps(b, dk, offers){
-  if (dk.k !== 'arme' || raceOf(b) !== 'humain') return;
-  const ws = weaponsOf(b).filter(w => lvOf(b, w) < maxLv(w)); if (!ws.length) return;
-  const up = w => ({ t:'up', id:w, from:lvOf(b, w), to:Math.min(maxLv(w), lvOf(b, w) + (SK[w].two ? 2 : 1)) });
-  offers[0] = up(ws[0]); if (ws.length > 1) offers[1] = up(ws[1]);
-}
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
-  dunWpnUps(b, dk, offers);
   if (dk.k === 'bete') beteOffers(b, L, offers);
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return new Promise(res => {
@@ -8921,7 +8915,7 @@ function synTags(id){
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
   for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (!SK[id].evo && ['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
-  if (v.bst) { const n = v.bst.t === 'w' ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
+  if (v.bst) { const n = ['w', 'wc', 'wt'].includes(v.bst.t) ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t[0] === 'w' ? 'w' : v.bst.t]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
   return S;
