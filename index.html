@@ -1195,7 +1195,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.99</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.100</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5151,7 +5151,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.99', b:'11/12 07:58' };
+const APP_VER = { v:'v1.100', b:'11/12 08:06' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6537,7 +6537,7 @@ function friendHtml(){
 }
 function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3 === 2 ? 1 : 0)){
   const out = [b], orig = Math.random;
-  try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); out.push(makeRival(Math.max(1, lv(i)))); } }
+  try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); out.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
   finally { Math.random = orig; }
   return out;
 }
@@ -6807,7 +6807,7 @@ async function playRelay(team){
   const lv = team.map(x => x.lvl), orig = Math.random, me1 = { name:'Ton écurie', lvl:Math.round(lv.reduce((p, q) => p + q, 0)/n), members:team, isTeam:true }, field = [me1];
   try { Math.random = seeded(hash('relais' + wk + ':' + lv.join('-')));
     const names = TEAMN.slice().sort(() => rnd() - 0.5);
-    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)))); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/n), members:m, isTeam:true }); }
+    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/n), members:m, isTeam:true }); }
   } finally { Math.random = orig; }
   let best = [null, 0];
   const res = await runBracket({ b:me1, field, rule:null, key:'rl' + wk, title:'Tournoi relais', team:true,
@@ -6845,7 +6845,7 @@ async function playMeleeCup(team){
   const me1 = { name:'Ton écurie', lvl:avg, members:team, isTeam:true }, field = [me1];
   try { Math.random = seeded(hash('melee' + wk + ':' + lv.join('-')));
     const names = TEAMN.slice().sort(() => rnd() - 0.5);
-    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)))); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/5), members:m, isTeam:true }); }
+    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/5), members:m, isTeam:true }); }
   } finally { Math.random = orig; }
   let ren = 0;
   const res = await runBracket({ b:me1, field, rule:null, key:'ml' + wk, title:'Grande mêlée', team:true,
@@ -6871,7 +6871,7 @@ async function playEndurance(){
   if (!b || busy || b.pending || !unl('endur') || evToday() !== E || evDone(E, b) || !okL(b, 'endur')) return;
   b.evW = Object.assign({}, b.evW, { endur:wk }); stat('endur'); save();
   const orig = Math.random; let foes = [];
-  try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k))); } finally { Math.random = orig; }
+  try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k), rivalRace())); } finally { Math.random = orig; }
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, uc = 0, k = 0, stop = false;
   tourView = { endu:{ k:0, hp, mx, best:best0, foes } }; refresh();
