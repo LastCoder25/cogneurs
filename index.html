@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.179</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.180</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2292,7 +2292,7 @@ function blendRival(a, c){
 }
 // XP selon l'écart de réincarnations : autant de vies que toi = XP normale ; chaque vie de plus = +1 XP, chaque vie de moins = −1 XP (jamais sous 0).
 // En cas de défaite, seul un adversaire plus réincarné rapporte un petit plus (+1 XP par deux vies d'écart).
-const rcGap = (b, foe) => ((foe && foe.rc) || 0) - ((b && b.rc) || 0);
+const rcGap = (b, foe) => (foe && foe.lvl >= 50) ? ((foe.rc || 0) - ((b && b.rc) || 0)) : 0; // l'écart de vies ne joue qu'à partir du niveau 50 (les adversaires ne sont réincarnés qu'alors)
 const rcXp = (b, foe, win) => { const g = rcGap(b, foe); return win ? g : Math.max(0, Math.floor(g/2)); };
 function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
@@ -5917,7 +5917,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.179', b:'11/12 18:39' };
+const APP_VER = { v:'v1.180', b:'11/12 18:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
