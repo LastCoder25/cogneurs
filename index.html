@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.165</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.166</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2295,7 +2295,7 @@ const rcXp = (b, foe, win) => { const g = rcGap(b, foe); return win ? g : Math.m
 function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
-    return Math.max(0, g + rx + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0)); }
+    return Math.max(0, g + rx + (g > 0 && b.lvl < 30 ? parRk('xp') : 0) + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0)); }
   const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + rx + (sl >= 4 && d >= 1 ? 1 : 0);
 }
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
@@ -5742,10 +5742,11 @@ const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" 
 const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
 const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];
 const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], [75, 1500], [100, 2500]];
+const parRk = id => (st.par && st.par.buy && st.par.buy[id]) || 0;
 let renLog = [], renUps = [];
 function syncM(){ const m = unl('maitre'); if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); } }
 function addRen(v, why){
-  v = Math.round(v*(1 + 0.06*domLv('tro'))); if (!(v > 0)) return 0;
+  v = Math.round(v*(1 + 0.06*domLv('tro') + 0.05*parRk('ren'))); if (!(v > 0)) return 0;
   const n0 = tLv(); st.ren = (st.ren || 0) + v; renLog.push([v, why]);
   for (let n = n0 + 1, n1 = tLv(); n <= n1; n++) renUps.push(n);
   syncM(); return v;
@@ -5900,7 +5901,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.165', b:'11/12 17:54' };
+const APP_VER = { v:'v1.166', b:'11/12 17:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6681,7 +6682,7 @@ function ficheHtml(){
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
-    <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}<button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
+    <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}${b.lvl >= LVMAX ? `<button type="button" id="apo" class="small go">🌟 Apothéose · +${parPts(b)} Paragon</button>` : ''}<button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
 </div>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
@@ -6757,12 +6758,13 @@ function pantheonHtml(){
   const P = st.pantheon, got = ACH.filter(a => st.ach[a[0]]).length;
   const achBox = `<div class="box row sp" style="flex-wrap:wrap;gap:8px"><span><b>🏅 Succès ${got}/${ACH.length}</b> <span class="small dim">· Codex ${IDS.filter(id => st.got[id]).length}/${IDS.length}</span></span><button type="button" id="toprog">Voir succès et Codex</button></div>`;
   const lives = st.roster.filter(x => x.lives && x.lives.length).map(x => `<div class="box"><h3 style="margin:0 0 4px">✦ ${esc(x.name)} <span class="small dim">vie n°${(x.rc || 0) + 1} en cours</span></h3><p class="small dim" style="margin:0">${x.lives.map((v, i) => `Vie ${i + 1} : niveau ${v.lvl}`).join(' · ')}</p></div>`).join('');
-  if (!P.length) return `<p class="dim">Aucun souvenir pour l’instant. Les cogneurs que tu supprimes, et les vies de ceux qui se réincarnent, laissent leur trace ici, au Panthéon.</p>${lives}${achBox}`;
+  if (!P.length) return `${parHtml()}<p class="dim">Aucun souvenir pour l’instant. Les cogneurs que tu supprimes, et les vies de ceux qui se réincarnent, laissent leur trace ici, au Panthéon.</p>${lives}${achBox}`;
   const best = Math.max(...P.map(h => h.best || h.lvl || 1)), ser = Math.max(0, ...P.map(h => h.bws || 0)), wins = P.reduce((t, h) => t + (h.w || 0), 0), heirs = P.filter(h => h.heir).length;
   return `<div class="rec"><div><span class="rv">${best}</span><span class="rl2">Meilleur niveau</span></div><div><span class="rv">${ser || '–'}</span><span class="rl2">Plus longue série</span></div><div><span class="rv">${fr(wins)}</span><span class="rl2">Victoires au total</span></div></div>
     <p class="small dim">${P.length} cogneur${P.length > 1 ? 's' : ''} au Panthéon${heirs ? ` · dont ${heirs} avec un héritage` : ''}.</p>
+    ${parHtml()}
     ${P.map((h,i) => `<div class="hof"><canvas data-h="${i}" width="96" height="96"></canvas>
-    <div><h3>${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
+    <div><h3>${h.leg ? '🌟 ' : ''}${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
     <details class="fdet"><summary>${h.sk.length} compétence${h.sk.length > 1 ? 's' : ''}</summary><div class="chips" style="margin-top:4px">${h.sk.map(id => chip(id, lvOf(h, id), h)).join('')}</div></details>
     <p class="small dim" style="margin-top:4px">${h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
     ${lives}${achBox}`;
@@ -6895,6 +6897,12 @@ function bindSide(R = bodyEl){
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
   const rcb = R.querySelector('#rcbtn'); if (rcb) rcb.addEventListener('click', () => { const b = me(); if (b) doReincarnate(b); });
+  const apb = R.querySelector('#apo'); if (apb) apb.addEventListener('click', () => {
+    if (busy) { apb.textContent = 'Attends la fin du combat'; return; }
+    const b = me(); if (!b || b.lvl < LVMAX) return;
+    askSure(apb, `Confirmer : ${b.name} entre dans la légende (il quitte l’écurie, +${parPts(b)} Paragon, +3000 Renommée)`, async () => { await farewellFx(b); apotheose(b); });
+  });
+  R.querySelectorAll('[data-par]').forEach(bt => bt.addEventListener('click', () => { if (parBuy(bt.dataset.par)) { if (!ovEl.hidden) openInfo('pan'); else refresh(); } }));
   const dl = R.querySelector('#delfig');
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
@@ -7321,7 +7329,8 @@ function ruled(f, r){
 }
 const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend feu` : ''}${e.tx ? `, ${d} est empoisonné` : ''}${e.sn ? `, ${d} est assommé` : ''}`;
 const tbTitle = k => 'Tombeur : ' + TWBOSS[(k - 1) % 10];
-const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : '', h.tw && h.tw.boss ? `🏅 ${tbTitle(h.tw.boss)}` : ''].filter(Boolean).join(' · ');
+const LVT = [[100, 'Légende vivante'], [90, 'Champion'], [70, 'Grand maître'], [50, 'Maître'], [30, 'Vétéran']], lvTitle = h => { const L = Math.max(h.best || 0, h.lvl || 0), t = LVT.find(x => L >= x[0]); return t ? '🎖️ ' + t[1] : ''; };
+const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : '', h.tw && h.tw.boss ? `🏅 ${tbTitle(h.tw.boss)}` : '', lvTitle(h)].filter(Boolean).join(' · ');
 function friendHtml(){
   const can = !busy && me() && !me().pending;
   return `<details class="box"><summary>Défier le cogneur d’un ami</summary>
@@ -7890,7 +7899,7 @@ function dunHtml(){
 // Les adversaires sont des cogneurs de plus en plus réincarnés, calibrés sur ton cogneur réel : l'étage atteint mesure sa vraie force.
 // Un boss garde chaque dixième étage.
 const TOWMIN = 50, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
-const twDone = x => x.twDay === today(), twBoss = F => F % 10 === 0, twBest = x => (x.tw && x.tw.best) || 0;
+const twDone = x => x.twDay === today() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0, twBest = x => (x.tw && x.tw.best) || 0;
 const twP = F => Math.max(0.04, 0.82*Math.pow(0.94, F - 1))*(twBoss(F) ? 0.7 : 1); // chances visées à l'étage F
 const twRen = F => 8*F + (twBoss(F) ? 40*F : 0);
 function towerFoe(b, F){
@@ -7916,7 +7925,7 @@ function twAsk(b, F, ren, foe){
 }
 async function playTower(b){
   if (!b || busy || b.pending || b.lvl < TOWMIN || twDone(b)) return;
-  b.twDay = today(); b.tw = Object.assign({ best:0, runs:0, boss:0 }, b.tw); b.tw.runs++; stat('tower'); save();
+  b.twN = (b.twDay === today() ? (b.twN || 1) : 0) + 1; b.twDay = today(); b.tw = Object.assign({ best:0, runs:0, boss:0 }, b.tw); b.tw.runs++; stat('tower'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   let F = 0, xp = 0, ren = 0; const log = []; let lost = null;
   for (;;) {
@@ -8793,6 +8802,24 @@ async function doReincarnate(b){
   const nb = reincarnate(b, k); if (!nb) return;
   refresh(); toast(`✦ ${nb.name} renaît (vie n°${nb.rc + 1}) : +${nb.rbon} à chaque statistique en tout.`);
 }
+// ---------- Apothéose : un cogneur de niveau 100 entre dans la légende ; ses vies deviennent des points de Paragon (arbre de l'écurie) ----------
+const PAR = [
+  { id:'ren', i:'👑', n:'Prestige', d:'+5 % de Renommée gagnée par rang', max:5, cost:[1, 2, 3, 4, 5] },
+  { id:'xp', i:'📖', n:'Ferveur', d:'+1 XP par victoire pour les cogneurs sous le niveau 30', max:2, cost:[2, 4] },
+  { id:'tw', i:'🗼', n:'Assaut', d:'+1 ascension de la Tour par jour et par cogneur', max:2, cost:[3, 6] }
+];
+const parPts = b => 3 + 2*(b.rc || 0), parLeft = () => (st.par && st.par.pts) || 0;
+const parBuy = id => { const d = PAR.find(x => x.id === id), r = parRk(id); if (!d || r >= d.max || parLeft() < d.cost[r]) return false; st.par.pts -= d.cost[r]; st.par.buy = Object.assign({}, st.par.buy, { [id]:r + 1 }); save(); return true; };
+function apotheose(b){
+  const i = st.roster.indexOf(b); if (i < 0 || b.lvl < LVMAX) return;
+  const pts = parPts(b); st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts += pts; st.par.n++;
+  st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), rc:b.rc || 0, leg:1, tw:b.tw });
+  st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat';
+  addRen(3000, `Apothéose de ${b.name}`); stat('legends'); save(); refresh(); if (!st.roster.length) demoLoop();
+  toast(`🌟 ${b.name} entre dans la légende : +${pts} point${pts > 1 ? 's' : ''} de Paragon.`);
+  return pts;
+}
+const parHtml = () => !(st.par && st.par.n) ? '' : `<div class="box"><h3 style="margin:0 0 4px">🌟 Paragon <span class="small dim">· ${st.par.n} légende${st.par.n > 1 ? 's' : ''} · <b>${parLeft()}</b> point${parLeft() > 1 ? 's' : ''}</span></h3>${PAR.map(d => { const r = parRk(d.id), full = r >= d.max, c = full ? 0 : d.cost[r]; return `<div class="row sp" style="gap:8px;margin:6px 0"><span class="small"><b>${d.i} ${d.n}</b> ${'●'.repeat(r)}${'○'.repeat(d.max - r)}<br><span class="dim">${d.d}</span></span><button type="button" class="small" data-par="${d.id}"${full || parLeft() < c ? ' disabled' : ''}>${full ? 'Max' : `${c} pt${c > 1 ? 's' : ''}`}</button></div>`; }).join('')}</div>`;
 // suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
   const i = st.roster.indexOf(b); if (i < 0) return;
