@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.187</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.188</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5941,7 +5941,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.187', b:'11/12 22:30' };
+const APP_VER = { v:'v1.188', b:'11/12 22:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6839,6 +6839,7 @@ function rulesHtml(){
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
+      <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
       <li><b>Armes</b> : l’humain a <b>deux mains</b> : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, il en prend une au hasard. Les autres races cumulent leurs armes et gagnent un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
@@ -8499,7 +8500,7 @@ const WELC = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
-  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique.'],
+  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu en as 1 au départ, et davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
