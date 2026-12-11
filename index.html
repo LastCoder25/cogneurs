@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.154</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.155</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1546,8 +1546,8 @@ const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) 
 const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
 const gCount = (b, id, c) => gPicks(b, id).split(c).length - 1;
 const gOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
-  for (const id of b.sk) { const c = gCat(id); if (!c || lvOf(b, id) < maxLv(id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); }
-  return null; };
+  const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || lvOf(b, id) < maxLv(id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
+  if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
 const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; return b.rk && b.rk[id] && gCat(id) === 's' ? r*(1 + 0.12*gCount(b, id, 'a')) : r; };
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
@@ -1701,7 +1701,7 @@ const RACES = {
     st:{ hp:[-0.76, '−38 %'], str:[-1, '0'], mag:[0.3, '+1'] }, good:['🔮 Toute sa puissance est dans la Magie','🌀 Orbe d’énergie : son attaque de base ne dépend que de la Magie','✨ Toute la magie élémentaire : feu, givre, éclair, poison, météore…','🕯️ Des esprits élémentaires comme compagnons'], bad:['💪 Aucune Force : pas d’armes de corps à corps ni de Force de taureau','🛡️ Très fragile : −38 % de vie'], t:[],
     ok:['feu','givre','eclair','poison','tornade','temps','meteore','bombe','pyro','phenix','u_jugement','u_pluie','u_zero','u_phenix','u_mur'] },
   golem:{ n:'Golem', i:'🗿', lvl:25, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.15, spm:0.7, dm:0.76, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
-    st:{ hp:[0.6, '+25 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
+    st:{ hp:[0.6, '+15 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
 };
 const RCOMMON0 = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
@@ -5879,7 +5879,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.154', b:'11/12 16:32' };
+const APP_VER = { v:'v1.155', b:'11/12 16:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6761,6 +6761,7 @@ function rulesHtml(){
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver votre historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
+      <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
