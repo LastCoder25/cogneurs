@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.153</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.154</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1515,7 +1515,7 @@ const UCH = { hit:22, crit:32, spell:26, taken:15, avoid:9, full:100 }; // rempl
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
-const wlv = (f, w) => { const L = lvOf(f, w) - 1; return SK[w] && SK[w].two ? L*0.4 : L; }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
+const wlv = (f, w) => { const L = lvOf(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 // Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
@@ -1535,7 +1535,21 @@ const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') re
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
 const qOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
   if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 25) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
-const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f]; return q ? q.v(v, b.qevo[id].af) : v; };
+// Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 95.
+// Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
+const GRT = [8, 25, 45, 70, 95];
+const GRM = { s:{ a:['Puissance', 'Dégâts +12 %.'], b:['Concentration', '+1 Magie et +1 Vitesse.'] },
+  p:{ a:['Robustesse', '+12 PV.'], b:['Aplomb', '+1 Force et +1 Agilité.'] },
+  w:{ a:['Maîtrise', 'L’arme gagne un demi-niveau de puissance.'], b:['Prise ferme', '+1 Force et +1 Vitesse.'] } };
+const gCat = id => { const v = SK[id]; if (!v || v.ult || v.pet || v.race || v.syn || !(UPG[id] || isWpn(id)) || TECHEV.includes(id) || PETROLE[id]) return null; if (isWpn(id)) return 'w'; if (v.k === 'Sort' || v.k === 'Technique') return 's'; if (v.k === 'Passif' || v.k === 'Booster') return 'p'; return null; };
+const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) && !SK[id].evo) return null; if (QEVO[id]) return b.qevo && b.qevo[id] && b.qevo[id].af ? 2 : null; return SK[id].evo ? 1 : 0; };
+const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
+const gCount = (b, id, c) => gPicks(b, id).split(c).length - 1;
+const gOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
+  for (const id of b.sk) { const c = gCat(id); if (!c || lvOf(b, id) < maxLv(id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); }
+  return null; };
+const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; return b.rk && b.rk[id] && gCat(id) === 's' ? r*(1 + 0.12*gCount(b, id, 'a')) : r; };
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v; }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(SK[w].dmg*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
@@ -2236,6 +2250,7 @@ function statParts(b){
     for (const [k, f] of [['str',0.9],['agi',0.9],['spd',0.7],['mag',0.9]]) add(k, 'immortel', Math.max(1, Math.round(P[k].total*(f + (k === 'spd' ? 0.05 : 0.03)*Li))) - P[k].total);
   }
   for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = (1 + 0.5*(bl(id) - 1))*DUNSB; for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
+  if (b.rk) for (const id of b.sk) { const c = gCat(id), pk = c && gPicks(b, id); if (!pk) continue; for (const ch of pk) { if (ch === 'a') { if (c === 'p') add('hp', id, 12); } else if (c === 's') { add('mag', id, 1); add('spd', id, 1); } else if (c === 'p') { add('str', id, 1); add('agi', id, 1); } else { add('str', id, 1); add('spd', id, 1); } } }
   return P;
 }
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
@@ -2301,7 +2316,7 @@ function levelChoices(b, n = 2){
     else out.push(doubleStat(b));
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b)) : (qOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
+  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   out.push(singleStat(b));
   RB = 0;
   return out.sort(() => rnd() - 0.5);
@@ -2309,8 +2324,9 @@ function levelChoices(b, n = 2){
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
-    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.qevo) delete b.qevo[o.rep]; }
+    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.qevo) delete b.qevo[o.rep]; if (b.rk) delete b.rk[o.rep]; }
   if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
+  else if (o.t === 'grk') { b.rk = Object.assign({}, b.rk); b.rk[o.id] = gPicks(b, o.id) + o.v; }
   else if (o.t === 'qev') { b.qevo = Object.assign({}, b.qevo); b.qevo[o.id] = Object.assign({}, b.qevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'pev') { b.pevo = Object.assign({}, b.pevo); b.pevo[o.id] = Object.assign({}, b.pevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'tev') { b.timb = Object.assign({}, b.timb); b.timb[o.id] = Object.assign({}, b.timb[o.id], { [o.step]:o.v }); }
@@ -2321,6 +2337,7 @@ function apply(b, o){
 }
 function cardInfo(o){
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'grk') { const v = SK[o.id], m = GRM[o.cat][o.v]; return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
   if (o.t === 'pev') { const v = SK[o.id], ro = PETROLE[o.id], F = PFORM[ro], pe = o.pe || {}, kk = `${v.k} · évolution`;
     if (o.step === 'f') return { k:kk, n:petName(o.id, { f:o.v }), d:`${F[o.v][0]} : ${F[o.v][1]}`, c:v.c, r:2 };
@@ -5838,7 +5855,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.kn = cleanKn(b.kn, b.sk);
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk);
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
@@ -5862,7 +5879,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.153', b:'11/12 16:25' };
+const APP_VER = { v:'v1.154', b:'11/12 16:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6297,7 +6314,7 @@ logHook = e => {
 };
 
 // ---------- morceaux d'interface ----------
-const chip = (id, lv, f) => SK[id] ? `<span class="chip r${rarOf(id)}" title="${RAR[rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : f && f.qevo && f.qevo[id] ? qName(id, f.qevo[id]) : SK[id].n)}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
+const chip = (id, lv, f) => SK[id] ? `<span class="chip r${rarOf(id)}" title="${RAR[rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : f && f.qevo && f.qevo[id] ? qName(id, f.qevo[id]) : SK[id].n)}${f && f.rk && f.rk[id] ? ` <span style="color:var(--gold)">✦${f.rk[id].length}</span>` : ''}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
 function meter(v, max, c){ return `<div class="meter"><i style="width:${clamp(v/max*100,4,100)}%;background:${c}"></i></div>`; }
 const dots = n => `<span class="dots" title="Défaites d’affilée : ${n} sur ${RETN}">${[0,1,2,3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function portrait(c, b, k){
@@ -8136,7 +8153,7 @@ function power(b){
   const e = eff(b); let v = e.hp*0.5 + (e.str + (e.mag || 0))*4 + e.agi*3 + e.spd*3;
   for (const id of new Set(b.sk)) { const x = SK[id]; if (!x) continue; const L = lvOf(b, id), r = Math.max(0, rarOf(id));
     if (isPet(id)) { const q = petStats(b, id); v += q.hp*0.25 + q.dmg*4 + 6*L; } else if (isWpn(id)) v += wDmg(b, id)*3 + 6*r*L; else v += (8 + 6*r)*L; }
-  for (const k of ['timb', 'pevo', 'qevo']) for (const id of Object.keys(b[k] || {})) v += 12*Object.keys(b[k][id]).length;
+  for (const k of ['timb', 'pevo', 'qevo', 'rk']) for (const id of Object.keys(b[k] || {})) v += 12*Object.keys(b[k][id]).length;
   v += 10*(Object.keys(b.imb || {}).length + Object.keys(b.pimb || {}).length);
   return Math.round(v);
 }
@@ -8630,7 +8647,7 @@ function reincarnate(b, keep){
   const card = S >= 1 && keep && keep.card && b.sk.includes(keep.card) ? keep.card : null, pet = S >= 4 && keep && keep.pet && b.sk.includes(keep.pet) ? keep.pet : null;
   const old = { lv:b.lv || {}, timb:b.timb || {}, qevo:b.qevo || {}, pevo:b.pevo || {}, pimb:b.pimb || {} };
   for (const id of petsOf(b)) if (id !== pet) petStash(b, id); // les autres familiers rejoignent le Chenil
-  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
+  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
     hp:f.hp + B*3, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
   for (const q of ['str', 'agi', 'spd', 'mag']) nb[q] = no.includes(q) ? 0 : f[q] + B;
   nb.mag = no.includes('mag') ? 0 : f.mag + B;
@@ -8774,7 +8791,7 @@ function sageHtml(b){
   return `<div class="sage"><button type="button" id="sage" ${used ? 'disabled' : ''}>🧙 Consulter le vieux maître</button><span class="small dim">${used ? 'Revient demain.' : 'Estime le potentiel de chaque carte (1×/jour).'}</span></div>`;
 }
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
-const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function potDelta(b, o){
   const c = potClone(b);
   apply(c, o); return potential(c) - potential(b);
@@ -8910,7 +8927,7 @@ function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');
   burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); ring(s.x, GY, 150, '#f2b33d', 8, 600); banner('Niveau ' + me().lvl);
   hint.textContent = 'Niveau supérieur : choisis une carte';
-  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' || o.t === 'qev' ? cardInfo(o).r : -1));
+  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' || o.t === 'qev' || o.t === 'grk' ? cardInfo(o).r : -1));
   if (top >= 2) { sfx('rare');
     const R = RAR[top]; setTimeout(() => banner(top === 4 ? 'Carte légendaire !' : top === 3 ? 'Carte épique !' : 'Carte rare !', R.c), 700);
     screenFlash(R.c, top === 4 ? 0.55 : 0.3); shake(top === 4 ? 0.8 : 0.4);
@@ -9013,14 +9030,14 @@ async function sbSession(){
   if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
   return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
 }
-const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
 // Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
 function cleanFoe(c){
   const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
   const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
   const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
   const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
-  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cleanTimb(c.timb), pevo:cleanPevo(c.pevo), qevo:cleanQevo(c.qevo),
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cleanTimb(c.timb), pevo:cleanPevo(c.pevo), qevo:cleanQevo(c.qevo), rk:cleanRk(c.rk),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
     look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
 }
