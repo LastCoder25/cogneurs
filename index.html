@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.177</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.178</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2322,6 +2322,14 @@ function levelChoices(b, n = 2){
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
+  }
+  // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (ses niveaux repartent à 1) : on peut changer d'arme si elle ne convient pas
+  if (rc === 'humain' && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.16)) {
+    const ows = weaponsOf(b); if (ows.length) {
+      const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
+      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(b.lvl % 5 === 0 ? 2 : 0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
+      const i = id ? out.findIndex(o => o.t === 'st2') : -1; if (i >= 0) { seen.add(id); out[i] = { t:'sk', id, rep }; }
+    }
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
@@ -5678,7 +5686,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
 ];
 for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place humaine`, `Tu peux avoir ${n} cogneurs humains en même temps (5 places au maximum par race).`]);
-for (const [k, r] of Object.entries(RACES)) if (k !== 'humain' && r.ready) UNL.push([r.lvl, 'race_' + k, `Race : ${r.n}`, `${r.i} Nouvelle race à la création d’un cogneur : ${r.d} Cartes, sorts et héritage à part.`]);
+for (const [k, r] of Object.entries(RACES)) if (k !== 'humain' && r.ready) UNL.push([r.lvl, 'race_' + k, `Race : ${r.n}`, `${r.i} Nouvelle race à la création d’un cogneur : ${r.d} Cartes et sorts à part.`]);
 UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
@@ -5907,7 +5915,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.177', b:'11/12 18:36' };
+const APP_VER = { v:'v1.178', b:'11/12 18:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6382,7 +6390,7 @@ cv.addEventListener('click', ev => {
 function renderTop(){
   const hb = $('#ecu'); hb.disabled = !!(busy && st.roster.length);
   const L = renLv();
-  tkEl.innerHTML = `<button type="button" class="tic" data-info="pan" aria-label="Panthéon : ${st.pantheon.length} retraité${st.pantheon.length > 1 ? 's' : ''}" title="Panthéon">🏛️</button><button type="button" class="tic" data-info="regles" aria-label="Règles du jeu" title="Règles">📜</button><button type="button" class="tic" id="onb" aria-label="Classement en ligne" title="Classement en ligne">🌐</button><button type="button" class="trn" id="trn" aria-label="Entraîneur niveau ${L.n}, ${L.into} sur ${L.need} de Renommée. Voir ta progression, tes succès et le Codex" title="Niveau d’entraîneur : Renommée, succès, Codex"><span class="trl"><span class="trv"><small>Entraîneur</small><span class="nvw">Niveau</span></span><b class="num">${L.n}</b></span><i class="trb"><i style="width:${Math.round(100*L.into/L.need)}%"></i></i></button>${st.test ? '<span class="small">Mode dév.</span>' : ''}`;
+  tkEl.innerHTML = `<button type="button" class="tic" data-info="pan" aria-label="Panthéon : ${st.pantheon.length} souvenir${st.pantheon.length > 1 ? 's' : ''}" title="Panthéon">🏛️</button><button type="button" class="tic" data-info="regles" aria-label="Règles du jeu" title="Règles">📜</button><button type="button" class="tic" id="onb" aria-label="Classement en ligne" title="Classement en ligne">🌐</button><button type="button" class="trn" id="trn" aria-label="Entraîneur niveau ${L.n}, ${L.into} sur ${L.need} de Renommée. Voir ta progression, tes succès et le Codex" title="Niveau d’entraîneur : Renommée, succès, Codex"><span class="trl"><span class="trv"><small>Entraîneur</small><span class="nvw">Niveau</span></span><b class="num">${L.n}</b></span><i class="trb"><i style="width:${Math.round(100*L.into/L.need)}%"></i></i></button>${st.test ? '<span class="small">Mode dév.</span>' : ''}`;
   tkEl.querySelector('#trn').addEventListener('click', () => { if (!busy || !st.roster.length) openProg(); });
   tkEl.querySelector('#onb').addEventListener('click', () => { if (!busy || !st.roster.length) openOnline(); });
   tkEl.querySelectorAll('[data-info]').forEach(bt => bt.addEventListener('click', () => { if (!busy || !st.roster.length) openInfo(bt.dataset.info); }));
@@ -6767,12 +6775,12 @@ function pantheonHtml(){
   if (!P.length) return `${parHtml()}<p class="dim">Aucun souvenir pour l’instant. Les cogneurs que tu supprimes, et les vies de ceux qui se réincarnent, laissent leur trace ici, au Panthéon.</p>${lives}${achBox}`;
   const best = Math.max(...P.map(h => h.best || h.lvl || 1)), ser = Math.max(0, ...P.map(h => h.bws || 0)), wins = P.reduce((t, h) => t + (h.w || 0), 0), heirs = P.filter(h => h.heir).length;
   return `<div class="rec"><div><span class="rv">${best}</span><span class="rl2">Meilleur niveau</span></div><div><span class="rv">${ser || '–'}</span><span class="rl2">Plus longue série</span></div><div><span class="rv">${fr(wins)}</span><span class="rl2">Victoires au total</span></div></div>
-    <p class="small dim">${P.length} cogneur${P.length > 1 ? 's' : ''} au Panthéon${heirs ? ` · dont ${heirs} avec un héritage` : ''}.</p>
+    <p class="small dim">${P.length} cogneur${P.length > 1 ? 's' : ''} au Panthéon.</p>
     ${parHtml()}
     ${P.map((h,i) => `<div class="hof"><canvas data-h="${i}" width="96" height="96"></canvas>
     <div><h3>${h.leg ? '🌟 ' : ''}${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
     <details class="fdet"><summary>${h.sk.length} compétence${h.sk.length > 1 ? 's' : ''}</summary><div class="chips" style="margin-top:4px">${h.sk.map(id => chip(id, lvOf(h, id), h)).join('')}</div></details>
-    <p class="small dim" style="margin-top:4px">${h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
+    <p class="small dim" style="margin-top:4px">${h.leg ? 'Entré' + (h.look && h.look.fem ? 'e' : '') + ' dans la légende' : h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
     ${lives}${achBox}`;
 }
 const KPL = { Sort:'Sorts', Technique:'Techniques', Passif:'Passifs', Booster:'Boosters', Arme:'Armes', Animal:'Animaux', Ultime:'Ultimes' };
@@ -6919,7 +6927,7 @@ function bindSide(R = bodyEl){
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
     const b = me(); if (!b) return;
-    askSure(dl, `Confirmer : supprimer ${b.name} (trace au Panthéon, ni héritage ni Renommée)`, async () => { await farewellFx(b); deleteFighter(b); });
+    askSure(dl, `Confirmer : supprimer ${b.name} (une trace reste au Panthéon, sans Renommée)`, async () => { await farewellFx(b); deleteFighter(b); });
   });
   const rs = R.querySelector('#reset');
   if (rs) rs.addEventListener('click', () => {
@@ -8418,7 +8426,7 @@ function statsPage(){
   return `${seas}<div class="stg">${T('⚔️', N.toLocaleString('fr-FR'), 'combats joués', '#c0392b')}${T('🏅', N ? Math.round(100 * W / N) + ' %' : '–', 'de victoires', '#d9a227')}${T('🔥', best, 'meilleure série', '#e07b39')}${T('⭐', top || '–', 'niveau max atteint', '#3d8b40')}${T('🏆', g('tourW'), 'tournois gagnés', '#2e6fb3')}${T('🕳️', g('dun'), 'donjons tentés', '#8e44ad')}${T('📜', g('quests'), 'défis terminés', '#16717a')}${T('📚', Math.round(100 * got / U.length) + ' %', 'du Codex', '#b03a6f')}</div>
     <h3 class="kd">Meilleurs cogneurs <span class="small dim">victoires</span></h3>${rank.length ? `<ol class="strk">${rank.map((b, i) => `<li><span class="stn">${i + 1}</span><span class="stnm"><b>${esc(b.name)}</b><small>niv. ${st.pantheon.includes(b) ? b.best || b.lvl : b.lvl}${st.pantheon.includes(b) ? ' · retraité' : ''}</small></span><span class="stv">${b.w || 0} V <span class="dim">/ ${b.l || 0} D</span></span></li>`).join('')}</ol>` : '<p class="small dim">Aucun combat pour l’instant.</p>'}
     <h3 class="kd">Donjons <span class="small dim">meilleur niveau réussi</span></h3><div class="stdj">${rr.map(([d, v]) => `<span class="rzp">${d.i} ${d.k === 'ult' ? 'Abîme' : d.n.replace('Donjon des ', '')} <b>${v || '–'}</b></span>`).join('')}</div>
-    <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} retraité${st.pantheon.length > 1 ? 's' : ''}. Combats revus : ${g('replays')}.</p>`;
+    <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} souvenir${st.pantheon.length > 1 ? 's' : ''} au Panthéon. Combats revus : ${g('replays')}.</p>`;
 }
 const dunBestAll = k => Math.max(0, ...[...st.roster, ...st.pantheon].map(b => (b.dunP && b.dunP[k]) || 0));
 function codexPage(){
@@ -8464,14 +8472,11 @@ const WELC = () => [
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
   ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique.'],
-  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu peux en avoir 3 dès le départ, et plus en montant de niveau d’entraîneur.`],
+  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu en as 1 au départ, et davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
-  ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
+  ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire (pour la réincarnation). Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
-  ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
-  ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : un sort, une compétence, un animal… ou un <b>passif</b> qui renforce toute une catégorie (le donjon des armes ne donne que des passifs d’armes). Dès le <b>niveau 5</b> du cogneur (10 pour l’abîme des ultimes). Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé</b> du jour, et 6 h sans jeton dans l’abîme des ultimes.'],
-  ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
+  ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Tout est expliqué dans les <b>Règles</b> 📜.'],
   ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation et endgame', 'Vers le <b>niveau 50</b>, tu croises des adversaires déjà <b>réincarnés</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
