@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.116</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.117</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1333,7 +1333,8 @@ const BIGP = new Set(['ours', 'grizzly']);
 const petHp = (f, id) => Math.round(SK[id].pet.hp*(id === 'grizzly' && f.sk.includes('colosse') ? 1.5 : 1)*(['chien','panthere','chat'].every(k => f.sk.includes(k)) ? 1.8 : 1));
 // Les familiers suivent le cogneur : une part de ses PV et de son coup de base, d’autant plus grande que le familier est rare (et qu’il a d’étoiles)
 const PSH = { h:[0.03, 0.06, 0.10, 0.15, 0.22], d:[0.03, 0.05, 0.08, 0.12, 0.18], st:[1, 1.25, 1.5] };
-const petShare = (f, e, id) => { const r = rarOf(id), m = PSH.st[Math.min(2, lvOf(f, id) - 1)] || 1; return { h:Math.round(e.hp*PSH.h[r]*m), d:(3 + atwOf(f, e)*1.2)*PSH.d[r]*m }; };
+const PROLE = { A:{ h:0.6, d:1.5 }, D:{ h:1.6, d:0.5 }, S:{ h:0.8, d:0.7 } }; // attaque : fragile mais mord fort ; défense : encaisse mais frappe peu ; soutien : entre les deux
+const petShare = (f, e, id) => { const r = rarOf(id), m = PSH.st[Math.min(2, lvOf(f, id) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; return { h:Math.round(e.hp*PSH.h[r]*m*ro.h), d:(3 + atwOf(f, e)*1.2)*PSH.d[r]*m*ro.d }; };
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
 const wLine = id => `+${SK[id].dmg} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
@@ -5551,7 +5552,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.116', b:'11/12 09:49' };
+const APP_VER = { v:'v1.117', b:'11/12 09:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
