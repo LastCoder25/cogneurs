@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.108</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.109</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3035,22 +3035,55 @@ const PETK = { chien:0.52, chien2:0.6, chien3:0.46, panthere:0.64, ours:0.82, ch
 const PETT = { chien:'dog', chien2:'goat', chien3:'fox', panthere:'wolf', ours:'boar', chat:'cat', grizzly:'bear', biche:'deer', ...Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p'), RGEN.filter(r => r.kind === 'p')).filter(r => r.t).map(r => [r.id, r.t])) };
 const PETC = Object.fromEntries(RPETS.concat(DUNX.filter(r => r.kind === 'p'), RGEN.filter(r => r.kind === 'p')).filter(r => r.cl).map(r => [r.id, r.cl]));
 const RPETD = { r_drone:'a', r_drone2:'b', r_bouclier:'s', r_leurre:'t' };
+const DRAC = ['#4be3ff', '#7dff8a', '#ffe14a', '#ff9a3c', '#ff5ad8']; // couleur du voyant par rareté
+const petRaceOf = id => (SK[id] && SK[id].race) || null;
+function droneKind(id){ // tout compagnon de robot est un drone volant : attaque, bouclier ou sonde selon son rôle
+  if (RPETD[id]) return RPETD[id];
+  if (petRaceOf(id) !== 'robot') return null;
+  const t = +((/p(\d)\d$/.exec(id) || [0, 0])[1]), r = PETROLE[id];
+  return r === 'D' ? 's' : r === 'S' ? 't' : t >= 3 ? 'b' : 'a';
+}
 function drawDrone(p, now){
-  const kd = RPETD[p.id], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
-  const hov = p.down ? 12 : (p.sleep ? 14 : 44 + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
+  const kd = droneKind(p.id), ac = RPETD[p.id] ? '#4be3ff' : DRAC[Math.min(4, +((/p(\d)\d$/.exec(p.id) || [0, 0])[1]))], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  const hov = p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, 22*k*(1 - hov/200), 5*k); g.fill(); g.globalAlpha = p.alpha;
   g.translate(p.x, p.y - p.jump - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
   g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const rotor = (x, y, w) => { ell(x, y, w*(0.35 + 0.65*spin), 3); g.fillStyle = 'rgba(200,225,240,.7)'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); };
-  if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = '#4be3ff'; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col('#4be3ff'); g.fill(); g.restore(); }
+  if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col(ac); g.fill(); g.restore(); }
   else if (kd === 'b') { rotor(-18, -26, 17); rotor(18, -26, 17); rr(-28, -15, 56, 30, 11); fc('#4a5260'); g.save(); rr(-28, -15, 56, 30, 11); g.clip(); g.fillStyle = col('#ffb02e'); for (let x = -34; x < 30; x += 14) { g.beginPath(); g.moveTo(x, 15); g.lineTo(x + 7, 5); g.lineTo(x + 14, 5); g.lineTo(x + 7, 15); g.fill(); } g.restore(); rr(24, -8, 18, 6, 2); fc('#33414f'); rr(24, 3, 18, 6, 2); fc('#33414f'); g.save(); g.shadowColor = '#ff3b2f'; g.shadowBlur = 10; ell(8, -4, 5, 5); g.fillStyle = col('#ff3b2f'); g.fill(); g.restore(); }
   else if (kd === 's') { rotor(0, -22, 13); ell(0, 0, 26, 14); fc('#9db3c7'); ell(0, -4, 14, 7); fc('#5d6e7e'); g.save(); g.globalAlpha = p.alpha*(0.55 + 0.2*Math.sin(now*0.008 + p.ph)); ell(0, -2, 34, 30); g.fillStyle = 'rgba(120,170,235,.28)'; g.fill(); g.strokeStyle = '#8fc0ff'; g.lineWidth = 3; g.stroke(); g.restore(); }
   else { rotor(0, -24, 12); g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -24); g.stroke(); ell(0, 0, 16, 16); fc('#f08a3c'); ell(4, -2, 7, 7); fc('#17222c'); g.save(); g.shadowColor = '#ffe14a'; g.shadowBlur = 8; ell(5, -2, 3, 3); g.fillStyle = col('#ffe14a'); g.fill(); g.restore(); g.strokeStyle = 'rgba(120,220,255,.8)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 18, 18, 5, 0, 0, 7); g.stroke(); }
   g.restore();
 }
+function petRace(rc, p, now, by, rx, ry, hx, hy, hr, col){ // touches propres à chaque race, par-dessus l’animal de base
+  const ex = hx + hr*0.38, ey = hy - hr*0.2; g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  if (rc === 'squelette') { // côtes apparentes, orbite creuse à lueur verte
+    g.strokeStyle = 'rgba(40,36,30,.75)'; g.lineWidth = 2.2;
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i*8 - 2, by - ry*0.75); g.quadraticCurveTo(i*8 + 6, by, i*8 - 2, by + ry*0.75); g.stroke(); }
+    g.beginPath(); g.moveTo(-rx*0.7, by); g.lineTo(rx*0.6, by); g.stroke();
+    g.fillStyle = '#14110d'; ell(ex, ey, 5, 5); g.fill(); g.shadowColor = '#7dff9a'; g.shadowBlur = 8; g.fillStyle = '#7dff9a'; ell(ex + 0.5, ey, 2, 2); g.fill();
+  } else if (rc === 'golem') { // pierre fissurée et touffes de mousse
+    g.strokeStyle = 'rgba(30,28,26,.8)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(-rx*0.5, by - ry); g.lineTo(-rx*0.3, by - ry*0.3); g.lineTo(-rx*0.5, by + ry*0.1); g.lineTo(-rx*0.2, by + ry*0.7); g.stroke();
+    g.beginPath(); g.moveTo(rx*0.25, by - ry*0.9); g.lineTo(rx*0.1, by - ry*0.2); g.lineTo(rx*0.35, by + ry*0.3); g.stroke();
+    g.beginPath(); g.moveTo(hx - hr*0.2, hy - hr*0.9); g.lineTo(hx, hy - hr*0.4); g.lineTo(hx - hr*0.3, hy); g.stroke();
+    g.fillStyle = col('#6fa04a'); for (const [mx, my, mr] of [[-rx*0.1, -ry*0.85, 6], [rx*0.4, -ry*0.6, 4.5], [hx - hr*0.5, hy - hr*0.7, 5]]) { ell(mx, (mx === hx - hr*0.5 ? 0 : by) + my, mr, mr*0.6); g.fill(); }
+  } else if (rc === 'orc') { // pointes sur le dos, collier clouté, œil rouge
+    g.fillStyle = col('#4a4a52'); g.lineWidth = 2.2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i*9 - 4, by - ry + 2); g.lineTo(i*9, by - ry - 9); g.lineTo(i*9 + 4, by - ry + 2); g.closePath(); g.fill(); g.stroke(); }
+    g.strokeStyle = col('#5a3a22'); g.lineWidth = 5; g.beginPath(); g.moveTo(hx - hr*0.7, hy + hr*0.55); g.lineTo(hx + hr*0.1, hy + hr*0.85); g.stroke();
+    g.fillStyle = '#ff3b2f'; ell(ex, ey, 2.6, 2.6); g.fill();
+  } else if (rc === 'elem') { // flammèches et halo
+    const f = Math.sin(now*0.012 + p.ph);
+    g.shadowColor = col('#ffd9ff'); g.shadowBlur = 14; g.fillStyle = 'rgba(255,230,255,.8)';
+    for (let i = -1; i <= 1; i++) { const h = 12 + (i === 0 ? 5 : 0) + f*3*(i || 1); g.beginPath(); g.moveTo(i*11 - 5, by - ry + 2); g.quadraticCurveTo(i*11 - 3, by - ry - h*0.6, i*11 + f*2, by - ry - h); g.quadraticCurveTo(i*11 + 3, by - ry - h*0.5, i*11 + 5, by - ry + 2); g.closePath(); g.fill(); }
+    g.shadowBlur = 0; g.fillStyle = '#ffffff'; ell(ex, ey, 2.4, 2.4); g.fill();
+  }
+  g.restore();
+}
 function drawPet(p, now){
   if (p.alpha < 0.01) return;
-  if (RPETD[p.id]) { drawDrone(p, now); return; }
+  if (droneKind(p.id)) { drawDrone(p, now); return; }
   const id = p.id, k = p.k, T = PETT[id] || 'dog', boar = T === 'boar', grz = T === 'bear', bear = boar || grz, tab = T === 'cat', cat = T === 'wolf' || tab, goat = T === 'goat', fox = T === 'fox', deer = T === 'deer';
   const baseC = PETC[id] || (deer ? '#c79a63' : grz ? '#6b4a32' : boar ? '#5a3b2a' : tab ? '#e09a48' : cat ? '#7d8590' : goat ? '#e8e2d4' : fox ? '#d9772e' : '#c98b4f');
   const col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c;
@@ -3059,7 +3092,8 @@ function drawPet(p, now){
   g.save();
   g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (rx + 6)*k, 6*k); g.fill();
   g.globalAlpha = p.alpha;
-  g.translate(p.x, p.y - p.jump); g.scale(p.dir*k, k);
+  const elm = petRaceOf(id) === 'elem' && !p.sleep && !p.down; if (elm) g.globalAlpha = p.alpha*0.88;
+  g.translate(p.x, p.y - p.jump - (elm ? 10 + Math.sin(now*0.005 + p.ph)*3 : 0)); g.scale(p.dir*k, k);
   if (p.down) g.rotate(-p.down); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
   if (p.sleep) g.translate(0, legH - 2); // couché dans la loge : pattes repliées sous le corps
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
@@ -3131,6 +3165,7 @@ function drawPet(p, now){
   }
   if (goat) { g.save(); g.translate(hx - hr*0.65, hy - hr*0.1); g.rotate(0.35 + Math.sin(now*0.012 + p.ph)*0.06); g.beginPath(); g.moveTo(0, -4); g.lineTo(-hr*1.15, 1); g.lineTo(0, 6); g.closePath(); g.fillStyle = col('#d8cdb6'); g.fill(); g.stroke(); g.restore(); }
   if (!cat && !bear && !fox && !deer && !goat) { g.save(); g.translate(hx - hr*0.35, hy - hr*0.45); g.rotate(0.5 + Math.sin(now*0.01 + p.ph)*0.08); ell(0, 8, 6, 11); g.fillStyle = dark; g.fill(); g.stroke(); g.restore(); }
+  { const rc = petRaceOf(id); if (rc && rc !== 'humain' && rc !== 'robot') petRace(rc, p, now, by, rx, ry, hx, hy, hr, col); }
   g.restore();
   if (!p.dead && p.hp < p.max && fs.length > 1) {
     const w = 36, x = p.x - w/2, y = p.y - (legH + (bear ? 18 : 11) + ry + hr*2.2)*k - 10;
@@ -5310,7 +5345,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.108', b:'11/12 08:45' };
+const APP_VER = { v:'v1.109', b:'11/12 09:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
