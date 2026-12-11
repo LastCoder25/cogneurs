@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.148</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.149</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3978,7 +3978,8 @@ function csPick(){ // costumes débloqués pour la race en cours de création
 }
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
   const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;
-  if (!L.old && costumeWorn(k, b)) return;
+  if (costumeWorn(k, b) && L.cs !== k) return;
+  if (L.old && L.cs !== k) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; } // d'un costume à l'autre : on repasse par l'apparence d'origine
   if (L.old) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; }
   else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); }
   mixC.delete(L);
@@ -5852,7 +5853,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.148', b:'11/12 16:11' };
+const APP_VER = { v:'v1.149', b:'11/12 16:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6606,7 +6607,7 @@ function ficheHtml(){
   const near = COMBOS.filter(c => hasS(b.sk, c.a) !== hasS(b.sk, c.b)).map(c => ({ c, need:hasS(b.sk, c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
-    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${(cur && cur !== c.k) || (cur !== c.k && costumeWorn(c.k, b)) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
+    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     ${`
     ${statusHtml(b)}
