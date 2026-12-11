@@ -1223,7 +1223,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.157</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.158</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2369,10 +2369,11 @@ function makeRival(lvl, race){
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
 function rivalReinc(b){
-  const L = b.lvl; if (L < 50 || rnd() >= clamp(0.4 + (L - 50)*0.03, 0.4, 1)) return;
-  const B = rBonus(L), no = (RACES[raceOf(b)] || {}).no || [];
-  for (const q of ['str', 'agi', 'spd', 'mag']) if (b[q] != null && !no.includes(q)) b[q] += B;
-  b.hp += B*3; b.rc = 1 + Math.floor((L - 50)/20);
+  // nombre de vies : 1 vers le niveau 50, puis 2, 3, 4, 5 à mesure qu'on monte (±1 au hasard) ; chaque vie apporte son bonus, comme pour le joueur
+  const L = b.lvl; if (L < 50 || rnd() >= clamp(0.5 + (L - 50)*0.05, 0.5, 1)) return;
+  const rc = clamp(Math.round(1 + (L - 50)/8 + rnd()*2 - 1), 1, 5), T = rc*rBonus(Math.max(55, L - 5)), no = (RACES[raceOf(b)] || {}).no || [];
+  for (const q of ['str', 'agi', 'spd', 'mag']) if (b[q] != null && !no.includes(q)) b[q] += T;
+  b.hp += T*3; b.rc = rc;
 }
 
 // ================== SIMULATION ==================
@@ -5889,7 +5890,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.157', b:'11/12 17:07' };
+const APP_VER = { v:'v1.158', b:'11/12 17:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8650,15 +8651,15 @@ function rcWhy(b){
 const rcCards = b => b.sk.filter(id => SK[id] && !isPet(id) && !SK[id].ult && !isFus(id) && !SK[id].need && !SK[id].inn && id !== 'e_orbe').sort((x, y) => rarOf(y) - rarOf(x) || lvOf(b, y) - lvOf(b, x));
 function reincarnate(b, keep){
   const i = st.roster.indexOf(b); if (i < 0 || rcWhy(b)) return null;
-  const S = sanLv(), lvl0 = b.lvl, B = rBonus(lvl0), race = raceOf(b), no = (RACES[race] || {}).no || [];
+  const S = sanLv(), lvl0 = b.lvl, B = rBonus(lvl0), race = raceOf(b), no = (RACES[race] || {}).no || []; let RT = 0; // RT : bonus cumulé de toutes les vies
   MKC = true; let f; try { f = newFighter(b.name, b.look.fem ? 'f' : 'm', undefined, race); } finally { MKC = false; }
   const card = S >= 1 && keep && keep.card && b.sk.includes(keep.card) ? keep.card : null, pet = S >= 4 && keep && keep.pet && b.sk.includes(keep.pet) ? keep.pet : null;
   const old = { lv:b.lv || {}, timb:b.timb || {}, qevo:b.qevo || {}, pevo:b.pevo || {}, pimb:b.pimb || {} };
   for (const id of petsOf(b)) if (id !== pet) petStash(b, id); // les autres familiers rejoignent le Chenil
   const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
-    hp:f.hp + B*3, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
-  for (const q of ['str', 'agi', 'spd', 'mag']) nb[q] = no.includes(q) ? 0 : f[q] + B;
-  nb.mag = no.includes('mag') ? 0 : f.mag + B;
+    hp:f.hp + (RT = (b.rbon || 0) + B)*3, rbon:RT, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
+  for (const q of ['str', 'agi', 'spd']) nb[q] = no.includes(q) ? 0 : f[q] + RT;
+  nb.mag = no.includes('mag') ? 0 : f.mag + RT;
   if (card && !nb.sk.includes(card)) {
     nb.sk.push(card);
     if (S >= 3) { if (old.timb[card] && old.timb[card].f) nb.timb[card] = { f:old.timb[card].f }; if (old.qevo[card] && old.qevo[card].f) nb.qevo[card] = { f:old.qevo[card].f }; }
@@ -8677,7 +8678,7 @@ function reincPanel(b){
     const draw = () => {
       d.innerHTML = `<div class="rcb"><h2 style="margin:0">✦ Réincarnation de ${esc(b.name)}</h2>
         <p class="small">${esc(b.name)} repart au <b>niveau 1</b>, avec le même nom et la même apparence. Vie n°${(b.rc || 0) + 2}.</p>
-        <p class="small"><b>Bonus de cette vie</b> (selon le niveau ${b.lvl} atteint) : <b>+${B}</b> à chaque statistique et <b>+${B*3} PV</b>, définitivement. Ses victoires, défaites et trophées sont conservés.</p>
+        <p class="small"><b>Bonus de cette vie</b> (selon le niveau ${b.lvl} atteint) : <b>+${B}</b> à chaque statistique et <b>+${B*3} PV</b>, qui <b>s’ajoutent</b> à ceux des vies précédentes${b.rbon ? ` (déjà +${b.rbon})` : ''}, définitivement. Ses victoires, défaites et trophées sont conservés.</p>
         <p class="small dim">Ses cartes, ses familiers (mis au Chenil) et ses évolutions sont perdus${S ? ', sauf ce que le Sanctuaire protège' : ' : construis un <b>Sanctuaire</b> dans le Domaine pour en garder une partie'}. ${rcWhy(b) ? '' : `Prochaine réincarnation possible dans ${RDELAY/864e5} jours.`}</p>
         ${S >= 1 ? `<h3 style="margin:8px 0 4px">Carte gardée${S >= 2 ? ' (au choix)' : ''}</h3><div class="row" style="flex-wrap:wrap;gap:6px">${(S >= 2 ? cards.slice(0, 3) : cards.slice(0, 1)).map(id => `<button type="button" data-rk="${id}" aria-pressed="${card === id}" class="small${card === id ? ' on' : ''}">${ICO[id] || '🃏'} ${esc(SK[id].n)}</button>`).join('') || '<span class="small dim">aucune carte éligible</span>'}</div><p class="small dim" style="margin:4px 0 0">${S >= 3 ? 'Elle garde son premier rang d’évolution.' : 'Elle repart au niveau 1.'}</p>` : ''}
         ${S >= 4 && pets.length ? `<h3 style="margin:8px 0 4px">Familier gardé</h3><div class="row" style="flex-wrap:wrap;gap:6px">${pets.map(id => `<button type="button" data-rp="${id}" aria-pressed="${pet === id}" class="small${pet === id ? ' on' : ''}">${ICO[id] || '🐾'} ${esc(SK[id].n)} niv. ${lvOf(b, id)}</button>`).join('')}</div>` : ''}
@@ -8707,7 +8708,7 @@ async function doReincarnate(b){
   const k = await reincPanel(b); if (!k) return;
   await rebirthFx(b, (b.rc || 0) + 1);
   const nb = reincarnate(b, k); if (!nb) return;
-  refresh(); toast(`✦ ${nb.name} renaît (vie n°${nb.rc + 1}) : +${rBonus(b.lvl)} à chaque statistique.`);
+  refresh(); toast(`✦ ${nb.name} renaît (vie n°${nb.rc + 1}) : +${nb.rbon} à chaque statistique en tout.`);
 }
 // suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
