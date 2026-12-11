@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.191</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.192</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5700,7 +5700,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],
   [4, 'spd4', 'Vitesse ×4', 'Le bouton de vitesse passe à ×4.'],
   [5, 'auto5', 'Jouer les jetons', 'Un tap enchaîne tous les combats d’un cogneur, et « Tout enchaîner » les tournois.'],
-  [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau automatiques.'],
+  [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau à choisir ensuite.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
   [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire.'],
@@ -5949,7 +5949,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.191', b:'11/12 22:50' };
+const APP_VER = { v:'v1.192', b:'11/12 22:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6065,7 +6065,7 @@ async function notifPing(t, body){ try { const reg = navigator.serviceWorker && 
 const NW = new Map();
 setInterval(() => { if (!notifOn() || !st.roster.length) return; const ready = [];
   for (const b of st.roster) { const k = b.name; if (b.fights <= 0) NW.set(k, 1); else if (NW.get(k)) { NW.delete(k); ready.push(b.name); } }
-  if (ready.length && document.hidden) notifPing('⚔️ Jeton rechargé', ready.length === 1 ? `${ready[0]} est prêt à combattre.` : `${ready.slice(0, 3).join(', ')}${ready.length > 3 ? '…' : ''} sont prêts à combattre.`); }, 20000);
+  if (ready.length && document.hidden) notifPing('⚔️ Jeton rechargé', ready.length === 1 ? `${ready[0]} peut de nouveau combattre.` : `${ready.slice(0, 3).join(', ')}${ready.length > 3 ? '…' : ''} peuvent de nouveau combattre.`); }, 20000);
 const sndBtn = document.getElementById('snd');
 function sndUi(){ const on = st.snd !== false; sndBtn.textContent = on ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', 'Son et vibrations'); }
 sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndUi(); if (st.snd) { const a = audio(); if (a) a.resume().then(() => sfx('pick')); } });
@@ -6815,7 +6815,7 @@ function pantheonHtml(){
     ${P.map((h,i) => `<div class="hof"><canvas data-h="${i}" width="96" height="96"></canvas>
     <div><h3>${h.leg ? '🌟 ' : ''}${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
     <details class="fdet"><summary>${h.sk.length} compétence${h.sk.length > 1 ? 's' : ''}</summary><div class="chips" style="margin-top:4px">${h.sk.map(id => chip(id, lvOf(h, id), h)).join('')}</div></details>
-    <p class="small dim" style="margin-top:4px">${h.leg ? 'Entré' + (h.look && h.look.fem ? 'e' : '') + ' dans la légende' : h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
+    <p class="small dim" style="margin-top:4px">${h.leg ? 'Entré' + (h.look && h.look.fem ? 'e' : '') + ' dans la légende' : h.del ? 'Supprimé' : h.heir ? 'Réincarné' + (h.look && h.look.fem ? 'e' : '') : 'Parti' + (h.look && h.look.fem ? 'e' : '')} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
     ${lives}${achBox}`;
 }
 const KPL = { Sort:'Sorts', Technique:'Techniques', Passif:'Passifs', Booster:'Boosters', Arme:'Armes', Animal:'Animaux', Ultime:'Ultimes' };
@@ -6843,7 +6843,7 @@ function rulesHtml(){
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
       <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
-      <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver votre historique. Combat amical : ni XP, ni jeton.</li>
+      <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
@@ -6854,7 +6854,7 @@ function rulesHtml(){
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">Le potentiel est le pourcentage de victoires sur 150 combats simulés contre des adversaires de référence. Ce n’est qu’un indice : chacun affronte des adversaires à sa mesure.</p>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
-      <li>Il n’y a <b>plus de retraite forcée</b> : perdre ne fait jamais disparaître un cogneur.</li>
+      <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>À partir du <b>niveau 50</b>, tu croises de plus en plus d’adversaires <b>déjà réincarnés</b> : plus forts, marqués ✦, et l’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La progression devient raide, et la réincarnation est la voie pour repartir plus fort.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes.</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
@@ -7258,7 +7258,7 @@ const ACHX = [
   ['f1000', 'Gladiateur', 'Disputer 1 000 combats', 1, () => gst('fights') >= 1000],
   ['s40', 'Increvable', '40 victoires d’affilée avec un même cogneur', 2, () => [...st.roster, ...st.pantheon].some(b => (b.ws || 0) >= 40)],
   ['t50', 'Roi des tournois', 'Gagner 50 tournois', 2, () => gst('tourW') >= 50], ['t1', 'Premier trophée', 'Gagner un tournoi', 0, () => gst('tourW') >= 1],
-  ['pa1', 'Retraite méritée', 'Envoyer un cogneur au Panthéon', 0, () => st.pantheon.length >= 1], ['pa5', 'Galerie des légendes', '5 cogneurs au Panthéon', 1, () => st.pantheon.length >= 5],
+  ['pa1', 'Premier souvenir', 'Envoyer un cogneur au Panthéon', 0, () => st.pantheon.length >= 1], ['pa5', 'Galerie des légendes', '5 cogneurs au Panthéon', 1, () => st.pantheon.length >= 5],
   ['q10', 'Assidu', 'Terminer 10 défis du jour', 0, () => gst('quests') >= 10], ['q50', 'Infatigable', 'Terminer 50 défis du jour', 1, () => gst('quests') >= 50],
   ['ro10', 'Écurie pleine', 'Avoir 10 cogneurs en même temps', 1, () => st.roster.length >= 10],
   ['tl10', 'Entraîneur chevronné', 'Atteindre le niveau 10 d’entraîneur', 1, () => tLv() >= 10],
@@ -7483,7 +7483,7 @@ function fightLogHtml(b){
   const grp = [['Adversaire plus faible', h => h.o < h.l], ['Même niveau', h => h.o === h.l], ['Plus fort de 1', h => h.o === h.l + 1], ['Plus fort de 2 ou plus', h => h.o >= h.l + 2]]
     .map(([t, f]) => { const L = H.filter(f), w = L.filter(h => h.w).length; return L.length ? `<tr><td>${t}</td><td>${L.length}</td><td><b>${pc(w, L.length)}</b></td></tr>` : ''; }).join('');
   const C = H.filter(h => h.p != null), cw = C.filter(h => h.w).length, ce = C.reduce((a, h) => a + h.p/100, 0), d = cw - ce;
-  const luck = C.length >= 10 ? `<p class="small fhluck">Combats classés : <b>${cw} victoires</b> pour <b>${ce.toFixed(1)}</b> attendues d’après les chances affichées : ${Math.abs(d) < Math.max(1.5, 0.08*C.length) ? 'il fait à peu près ce qu’on attend de lui.' : d > 0 ? `<b class="win">il fait mieux que prévu</b> (+${d.toFixed(1)}).` : `<b class="loss">il fait moins bien que prévu</b> (${d.toFixed(1)}).`}</p>` : '';
+  const luck = C.length >= 10 ? `<p class="small fhluck">Combats classés : <b>${cw} victoires</b> pour <b>${fr(ce, 1)}</b> attendues d’après les chances affichées : ${Math.abs(d) < Math.max(1.5, 0.08*C.length) ? gx(b, 'il', 'elle') + ' fait à peu près ce qu’on attend ' + gx(b, 'de lui', 'd’elle') + '.' : d > 0 ? `<b class="win">${gx(b, 'il', 'elle')} fait mieux que prévu</b> (+${fr(d, 1)}).` : `<b class="loss">${gx(b, 'il', 'elle')} fait moins bien que prévu</b> (−${fr(Math.abs(d), 1)}).`}</p>` : '';
   const T = H.filter(h => h.k === 't'), tw = T.filter(h => h.w).length;
   const last = H.slice(0, 12), rest = H.slice(12);
   return `<div class="hist fhist"><h3>Historique des combats <span class="dim small">${H.length}${H.length >= FHMAX ? ' derniers' : ''} combat${H.length > 1 ? 's' : ''} · ${pc(H.filter(h => h.w).length, H.length)} de victoires</span></h3>
@@ -7940,7 +7940,7 @@ function dunHtml(){
     const best = st.roster.reduce((m, x) => { const I = dunInfo(dk, x); if (I.why) return m; const p = dunEst(dk, x, I.L).p; return m == null || p > m ? p : m; }, null);
     const nIn = st.roster.filter(x => !dunInfo(dk, x).why).length, nRe = st.roster.filter(x => x.dunRe && x.dunRe[dk.k] && !x.pending).length, nAv = nIn + nRe;
     if (st.dunHide && !nAv) { hid++; return ''; }
-    return `<details class="box dunbox${free || nAv ? '' : ' done'}" data-dk="${dk.k}" style="--ac:${dk.ac}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><span class="dic" aria-hidden="true">${dk.i}</span><span class="dtx"><b>${esc(dk.n)}</b><small>${dk.sh} · 🔑 ${free}/${st.roster.length}${best != null ? ` · <b class="bch ${best >= 0.75 ? 'ez' : best >= 0.5 ? 'md' : 'hd'}">meilleure chance ${Math.round(best*100)} %</b>` : ''}</small></span>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}<span class="chev" aria-hidden="true">›</span></summary><p class="small">${esc(dk.d)}</p>
+    return `<details class="box dunbox${free || nAv ? '' : ' done'}" data-dk="${dk.k}" style="--ac:${dk.ac}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><span class="dic" aria-hidden="true">${dk.i}</span><span class="dtx"><b>${esc(dk.n)}</b><small>${dk.sh} · 🔑 ${nIn}/${st.roster.length}${best != null ? ` · <b class="bch ${best >= 0.75 ? 'ez' : best >= 0.5 ? 'md' : 'hd'}">meilleure chance ${Math.round(best*100)} %</b>` : ''}</small></span>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}<span class="chev" aria-hidden="true">›</span></summary><p class="small">${esc(dk.d)}</p>
       ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</details>`;
   }).join('') + (hid ? `<p class="small dim" id="dunhidn">${hid} donjon${hid > 1 ? 's' : ''} masqué${hid > 1 ? 's' : ''} : aucun cogneur disponible.</p>` : '');
 }
@@ -8018,7 +8018,7 @@ async function playWorld(b){
   st.wbPend = null; const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
   if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
   histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
-  st.wbRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
+  st.wbRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${boss.name} a eu raison de ${b.name}`; save();
   await wait(400);
   tourEnd(b, 'Boss du monde', win ? `<strong>${esc(b.name)}</strong> terrasse <b>${esc(boss.name)}</b> ! <b>+${ren} Renommée, +${xp} XP, +${pt} point de Paragon</b>.` : `${esc(boss.name)} résiste. <b>+${ren} Renommée</b> pour le courage. Un nouveau boss arrive la semaine prochaine.`, { champ:win, log:[`${esc(b.name)} contre ${esc(boss.name)} (niv. ${boss.lvl}) : ${win ? '<b class="win">gagné</b>' : '<b class="loss">perdu</b>'}`] });
 }
@@ -8123,7 +8123,7 @@ function hubHtml(){
 }
 function domHtml(){
   const pts = domPts(), tot = domTot();
-  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🏰</span><p class="small" style="margin:0">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé.<br>Passer un bâtiment au niveau N coûte N + 1 points. <b>Tu peux tout reprendre, gratuitement, une fois toutes les 24 h.</b></p></div>
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🏰</span><p class="small" style="margin:0">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé.<br>Passer un bâtiment au niveau N coûte N points. <b>Tu peux tout reprendre, gratuitement, une fois toutes les 24 h.</b></p></div>
     <div class="dompts"><span class="dpn">${pts}</span><span class="dpl">point${pts > 1 ? 's' : ''} de Domaine<small>${tot - pts} dépensé${tot - pts > 1 ? 's' : ''} sur ${tot}</small></span></div>
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMaxOf(d) ? domCost(L + 1) : 0;
       const mx = domMaxOf(d), full = L >= mx;
@@ -8400,7 +8400,7 @@ function renPage(){
     <details class="box rgain"><summary><b>Comment gagner de la Renommée</b></summary><ul class="rul small">
       <li>Combat classé : le niveau du cogneur s’il gagne (×1,5 contre plus fort), la moitié s’il perd. Adversaire trop faible : rien.</li>
       <li>Paliers de niveau 10, 20, 30, 40, 50 : 50, 150, 300, 500, 800.</li>
-      <li>Succès : 25, 75 ou 200. Tournois : chaque tour gagné. Retraite : 5 × le meilleur niveau.</li></ul></details>
+      <li>Succès : 25, 75 ou 200. Tournois : chaque tour gagné. Départ au Panthéon : 5 × le meilleur niveau.</li></ul></details>
     ${(() => { const li = ([lv, k, t, d]) => `<li class="${unl(k) ? 'on' : ''}"><details><summary><span class="ulv">${unl(k) ? '✅' : '🔒'} ${lv}</span><b>${esc(t)}</b></summary><p class="small dim">${esc(d)}</p></details></li>`, got = UNL.filter(u => unl(u[1])), nx0 = UNL.find(u => !unl(u[1])), todo = UNL.filter(u => !unl(u[1]) && !(nx0 && u[0] === nx0[0]));
       return `<div class="box"><h3>Ensuite <span class="small dim">· niveau d’entraîneur</span></h3>${todo.length ? `<ul class="unl">${todo.slice(0, 4).map(li).join('')}</ul>${todo.length > 4 ? `<details><summary class="small">Voir les ${todo.length - 4} suivants</summary><ul class="unl">${todo.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="small dim">Tout est débloqué !</p>'}${got.length ? `<details><summary class="small">Déjà débloqué (${got.length})</summary><ul class="unl">${got.map(li).join('')}</ul></details>` : ''}</div>`; })()}
     ${customHtml()}`;
@@ -8909,11 +8909,11 @@ function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
   const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
-  addRen((b.best || b.lvl)*5, `retraite de ${b.name}`);
+  addRen((b.best || b.lvl)*5, `départ de ${b.name}`);
 }
 async function farewell(){
   const s = fs[0]; if (!s) return;
-  await wait(300); banner('Retraite de ' + s.f.name, '#f2b33d');
+  await wait(300); banner('Adieux de ' + s.f.name, '#f2b33d');
   await anim(1400, u => { s.alpha = 1 - u; if (rnd() < 0.7) part({ x:s.x + (rnd()-0.5)*90, y:s.y - rnd()*40, vx:(rnd()-0.5)*0.6, vy:-1.5 - rnd()*1.5, size:3, max:1200, kind:'spark', drag:0.99 }); });
 }
 function wNote(b, o){
@@ -9091,7 +9091,7 @@ function openLevel(){
 }
 async function showToast(r){
   const { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr } = r;
-  hint.textContent = retired ? 'Retraite' : win ? 'Victoire' : 'Défaite';
+  hint.textContent = retired ? 'Adieux' : win ? 'Victoire' : 'Défaite';
   busy = true; // pas de nouvelle action (combat, tournoi) avant l'affichage du résultat
   try { await wait(retired ? 1700 : skipNow || speed >= 4 ? 150 : 500); } finally { busy = false; }
   let msg;
@@ -9101,7 +9101,7 @@ async function showToast(r){
   if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
-  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'À la retraite' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   if (ups && !retired) {
     levelFx();
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
@@ -9293,7 +9293,7 @@ function openFriends(back){
   if (!st.friends) st.friends = []; const q = s => ovc.querySelector(s);
   const draw = async () => {
     openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👥 Mes amis</h2><button type="button" id="fxb">← Retour</button></div><div class="ibody">
-      <p class="small dim">Choisis un ami pour le défier (un contre un, 5 contre 5 enchaînés ou mêlée) et retrouver votre historique.</p>
+      <p class="small dim">Choisis un ami pour le défier (un contre un, 5 contre 5 enchaînés ou mêlée) et retrouver ton historique.</p>
       <form id="fxf" class="row" style="gap:8px;flex-wrap:wrap"><label for="fxi" style="position:absolute;left:-9999px">Ajouter un joueur du classement</label><select id="fxi" style="flex:1 1 180px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:inherit;font:700 16px Nunito,sans-serif" disabled><option>Chargement du classement…</option></select><button type="submit" class="go" id="fxa" disabled>＋ Ajouter</button></form><p class="small" id="fxe" role="status"></p>
       <div id="fxl" class="fxl">${st.friends.length ? '<p class="dim small">Chargement…</p>' : '<p class="dim small">Aucun ami pour l’instant : choisis un joueur dans la liste ci-dessus (ou ★ dans le classement).</p>'}</div></div>`, { esc:back });
     q('#fxb').addEventListener('click', back);
