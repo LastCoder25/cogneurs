@@ -1226,7 +1226,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.214</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.215</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1718,10 +1718,27 @@ const WEVO = [
   { id:'v_w_hguerre',   evo:'hache',   n:'Hache de guerre',    rar:2, dmg:19, tempo:1.15, crit:0.08, two:true, ico:'🪓' },
   { id:'v_w_barbare',   evo:'hache',   n:'Hache barbare',      rar:3, dmg:21, tempo:1.3,  pierce:true, two:true, ico:'🪓' },
   { id:'v_w_pique',     evo:'lance',   n:'Pique',              rar:1, dmg:16, tempo:0.9,  reach:true, two:true, ico:'🔱' },
-  { id:'v_w_lguerre',   evo:'lance',   n:'Lance de guerre',    rar:2, dmg:19, tempo:1.1,  reach:true, acc:0.1, two:true, ico:'🔱' },
+  { id:'v_w_lguerre',   evo:'lance',   n:'Lance de guerre',    rar:2, dmg:19, tempo:1.1,  reach:true, acc:0.1, two:true, ico:'🔱' },  { id:'v_w_fleau1',    evo:'fleau',   n:'Fléau d’armes',      rar:1, dmg:13, tempo:1,    pierce:true, crit:0.06, ico:'⛓️' },
+  { id:'v_w_fleau2',    evo:'fleau',   n:'Étoile du matin',    rar:2, dmg:15, tempo:1.15, pierce:true, stun:0.1, ico:'⛓️' },
+  { id:'v_w_boom1',     evo:'boomerang', n:'Boomerang d’os',   rar:1, dmg:9,  tempo:0.8,  thr:true, crit:0.1, ico:'🪃' },
+  { id:'v_w_boom2',     evo:'boomerang', n:'Chakram',          rar:2, dmg:11, tempo:0.9,  thr:true, pierce:true, ico:'🪃' },
+  { id:'v_w_trid1',     evo:'trident', n:'Trident de mer',     rar:1, dmg:16, tempo:0.95, reach:true, acc:0.15, two:true, ico:'🔱' },
+  { id:'v_w_trid2',     evo:'trident', n:'Trident du roi',     rar:2, dmg:19, tempo:1.1,  reach:true, acc:0.1, stun:0.1, two:true, ico:'🔱' },
+  { id:'v_w_shur1',     evo:'shuriken', n:'Étoile ninja',      rar:1, dmg:7,  tempo:0.75, thr:true, crit:0.12, ico:'✴️' },
+  { id:'v_w_shur2',     evo:'shuriken', n:'Kunai étourdissant', rar:2, dmg:8,  tempo:0.8,  thr:true, crit:0.06, stun:0.12, ico:'🗡️' },
+  { id:'v_w_marteau1',  evo:'marteau', n:'Maillet de guerre',  rar:1, dmg:13, tempo:1.1,  stun:0.22, ico:'🔨' },
+  { id:'v_w_marteau2',  evo:'marteau', n:'Marteau de forge',   rar:2, dmg:15, tempo:1.25, stun:0.2, pierce:true, ico:'🔨' },
+  { id:'v_w_fouet1',    evo:'fouet',   n:'Fouet à pointes',    rar:1, dmg:9,  tempo:0.95, reach:true, crit:0.16, ico:'➰' },
+  { id:'v_w_fouet2',    evo:'fouet',   n:'Fouet de dompteur',  rar:2, dmg:10, tempo:0.9,  reach:true, crit:0.1, acc:0.12, ico:'➰' },
+  { id:'v_w_halle1',    evo:'hallebarde', n:'Voulge',          rar:1, dmg:22, tempo:1.2,  reach:true, crit:0.08, two:true, ico:'🪓' },
+  { id:'v_w_halle2',    evo:'hallebarde', n:'Hallebarde royale', rar:2, dmg:25, tempo:1.3, reach:true, pierce:true, two:true, ico:'🪓' },
+  { id:'v_w_espa1',     evo:'espadon', n:'Zweihänder',         rar:1, dmg:21, tempo:1.15, crit:0.1, two:true, ico:'⚔️' },
+  { id:'v_w_espa2',     evo:'espadon', n:'Lame des géants',    rar:2, dmg:24, tempo:1.3,  stun:0.12, two:true, ico:'⚔️' },
+  { id:'v_w_arc1',      evo:'arc',     n:'Arc long',           rar:1, dmg:17, tempo:1.05, thr:true, crit:0.1, two:true, ico:'🏹' },
+  { id:'v_w_arc2',      evo:'arc',     n:'Arc composite',      rar:2, dmg:19, tempo:1.15, thr:true, acc:0.12, two:true, ico:'🏹' },
 ];
-for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; if (r.crit) ds.push(`+${pc(r.crit)} de critiques`); if (r.parry) ds.push(`+${pc(r.parry)} de parade`); if (r.stun) ds.push(`${pc(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push('plus dur à esquiver');
-  SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, two:r.two, d:`Évolution de ${SK[r.evo].n}${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
+for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; if (r.crit) ds.push(`+${pc(r.crit)} de critiques`); if (r.parry) ds.push(`+${pc(r.parry)} de parade`); if (r.stun) ds.push(`${pc(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.thr) ds.push('se lance : pas de riposte'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push('plus dur à esquiver');
+  SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, thr:r.thr, two:r.two, d:`Évolution de ${SK[r.evo].n}${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
 Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
@@ -6045,7 +6062,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.214', b:'11/12 23:49' };
+const APP_VER = { v:'v1.215', b:'11/12 23:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
