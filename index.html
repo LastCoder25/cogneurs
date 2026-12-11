@@ -1216,7 +1216,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .tsticky{position:sticky;bottom:-2px;z-index:3;margin-top:10px;padding:12px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 35%)}.tlog{margin:6px 0}.tlog>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim,#b9a58f);min-height:32px;display:flex;align-items:center}.tlog .fsum{margin-top:4px}
 .fbadge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff1d6;color:#7a2a0a;font-size:13px;font-weight:900;line-height:1.4;text-align:center;vertical-align:1px}.fbl b{color:var(--gold)}
 .cbf+.lvic{justify-content:center}.lvic .cgp,.lvic .cgp:first-child{justify-content:center;padding:5px 7px;border-left:0;border-radius:14px;background:rgba(0,0,0,.2)}
-@media (pointer:coarse){.tic{position:relative}.tic::after{content:"";position:absolute;inset:-4px}.fhx,.rcm,.rcm,.seg button,.rsrt button,.go.tgo{min-height:44px!important}.rcm{min-width:56px}}
+@media (pointer:coarse){.badge::after{content:"";position:absolute;inset:-6px}.tic{position:relative}.tic::after{content:"";position:absolute;inset:-4px}.fhx,.rcm,.rcm,.seg button,.rsrt button,.go.tgo{min-height:44px!important}.rcm{min-width:56px}}
 </style>
 </head>
 <body>
@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.168</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.169</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5904,7 +5904,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.168', b:'11/12 18:00' };
+const APP_VER = { v:'v1.169', b:'11/12 18:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6810,6 +6810,12 @@ function rulesHtml(){
       <li>Il n’y a <b>plus de retraite forcée</b> : perdre ne fait jamais disparaître un cogneur.</li>
       <li>À partir du <b>niveau 50</b>, tu croises de plus en plus d’adversaires <b>déjà réincarnés</b> : plus forts, marqués ✦, et l’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La progression devient raide, et la réincarnation est la voie pour repartir plus fort.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes.</li></ul>`)}
+    ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
+      <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
+      <li><b>🌍 Boss du monde</b> : un boss différent chaque semaine, un seul combat par semaine pour toute l’écurie. Très difficile, mais une victoire donne beaucoup de Renommée, de l’XP et <b>1 point de Paragon</b>.</li>
+      <li><b>🎖️ Titres de niveau</b> : Vétéran (30), Maître (50), Grand maître (70), Champion (90), Légende vivante (100).</li>
+      <li><b>🌟 Apothéose</b> : un cogneur de niveau 100 peut entrer dans la légende (bouton en bas de sa fiche). Il quitte l’écurie pour le Panthéon, rapporte 3 000 Renommée et des <b>points de Paragon</b> : 3, plus 2 par réincarnation.</li>
+      <li><b>Paragon</b> (Panthéon) : un arbre propre à l’écurie, qui profite à tous tes cogneurs : Prestige (+5 % de Renommée), Ferveur (+1 XP sous le niveau 30), Assaut (+1 ascension de la Tour par jour).</li></ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li><b>Gratuits</b> : un tournoi ne coûte pas de jeton et ne compte pas de défaite.</li>
       <li><b>Tournoi du jour</b> : 8 cogneurs, une règle qui change chaque jour. Chaque cogneur peut le jouer une fois par jour (dès le niveau ${minL('jour')}).</li>
