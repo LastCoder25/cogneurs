@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.167</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.168</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5627,6 +5627,9 @@ const CHAP = [
   { n:'Les lauriers', t:'Ton nom commence à circuler.', ren:600, o:[['3 cogneurs passés niveau 10', () => st.stats.n10 || 0, 3], ['Gagner 150 combats', () => st.stats.wins || 0, 150], ['Gagner 5 tournois', () => st.stats.tourW || 0, 5]] },
   { n:'La grande écurie', t:'On vient de loin pour t’affronter.', ren:1200, o:[['Un cogneur de niveau 25', () => bestLvl(), 25], ['Vaincre 3 rivaux jurés', () => st.jv || 0, 3], ['15 succès débloqués', () => Object.keys(st.ach || {}).length, 15]] },
   { n:'Légende', t:'L’écurie entre dans l’histoire.', ren:2500, o:[['Un cogneur de niveau 40', () => bestLvl(), 40], ['Vaincre 6 rivaux jurés', () => st.jv || 0, 6], ['Champion du mois ou vainqueur du vieux maître', () => (st.stats.champs || 0) + (st.stats.boss || 0), 1]] },
+  { n:'Au-delà des murs', t:'Tes cogneurs renaissent plus forts.', ren:4000, o:[['Un cogneur de niveau 50', () => bestLvl(), 50], ['Une réincarnation', () => Math.max(0, ...st.roster.map(x => x.rc || 0), ...st.pantheon.map(x => x.rc || 0)), 1], ['Atteindre l’étage 5 de la Tour', () => Math.max(0, ...st.roster.map(twBest), ...st.pantheon.map(twBest)), 5]] },
+  { n:'Les tombeurs', t:'Les géants tombent devant ton écurie.', ren:8000, o:[['Terrasser un boss du monde', () => st.roster.reduce((a, x) => a + (x.wb || 0), 0) + (st.stats.wbossW || 0), 1], ['Vaincre le premier boss de la Tour', () => Math.max(0, ...st.roster.map(x => (x.tw && x.tw.boss) || 0), ...st.pantheon.map(x => (x.tw && x.tw.boss) || 0)), 1], ['Un cogneur de niveau 75', () => bestLvl(), 75]] },
+  { n:'Le panthéon vivant', t:'Un cogneur quitte l’arène en légende.', ren:15000, o:[['Un cogneur de niveau 100', () => bestLvl(), 100], ['Une Apothéose', () => (st.par && st.par.n) || 0, 1], ['Atteindre l’étage 10 de la Tour', () => Math.max(0, ...st.roster.map(twBest), ...st.pantheon.map(twBest)), 10]] },
 ];
 const chapDone = () => Object.keys(st.chap || {}).length;
 let chapBusy = false;
@@ -5901,7 +5904,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.167', b:'11/12 17:59' };
+const APP_VER = { v:'v1.168', b:'11/12 18:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7967,7 +7970,7 @@ async function playWorld(b){
   const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0;
   skipBtn.disabled = true; speed = baseSpeed;
   const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
-  if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
+  if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
   histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
   st.bossRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
   await wait(400);
