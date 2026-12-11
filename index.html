@@ -866,7 +866,7 @@ body.fich .hpills{right:4px;top:4px}
 .skc .sci{font-size:26px;width:34px;text-align:center;flex:none}.skc .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:800}.skc .scn small{font-weight:700;font-size:12px;color:var(--rc)}
 .skc .scl{flex:none;font-size:12px;font-weight:900;background:var(--gold);color:#2a1a10;border-radius:999px;padding:2px 8px}.skc .scc{flex:none;color:var(--gold)}
 .skc[open]{background:#2e1f14}.skc[open]>summary{border-bottom:1px solid var(--line)}.skc .skmod{padding:8px 12px 10px}.skc .skmod>strong,.skc .skmod>.bt-r{display:none}
-.pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:#fff1d6}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbk{font-size:11px;font-weight:900;letter-spacing:.2em;color:#2a1a10;background:var(--pc,var(--gold));border-radius:999px;padding:2px 10px}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:#fff1d6}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .hpills{position:absolute;top:2px;right:6px;display:flex;gap:0;z-index:3}
 @media(max-width:899px){.hpills{right:52px}}.hpills[hidden]{display:none}
 .hp{min-width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:800 14px/1 Nunito,sans-serif;color:#f1ece0}
@@ -1177,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.90</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.91</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4747,10 +4747,15 @@ async function play(e){
     await tween(T, { lean:-0.25 }, 250); await wait(450); T.stun = false; await tween(T, { lean:0 }, 200);
   } else if (e.k === 'ult') {
     const uc = SK[e.id].c; A.uc = 0; A.ucs = 0; sfx('ult');
-    banner(SK[e.id].n + ' !', uc); screenFlash(uc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
+    screenFlash(uc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
     burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, uc, 8, 650); ring(A.x, A.y, 260, '#ffffff', 5, 850);
-    await tween(A, { jump:20, sq:-0.06 }, 160); await tween(A, { jump:0, sq:0 }, 140, 'in');
-    await wait(kfastU() ? 250 : 800);
+    const fast = kfastU(), box = pbuffEl();
+    if (!fast) tween(G, { dark:0.55 }, 220);
+    box.innerHTML = `<span class="pbk">ULTIME</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
+    box.style.setProperty('--pc', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    tween(A, { jump:20, sq:-0.06 }, 160).then(() => tween(A, { jump:0, sq:0 }, 140, 'in'));
+    await wait(fast ? 450 : 1700); box.hidden = true;
+    if (!fast) await tween(G, { dark:0 }, 200);
   } else if (e.k === 'petbuff') {
     const q = A.pets[e.p], v = SK[e.id], col = v.c || '#7dff9a', box = pbuffEl();
     tween(G, { dark:0.5 }, 250);
@@ -5087,7 +5092,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.90', b:'11/12 07:10' };
+const APP_VER = { v:'v1.91', b:'11/12 07:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
