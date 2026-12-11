@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.195</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.196</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1305,20 +1305,20 @@ const SK = {
   colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,3 (au moins +10).' },
   immortel:{ n:'Tête de mule', k:'Booster', w:0.2, c:'#ffb020', d:'Vie ×2,2, mais vitesse −30 % et force, agilité −10 %.' },
   // Armes
-  epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:5, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
-  dague:   { n:'Dague', k:'Arme', w:75, c:'#d8dde6', dmg:3, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
-  baton:   { n:'Bâton', k:'Arme', w:65, c:'#d8dde6', dmg:3, tempo:0.9, parry:0.12, d:'En main, +12 % de chance de parer les coups.' },
-  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:7, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter.' },
-  gourdin: { n:'Gourdin', k:'Arme', w:20, c:'#d8dde6', dmg:7, tempo:1.15, stun:0.08, d:'Un gros bout de bois noueux : 8 % de chance d’étourdir.' },
-  fleau:   { n:'Fléau', k:'Arme', w:15, c:'#d8dde6', dmg:6, tempo:1.05, pierce:true, d:'La boule hérissée passe par-dessus les boucliers : ses coups ne peuvent pas être bloqués.' },
-  boomerang:{ n:'Boomerang', k:'Arme', w:12, c:'#d8dde6', dmg:5, tempo:0.9, thr:true, d:'Se lance à distance et revient : pas de riposte possible.' },
+  epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
+  dague:   { n:'Dague', k:'Arme', w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
+  baton:   { n:'Bâton', k:'Arme', w:65, c:'#d8dde6', dmg:4, tempo:0.9, parry:0.12, d:'En main, +12 % de chance de parer les coups.' },
+  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter.' },
+  gourdin: { n:'Gourdin', k:'Arme', w:20, c:'#d8dde6', dmg:10, tempo:1.05, stun:0.08, d:'Un gros bout de bois noueux : 8 % de chance d’étourdir.' },
+  fleau:   { n:'Fléau', k:'Arme', w:15, c:'#d8dde6', dmg:10, tempo:1.05, pierce:true, d:'La boule hérissée passe par-dessus les boucliers : ses coups ne peuvent pas être bloqués.' },
+  boomerang:{ n:'Boomerang', k:'Arme', w:12, c:'#d8dde6', dmg:7, tempo:0.9, thr:true, d:'Se lance à distance et revient : pas de riposte possible.' },
   trident: { n:'Trident', k:'Arme', two:true, w:12, c:'#d8dde6', dmg:6, tempo:1, reach:true, acc:0.1, d:'Frappe de loin, et ses coups sont plus durs à esquiver (−10 %).' },
-  shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:3, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
-  marteau: { n:'Marteau', k:'Arme', w:6, c:'#d8dde6', dmg:7, tempo:1.2, stun:0.15, d:'15 % de chance d’étourdir.' },
-  hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:9, tempo:1.05, d:'Énormes coups.' },
-  fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:4, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
-  hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:12, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs.' },
-  espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:10, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : gros dégâts et +5 % de critiques. Occupe les deux mains.' },
+  shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:5, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
+  marteau: { n:'Marteau', k:'Arme', w:6, c:'#d8dde6', dmg:10, tempo:1.1, stun:0.15, d:'15 % de chance d’étourdir.' },
+  hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups.' },
+  fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:7, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
+  hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs.' },
+  espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : gros dégâts et +5 % de critiques. Occupe les deux mains.' },
   arc:     { n:'Arc', k:'Arme', two:true, w:22, c:'#d8dde6', dmg:7, tempo:1.05, thr:true, crit:0.06, d:'Tire de loin : pas de riposte possible, +6 % de critiques. Occupe les deux mains.' },
   poele:   { n:'Cloche de vache', k:'Arme', w:0.5, c:'#e8c35a', dmg:5, tempo:1.1, stun:0.3, d:'30 % de chance d’étourdir. DONG.' },
   poireau: { n:'Poulet en caoutchouc', k:'Arme', w:0.5, c:'#ffd84a', dmg:2, tempo:0.8, crit:0.4, d:'+40 % de critiques. COUIC !' },
@@ -1635,16 +1635,16 @@ const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 8; // sorts qui évo
 for (const r of EVOR) { FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
 // Évolutions d'armes (rang 1). Une évolution à deux mains vaut deux fois celle d'une arme à une main.
 const WEVO = [
-  { id:'v_w_vive',      evo:'epee',    n:'Lame vive',          rar:1, dmg:7,  tempo:0.85, crit:0.14, ico:'🗡️' },
-  { id:'v_w_duel',      evo:'epee',    n:'Lame de duelliste',  rar:2, dmg:10,  tempo:1,    crit:0.05, parry:0.1, ico:'⚔️' },
-  { id:'v_w_assassin',  evo:'dague',   n:'Lame d’assassin',    rar:1, dmg:5,  tempo:0.7,  crit:0.2, ico:'🗡️' },
-  { id:'v_w_jumelles',  evo:'dague',   n:'Dagues jumelles',    rar:2, dmg:4,  tempo:0.55, ico:'🔪' },
-  { id:'v_w_moine',     evo:'baton',   n:'Bâton de moine',     rar:1, dmg:5,  tempo:0.9,  parry:0.22, ico:'🥢' },
-  { id:'v_w_guerre',    evo:'baton',   n:'Bâton de guerre',    rar:2, dmg:7,  tempo:1,    parry:0.12, stun:0.1, ico:'🥢' },
-  { id:'v_w_massue',    evo:'gourdin', n:'Massue',             rar:2, dmg:11, tempo:1.2,  stun:0.12, ico:'🔨' },
-  { id:'v_w_matraque',  evo:'gourdin', n:'Matraque cloutée',   rar:2, dmg:9,  tempo:1,    stun:0.15, crit:0.05, ico:'🔨' },
-  { id:'v_w_hguerre',   evo:'hache',   n:'Hache de guerre',    rar:2, dmg:24, tempo:1.15, crit:0.08, two:true, ico:'🪓' },
-  { id:'v_w_barbare',   evo:'hache',   n:'Hache barbare',      rar:3, dmg:27, tempo:1.3,  pierce:true, two:true, ico:'🪓' },
+  { id:'v_w_vive',      evo:'epee',    n:'Lame vive',          rar:1, dmg:10,  tempo:0.85, crit:0.14, ico:'🗡️' },
+  { id:'v_w_duel',      evo:'epee',    n:'Lame de duelliste',  rar:2, dmg:13,  tempo:1,    crit:0.05, parry:0.1, ico:'⚔️' },
+  { id:'v_w_assassin',  evo:'dague',   n:'Lame d’assassin',    rar:1, dmg:8,  tempo:0.7,  crit:0.2, ico:'🗡️' },
+  { id:'v_w_jumelles',  evo:'dague',   n:'Dagues jumelles',    rar:2, dmg:7,  tempo:0.55, ico:'🔪' },
+  { id:'v_w_moine',     evo:'baton',   n:'Bâton de moine',     rar:1, dmg:8,  tempo:0.9,  parry:0.22, ico:'🥢' },
+  { id:'v_w_guerre',    evo:'baton',   n:'Bâton de guerre',    rar:2, dmg:10,  tempo:1,    parry:0.12, stun:0.1, ico:'🥢' },
+  { id:'v_w_massue',    evo:'gourdin', n:'Massue',             rar:2, dmg:13, tempo:1.2,  stun:0.12, ico:'🔨' },
+  { id:'v_w_matraque',  evo:'gourdin', n:'Matraque cloutée',   rar:2, dmg:12,  tempo:1,    stun:0.15, crit:0.05, ico:'🔨' },
+  { id:'v_w_hguerre',   evo:'hache',   n:'Hache de guerre',    rar:2, dmg:19, tempo:1.15, crit:0.08, two:true, ico:'🪓' },
+  { id:'v_w_barbare',   evo:'hache',   n:'Hache barbare',      rar:3, dmg:21, tempo:1.3,  pierce:true, two:true, ico:'🪓' },
   { id:'v_w_pique',     evo:'lance',   n:'Pique',              rar:1, dmg:16, tempo:0.9,  reach:true, two:true, ico:'🔱' },
   { id:'v_w_lguerre',   evo:'lance',   n:'Lance de guerre',    rar:2, dmg:19, tempo:1.1,  reach:true, acc:0.1, two:true, ico:'🔱' },
 ];
@@ -5951,7 +5951,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.195', b:'11/12 22:59' };
+const APP_VER = { v:'v1.196', b:'11/12 23:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
