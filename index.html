@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.136</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.138</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5824,7 +5824,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.136', b:'11/12 14:46' };
+const APP_VER = { v:'v1.138', b:'11/12 14:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7236,7 +7236,7 @@ function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3
   try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); rs.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
   finally { Math.random = orig; }
   let m = 1;
-  if (p && b.lvl >= 5) { const pr = rs[0], c = calibrate(b, pr, p); m = clamp(c.hp/pr.hp, 0.7, 1.9); }
+  if (p && b.lvl >= 20) { const pr = rs[0], c = blendRival(calibrateRef(refMates(b.lvl), pr, p), calibrate(b, pr, p)); m = clamp(c.hp/pr.hp, 0.7, 1.9); }
   for (const r of rs) out.push(m === 1 ? r : scaleRival(r, m));
   return out;
 }
@@ -7664,7 +7664,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3], reg:.3, sm:[.63, .71, .73, .67, .57, .6, .61, .58], su:[.9, .9, .8, .72, .7, .75], xl:5, pt:.75 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3], reg:.3, sm:[.63, .71, .73, .67, .57, .6, .61, .58], su:[.9, .9, .8, .72, .7, .75], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -7679,25 +7679,11 @@ const dunCanRep = (b, id) => !!id && b.sk.includes(id) && !b.sk.some(k => SK[k] 
 // les adversaires du jour : toujours les mêmes pour un cogneur et un donjon donnés (l'estimation de risque porte donc sur eux)
 function dunFoes(dk, b, L){
   const n = dunRooms(L), orig = Math.random;
-  const fl0 = dunReq(dk, L), fl = b.lvl > fl0 + 3 ? Math.round(fl0 + (b.lvl - fl0)*0.6) : fl0; // la difficulté suit le niveau requis du donjon, pas le niveau du cogneur : un cogneur bien plus fort écrase les salles
+  const fl0 = dunReq(dk, L), fl = b.lvl > fl0 ? Math.round(fl0 + (b.lvl - fl0)*DUNP.gr) : fl0; // la difficulté est celle du niveau requis (un cogneur de ce niveau a environ une chance sur deux) ; au-dessus, les salles se renforcent un peu pour garder un petit risque, sans effacer l'avantage du niveau ni de la construction
   let foes;
   try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + fl)); foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(fl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
-  // un cogneur bien au-dessus du niveau requis ne marche plus sur le donjon : les adversaires montent avec sa vraie force (jamais plus faibles que prévu)
-  if (b.lvl > fl0 + 3) {
-    const key = JSON.stringify([today(), dk.k, L, b.name, b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.timb || 0, b.pevo || 0, b.qevo || 0]);
-    let m = DUNFC.get(key);
-    if (m == null) {
-      const mx = maxHp(b), reg = DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0), o2 = Math.random;
-      const runP = (F, N) => { let w = 0; try { for (let t = 0; t < N; t++) { Math.random = seeded(hash('dfc' + dk.k + b.name + ':' + t)); let hp = mx, ok = true, uc0 = 0;
-        for (const f of F) { const e = simulate(Object.assign({}, b, { hpNow:hp, ucNow:uc0 }), f).at(-1); if (e.win !== 0) { ok = false; break; } uc0 = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + reg*mx))); }
-        if (ok) w++; } } finally { Math.random = o2; } return w/N; };
-      m = 1; if (runP(foes, 8) > DUNP.pt) { let lo = 1, hi = 4; for (let it = 0; it < 5; it++) { const mid = (lo + hi)/2; if (runP(foes.map(f => scaleRival(f, mid)), 8) > DUNP.pt) lo = mid; else hi = mid; } m = (lo + hi)/2; }
-      if (DUNFC.size > 200) DUNFC.clear(); DUNFC.set(key, m); }
-    if (m > 1.02) foes = foes.map(f => scaleRival(f, m));
-  }
   return foes;
 }
-const DUNFC = new Map();
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
 const DUNEST = new Map(), DUNESTN = 14, DUNOPEN = new Set(); // DUNOPEN : donjons dépliés dans l'écran
 function dunEst(dk, b, L){
