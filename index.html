@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.103</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.104</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1986,7 +1986,9 @@ function lookFor(name, sex, seed, race){
   const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
   const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
   Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
-  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3); L.big = 1; }
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3);
+    { const k2 = key.toLowerCase(), N = race === 'robot' ? 6 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
+      L.rt = hash('rt' + k2) % N; L.rh = hash('rh' + k2) % N; L.hs = [hs[0][hash('h0' + k2) % hs[0].length], hs[1][hash('h1' + k2) % hs[1].length], hs[2][hash('h2' + k2) % hs[2].length]]; } L.big = 1; }
   return L;
 }
 function newFighter(name, sex, seed, race){
@@ -3967,6 +3969,25 @@ Object.assign(RWDRAW, {
   e_baton(col){ rr(-3,-6,6,90,3); g.fillStyle = col('#6b4a8c'); g.fill(); g.stroke(); elGlow({ g:'#b99cff' }, () => { ell(0, 88, 9, 9); g.fillStyle = col('#d9b8ff'); g.fill(); g.stroke(); }, 14); },
   e_sceptre(col){ rr(-2.5,14,5,56,2); g.fillStyle = col('#4a4a62'); g.fill(); g.stroke(); elGlow({ g:'#8fe0ff' }, () => { polyF([[-8,70],[0,60],[8,70],[5,92],[-5,92]], col('#8fe0ff')); }, 14); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1,70); g.lineTo(-1,88); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
 });
+// Mélanges de pièces : torse et tête peuvent venir d'un autre modèle (L.rt, L.rh) et chaque groupe de pièces (membres, torse, tête) a sa propre teinte (L.hs)
+const hueRot = (c, d) => { if (!d || typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return c; const k = c + d; if (hueC[k]) return hueC[k];
+  const [r, g1, b] = hx(c).map(v => v/255), mx = Math.max(r, g1, b), mn = Math.min(r, g1, b), l = (mx + mn)/2, dl = mx - mn;
+  if (dl < 0.04) return hueC[k] = c; // gris, noir, blanc : pas de teinte
+  const sa = l > 0.5 ? dl/(2 - mx - mn) : dl/(mx + mn); let h = mx === r ? ((g1 - b)/dl + (g1 < b ? 6 : 0)) : mx === g1 ? (b - r)/dl + 2 : (r - g1)/dl + 4; h = ((h*60 + d) % 360 + 360) % 360;
+  const q = l < 0.5 ? l*(1 + sa) : l + sa - l*sa, p = 2*l - q, f = t => { t = (t + 360) % 360/360; return t < 1/6 ? p + (q - p)*6*t : t < 1/2 ? q : t < 2/3 ? p + (q - p)*(2/3 - t)*6 : p; }, x = v => Math.round(clamp(v, 0, 1)*255).toString(16).padStart(2, '0');
+  return hueC[k] = '#' + x(f(h + 120)) + x(f(h)) + x(f(h - 120)); };
+const hueC = {}, HUES = { // teintes possibles par groupe de pièces [membres, torse, tête] : larges pour robots et esprits, discrètes là où la couleur fait l'espèce
+  robot:[[0, 0, 0, 40, 80, 120, 160, 200, 240, 280, 320], [0, 0, 40, 90, 150, 200, 260, 310], [0, 0, 60, 120, 180, 240, 300]],
+  squelette:[[0, 0, 0, 30], [0, 0, 60, 120, 200, 280, 320], [0, 0, 90, 180, 270]],
+  orc:[[-20, -10, 0, 0, 0, 12, 24], [0, 0, 40, 120, 200, 280, 320], [-20, -10, 0, 0, 12, 24]],
+  golem:[[0, 0, -30, 30, 60], [0, 0, 60, 150, 210, 300], [0, 0, 30, 90, 180]],
+  elem:[[0, 40, 80, 120, 160, 200, 240, 280, 320], [0, 60, 120, 180, 240, 300], [0, 90, 180, 270]] };
+const wrapMix = L => { let w = mixC.get(L); if (!w) mixC.set(L, w = { t:L.rt != null ? Object.assign({}, L, { rv:L.rt }) : L, h:L.rh != null ? Object.assign({}, L, { rv:L.rh }) : L }); return w; }, mixC = new WeakMap();
+for (const R of Object.values(RDRAW)) {
+  const G = { leg:0, arm:0, shoulder:0, torso:1, head:2 }, tw0 = R.tw;
+  R.tw = function(L){ return tw0.call(this, wrapMix(L).t); };
+  for (const m of Object.keys(G)) { const f = R[m]; R[m] = function(L, col, ...a){ const d = L.hs ? L.hs[G[m]] : 0, c2 = d ? c => col(hueRot(c, d)) : col, L2 = m === 'torso' ? wrapMix(L).t : m === 'head' ? wrapMix(L).h : L; return f.call(this, L2, c2, ...a); }; }
+}
 // Vue de face (loge) d'une race : mêmes pièces, centrées
 function drawRaceFront(L, br, fx){
   const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
@@ -5220,7 +5241,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.103', b:'11/12 08:30' };
+const APP_VER = { v:'v1.104', b:'11/12 08:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
