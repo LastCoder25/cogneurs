@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.144</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.145</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5827,7 +5827,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.144', b:'11/12 15:56' };
+const APP_VER = { v:'v1.145', b:'11/12 16:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6594,6 +6594,7 @@ function ficheHtml(){
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
+    <div class="rfoot"><button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
 </div>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
@@ -6807,6 +6808,12 @@ function bindSide(R = bodyEl){
   on('#fprev', () => { if (!busy) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
+  const dl = R.querySelector('#delfig');
+  if (dl) dl.addEventListener('click', () => {
+    if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
+    const b = me(); if (!b) return;
+    askSure(dl, `Confirmer : supprimer ${b.name} pour de bon (aucune retraite, aucun héritage)`, () => deleteFighter(b));
+  });
   const rs = R.querySelector('#reset');
   if (rs) rs.addEventListener('click', () => {
     if (busy) { rs.textContent = 'Attends la fin du combat'; return; }
@@ -8554,6 +8561,11 @@ function resolveFight(b){
   }
   chapCheck();
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr };
+}
+// suppression volontaire (cogneur dans une impasse) : ni Panthéon, ni héritage, ni Renommée ; la place est libérée
+function deleteFighter(b){
+  const i = st.roster.indexOf(b); if (i < 0) return;
+  st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat'; save(); refresh(); if (!st.roster.length) demoLoop();
 }
 function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
