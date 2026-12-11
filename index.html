@@ -866,6 +866,7 @@ body.fich .hpills{right:4px;top:4px}
 .skc .sci{font-size:26px;width:34px;text-align:center;flex:none}.skc .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:800}.skc .scn small{font-weight:700;font-size:12px;color:var(--rc)}
 .skc .scl{flex:none;font-size:12px;font-weight:900;background:var(--gold);color:#2a1a10;border-radius:999px;padding:2px 8px}.skc .scc{flex:none;color:var(--gold)}
 .skc[open]{background:#2e1f14}.skc[open]>summary{border-bottom:1px solid var(--line)}.skc .skmod{padding:8px 12px 10px}.skc .skmod>strong,.skc .skmod>.bt-r{display:none}
+.pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:#fff1d6}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .hpills{position:absolute;top:2px;right:6px;display:flex;gap:0;z-index:3}
 @media(max-width:899px){.hpills{right:52px}}.hpills[hidden]{display:none}
 .hp{min-width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:800 14px/1 Nunito,sans-serif;color:#f1ece0}
@@ -1176,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.89</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.90</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2071,6 +2072,14 @@ function makeRival(lvl){
 }
 
 // ================== SIMULATION ==================
+// renfort apporté par un compagnon de soutien : nom du renfort et son effet (null si aucun à ce niveau)
+function petBuffOf(x, p){
+  const beh = PBEH[p.id] || p.id, T = [];
+  let n = '';
+  if (beh === 'biche' && p.lv >= 2) { const st = isArc(x.f) ? 'Magie' : 'Force'; T.push(`+${p.lv === 3 ? 2 : 1} ${st}`); if (p.lv === 3) T.push('+1 Agilité'); n = isArc(x.f) ? 'Souffle de magie' : 'Élan de vigueur'; }
+  if (p.id === 'chat') { if (p.lv === 3) T.push('+1 Agilité'); if (p.lv >= 2) T.push(`soigne ${p.lv === 3 ? 5 : 3} % de ta vie à chaque coup porté`); if (T.length) n = 'Griffes de soutien'; }
+  return T.length ? { n, t:T.join(' · ') } : null;
+}
 function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
@@ -2173,6 +2182,8 @@ function simulate(A, B){
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
   };
+  // soutiens : chaque compagnon qui apporte un bonus annonce son renfort au début du combat (animation avec pause)
+  for (const x of F) x.pets.forEach((p, pi) => { const bf = petBuffOf(x, p); if (bf) stamp({ k:'petbuff', a:x.i, p:pi, id:p.id, n:bf.n, t:bf.t }); });
   for (let turn = 0; turn < 140; turn++) {
     let act = null;
     for (const x of F) { if (!act || x.t < act.t) act = x; for (const p of x.pets) if (p.hp > 0 && p.t < act.t) act = p; }
@@ -4040,6 +4051,8 @@ function setFighters(A, B){
   try { cv.setAttribute('aria-label', (arguments.length === 1 && A && st.roster.includes(A) ? roomOf(A).n + ' : ' : 'Arène : ') + [...arguments].filter(Boolean).map(f => `${f.name}, niveau ${f.lvl}`).join(' contre ')); } catch (_) {} fs = [A, B].filter(Boolean).map(stateFor); layout(); renderBadges(); renderHeroPills(); }
 // ---------- icônes des compétences sous la barre de vie ----------
 const KORD = ['Arme','Animal','Sort','Technique','Passif','Booster'];
+let _pb = null;
+function pbuffEl(){ if (!_pb) { _pb = document.createElement('div'); _pb.className = 'pbuff'; _pb.hidden = true; _pb.setAttribute('role', 'status'); cv.parentElement.appendChild(_pb); } return _pb; }
 const btip = document.createElement('div'); btip.className = 'btip'; btip.hidden = true; cv.parentElement.appendChild(btip);
 let btipT = 0;
 cv.addEventListener('click', () => { btip.hidden = true; });
@@ -4738,6 +4751,14 @@ async function play(e){
     burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, uc, 8, 650); ring(A.x, A.y, 260, '#ffffff', 5, 850);
     await tween(A, { jump:20, sq:-0.06 }, 160); await tween(A, { jump:0, sq:0 }, 140, 'in');
     await wait(kfastU() ? 250 : 800);
+  } else if (e.k === 'petbuff') {
+    const q = A.pets[e.p], v = SK[e.id], col = v.c || '#7dff9a', box = pbuffEl();
+    tween(G, { dark:0.5 }, 250);
+    if (q) { q.flash = 1; tween(q, { flash:0 }, 700); tween(q, { jump:34 }, 200).then(() => tween(q, { jump:0 }, 260, 'in')); ring(q.x, q.y - 10, 120, col, 8, 700); ring(q.x, q.y - 10, 70, '#ffffff', 6, 500); burst(q.x, q.y - 30, 30, 'heal', 3, 4, { max:900, up:1 }); }
+    burst(A.x, chest(A), 20, 'spark', 3, 3, { max:700, up:1 }); A.flash = 0.6; tween(A, { flash:0 }, 600);
+    box.innerHTML = `<span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
+    box.style.setProperty('--pc', col); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    await wait(1900); box.hidden = true; await tween(G, { dark:0 }, 250);
   } else if (e.k === 'combo') {
     const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
     banner(e.n + ' !', cc); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
@@ -5066,7 +5087,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.89', b:'10/12 23:41' };
+const APP_VER = { v:'v1.90', b:'11/12 07:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5481,6 +5502,7 @@ function describe(e){
     case 'pet': { const p = fs[e.a] && fs[e.a].pets[e.p]; return [`${p ? petL(p.id, true) : 'Le compagnon'} de ${a} attaque ${d} : ${res(e.h)}`, '']; }
     case 'frozen': return [`${nm(e.t)} est gelé et passe son tour`, 'sp-ice'];
     case 'stunned': return [`${nm(e.t)} est étourdi et passe son tour`, ''];
+    case 'petbuff': return [`${esc(SK[e.id].n)} de ${a} lance ${esc(e.n)} : ${esc(e.t)}`, 'sp-combo'];
     case 'combo': return [`${isMajor(e.n) ? 'Combo majeur' : 'Combo'} de ${a} : ${esc(e.n)} !`, 'sp-combo'];
     case 'end': return [`Victoire de ${nm(e.win)}`, 'sp-end'];
   }
