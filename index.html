@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.134</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.135</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2143,11 +2143,12 @@ function wpick(minT = 0, race = 'humain'){
   const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
   for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
 }
+let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de familier de départ)
 function blocked(b, id){
   const v = SK[id];
   if (b.sk.includes(id)) return true;
   if (!okRace(raceOf(b), id)) return true;
-  if (isPet(id) && !DUNOK && st.roster && st.roster.includes(b)) return true; // les familiers de tes cogneurs ne viennent que du donjon des animaux (les adversaires gardent les cartes)
+  if (isPet(id) && !DUNOK && (MKC || (st.roster && st.roster.includes(b)))) return true; // les familiers de tes cogneurs ne viennent que du donjon des animaux (les adversaires gardent les cartes)
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
@@ -5823,7 +5824,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.134', b:'11/12 14:34' };
+const APP_VER = { v:'v1.135', b:'11/12 14:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6850,6 +6851,7 @@ function bindSide(R = bodyEl){
     const C = [], orig = Math.random;
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+')));
+    MKC = true;
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
       const c = newFighter(n, sx, mkSeed, mkRace); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs);
       if (pk) { c.sk = pks.slice(); if (isArc(c)) c.sk.unshift('e_orbe'); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
@@ -6858,7 +6860,7 @@ function bindSide(R = bodyEl){
       if (!pk && C.some(o => topSk(o.b) === topSk(c)) && k < 30) continue;
       if (pk && C.some(o => styleOf(o.b) === styleOf(c)) && k < 30) continue;
       C.push({ b:c, pot });
-    } } finally { Math.random = orig; }
+    } } finally { Math.random = orig; MKC = false; }
     const b = await pickCandidate(C, pk);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
