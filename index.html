@@ -866,7 +866,7 @@ body.fich .hpills{right:4px;top:4px}
 .skc .sci{font-size:26px;width:34px;text-align:center;flex:none}.skc .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:800}.skc .scn small{font-weight:700;font-size:12px;color:var(--rc)}
 .skc .scl{flex:none;font-size:12px;font-weight:900;background:var(--gold);color:#2a1a10;border-radius:999px;padding:2px 8px}.skc .scc{flex:none;color:var(--gold)}
 .skc[open]{background:#2e1f14}.skc[open]>summary{border-bottom:1px solid var(--line)}.skc .skmod{padding:8px 12px 10px}.skc .skmod>strong,.skc .skmod>.bt-r{display:none}
-.pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbk{font-size:11px;font-weight:900;letter-spacing:.2em;color:#2a1a10;background:var(--pc,var(--gold));border-radius:999px;padding:2px 10px}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:#fff1d6}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbk{font-size:11px;font-weight:900;letter-spacing:.2em;color:#2a1a10;background:var(--pc,var(--gold));border-radius:999px;padding:2px 10px}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:var(--sk,#fff1d6)}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .hpills{position:absolute;top:2px;right:6px;display:flex;gap:0;z-index:3}
 @media(max-width:899px){.hpills{right:52px}}.hpills[hidden]{display:none}
 .hp{min-width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;font:800 14px/1 Nunito,sans-serif;color:#f1ece0}
@@ -1177,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.95</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.96</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4057,6 +4057,8 @@ function setFighters(A, B){
 // ---------- icônes des compétences sous la barre de vie ----------
 const KORD = ['Arme','Animal','Sort','Technique','Passif','Booster'];
 let _pb = null;
+const SIDEC = ['#4fb3ff', '#ff6a55']; // couleur des annonces : bleu = côté du joueur, rouge = adversaire
+const sideTag = (A, i, what) => A.f.own ? `TON ${what}` : i === 1 ? `${what} ADVERSE` : what;
 function pbuffEl(){ if (!_pb) { _pb = document.createElement('div'); _pb.className = 'pbuff'; _pb.hidden = true; _pb.setAttribute('role', 'status'); cv.parentElement.appendChild(_pb); } return _pb; }
 const btip = document.createElement('div'); btip.className = 'btip'; btip.hidden = true; cv.parentElement.appendChild(btip);
 let btipT = 0;
@@ -4751,23 +4753,23 @@ async function play(e){
     const T = fs[e.t]; text(T.x, chest(T) - 90, 'Étourdi, passe son tour', '#ffe66b', 18, 1000);
     await tween(T, { lean:-0.25 }, 250); await wait(450); T.stun = false; await tween(T, { lean:0 }, 200);
   } else if (e.k === 'ult') {
-    const uc = SK[e.id].c; A.uc = 0; A.ucs = 0; sfx('ult');
-    screenFlash(uc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
-    burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, uc, 8, 650); ring(A.x, A.y, 260, '#ffffff', 5, 850);
+    const uc = SK[e.id].c, sc = SIDEC[e.a] || uc; A.uc = 0; A.ucs = 0; sfx('ult');
+    screenFlash(sc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
+    burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, sc, 8, 650); ring(A.x, A.y, 260, uc, 5, 850); ring(A.x, A.y, 120, '#ffffff', 4, 500);
     const fast = kfastU(), box = pbuffEl();
     if (!fast) tween(G, { dark:0.55 }, 220);
-    box.innerHTML = `<span class="pbk">ULTIME</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
-    box.style.setProperty('--pc', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'ULTIME')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
+    box.style.setProperty('--pc', sc); box.style.setProperty('--sk', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
     tween(A, { jump:20, sq:-0.06 }, 160).then(() => tween(A, { jump:0, sq:0 }, 140, 'in'));
     await wait(fast ? 800 : 2800); box.hidden = true;
     if (!fast) await tween(G, { dark:0 }, 200);
   } else if (e.k === 'petbuff') {
-    const q = A.pets[e.p], v = SK[e.id], col = v.c || '#7dff9a', box = pbuffEl();
+    const q = A.pets[e.p], v = SK[e.id], col = SIDEC[e.a] || v.c || '#7dff9a', box = pbuffEl();
     tween(G, { dark:0.5 }, 250);
     if (q) { q.flash = 1; tween(q, { flash:0 }, 700); tween(q, { jump:34 }, 200).then(() => tween(q, { jump:0 }, 260, 'in')); ring(q.x, q.y - 10, 120, col, 8, 700); ring(q.x, q.y - 10, 70, '#ffffff', 6, 500); burst(q.x, q.y - 30, 30, 'heal', 3, 4, { max:900, up:1 }); }
     burst(A.x, chest(A), 20, 'spark', 3, 3, { max:700, up:1 }); A.flash = 0.6; tween(A, { flash:0 }, 600);
-    box.innerHTML = `<span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
-    box.style.setProperty('--pc', col); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'SOUTIEN')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(A.f.name)} · ${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
+    box.style.setProperty('--pc', col); box.style.setProperty('--sk', v.c || '#7dff9a'); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
     await wait(2800); box.hidden = true; await tween(G, { dark:0 }, 250);
   } else if (e.k === 'combo') {
     const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
@@ -5097,7 +5099,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.95', b:'11/12 07:28' };
+const APP_VER = { v:'v1.96', b:'11/12 07:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
