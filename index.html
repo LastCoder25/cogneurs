@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.196</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.197</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1288,7 +1288,7 @@ const SK = {
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'30 % de chance de riposter quand on te frappe.' },
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'22 % de chance de bloquer un coup.' },
   vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
-  poings:  { n:'Poings d’acier', k:'Passif', w:11, c:'#f2b33d', d:'+8 dégâts à mains nues. Se bat sans arme une fois sur deux.' },
+  poings:  { n:'Poings d’acier', k:'Passif', w:11, c:'#f2b33d', d:'+13 dégâts à mains nues (au niveau 1 du passif). Se bat sans arme une fois sur deux.' },
   maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
   regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 8 jetons au lieu de 6, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
   premier: { n:'Coup d’avance', k:'Passif', w:7, c:'#f2b33d', d:'Ouvre toujours le combat : son premier coup part avant celui de l’adversaire.' },
@@ -1461,7 +1461,7 @@ const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1, 2, 2], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
-  vampire:[0.3, 0.4, 0.5], poings:[8, 12, 16], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
+  vampire:[0.3, 0.4, 0.5], poings:[13, 16, 20], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
   cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
@@ -1700,13 +1700,13 @@ const RACES = {
   squelette:{ n:'Squelette', i:'💀', lvl:16, ready:true, imm:['tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
     st:{ hp:[-0.3, '−12 %'] }, good:['🔮 Beaucoup de magie, peu de force','☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
     ok:['ombre','u_mur','u_meute'] },
-  orc:{ n:'Orc', i:'👹', lvl:20, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.74, d:'Brute des collines : force, rage et gros rochers.',
+  orc:{ n:'Orc', i:'👹', lvl:20, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.68, d:'Brute des collines : force, rage et gros rochers.',
     st:{}, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['🔮 Presque aucune magie : ses rochers et cris utilisent la Force','💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
     ok:['bombe','u_titan','u_fureur','u_meute'] },
-  elem:{ n:'Esprit', i:'🌀', lvl:32, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.62, dm:0.55, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
+  elem:{ n:'Esprit', i:'🌀', lvl:32, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.9, dm:0.8, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
     st:{ hp:[-0.76, '−38 %'], str:[-1, '0'], mag:[0.3, '+1'] }, good:['🔮 Toute sa puissance est dans la Magie','🌀 Orbe d’énergie : son attaque de base ne dépend que de la Magie','✨ Toute la magie élémentaire : feu, givre, éclair, poison, météore…','🕯️ Des esprits élémentaires comme compagnons'], bad:['💪 Aucune Force : pas d’armes de corps à corps ni de Force de taureau','🛡️ Très fragile : −38 % de vie'], t:[],
     ok:['feu','givre','eclair','poison','tornade','temps','meteore','bombe','pyro','phenix','u_jugement','u_pluie','u_zero','u_phenix','u_mur'] },
-  golem:{ n:'Golem', i:'🗿', lvl:25, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.15, spm:0.7, dm:0.76, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
+  golem:{ n:'Golem', i:'🗿', lvl:25, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.05, spm:0.7, dm:0.66, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
     st:{ hp:[0.6, '+15 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
 };
@@ -5951,7 +5951,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.196', b:'11/12 23:01' };
+const APP_VER = { v:'v1.197', b:'11/12 23:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
