@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.203</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.204</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5700,7 +5700,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [2, 'titre', 'Titre d’écurie', 'Ton écurie porte un titre, qui grandit avec ton niveau.'],
   [3, 'cand4', '4ᵉ candidat', 'À la création, 4 tirages au choix au lieu de 3.'],
   [4, 'nuit', 'Arène de nuit', 'Un décor de plus pour l’arène.'],
-  [2, 'spd2', 'Vitesse ×2', 'Un bouton de vitesse dans l’arène : les combats vont deux fois plus vite.'],
   [3, 'spd3', 'Vitesse ×3', 'Le bouton de vitesse passe à ×3.'],
   [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],
   [4, 'spd4', 'Vitesse ×4', 'Le bouton de vitesse passe à ×4.'],
@@ -5789,7 +5788,7 @@ function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
 // réglages « automatiques » : sans effet tant que la fonction n'est pas débloquée
 const aSkip = () => false, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
-const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : unl('spd2') ? 2 : 1;
+const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : 2; // ×2 dès le départ
 const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd : 1);
 const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" class="lkb" data-lk="${L}" aria-label="${lbl}, se débloque au niveau ${L} d’entraîneur">🔒 ${lbl} · niv. ${L}</button>`; };
 const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
@@ -5956,7 +5955,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.203', b:'11/12 23:12' };
+const APP_VER = { v:'v1.204', b:'11/12 23:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
