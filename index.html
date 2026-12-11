@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.105</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.106</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1986,8 +1986,8 @@ function lookFor(name, sex, seed, race){
   const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
   const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
   Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
-  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 7 : 3);
-    { const k2 = key.toLowerCase(), N = race === 'robot' ? 7 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3);
+    { const k2 = key.toLowerCase(), N = race === 'robot' ? 6 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
       L.rt = hash('rt' + k2) % N; L.rh = hash('rh' + k2) % N; L.hs = [hs[0][hash('h0' + k2) % hs[0].length], hs[1][hash('h1' + k2) % hs[1].length], hs[2][hash('h2' + k2) % hs[2].length]]; } L.big = 1; }
   return L;
 }
@@ -5250,7 +5250,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.105', b:'11/12 08:37' };
+const APP_VER = { v:'v1.106', b:'11/12 08:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5998,6 +5998,7 @@ function ficheHtml(){
   const near = COMBOS.filter(c => b.sk.includes(c.a) !== b.sk.includes(c.b)).map(c => ({ c, need:b.sk.includes(c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
+    ${raceOf(b) === 'robot' && shop().own.s_armure ? `<button type="button" id="armtg" class="small" aria-pressed="${!!b.look.old}">🛡️ ${b.look.old ? 'Retirer' : 'Mettre'} l’armure rouge et or</button>` : ''}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     ${`
     ${statusHtml(b)}
@@ -7546,13 +7547,13 @@ function renPage(){
 }
 const SHOP = [ // [clé, nom, prix en Renommée, famille]
   ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
-  ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+  ['s_armure', 'Armure rouge et or', 600, 's'], ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
 const shopCash = () => Math.max(0, Math.round((st.ren || 0) - (shop().spent || 0)));
 function shopHtml(){
   const P = arenaPool(), fix = st.arena && P.includes(st.arena) ? st.arena : '', cash = shopCash(), own = shop().own;
   const prev = k => { const A = ARENA[k]; return A ? `background:linear-gradient(180deg,${A.sky[0]},${A.sky[1]} 55%,${A.sand ? A.sand[0] : A.sky[2]})` : ''; };
   const tile = ([k, n, price, f]) => { const have = own[k], lk = f === 'a' && ARENA[k.slice(2)] && ARENA[k.slice(2)].lock && !unl(ARENA[k.slice(2)].lock), ok = !lk && cash >= price;
-    const sw = f === 'a' ? `<span class="shsw" style="${prev(k.slice(2))}"></span>` : `<span class="shsw shr">${({ tente:'⛺', grange:'🌾', taverne:'🍺', cour:'🏋️', forge:'⚒️' })[k.slice(2)] || '🏠'}</span>`;
+    const sw = f === 'a' ? `<span class="shsw" style="${prev(k.slice(2))}"></span>` : `<span class="shsw shr">${({ tente:'⛺', grange:'🌾', taverne:'🍺', cour:'🏋️', forge:'⚒️', armure:'🤖' })[k.slice(2)] || '🏠'}</span>`;
     const act = have ? (f === 'a' ? `<button type="button" class="shb${fix === k.slice(2) ? ' on' : ''}" data-arena="${k.slice(2)}" aria-pressed="${fix === k.slice(2)}">${fix === k.slice(2) ? '✓ Fixé' : 'Fixer'}</button>` : '<span class="shown">✓ Acheté</span>')
       : lk ? `<span class="shlk">🔒 Entraîneur niv. ${UNL.find(u => u[1] === ARENA[k.slice(2)].lock)[0]}</span>` : `<button type="button" class="shb buy" data-buy="${k}" ${ok ? '' : 'disabled'}>🎖️ ${price}</button>`;
     return `<div class="shi${have ? ' own' : ''}">${sw}<span class="shn">${n}</span>${act}</div>`; };
@@ -7561,7 +7562,9 @@ function shopHtml(){
     <div class="arn" role="group" aria-label="Décor de l’arène"><button type="button" data-arena="" aria-pressed="${!fix}">🎲 Au hasard parmi mes décors</button></div>
     <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
     <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
-    <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div></div>`;
+    <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div>
+    <h4 class="skg">Apparences de robot</h4><p class="small dim" style="margin:0 0 6px">Une fois achetée, mets-la depuis la fiche d’un cogneur robot (et retire-la quand tu veux).</p>
+    <div class="shg">${SHOP.filter(x => x[3] === 's').map(tile).join('')}</div></div>`;
 }
 function customHtml(){
   let h = '';
@@ -8163,7 +8166,7 @@ function undoChoice(){
   b.pending = b.last.pending; b.sage = b.last.sage; b.lvq = b.last.lvq || 0; b.last = null; b.undoDay = today(); stat('undo'); save();
   idle(); refresh(); openLevel();
 }
-document.addEventListener('click', e => { if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
+document.addEventListener('click', e => { if (e.target.closest('#armtg')) { const b = me(); if (b && shop().own.s_armure && raceOf(b) === 'robot') { const L = b.look; if (L.old) { Object.assign(L, L.old); delete L.old; } else { L.old = { rv:L.rv, rt:L.rt, rh:L.rh, hs:L.hs }; Object.assign(L, { rv:6, rt:6, rh:6, hs:[0, 0, 0] }); } mixC.delete(L); save(); refresh(); } } else if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
   const rm = e.target.closest('[data-rem]'); if (rm) { const k = rm.closest('.rival').querySelector('.rsk'); if (k) { k.hidden = !k.hidden; rm.setAttribute('aria-expanded', String(!k.hidden)); fitRem(); } } });
 function lastHtml(b){
   if (!b.last || b.pending) return '';
