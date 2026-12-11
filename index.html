@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.197</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.198</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5930,6 +5930,8 @@ function repair(x){
     b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk);
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
+    if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
+    for (const k of ['hist','fh']) if (b[k] != null && !Array.isArray(b[k])) b[k] = [];
   }
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
@@ -5951,7 +5953,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.197', b:'11/12 23:01' };
+const APP_VER = { v:'v1.198', b:'11/12 23:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5987,7 +5989,9 @@ function openVersion(){
 }
 { const v = document.getElementById('ver'); if (v) { v.textContent = verTxt(APP_VER); v.addEventListener('click', openVersion); } }
 function showSW(msg){ const el = document.getElementById('sw'); if (!msg) { el.hidden = true; return; } el.innerHTML = `${esc(msg)}<button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; }; }
+let staleTab = false;
 function save(){
+  if (staleTab) return;
   st.cur = cur;
   try { (st.roster || []).forEach(petSync); } catch (_) {}
   try {
@@ -9180,6 +9184,7 @@ function start(data){
   const cut = [];
   for (const b of st.roster.slice()) if (b.inFight && Array.isArray(b.inFight.evs) && b.inFight.foe) { try { const r = resolveFight(b); cut.push(`${b.name} : ${r.retired ? 'défaite, et départ à la retraite' : r.win ? 'victoire' : 'défaite'} contre ${r.foe.name}`); } catch (e) { b.inFight = null; } } else if (b.inFight) b.inFight = null;
   if (st.wbPend) { const x = st.roster.find(q => q.name === st.wbPend); st.wbPend = null; if (x) { const ren = addRen(x.lvl*3, 'boss du monde'); histAdd(x, { t:'Boss du monde', i:'🌍', boss:1, w:false }); st.wbRes = `${x.name} a fui le boss du monde`; cut.push(`${x.name} : boss du monde interrompu, compté comme une défaite (+${ren} Renommée)`); } }
+  for (const b of st.roster) if (b.tjDay === today() && b.tjRes == null && b.tjCut !== today()) { b.tjCut = today(); cut.push(`${b.name} : tournoi interrompu, le résultat est compté`); }
   if (cut.length) { stat('cutFights'); save(); loadWarn = (loadWarn ? loadWarn + ' ' : '') + 'Combat interrompu, résultat compté : ' + cut.join(' · ') + '.'; }
   cur = Number.isInteger(st.cur) && st.cur >= 0 && st.cur < st.roster.length ? st.cur : 0;
   stat('sessions'); if (st.stats.lastDay !== today()) { st.stats.lastDay = today(); stat('days'); }
@@ -9449,6 +9454,7 @@ async function duelOnline(row, idx, foe){
   openOv(`<h2 id="ovt" class="res ${win ? 'win' : 'loss'}">${win ? 'Victoire !' : 'Défaite…'}</h2><p>${esc(b.name)} ${win ? 'bat' : 'perd contre'} <b>${esc(foe.name)}</b>, l’écurie de ${esc(row.pseudo)}.</p><p class="small dim">Duel amical : aucun gain, aucune perte.</p><div class="row" style="gap:8px"><button type="button" class="go" id="onb2" data-autofocus>Retour au classement</button><button type="button" id="onx">Fermer</button></div>`, { esc:() => closeOv() });
   ovc.querySelector('#onb2').addEventListener('click', openOnline); ovc.querySelector('#onx').addEventListener('click', () => closeOv());
 }
+addEventListener('storage', e => { if (e.key !== KEY || staleTab || e.newValue == null) return; staleTab = true; const d = document.createElement('div'); d.setAttribute('role', 'alertdialog'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,12,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:17px'; d.innerHTML = '<div>La partie a été modifiée dans un autre onglet.<br>Recharge pour continuer sans perdre ta progression.</div><button style="min-height:48px;padding:0 24px;font-size:17px">Recharger</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); });
 addEventListener('hashchange', () => { if (!DEV()) { st.test = false; st.cards = 3; } syncM(); save(); refresh(); });
 setInterval(() => {
   document.querySelectorAll('[data-mid]').forEach(el => { el.textContent = dur(midnightMs()); });
