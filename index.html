@@ -975,7 +975,9 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .ovc .lvf{background:transparent;border:0;border-top:1.5px solid var(--line);border-radius:0;margin:2px 0 0}
 .ovc .lvf summary{padding:10px 2px;font-size:15px}.ovc .lvf summary span:first-child{color:var(--ink);font-weight:700}
 .ovc .lvf summary::marker{color:var(--gold)}
-.ovc .achn.ren{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;background:rgba(242,179,61,.12);border:1.5px solid rgba(242,179,61,.45);border-radius:999px;padding:5px 12px;color:var(--gold);margin:0}
+.ovc .achn{display:block;margin:6px 0;font-size:14.5px;line-height:1.4;text-align:left}.ovc .achn.renup{font-size:14.5px}.ovc .achn b{color:var(--ink)}
+.ovc .achn.ren{display:block;width:fit-content;max-width:100%;background:rgba(242,179,61,.12);border:1.5px solid rgba(242,179,61,.45);border-radius:14px;padding:6px 12px;color:var(--gold);margin:8px 0}.ovc .achn.ren b{color:var(--gold)}
+.ovc .rtop + .msg{font-size:15px;line-height:1.45;margin:8px 0 4px}.ovc .rtop + .msg strong{display:block}.ovc .xpb{margin:10px 0 6px}.ovc .xpl{margin-bottom:6px}
 .vbtns{flex-wrap:wrap;gap:8px;margin-top:10px}.vbtns .go{flex:1 1 100%;order:1}.vbtns #treplay,.vbtns #tshare{flex:1 1 0;order:3;min-width:0;white-space:nowrap}
 .vbtns .vnext{flex:1 1 100%;order:2;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;padding:9px 12px}
 .vbtns .vnext small{font-size:12px;opacity:.75;font-weight:600}
@@ -1177,7 +1179,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.97</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.98</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5099,7 +5101,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.97', b:'11/12 07:46' };
+const APP_VER = { v:'v1.98', b:'11/12 07:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
