@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.193</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.194</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1270,15 +1270,15 @@ const SK = {
   eclair:  { n:'Éclair', k:'Sort', w:30, c:'#ffe66b', d:'La foudre tombe sur l’adversaire. Gros dégâts. Lancé en plus de son coup normal.' },
   poison:  { n:'Nuage toxique', k:'Sort', w:13, c:'#9be15d', d:'Un nuage vert empoisonne l’adversaire pendant 4 tours. Les poisons s’additionnent (jusqu’à ×3). Lancé en plus de son coup normal.' },
   tornade: { n:'Tornade', k:'Sort', w:6, c:'#cfe8ef', d:'Un tourbillon frappe l’adversaire et malmène ses animaux. Lancé en plus de son coup normal.' },
-  temps:   { n:'Arrêt du temps', k:'Sort', w:0.5, c:'#9fb8ff', d:'Une fois par combat, fige l’adversaire : il passe ses 3 prochains tours. Lancé en plus de son coup normal.' },
+  temps:   { n:'Arrêt du temps', k:'Sort', w:0.5, c:'#9fb8ff', d:'Une fois par combat, fige l’adversaire : il passe ses prochains tours (2 au niveau 1, 3 ensuite). Lancé en plus de son coup normal.' },
   meteore: { n:'Météore', k:'Sort', w:1.6, c:'#ff4d2e', d:'Une fois par combat, un rocher en feu tombe du ciel : énormes dégâts et brûlure. Lancé en plus de son coup normal.' },
   // Techniques
   bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6.' },
   rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides.' },
-  filet:   { n:'Filet', k:'Technique', w:14, c:'#e0b27a', d:'Lance un filet : l’adversaire passe ses 2 prochains tours.' },
+  filet:   { n:'Filet', k:'Technique', w:14, c:'#e0b27a', d:'Lance un filet : l’adversaire passe son prochain tour (2 aux niveaux 2 et 3).' },
   potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous la moitié de sa vie, boit une potion qui rend 35 % de vie, sans perdre son tour.' },
   bombe:   { n:'Bombe', k:'Technique', w:7, c:'#ff8a8a', d:'Lance une bombe : dégâts impossibles à bloquer, qui touchent aussi les animaux. Lancée en plus de son coup normal.' },
-  cri:     { n:'Cri de guerre', k:'Technique', w:12, c:'#ff8a8a', d:'Une fois par combat, pousse un cri terrible : l’adversaire et ses animaux frappent 25 % moins fort jusqu’à la fin du combat. Lancé en plus de son coup normal. Récompense de maître.' },
+  cri:     { n:'Cri de guerre', k:'Technique', w:12, c:'#ff8a8a', d:'Une fois par combat, pousse un cri terrible : l’adversaire et ses animaux frappent 30 % moins fort jusqu’à la fin du combat. Lancé en plus de son coup normal. Récompense de maître.' },
   chaparde:{ n:'Chapardage', k:'Technique', w:2, c:'#e0b27a', d:'Une fois par combat, arrache l’arme de l’adversaire, frappe aussitôt avec (coup critique ×1,6, imparable) et la garde jusqu’à la fin du combat.' },
   ombre:   { n:'Frappe de l’ombre', k:'Technique', w:4.5, c:'#b07dff', d:'Disparaît et surgit dans le dos de l’adversaire : coup critique garanti, impossible à esquiver.' },
   // Passifs
@@ -1289,14 +1289,14 @@ const SK = {
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'22 % de chance de bloquer un coup.' },
   vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
   poings:  { n:'Poings d’acier', k:'Passif', w:11, c:'#f2b33d', d:'+8 dégâts à mains nues. Se bat sans arme une fois sur deux.' },
-  maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes est doublé.' },
+  maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
   regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 8 jetons au lieu de 6, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
   premier: { n:'Coup d’avance', k:'Passif', w:7, c:'#f2b33d', d:'Ouvre toujours le combat : son premier coup part avant celui de l’adversaire.' },
   pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire une fois sur quatre.' },
   sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+12 % de chance de coup critique, et chaque critique te soigne de 15 % de ta vie. Récompense de maître.' },
   second:  { n:'Second souffle', k:'Passif', w:3.5, c:'#7dff9a', d:'Une fois par combat, sous 30 % de vie, reprend son souffle : +20 % de vie, et brûlure et poison s’arrêtent. Récompense de maître.' },
   brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 12 % de dégâts en plus. Récompense de maître.' },
-  phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 35 % de vie.' },
+  phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 30 % de vie.' },
   // Boosters (très courants, mais on en cumule difficilement plusieurs)
   hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,5 (au moins +2).' },
   arcane:  { n:'Savoir arcanique', k:'Booster', w:55, c:'#b57bff', d:'Magie ×1,5 (au moins +2). Les sorts, brûlures et poisons en profitent.' },
@@ -1458,15 +1458,15 @@ const arsenal = b => raceOf(b) === 'humain' ? 0 : Math.max(0, weaponsOf(b).lengt
 const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
-const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[3, 4, 5], chaparde:[1.6, 1.9, 2.2],
-  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[2, 3, 3], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
+const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
+  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1, 2, 2], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
-  vampire:[0.3, 0.4, 0.5], poings:[8, 12, 16], pyro:[0.25, 0.35, 0.45], phenix:[0.35, 0.5, 0.65],
-  cri:[0.75, 0.67, 0.6], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
+  vampire:[0.3, 0.4, 0.5], poings:[8, 12, 16], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
+  cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-Object.assign(UPG, { hercule:[1.5, 1.65, 1.8], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.3, 1.4, 1.5], immortel:[2.2, 2.5, 2.8], maitre:[2, 2.5, 3], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+Object.assign(UPG, { hercule:[1.5, 1.65, 1.8], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.3, 1.4, 1.5], immortel:[2.2, 2.5, 2.8], maitre:[1.3, 1.5, 1.7], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
 // ---------- Forge des sorts : des cartes fusionnent, cogneur par cogneur ----------
 // Sort + sort : une nouvelle carte (ajoutée au catalogue après le calcul des tirages : jamais proposée comme récompense).
 // Arme + sort élémentaire : l'arme garde son nom et gagne un effet (b.imb). Animal + sort élémentaire : idem (b.pimb).
@@ -1735,17 +1735,17 @@ RSP.push(
 const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), sous un autre nom
   { id:'r_blind',  race:'robot', alias:'pierre', n:'Blindage',    w:10, c:'#9db3c7', ico:'🛡️', d:'Plaques d’acier : −25 % de dégâts sur tous les coups reçus.' },
   { id:'r_surcad', race:'robot', alias:'rage',   n:'Surcadence',  w:8,  c:'#ff7a4a', ico:'⚙️', d:'Sous 40 % de vie, le processeur s’emballe : dégâts ×1,5.' },
-  { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:0.5,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 35 % de vie.' },
+  { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:0.5,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 30 % de vie.' },
   { id:'s_armure',  race:'squelette', alias:'pierre', n:'Armure d’os',     w:10, c:'#e8e0c8', ico:'🦴', d:'Une carapace d’os : −25 % de dégâts sur tous les coups reçus.' },
   { id:'s_fureur',  race:'squelette', alias:'rage',   n:'Fureur macabre',  w:8,  c:'#c8b8ff', ico:'☠️', d:'Sous 40 % de vie, les morts se déchaînent : dégâts ×1,5.' },
-  { id:'s_revient', race:'squelette', alias:'phenix', n:'Reconstitution',  w:0.5,  c:'#f1ead8', ico:'⚰️', d:'Une fois par combat, se reconstitue avec 35 % de vie.' },
+  { id:'s_revient', race:'squelette', alias:'phenix', n:'Reconstitution',  w:0.5,  c:'#f1ead8', ico:'⚰️', d:'Une fois par combat, se reconstitue avec 30 % de vie.' },
   { id:'o_peau',    race:'orc', alias:'pierre', n:'Peau épaisse',     w:10, c:'#8fbf6a', ico:'🟢', d:'Cuir d’orc : −25 % de dégâts sur tous les coups reçus.' },
   { id:'o_fureur',  race:'orc', alias:'rage',   n:'Fureur d’orc',     w:8,  c:'#ff7a4a', ico:'😠', d:'Sous 40 % de vie, l’orc devient fou de rage : dégâts ×1,5.' },
   { id:'o_vengeance',race:'orc', alias:'contre', n:'Vengeance',        w:6,  c:'#ffb02e', ico:'💢', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
   { id:'e_barriere', race:'elem', alias:'pierre', n:'Barrière de mana', w:10, c:'#8fb8ff', ico:'💠', d:'Un bouclier d’énergie : −25 % de dégâts sur tous les coups reçus.' },
   { id:'e_surcharge',race:'elem', alias:'rage',   n:'Surcharge arcanique', w:8, c:'#ff7ae0', ico:'⚡', d:'Sous 40 % de vie, la magie déborde : dégâts ×1,5.' },
   { id:'e_miroir',  race:'elem', alias:'contre', n:'Miroir de mana',  w:6,  c:'#c8f0ff', ico:'🪞', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
-  { id:'e_reforme', race:'elem', alias:'phenix', n:'Reformation',     w:0.5, c:'#d9b8ff', ico:'♻️', d:'Une fois par combat, se reforme avec 35 % de vie.' },
+  { id:'e_reforme', race:'elem', alias:'phenix', n:'Reformation',     w:0.5, c:'#d9b8ff', ico:'♻️', d:'Une fois par combat, se reforme avec 30 % de vie.' },
   { id:'g_granit',  race:'golem', alias:'pierre', n:'Peau de granit',  w:10, c:'#9a9a96', ico:'🪨', d:'Une écorce de granit : −25 % de dégâts sur tous les coups reçus.' },
   { id:'g_colere',  race:'golem', alias:'rage',   n:'Colère tellurique',w:8, c:'#ff7a1a', ico:'🌋', d:'Sous 40 % de vie, le golem se fissure et cogne plus fort : dégâts ×1,5.' },
   { id:'g_eclats',  race:'golem', alias:'contre', n:'Éclats de cristal',w:6, c:'#8fe0ff', ico:'💎', d:'Les coups reçus font jaillir des éclats : 30 % de riposte.' },
@@ -1927,7 +1927,7 @@ const DUNX = [
   { dk:'comp', kind:'c', id:'d_fureur',   n:'Fureur du prisonnier',   w:14,  col:'#ff7a4a', alias:'rage',    bon:{ str:2 },         ico:'⛓️', d:'Sous 40 % de vie, la rage de la cellule explose : dégâts ×1,5.' },
   { dk:'comp', kind:'c', id:'d_garde',    n:'Garde de fer',           w:12,  col:'#f2b33d', alias:'contre',  bon:{ hp:5, str:1 },   ico:'🔗', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
   { dk:'comp', kind:'c', id:'d_dragon',   n:'Sang de dragon',         w:5,   col:'#ff5a5a', alias:'vampire', bon:{ hp:8 },          ico:'🩸', d:'Tu récupères 30 % des dégâts que tu infliges.' },
-  { dk:'comp', kind:'c', id:'d_survivant',n:'Souffle du survivant',   w:1.5, col:'#ffb020', alias:'phenix',  bon:{ hp:10 },         ico:'🕯️', d:'Une fois par combat, tu reviens avec 35 % de vie.' },
+  { dk:'comp', kind:'c', id:'d_survivant',n:'Souffle du survivant',   w:1.5, col:'#ffb020', alias:'phenix',  bon:{ hp:10 },         ico:'🕯️', d:'Une fois par combat, tu reviens avec 30 % de vie.' },
   { dk:'comp', kind:'c', id:'d_conquerant',n:'Marque du conquérant',  w:0.5, col:'#f2b33d', alias:'brise',   bon:{ str:2, spd:2 },  ico:'🏴', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 12 % de dégâts en plus.' },
   // Donjon des sorts
   { dk:'sort', kind:'s', id:'d_flamme',   n:'Flamme des cachots',     w:40,  ev:'fire',   fx:'fire', c:13, k:2.3, bn:1,            col:'#ff8a3c', bon:{ mag:1 },          ico:'🔥', d:'Une flamme tenace : dégâts et brûlure.' },
@@ -5950,7 +5950,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.193', b:'11/12 22:57' };
+const APP_VER = { v:'v1.194', b:'11/12 22:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6524,10 +6524,10 @@ function statRows(b, detail){
 // Effets en combat qui ne passent pas par les statistiques
 function combatHtml2(b){
   const E = eff(b), has = s => b.sk.includes(s), pc = v => `${fr(v*100)}\u00a0%`, ws = [...new Set(weaponsOf(b))], U = id => upv(b, id);
-  const baseD = 3 + atwOf(b, E)*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? 2 : 1));
+  const baseD = 3 + atwOf(b, E)*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? upv(b, 'maitre') : 1));
   const L = [];
   L.push(['Dégâts par coup', `${Math.round(baseD + (has('poings') ? U('poings') : 0))} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
-    [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('poings') ? `+ ${U('poings')} Poings d’acier` : '', has('maitre') ? 'bonus d’arme ×2 Fine lame' : ''].filter(Boolean).join(' ')]);
+    [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('poings') ? `+ ${U('poings')} Poings d’acier` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
   L.push(['Coups critiques', pc(0.08 + E.agi*0.012), `8 % + Agilité × 1,2 %, dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
   L.push(['Esquive', pc(0.06 + (has('acro') ? U('acro') : 0)), `face à un adversaire aussi agile : 6 %${has('acro') ? ` + ${pc(U('acro'))} Acrobate` : ''}, +2,5 % par point d’agilité d’avance`]);
   const par = (has('bouclier') ? U('bouclier') : 0), bat = ws.includes('baton');
@@ -6572,7 +6572,7 @@ function recordHtml(b){
 // Détail chiffré d'une compétence pour CE cogneur : [libellé, calcul, résultat]
 function skCalc(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
-  const ars = arsenal(b), mt = has('maitre') ? 2 : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
+  const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
   const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : has('poings') ? U('poings') : 0);
   const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : has('poings') ? ` + ${U('poings')} Poings` : ''}`;
   const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${SP} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
@@ -6624,7 +6624,7 @@ function skCalc(b, id){
     case 'vampire': { const rr2 = has('rage'), vr = U('vampire'); L.push(['Vol de vie', `${pc(vr)} d’un coup normal de ${r(hitD(opts[0]))}`, `≈ +${r(hitD(opts[0])*vr)} PV`]);
       if (rr2) { const rg = hitD(opts[0])*U('rage'); L.push(['Frénésie', `en rage : ${pc(vr*2)} de ${r(rg)}`, `≈ +${r(rg*vr*2)} PV`]); } break; }
     case 'poings': L.push(['À mains nues', `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''} + ${U('poings')}`, `≈ ${r(3 + S*1.2 + ars + U('poings'))}`]); if (ws.length) L.push(['Sans arme', 'une attaque sur deux', '50 %']); break;
-    case 'maitre': if (ws.length) for (const w of ws) L.push([SK[w].n, `bonus ${wDmg(b, w)} × 2`, `+${wDmg(b, w)*2}`]); else L.push(['Pour l’instant', 'aucune arme : pas d’effet', '—']); break;
+    case 'maitre': if (ws.length) for (const w of ws) L.push([SK[w].n, `bonus ${wDmg(b, w)} × ${fr(mt, 2)}`, `+${fr(Math.round(wDmg(b, w)*mt), 0)}`]); else L.push(['Pour l’instant', 'aucune arme : pas d’effet', '—']); break;
     case 'regen': L.push(['Réserve de jetons', '6 + 2', '8']); L.push(['Recharge', '2 h − 30 min', '1 h 30']); break;
     case 'premier': L.push(['Effet', 'joue toujours le premier tour', '']); break;
     case 'pyro': L.push(['Chance', 'à chaque coup au corps à corps', pc(U('pyro'))], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`]); break;
