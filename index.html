@@ -209,6 +209,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .cb2 .num{text-align:right;font-weight:800;white-space:normal}
 .cb2 .snote{grid-column:1 / -1;margin-bottom:4px}
 .skwrap{position:relative}.eqbox{margin:10px 0}.eqrow{display:flex;gap:8px;flex-wrap:wrap}.eqs{width:92px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:rgba(26,15,10,.6);color:var(--ink);font:700 12px Nunito,sans-serif}.eqs.wide{width:192px}.eqs.empty{border-style:dashed;opacity:.8}.eqs .eql{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}.eqs .eqi{font-size:30px;line-height:1.1}.eqs .eqn{font-size:12px;line-height:1.15;text-align:center}.eqs .eqv{font-size:10px;color:var(--gold)}
+@media(pointer:coarse){.ver{position:relative}.ver::after{content:"";position:absolute;inset:-12px -6px}.dinfo::after{content:"";position:absolute;inset:-5px}.dunhide{min-height:44px;margin:0 0 4px}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media (prefers-reduced-motion:reduce){.pbuff.on{animation:none}}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
 .sktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
 .sktile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px 6px;min-height:0;border-radius:12px;border:2px solid var(--rc);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#190f0a),#190f0a);font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
@@ -1225,7 +1226,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.210</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.211</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6043,7 +6044,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.210', b:'11/12 23:42' };
+const APP_VER = { v:'v1.211', b:'11/12 23:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
