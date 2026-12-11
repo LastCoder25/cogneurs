@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.164</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.165</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5900,7 +5900,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.164', b:'11/12 17:50' };
+const APP_VER = { v:'v1.165', b:'11/12 17:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6376,9 +6376,9 @@ function renderTop(){
   const hb = $('#ecu'); hb.disabled = !!(busy && st.roster.length);
   const L = renLv();
   tkEl.innerHTML = `<button type="button" class="tic" data-info="pan" aria-label="Panthéon : ${st.pantheon.length} retraité${st.pantheon.length > 1 ? 's' : ''}" title="Panthéon">🏛️</button><button type="button" class="tic" data-info="regles" aria-label="Règles du jeu" title="Règles">📜</button><button type="button" class="tic" id="onb" aria-label="Classement en ligne" title="Classement en ligne">🌐</button><button type="button" class="trn" id="trn" aria-label="Entraîneur niveau ${L.n}, ${L.into} sur ${L.need} de Renommée. Voir ta progression, tes succès et le Codex" title="Niveau d’entraîneur : Renommée, succès, Codex"><span class="trl"><span class="trv"><small>Entraîneur</small><span class="nvw">Niveau</span></span><b class="num">${L.n}</b></span><i class="trb"><i style="width:${Math.round(100*L.into/L.need)}%"></i></i></button>${st.test ? '<span class="small">Mode dév.</span>' : ''}`;
-  tkEl.querySelector('#trn').addEventListener('click', () => { if (!busy) openProg(); });
-  tkEl.querySelector('#onb').addEventListener('click', () => { if (!busy) openOnline(); });
-  tkEl.querySelectorAll('[data-info]').forEach(bt => bt.addEventListener('click', () => { if (!busy) openInfo(bt.dataset.info); }));
+  tkEl.querySelector('#trn').addEventListener('click', () => { if (!busy || !st.roster.length) openProg(); });
+  tkEl.querySelector('#onb').addEventListener('click', () => { if (!busy || !st.roster.length) openOnline(); });
+  tkEl.querySelectorAll('[data-info]').forEach(bt => bt.addEventListener('click', () => { if (!busy || !st.roster.length) openInfo(bt.dataset.info); }));
 }
 function renderTabs(){ tabsEl.innerHTML = ''; tabsEl.hidden = true; } // plus de rangée Arène / Fiche : la Fiche s'ouvre depuis le héros (touche ou « Fiche › »), l'Arène revient par la barre du bas
 let btipSig = '';
@@ -8290,7 +8290,7 @@ function tilesHtml(){
 // ---------- Progression : Renommée, succès, Codex ----------
 let progV = 'ren';
 let pFrom = null;
-function openProg(v){ if (busy) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
+function openProg(v){ if (busy && st.roster.length) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
 function progHtml(){
   const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex'],['stats','Stats']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
   return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
