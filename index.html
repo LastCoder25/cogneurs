@@ -1225,7 +1225,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.208</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.209</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1404,7 +1404,7 @@ function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.k
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
 // Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
 const WARF = ['lv', 'wq', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
-function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || raceOf(b) !== 'humain') return; const e = { id };
+function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || !hasHands(b)) return; const e = { id };
   for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
 function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
@@ -1433,7 +1433,7 @@ function petPanelBind(b, again){
   ovc.querySelectorAll('[data-pre]').forEach(bt => bt.addEventListener('click', async () => { const i = +bt.dataset.pre, id = (b.kn || [])[i] && b.kn[i].id; if (!id) return; if (petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Échanger avec quel familier ?', 'Le familier choisi part au Chenil, avec son niveau et ses évolutions.'); if (!out) return; petStash(b, out); } petRestore(b, b.kn.findIndex(x => x.id === id)); save(); again(); }));
 }
 function weaponPanel(b){
-  if (raceOf(b) !== 'humain') return '';
+  if (!hasHands(b)) return '';
   const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
   const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv} · ${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>
@@ -1462,7 +1462,7 @@ function weaponPanelBind(b, again){
 }
 // ---- Emplacements d'équipement sur la fiche : main gauche, main droite, familiers ----
 function equipHtml(b){
-  const hum = raceOf(b) === 'humain', hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [];
+  const hum = hasHands(b), hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [];
   const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id ? `<span class="eqv">niv. ${lvOf(b, id)}</span>` : ''}</button>`;
   let h = '';
   if (hum) { const two = hi.find(k => handsOf(k) === 2);
@@ -1524,7 +1524,7 @@ const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'no
 const wLine = (id, q = 0) => `+${String(+(SK[id].dmg*([1, 1.2, 1.4, 1.65, 1.9][q] || 1)).toFixed(1)).replace('.', ',')} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
-const arsenal = b => raceOf(b) === 'humain' ? 0 : Math.max(0, weaponsOf(b).length - 1); // plus de bonus Arsenal pour l'humain : une arme par main, ou une arme à deux mains
+const arsenal = b => hasHands(b) ? 0 : Math.max(0, weaponsOf(b).length - 1); // plus de bonus Arsenal pour l'humain : une arme par main, ou une arme à deux mains
 const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
@@ -1588,6 +1588,7 @@ const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
 const wlv = (f, w) => { const L = lvOf(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
+const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 // Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
@@ -2278,7 +2279,7 @@ function blocked(b, id){
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
-  if (raceOf(b) === 'humain' && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
+  if (hasHands(b) && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
   if (v.need && !b.sk.includes(v.need)) return true;
   if (BOOST.includes(id)) {
     const n = b.sk.filter(s => BOOST.includes(s)).length;
@@ -2392,7 +2393,7 @@ function levelChoices(b, n = 2){
     let id = wpick(0, rc);
     for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && canUp(id) && lvOf(b, id) < maxLv(id)))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
-    const wups = raceOf(b) === 'humain' ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
+    const wups = hasHands(b) ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
     if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && rnd() < (wups.some(k => SK[k].two) ? 0.35 : 0.22)) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
     if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < maxLv(id))) break; }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
@@ -2400,7 +2401,7 @@ function levelChoices(b, n = 2){
     else out.push(doubleStat(b));
   }
   // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
-  if (rc === 'humain' && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.16)) {
+  if (hasHands(b) && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.16)) {
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
       let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(b.lvl % 5 === 0 ? 2 : 0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
@@ -2493,6 +2494,7 @@ function rivalReinc(b){
   b.hp += T*3; b.rc = rc;
 }
 
+for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.dmg && v.race && v.race !== 'humain' && !(RACES[v.race] && RACES[v.race].arc) && v.dmg >= 9) v.two = true; } // les grosses armes de race se tiennent à deux mains
 // ================== SIMULATION ==================
 // renfort apporté par un compagnon de soutien : nom du renfort et son effet (null si aucun à ce niveau)
 function petBuffOf(x, p){
@@ -2527,7 +2529,7 @@ function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
-      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:raceOf(f) === 'humain' ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
+      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0,
       pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = petHp(f, id) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1)) + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
   });
@@ -2794,7 +2796,7 @@ function simulateMelee(TA, TB){
   [TA, TB].forEach((T, side) => T.forEach((f, lane) => { const s = eff(f);
     F.push({ f, s, side, lane, i:F.length, hp:s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(),
-      cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:raceOf(f) === 'humain' ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
+      cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0 }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
@@ -6002,7 +6004,8 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = raceOf(b) === 'humain' ? cleanAr(b.ar, b.sk) : []; if (!b.ar.length) delete b.ar; }
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = hasHands(b) ? cleanAr(b.ar, b.sk).filter(x => okRace(raceOf(b), x.id) || SK[x.id].dun) : []; if (!b.ar.length) delete b.ar; }
+    if (hasHands(b)) for (let g = 0; g < 20 && handsUsed(b) > 2; g++) { const w = weaponsEq(b).sort((x, y) => lvOf(b, x) - lvOf(b, y) || handsOf(x) - handsOf(y))[0]; if (!w) break; wStash(b, w); } // ancienne sauvegarde : trop d'armes pour deux mains, les moins hautes vont au râtelier
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
     if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
@@ -6028,7 +6031,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.208', b:'11/12 23:30' };
+const APP_VER = { v:'v1.209', b:'11/12 23:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6930,7 +6933,7 @@ function rulesHtml(){
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
-      <li><b>Armes</b> : l’humain a <b>deux mains</b> : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, il en prend une au hasard. Les autres races cumulent leurs armes et gagnent un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal.</li>
+      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’élémentaire, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’élémentaire cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
@@ -8999,7 +9002,7 @@ async function farewell(){
   await anim(1400, u => { s.alpha = 1 - u; if (rnd() < 0.7) part({ x:s.x + (rnd()-0.5)*90, y:s.y - rnd()*40, vx:(rnd()-0.5)*0.6, vy:-1.5 - rnd()*1.5, size:3, max:1200, kind:'spark', drag:0.99 }); });
 }
 function wNote(b, o){
-  if (raceOf(b) === 'humain') { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
+  if (hasHands(b)) { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
     return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
   const ws = weaponsOf(b);
   if (!ws.length) return `<span class="wn">Ta première arme : elle remplace les mains nues.</span>`;
@@ -9058,7 +9061,7 @@ function cardHints(b, o){
   const id = o.id;
   if (id === 'maitre') ws.length ? ok(`Double le bonus de ses ${ws.length} arme${ws.length > 1 ? 's' : ''}`) : warn('Aucune arme pour l’instant : sans effet');
   if (id === 'poings') ws.length >= 2 ? warn(`Une fois sur deux, ses ${ws.length} armes resteront au fourreau`) : !ws.length ? ok(gx(b, 'Il se bat', 'Elle se bat') + ' déjà à mains nues') : null;
-  if (isWpn(id) && ws.length) { const avg = ws.reduce((t, w) => t + wDmg(b, w), 0)/ws.length; if (SK[id].dmg < avg - 2) info(raceOf(b) === 'humain' ? `Plus faible que ses armes : elle sera prise 1 fois sur ${ws.length + 1}` : `Plus faible que ses armes (1 coup sur ${ws.length + 1}), mais +1 Arsenal sur tous ses coups`); else if (SK[id].dmg > avg + 2) ok('Plus forte que ses armes actuelles'); }
+  if (isWpn(id) && ws.length) { const avg = ws.reduce((t, w) => t + wDmg(b, w), 0)/ws.length; if (SK[id].dmg < avg - 2) info(hasHands(b) || raceOf(b) === 'humain' ? `Plus faible que ses armes : elle sera prise 1 fois sur ${ws.length + 1}` : `Plus faible que ses armes (1 coup sur ${ws.length + 1}), mais +1 Arsenal sur tous ses coups`); else if (SK[id].dmg > avg + 2) ok('Plus forte que ses armes actuelles'); }
   if (DEF.includes(id) && !b.sk.some(x => DEF.includes(x))) ok('Sa première défense');
   if (id === 'regen') info('Pas plus forte en combat : plus de jetons par jour');
   if (isPet(id) && b.sk.filter(isPet).length >= 2) info(gx(b, 'Il', 'Elle') + ' a déjà ' + b.sk.filter(isPet).length + ' animaux');
@@ -9246,7 +9249,7 @@ function weaponAsk(b, o){
 }
 async function chooseOffer(i){
   const b = me(); if (!b || !b.pending || choosing) return; let o = b.pending[i], extra = null;
-  if (o.t === 'sk' && isWpn(o.id) && o.rep && isWpn(o.rep) && raceOf(b) === 'humain' && !(SK[o.id] && SK[o.id].evo === o.rep) && !ovEl.hidden) {
+  if (o.t === 'sk' && isWpn(o.id) && o.rep && isWpn(o.rep) && hasHands(b) && !(SK[o.id] && SK[o.id].evo === o.rep) && !ovEl.hidden) {
     choosing = true; let ans; try { ans = await weaponAsk(b, o); } finally { choosing = false; }
     if (!ans || !b.pending) return;
     if (ans === 'store') o = Object.assign({}, o, { rep:undefined, store:true }); else { o = Object.assign({}, o, { rep:ans[0] }); extra = ans[1] || null; }
