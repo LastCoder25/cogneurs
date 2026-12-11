@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.185</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.186</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1570,7 +1570,7 @@ function lvText(id, L){
 function lvText0(id, L){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
-  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => +(x*q).toFixed(1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
+  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
   if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
   if (PETROLE[id]) {
@@ -5941,7 +5941,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.185', b:'11/12 19:18' };
+const APP_VER = { v:'v1.186', b:'11/12 20:57' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8000,12 +8000,12 @@ function worldFoe(b){
 }
 async function playWorld(b){
   if (!b || busy || b.pending || b.lvl < TOWMIN || wbDone()) return;
-  const boss = worldFoe(b); st.wbWk = weekKey(); stat('wboss'); save();
+  const boss = worldFoe(b); st.wbWk = weekKey(); st.wbPend = b.name; stat('wboss'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🌍 ${b.name} contre ${boss.name}`; banner(boss.name, '#ff9a5c');
   const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0;
   skipBtn.disabled = true; speed = baseSpeed;
-  const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
+  st.wbPend = null; const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
   if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
   histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
   st.wbRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
@@ -9167,6 +9167,7 @@ function start(data){
   // combats interrompus (page fermée ou rechargée pendant l'animation) : on applique le résultat déjà tiré
   const cut = [];
   for (const b of st.roster.slice()) if (b.inFight && Array.isArray(b.inFight.evs) && b.inFight.foe) { try { const r = resolveFight(b); cut.push(`${b.name} : ${r.retired ? 'défaite, et départ à la retraite' : r.win ? 'victoire' : 'défaite'} contre ${r.foe.name}`); } catch (e) { b.inFight = null; } } else if (b.inFight) b.inFight = null;
+  if (st.wbPend) { const x = st.roster.find(q => q.name === st.wbPend); st.wbPend = null; if (x) { const ren = addRen(x.lvl*3, 'boss du monde'); histAdd(x, { t:'Boss du monde', i:'🌍', boss:1, w:false }); st.wbRes = `${x.name} a fui le boss du monde`; cut.push(`${x.name} : boss du monde interrompu, compté comme une défaite (+${ren} Renommée)`); } }
   if (cut.length) { stat('cutFights'); save(); loadWarn = (loadWarn ? loadWarn + ' ' : '') + 'Combat interrompu, résultat compté : ' + cut.join(' · ') + '.'; }
   cur = Number.isInteger(st.cur) && st.cur >= 0 && st.cur < st.roster.length ? st.cur : 0;
   stat('sessions'); if (st.stats.lastDay !== today()) { st.stats.lastDay = today(); stat('days'); }
