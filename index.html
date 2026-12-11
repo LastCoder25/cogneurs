@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.174</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.175</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2023,12 +2023,13 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
       for (let t = 0; t < 5; t++) for (let i = 0; i < 3; i++) {
         const pool = R[pk], a = pool[(t + i) % pool.length], b2 = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1, bon = {}; bon[a] = bnA[t]*m(a); if (t >= 2) bon[b2] = (bon[b2] || 0) + [0, 0, 1, 2, 2][t]*m(b2);
         let v = +(DUNBV[t]*(1 + 0.08*i)).toFixed(2), bh, bm, d, ef = bt;
+        if (bt === 's' && i === 1) { ef = 'sd'; v = +(DUNBV[t]*2).toFixed(2); } if (bt === 's' && i === 2) { ef = 'sf'; v = +(DUNBV[t]*1.6).toFixed(2); } // sorts : dégâts / brûlures et poisons / gel
         if (bt === 'w' && i === 1) { ef = 'wc'; v = +DUNBV[t].toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +DUNBV[t].toFixed(2); } // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
           v = +DUNBV[t].toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
           d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`;
-        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[ef];
-        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:ef === 'wc' ? '🎯' : ef === 'wt' ? '⚡' : ic, bt, ef, bv:v, bh, bm, d });
+        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[ef];
+        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
 
@@ -2452,8 +2453,8 @@ function simulate(A, B){
   const hurt = (d,v,c) => { if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   const push = e => {
     stamp(e); flush();
@@ -2574,7 +2575,7 @@ function simulate(A, B){
       const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
       push({ k:'fire', a:a.i, dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz) d.frozen = true;
       push({ k:'ice', a:a.i, dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
       let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
@@ -2711,8 +2712,8 @@ function simulateMelee(TA, TB){
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   const target = a => { const E = alive(1 - a.side); if (!E.length) return null; const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
@@ -2809,7 +2810,7 @@ function simulateMelee(TA, TB){
       const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
       push({ ...E, k:'fire', dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < FRZ[lvOf(a.f,'givre') - 1]; if (fz) d.frozen = true;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); const fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz) d.frozen = true;
       push({ ...E, k:'ice', dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
       let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
@@ -5905,7 +5906,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.174', b:'11/12 18:14' };
+const APP_VER = { v:'v1.175', b:'11/12 18:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8915,7 +8916,7 @@ function synTags(id){
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
   for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (!SK[id].evo && ['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
-  if (v.bst) { const n = ['w', 'wc', 'wt'].includes(v.bst.t) ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t[0] === 'w' ? 'w' : v.bst.t]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
+  if (v.bst) { const n = ['w', 'wc', 'wt'].includes(v.bst.t) ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t[0]]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
   return S;
