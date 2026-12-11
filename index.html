@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.142</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.143</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2211,7 +2211,9 @@ const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*
 const spw = a => spwOf(a.f, a.s);
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
-const xpNeed = l => l <= 50 ? l + 2 : l + 2 + Math.round((l - 50)*(l + 2)/40);
+const xpBase = l => l <= 50 ? l + 2 : l + 2 + Math.round((l - 50)*(l + 2)/40);
+// au-dessus du niveau 20, chaque niveau coûte de plus en plus cher (jusqu'à ×3 vers le niveau 49) : le niveau 50 se mérite en plusieurs semaines
+const xpNeed = l => Math.round(xpBase(l)*(l <= 20 ? 1 : 1 + Math.min(2, (l - 20)*0.07)));
 // XP selon l'écart de niveau : battre plus fort rapporte plus, taper sur plus faible ne rapporte presque rien
 // Adversaires calibrés sur une courbe fixe par niveau : ils sont ajustés contre trois cogneurs de référence du même niveau,
 // et non contre le cogneur du joueur. Un cogneur au-dessus de la moyenne gagne donc davantage, y compris contre les niveaux supérieurs.
@@ -5681,7 +5683,7 @@ const fightRen = (lvl, win, stronger) => Math.round((win ? lvl : Math.ceil(lvl/2
 function milestones(b){ queueMicrotask(chapCheck); for (const [L, v] of MILE) if (b.lvl >= L && (b.rm || 0) < L) { b.rm = L; addRen(v, `${b.name} atteint le niveau ${L}`); if (L === 10) stat('n10'); } }
 // Gain d'XP hors combat classé (tournois, vieux maître)
 // XP de tournoi : une part de ce qu'il faut pour le prochain niveau (un trophée garde sa valeur à tout niveau)
-const lvXp = (b, f) => Math.max(1, Math.round(xpNeed(b.lvl)*f));
+const lvXp = (b, f) => Math.max(1, Math.round(xpBase(b.lvl)*f)); // les récompenses d'XP (tournois, donjons) restent calées sur l'ancien coût : elles pèsent donc moins quand le niveau coûte plus
 const LVMAX = 100; // plafond de niveau d'un cogneur
 function giveXp(b, n){
   if (b.lvl >= LVMAX) { b.xp = 0; return 0; }
@@ -5825,7 +5827,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.142', b:'11/12 15:22' };
+const APP_VER = { v:'v1.143', b:'11/12 15:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
