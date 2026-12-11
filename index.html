@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.149</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.150</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5853,7 +5853,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.149', b:'11/12 16:14' };
+const APP_VER = { v:'v1.150', b:'11/12 16:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7057,19 +7057,21 @@ function quests(){
     try { Math.random = seeded(hash('defis' + d)); const combo = st.roster.some(b => COMBOS.some(c => b.sk.includes(c.a) && b.sk.includes(c.b)));
     const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo)); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
     finally { Math.random = orig; }
-    st.q = { day:d, list:ids.map(id => ({ id, n:0, done:0 })), names:[] };
+    const qm = clamp(Math.ceil(st.roster.length/4), 1, 6); // les défis de volume suivent la taille de l'écurie
+    st.q = { day:d, list:ids.map(id => { const base = QUESTS.find(x => x[0] === id)[2], g = id === 'w2' || id === 'cr' ? base*qm : id === 'two' ? clamp(2*qm, 2, Math.max(2, st.roster.length)) : base; return { id, n:0, done:0, g }; }), names:[] };
   }
   return st.q;
 }
 let questNew = [];
+const qLabel = (q, def) => q.g && q.g !== def[2] ? def[1].replace(/\d+/, q.g) : def[1];
 function questProgress(c){
   const Q = quests(), b = c.b;
   if (c.fight && b) { c.newName = !Q.names.includes(b.name); if (c.newName) Q.names.push(b.name); }
   for (const q of Q.list) {
     if (q.done) continue; const def = QUESTS.find(x => x[0] === q.id); if (!def) continue;
     const v = def[3](c); if (!v) continue;
-    q.n = Math.min(def[2], q.n + (v === true ? 1 : v));
-    if (q.n >= def[2]) { q.done = 1; stat('quests'); if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + 1, b.fights + 1); } questNew.push(`${def[1]} : +1 jeton${b ? ' pour ' + b.name : ''}`); }
+    q.n = Math.min(q.g || def[2], q.n + (v === true ? 1 : v));
+    if (q.n >= (q.g || def[2])) { q.done = 1; stat('quests'); if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + 1, b.fights + 1); } questNew.push(`${qLabel(q, def)} : +1 jeton${b ? ' pour ' + b.name : ''}`); }
   }
 }
 function questBox(){ return questStrip(); }
@@ -7079,7 +7081,7 @@ function qParts(){
   for (const q of Q.list) if (q.id === 'two' && !q.done && st.roster.length < 2) { const used = Q.list.map(x => x.id); q.id = ['w2','eq','cr','ex','out'].find(k => !used.includes(k)) || 'w2'; q.n = 0; }
   const nd = Q.list.filter(q => q.done).length;
   return { btn:`<button type="button" class="ghost" id="qtog" aria-expanded="${qOpen}" aria-controls="qbody" title="+1 jeton par défi accompli">🎯 Défis <b class="num">${nd}/${Q.list.length}</b></button>`,
-    body:`<div class="box qbox2" id="qbody"${qOpen ? '' : ' hidden'}><p class="small dim">+1 jeton par défi</p><ul class="ql">${Q.list.map(q => { const def = QUESTS.find(x => x[0] === q.id); if (!def) return ''; return `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${def[1]}</span>${def[2] > 1 ? `<span class="small dim num">${q.n}/${def[2]}</span>` : ''}</li>`; }).join('')}</ul></div>` };
+    body:`<div class="box qbox2" id="qbody"${qOpen ? '' : ' hidden'}><p class="small dim">+1 jeton par défi</p><ul class="ql">${Q.list.map(q => { const def = QUESTS.find(x => x[0] === q.id); if (!def) return ''; return `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${qLabel(q, def)}</span>${(q.g || def[2]) > 1 ? `<span class="small dim num">${q.n}/${q.g || def[2]}</span>` : ''}</li>`; }).join('')}</ul></div>` };
 }
 function questStrip(){ const p = qParts(); return p.btn + p.body; }
 function unlock(k){ if (st.ach[k]) return; st.ach[k] = today(); const a = ACH.find(x => x[0] === k); if (a) { achNew.push(a[1]); stat('ach'); addRen(ACHR[a[3]], 'succès ' + a[1]); } }
