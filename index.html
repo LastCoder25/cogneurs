@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.186</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.187</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1295,7 +1295,7 @@ const SK = {
   pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire une fois sur quatre.' },
   sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+12 % de chance de coup critique, et chaque critique te soigne de 15 % de ta vie. Récompense de maître.' },
   second:  { n:'Second souffle', k:'Passif', w:3.5, c:'#7dff9a', d:'Une fois par combat, sous 30 % de vie, reprend son souffle : +20 % de vie, et brûlure et poison s’arrêtent. Récompense de maître.' },
-  brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 15 % de dégâts en plus. Récompense de maître.' },
+  brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 12 % de dégâts en plus. Récompense de maître.' },
   phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 35 % de vie.' },
   // Boosters (très courants, mais on en cumule difficilement plusieurs)
   hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,5 (au moins +2).' },
@@ -1462,7 +1462,7 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[2, 3, 3], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
   vampire:[0.3, 0.4, 0.5], poings:[8, 12, 16], pyro:[0.25, 0.35, 0.45], phenix:[0.35, 0.5, 0.65],
-  cri:[0.75, 0.67, 0.6], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.15, 1.25, 1.35] };
+  cri:[0.75, 0.67, 0.6], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
@@ -1927,7 +1927,7 @@ const DUNX = [
   { dk:'comp', kind:'c', id:'d_garde',    n:'Garde de fer',           w:12,  col:'#f2b33d', alias:'contre',  bon:{ hp:5, str:1 },   ico:'🔗', d:'Chaque coup reçu peut être renvoyé : 30 % de riposte.' },
   { dk:'comp', kind:'c', id:'d_dragon',   n:'Sang de dragon',         w:5,   col:'#ff5a5a', alias:'vampire', bon:{ hp:8 },          ico:'🩸', d:'Tu récupères 30 % des dégâts que tu infliges.' },
   { dk:'comp', kind:'c', id:'d_survivant',n:'Souffle du survivant',   w:1.5, col:'#ffb020', alias:'phenix',  bon:{ hp:10 },         ico:'🕯️', d:'Une fois par combat, tu reviens avec 35 % de vie.' },
-  { dk:'comp', kind:'c', id:'d_conquerant',n:'Marque du conquérant',  w:0.5, col:'#f2b33d', alias:'brise',   bon:{ str:2, spd:2 },  ico:'🏴', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 15 % de dégâts en plus.' },
+  { dk:'comp', kind:'c', id:'d_conquerant',n:'Marque du conquérant',  w:0.5, col:'#f2b33d', alias:'brise',   bon:{ str:2, spd:2 },  ico:'🏴', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 12 % de dégâts en plus.' },
   // Donjon des sorts
   { dk:'sort', kind:'s', id:'d_flamme',   n:'Flamme des cachots',     w:40,  ev:'fire',   fx:'fire', c:13, k:2.3, bn:1,            col:'#ff8a3c', bon:{ mag:1 },          ico:'🔥', d:'Une flamme tenace : dégâts et brûlure.' },
   { dk:'sort', kind:'s', id:'d_givre',    n:'Givre des oubliettes',   w:14,  ev:'ice',    fx:'ice',  c:14, k:2.2, fz:1,            col:'#9fe3ff', bon:{ mag:2 },          ico:'🥶', d:'Le froid des cellules : dégâts, et l’adversaire est gelé.' },
@@ -5941,7 +5941,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.186', b:'11/12 20:57' };
+const APP_VER = { v:'v1.187', b:'11/12 22:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6171,7 +6171,8 @@ const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton
 for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = col => drawWeapon(r.evo, col); }
 WFAM.espadon = 'blade'; WFAM.arc = 'throw';
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
-RWDRAW.arc = col => { g.translate(0, 29); g.rotate(Math.PI/2*clamp((ARMA - 0.35)/1.2, 0, 1)); g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12); };
+RWDRAW.arc = col => { g.translate(0, 29); g.rotate(Math.PI/2*clamp((ARMA - 0.35)/1.2, 0, 1)); g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12);
+  const aim = clamp((ARMA - 0.9)/0.5, 0, 1); if (aim > 0) { /* flèche encochée, corde tirée */ g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(-13*aim, 44); g.lineTo(0, 88); g.stroke(); g.lineWidth = 2.4; g.strokeStyle = INK; g.beginPath(); g.moveTo(-13*aim, 44); g.lineTo(34, 44); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = col('#e8d6a8'); g.stroke(); g.fillStyle = '#c9d3dc'; g.beginPath(); g.moveTo(38, 44); g.lineTo(30, 40); g.lineTo(30, 48); g.closePath(); g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); } };
 function sfx(k, w){
   if (!st || st.snd === false || quiet || skipNow) return;
   if (VIB[k] && navigator.vibrate && matchMedia('(pointer:coarse)').matches) { try { navigator.vibrate(VIB[k]); } catch (e) {} }
