@@ -214,6 +214,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .sktile:hover{transform:translateY(-2px)}
 .sktile .ski{font-size:26px;line-height:1.1}
 .sktile .skl{font-size:12px;letter-spacing:1px;color:var(--gold);line-height:1}
+.skr{display:flex;gap:2px;justify-content:center}.skr i{width:6px;height:6px;border-radius:50%;background:#4a3624;border:1px solid #00000066}.skr i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}.rkrow2{margin:6px 0;padding:6px 8px;border-radius:10px;background:#00000033}.rkrow2 .skr{display:inline-flex;margin-left:6px;vertical-align:middle}
 .st-off{color:#8a7088}
 .lvs{font-size:12px;background:var(--gold);color:#2a1a10;border-radius:999px;padding:1px 7px;vertical-align:2px}
 .lvrow{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px}
@@ -1223,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.161</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.162</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5899,7 +5900,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.161', b:'11/12 17:18' };
+const APP_VER = { v:'v1.162', b:'11/12 17:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6601,10 +6602,24 @@ function skTipHtml(b, id){
   return `<button type="button" class="kx" aria-label="Fermer">×</button><strong style="color:${v.c}">${ICO[id] || ''} ${esc(v.n)}${up ? ` <span class="lvs">niv. ${lv}</span>` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span>
     <p style="margin-top:4px">${isWpn(id) ? wLine(id) + '. ' : ''}${esc(v.d)}</p>
     ${up ? `<div class="lvrow">${Array.from({ length:maxLv(id) }, (_, k) => k + 1).map(k => `<span class="${k === lv ? 'on' : k < lv ? 'done' : ''}"><b>Niv. ${k}</b> ${lvText(id, k)}</span>`).join('')}</div>${lv < maxLv(id) ? '<p class="kfoot">Si un passage de niveau tire à nouveau cette compétence, elle peut monter d’un niveau.</p>' : '<p class="kfoot">Niveau maximum atteint.</p>'}` : ''}
+    ${rkMax(id) ? (() => { const n = rkSteps(b, id), nx = rkNext(b, id), pk = gPicks(b, id), cat = gCat(id), nm = [...(SK[id].evo ? ['Évolution'] : []), ...(b.timb && b.timb[id] ? [techName(id, b.timb[id])] : []), ...(b.pevo && b.pevo[id] ? [petName(id, b.pevo[id])] : []), ...(b.qevo && b.qevo[id] ? [qName(id, b.qevo[id])] : []), ...pk.split('').map(c => GRM[cat][c][0])].filter(Boolean);
+      return `<div class="rkrow2"><b>Rang ${Math.min(5, n)} sur 5</b> ${rkPips(b, id)}${nm.length ? `<p class="kfoot">${nm.map(esc).join(' · ')}</p>` : ''}<p class="kfoot">${nx == null ? (n >= 5 ? 'Chaîne complète.' : 'Pas d’autre rang pour cette carte.') : lv < maxLv(id) ? `Prochain rang : carte au niveau maximum et cogneur niveau ${nx}.` : b.lvl >= nx ? 'Prochain rang : peut être proposé à chaque passage de niveau.' : `Prochain rang au niveau ${nx} du cogneur.`}</p></div>`; })() : ''}
     ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
     ${avg ? `<p class="kfoot">≈ : valeur moyenne, chaque coup varie un peu. Avant la défense de l’adversaire (Peau de pierre, esquive…).</p>` : ''}`;
 }
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id), maxLv(id))}</span>` : ''}</button>`; };
+// Rangs d'une carte (évolutions + maîtrise) : n sur 5, et niveau de cogneur du prochain rang
+const rkMax = id => (gCat(id) || TECHEV.includes(id) || (PETROLE[id] && petForms(id))) && SK[id] && !SK[id].ult ? 5 : 0;
+const rkSteps = (b, id) => { let n = gPicks(b, id).length + (SK[id] && SK[id].evo ? 1 : 0); const t = b.timb && b.timb[id], pv = b.pevo && b.pevo[id], q = b.qevo && b.qevo[id];
+  if (t) n += ['f', 'af', 'e', 's', 'ap'].filter(k => t[k]).length; if (pv) n += PSTEP.filter(([k]) => pv[k]).length; if (q) n += (q.f ? 1 : 0) + (q.af ? 1 : 0); return n; };
+function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaîne est finie / sans suite
+  const n = rkSteps(b, id); if (!rkMax(id) || n >= 5) return null;
+  if (TECHEV.includes(id)) { const te = (b.timb && b.timb[id]) || {}, st1 = TSTEP.find(([k]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s)); return st1 ? st1[1] : null; }
+  if (PETROLE[id]) { const pe = (b.pevo && b.pevo[id]) || {}, st1 = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); return st1 ? st1[1] : null; }
+  if (EVOB.includes(id) || WEVO.some(r => r.evo === id)) return EVOMIN;
+  const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 25 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
+}
+const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl"${maxLv(id) > 3 ? ' style="font-size:9px;letter-spacing:0"' : ''}>${stars(lvOf(me(), id), maxLv(id))}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -6662,7 +6677,7 @@ function ficheHtml(){
     <div class="stats">${statRows(b, 'lite')}</div>
 `}
     ${`
-    <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.length}${comboIds(b).size ? ' · ✦ combo actif' : ''}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
+    <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.length}${comboIds(b).size ? ' · ✦ combo actif' : ''}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
