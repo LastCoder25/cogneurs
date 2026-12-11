@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.152</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.153</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5621,7 +5621,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
-  [8, 'her2', 'Double héritage', 'Un nouveau cogneur peut hériter de 2 compétences.'],
   [1, 'donjons', 'Donjons', 'Cinq donjons (armes, compétences, sorts, animaux, ultimes), une clé par jour, par cogneur et par donjon : à la fin, un coffre de 2 cartes.'],
   [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
@@ -5846,7 +5845,7 @@ function repair(x){
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
-  x.legacy = x.legacy.filter(l => l && typeof l.from === 'string' && Array.isArray(l.sk));
+  x.legacy = []; // héritage supprimé
   x.tickets = Number.isFinite(x.tickets) ? clamp(Math.floor(x.tickets), 0, MAXT) : 1;
   if (typeof x.day !== 'string') x.day = today();
   if (x.cards !== 3) x.cards = 2;
@@ -5863,7 +5862,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.152', b:'11/12 16:17' };
+const APP_VER = { v:'v1.153', b:'11/12 16:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6636,7 +6635,8 @@ function ficheHtml(){
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
 let legSel = -1, legPicks = []; // héritage choisi à la création : index de l'ancêtre (-1 : aucun) et compétences (1, ou 2 avec le double héritage)
 const legMax = () => unl('her2') ? 2 : 1;
-function legacyHtml(){
+function legacyHtml(){ // l'héritage n'existe plus : la réincarnation le remplace
+  return '';
   const legs = st.legacy; if (!legs.length) return '';
   if (legSel >= legs.length || (legSel >= 0 && (legs[legSel].race || 'humain') !== mkRace)) legSel = -1;
   if (!legs.some(l => (l.race || 'humain') === mkRace)) return '';
@@ -6677,7 +6677,6 @@ function createHtml(){
   if (!canCreate()) return head + `<p class="dim">Ton écurie est pleine (${rosTxt()}). ${fullTxt()}</p>`;
   if (!canCreate()) return `<div class="row sp"><h2 style="margin:0">Écurie pleine</h2>${st.roster.length ? '<button type="button" id="back">Retour</button>' : ''}</div><div class="box"><p><strong>Ton écurie compte déjà ${st.roster.length} cogneurs, le maximum pour l’instant.</strong></p>
       <p class="small dim" style="margin-top:4px">${fullTxt()}</p>
-      ${st.legacy.length ? `<p class="small" style="margin-top:8px">Ton prochain cogneur pourra hériter d’une compétence de <strong>${esc(st.legacy[0].from)}</strong>${st.legacy.length === 2 ? ` ou de <strong>${esc(st.legacy[1].from)}</strong>` : st.legacy.length > 2 ? ` ou d’un de tes ${st.legacy.length - 1} autres cogneurs à la retraite` : ''}.</p>` : ''}
       ${st.pantheon.length ? '<button type="button" id="topan" style="margin-top:10px">Voir le Panthéon</button>' : ''}</div>
 `;
   return head + coachHtml('create') + `
@@ -6706,7 +6705,7 @@ function pantheonHtml(){
   const P = st.pantheon, got = ACH.filter(a => st.ach[a[0]]).length;
   const achBox = `<div class="box row sp" style="flex-wrap:wrap;gap:8px"><span><b>🏅 Succès ${got}/${ACH.length}</b> <span class="small dim">· Codex ${IDS.filter(id => st.got[id]).length}/${IDS.length}</span></span><button type="button" id="toprog">Voir succès et Codex</button></div>`;
   const lives = st.roster.filter(x => x.lives && x.lives.length).map(x => `<div class="box"><h3 style="margin:0 0 4px">✦ ${esc(x.name)} <span class="small dim">vie n°${(x.rc || 0) + 1} en cours</span></h3><p class="small dim" style="margin:0">${x.lives.map((v, i) => `Vie ${i + 1} : niveau ${v.lvl}`).join(' · ')}</p></div>`).join('');
-  if (!P.length) return `<p class="dim">Aucun cogneur à la retraite pour l’instant. À partir du niveau ${PROT}, ${RETN} défaites d’affilée et un cogneur raccroche les gants : il vient ici, et ton cogneur suivant peut hériter d’une de ses compétences.</p>${lives}${achBox}`;
+  if (!P.length) return `<p class="dim">Aucun cogneur à la retraite pour l’instant. À partir du niveau ${PROT}, ${RETN} défaites d’affilée et un cogneur raccroche les gants : il vient ici, au Panthéon.</p>${lives}${achBox}`;
   const best = Math.max(...P.map(h => h.best || h.lvl || 1)), ser = Math.max(0, ...P.map(h => h.bws || 0)), wins = P.reduce((t, h) => t + (h.w || 0), 0), heirs = P.filter(h => h.heir).length;
   return `<div class="rec"><div><span class="rv">${best}</span><span class="rl2">Meilleur niveau</span></div><div><span class="rv">${ser || '–'}</span><span class="rl2">Plus longue série</span></div><div><span class="rv">${fr(wins)}</span><span class="rl2">Victoires au total</span></div></div>
     <p class="small dim">${P.length} cogneur${P.length > 1 ? 's' : ''} à la retraite${heirs ? ` · dont ${heirs} avec un héritage` : ''}.</p>
@@ -6750,12 +6749,12 @@ function rulesHtml(){
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">Le potentiel est le pourcentage de victoires sur 150 combats simulés contre des adversaires de référence. Ce n’est qu’un indice : chacun affronte des adversaires à sa mesure.</p>`)}
-    ${sec('🏛️', 'Retraite et héritage', `<ul class="rul2">
+    ${sec('🏛️', 'Retraite et réincarnation', `<ul class="rul2">
       <li>Avant le <b>niveau ${PROT}</b>, aucune retraite possible.</li>
       <li>On ne peut <b>pas</b> mettre un cogneur à la retraite soi-même : seules les défaites décident.</li>
       <li>Ensuite, <b>${RETN} défaites d’affilée</b> et le cogneur part au Panthéon. Une seule victoire remet le compteur à zéro.</li>
       <li>Le jeu te prévient dès qu’il ne reste qu’<b>une défaite</b> avant la retraite : choisis alors un adversaire Facile.</li>
-      <li><b>Héritage</b> : un nouveau cogneur peut reprendre une compétence d’un retraité.</li></ul>`)}
+      <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes.</li></ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li><b>Gratuits</b> : un tournoi ne coûte pas de jeton et ne compte pas de défaite.</li>
       <li><b>Tournoi du jour</b> : 8 cogneurs, une règle qui change chaque jour. Chaque cogneur peut le jouer une fois par jour (dès le niveau ${minL('jour')}).</li>
@@ -7043,7 +7042,7 @@ const ACH = [
   ['leg','Légendaire','Obtenir une compétence légendaire',1], ['legall','Collection légendaire','Obtenir toutes les compétences légendaires (toutes écuries confondues)',2],
   ['meute','Ménagerie','Avoir 3 animaux en même temps',1], ['zoo','Arche de Noé','Obtenir tous les animaux',1], ['arm','Armurier','Obtenir toutes les armes',2], ['poi','Couic !','Gagner avec le Poulet en caoutchouc',1],
   ['cx50','Explorateur','Découvrir la moitié du Codex',0], ['cx100','Encyclopédie','Découvrir tout le Codex',2],
-  ['e5','Belle écurie','Avoir 5 cogneurs en même temps',0], ['her','Héritage','Créer un cogneur héritier',0], ['jub','Jubilé','Envoyer au Panthéon un cogneur de niveau 10 ou plus',1], ['c100','Centurion','Envoyer au Panthéon un cogneur de 100 victoires',2],
+  ['e5','Belle écurie','Avoir 5 cogneurs en même temps',0], ['jub','Jubilé','Envoyer au Panthéon un cogneur de niveau 10 ou plus',1], ['c100','Centurion','Envoyer au Panthéon un cogneur de 100 victoires',2],
   ['fin','Finaliste','Atteindre la finale du tournoi du jour',0], ['tour','Coupe du jour','Remporter le tournoi du jour',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
   ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['endu','Increvable','Battre les 10 adversaires de l’épreuve d’endurance',2], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
   ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2]];
@@ -8693,8 +8692,6 @@ function deleteFighter(b){
 }
 function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
-  if (legSk(b).length) st.legacy.unshift({ from:b.name, race:raceOf(b), lvl:b.lvl, fem:!!b.look.fem, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) });
-  st.legacy = st.legacy.slice(0, 12);
   const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
   addRen((b.best || b.lvl)*5, `retraite de ${b.name}`);
