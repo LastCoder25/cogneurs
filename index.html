@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.170</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.171</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1454,7 +1454,7 @@ const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'no
 const wLine = id => `+${SK[id].dmg} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
-const arsenal = b => Math.max(0, weaponsOf(b).length - 1);
+const arsenal = b => raceOf(b) === 'humain' ? 0 : Math.max(0, weaponsOf(b).length - 1); // plus de bonus Arsenal pour l'humain : une arme par main, ou une arme à deux mains
 const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
@@ -2420,7 +2420,7 @@ function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
-      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:Math.max(0, f.sk.filter(isWpn).length - 1),
+      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:raceOf(f) === 'humain' ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0,
       pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = petHp(f, id) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1)) + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
   });
@@ -2687,7 +2687,7 @@ function simulateMelee(TA, TB){
   [TA, TB].forEach((T, side) => T.forEach((f, lane) => { const s = eff(f);
     F.push({ f, s, side, lane, i:F.length, hp:s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(),
-      cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:Math.max(0, f.sk.filter(isWpn).length - 1),
+      cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:raceOf(f) === 'humain' ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0 }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
@@ -5904,7 +5904,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.170', b:'11/12 18:02' };
+const APP_VER = { v:'v1.171', b:'11/12 18:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6801,7 +6801,7 @@ function rulesHtml(){
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
-      <li>Les <b>armes s’ajoutent</b> : à chaque attaque, le cogneur en prend une au hasard. Chaque arme en plus donne +1 dégât à tous les coups (Arsenal). Sorts et bombe partent en plus du coup normal.</li>
+      <li><b>Armes</b> : l’humain a <b>deux mains</b> : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, il en prend une au hasard. Les autres races cumulent leurs armes et gagnent un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal.</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
@@ -7743,7 +7743,7 @@ const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,
 const DUNN = dk => dk.ult ? 6 : 8, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // niveaux de donjon (8, 6 pour l’Abîme) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
-  { k:'arme', ac:'#e07a5f', sh:'Arme unique ou passif d’armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une arme unique, ou un passif qui renforce toutes ses armes.', f:id => SK[id].dun === 'arme' },
+  { k:'arme', ac:'#e07a5f', sh:'Arme unique ou passif d’armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : une amélioration d’une de tes armes, ou un passif qui renforce toutes ses armes (une arme unique seulement si le cogneur n’en a aucune).', f:id => SK[id].dun === 'arme' },
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
@@ -7781,7 +7781,7 @@ function dunDraw(b, dk, L, taken){
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
-    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
+    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && SK[t].d === SK[id].d) && !(dk.k === 'arme' && rc === 'humain' && b.sk.some(isWpn) && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -8935,7 +8935,7 @@ function cardHints(b, o){
   const id = o.id;
   if (id === 'maitre') ws.length ? ok(`Double le bonus de ses ${ws.length} arme${ws.length > 1 ? 's' : ''}`) : warn('Aucune arme pour l’instant : sans effet');
   if (id === 'poings') ws.length >= 2 ? warn(`Une fois sur deux, ses ${ws.length} armes resteront au fourreau`) : !ws.length ? ok(gx(b, 'Il se bat', 'Elle se bat') + ' déjà à mains nues') : null;
-  if (isWpn(id) && ws.length) { const avg = ws.reduce((t, w) => t + wDmg(b, w), 0)/ws.length; if (SK[id].dmg < avg - 2) info(`Plus faible que ses armes (1 coup sur ${ws.length + 1}), mais +1 Arsenal sur tous ses coups`); else if (SK[id].dmg > avg + 2) ok('Plus forte que ses armes actuelles'); }
+  if (isWpn(id) && ws.length) { const avg = ws.reduce((t, w) => t + wDmg(b, w), 0)/ws.length; if (SK[id].dmg < avg - 2) info(raceOf(b) === 'humain' ? `Plus faible que ses armes : elle sera prise 1 fois sur ${ws.length + 1}` : `Plus faible que ses armes (1 coup sur ${ws.length + 1}), mais +1 Arsenal sur tous ses coups`); else if (SK[id].dmg > avg + 2) ok('Plus forte que ses armes actuelles'); }
   if (DEF.includes(id) && !b.sk.some(x => DEF.includes(x))) ok('Sa première défense');
   if (id === 'regen') info('Pas plus forte en combat : plus de jetons par jour');
   if (isPet(id) && b.sk.filter(isPet).length >= 2) info(gx(b, 'Il', 'Elle') + ' a déjà ' + b.sk.filter(isPet).length + ' animaux');
