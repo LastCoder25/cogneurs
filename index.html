@@ -416,6 +416,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .bp.w{font-weight:800}.bp.l{opacity:.5;text-decoration:line-through}.bp.me{color:var(--gold);font-weight:800}
 .tm{display:flex;flex-direction:column;gap:2px}
 .tmsyn{background:rgba(242,179,61,.1);border:1.5px solid rgba(242,179,61,.4);border-radius:12px;padding:8px 12px;margin:4px 0 8px;font-size:14px}.tmsyn ul{margin:4px 0;padding-left:18px}.tmsyn li{margin:2px 0}.tmsyn summary{cursor:pointer;color:var(--gold);font-weight:700;margin-top:4px}
+.cstm{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .tmcat{margin:2px 0 6px}.tmrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.tmrb{padding:6px 10px;min-height:36px;font-size:14px}
 .tmr{font-size:15px}.tmmix{margin:2px 0 6px;color:var(--gold);font-weight:800}
 .tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
@@ -1198,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.106</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.107</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3554,6 +3555,53 @@ const RDRAW = {
       g.restore(); },
   },
 };
+// ---------- Costumes de la boutique : des silhouettes inspirées des grands films fantastiques (archétypes, sans reprendre de personnage précis) ----------
+const COSTUMES = [ // k, race, nom, prix en Renommée, icône, champs appliqués au cogneur
+  { k:'armure', race:'robot', n:'Armure rouge et or', p:600, i:'🦾', f:{ rv:6, rt:6, rh:6, hs:[0, 0, 0] } },
+  { k:'pirate', race:'humain', n:'Capitaine pirate', p:500, i:'🏴‍☠️', f:{ hair:'#1c120c', cloth:'#8a2323', pants:'#2a2018' } },
+  { k:'magicien', race:'humain', n:'Magicien gris', p:500, i:'🧙', f:{ hair:'#e9e6df', cloth:'#8d96a3', pants:'#5d6672', beard:true } },
+  { k:'apprenti', race:'humain', n:'Apprenti sorcier', p:500, i:'🪄', f:{ hair:'#1a1410', cloth:'#26324f', pants:'#1c2236' } },
+  { k:'blanc', race:'robot', n:'Compagnon blanc', p:300, i:'🤍', f:{ rv:3, rt:3, rh:3, hs:[0, 0, 0] } },
+  { k:'spectre', race:'squelette', n:'Capitaine spectral', p:400, i:'👻', f:{ hs:[0, 190, 170] } },
+  { k:'chef', race:'orc', n:'Chef de guerre', p:400, i:'⚔️', f:{ hs:[-14, 280, 0] } },
+  { k:'mousse', race:'golem', n:'Colosse de mousse', p:400, i:'🌿', f:{ rt:1, rh:2, hs:[0, 90, 90] } },
+  { k:'genie', race:'elem', n:'Génie bleu', p:400, i:'🧞', f:{ hs:[200, 200, 200] } },
+];
+const costumeOf = L => L.cs || (L.old ? 'armure' : null);
+function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
+  const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;
+  if (L.old) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; }
+  else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); }
+  mixC.delete(L);
+}
+function costumeHead(L, D, col){
+  const [cx, cy] = HEADS[D.head] || HEADS[0], k = L.cs; g.save(); g.lineJoin = 'round'; g.lineWidth = 2.6;
+  const fill = (c) => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  if (k === 'pirate') {
+    headband(col('#b3202a'), cx/19.5, cy/19.5);
+    g.beginPath(); ell(0, -cy + 2, 29, 7); fill('#2b1d14'); // bord du tricorne
+    g.beginPath(); g.moveTo(-19, -cy + 3); g.quadraticCurveTo(-12, -cy - 20, 0, -cy - 14); g.quadraticCurveTo(12, -cy - 20, 19, -cy + 3); g.closePath(); fill('#35241a');
+    g.lineWidth = 2; g.strokeStyle = col('#e0b44a'); g.beginPath(); g.moveTo(-26, -cy + 3); g.quadraticCurveTo(0, -cy + 12, 26, -cy + 3); g.stroke(); g.strokeStyle = INK;
+    g.lineWidth = 2.4; ell(0, -cy - 6, 3.4, 3.4); fill('#e8e0c8');
+  } else if (k === 'magicien') {
+    g.beginPath(); ell(0, -cy + 3, 27, 6); fill('#6f7a88');
+    g.beginPath(); g.moveTo(-16, -cy + 3); g.quadraticCurveTo(-9, -cy - 22, 8, -cy - 38); g.quadraticCurveTo(11, -cy - 18, 16, -cy + 3); g.closePath(); fill('#7c8794');
+    g.beginPath(); g.moveTo(-15, -cy - 2); g.quadraticCurveTo(0, -cy + 3, 15, -cy - 2); g.lineTo(15.8, -cy - 6); g.quadraticCurveTo(0, -cy - 2, -15.8, -cy - 6); g.closePath(); fill('#4a5260');
+  } else if (k === 'apprenti') {
+    for (const x of [3, 15.5]) { g.beginPath(); g.arc(x, -2, 5.6, 0, Math.PI*2); g.lineWidth = 2.2; g.stroke(); }
+    g.beginPath(); g.moveTo(8.6, -2.5); g.quadraticCurveTo(9.4, -4, 10, -2.5); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = col('#c0392b'); g.beginPath(); g.moveTo(9, -14); g.lineTo(7, -10); g.lineTo(10, -9); g.lineTo(8, -5); g.stroke(); g.strokeStyle = INK;
+  }
+  g.restore();
+}
+function costumeBody(L, col){
+  const k = L.cs; g.save(); g.lineJoin = 'round'; g.lineWidth = 2.4;
+  const fill = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  if (k === 'pirate') { rr(-22, -57, 44, 9, 3); fill('#c0392b'); g.beginPath(); g.moveTo(8, -50); g.lineTo(16, -34); g.lineTo(9, -36); g.lineTo(3, -48); g.closePath(); fill('#a82e22'); rr(-4, -58, 9, 11, 2); fill('#e0b44a'); }
+  else if (k === 'magicien') { rr(-21, -55, 42, 6, 3); fill('#d8d3c4'); g.beginPath(); g.moveTo(2, -50); g.lineTo(4, -34); g.lineTo(-1, -36); g.lineTo(-2, -49); g.closePath(); fill('#d8d3c4'); }
+  else if (k === 'apprenti') { rr(-15, -93, 30, 8, 3); fill('#b3202a'); for (const x of [-8, 0, 8]) { rr(x - 2, -93, 4, 8, 1); fill('#e0b44a'); } g.beginPath(); g.moveTo(8, -86); g.lineTo(11, -66); g.lineTo(4, -67); g.lineTo(3, -85); g.closePath(); fill('#b3202a'); }
+  g.restore();
+}
 function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
@@ -3675,6 +3723,7 @@ function drawFighter(s, now){
   g.lineWidth = 2.5; g.beginPath(); if (L.fem) { if (D.top !== 1) { g.moveTo(-12,-93); g.quadraticCurveTo(4,-80,14,-94); } } else { g.moveTo(-13,-92); g.quadraticCurveTo(3,-76,15,-92); } g.stroke();
   }
   if (D.acc === 5 && !RC) piece('collier', 1, () => necklace(L.fem, col));
+  if (L.cs && !RC) costumeBody(L, col);
   if (fx.potion) { const by = L.fem ? -50 : -52; rr(-27,by - 3,9,13,3); g.fillStyle = col('#4fd17a'); g.fill(); g.lineWidth = 2; g.stroke(); rr(-25,by - 7,5,5,1); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-25.5,by - 1,2,6); }
   if (fx.bombe) { const by = L.fem ? -42 : -40; ell(-13,by,6.5,6.5); g.fillStyle = col('#2b2b33'); g.fill(); g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(-10,by - 6); g.quadraticCurveTo(-6,by - 12,-2,by - 10); g.stroke(); g.fillStyle = '#ffd23f'; ell(-2,by - 10,2,2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; ell(-15,by - 2,1.8,1.4); g.fill(); }
   g.restore();
@@ -3684,6 +3733,7 @@ function drawFighter(s, now){
   if (L.fem) femHead(L, D, s, col, skin, skinD, zapOn);
   else maleHead(L, D, s, col, skin, skinD, zapOn);
   headFx(fx, L);
+  if (L.cs) costumeHead(L, D, col);
   g.restore(); }
   g.lineWidth = 3;
   arm(15, s.arm + sway, true);
@@ -5250,7 +5300,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.106', b:'11/12 08:39' };
+const APP_VER = { v:'v1.107', b:'11/12 08:42' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5998,7 +6048,7 @@ function ficheHtml(){
   const near = COMBOS.filter(c => b.sk.includes(c.a) !== b.sk.includes(c.b)).map(c => ({ c, need:b.sk.includes(c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
-    ${raceOf(b) === 'robot' && shop().own.s_armure ? `<button type="button" id="armtg" class="small" aria-pressed="${!!b.look.old}">🛡️ ${b.look.old ? 'Retirer' : 'Mettre'} l’armure rouge et or</button>` : ''}
+    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur && cur !== c.k ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     ${`
     ${statusHtml(b)}
@@ -7547,13 +7597,15 @@ function renPage(){
 }
 const SHOP = [ // [clé, nom, prix en Renommée, famille]
   ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
-  ['s_armure', 'Armure rouge et or', 600, 's'], ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+  ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+SHOP.push(...COSTUMES.map(c => ['s_' + c.k, `${RACES[c.race].i} ${c.n}`, c.p, 's']));
 const shopCash = () => Math.max(0, Math.round((st.ren || 0) - (shop().spent || 0)));
 function shopHtml(){
   const P = arenaPool(), fix = st.arena && P.includes(st.arena) ? st.arena : '', cash = shopCash(), own = shop().own;
   const prev = k => { const A = ARENA[k]; return A ? `background:linear-gradient(180deg,${A.sky[0]},${A.sky[1]} 55%,${A.sand ? A.sand[0] : A.sky[2]})` : ''; };
   const tile = ([k, n, price, f]) => { const have = own[k], lk = f === 'a' && ARENA[k.slice(2)] && ARENA[k.slice(2)].lock && !unl(ARENA[k.slice(2)].lock), ok = !lk && cash >= price;
     const sw = f === 'a' ? `<span class="shsw" style="${prev(k.slice(2))}"></span>` : `<span class="shsw shr">${({ tente:'⛺', grange:'🌾', taverne:'🍺', cour:'🏋️', forge:'⚒️', armure:'🤖' })[k.slice(2)] || '🏠'}</span>`;
+    if (f === 's') { const C = COSTUMES.find(c => c.k === k.slice(2)); return `<div class="shi${have ? ' own' : ''}"><span class="shsw shr">${C ? C.i : '🎭'}</span><span class="shn">${n}</span>${have ? '<span class="shown">✓ Acheté</span>' : `<button type="button" class="shb buy" data-buy="${k}" ${cash >= price ? '' : 'disabled'}>🎖️ ${price}</button>`}</div>`; }
     const act = have ? (f === 'a' ? `<button type="button" class="shb${fix === k.slice(2) ? ' on' : ''}" data-arena="${k.slice(2)}" aria-pressed="${fix === k.slice(2)}">${fix === k.slice(2) ? '✓ Fixé' : 'Fixer'}</button>` : '<span class="shown">✓ Acheté</span>')
       : lk ? `<span class="shlk">🔒 Entraîneur niv. ${UNL.find(u => u[1] === ARENA[k.slice(2)].lock)[0]}</span>` : `<button type="button" class="shb buy" data-buy="${k}" ${ok ? '' : 'disabled'}>🎖️ ${price}</button>`;
     return `<div class="shi${have ? ' own' : ''}">${sw}<span class="shn">${n}</span>${act}</div>`; };
@@ -7563,7 +7615,7 @@ function shopHtml(){
     <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
     <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
     <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div>
-    <h4 class="skg">Apparences de robot</h4><p class="small dim" style="margin:0 0 6px">Une fois achetée, mets-la depuis la fiche d’un cogneur robot (et retire-la quand tu veux).</p>
+    <h4 class="skg">Costumes <span class="dim">inspirés du cinéma fantastique</span></h4><p class="small dim" style="margin:0 0 6px">Une fois achetés, mets-les depuis la fiche d’un cogneur de la bonne race (et retire-les quand tu veux).</p>
     <div class="shg">${SHOP.filter(x => x[3] === 's').map(tile).join('')}</div></div>`;
 }
 function customHtml(){
@@ -8166,7 +8218,7 @@ function undoChoice(){
   b.pending = b.last.pending; b.sage = b.last.sage; b.lvq = b.last.lvq || 0; b.last = null; b.undoDay = today(); stat('undo'); save();
   idle(); refresh(); openLevel();
 }
-document.addEventListener('click', e => { if (e.target.closest('#armtg')) { const b = me(); if (b && shop().own.s_armure && raceOf(b) === 'robot') { const L = b.look; if (L.old) { Object.assign(L, L.old); delete L.old; } else { L.old = { rv:L.rv, rt:L.rt, rh:L.rh, hs:L.hs }; Object.assign(L, { rv:6, rt:6, rh:6, hs:[0, 0, 0] }); } mixC.delete(L); save(); refresh(); } } else if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
+document.addEventListener('click', e => { { const cb = e.target.closest('[data-cs]'); if (cb) { const b = me(); if (b && shop().own['s_' + cb.dataset.cs]) { costumeApply(b, cb.dataset.cs); save(); refresh(); } } } if (e.target.closest('[data-cs]')) { } else if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
   const rm = e.target.closest('[data-rem]'); if (rm) { const k = rm.closest('.rival').querySelector('.rsk'); if (k) { k.hidden = !k.hidden; rm.setAttribute('aria-expanded', String(!k.hidden)); fitRem(); } } });
 function lastHtml(b){
   if (!b.last || b.pending) return '';
