@@ -1223,7 +1223,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.159</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.160</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2287,12 +2287,14 @@ function blendRival(a, c){
   { const m = (o, v) => Math.max(0.5, o.mag == null ? o.str : o.mag); r.mag = Math.max(0, Math.round(Math.exp(0.65*Math.log(m(a)) + 0.35*Math.log(m(c))))); }
   r.hp = Math.max(20, Math.round(Math.exp(0.65*Math.log(a.hp) + 0.35*Math.log(c.hp)))); return r;
 }
-// un adversaire réincarné rapporte davantage : +1 XP par vie en cas de victoire, +1 XP par deux vies même en cas de défaite
-const rcXp = (foe, win) => foe && foe.rc ? (win ? foe.rc : Math.floor(foe.rc/2)) : 0;
+// XP selon l'écart de réincarnations : autant de vies que toi = XP normale ; chaque vie de plus = +1 XP, chaque vie de moins = −1 XP (jamais sous 0).
+// En cas de défaite, seul un adversaire plus réincarné rapporte un petit plus (+1 XP par deux vies d'écart).
+const rcGap = (b, foe) => ((foe && foe.rc) || 0) - ((b && b.rc) || 0);
+const rcXp = (b, foe, win) => { const g = rcGap(b, foe); return win ? g : Math.max(0, Math.floor(g/2)); };
 function xpGain(b, foe, win){
-  const d = foe.lvl - b.lvl, rx = rcXp(foe, win);
+  const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
-    return g + rx + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0); }
+    return Math.max(0, g + rx + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0)); }
   const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + rx + (sl >= 4 && d >= 1 ? 1 : 0);
 }
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
@@ -5892,7 +5894,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.159', b:'11/12 17:15' };
+const APP_VER = { v:'v1.160', b:'11/12 17:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6436,7 +6438,7 @@ function combatHtml(){
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${sameEst ? '' : `, ${EST_N[E.t]} ${pcE(E)}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
       <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}<span class="rch" aria-hidden="true">▾</span></div>
-        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${r.rc ? ` (dont +${rcXp(r, true)} pour ses ${r.rc} réincarnation${r.rc > 1 ? 's' : ''})` : ''}` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
+        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${rcGap(b, r) ? ` (${rcGap(b, r) > 0 ? '+' : '−'}${Math.abs(rcGap(b, r))} XP : il a ${rcGap(b, r) > 0 ? 'plus' : 'moins'} de réincarnations que toi)` : ''}` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
         ${statLine(r, b)}</div>
       <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
       <div class="chips rsk" hidden>${ids.map(id => chip(id, lvOf(r, id), r)).join('')}</div></div>`; }).join('')}</div>`;
@@ -6781,7 +6783,7 @@ function rulesHtml(){
       <p class="small dim">Le potentiel est le pourcentage de victoires sur 150 combats simulés contre des adversaires de référence. Ce n’est qu’un indice : chacun affronte des adversaires à sa mesure.</p>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Il n’y a <b>plus de retraite forcée</b> : perdre ne fait jamais disparaître un cogneur.</li>
-      <li>À partir du <b>niveau 50</b>, tu croises de plus en plus d’adversaires <b>déjà réincarnés</b> : plus forts, marqués ✦, mais ils rapportent plus d’XP (+1 par vie en cas de victoire). La progression devient raide, et la réincarnation est la voie pour repartir plus fort.</li>
+      <li>À partir du <b>niveau 50</b>, tu croises de plus en plus d’adversaires <b>déjà réincarnés</b> : plus forts, marqués ✦, et l’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La progression devient raide, et la réincarnation est la voie pour repartir plus fort.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes.</li></ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li><b>Gratuits</b> : un tournoi ne coûte pas de jeton et ne compte pas de défaite.</li>
