@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.192</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.193</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1562,7 +1562,8 @@ const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && l
 const stars = (L, M = MAXLV) => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
-  const t = lvText0(id, L), v = SK[id];
+  let t = lvText0(id, L); const v = SK[id];
+  if (!t && v && UPG[id] && (v.k === 'Sort' || v.k === 'Technique')) { const u = UPG[id][L - 1]; t = u === 1 ? 'puissance de base' : `puissance ×${fr(u, 2)}`; } // sorts de race et sorts de départ : un texte clair plutôt qu'une ligne vide
   if (!v || !v.bon) return t;
   const u = UPG[id] ? UPG[id][L - 1] : 1, base = t || (FUSD[id] ? (u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`) : '');
   { const bt = bonTxt(v, L); return (base ? base + (bt ? ' · ' : '') : '') + bt; }
@@ -5949,7 +5950,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.192', b:'11/12 22:54' };
+const APP_VER = { v:'v1.193', b:'11/12 22:57' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
