@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.130</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.131</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1365,7 +1365,49 @@ const petOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return nul
   if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
   if (k === 'e') { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EVOB; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
   if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
-const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d, ph:+(PSH.h[r]*m*ro.h*pm.h*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*100).toFixed(1) }; };
+// ---------- Familiers : emplacements (Chenil), réserve, remplacement ----------
+const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 9; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
+const petsOf = b => b.sk.filter(isPet);
+const petStart = b => (st.roster && st.roster.includes(b) && domLv('che') >= 2) ? 3 : 2; // niveau d'arrivée d'un nouveau familier : le Chenil aide à rattraper
+function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).filter(x => x.id !== id); b.kn.push({ id, lv:lvOf(b, id), pevo:b.pevo && b.pevo[id], pimb:b.pimb && b.pimb[id] }); if (b.kn.length > 12) b.kn.shift();
+  b.sk = b.sk.filter(k => k !== id); for (const f of ['lv', 'pevo', 'pimb']) if (b[f] && b[f][id] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][id]; } }
+function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.kn.filter((_, j) => j !== i); b.sk.push(p.id);
+  if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } }
+function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
+const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
+// choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
+function petPick(b, titre, note){
+  return new Promise(res => {
+    const box = document.createElement('div'); box.className = 'box petpick'; box.style.cssText = 'margin:10px 0';
+    box.innerHTML = `<h3 style="margin:0 0 4px">🐾 ${esc(titre)}</h3><p class="small dim" style="margin:0 0 8px">${esc(note)}</p><div class="row" style="flex-wrap:wrap;gap:8px">${petsOf(b).map(id => `<button type="button" data-po="${id}">${ICO[id] || '🐾'} ${esc(petName(id, b.pevo && b.pevo[id]))} · niv. ${lvOf(b, id)}</button>`).join('')}<button type="button" data-po="">Annuler</button></div>`;
+    ovc.appendChild(box); box.scrollIntoView({ block:'nearest' });
+    box.querySelectorAll('[data-po]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.po || null); }));
+  });
+}
+function petPanel(b){
+  const cap = petCap(b), ps = petsOf(b), kn = b.kn || [];
+  const row = (id, lv, pe, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🐾'}</span><b>${esc(petName(id, pe))}</b><span class="dim small">${esc(ROLEN[PETROLE[id]] || '')} · niv. ${lv}</span>${act}</div>`;
+  return `<div class="box" id="petpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🐾 Familiers <span class="dim small">${ps.length}/${cap} actif${cap > 1 ? 's' : ''}</span></h3>
+    ${ps.map(id => row(id, lvOf(b, id), b.pevo && b.pevo[id], `<button type="button" data-pst="${id}">Mettre au Chenil</button>`)).join('') || '<p class="small dim" style="margin:0">Aucun familier actif. On en trouve dans le donjon des animaux.</p>'}
+    ${kn.length ? `<h4 class="skg" style="margin-top:8px">Au Chenil <span class="dim">${kn.length}</span></h4>${kn.map((x, i) => row(x.id, x.lv, x.pevo, `<button type="button" data-pre="${i}">${ps.length < cap ? 'Activer' : 'Échanger'}</button>`)).join('')}` : ''}
+    <p class="small dim" style="margin:6px 0 0">Emplacements : 1, +1 au niveau 1 du Chenil, +1 au niveau 3. Un familier mis de côté garde son niveau et ses évolutions.</p></div>`;
+}
+function petPanelBind(b, again){
+  ovc.querySelectorAll('[data-pst]').forEach(bt => bt.addEventListener('click', () => { petStash(b, bt.dataset.pst); save(); again(); }));
+  ovc.querySelectorAll('[data-pre]').forEach(bt => bt.addEventListener('click', async () => { const i = +bt.dataset.pre, id = (b.kn || [])[i] && b.kn[i].id; if (!id) return; if (petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Échanger avec quel familier ?', 'Le familier choisi part au Chenil, avec son niveau et ses évolutions.'); if (!out) return; petStash(b, out); } petRestore(b, b.kn.findIndex(x => x.id === id)); save(); again(); }));
+}
+// butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
+function beteOffers(b, L, offers){
+  const rc = raceOf(b), owned = new Set([...b.sk, ...(b.kn || []).map(x => x.id)]); let pool;
+  DUNOK = true; try { pool = Object.keys(SK).filter(id => isPet(id) && !owned.has(id) && (SK[id].dun ? dunOk(id) && SK[id].dunR === rc : okRace(rc, id))); } finally { DUNOK = false; }
+  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[L - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
+  const draw = ex => { const P = pool.filter(id => !ex.has(id)); for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = P.filter(id => rarOf(id) === u); if (C.length) { let q = rnd()*C.reduce((a, k) => a + (SK[k].w || 1), 0); for (const k of C) { q -= SK[k].w || 1; if (q <= 0) return k; } return C[0]; } } return P[0] || null; };
+  const ex = new Set(), a = draw(ex); if (a) { ex.add(a); offers[0] = { t:'sk', id:a, lv:petStart(b) }; }
+  const up = petsOf(b).filter(id => lvOf(b, id) < MAXLV);
+  if (up.length && rnd() < 0.65) { const q = pick(up); offers[1] = { t:'up', id:q, from:lvOf(b, q), to:lvOf(b, q) + 1 }; }
+  else { const c = draw(ex); if (c) offers[1] = { t:'sk', id:c, lv:petStart(b) }; }
+}
+const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3)); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb, ph:+(PSH.h[r]*m*ro.h*pm.h*cb*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*100).toFixed(1) }; };
 // statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
 function petStats(b, id, L){
   const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), h0 = petHp(b, id);
@@ -2105,6 +2147,7 @@ function blocked(b, id){
   const v = SK[id];
   if (b.sk.includes(id)) return true;
   if (!okRace(raceOf(b), id)) return true;
+  if (isPet(id) && !DUNOK && st.roster && st.roster.includes(b)) return true; // les familiers de tes cogneurs ne viennent que du donjon des animaux (les adversaires gardent les cartes)
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
@@ -2216,11 +2259,9 @@ function levelChoices(b, n = 2){
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = raceOf(b) === 'humain' ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
     if (i === 0 && wups.length && b.lvl % 5 !== 0 && rnd() < (wups.some(k => SK[k].two) ? 0.45 : 0.3)) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
-    if (i === 0 && pups.length && b.lvl % 5 !== 0 && rnd() < 0.16 + 0.04*(st.roster.includes(b) ? domLv('che') : 0)) { const q = pick(pups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; }
     if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < maxLv(id))) break; }
-    if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0, rc); if (w) id = w; } }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
-    else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
+    else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
@@ -5565,7 +5606,7 @@ const DOM = [
   { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
-  { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
+  { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent au niveau 3 au lieu de 2.', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
 ];
 const domCost = n => n + 1; // niveau n : n + 1 points
 const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3;
@@ -5752,7 +5793,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk);
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.kn = cleanKn(b.kn, b.sk);
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
@@ -5776,7 +5817,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.130', b:'11/12 13:41' };
+const APP_VER = { v:'v1.131', b:'11/12 14:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5814,6 +5855,7 @@ function openVersion(){
 function showSW(msg){ const el = document.getElementById('sw'); if (!msg) { el.hidden = true; return; } el.innerHTML = `${esc(msg)}<button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; }; }
 function save(){
   st.cur = cur;
+  try { (st.roster || []).forEach(petSync); } catch (_) {}
   try {
     const x = JSON.stringify(st), prev = localStorage.getItem(KEY);
     if (prev && prev !== x) localStorage.setItem(KEY + '-bak', prev);
@@ -6491,8 +6533,9 @@ function skillsAll(b){
     if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}</div></details>`; }
-  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}${petPanel(b)}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
+  petPanelBind(b, () => skillsAll(b));
 }
 function skTilesHtml(b){
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => KORD.indexOf(SK[x].k) - KORD.indexOf(SK[y].k)), cb = comboIds(b); let last = '', out = '';
@@ -6512,7 +6555,7 @@ function formDots(b){
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fst"><div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  return `<div class="fst"><div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Score sans plafond : statistiques, cartes (rareté, niveau, évolutions), armes, familiers">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -7661,11 +7704,12 @@ function dunChest(b, dk, L){
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
   dunWpnUps(b, dk, offers);
+  if (dk.k === 'bete') beteOffers(b, L, offers);
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip(b)}${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
-    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', () => { const o = offers[+el.dataset.dc]; apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
+    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`); if (!out) return; petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
 async function playDungeon(dk){
@@ -8017,6 +8061,15 @@ function refRival(i, lvl){
   const k = i + ':' + lvl;
   if (!REF.has(k)) { const orig = Math.random; Math.random = seeded(hash('reference' + i)); try { REF.set(k, makeRival(lvl)); } finally { Math.random = orig; } }
   return REF.get(k);
+}
+// Puissance : score sans plafond (statistiques, cartes et rangs, armes, familiers), pour comparer des cogneurs et mesurer ce qu'on gagne ou perd en changeant de carte
+function power(b){
+  const e = eff(b); let v = e.hp*0.5 + (e.str + (e.mag || 0))*4 + e.agi*3 + e.spd*3;
+  for (const id of new Set(b.sk)) { const x = SK[id]; if (!x) continue; const L = lvOf(b, id), r = Math.max(0, rarOf(id));
+    if (isPet(id)) { const q = petStats(b, id); v += q.hp*0.25 + q.dmg*4 + 6*L; } else if (isWpn(id)) v += wDmg(b, id)*3 + 6*r*L; else v += (8 + 6*r)*L; }
+  for (const k of ['timb', 'pevo', 'qevo']) for (const id of Object.keys(b[k] || {})) v += 12*Object.keys(b[k][id]).length;
+  v += 10*(Object.keys(b.imb || {}).length + Object.keys(b.pimb || {}).length);
+  return Math.round(v);
 }
 function potential(b){
   const key = JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
