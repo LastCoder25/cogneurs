@@ -866,6 +866,22 @@ body.fich .hpills{right:4px;top:4px}
 .skc .sci{font-size:26px;width:34px;text-align:center;flex:none}.skc .scn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-weight:800}.skc .scn small{font-weight:700;font-size:12px;color:var(--rc)}
 .skc .scl{flex:none;font-size:12px;font-weight:900;background:var(--gold);color:#2a1a10;border-radius:999px;padding:2px 8px}.skc .scc{flex:none;color:var(--gold)}
 .skc[open]{background:#2e1f14}.skc[open]>summary{border-bottom:1px solid var(--line)}.skc .skmod{padding:8px 12px 10px}.skc .skmod>strong,.skc .skmod>.bt-r{display:none}
+.rrace{font-weight:800;color:#cdbbff;white-space:nowrap}
+.rintro{text-align:center;--wc:#f2b33d}.rintro .rik{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.18em;color:#2a1a10;background:var(--wc);border-radius:999px;padding:2px 12px}.rintro .rii{font-size:64px;line-height:1.1;margin:8px 0 0;filter:drop-shadow(0 0 14px var(--wc))}.rintro h2{color:var(--wc);margin:4px 0}.rintro .rul{list-style:none;margin:8px 0;padding:0;text-align:left;display:grid;gap:6px}.rintro .rul li{background:rgba(0,0,0,.3);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14.5px;line-height:1.35}.rintro .rbad{text-align:left}
+.world{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--wc) 28%,#120a14) 0%,#0b060c 70%);overflow:hidden;animation:wfade .5s ease-out}.world.out{animation:wout .35s ease-in forwards}
+.world .wrays{position:absolute;left:50%;top:40%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 22%,transparent) 0 6deg,transparent 6deg 18deg);animation:wspin 40s linear infinite;mask-image:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%)}
+.world .wsp{position:absolute;bottom:-10%;color:var(--wc);opacity:0;font-style:normal;animation:wsp 3.6s ease-in infinite}
+.world .wbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(92vw,420px);padding:24px 20px;text-align:center}
+.world .wk{font-size:12px;font-weight:900;letter-spacing:.2em;color:#2a1a10;background:var(--wc);border-radius:999px;padding:4px 14px;animation:wup .6s .3s both}
+.world .wi{font-size:clamp(90px,28vw,130px);line-height:1;filter:drop-shadow(0 0 28px var(--wc));animation:wpop 1s .5s cubic-bezier(.2,1.4,.4,1) both}
+.world .wn{margin:0;font-size:clamp(34px,10vw,48px);color:var(--wc);text-shadow:0 0 22px var(--wc);animation:wup .6s 1.1s both}
+.world .wd{margin:0;font-size:16px;color:#fff1d6;animation:wup .6s 1.4s both}
+.world .wl{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;width:100%;text-align:left}.world .wl li{background:rgba(0,0,0,.4);border:1.5px solid color-mix(in srgb,var(--wc) 55%,transparent);border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.35;animation:wup .5s both}.world .wl li:nth-child(1){animation-delay:1.8s}.world .wl li:nth-child(2){animation-delay:2.1s}.world .wl li:nth-child(3){animation-delay:2.4s}
+.world .wgo{margin-top:6px;width:100%;animation:wup .5s 2.8s both}
+@keyframes wfade{from{opacity:0}to{opacity:1}}@keyframes wout{to{opacity:0;transform:scale(1.04)}}@keyframes wspin{to{transform:rotate(360deg)}}
+@keyframes wup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes wpop{0%{opacity:0;transform:scale(.2) rotate(-12deg)}100%{opacity:1;transform:none}}
+@keyframes wsp{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translateY(-110vh) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.world *,.world{animation-duration:.01s!important;animation-delay:0s!important}}
 .pbuff{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:200px;max-width:86%;padding:12px 18px;text-align:center;background:rgba(20,12,8,.93);border:2px solid var(--pc,var(--gold));border-radius:16px;box-shadow:0 0 28px color-mix(in srgb,var(--pc,#fff) 55%,transparent),0 10px 26px rgba(0,0,0,.6)}.pbuff[hidden]{display:none}.pbuff.on{animation:pbpop .28s ease-out}.pbuff .pbk{font-size:11px;font-weight:900;letter-spacing:.2em;color:#2a1a10;background:var(--pc,var(--gold));border-radius:999px;padding:2px 10px}.pbuff .pbi{font-size:34px;line-height:1}.pbuff b{font-size:17px;color:var(--pc,var(--gold))}.pbuff em{font-style:normal;font-weight:800;font-size:15px;color:var(--sk,#fff1d6)}.pbuff .pbt{font-size:14px;color:#f2b33d;font-weight:800}@keyframes pbpop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .hpills{position:absolute;top:2px;right:6px;display:flex;gap:0;z-index:3}
 @media(max-width:899px){.hpills{right:52px}}.hpills[hidden]{display:none}
@@ -1179,7 +1195,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.98</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.99</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2071,10 +2087,10 @@ function cardInfo(o){
 }
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && b.sk.includes(c.b)) || (c.b === id && b.sk.includes(c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => b.sk.includes(c.a) && b.sk.includes(c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => b.sk.includes(k)))); }
-function makeRival(lvl){
-  const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx).split(' ')[0], sx);
+function makeRival(lvl, race){
+  const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
-  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
+  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; return b;
 }
 
@@ -4940,6 +4956,39 @@ const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
 for (const [k, n] of [['equipe', 3], ['melee', 5], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n + 2) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
 const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
+// ---------- Mondes : chaque race débloquée devient aussi une race d'adversaires ----------
+const RIVR = () => Object.keys(RACES).filter(k => k !== 'humain' && RACES[k].ready && unl('race_' + k)).sort((a, b) => RACES[a].lvl - RACES[b].lvl);
+const WCOL = { robot:'#6fd3ff', squelette:'#c8b8ff', orc:'#8fd16a', golem:'#d9a566', elem:'#b48aff' };
+const wd = () => st.wd || (st.wd = {});
+function rivalRace(){ const L = RIVR(); return L.length && rnd() < Math.min(0.5, 0.2 + 0.05*L.length) ? pick(L) : undefined; } // 25 % avec une race, jusqu'à 45 % avec cinq
+const rcName = (k, pl) => RACES[k].n + (pl ? 's' : '');
+function raceIntro(foe, k){ // première rencontre avec un adversaire d'une race : ce qui le distingue
+  return new Promise(res => { const R = RACES[k]; let done = false, c = WCOL[k] || '#f2b33d'; const fin = v => { if (done) return; done = true; closeOv(); res(v); };
+    openOv(`<div class="rintro" style="--wc:${c}"><span class="rik">NOUVEAU PEUPLE</span><div class="rii" aria-hidden="true">${R.i}</div><h2 id="ovt">Premier ${esc(R.n)} !</h2>
+      <p class="msg"><b>${esc(foe.name)}</b> est un ${esc(R.n)}. ${esc(R.d)}</p>
+      <ul class="rul">${(R.good || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${(R.bad || []).length ? `<p class="small dim rbad">Point faible : ${esc(R.bad[0].replace(/^\S+\s/, ''))}</p>` : ''}
+      <div class="row vbtns"><button class="go" type="button" id="rgo" data-autofocus>⚔ Combattre</button><button type="button" id="rno">Plus tard</button></div></div>`, { esc:() => fin(false) });
+    ovc.querySelector('#rgo').addEventListener('click', () => fin(true)); ovc.querySelector('#rno').addEventListener('click', () => fin(false)); });
+}
+let worldOn = false, wTm = 0;
+function worldSoon(){ if (!wTm) wTm = setTimeout(() => { wTm = 0; worldCheck(); }, 900); }
+function worldCheck(){
+  if (worldOn || busy || tourOn || !ovEl.hidden || special || st.test || !st.roster.length) return;
+  const un = RIVR().filter(k => !wd()['w_' + k]); if (!un.length) return;
+  const k = un.at(-1); for (const q of un) wd()['w_' + q] = 1; save(); worldIntro(k);
+}
+function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
+  worldOn = true; const R = RACES[k], c = WCOL[k] || '#f2b33d', el = document.createElement('div'); el.className = 'world'; el.style.setProperty('--wc', c);
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Nouveau monde : ${R.n}`);
+  el.innerHTML = `<div class="wrays" aria-hidden="true"></div>${Array.from({ length:16 }, (_, i) => `<i class="wsp" aria-hidden="true" style="left:${(i*37 + 11) % 100}%;animation-delay:${(i*0.23) % 2.4}s;font-size:${10 + (i*7) % 14}px">✦</i>`).join('')}
+    <div class="wbox"><span class="wk">UN NOUVEAU MONDE S’OUVRE</span><div class="wi" aria-hidden="true">${R.i}</div><h2 class="wn">${esc(R.n)}</h2><p class="wd">${esc(R.d)}</p>
+    <ul class="wl"><li>🧬 Nouvelle race à la création d’un cogneur</li><li>⚔️ Des ${esc(rcName(k, 1))} dans tes combats</li>${(R.good || [])[3] || (R.good || [])[0] ? `<li>${esc((R.good[3] || R.good[0]))}</li>` : ''}</ul>
+    <button type="button" class="go wgo">Découvrir</button></div>`;
+  document.body.appendChild(el); sfx('rare'); setTimeout(() => sfx('level'), 450);
+  const close = () => { if (!el.isConnected) return; el.classList.add('out'); document.removeEventListener('keydown', onk, true); setTimeout(() => { el.remove(); worldOn = false; refresh(); }, 350); };
+  const onk = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onk, true); const bt = el.querySelector('.wgo'); bt.addEventListener('click', close); bt.focus({ preventScroll:true });
+}
 // réglages « automatiques » : sans effet tant que la fonction n'est pas débloquée
 const aSkip = () => false, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
@@ -5047,7 +5096,8 @@ function matchNote(b, r){
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
 const lvTt = (d, l) => `Niveau ${l} : ${d === 0 ? 'le tien' : d > 0 ? `${d} niveau${d > 1 ? 'x' : ''} de plus que toi` : `${-d} niveau${-d > 1 ? 'x' : ''} de moins que toi`}`;
 function rivalsFor(b){
-  const refs = refMates(b.lvl), L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d)); return blendRival(calibrateRef(refs, r0, RIV_P[i]), calibrate(b, r0, RIV_P[i])); });
+  const refs = refMates(b.lvl), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace()); // la race la plus récente est proposée au moins une fois
+    return blendRival(calibrateRef(refs, r0, RIV_P[i]), calibrate(b, r0, RIV_P[i])); });
   // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
   for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
@@ -5101,7 +5151,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.98', b:'11/12 07:48' };
+const APP_VER = { v:'v1.99', b:'11/12 07:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5578,7 +5628,7 @@ function renderTop(){
 }
 function renderTabs(){ tabsEl.innerHTML = ''; tabsEl.hidden = true; } // plus de rangée Arène / Fiche : la Fiche s'ouvre depuis le héros (touche ou « Fiche › »), l'Arène revient par la barre du bas
 let btipSig = '';
-function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); liveTitle(); fitRem(); }
+function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); liveTitle(); fitRem(); worldSoon(); }
 // Ligne d'emojis des adversaires : autant d'icônes qu'il en tient, le reste en « +N » (jamais coupé)
 function fitRem(){
   for (const r of document.querySelectorAll('.rem')) {
@@ -5640,7 +5690,7 @@ function combatHtml(){
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${sameEst ? '' : `, ${EST_N[E.t]} ${pcE(E)}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
       <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}<span class="rch" aria-hidden="true">▾</span></div>
-        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span><span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
+        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
         ${statLine(r, b)}</div>
       <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
       <div class="chips rsk" hidden>${ids.map(id => chip(id, lvOf(r, id))).join('')}</div></div>`; }).join('')}</div>`;
@@ -7706,6 +7756,7 @@ async function startFight(i){
   if (refreshDay()) refresh();
   const b = me(); if (!b) return; const foe = b.rivals[i];
   if (!foe || b.fights <= 0 || b.pending) return;
+  { const fr = raceOf(foe); if (fr !== 'humain' && !wd()['f_' + fr]) { wd()['f_' + fr] = 1; save(); if (!apRun) { busy = true; const go = await raceIntro(foe, fr); busy = false; if (!go) { refresh(); return; } } } }
   const E0 = estimate(b, foe), tier = E0.t, lvl0 = b.lvl, streak0 = b.streak;
   closeOv(); LOG = []; tab = 'combat'; special = null;
   b.fights--; if (!b.ft) b.ft = Date.now(); b.last = null; b.sage = null; stat('fights'); tutoStep(2, 3); save();
@@ -7923,7 +7974,7 @@ function openOv(html, opts = {}){ homeOpen = false;
 let ovOpener = null;
 function refocus(){ setTimeout(() => { if (!ovEl.hidden) return; const a = document.activeElement; if (a && a !== document.body) return;
   const t = ovOpener && ovOpener.isConnected && !ovOpener.closest('[inert]') && ovOpener.offsetParent ? ovOpener : document.querySelector('.rival button[data-f]:not([disabled]), #mkgo, #lvl, #ecu'); if (t) t.focus({ preventScroll:true }); }, 60); }
-function closeOv(){ homeOpen = false; ovEl.hidden = true; ovc.innerHTML = ''; ovc.classList.remove('wide'); ovEsc = null; BG().forEach(el => { el.inert = false; }); refocus(); renderNav(); }
+function closeOv(){ homeOpen = false; ovEl.hidden = true; ovc.innerHTML = ''; ovc.classList.remove('wide'); ovEsc = null; BG().forEach(el => { el.inert = false; }); refocus(); renderNav(); worldSoon(); }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('barop') && ovEl.hidden) { e.preventDefault(); setBarOp(false); document.getElementById('gear').focus({ preventScroll:true }); return; }
   if (e.key === 'Escape' && tab === 'fiche' && !special && !busy && ovEl.hidden && !foesOpen) { e.preventDefault(); tab = 'combat'; refresh(); const fb = document.getElementById('fbtn'); if (fb && !fb.hidden) fb.focus({ preventScroll:true }); return; }
