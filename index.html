@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.166</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.167</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5901,7 +5901,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.166', b:'11/12 17:56' };
+const APP_VER = { v:'v1.167', b:'11/12 17:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7946,11 +7946,40 @@ async function playTower(b){
   await wait(300);
   tourEnd(b, 'La Tour', F ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${b.tw.best}. <b>+${ren} Renommée${xp ? `, +${xp} XP` : ''}</b>.` : `${esc(b.name)} chute dès le premier étage. Reviens demain, plus fort.`, { champ:F > 0, title:F ? `Étage ${F}` : 'Défaite', tone:F ? 'win' : 'loss', log });
 }
+// ---------- Boss du monde : un seul boss par semaine pour toute l'écurie, plus dur que ceux de la Tour ----------
+const wbIdx = () => Math.abs(hash('wb' + weekKey())) % TWBOSS.length, wbDone = () => st.wbWk === weekKey();
+function worldFoe(b){
+  const orig = Math.random; let m;
+  try { Math.random = seeded(hash('wb' + weekKey() + ':' + b.lvl)); const k = TWBOSS[wbIdx()];
+    m = makeRival(b.lvl + 4); const rc = clamp((b.rc || 0) + 3, 3, 12), more = rc - (m.rc || 0);
+    if (more > 0) { const T = more*rBonus(Math.max(55, b.lvl)), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
+    for (const q of ['phenix', 'bouclier', 'sang', 'rage', 'givre']) if (!m.sk.includes(q)) m.sk.push(q);
+    const nm = 'Boss du monde : ' + k; m.look = Object.assign(lookFor(k, 'm'), { hair:'#ff9a5c' });
+    m = calibrate(b, m, 0.25); m.name = nm; m.rc = rc;
+  } finally { Math.random = orig; }
+  return m;
+}
+async function playWorld(b){
+  if (!b || busy || b.pending || b.lvl < TOWMIN || wbDone()) return;
+  const boss = worldFoe(b); st.wbWk = weekKey(); stat('wboss'); save();
+  closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
+  skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🌍 ${b.name} contre ${boss.name}`; banner(boss.name, '#ff9a5c');
+  const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0;
+  skipBtn.disabled = true; speed = baseSpeed;
+  const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
+  if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
+  histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
+  st.bossRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
+  await wait(400);
+  tourEnd(b, 'Boss du monde', win ? `<strong>${esc(b.name)}</strong> terrasse <b>${esc(boss.name)}</b> ! <b>+${ren} Renommée, +${xp} XP, +${pt} point de Paragon</b>.` : `${esc(boss.name)} résiste. <b>+${ren} Renommée</b> pour le courage. Un nouveau boss arrive la semaine prochaine.`, { champ:win, log:[`${esc(b.name)} contre ${esc(boss.name)} (niv. ${boss.lvl}) : ${win ? '<b class="win">gagné</b>' : '<b class="loss">perdu</b>'}`] });
+}
 function towerHtml(){
   const hi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
   const rows = st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
   return `<details class="box dunbox" style="--ac:#8fd0ff"${hi ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `Infinie · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWMIN}</small></span></summary>
-    <p class="small dim" style="margin:6px 0">Monte d’étage en étage jusqu’à ta première défaite. Les adversaires sont de plus en plus réincarnés et de plus en plus forts ; un <b>boss</b> garde chaque dixième étage. Chaque étage franchi rapporte de la Renommée.</p>${hi ? `<div class="tchs">${rows}</div>` : ''}</details>`;
+    <p class="small dim" style="margin:6px 0">Monte d’étage en étage jusqu’à ta première défaite. Les adversaires sont de plus en plus réincarnés et de plus en plus forts ; un <b>boss</b> garde chaque dixième étage. Chaque étage franchi rapporte de la Renommée.</p>${hi ? `<div class="tchs">${rows}</div>
+    <p class="small dim" style="margin:10px 0 4px">🌍 <b>Boss du monde</b> de la semaine : <b>${esc(TWBOSS[wbIdx()])}</b>. Un seul combat par semaine pour toute l’écurie, très difficile (adversaire réincarné). Une victoire rapporte 30 × niveau de Renommée, de l’XP et un point de Paragon.</p>
+    <div class="tchs">${st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-wb="${i}"${wbDone() || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl}${x.wb ? ' · ' + x.wb + ' boss terrassé' + (x.wb > 1 ? 's' : '') : ''}${wbDone() ? ' · déjà tenté' : ''}</small></button>`).join('')}</div>` : ''}</details>`;
 }
 // ---------- Championnat du mois : 64 cogneurs, le dernier jour du mois ----------
 async function playChamp(){
@@ -8520,6 +8549,7 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { if (domResetWait()) return; if (!r.dataset.ok) { r.dataset.ok = 1; r.classList.add('go'); r.textContent = 'Confirmer : prochaine reprise dans 24 h'; setTimeout(() => { if (r.isConnected) { delete r.dataset.ok; r.classList.remove('go'); r.textContent = '↺ Tout reprendre (gratuit)'; } }, 5000); return; } st.domRs = Date.now(); st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
+  ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }));
   ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); playTower(me()); }));
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
@@ -8819,7 +8849,7 @@ function apotheose(b){
   toast(`🌟 ${b.name} entre dans la légende : +${pts} point${pts > 1 ? 's' : ''} de Paragon.`);
   return pts;
 }
-const parHtml = () => !(st.par && st.par.n) ? '' : `<div class="box"><h3 style="margin:0 0 4px">🌟 Paragon <span class="small dim">· ${st.par.n} légende${st.par.n > 1 ? 's' : ''} · <b>${parLeft()}</b> point${parLeft() > 1 ? 's' : ''}</span></h3>${PAR.map(d => { const r = parRk(d.id), full = r >= d.max, c = full ? 0 : d.cost[r]; return `<div class="row sp" style="gap:8px;margin:6px 0"><span class="small"><b>${d.i} ${d.n}</b> ${'●'.repeat(r)}${'○'.repeat(d.max - r)}<br><span class="dim">${d.d}</span></span><button type="button" class="small" data-par="${d.id}"${full || parLeft() < c ? ' disabled' : ''}>${full ? 'Max' : `${c} pt${c > 1 ? 's' : ''}`}</button></div>`; }).join('')}</div>`;
+const parHtml = () => !(st.par && (st.par.n || st.par.pts)) ? '' : `<div class="box"><h3 style="margin:0 0 4px">🌟 Paragon <span class="small dim">· ${st.par.n || 0} légende${st.par.n > 1 ? 's' : ''} · <b>${parLeft()}</b> point${parLeft() > 1 ? 's' : ''}</span></h3>${PAR.map(d => { const r = parRk(d.id), full = r >= d.max, c = full ? 0 : d.cost[r]; return `<div class="row sp" style="gap:8px;margin:6px 0"><span class="small"><b>${d.i} ${d.n}</b> ${'●'.repeat(r)}${'○'.repeat(d.max - r)}<br><span class="dim">${d.d}</span></span><button type="button" class="small" data-par="${d.id}"${full || parLeft() < c ? ' disabled' : ''}>${full ? 'Max' : `${c} pt${c > 1 ? 's' : ''}`}</button></div>`; }).join('')}</div>`;
 // suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
   const i = st.roster.indexOf(b); if (i < 0) return;
