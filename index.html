@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.183</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.184</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3791,16 +3791,16 @@ function fxBack(s, fx, now, col){
     rr(-9,-72,18,5,2); g.fillStyle = col('#c79a3a'); g.fill(); g.stroke(); rr(-2.5,-86,5,14,2); g.fillStyle = col('#6b4423'); g.fill(); g.stroke(); ell(0,-88,3.5,3.5); g.fillStyle = col('#c79a3a'); g.fill(); g.stroke();
     g.restore();
   }
-  if (fx.bouclier) {
-    ell(-27,-74,19,19); g.fillStyle = col('#8a5a2b'); g.fill(); g.lineWidth = 3; g.stroke();
-    g.strokeStyle = col('#b8bec6'); g.lineWidth = 3.5; ell(-27,-74,15,15); g.stroke(); g.strokeStyle = INK;
-    ell(-27,-74,5,5); g.fillStyle = col('#b8bec6'); g.fill(); g.lineWidth = 2; g.stroke();
-  }
   if (fx.feu) for (const [x, h, p] of [[-40,20,0],[-27,26,1.7],[27,24,3.1],[40,19,4.4]]) flame(x, -3, 6 + fx.feu, h + 7*fx.feu, t + p);
 }
 // devant le corps : givre au sol, éclairs, bulles toxiques, météore en orbite
 function fxFront(s, fx, now, calm){
   const t = now*0.012 + s.ph;
+  if (fx.bouclier) { // tenu devant, à la main arrière
+    ell(-24,-66,18,18); g.fillStyle = '#8a5a2b'; g.fill(); g.lineWidth = 3; g.stroke();
+    g.strokeStyle = '#b8bec6'; g.lineWidth = 3.5; ell(-24,-66,14,14); g.stroke(); g.strokeStyle = INK;
+    ell(-24,-66,5,5); g.fillStyle = '#b8bec6'; g.fill(); g.lineWidth = 2; g.stroke();
+  }
   if (fx.givre) {
     for (const [x, h, w] of [[-30,16,6],[-20,10,4.5],[26,18,6],[36,11,4.5]]) { g.beginPath(); g.moveTo(x - w, 2); g.lineTo(x, 2 - h - 4*fx.givre); g.lineTo(x + w, 2); g.closePath(); g.fillStyle = '#bfeaff'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - w*0.2, 0); g.lineTo(x, 2 - h - 4*fx.givre + 4); g.lineTo(x + w*0.35, 0); g.closePath(); g.fill(); }
     g.strokeStyle = '#e6f7ff'; g.lineWidth = 1.8;
@@ -5165,6 +5165,14 @@ function fxPost(e, D){
   if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
 }
 async function strike(A, D, h, fast, e){
+  const w = A.weapon, stab = w && (WFAM[w] === 'pierce' || w === 'dague' || (SK[w] && SK[w].evo === 'dague')); // armes d'estoc : on recule le bras puis on pointe droit devant
+  if (stab) {
+    await tween(A, { arm:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
+    await tween(A, { arm:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
+    outcome(A, D, h, e);
+    await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
+    return;
+  }
   await tween(A, { arm:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
   await tween(A, { arm:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
   outcome(A, D, h, e);
@@ -5929,7 +5937,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.183', b:'11/12 19:12' };
+const APP_VER = { v:'v1.184', b:'11/12 19:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
