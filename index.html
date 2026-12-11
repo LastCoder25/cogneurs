@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.169</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.170</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2222,9 +2222,9 @@ function lookFor(name, sex, seed, race){
   return L;
 }
 function newFighter(name, sex, seed, race){
-  const b = { name, lvl:1, xp:0, w:0, l:0, hp:50+ri(0,20), str:2, agi:2, spd:2, mag:2, sk:[], look:lookFor(name, sex, seed, race) };
+  const b = { name, lvl:1, xp:0, w:0, l:0, hp:60, str:4, agi:4, spd:4, mag:4, sk:[], look:lookFor(name, sex, seed, race) };
   const rc = (race && RACES[race]) || {}, no = rc.no || [], ks = ['str','agi','spd','mag'].filter(k => !no.includes(k));
-  for (let i = 0; i < 8; i++) b[pick(ks)]++; // 8 points au hasard entre 4 statistiques (en moyenne 4 chacune)
+  // statistiques de départ identiques pour tous (4 partout, 60 PV), ajustées par la race : seul le premier sort change d'un candidat à l'autre
   for (const q of ['str', 'agi', 'spd', 'mag']) { if (no.includes(q)) b[q] = 0; else if (rc.bon && rc.bon[q]) b[q] = Math.max(q === 'mag' ? 0 : 1, b[q] + rc.bon[q]); }
   b.sk.push(firstPerk(b));
   if (rc.arc) b.sk.unshift('e_orbe');
@@ -5904,7 +5904,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.169', b:'11/12 18:00' };
+const APP_VER = { v:'v1.170', b:'11/12 18:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6996,14 +6996,13 @@ function pickCandidate(C, pk){
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
     const card = ({ b, pot }, i) => { const k = topSk(b), rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
-        <span class="p3st">${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' : ''}${styleOf(b)}</span>
         <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
-        <span class="p3b" aria-label="Statistiques de départ">${(() => { const sc = [(e.hp - 60)/3, e.str - 4, e.agi - 4, e.spd - 4, e.mag - 4], m = Math.max(...sc); return [['Vie', e.hp, 100], ['Force', e.str, 10], ['Agilité', e.agi, 10], ['Vitesse', e.spd, 10], ['Magie', e.mag, 10]].map(([l, v, mx], q) => `<span class="p3r${sc[q] === m ? ' hi' : ''}"><span class="p3l">${l}</span><span class="p3t"><i style="width:${Math.min(100, Math.round(100*v/mx))}%"></i></span><b>${v}</b></span>`).join(''); })()}</span>
         ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 10px">Même apparence, ${C.length === 4 ? 'quatre' : 'trois'} profils au choix. ${pk ? 'Ton héritage fixe la compétence : seules les <b>statistiques</b> changent (la plus forte est en or).' : 'Ils diffèrent par leur <b>première compétence</b> et leurs <b>statistiques</b> (la plus forte est en or).'}</p>
+      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; les statistiques évolueront ensuite avec ses cartes.</p>
+      <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
     ovc.classList.add('wide');
