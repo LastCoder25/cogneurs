@@ -1215,6 +1215,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .tsticky{position:sticky;bottom:-2px;z-index:3;margin-top:10px;padding:12px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 35%)}.tlog{margin:6px 0}.tlog>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim,#b9a58f);min-height:32px;display:flex;align-items:center}.tlog .fsum{margin-top:4px}
 .fbadge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff1d6;color:#7a2a0a;font-size:13px;font-weight:900;line-height:1.4;text-align:center;vertical-align:1px}.fbl b{color:var(--gold)}
 .cbf+.lvic{justify-content:center}.lvic .cgp,.lvic .cgp:first-child{justify-content:center;padding:5px 7px;border-left:0;border-radius:14px;background:rgba(0,0,0,.2)}
+@media (pointer:coarse){.tic{position:relative}.tic::after{content:"";position:absolute;inset:-4px}.fhx,.rcm,.rcm,.seg button,.rsrt button,.go.tgo{min-height:44px!important}.rcm{min-width:56px}}
 </style>
 </head>
 <body>
@@ -1222,7 +1223,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.155</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.156</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5879,7 +5880,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.155', b:'11/12 16:39' };
+const APP_VER = { v:'v1.156', b:'11/12 16:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
