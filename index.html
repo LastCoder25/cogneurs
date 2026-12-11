@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.206</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.207</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1411,10 +1411,10 @@ function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.
 const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && isWpn(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, 3); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
 const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
 // choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
-function petPick(b, titre, note){
+function petPick(b, titre, note, storeLbl){
   return new Promise(res => {
     const box = document.createElement('div'); box.className = 'box petpick'; box.style.cssText = 'margin:10px 0';
-    box.innerHTML = `<h3 style="margin:0 0 4px">🐾 ${esc(titre)}</h3><p class="small dim" style="margin:0 0 8px">${esc(note)}</p><div class="row" style="flex-wrap:wrap;gap:8px">${petsOf(b).map(id => `<button type="button" data-po="${id}">${ICO[id] || '🐾'} ${esc(petName(id, b.pevo && b.pevo[id]))} · niv. ${lvOf(b, id)}</button>`).join('')}<button type="button" data-po="">Annuler</button></div>`;
+    box.innerHTML = `<h3 style="margin:0 0 4px">🐾 ${esc(titre)}</h3><p class="small dim" style="margin:0 0 8px">${esc(note)}</p><div class="row" style="flex-wrap:wrap;gap:8px">${petsOf(b).map(id => `<button type="button" data-po="${id}">${ICO[id] || '🐾'} ${esc(petName(id, b.pevo && b.pevo[id]))} · niv. ${lvOf(b, id)}</button>`).join('')}${storeLbl ? `<button type="button" data-po="#store">${esc(storeLbl)}</button>` : ''}<button type="button" data-po="">Annuler</button></div>`;
     ovc.appendChild(box); box.scrollIntoView({ block:'nearest' });
     box.querySelectorAll('[data-po]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.po || null); }));
   });
@@ -2398,6 +2398,7 @@ function levelChoices(b, n = 2){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
+  if (o.store && isWpn(o.id)) { b.ar = (b.ar || []).filter(x => x.id !== o.id); const e = { id:o.id }; if (o.q) e.wq = o.q; b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); return; } // arme rangée directement au râtelier
   if (o.rep && isWpn(o.rep) && !(SK[o.id] && SK[o.id].evo === o.rep)) wStash(b, o.rep); // l'arme remplacée part au râtelier
   if (o.rep && b.wq && b.wq[o.rep] != null) { b.wq = Object.assign({}, b.wq); if (SK[o.id] && SK[o.id].evo === o.rep) b.wq[o.id] = b.wq[o.rep]; delete b.wq[o.rep]; } // une évolution garde la qualité de son arme
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
@@ -5992,7 +5993,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.206', b:'11/12 23:24' };
+const APP_VER = { v:'v1.207', b:'11/12 23:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7932,7 +7933,7 @@ function dunChest(b, dk, L){
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
-    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`); if (!out) return; petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
+    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
 async function playDungeon(dk){
@@ -8962,7 +8963,7 @@ async function farewell(){
   await anim(1400, u => { s.alpha = 1 - u; if (rnd() < 0.7) part({ x:s.x + (rnd()-0.5)*90, y:s.y - rnd()*40, vx:(rnd()-0.5)*0.6, vy:-1.5 - rnd()*1.5, size:3, max:1200, kind:'spark', drag:0.99 }); });
 }
 function wNote(b, o){
-  if (raceOf(b) === 'humain') { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation.${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
+  if (raceOf(b) === 'humain') { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
     return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
   const ws = weaponsOf(b);
   if (!ws.length) return `<span class="wn">Ta première arme : elle remplace les mains nues.</span>`;
@@ -9194,8 +9195,27 @@ function lastHtml(b){
   return `<div class="lastc"><span>Dernier choix : <b>${esc(L.n)}</b></span>
     ${can ? `<button type="button" id="undo">↩ Annuler ce choix</button>` : `<span class="small dim">Annulation déjà utilisée aujourd’hui</span>`}</div>`;
 }
-function chooseOffer(i){
-  const b = me(); if (!b || !b.pending) return; const o = b.pending[i];
+let choosing = false;
+// arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle
+function weaponAsk(b, o){
+  return new Promise(res => {
+    const need = handsOf(o.id), eq = weaponsEq(b), hs = handsUsed(b); let opts = eq.filter(w => hs - handsOf(w) + need <= 2).map(w => [w]);
+    if (!opts.length) for (let a = 0; a < eq.length; a++) for (let c = a + 1; c < eq.length; c++) if (hs - handsOf(eq[a]) - handsOf(eq[c]) + need <= 2) opts.push([eq[a], eq[c]]);
+    opts.sort((x, y) => (y[0] === o.rep) - (x[0] === o.rep));
+    const box = document.createElement('div'); box.className = 'box petpick'; box.style.cssText = 'margin:10px 0';
+    box.innerHTML = `<h3 style="margin:0 0 4px">🗡️ ${esc(SK[o.id].n)} : que faire ?</h3><p class="small dim" style="margin:0 0 8px">Tes mains sont pleines. L’arme mise de côté garde son niveau, sa qualité et son imprégnation.</p><div class="row" style="flex-wrap:wrap;gap:8px">${opts.map((x, j) => `<button type="button" data-wo="${j}">Remplacer ${x.map(id => esc(SK[id].n) + ' niv. ' + lvOf(b, id)).join(' + ')}</button>`).join('')}<button type="button" data-wo="s">Ranger ${esc(SK[o.id].n)} au râtelier</button><button type="button" data-wo="">Annuler</button></div>`;
+    ovc.appendChild(box); box.scrollIntoView({ block:'nearest' });
+    box.querySelectorAll('[data-wo]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.wo === '' ? null : bt.dataset.wo === 's' ? 'store' : opts[+bt.dataset.wo]); }));
+  });
+}
+async function chooseOffer(i){
+  const b = me(); if (!b || !b.pending || choosing) return; let o = b.pending[i], extra = null;
+  if (o.t === 'sk' && isWpn(o.id) && o.rep && isWpn(o.rep) && raceOf(b) === 'humain' && !(SK[o.id] && SK[o.id].evo === o.rep) && !ovEl.hidden) {
+    choosing = true; let ans; try { ans = await weaponAsk(b, o); } finally { choosing = false; }
+    if (!ans || !b.pending) return;
+    if (ans === 'store') o = Object.assign({}, o, { rep:undefined, store:true }); else { o = Object.assign({}, o, { rep:ans[0] }); extra = ans[1] || null; }
+  }
+  if (extra) wStash(b, extra);
   const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
   apply(b, o); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
