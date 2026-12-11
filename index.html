@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.205</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.206</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1401,6 +1401,14 @@ function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).fi
 function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.kn.filter((_, j) => j !== i); b.sk.push(p.id);
   if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } }
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
+// Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
+const WARF = ['lv', 'wq', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(isWpn);
+function wStash(b, id){ if (!b.sk.includes(id) || !isWpn(id) || raceOf(b) !== 'humain') return; const e = { id };
+  for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
+  b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
+function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
+  for (const f of WARF) if (e[f] !== undefined) { b[f] = Object.assign({}, b[f]); b[f][e.id] = e[f]; } }
+const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && isWpn(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, 3); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
 const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
 // choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
 function petPick(b, titre, note){
@@ -1422,6 +1430,34 @@ function petPanel(b){
 function petPanelBind(b, again){
   ovc.querySelectorAll('[data-pst]').forEach(bt => bt.addEventListener('click', () => { petStash(b, bt.dataset.pst); save(); again(); }));
   ovc.querySelectorAll('[data-pre]').forEach(bt => bt.addEventListener('click', async () => { const i = +bt.dataset.pre, id = (b.kn || [])[i] && b.kn[i].id; if (!id) return; if (petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Échanger avec quel familier ?', 'Le familier choisi part au Chenil, avec son niveau et ses évolutions.'); if (!out) return; petStash(b, out); } petRestore(b, b.kn.findIndex(x => x.id === id)); save(); again(); }));
+}
+function weaponPanel(b){
+  if (raceOf(b) !== 'humain') return '';
+  const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
+  const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv} · ${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
+  return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>
+    ${eq.map(id => row(id, lvOf(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
+    ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, x.lv || 1, x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
+    <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
+}
+function weaponPick(b, titre, opts){
+  return new Promise(res => {
+    const box = document.createElement('div'); box.className = 'box petpick'; box.style.cssText = 'margin:10px 0';
+    box.innerHTML = `<h3 style="margin:0 0 4px">🗡️ ${esc(titre)}</h3><div class="row" style="flex-wrap:wrap;gap:8px">${opts.map((o, i) => `<button type="button" data-wo="${i}">${o.map(id => esc(SK[id].n) + ' niv. ' + lvOf(b, id)).join(' + ')}</button>`).join('')}<button type="button" data-wo="">Annuler</button></div>`;
+    ovc.appendChild(box); box.scrollIntoView({ block:'nearest' });
+    box.querySelectorAll('[data-wo]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.wo === '' ? null : opts[+bt.dataset.wo]); }));
+  });
+}
+function weaponPanelBind(b, again){
+  ovc.querySelectorAll('[data-wst]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; wStash(b, bt.dataset.wst); save(); again(); }));
+  ovc.querySelectorAll('[data-wre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const i = +bt.dataset.wre, e = (b.ar || [])[i]; if (!e) return; const need = handsOf(e.id), eq = weaponsEq(b);
+    if (handsUsed(b) + need > 2) {
+      let opts = eq.filter(w => handsUsed(b) - handsOf(w) + need <= 2).map(w => [w]);
+      if (!opts.length) for (let a = 0; a < eq.length; a++) for (let c = a + 1; c < eq.length; c++) if (handsUsed(b) - handsOf(eq[a]) - handsOf(eq[c]) + need <= 2) opts.push([eq[a], eq[c]]);
+      if (!opts.length) { showSW('Pas assez de mains : retire d’abord le bouclier.'); return; }
+      const out = await weaponPick(b, `${SK[e.id].n} prend la place de…`, opts); if (!out) return; out.forEach(w => wStash(b, w));
+    }
+    wRestore(b, b.ar.findIndex(x => x.id === e.id)); save(); again(); }));
 }
 // butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
 function beteOffers(b, L, offers){
@@ -2328,7 +2364,7 @@ function levelChoices(b, n = 2){
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
   }
-  // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (ses niveaux repartent à 1) : on peut changer d'arme si elle ne convient pas
+  // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
   if (rc === 'humain' && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.16)) {
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
@@ -2362,6 +2398,7 @@ function levelChoices(b, n = 2){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
+  if (o.rep && isWpn(o.rep) && !(SK[o.id] && SK[o.id].evo === o.rep)) wStash(b, o.rep); // l'arme remplacée part au râtelier
   if (o.rep && b.wq && b.wq[o.rep] != null) { b.wq = Object.assign({}, b.wq); if (SK[o.id] && SK[o.id].evo === o.rep) b.wq[o.id] = b.wq[o.rep]; delete b.wq[o.rep]; } // une évolution garde la qualité de son arme
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
     b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.qevo) delete b.qevo[o.rep]; if (b.rk) delete b.rk[o.rep]; }
@@ -5929,7 +5966,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk);
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = raceOf(b) === 'humain' ? cleanAr(b.ar, b.sk) : []; if (!b.ar.length) delete b.ar; }
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
     if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
@@ -5955,7 +5992,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.205', b:'11/12 23:19' };
+const APP_VER = { v:'v1.206', b:'11/12 23:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6688,9 +6725,9 @@ function skillsAll(b){
     if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}</div></details>`; }
-  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}${petPanel(b)}</div>`, { esc:() => closeOv() });
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}${weaponPanel(b)}${petPanel(b)}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
-  petPanelBind(b, () => skillsAll(b));
+  petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b));
 }
 function skTilesHtml(b){
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => KORD.indexOf(SK[x].k) - KORD.indexOf(SK[y].k)), cb = comboIds(b); let last = '', out = '';
@@ -8833,7 +8870,7 @@ function reincarnate(b, keep){
   const card = S >= 1 && keep && keep.card && b.sk.includes(keep.card) ? keep.card : null, pet = S >= 4 && keep && keep.pet && b.sk.includes(keep.pet) ? keep.pet : null;
   const old = { lv:b.lv || {}, timb:b.timb || {}, qevo:b.qevo || {}, pevo:b.pevo || {}, pimb:b.pimb || {} };
   for (const id of petsOf(b)) if (id !== pet) petStash(b, id); // les autres familiers rejoignent le Chenil
-  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
+  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, ar:undefined, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
     hp:f.hp + (RT = (b.rbon || 0) + B)*3, rbon:RT, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
   for (const q of ['str', 'agi', 'spd']) nb[q] = no.includes(q) ? 0 : f[q] + RT;
   nb.mag = no.includes('mag') ? 0 : f.mag + RT;
@@ -8925,7 +8962,7 @@ async function farewell(){
   await anim(1400, u => { s.alpha = 1 - u; if (rnd() < 0.7) part({ x:s.x + (rnd()-0.5)*90, y:s.y - rnd()*40, vx:(rnd()-0.5)*0.6, vy:-1.5 - rnd()*1.5, size:3, max:1200, kind:'spark', drag:0.99 }); });
 }
 function wNote(b, o){
-  if (raceOf(b) === 'humain') { const hs = handsUsed(b), n = o && o.rep ? `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}), qui disparaît : ses niveaux repartent à 1 et son imprégnation est conservée.${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}` : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
+  if (raceOf(b) === 'humain') { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation.${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
     return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
   const ws = weaponsOf(b);
   if (!ws.length) return `<span class="wn">Ta première arme : elle remplace les mains nues.</span>`;
@@ -9007,7 +9044,7 @@ function autoPick(b){
   for (let n = 0; b.pending && n < 12; n++) {
     let bi = 0, bd = -1e9; b.pending.forEach((o, i) => { const d = potDelta(b, o); if (d > bd) { bd = d; bi = i; } });
     const o = b.pending[bi], lvq = b.lvq || 0;
-    const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights };
+    const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) };
     apply(b, o); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
     if (!apPicked.has(b)) apPicked.set(b, []); apPicked.get(b).push(b.last.n);
     if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); }
@@ -9145,6 +9182,7 @@ function levelFx(){
 function undoChoice(){
   const b = me(); if (!b || !b.last || busy || (!st.test && b.undoDay === today())) return;
   Object.assign(b, { hp:b.last.snap.hp, str:b.last.snap.str, agi:b.last.snap.agi, spd:b.last.snap.spd, mag:b.last.snap.mag, sk:b.last.snap.sk, lv:b.last.snap.lv, fights:Math.max(0, b.fights - (b.sk.includes('regen') && !b.last.snap.sk.includes('regen') ? 2 : 0)) });
+  { const sn = b.last.snap; if (sn.ar != null) { b.ar = JSON.parse(sn.ar); if (!b.ar.length) delete b.ar; b.wq = JSON.parse(sn.wq); b.imb = JSON.parse(sn.imb); if (!Object.keys(b.imb).length) delete b.imb; } }
   b.pending = b.last.pending; b.sage = b.last.sage; b.lvq = b.last.lvq || 0; b.last = null; b.undoDay = today(); stat('undo'); save();
   idle(); refresh(); openLevel();
 }
@@ -9158,7 +9196,7 @@ function lastHtml(b){
 }
 function chooseOffer(i){
   const b = me(); if (!b || !b.pending) return; const o = b.pending[i];
-  const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights }, lvq = b.lvq || 0;
+  const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
   apply(b, o); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
