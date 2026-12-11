@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.189</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.190</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2318,9 +2318,10 @@ function levelChoices(b, n = 2){
   for (let i = 0; i < n - 1; i++) {
     // tous les 5 niveaux : la première récompense est rare ou mieux
     let id = wpick(0, rc);
+    for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && canUp(id) && lvOf(b, id) < maxLv(id)))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = raceOf(b) === 'humain' ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
-    if (i === 0 && wups.length && b.lvl % 5 !== 0 && rnd() < (wups.some(k => SK[k].two) ? 0.45 : 0.3)) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
+    if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && rnd() < (wups.some(k => SK[k].two) ? 0.35 : 0.22)) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
     if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < maxLv(id))) break; }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
@@ -2347,7 +2348,7 @@ function levelChoices(b, n = 2){
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   // un passage de niveau sur huit au moins propose de faire monter une carte déjà possédée (quand c'est possible)
-  if (b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
+  if (b.lvl > 2 && b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
     const ups = b.sk.filter(k => canUp(k) && lvOf(b, k) < maxLv(k) && !(isPet(k) && st.roster.includes(b)) && !(k === 'regen'));
     if (ups.length) { const q = pick(ups), o = { t:'up', id:q, to:lvOf(b, q) + 1 }, i = out.findIndex(x => x.t === 'st2'); if (i >= 0) out[i] = o; else if (out.length < n - 1) out.push(o); else out[Math.floor(rnd()*out.length)] = o; }
   }
@@ -3303,8 +3304,12 @@ const RWDRAW = {
   r_canon(col){ rr(-6,18,12,16,3); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); rr(-7,32,14,56,4); g.fillStyle = col('#5d6675'); g.fill(); g.stroke(); rr(-9,84,18,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
 };
+const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'marteau', 'fouet', 'hallebarde', 'trident', 'fleau', 'shuriken', 'boomerang', 'poele', 'poireau']);
+const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|poing|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
+const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
 function drawWeapon(id, col){
   g.lineWidth = 2.5;
+  if (!RWDRAW[id] && !ART0.has(id) && SK[id]) id = artOf(id);
   if (RWDRAW[id]) { RWDRAW[id](col); return; }
   if (id === 'dague') { rr(-2.5,24,5,10,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-3.5,34); g.lineTo(0,56); g.lineTo(3.5,34); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); }
   else if (id === 'epee') {
@@ -5941,7 +5946,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.189', b:'11/12 22:43' };
+const APP_VER = { v:'v1.190', b:'11/12 22:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
