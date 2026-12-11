@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.102</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.103</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1922,8 +1922,23 @@ const NM_T = { m:['le Terrible','la Masse','Poing-de-Fer','le Rugueux','Brise-Os
 // Liste noire minimale (générateur et codes d'amis)
 const BAD = ['rambo','paki','nazi','pute','con ','bite','merd','fuck','shit','nigg','fag','pd ','encul','salop','batar','cul '];
 const badName = n => { const x = (n || '').toLowerCase() + ' '; return BAD.some(w => x.includes(w)); };
-function randName(sex){
+// noms propres à chaque race (robots : désignations techniques ; squelettes : os et tombes ; orcs : sons rauques ; golems : roches ; esprits : souffles)
+const RACENM = {
+  robot:{ a:['Ax','Byte','Cyber','Dyna','Ferro','Giga','Hexa','Ion','Kilo','Lumi','Méca','Nano','Octo','Proto','Quanta','Servo','Techno','Volt','Zéta','Chrono','Turbo','Opti'], b:['tron','bot','ix','oïd','on','or','ex','is','us','max','core','nox'], num:true },
+  squelette:{ a:['Os','Skel','Crâne','Tibi','Fémur','Mort','Spec','Nécro','Grim','Cryp','Tomb','Rat','Osse','Pâle'], b:['mor','ton','ax','us','ior','ule','ald','imus','ard','eus','tos'], t:['le Livide','Sans-Chair','l’Ossu','Tombe-Nuit','le Décharné','le Cliquetant'] },
+  orc:{ a:['Gro','Thra','Mo','Ur','Gru','Zu','Ra','Du','Kra','Sna','Gho','Ug','Bo'], b:['k','sh','dush','gok','mash','zog','nak','uk','ug','ash'], bf:['ga','sha','ra','uka','za','nakha'], t:['Brise-Crâne','le Vert','Croc-Sanglant','Gueule-d’Ours','Fend-Tout'] },
+  golem:{ a:['Gra','Pier','Roc','Basal','Gran','Ardo','Mont','Cail','Sile','Marbro','Schis','Lava'], b:['nit','ron','dor','lithe','rock','os','mur','on','ite','ax'], t:['de Pierre','le Taciturne','Mousse-Dure','l’Ancien','le Stoïque'] },
+  elem:{ a:['Ael','Ser','Lum','Zeph','Ond','Ign','Aur','Sil','Nym','Eth','Orn','Vel'], b:['ia','ys','is','ael','ine','ora','ion','eth','ura','ene'], t:['du Vent','des Brumes','l’Éclat','la Lueur'] },
+};
+function raceName(race, sx){
+  const R = RACENM[race]; let n = pick(R.a) + pick(race === 'orc' && sx === 'f' ? R.bf : R.b);
+  if (R.num && rnd() < 0.5) n += '-' + (rnd() < 0.3 ? pick(['Alpha', 'Beta', 'Delta', 'Sigma', 'Omega']) : ri(1, 99));
+  else if (R.t && rnd() < 0.3) { const t = n + ' ' + pick(R.t); if (t.length <= 16) n = t; }
+  return badName(n) ? raceName(race, sx) : n;
+}
+function randName(sex, race){
   const sx = sex || (rnd() < 0.5 ? 'f' : 'm');
+  if (race && RACENM[race]) return raceName(race, sx);
   let n = pick(NM_A) + pick(sx === 'f' ? NM_F : NM_M);
   if (rnd() < 0.35) { const t = n + ' ' + pick(NM_T[sx]); if (t.length <= 14) n = t; }
   return badName(n) ? randName(sx) : n;
@@ -1971,7 +1986,7 @@ function lookFor(name, sex, seed, race){
   const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
   const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
   Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
-  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % 3; L.big = 1; }
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3); L.big = 1; }
   return L;
 }
 function newFighter(name, sex, seed, race){
@@ -2091,7 +2106,7 @@ function cardInfo(o){
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && b.sk.includes(c.b)) || (c.b === id && b.sk.includes(c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => b.sk.includes(c.a) && b.sk.includes(c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => b.sk.includes(k)))); }
 function makeRival(lvl, race){
-  const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx).split(' ')[0], sx, undefined, race);
+  const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; return b;
@@ -3452,6 +3467,9 @@ const ROB = [ // 3 modèles de robot : classique, ménager, combat
   { c:'#8fa4b8', d:'#6b7f93', boot:'#4a5663', lr:4, ar:4, tw:46, lw:18, aw:16, tr:14 },
   { c:'#f08a3c', d:'#c96a24', boot:'#7a3d12', lr:12, ar:12, tw:46, lw:20, aw:16, tr:22 },
   { c:'#4a5260', d:'#353b46', boot:'#22262d', lr:5, ar:5, tw:52, lw:22, aw:19, tr:14 },
+  { c:'#d7e6f2', d:'#9fb6c8', boot:'#5b6f82', lr:9, ar:9, tw:40, lw:15, aw:14, tr:18 }, // éclaireur : fin, blanc
+  { c:'#6d8f5a', d:'#4a6640', boot:'#2f3f2a', lr:3, ar:3, tw:56, lw:24, aw:21, tr:8 }, // blindé : large, vert militaire
+  { c:'#e0b44a', d:'#b98a2a', boot:'#3a2a12', lr:8, ar:8, tw:48, lw:19, aw:16, tr:16 }, // doré : noble
 ];
 const glowF = (c, b, fn) => { g.save(); g.shadowColor = c; g.shadowBlur = b; fn(); g.restore(); };
 const RDRAW = {
@@ -3461,7 +3479,7 @@ const RDRAW = {
       rr(-o.lw/2, 0, o.lw, 42, o.lr); fc(far ? o.d : o.c); rr(-o.lw/2 - 2, 31, o.lw + 12, 11, 4); fc(far ? shade(o.boot, -0.2) : o.boot); },
     arm(L, col, front, hb){ const o = ROB[L.rv || 0], aw = o.aw + hb*2, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
       rr(-aw/2, -2, aw, 33, Math.min(o.ar, aw/2)); fc(front ? o.c : o.d); ell(0, 32, aw*0.62, aw*0.62); fc(front ? o.c : o.d);
-      if (L.rv === 2) { g.fillStyle = col('#ffb02e'); g.fillRect(-aw/2 + 1, 14, aw - 2, 4); } },
+      { const ac = { 2:'#ffb02e', 4:'#c9d36a', 5:'#2a2014' }[L.rv]; if (ac) { g.fillStyle = col(ac); g.fillRect(-aw/2 + 1, 14, aw - 2, 4); } } },
     shoulder(L, col, x, front, hb){ const o = ROB[L.rv || 0]; ell(x, -92, 10 + hb, 10 + hb); g.fillStyle = col(front ? (L.rv === 1 ? '#7a7a85' : '#5d6e7e') : shade(o.d, -0.1)); g.fill(); g.stroke(); },
     torso(L, col){ const o = ROB[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
       g.save(); g.translate(8, 0); g.lineWidth = 3;
@@ -3472,6 +3490,16 @@ const RDRAW = {
       } else if (v === 1) {
         ell(0, -76, 19, 21); fc('#ffd9a8'); g.save(); g.lineWidth = 2; g.beginPath(); g.arc(0, -76, 11, 0, 6.3); g.stroke(); g.beginPath(); g.moveTo(0, -87); g.lineTo(0, -65); g.moveTo(-11, -76); g.lineTo(11, -76); g.stroke(); g.restore();
         rr(-22, -54, 44, 7, 3); fc('#e07a2c');
+      } else if (v === 3) {
+        ell(0, -80, 14, 14); fc('#2c3b49'); glowF(col('#4be3ff'), 14, () => { ell(0, -80, 7.5, 7.5); fc('#4be3ff'); }); ell(-2, -82, 2.2, 2.2); g.fillStyle = '#ffffff'; g.fill();
+        rr(-20, -56, 40, 7, 3); fc('#9fb6c8'); for (const sd of [-1, 1]) { rr(sd*15 - 4, -108, 8, 12, 2); fc('#b8cad9'); }
+      } else if (v === 4) {
+        rr(-23, -106, 46, 17, 3); fc('#4a6640'); for (const x of [-17, 17]) { ell(x, -98, 2.2, 2.2); fc('#c9d36a'); }
+        rr(-9, -85, 18, 18, 2); fc('#c9d36a'); g.save(); g.lineWidth = 2; g.beginPath(); g.moveTo(0, -82); g.lineTo(2.6, -77); g.lineTo(8, -77); g.lineTo(3.6, -73.5); g.lineTo(5.2, -68.5); g.lineTo(0, -71.5); g.lineTo(-5.2, -68.5); g.lineTo(-3.6, -73.5); g.lineTo(-8, -77); g.lineTo(-2.6, -77); g.closePath(); g.fillStyle = col('#4a6640'); g.fill(); g.restore();
+        rr(-31, -57, 62, 10, 2); fc('#3a4a33');
+      } else if (v === 5) {
+        g.beginPath(); g.moveTo(0, -106); g.lineTo(14, -84); g.lineTo(0, -62); g.lineTo(-14, -84); g.closePath(); fc('#2a2014');
+        glowF(col('#ff4d7a'), 12, () => { ell(0, -84, 4.5, 4.5); fc('#ff4d7a'); }); rr(-25, -56, 50, 8, 3); fc('#2a2014'); for (const x of [-18, 0, 18]) { ell(x, -52, 2, 2); fc('#f6d36a'); }
       } else {
         rr(-17, -100, 34, 26, 4); fc('#262b33'); g.save(); g.lineWidth = 2; for (let y = -96; y < -76; y += 6) { g.beginPath(); g.moveTo(-13, y); g.lineTo(13, y); g.stroke(); } g.restore();
         glowF(col('#ff3b2f'), 14, () => { ell(0, -108, 4, 4); fc('#ff3b2f'); });
@@ -3495,6 +3523,18 @@ const RDRAW = {
         g.beginPath(); g.moveTo(-8, -137); g.quadraticCurveTo(0, -132, 8, -137); g.lineWidth = 2.5; g.strokeStyle = col('#4be3ff'); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
         g.beginPath(); g.moveTo(0, -170); for (let i = 0; i < 5; i++) g.lineTo(i % 2 ? -4 : 4, -176 - i*4); g.stroke(); ell(0, -198, 5, 5); glowF(col('#ffe14a'), 10, () => fc('#ffe14a'));
         for (const sd of [-1, 1]) { rr(sd*28 - 4, -150, 8, 14, 3); fc('#e07a2c'); }
+      } else if (v === 3) {
+        rr(-5, -128, 10, 8, 2); fc('#9fb6c8'); ell(0, -148, 26, 24); fc('#e8f1f8'); ell(0, -148, 16, 15); fc('#17222c');
+        glowF(col('#4be3ff'), 14, () => { ell(0, -148, 8.5, 8.5); g.fillStyle = col('#4be3ff'); g.fill(); }); ell(-2.5, -151, 2.6, 2.6); g.fillStyle = '#ffffff'; g.fill();
+        g.beginPath(); g.moveTo(0, -172); g.lineTo(0, -184); g.stroke(); g.beginPath(); g.arc(0, -188, 9, Math.PI, 0); g.closePath(); fc('#9fb6c8'); ell(0, -189, 2.5, 2.5); fc('#ff5a4a');
+      } else if (v === 4) {
+        rr(-10, -132, 20, 8, 2); fc('#2f3f2a'); rr(-28, -170, 56, 48, 10); fc('#6d8f5a'); rr(-5, -182, 10, 14, 3); fc('#4a6640');
+        rr(-22, -153, 44, 13, 3); fc('#10140e'); glowF(col('#ffd45a'), 12, () => { rr(-18, -149, 36, 5, 2); g.fillStyle = col('#ffd45a'); g.fill(); });
+        for (const sd of [-1, 1]) { ell(sd*23, -128, 3, 3); fc('#c9d36a'); }
+      } else if (v === 5) {
+        rr(-7, -130, 14, 8, 2); fc('#3a2a12'); rr(-22, -176, 44, 54, 14); fc('#e0b44a'); rr(-16, -158, 32, 24, 10); fc('#1a1410');
+        for (const x of [-7, 7]) glowF(col('#7dffe1'), 10, () => { ell(x, -146, 3.6, 3.6); g.fillStyle = col('#7dffe1'); g.fill(); });
+        g.beginPath(); g.moveTo(-16, -176); g.lineTo(-11, -192); g.lineTo(-4, -180); g.lineTo(0, -195); g.lineTo(4, -180); g.lineTo(11, -192); g.lineTo(16, -176); g.closePath(); fc('#f6d36a');
       } else {
         rr(-10, -132, 20, 8, 2); fc('#262b33');
         rr(-24, -170, 48, 44, 12); fc('#5d6675'); rr(-6, -182, 12, 14, 3); fc('#ff6a3c'); rr(-20, -156, 40, 18, 8); fc('#14171c');
@@ -5180,7 +5220,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.102', b:'11/12 08:24' };
+const APP_VER = { v:'v1.103', b:'11/12 08:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6167,7 +6207,7 @@ function bindSide(R = bodyEl){
   const sexOf = () => mkSex();
   const dice = R.querySelector('#dice');
   if (dice) dice.addEventListener('click', () => { // le nom seulement : l'apparence ne bouge pas
-    nmEl.value = randName(sexOf()); dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
+    nmEl.value = randName(sexOf(), mkRace); dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
   });
   const preview = () => {
     if (!pv) return; bigPortrait(pv, { look:lookFor('Cogneur', sexOf(), mkSeed, mkRace), sk:[], hp:60, str:2, agi:2, spd:2 });
