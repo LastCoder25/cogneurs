@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.117</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.118</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1334,7 +1334,17 @@ const petHp = (f, id) => Math.round(SK[id].pet.hp*(id === 'grizzly' && f.sk.incl
 // Les familiers suivent le cogneur : une part de ses PV et de son coup de base, d’autant plus grande que le familier est rare (et qu’il a d’étoiles)
 const PSH = { h:[0.03, 0.06, 0.10, 0.15, 0.22], d:[0.03, 0.05, 0.08, 0.12, 0.18], st:[1, 1.25, 1.5] };
 const PROLE = { A:{ h:0.6, d:1.5 }, D:{ h:1.6, d:0.5 }, S:{ h:0.8, d:0.7 } }; // attaque : fragile mais mord fort ; défense : encaisse mais frappe peu ; soutien : entre les deux
-const petShare = (f, e, id) => { const r = rarOf(id), m = PSH.st[Math.min(2, lvOf(f, id) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; return { h:Math.round(e.hp*PSH.h[r]*m*ro.h), d:(3 + atwOf(f, e)*1.2)*PSH.d[r]*m*ro.d }; };
+const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; return { h:Math.round(e.hp*PSH.h[r]*m*ro.h), d:(3 + atwOf(f, e)*1.2)*PSH.d[r]*m*ro.d, ph:+(PSH.h[r]*m*ro.h*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*100).toFixed(1) }; };
+// statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
+function petStats(b, id, L){
+  const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), h0 = petHp(b, id);
+  const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1));
+  return { hp, dmg:Math.round((d0 + ps.d)*pb*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, boost:pbH > 1 || pb > 1 };
+}
+function petLine(b, id, L){
+  const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
+  return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % de ton coup de base)</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br><span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
+}
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
 const wLine = id => `+${SK[id].dmg} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
@@ -2104,7 +2114,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
   if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
   if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv > 1 ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
@@ -5552,7 +5562,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.117', b:'11/12 09:49' };
+const APP_VER = { v:'v1.118', b:'11/12 09:51' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6238,7 +6248,7 @@ function skCalc(b, id){
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 25 % Bouclier' : '12 %', has('bouclier') ? '37 %' : '12 %']);
         if (W.stun) L.push(['Étourdir', 'à chaque coup qui touche', `${fr(W.stun*100)} %`]);
         if (W.acc) L.push(['Précision', 'esquive adverse réduite', `−${fr(W.acc*100)} %`]);
-      } else if (isPet(id)) { const p = SK[id].pet; L.push(['Vie', 'ne dépend pas de ton cogneur', `${p.hp} PV`], ['Morsure', 'par attaque, ±15 %', `${p.dmg} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${p.spd}`]); }
+      } else if (isPet(id)) { const p = SK[id].pet; { const q = petStats(b, id); L.push(['Vie', `${q.h0} + ${fr(q.ph)} % de tes PV`, `${q.hp} PV`], ['Morsure', `${fr(q.d0)} + ${fr(q.pd)} % de ton coup de base, ±15 %`, `${fr(q.dmg)} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${p.spd}`]); } }
   }
   return L;
 }
@@ -8270,6 +8280,7 @@ function cardHtml(b, o, i){
 }
 // effet chiffré d'une carte sur les statistiques du cogneur (avant → après)
 function cardEffect(b, o){
+  if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petLine(b, o.id, o.t === 'up' ? o.to : (o.lv || lvOf(b, o.id) || 1)); return `<span class="eff">${q}</span>`; }
   const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
   const P0 = statParts(b); apply(c, o); const P1 = statParts(c);
   const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${P0[k].total} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${P1[k].total}</b>`);
