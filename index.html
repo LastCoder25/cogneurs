@@ -208,7 +208,8 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .cb2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin-top:4px;font-size:14px}
 .cb2 .num{text-align:right;font-weight:800;white-space:normal}
 .cb2 .snote{grid-column:1 / -1;margin-bottom:4px}
-.skwrap{position:relative}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media (prefers-reduced-motion:reduce){.pbuff.on{animation:none}}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
+.skwrap{position:relative}.eqbox{margin:10px 0}.eqrow{display:flex;gap:8px;flex-wrap:wrap}.eqs{width:92px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:rgba(26,15,10,.6);color:var(--ink);font:700 12px Nunito,sans-serif}.eqs.wide{width:192px}.eqs.empty{border-style:dashed;opacity:.8}.eqs .eql{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}.eqs .eqi{font-size:30px;line-height:1.1}.eqs .eqn{font-size:12px;line-height:1.15;text-align:center}.eqs .eqv{font-size:10px;color:var(--gold)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media (prefers-reduced-motion:reduce){.pbuff.on{animation:none}}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
 .sktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
 .sktile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px 6px;min-height:0;border-radius:12px;border:2px solid var(--rc);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#190f0a),#190f0a);font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
 .sktile:hover{transform:translateY(-2px)}
@@ -1224,7 +1225,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.207</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.208</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1402,13 +1403,13 @@ function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.k
   if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } }
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
 // Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
-const WARF = ['lv', 'wq', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(isWpn);
-function wStash(b, id){ if (!b.sk.includes(id) || !isWpn(id) || raceOf(b) !== 'humain') return; const e = { id };
+const WARF = ['lv', 'wq', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
+function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || raceOf(b) !== 'humain') return; const e = { id };
   for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
 function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
   for (const f of WARF) if (e[f] !== undefined) { b[f] = Object.assign({}, b[f]); b[f][e.id] = e[f]; } }
-const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && isWpn(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, 3); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
+const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, 3); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
 const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
 // choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
 function petPick(b, titre, note, storeLbl){
@@ -1459,6 +1460,39 @@ function weaponPanelBind(b, again){
     }
     wRestore(b, b.ar.findIndex(x => x.id === e.id)); save(); again(); }));
 }
+// ---- Emplacements d'équipement sur la fiche : main gauche, main droite, familiers ----
+function equipHtml(b){
+  const hum = raceOf(b) === 'humain', hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [];
+  const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id ? `<span class="eqv">niv. ${lvOf(b, id)}</span>` : ''}</button>`;
+  let h = '';
+  if (hum) { const two = hi.find(k => handsOf(k) === 2);
+    h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
+  for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
+  const nstore = ar.length + kn.length;
+  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.</p></div>`;
+}
+function equipOpen(b, key){
+  const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
+  const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
+  const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
+  const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') : ''}</span>${act}</div>`;
+  const note = x => { if (!hand) return ''; const need = handsOf(x.id), rest = hi.filter(w => w !== cur), left = rest.reduce((a, w) => a + handsOf(w), 0); return need + left > 2 ? ` <span class="small dim">(${rest.map(w => esc(SK[w].n)).join(', ')} part aussi au râtelier)</span>` : ''; };
+  openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : 0, '<button type="button" id="equn">Ranger (laisser vide)</button>') : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, x.lv || 1, x.wq, `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>`, { esc:() => closeOv() });
+  ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
+  const done = () => { save(); closeOv(); refresh(); };
+  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { if (hand) wStash(b, cur); else petStash(b, cur); done(); });
+  ovc.querySelectorAll('[data-eqs]').forEach(bt => bt.addEventListener('click', () => { const j = +bt.dataset.eqs, e = lst[j]; if (!e) return;
+    if (hand) { const pos = cur ? b.sk.indexOf(cur) : -1, need = handsOf(e.id);
+      if (cur) wStash(b, cur);
+      for (const w of weaponsEq(b)) if (handsUsed(b) + need > 2) wStash(b, w); // une arme à deux mains libère l'autre main
+      wRestore(b, b.ar.findIndex(x => x.id === e.id));
+      if (pos >= 0 && pos < b.sk.length - 1) { b.sk = b.sk.filter(q => q !== e.id); b.sk.splice(pos, 0, e.id); } }
+    else { if (cur) petStash(b, cur); petRestore(b, b.kn.findIndex(x => x.id === e.id)); }
+    done(); }));
+}
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-eq]'); if (!t || busy) return; const b = me(); if (b) equipOpen(b, t.dataset.eq); });
 // butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
 function beteOffers(b, L, offers){
   const rc = raceOf(b), owned = new Set([...b.sk, ...(b.kn || []).map(x => x.id)]); let pool;
@@ -2237,6 +2271,7 @@ let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de fam
 function blocked(b, id){
   const v = SK[id];
   if (b.sk.includes(id)) return true;
+  if (b.ar && b.ar.some(x => x.id === id)) return true; // déjà au râtelier
   if (!okRace(raceOf(b), id)) return true;
   if (isPet(id) && !DUNOK && (MKC || (st.roster && st.roster.includes(b)))) return true; // les familiers de tes cogneurs ne viennent que du donjon des animaux (les adversaires gardent les cartes)
   if (v.syn) return true; // cartes de meute : seulement par le coffre du donjon des animaux
@@ -5993,7 +6028,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.207', b:'11/12 23:27' };
+const APP_VER = { v:'v1.208', b:'11/12 23:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6771,6 +6806,7 @@ function ficheHtml(){
     ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
       return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
     <div class="stats">${statRows(b, 'lite')}</div>
+    ${equipHtml(b)}
 `}
     ${`
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.filter(id => okRace(raceOf(b), id)).length}${comboIds(b).size ? ' · ✦ combo actif' : ''}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
