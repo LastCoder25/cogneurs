@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.125</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.126</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1521,6 +1521,18 @@ const evoOffer = b => { // les deux branches du premier sort de base arrivé au 
   if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
   const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || b.sk.find(k => isWpn(k) && lvOf(b, k) >= maxLv(k) && WEVO.some(r => r.evo === k)); if (!base) return null;
   return (isWpn(base) ? WEVO : EVOR).filter(r => r.evo === base).map(r => ({ t:'sk', id:r.id, rep:base }));
+};
+// Techniques : évolution élémentaire (rang 1 = élément, rangs 2 et 3 = maîtrise). La technique garde son nom ; b.timb[id] = { e, l }.
+const TECHEV = ['bond', 'rafale', 'ombre', 'bombe'], TECHRK = [0, 25, 45];
+const techOffer = b => {
+  if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
+  for (const id of TECHEV) {
+    if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue;
+    const cur = b.timb && b.timb[id];
+    if (!cur) { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(k => SK[k] && SK[k].evo === e)), pool = own.length >= 2 ? own : EVOB, es = pool.slice().sort(() => rnd() - 0.5).slice(0, 2); return es.map(e => ({ t:'tev', id, e, l:1 })); }
+    if (cur.l < 3 && b.lvl >= TECHRK[cur.l]) return [{ t:'tev', id, e:cur.e, l:cur.l + 1 }];
+  }
+  return null;
 };
 // ---------- Races jouables : chacune a ses propres cartes, sans croisement avec les autres ----------
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
@@ -2150,7 +2162,7 @@ function levelChoices(b, n = 2){
     else out.push(doubleStat(b));
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  { const ev = rnd() < 0.5 ? evoOffer(b) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
+  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b)) : (techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   out.push(singleStat(b));
   RB = 0;
   return out.sort(() => rnd() - 0.5);
@@ -2158,8 +2170,9 @@ function levelChoices(b, n = 2){
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
-    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; }
+    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; }
   if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
+  else if (o.t === 'tev') { b.timb = Object.assign({}, b.timb); b.timb[o.id] = { e:o.e, l:o.l }; }
   else if (o.t === 'up') { b.lv = b.lv || {}; b.lv[o.id] = o.to; if (o.id === 'regen' && b.fights != null) b.fights += 1; }
   else if (o.t === 'ult') { const i = b.sk.indexOf(o.old); if (i >= 0) b.sk.splice(i, 1); if (b.lv) delete b.lv[o.old]; b.sk.push(o.id); if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
   else if (o.t === 'st2') { b[o.s[0]] += o.v[0]; b[o.s[1]] += o.v[1]; }
@@ -2167,6 +2180,7 @@ function apply(b, o){
 }
 function cardInfo(o){
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
+  if (o.t === 'tev') { const v = SK[o.id], E = ELEM[o.e], RK = ['', 'Élément', 'Maîtrise', 'Grande maîtrise']; return { k:`${v.k} · évolution élémentaire`, n:`${v.n} ${E.ic} ${E.n}`, d:o.l === 1 ? `${v.n} prend l’élément ${E.n} : ${o.e === 'feu' ? 'brûlure' : o.e === 'poison' ? 'poison' : o.e === 'givre' ? 'gel' : 'étourdissement'} à chaque usage (souvent). Reste ${v.n}, avec le même nom.` : `${RK[o.l]} : l’effet ${E.n} de ${v.n} est plus fréquent${o.e === 'feu' || o.e === 'poison' ? ' et plus fort' : ''}.`, c:E.c, r:o.l === 1 ? 2 : o.l + 1, up:o.l > 1 }; }
   if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
   if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv > 1 ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
@@ -2265,6 +2279,7 @@ function simulate(A, B){
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
+    { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) { r.im = te.e; if (rnd() < Math.min(0.9, IMBP[te.e][te.l - 1]*(o.burst ? 1.4/o.burst : 1) + 0.15)) { const m2 = 1 + 0.5*(te.l - 1); if (te.e === 'feu') { burn(a,d,m2); r.burn = true; } else if (te.e === 'poison') { poison(a,d,m2); r.tox = true; } else if (te.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
     return r;
@@ -2359,15 +2374,16 @@ function simulate(A, B){
     } else if (move === 'bombe') {
       const dmg = hurt(d, (9 + spw(a)*1.2) * U(a,'bombe') * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
       if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
+      { const te = a.f.timb && a.f.timb.bombe; if (te && d.hp > 0) { const m2 = 1 + 0.5*(te.l - 1); if (te.e === 'feu') burn(a,d,m2); else if (te.e === 'poison') poison(a,d,m2); else if (te.e === 'givre') d.frozen = true; else d.stun = true; } }
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8));
       push({ k:'bomb', a:a.i, dmg, art, heal:heal(a,dmg) });
     } else if (move === 'ombre') {
-      const w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true });
+      const w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true, tech:'ombre' });
       if (d.hp > 0 && both(a,'ombre','poison')) { poison(a,d); o.tox = true; announce(a,'Lame empoisonnée'); }
       push({ k:'shadow', a:a.i, w, h:o });
       if (d.hp > 0 && a.hp > 0 && all3(a, ['ombre','poison','dague'])) { announce(a,'Ombre mortelle'); const o2 = hit(a, d, U(a,'ombre')*1.2, w, { sure:true, crit:true }); push({ k:'shadow', a:a.i, w, h:o2 }); }
     } else if (move === 'bond') {
-      const w = weapon(a), o = hit(a, d, U(a,'bond'), w);
+      const w = weapon(a), o = hit(a, d, U(a,'bond'), w, { tech:'bond' });
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
@@ -2397,7 +2413,7 @@ function simulate(A, B){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n }));
+      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n, tech:'rafale' }));
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
@@ -2513,6 +2529,7 @@ function simulateMelee(TA, TB){
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
+    { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) { r.im = te.e; if (rnd() < Math.min(0.9, IMBP[te.e][te.l - 1]*(o.burst ? 1.4/o.burst : 1) + 0.15)) { const m2 = 1 + 0.5*(te.l - 1); if (te.e === 'feu') { burn(a,d,m2); r.burn = true; } else if (te.e === 'poison') { poison(a,d,m2); r.tox = true; } else if (te.e === 'givre') { d.frozen = true; r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
     r.heal = heal(a, dmg);
     if (a.pl.A >= 2 && d.hp > 0) { d.tox = Math.max(d.tox, a.pl.A === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(a.pl.ad*0.25))); r.tox = r.bleed = true; }
     if (a.pl.chat >= 2 && a.hp > 0 && a.hp < a.max) { const v = Math.min(a.max - a.hp, Math.round(a.max*(a.pl.chat === 3 ? 0.05 : 0.03))); a.hp += v; r.heal += v; }
@@ -2583,15 +2600,16 @@ function simulateMelee(TA, TB){
     } else if (move === 'bombe') {
       const v0 = (9 + spw(a)*1.2) * U(a,'bombe'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
       if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
+      { const te = a.f.timb && a.f.timb.bombe; if (te && d.hp > 0) { const m2 = 1 + 0.5*(te.l - 1); if (te.e === 'feu') burn(a,d,m2); else if (te.e === 'poison') poison(a,d,m2); else if (te.e === 'givre') d.frozen = true; else d.stun = true; } }
       const also = splash(a, d, 2, 0.5, v0);
       push({ ...E, k:'bomb', dmg, art, heal:heal(a,dmg), also });
     } else if (move === 'ombre') {
-      const w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true });
+      const w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true, tech:'ombre' });
       if (d.hp > 0 && both(a,'ombre','poison')) { poison(a,d); o.tox = true; announce(a,'Lame empoisonnée'); }
       push({ ...E, k:'shadow', w, h:o });
       if (d.hp > 0 && a.hp > 0 && all3(a, ['ombre','poison','dague'])) { announce(a,'Ombre mortelle'); const o2 = hit(a, d, U(a,'ombre')*1.2, w, { sure:true, crit:true }); push({ ...E, k:'shadow', w, h:o2 }); }
     } else if (move === 'bond') {
-      const w = weapon(a), o = hit(a, d, U(a,'bond'), w);
+      const w = weapon(a), o = hit(a, d, U(a,'bond'), w, { tech:'bond' });
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ ...E, k:'smash', w, h:o });
     } else if (FUSD[move]) {
@@ -2619,7 +2637,7 @@ function simulateMelee(TA, TB){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n }));
+      for (let i = 0; i < n && d.hp > 0; i++) hits.push(hit(a, d, 0.55, w, { burst:n, tech:'rafale' }));
       push({ ...E, k:'melee', w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
@@ -5612,6 +5630,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
+    if (b.timb && typeof b.timb === 'object') { for (const k of Object.keys(b.timb)) { const v = b.timb[k]; if (!TECHEV.includes(k) || !b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b.timb[k]; else v.l = clamp(Math.round(v.l) || 1, 1, 3); } } else delete b.timb;
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
@@ -5635,7 +5654,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.125', b:'11/12 13:01' };
+const APP_VER = { v:'v1.126', b:'11/12 13:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8423,7 +8442,7 @@ function sageHtml(b){
   return `<div class="sage"><button type="button" id="sage" ${used ? 'disabled' : ''}>🧙 Consulter le vieux maître</button><span class="small dim">${used ? 'Revient demain.' : 'Estime le potentiel de chaque carte (1×/jour).'}</span></div>`;
 }
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
-const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function potDelta(b, o){
   const c = potClone(b);
   apply(c, o); return potential(c) - potential(b);
@@ -8559,7 +8578,7 @@ function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');
   burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); ring(s.x, GY, 150, '#f2b33d', 8, 600); banner('Niveau ' + me().lvl);
   hint.textContent = 'Niveau supérieur : choisis une carte';
-  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' ? cardInfo(o).r : -1));
+  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' || o.t === 'tev' ? cardInfo(o).r : -1));
   if (top >= 2) { sfx('rare');
     const R = RAR[top]; setTimeout(() => banner(top === 4 ? 'Carte légendaire !' : top === 3 ? 'Carte épique !' : 'Carte rare !', R.c), 700);
     screenFlash(R.c, top === 4 ? 0.55 : 0.3); shake(top === 4 ? 0.8 : 0.4);
@@ -8662,14 +8681,14 @@ async function sbSession(){
   if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
   return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
 }
-const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
 // Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
 function cleanFoe(c){
   const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
   const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
   const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
   const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
-  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb),
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cim(c.timb),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
     look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
 }
