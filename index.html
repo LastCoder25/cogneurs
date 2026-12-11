@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.132</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.133</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2238,7 +2238,7 @@ function blendRival(a, c){
 function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl;
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
-    return g + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0) + (sl >= 6 && d >= 0 ? 1 : 0); }
+    return g + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0); }
   const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + (sl >= 4 && d >= 1 ? 1 : 0);
 }
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
@@ -5594,7 +5594,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [20, 'boss', 'Défi du vieux maître', 'Le premier vendredi du mois, affronte le vieux maître en personne.'],
   [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (4 points).'],
   [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (5 points).'],
-  [40, 'dom6', 'Domaine : bâtiments niveau 6', 'Quatre bâtiments (salle, dortoir, reliquaire, trophées) peuvent monter jusqu’au niveau 6 (6 points).'],
   [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
 ];
 for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place dans l’écurie`, `Tu peux avoir ${n} cogneurs en même temps.`]);
@@ -5603,17 +5602,17 @@ UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
-  { k:'sal', mx:6, ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP de plus.'] },
-  { k:'dor', mx:6, ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.', '+6 jetons maximum (12) : +6 combats par jour pour une visite quotidienne.'] },
+  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
+  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
-  { k:'rel', mx:6, ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.', 'Encore plus de cartes rares ou mieux, et plus de légendaires.'] },
+  { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent au niveau 3 au lieu de 2.', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
   { k:'inf', ac:'#ff7a9a', i:'🩹', n:'Infirmerie', d:['Dans les donjons, tu récupères +5 % de PV entre deux salles.', '+10 % de PV entre deux salles.', '+15 % de PV entre deux salles.', '+20 % de PV entre deux salles.', '+25 % de PV entre deux salles.'] },
-  { k:'tro', mx:6, ac:'#e8c14a', i:'🏆', n:'Salle des trophées', d:['+6 % de Renommée gagnée.', '+12 % de Renommée gagnée.', '+18 % de Renommée gagnée.', '+24 % de Renommée gagnée.', '+30 % de Renommée gagnée.', '+36 % de Renommée gagnée.'] },
+  { k:'tro', ac:'#e8c14a', i:'🏆', n:'Salle des trophées', d:['+6 % de Renommée gagnée.', '+12 % de Renommée gagnée.', '+18 % de Renommée gagnée.', '+24 % de Renommée gagnée.', '+30 % de Renommée gagnée.'] },
 ];
 const domCost = n => n; // niveau n : n points (1, 2, 3…)
-const domMax = () => unl('dom6') ? 6 : unl('dom5') ? 5 : unl('dom4') ? 4 : 3;
-const domMaxOf = d => Math.min(d.mx || 5, domMax());
+const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3; // tous les bâtiments ont le même nombre de niveaux (5)
+const domMaxOf = d => domMax();
 const domLv = k => (unl('domaine') && st.dom && st.dom[k]) || 0;
 const DOMCD = 24*3600*1000; // délai entre deux « tout reprendre » : on ne jongle pas avec les points d'un bâtiment à l'autre
 const domResetWait = () => { const left = (st.domRs || 0) + DOMCD - Date.now(); if (st.test || left <= 0) return ''; const m = Math.ceil(left/60000); return m >= 60 ? `${Math.floor(m/60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -5821,7 +5820,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.132', b:'11/12 14:06' };
+const APP_VER = { v:'v1.133', b:'11/12 14:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
