@@ -1223,7 +1223,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.160</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.161</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2322,6 +2322,11 @@ function levelChoices(b, n = 2){
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
+  // un passage de niveau sur huit au moins propose de faire monter une carte déjà possédée (quand c'est possible)
+  if (b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
+    const ups = b.sk.filter(k => canUp(k) && lvOf(b, k) < maxLv(k) && !(isPet(k) && st.roster.includes(b)) && !(k === 'regen'));
+    if (ups.length) { const q = pick(ups), o = { t:'up', id:q, to:lvOf(b, q) + 1 }, i = out.findIndex(x => x.t === 'st2'); if (i >= 0) out[i] = o; else if (out.length < n - 1) out.push(o); else out[Math.floor(rnd()*out.length)] = o; }
+  }
   out.push(singleStat(b));
   RB = 0;
   return out.sort(() => rnd() - 0.5);
@@ -5894,7 +5899,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.160', b:'11/12 17:16' };
+const APP_VER = { v:'v1.161', b:'11/12 17:18' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
