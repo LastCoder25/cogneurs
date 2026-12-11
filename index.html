@@ -415,6 +415,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .bp i{font-style:normal;color:var(--dim);flex:none}.bp+.bp{border-top:1px solid var(--line)}
 .bp.w{font-weight:800}.bp.l{opacity:.5;text-decoration:line-through}.bp.me{color:var(--gold);font-weight:800}
 .tm{display:flex;flex-direction:column;gap:2px}
+.tmr{font-size:15px}.tmmix{margin:2px 0 6px;color:var(--gold);font-weight:800}
 .tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
 .tmb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;text-align:left;min-height:52px}.tmb b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tmb{min-width:0}
 .tmb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px #f2b33d66}
@@ -1195,7 +1196,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.100</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.101</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5151,7 +5152,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.100', b:'11/12 08:06' };
+const APP_VER = { v:'v1.101', b:'11/12 08:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6737,11 +6738,12 @@ function pickGridHtml(sel, n, id){
   const adv = teamAdvice(n, id), n0 = b => (b.w || 0) + (b.l || 0);
   const same = adv.length === sel.length && adv.every(i => sel.includes(i));
   const order = st.roster.map((b, i) => i).sort((x, y) => (adv.includes(y) - adv.includes(x)) || (adv.indexOf(x) - adv.indexOf(y)) || st.roster[y].lvl - st.roster[x].lvl);
-  return `<div class="advb"><span class="small"><b>⭐ Équipe en forme</b> déjà placée (les ${n} meilleurs de la semaine). Touche un cogneur pour l’échanger.</span>
+  const mix = (() => { const c = {}; for (const i of sel) { const q = raceOf(st.roster[i]); c[q] = (c[q] || 0) + 1; } const ks = Object.keys(c); return ks.length > 1 ? `<p class="small tmmix">🧬 Équipe mixte : ${ks.map(q => `${RACES[q].i} ${RACES[q].n} ×${c[q]}`).join(' · ')}</p>` : ''; })();
+  return `${mix}<div class="advb"><span class="small"><b>⭐ Équipe en forme</b> déjà placée (les ${n} meilleurs de la semaine). Touche un cogneur pour l’échanger.</span>
       <button type="button" id="tmadv" ${adv.length < n || same ? 'disabled' : ''}>${same ? '✓ Équipe en forme choisie' : `⭐ Reprendre les ${n} en forme`}</button></div>
     <div class="tmg">${order.map(i => { const x = st.roster[i], a = adv.includes(i), k = n0(x);
       return `<button type="button" class="tmb${a ? ' adv' : ''}" data-tm="${i}" aria-pressed="${sel.includes(i)}" ${x.pending || !okL(x, id) ? 'disabled' : ''}>
-        <span class="tmh"><b>${sel.includes(i) ? `${sel.indexOf(i) + 1}. ` : ''}${esc(x.name)}</b>${a ? '<span class="advs" title="En forme">⭐</span>' : ''}<span class="fsc" title="Forme de la semaine sur 100">${okL(x, id) && !x.pending ? formScore(x) : ''}</span></span>
+        <span class="tmh"><b>${sel.includes(i) ? `${sel.indexOf(i) + 1}. ` : ''}${raceOf(x) !== 'humain' ? `<span class="tmr" title="${esc(RACES[raceOf(x)].n)}">${RACES[raceOf(x)].i}</span> ` : ''}${esc(x.name)}</b>${a ? '<span class="advs" title="En forme">⭐</span>' : ''}<span class="fsc" title="Forme de la semaine sur 100">${okL(x, id) && !x.pending ? formScore(x) : ''}</span></span>
         <span class="small dim">niv. ${x.lvl}${!okL(x, id) ? ` · 🔒 cogneur niv. ${minL(id)} requis` : x.pending ? ' · récompense en attente' : ` · ${k ? `<b class="tpc">${Math.round(100*x.w/k)} %</b><span class="pcl"> de victoires</span><span class="pcs"> vict.</span>` : 'aucun combat'}`}</span>
         ${formHtml(x)}</button>`; }).join('')}</div>`;
 }
