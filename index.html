@@ -1177,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.91</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.92</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4754,7 +4754,7 @@ async function play(e){
     box.innerHTML = `<span class="pbk">ULTIME</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
     box.style.setProperty('--pc', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
     tween(A, { jump:20, sq:-0.06 }, 160).then(() => tween(A, { jump:0, sq:0 }, 140, 'in'));
-    await wait(fast ? 450 : 1700); box.hidden = true;
+    await wait(fast ? 800 : 2800); box.hidden = true;
     if (!fast) await tween(G, { dark:0 }, 200);
   } else if (e.k === 'petbuff') {
     const q = A.pets[e.p], v = SK[e.id], col = v.c || '#7dff9a', box = pbuffEl();
@@ -4763,7 +4763,7 @@ async function play(e){
     burst(A.x, chest(A), 20, 'spark', 3, 3, { max:700, up:1 }); A.flash = 0.6; tween(A, { flash:0 }, 600);
     box.innerHTML = `<span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
     box.style.setProperty('--pc', col); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
-    await wait(1900); box.hidden = true; await tween(G, { dark:0 }, 250);
+    await wait(2800); box.hidden = true; await tween(G, { dark:0 }, 250);
   } else if (e.k === 'combo') {
     const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
     banner(e.n + ' !', cc); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
@@ -5092,7 +5092,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.91', b:'11/12 07:14' };
+const APP_VER = { v:'v1.92', b:'11/12 07:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
