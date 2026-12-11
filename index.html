@@ -469,8 +469,8 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .dunhide{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:14px;font-weight:700;cursor:pointer}.dunhide input{flex:0 0 22px;width:22px;min-width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}.dunintro[hidden]{display:none}.dunintro{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);margin-bottom:10px}.dunintro span{font-size:20px;line-height:1.2;flex:none}
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
-.dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.lvcur.big{display:flex;flex-direction:column;gap:3px;border:2px solid var(--rc,var(--gold));border-left-width:6px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 65%);padding:8px 12px;margin:0 0 10px}.lvcur.big summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer}.lvcur.big summary::-webkit-details-marker{display:none}.lvcur.big .lvch{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.lvcur.big .chev{margin-left:auto}.lvcur.big details[open] .chev{transform:rotate(90deg)}.lvcur.big .skmod{padding:6px 0 4px}.lvcur.big .skmod>strong,.lvcur.big .skmod>.bt-r{display:none}
-.dl.lk{opacity:.45;border-style:dashed}.dl{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-height:38px}.dl .dq{font-style:normal;font-size:9px;font-weight:700;opacity:.75}.dl.on .dq{opacity:.9}.dl{flex:1;min-height:30px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
+.dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.lvcur.big{display:flex;flex-direction:column;gap:3px;border:2px solid var(--rc,var(--gold));border-left-width:6px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 65%);padding:8px 12px;margin:0 0 10px}.lvcur.big summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer}.lvcur.big summary::-webkit-details-marker{display:none}.lvcur.big .lvch{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.lvcur.big .chev{margin-left:auto}.lvcur.big details[open] .chev{transform:rotate(90deg)}.lvcur.big .skmod{padding:6px 0 4px}.lvcur.big .skmod>strong,.lvcur.big .skmod>.bt-r{display:none}
+.dl.lk{opacity:.45;border-style:dashed}.dl{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-height:38px}.dl .dq{font-style:normal;font-size:9px;font-weight:700;opacity:.75}.dl.on .dq{opacity:.9}.dl{flex:1;min-height:44px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
 .tchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.tch b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tch{min-width:0}
 .tch{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 12px;border-radius:12px;background:#2a1c15;border:2px solid var(--gold);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .tch b{font-size:15px}.tch small{font-size:11.5px;color:var(--dim);font-weight:700}.tch:not(:disabled):hover{background:#3a2a1e}.tch:disabled{border-color:var(--line);opacity:.55;cursor:default}
@@ -760,7 +760,7 @@ button.tres.wait{cursor:pointer;border:1px solid var(--gold);background:#f2b33d2
 .skn{overflow-wrap:anywhere;hyphens:auto}.fdet summary{min-height:44px;display:flex;align-items:center}.skmod .kx{display:none}.skmod{font-size:15px}
 @media(max-width:400px){.top h1{font-size:17px}.top{gap:4px}.tk{gap:4px}.tic{width:36px;height:36px;min-height:36px;font-size:18px}.trn{padding:3px 6px}.trl .nvw{display:none}.trl small{display:block;font-size:11px;opacity:1}}@media(max-width:440px){.trl small{display:none}.trl .nvw{display:inline;font-size:0}.trl .nvw::before{content:'🎖️';font-size:15px}}
 @media(max-width:400px){.fhead .big{font-size:17px}.fhead{gap:4px}.fhn{width:30px}.fhb{width:40px}}
-.ffl{white-space:nowrap}.fpwr{flex-wrap:nowrap;justify-content:space-between}.fpot{white-space:nowrap}.ffrm i{width:9px;height:9px;flex:none}.ffrm i.e{background:transparent;border:1px solid var(--line);box-sizing:border-box}
+.ffl{white-space:nowrap}.fpwr{flex-wrap:wrap;justify-content:space-between}.fpot{white-space:nowrap}.ffrm i{width:9px;height:9px;flex:none}.ffrm i.e{background:transparent;border:1px solid var(--line);box-sizing:border-box}
 .frecl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:14px;text-align:center}.frecl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fser{min-height:2.9em}.fser p{margin:2px 0 0}
 body.pick .bar button,body.fich .bar button{align-items:center;justify-content:center;gap:4px;text-align:center;line-height:1}
 @media(max-width:899px) and (orientation:portrait){body.pick .bnav,body.fich .bnav{padding:3px 6px}body.pick .bnav button,body.fich .bnav button{min-height:46px}}
@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.180</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.181</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1459,7 +1459,7 @@ const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[3, 4, 5], chaparde:[1.6, 1.9, 2.2],
-  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[2, 2, 3], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
+  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[2, 3, 3], potion:[0.35, 0.45, 0.55], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
   vampire:[0.3, 0.4, 0.5], poings:[8, 12, 16], pyro:[0.25, 0.35, 0.45], phenix:[0.35, 0.5, 0.65],
   cri:[0.75, 0.67, 0.6], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.15, 1.25, 1.35] };
@@ -1542,7 +1542,7 @@ const qOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
 const GRT = [8, 25, 45, 70, 95];
 const GRM = { s:{ a:['Puissance', 'Dégâts +12 %.'], b:['Concentration', '+1 Magie et +1 Vitesse.'] },
   p:{ a:['Robustesse', '+12 PV.'], b:['Aplomb', '+1 Force et +1 Agilité.'] },
-  w:{ a:['Maîtrise', 'L’arme gagne un demi-niveau de puissance.'], b:['Prise ferme', '+1 Force et +1 Vitesse.'] } };
+  w:{ a:['Maîtrise', 'L’arme gagne un tiers de niveau de puissance (un peu plus pour une arme à deux mains).'], b:['Prise ferme', '+1 Force et +1 Vitesse.'] } };
 const gCat = id => { const v = SK[id]; if (!v || v.ult || v.pet || v.race || v.syn || !(UPG[id] || isWpn(id)) || TECHEV.includes(id) || PETROLE[id]) return null; if (isWpn(id)) return 'w'; if (v.k === 'Sort' || v.k === 'Technique') return 's'; if (v.k === 'Passif' || v.k === 'Booster') return 'p'; return null; };
 const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) && !SK[id].evo) return null; if (QEVO[id]) return b.qevo && b.qevo[id] && b.qevo[id].af ? 2 : null; return SK[id].evo ? 1 : 0; };
 const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
@@ -1551,7 +1551,7 @@ const gOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
   const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || lvOf(b, id) < maxLv(id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
   if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
-const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; return b.rk && b.rk[id] && gCat(id) === 's' ? r*(1 + 0.12*gCount(b, id, 'a')) : r; };
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m; }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v; }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(SK[w].dmg*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
@@ -5917,7 +5917,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.180', b:'11/12 18:41' };
+const APP_VER = { v:'v1.181', b:'11/12 18:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6694,7 +6694,7 @@ function ficheHtml(){
     <div class="stats">${statRows(b, 'lite')}</div>
 `}
     ${`
-    <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.length}${comboIds(b).size ? ' · ✦ combo actif' : ''}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
+    <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} sur ${IDS.filter(id => okRace(raceOf(b), id)).length}${comboIds(b).size ? ' · ✦ combo actif' : ''}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
@@ -6922,7 +6922,7 @@ function bindSide(R = bodyEl){
   const apb = R.querySelector('#apo'); if (apb) apb.addEventListener('click', () => {
     if (busy) { apb.textContent = 'Attends la fin du combat'; return; }
     const b = me(); if (!b || b.lvl < LVMAX) return;
-    askSure(apb, `Confirmer : ${b.name} entre dans la légende (il quitte l’écurie, +${parPts(b)} Paragon, +3000 Renommée)`, async () => { await farewellFx(b); apotheose(b); });
+    askSure(apb, `Confirmer : ${b.name} entre dans la légende (${gx(b, 'il', 'elle')} quitte l’écurie, +${parPts(b)} Paragon, +3000 Renommée)`, async () => { await farewellFx(b); apotheose(b); });
   });
   R.querySelectorAll('[data-par]').forEach(bt => bt.addEventListener('click', () => { if (parBuy(bt.dataset.par)) { if (!ovEl.hidden) openInfo('pan'); else refresh(); } }));
   const dl = R.querySelector('#delfig');
@@ -7349,7 +7349,7 @@ function ruled(f, r){
   return c;
 }
 const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend feu` : ''}${e.tx ? `, ${d} est empoisonné` : ''}${e.sn ? `, ${d} est assommé` : ''}`;
-const tbTitle = k => 'Tombeur : ' + TWBOSS[(k - 1) % 10];
+const tbTitle = k => 'Tombeur : ' + TWBOSS[(k - 1) % 10] + (k > 10 ? ' ' + ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(9, Math.floor((k - 1)/10))] : '');
 const LVT = [[100, 'Légende vivante'], [90, 'Champion'], [70, 'Grand maître'], [50, 'Maître'], [30, 'Vétéran']], lvTitle = h => { const L = Math.max(h.best || 0, h.lvl || 0), t = LVT.find(x => L >= x[0]); return t ? '🎖️ ' + t[1] : ''; };
 const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : '', h.tw && h.tw.boss ? `🏅 ${tbTitle(h.tw.boss)}` : '', lvTitle(h)].filter(Boolean).join(' · ');
 function friendHtml(){
@@ -7759,7 +7759,7 @@ const DUN = [
   { k:'arme', ac:'#e07a5f', sh:'Passifs qui renforcent les armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : uniquement des passifs qui renforcent toutes tes armes (dégâts, critiques, cadence de frappe). Les armes et leurs améliorations viennent des niveaux du cogneur.', f:id => SK[id].dun === 'arme' },
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', ac:'#6fbf6a', sh:'Passif qui renforce ses animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un passif qui renforce tous ses animaux (utile dès qu’il en a).', f:id => SK[id].dun === 'bete' },
+  { k:'bete', ac:'#6fbf6a', sh:'Animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un nouvel animal, ou l’amélioration d’un animal qu’il a déjà.', f:id => SK[id].dun === 'bete' },
   { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable  ; ton ultime peut aussi monter d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -7780,6 +7780,7 @@ function dunInfo(dk, b){
   if (b.lvl < fl && !st.test) return { L, why:`niv. ${fl} requis` };
   return { L, why:'' };
 }
+const dunFx = id => { const v = SK[id] || {}; return v.alias || v.eng || id; }, dunDn = id => ((SK[id] && SK[id].d) || '').replace(/\s*Récompense de maître\.?/, '').trim(); // deux cartes au même effet (même moteur ou même texte) ne sont jamais proposées ensemble
 function dunDraw(b, dk, L, taken){
   const rc = raceOf(b); RB = st.roster.includes(b) ? domLv('rel') : 0; DUNOK = true;
   const sh = a => a.map((v, i) => v*(1 + 0.3*RB*i)), wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
@@ -7787,14 +7788,14 @@ function dunDraw(b, dk, L, taken){
   try {
     if (dk.ult) {
       const ul = b.sk.find(k => SK[k] && SK[k].ult), t = wr(sh(DUNT[L - 1])); // mêmes raretés que les autres donjons, mais un ultime propre à la classe du cogneur
-      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k)); // jamais un ultime déjà possédé : la montée de niveau a sa propre chance dans le coffre (dunChest)
+      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && ![...taken].some(t => SK[t] && dunFx(t) === dunFx(k)) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k)); // jamais un ultime déjà possédé : la montée de niveau a sa propre chance dans le coffre (dunChest)
       if (!pool.length) return singleStat(b);
       let id = null; for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(k => rarOf(k) === u); if (C.length) { id = C[(rnd()*C.length) | 0]; break; } }
       const lv = 1;
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
-    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && SK[t].d === SK[id].d) && !(dk.k === 'arme' && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
+    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !(dk.k === 'arme' && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -8561,7 +8562,7 @@ function bindHome(){
     if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
   { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { if (domResetWait()) return; if (!r.dataset.ok) { r.dataset.ok = 1; r.classList.add('go'); r.textContent = 'Confirmer : prochaine reprise dans 24 h'; setTimeout(() => { if (r.isConnected) { delete r.dataset.ok; r.classList.remove('go'); r.textContent = '↺ Tout reprendre (gratuit)'; } }, 5000); return; } st.domRs = Date.now(); st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
   { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
-  ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }));
+  ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; askSure(bt, `Confirmer : ${x.name} affronte le boss, une seule tentative cette semaine`, () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }); }));
   ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); playTower(me()); }));
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
@@ -8933,7 +8934,7 @@ function synHints(b, o, P){
 function cardHints(b, o){
   const H = [], ok = t => H.push(['ok', t]), warn = t => H.push(['warn', t]), info = t => H.push(['info', t]);
   const P = statParts(b), main = ['str','agi','spd','mag'].sort((x, y) => P[y].total - P[x].total), ws = weaponsOf(b);
-  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? (SK[o.id].bon ? Object.keys(SK[o.id].bon) : ({ hercule:['str'], arcane:['mag'], felin:['agi'], vif:['spd'] })[o.id]) : null;
+  const statOf = o.t === 'st' ? [o.s] : o.t === 'st2' ? o.s : o.t === 'sk' ? (SK[o.id].bon && DUNSB > 0 ? Object.keys(SK[o.id].bon) : ({ hercule:['str'], arcane:['mag'], felin:['agi'], vif:['spd'] })[o.id]) : null;
   if (statOf) for (const k of statOf.filter(k => k !== 'hp')) { if (k === main[0]) ok(`Renforce son point fort (${STATN[k]})`); else if (k === main[2]) info(`Relève son point faible (${STATN[k]})`); }
   if (o.t !== 'sk') return H.slice(0, 2);
   const id = o.id;
