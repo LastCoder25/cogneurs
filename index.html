@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.107</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.108</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3568,8 +3568,18 @@ const COSTUMES = [ // k, race, nom, prix en Renommée, icône, champs appliqués
   { k:'genie', race:'elem', n:'Génie bleu', p:400, i:'🧞', f:{ hs:[200, 200, 200] } },
 ];
 const costumeOf = L => L.cs || (L.old ? 'armure' : null);
+const costumeWorn = (k, except) => st.roster.find(x => x !== except && costumeOf(x.look) === k); // un seul cogneur par costume
+let mkCs = null;
+function costumeNew(L, race, k){ const t = { look: L }; costumeApply(t, k); return L; }
+function csPick(){ // costumes débloqués pour la race en cours de création
+  const O = COSTUMES.filter(c => c.race === mkRace && shop().own['s_' + c.k]);
+  if (mkCs && !O.some(c => c.k === mkCs && !costumeWorn(c.k))) mkCs = null;
+  if (!O.length) return '';
+  return `<div class="cstm" role="group" aria-label="Costume">${O.map(c => { const w = costumeWorn(c.k); return `<button type="button" class="small" data-mkcs="${c.k}" aria-pressed="${mkCs === c.k}" ${w ? 'disabled' : ''}>${c.i} ${esc(c.n)}${w ? ` : porté par ${esc(w.name)}` : ''}</button>`; }).join('')}</div>`;
+}
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
   const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;
+  if (!L.old && costumeWorn(k, b)) return;
   if (L.old) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; }
   else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); }
   mixC.delete(L);
@@ -5300,7 +5310,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.107', b:'11/12 08:42' };
+const APP_VER = { v:'v1.108', b:'11/12 08:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6048,7 +6058,7 @@ function ficheHtml(){
   const near = COMBOS.filter(c => b.sk.includes(c.a) !== b.sk.includes(c.b)).map(c => ({ c, need:b.sk.includes(c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
-    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur && cur !== c.k ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
+    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${(cur && cur !== c.k) || (cur !== c.k && costumeWorn(c.k, b)) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
     ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     ${`
     ${statusHtml(b)}
@@ -6115,6 +6125,7 @@ function createHtml(){
     <div class="mkrow"><canvas id="mkpv" width="200" height="220" aria-hidden="true"></canvas>
       <div class="mkopt"><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
+      <div id="cspan">${csPick()}</div>
       <p class="small dim" id="mkhint" hidden></p></div></div>
     <form id="mk" novalidate><input id="nm" maxlength="14" placeholder="Nom de ton cogneur" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nom de ton cogneur"><button type="button" id="dice" class="dice" title="Nom au hasard" aria-label="Générer un nom au hasard">🎲</button></form>
     <div id="racepan">${Object.values(RACES).filter(r => r.ready).length > 1 ? racePanel(mkRace) : ''}</div>
@@ -6291,7 +6302,7 @@ function bindSide(R = bodyEl){
     nmEl.value = randName(sexOf(), mkRace); dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
   });
   const preview = () => {
-    if (!pv) return; bigPortrait(pv, { look:lookFor('Cogneur', sexOf(), mkSeed, mkRace), sk:[], hp:60, str:2, agi:2, spd:2 });
+    if (!pv) return; bigPortrait(pv, { look:(() => { const L = lookFor('Cogneur', sexOf(), mkSeed, mkRace); if (mkCs) costumeNew(L, mkRace, mkCs); return L; })(), sk:[], hp:60, str:2, agi:2, spd:2 });
   };
   const lk = R.querySelector('#lkdice'); if (lk) lk.addEventListener('click', () => { mkSeed = newSeed(); preview(); });
   R.querySelectorAll('[data-sex]').forEach(btn => btn.addEventListener('click', () => { st.sex = btn.dataset.sex; mkSeed = newSeed(); save(); R.querySelectorAll('[data-sex]').forEach(o => o.setAttribute('aria-pressed', String(o === btn))); preview(); }));
@@ -6300,8 +6311,11 @@ function bindSide(R = bodyEl){
     { const go = R.querySelector('#mkgo'); if (go && !form.dataset.done) { go.disabled = !raceOpen(mkRace) || !canCreateRace(mkRace); go.textContent = !raceOpen(mkRace) ? `🔒 ${RACES[mkRace].n} : niveau ${RACES[mkRace].lvl}` : !canCreateRace(mkRace) ? `Places ${RACES[mkRace].n} pleines` : 'Créer'; } }
     const rp = R.querySelector('#racepan'); if (rp) { rp.innerHTML = racePanel(mkRace); bindRacePan(R); }
     const sl = R.querySelector('#legslot'); if (sl) { sl.innerHTML = legacyHtml(); bindLegacy(); }
+    mkCs = null; const cp = R.querySelector('#cspan'); if (cp) { cp.innerHTML = csPick(); bindCs(); }
     const h2 = R.querySelector('#mkhint2'); if (h2) h2.hidden = true; preview();
   }));
+  const bindCs = () => R.querySelectorAll('[data-mkcs]').forEach(btn => btn.addEventListener('click', () => { mkCs = mkCs === btn.dataset.mkcs ? null : btn.dataset.mkcs; const cp = R.querySelector('#cspan'); cp.innerHTML = csPick(); bindCs(); preview(); }));
+  bindCs();
   bindRacePan(R);
   preview();
   if (form) form.addEventListener('submit', async ev => {
@@ -6318,7 +6332,7 @@ function bindSide(R = bodyEl){
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+')));
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
-      const c = newFighter(n, sx, mkSeed, mkRace);
+      const c = newFighter(n, sx, mkSeed, mkRace); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs);
       if (pk) { c.sk = pks.slice(); if (isArc(c)) c.sk.unshift('e_orbe'); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
@@ -6329,7 +6343,7 @@ function bindSide(R = bodyEl){
     const b = await pickCandidate(C, pk);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
-    mkSeed = null; st.roster.push(prep(b)); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
+    mkSeed = null; mkCs = null; st.roster.push(prep(b)); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
     checkAch({ b }); save();
     if (st.roster.length === 1) try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {}
     refresh(); reveal(b, pk);
