@@ -697,6 +697,20 @@ button.tres.wait{cursor:pointer;border:1px solid var(--gold);background:#f2b33d2
 @keyframes fwTx{0%,12%{opacity:0;transform:translateY(10px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes fwUp{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-85vh) translateX(var(--x))}}
 @media (prefers-reduced-motion:reduce){.fwx canvas,.fwx i{animation:none}.fwx i{display:none}.fwx canvas{opacity:.5;filter:grayscale(1)}}
+
+.rcn{margin-left:4px;color:#9ad7ff;font-weight:800;font-size:.85em}
+.rcx{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,12,.82)}.rcb{max-width:420px;width:100%;max-height:90vh;overflow:auto;background:var(--card,#1d1424);border:2px solid #9ad7ff;border-radius:14px;padding:16px}.rcb button.on{outline:2px solid #9ad7ff}.rcb button{min-height:44px}
+.rbx{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at center,rgba(40,60,90,.9),rgba(0,0,0,.97) 75%);animation:fwIn .6s ease both;overflow:hidden;cursor:pointer}
+.rbx canvas{width:min(70vw,260px);height:auto;animation:rbMe 5s ease-in-out forwards;position:relative;z-index:2}
+.rbxr{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;z-index:1;border:2px solid rgba(154,215,255,.8);box-shadow:0 0 24px 4px rgba(154,215,255,.5);opacity:0;animation:rbRing 2.6s ease-out 1.2s infinite}.rbxr.r2{animation-delay:1.9s}.rbxr.r3{animation-delay:2.6s}
+.rbxt{position:relative;height:3.2em;width:100%;text-align:center;color:#eaf6ff;z-index:3}.rbxt b{position:absolute;left:0;right:0;font-size:1.35rem;letter-spacing:.03em;opacity:0}.rbxt .t1{animation:rbT1 2.4s ease both}.rbxt .t2{animation:rbT2 3s ease 2.5s both}
+.rbx i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#bfe6ff;box-shadow:0 0 8px 2px rgba(154,215,255,.9);opacity:0;animation:rbDn var(--d) ease-in var(--w) infinite}
+@keyframes rbMe{0%{opacity:1;filter:none;transform:none}35%{filter:brightness(3) saturate(0);transform:scale(1.08)}50%{opacity:0;filter:brightness(6) saturate(0);transform:scale(.3)}58%{opacity:0;transform:scale(.2)}100%{opacity:1;filter:none;transform:scale(.62)}}
+@keyframes rbRing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(16)}}
+@keyframes rbT1{0%{opacity:0;transform:translateY(8px)}25%,70%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes rbT2{0%{opacity:0;transform:translateY(8px)}30%,100%{opacity:1;transform:none}}
+@keyframes rbDn{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(105vh)}}
+@media (prefers-reduced-motion:reduce){.rbx canvas,.rbx i,.rbxr{animation:none}.rbxr,.rbx i{display:none}.rbxt b{opacity:1;position:static}}
 .rfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:14px 0 4px}.rfoot button{min-height:44px}
 .rq{grid-auto-rows:1fr}.rq>div{justify-content:center}
 .rnm{flex-wrap:wrap;row-gap:2px}.rnm h3{flex:1 1 6.5ch;overflow-wrap:anywhere}.rnm .est{flex:none}
@@ -1208,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.147</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.148</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5592,7 +5606,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau automatiques.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
-  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 7 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie et salle des trophées.'],
+  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire.'],
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
@@ -5622,6 +5636,7 @@ const DOM = [
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent au niveau 3 au lieu de 2.', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
   { k:'inf', ac:'#ff7a9a', i:'🩹', n:'Infirmerie', d:['Dans les donjons, tu récupères +5 % de PV entre deux salles.', '+10 % de PV entre deux salles.', '+15 % de PV entre deux salles.', '+20 % de PV entre deux salles.', '+25 % de PV entre deux salles.'] },
   { k:'tro', ac:'#e8c14a', i:'🏆', n:'Salle des trophées', d:['+6 % de Renommée gagnée.', '+12 % de Renommée gagnée.', '+18 % de Renommée gagnée.', '+24 % de Renommée gagnée.', '+30 % de Renommée gagnée.'] },
+  { k:'san', ac:'#9ad7ff', i:'✨', n:'Sanctuaire', d:['À la réincarnation, ton cogneur garde 1 carte (la plus rare).', 'Tu choisis la carte gardée parmi les 3 plus rares.', 'La carte gardée conserve son premier rang d’évolution.', 'Ton familier principal garde son niveau et ses rangs d’évolution.', '+50 % d’XP jusqu’au niveau 20 de la nouvelle vie.'] },
 ];
 const domCost = n => n; // niveau n : n points (1, 2, 3…)
 const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3; // tous les bâtiments ont le même nombre de niveaux (5)
@@ -5696,6 +5711,7 @@ const lvXp = (b, f) => Math.max(1, Math.round(xpBase(b.lvl)*f)); // les récompe
 const LVMAX = 100; // plafond de niveau d'un cogneur
 function giveXp(b, n){
   if (b.lvl >= LVMAX) { b.xp = 0; return 0; }
+  if (b.xb && b.lvl <= 20) n = Math.max(n, Math.round(n*1.5)); // Sanctuaire niv. 5 : +50 % d'XP jusqu'au niveau 20 de la nouvelle vie
   b.xp += n; let ups = 0;
   while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
@@ -5836,7 +5852,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.147', b:'11/12 16:06' };
+const APP_VER = { v:'v1.148', b:'11/12 16:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6574,7 +6590,7 @@ function formDots(b){
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fst"><div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Score sans plafond : statistiques, cartes (rareté, niveau, évolutions), armes, familiers">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Score sans plafond : statistiques, cartes (rareté, niveau, évolutions), armes, familiers">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -6603,7 +6619,7 @@ function ficheHtml(){
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
-    <div class="rfoot"><button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
+    <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}<button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
 </div>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
@@ -6678,7 +6694,8 @@ function levelHtml(){
 function pantheonHtml(){
   const P = st.pantheon, got = ACH.filter(a => st.ach[a[0]]).length;
   const achBox = `<div class="box row sp" style="flex-wrap:wrap;gap:8px"><span><b>🏅 Succès ${got}/${ACH.length}</b> <span class="small dim">· Codex ${IDS.filter(id => st.got[id]).length}/${IDS.length}</span></span><button type="button" id="toprog">Voir succès et Codex</button></div>`;
-  if (!P.length) return `<p class="dim">Aucun cogneur à la retraite pour l’instant. À partir du niveau ${PROT}, ${RETN} défaites d’affilée et un cogneur raccroche les gants : il vient ici, et ton cogneur suivant peut hériter d’une de ses compétences.</p>${achBox}`;
+  const lives = st.roster.filter(x => x.lives && x.lives.length).map(x => `<div class="box"><h3 style="margin:0 0 4px">✦ ${esc(x.name)} <span class="small dim">vie n°${(x.rc || 0) + 1} en cours</span></h3><p class="small dim" style="margin:0">${x.lives.map((v, i) => `Vie ${i + 1} : niveau ${v.lvl}`).join(' · ')}</p></div>`).join('');
+  if (!P.length) return `<p class="dim">Aucun cogneur à la retraite pour l’instant. À partir du niveau ${PROT}, ${RETN} défaites d’affilée et un cogneur raccroche les gants : il vient ici, et ton cogneur suivant peut hériter d’une de ses compétences.</p>${lives}${achBox}`;
   const best = Math.max(...P.map(h => h.best || h.lvl || 1)), ser = Math.max(0, ...P.map(h => h.bws || 0)), wins = P.reduce((t, h) => t + (h.w || 0), 0), heirs = P.filter(h => h.heir).length;
   return `<div class="rec"><div><span class="rv">${best}</span><span class="rl2">Meilleur niveau</span></div><div><span class="rv">${ser || '–'}</span><span class="rl2">Plus longue série</span></div><div><span class="rv">${fr(wins)}</span><span class="rl2">Victoires au total</span></div></div>
     <p class="small dim">${P.length} cogneur${P.length > 1 ? 's' : ''} à la retraite${heirs ? ` · dont ${heirs} avec un héritage` : ''}.</p>
@@ -6686,7 +6703,7 @@ function pantheonHtml(){
     <div><h3>${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
     <details class="fdet"><summary>${h.sk.length} compétence${h.sk.length > 1 ? 's' : ''}</summary><div class="chips" style="margin-top:4px">${h.sk.map(id => chip(id, lvOf(h, id), h)).join('')}</div></details>
     <p class="small dim" style="margin-top:4px">${h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
-    ${achBox}`;
+    ${lives}${achBox}`;
 }
 const KPL = { Sort:'Sorts', Technique:'Techniques', Passif:'Passifs', Booster:'Boosters', Arme:'Armes', Animal:'Animaux', Ultime:'Ultimes' };
 function rulesHtml(){
@@ -6817,6 +6834,7 @@ function bindSide(R = bodyEl){
   on('#fprev', () => { if (!busy) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
+  const rcb = R.querySelector('#rcbtn'); if (rcb) rcb.addEventListener('click', () => { const b = me(); if (b) doReincarnate(b); });
   const dl = R.querySelector('#delfig');
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
@@ -8144,7 +8162,7 @@ function tilesHtml(){
     return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
       <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}</span>
       <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
-      <span class="tn" title="${esc(b.name)}">${esc(b.name)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
+      <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
   }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(Math.min(3, freeSlots())) : '')
     + SLOTL.filter(x => x[0] > tLv() && x[1] > R.length).slice(0, 1).map(x => `<div class="htile lockd" role="img" aria-label="Place verrouillée : entraîneur niveau ${x[0]}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${x[0]}</b></span></div>`).join('');
@@ -8580,6 +8598,79 @@ function farewellFx(b){
     let done = false; const end = () => { if (done) return; done = true; d.remove(); res(); };
     d.addEventListener('click', end); setTimeout(end, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1500 : 3800);
   });
+}
+
+// ---------- Réincarnation : même cogneur (nom, apparence), retour au niveau 1, renforcé selon le niveau atteint ----------
+const RMIN = 50, RDELAY = 7*864e5, sanLv = () => domLv('san'), rBonus = lvl => Math.round(lvl/8);
+const rcTag = b => b && b.rc ? `<span class="rcn" title="${b.rc} réincarnation${b.rc > 1 ? 's' : ''}">✦${b.rc}</span>` : '';
+function rcWhy(b){
+  if (b.lvl < RMIN) return `Niveau ${RMIN} requis`;
+  const left = (b.rt || 0) + RDELAY - Date.now();
+  if (!st.test && left > 0) { const d = Math.ceil(left/864e5); return `Encore ${d} jour${d > 1 ? 's' : ''} avant la prochaine`; }
+  return '';
+}
+// cartes pouvant être gardées : ni familiers, ni ultimes, ni fusions, ni cartes liées à une autre
+const rcCards = b => b.sk.filter(id => SK[id] && !isPet(id) && !SK[id].ult && !isFus(id) && !SK[id].need && !SK[id].inn && id !== 'e_orbe').sort((x, y) => rarOf(y) - rarOf(x) || lvOf(b, y) - lvOf(b, x));
+function reincarnate(b, keep){
+  const i = st.roster.indexOf(b); if (i < 0 || rcWhy(b)) return null;
+  const S = sanLv(), lvl0 = b.lvl, B = rBonus(lvl0), race = raceOf(b), no = (RACES[race] || {}).no || [];
+  MKC = true; let f; try { f = newFighter(b.name, b.look.fem ? 'f' : 'm', undefined, race); } finally { MKC = false; }
+  const card = S >= 1 && keep && keep.card && b.sk.includes(keep.card) ? keep.card : null, pet = S >= 4 && keep && keep.pet && b.sk.includes(keep.pet) ? keep.pet : null;
+  const old = { lv:b.lv || {}, timb:b.timb || {}, qevo:b.qevo || {}, pevo:b.pevo || {}, pimb:b.pimb || {} };
+  for (const id of petsOf(b)) if (id !== pet) petStash(b, id); // les autres familiers rejoignent le Chenil
+  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, fus:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined,
+    hp:f.hp + B*3, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
+  for (const q of ['str', 'agi', 'spd', 'mag']) nb[q] = no.includes(q) ? 0 : f[q] + B;
+  nb.mag = no.includes('mag') ? 0 : f.mag + B;
+  if (card && !nb.sk.includes(card)) {
+    nb.sk.push(card);
+    if (S >= 3) { if (old.timb[card] && old.timb[card].f) nb.timb[card] = { f:old.timb[card].f }; if (old.qevo[card] && old.qevo[card].f) nb.qevo[card] = { f:old.qevo[card].f }; }
+  }
+  if (pet && !nb.sk.includes(pet)) { nb.sk.push(pet); if (old.lv[pet] > 1) nb.lv[pet] = old.lv[pet]; if (old.pevo[pet]) nb.pevo[pet] = old.pevo[pet]; if (old.pimb[pet]) nb.pimb[pet] = old.pimb[pet]; }
+  if (!Object.keys(nb.lv).length) delete nb.lv; if (!Object.keys(nb.imb).length) delete nb.imb;
+  st.roster[i] = prep(nb); cur = i; special = null; tab = 'fiche'; save();
+  return nb;
+}
+// fenêtre de choix avant la réincarnation : renvoie { card, pet } ou null (annulé)
+function reincPanel(b){
+  return new Promise(res => {
+    const S = sanLv(), B = rBonus(b.lvl), cards = rcCards(b), pets = petsOf(b);
+    let card = S >= 1 && cards.length ? cards[0] : null, pet = S >= 4 && pets.length ? pets[0] : null;
+    const d = document.createElement('div'); d.className = 'rcx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', `Réincarnation de ${b.name}`);
+    const draw = () => {
+      d.innerHTML = `<div class="rcb"><h2 style="margin:0">✦ Réincarnation de ${esc(b.name)}</h2>
+        <p class="small">${esc(b.name)} repart au <b>niveau 1</b>, avec le même nom et la même apparence. Vie n°${(b.rc || 0) + 2}.</p>
+        <p class="small"><b>Bonus de cette vie</b> (selon le niveau ${b.lvl} atteint) : <b>+${B}</b> à chaque statistique et <b>+${B*3} PV</b>, définitivement. Ses victoires, défaites et trophées sont conservés.</p>
+        <p class="small dim">Ses cartes, ses familiers (mis au Chenil) et ses évolutions sont perdus${S ? ', sauf ce que le Sanctuaire protège' : ' : construis un <b>Sanctuaire</b> dans le Domaine pour en garder une partie'}. ${rcWhy(b) ? '' : `Prochaine réincarnation possible dans ${RDELAY/864e5} jours.`}</p>
+        ${S >= 1 ? `<h3 style="margin:8px 0 4px">Carte gardée${S >= 2 ? ' (au choix)' : ''}</h3><div class="row" style="flex-wrap:wrap;gap:6px">${(S >= 2 ? cards.slice(0, 3) : cards.slice(0, 1)).map(id => `<button type="button" data-rk="${id}" aria-pressed="${card === id}" class="small${card === id ? ' on' : ''}">${ICO[id] || '🃏'} ${esc(SK[id].n)}</button>`).join('') || '<span class="small dim">aucune carte éligible</span>'}</div><p class="small dim" style="margin:4px 0 0">${S >= 3 ? 'Elle garde son premier rang d’évolution.' : 'Elle repart au niveau 1.'}</p>` : ''}
+        ${S >= 4 && pets.length ? `<h3 style="margin:8px 0 4px">Familier gardé</h3><div class="row" style="flex-wrap:wrap;gap:6px">${pets.map(id => `<button type="button" data-rp="${id}" aria-pressed="${pet === id}" class="small${pet === id ? ' on' : ''}">${ICO[id] || '🐾'} ${esc(SK[id].n)} niv. ${lvOf(b, id)}</button>`).join('')}</div>` : ''}
+        ${S >= 5 ? '<p class="small" style="margin:8px 0 0">✨ +50 % d’XP jusqu’au niveau 20.</p>' : ''}
+        <div class="row" style="gap:8px;margin-top:12px"><button type="button" id="rcno">Annuler</button><button type="button" id="rcgo" class="danger" disabled>Se réincarner</button></div></div>`;
+      d.querySelectorAll('[data-rk]').forEach(x => x.addEventListener('click', () => { card = x.dataset.rk; draw(); }));
+      d.querySelectorAll('[data-rp]').forEach(x => x.addEventListener('click', () => { pet = x.dataset.rp; draw(); }));
+      d.querySelector('#rcno').addEventListener('click', () => { d.remove(); res(null); });
+      const go = d.querySelector('#rcgo'); setTimeout(() => { go.disabled = false; }, 700);
+      go.addEventListener('click', () => { if (go.disabled) return; d.remove(); res({ card, pet }); });
+    };
+    draw(); document.body.append(d);
+  });
+}
+// animation plein écran : la lumière enveloppe le cogneur, il s'efface, puis renaît plus petit (touche pour passer)
+function rebirthFx(b, n){
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'rbx'; d.setAttribute('role', 'status');
+    d.innerHTML = `<div class="rbxr"></div><div class="rbxr r2"></div><div class="rbxr r3"></div><canvas width="240" height="240"></canvas><div class="rbxt"><b class="t1">${esc(b.name)} quitte cette vie…</b><b class="t2">…et renaît ✦${n}</b></div>${Array.from({ length:30 }, () => `<i style="left:${Math.round(rnd()*100)}%;--w:${(rnd()*2.4).toFixed(2)}s;--d:${(1.8 + rnd()*1.6).toFixed(2)}s"></i>`).join('')}`;
+    document.body.append(d); bigPortrait(d.querySelector('canvas'), b);
+    let done = false; const end = () => { if (done) return; done = true; d.remove(); res(); };
+    d.addEventListener('click', end); setTimeout(end, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1500 : 5200);
+  });
+}
+async function doReincarnate(b){
+  if (busy || rcWhy(b)) return;
+  const k = await reincPanel(b); if (!k) return;
+  await rebirthFx(b, (b.rc || 0) + 1);
+  const nb = reincarnate(b, k); if (!nb) return;
+  refresh(); toast(`✦ ${nb.name} renaît (vie n°${nb.rc + 1}) : +${rBonus(b.lvl)} à chaque statistique.`);
 }
 // suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
