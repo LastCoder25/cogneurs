@@ -1198,7 +1198,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.104</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.105</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1986,8 +1986,8 @@ function lookFor(name, sex, seed, race){
   const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
   const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
   Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
-  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3);
-    { const k2 = key.toLowerCase(), N = race === 'robot' ? 6 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 7 : 3);
+    { const k2 = key.toLowerCase(), N = race === 'robot' ? 7 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
       L.rt = hash('rt' + k2) % N; L.rh = hash('rh' + k2) % N; L.hs = [hs[0][hash('h0' + k2) % hs[0].length], hs[1][hash('h1' + k2) % hs[1].length], hs[2][hash('h2' + k2) % hs[2].length]]; } L.big = 1; }
   return L;
 }
@@ -3472,6 +3472,7 @@ const ROB = [ // 3 modèles de robot : classique, ménager, combat
   { c:'#d7e6f2', d:'#9fb6c8', boot:'#5b6f82', lr:9, ar:9, tw:40, lw:15, aw:14, tr:18 }, // éclaireur : fin, blanc
   { c:'#6d8f5a', d:'#4a6640', boot:'#2f3f2a', lr:3, ar:3, tw:56, lw:24, aw:21, tr:8 }, // blindé : large, vert militaire
   { c:'#e0b44a', d:'#b98a2a', boot:'#3a2a12', lr:8, ar:8, tw:48, lw:19, aw:16, tr:16 }, // doré : noble
+  { c:'#b3202a', d:'#7e141c', boot:'#e0b44a', lr:7, ar:7, tw:50, lw:20, aw:18, tr:12 }, // armure rouge et or
 ];
 const glowF = (c, b, fn) => { g.save(); g.shadowColor = c; g.shadowBlur = b; fn(); g.restore(); };
 const RDRAW = {
@@ -3481,8 +3482,8 @@ const RDRAW = {
       rr(-o.lw/2, 0, o.lw, 42, o.lr); fc(far ? o.d : o.c); rr(-o.lw/2 - 2, 31, o.lw + 12, 11, 4); fc(far ? shade(o.boot, -0.2) : o.boot); },
     arm(L, col, front, hb){ const o = ROB[L.rv || 0], aw = o.aw + hb*2, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
       rr(-aw/2, -2, aw, 33, Math.min(o.ar, aw/2)); fc(front ? o.c : o.d); ell(0, 32, aw*0.62, aw*0.62); fc(front ? o.c : o.d);
-      { const ac = { 2:'#ffb02e', 4:'#c9d36a', 5:'#2a2014' }[L.rv]; if (ac) { g.fillStyle = col(ac); g.fillRect(-aw/2 + 1, 14, aw - 2, 4); } } },
-    shoulder(L, col, x, front, hb){ const o = ROB[L.rv || 0]; ell(x, -92, 10 + hb, 10 + hb); g.fillStyle = col(front ? (L.rv === 1 ? '#7a7a85' : '#5d6e7e') : shade(o.d, -0.1)); g.fill(); g.stroke(); },
+      { const ac = { 2:'#ffb02e', 4:'#c9d36a', 5:'#2a2014', 6:'#e0b44a' }[L.rv]; if (ac) { g.fillStyle = col(ac); g.fillRect(-aw/2 + 1, 14, aw - 2, 4); } } },
+    shoulder(L, col, x, front, hb){ const o = ROB[L.rv || 0]; ell(x, -92, 10 + hb, 10 + hb); g.fillStyle = col(front ? (L.rv === 1 ? '#7a7a85' : L.rv === 6 ? '#e0b44a' : '#5d6e7e') : shade(o.d, -0.1)); g.fill(); g.stroke(); },
     torso(L, col){ const o = ROB[L.rv || 0], v = L.rv || 0, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
       g.save(); g.translate(8, 0); g.lineWidth = 3;
       rr(-o.tw/2, -112, o.tw, 70, o.tr); fc(o.c);
@@ -3499,6 +3500,10 @@ const RDRAW = {
         rr(-23, -106, 46, 17, 3); fc('#4a6640'); for (const x of [-17, 17]) { ell(x, -98, 2.2, 2.2); fc('#c9d36a'); }
         rr(-9, -85, 18, 18, 2); fc('#c9d36a'); g.save(); g.lineWidth = 2; g.beginPath(); g.moveTo(0, -82); g.lineTo(2.6, -77); g.lineTo(8, -77); g.lineTo(3.6, -73.5); g.lineTo(5.2, -68.5); g.lineTo(0, -71.5); g.lineTo(-5.2, -68.5); g.lineTo(-3.6, -73.5); g.lineTo(-8, -77); g.lineTo(-2.6, -77); g.closePath(); g.fillStyle = col('#4a6640'); g.fill(); g.restore();
         rr(-31, -57, 62, 10, 2); fc('#3a4a33');
+      } else if (v === 6) {
+        rr(-21, -106, 42, 44, 12); fc('#e0b44a'); ell(0, -84, 12.5, 12.5); fc('#dfe8f2'); ell(0, -84, 8.5, 8.5); fc('#2c3b49');
+        glowF(col('#6fe8ff'), 18, () => { ell(0, -84, 6, 6); fc('#aef5ff'); }); rr(-27, -57, 54, 9, 3); fc('#e0b44a'); rr(-4, -57, 8, 9, 2); fc('#7e141c');
+        for (const sd of [-1, 1]) { rr(sd*19 - 4, -109, 8, 10, 2); fc('#b3202a'); }
       } else if (v === 5) {
         g.beginPath(); g.moveTo(0, -106); g.lineTo(14, -84); g.lineTo(0, -62); g.lineTo(-14, -84); g.closePath(); fc('#2a2014');
         glowF(col('#ff4d7a'), 12, () => { ell(0, -84, 4.5, 4.5); fc('#ff4d7a'); }); rr(-25, -56, 50, 8, 3); fc('#2a2014'); for (const x of [-18, 0, 18]) { ell(x, -52, 2, 2); fc('#f6d36a'); }
@@ -3533,6 +3538,10 @@ const RDRAW = {
         rr(-10, -132, 20, 8, 2); fc('#2f3f2a'); rr(-28, -170, 56, 48, 10); fc('#6d8f5a'); rr(-5, -182, 10, 14, 3); fc('#4a6640');
         rr(-22, -153, 44, 13, 3); fc('#10140e'); glowF(col('#ffd45a'), 12, () => { rr(-18, -149, 36, 5, 2); g.fillStyle = col('#ffd45a'); g.fill(); });
         for (const sd of [-1, 1]) { ell(sd*23, -128, 3, 3); fc('#c9d36a'); }
+      } else if (v === 6) {
+        rr(-8, -130, 16, 8, 2); fc('#7e141c'); rr(-25, -172, 50, 48, 13); fc('#b3202a'); rr(-3, -178, 6, 10, 2); fc('#7e141c'); rr(-17, -162, 34, 40, 10); fc('#e0b44a');
+        for (const sd of [-1, 1]) glowF(col('#e8fbff'), 12, () => { rr(sd > 0 ? 3 : -15, -150, 12, 5, 2); g.fillStyle = col('#e8fbff'); g.fill(); });
+        g.save(); g.lineWidth = 2; g.beginPath(); g.moveTo(-8, -134); g.lineTo(8, -134); g.moveTo(-5, -129); g.lineTo(5, -129); g.stroke(); g.restore();
       } else if (v === 5) {
         rr(-7, -130, 14, 8, 2); fc('#3a2a12'); rr(-22, -176, 44, 54, 14); fc('#e0b44a'); rr(-16, -158, 32, 24, 10); fc('#1a1410');
         for (const x of [-7, 7]) glowF(col('#7dffe1'), 10, () => { ell(x, -146, 3.6, 3.6); g.fillStyle = col('#7dffe1'); g.fill(); });
@@ -5241,7 +5250,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.104', b:'11/12 08:36' };
+const APP_VER = { v:'v1.105', b:'11/12 08:37' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
