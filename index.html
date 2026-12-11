@@ -208,7 +208,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .cb2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin-top:4px;font-size:14px}
 .cb2 .num{text-align:right;font-weight:800;white-space:normal}
 .cb2 .snote{grid-column:1 / -1;margin-bottom:4px}
-.skwrap{position:relative}
+.skwrap{position:relative}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
 .sktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
 .sktile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px 6px;min-height:0;border-radius:12px;border:2px solid var(--rc);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#190f0a),#190f0a);font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
 .sktile:hover{transform:translateY(-2px)}
@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.182</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.183</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2368,7 +2368,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? `${wLine(o.id, o.q || 0)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? `${wLine(o.id, o.q || 0)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme · changement de qualité', n:`${v.n} · ${RAR[o.q].n}`, d:`Tes niveaux et ton évolution sont conservés : seuls les dégâts de base changent (${wLine(o.id, o.q)}).`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = GRM[o.cat][o.v]; return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
@@ -5929,7 +5929,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.182', b:'11/12 18:58' };
+const APP_VER = { v:'v1.183', b:'11/12 19:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7833,7 +7833,7 @@ function dunFoes(dk, b, L){
   return foes;
 }
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
-const DUNEST = new Map(), DUNESTN = 14, DUNOPEN = new Set(); // DUNOPEN : donjons dépliés dans l'écran
+const DUNEST = new Map(), DUNESTN = 24, DUNOPEN = new Set(); // DUNOPEN : donjons dépliés dans l'écran
 function dunEst(dk, b, L){
   const key = JSON.stringify([today(), dk.k, L, b.name, b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (DUNEST.has(key)) return DUNEST.get(key);
@@ -7845,7 +7845,7 @@ function dunEst(dk, b, L){
   const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Équilibré', 'Facile'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
   DUNEST.set(key, v); return v;
 }
-const dunEstTxt = v => `${v.n} · ${Math.round(v.p*100)} %`, dunEstCls = v => v.t >= 3 ? 'e2' : v.t === 2 ? 'e1' : 'e0';
+const dunEstTxt = v => `${v.n} · ${v.p >= 0.95 ? '≥ 95' : Math.round(v.p*100)} %`, dunEstCls = v => v.t >= 3 ? 'e2' : v.t === 2 ? 'e1' : 'e0';
 // carte de donjon actuelle (qui sera remplacée ou améliorée) : effet et synergies avec le reste de ses cartes
 function curBox(b, rep){
   if (!rep || !SK[rep]) return '';
@@ -7996,7 +7996,7 @@ async function playWorld(b){
   const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
   if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
   histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
-  st.bossRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
+  st.wbRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${b.name} a été vaincu par ${boss.name}`; save();
   await wait(400);
   tourEnd(b, 'Boss du monde', win ? `<strong>${esc(b.name)}</strong> terrasse <b>${esc(boss.name)}</b> ! <b>+${ren} Renommée, +${xp} XP, +${pt} point de Paragon</b>.` : `${esc(boss.name)} résiste. <b>+${ren} Renommée</b> pour le courage. Un nouveau boss arrive la semaine prochaine.`, { champ:win, log:[`${esc(b.name)} contre ${esc(boss.name)} (niv. ${boss.lvl}) : ${win ? '<b class="win">gagné</b>' : '<b class="loss">perdu</b>'}`] });
 }
@@ -8852,9 +8852,11 @@ function rebirthFx(b, n){
 }
 async function doReincarnate(b){
   if (busy || rcWhy(b)) return;
+  if (b.pending && (!Array.isArray(b.pending) || b.pending.length)) { toast('Choisis d’abord ta récompense de niveau en attente.'); return; }
   const k = await reincPanel(b); if (!k) return;
   await rebirthFx(b, (b.rc || 0) + 1);
   const nb = reincarnate(b, k); if (!nb) return;
+  chapCheck();
   refresh(); toast(`✦ ${nb.name} renaît (vie n°${nb.rc + 1}) : +${nb.rbon} à chaque statistique en tout.`);
 }
 // ---------- Apothéose : un cogneur de niveau 100 entre dans la légende ; ses vies deviennent des points de Paragon (arbre de l'écurie) ----------
@@ -9005,7 +9007,7 @@ document.addEventListener('click', e => { const c = e.target.closest && e.target
   w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === c));
   box.querySelectorAll('.ci').forEach(x => { x.hidden = !!f && x.dataset.k !== f; }); box.querySelectorAll('.cgp').forEach(x => { x.hidden = !!f && x.dataset.gk !== f; }); const d = box.nextElementSibling; if (d) d.hidden = true; box.querySelectorAll('.ci.on').forEach(x => x.classList.remove('on')); });
 const statStrip = b => statStrip0(b) + cardsBox(b);
-function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip(b)}${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
+function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">Potentiel : victoires attendues sur 100 combats de référence.</p>' : ''}<div class="offers">${C.join('')}</div>${b.pending.length > 1 ? `<div class="p3hint" aria-hidden="true"><span>↓ ${b.pending.length} choix</span></div>` : ''}${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
 let homeOpen = false;
