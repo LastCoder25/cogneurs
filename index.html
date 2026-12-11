@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.190</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.191</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2351,6 +2351,9 @@ function levelChoices(b, n = 2){
   if (b.lvl > 2 && b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
     const ups = b.sk.filter(k => canUp(k) && lvOf(b, k) < maxLv(k) && !(isPet(k) && st.roster.includes(b)) && !(k === 'regen'));
     if (ups.length) { const q = pick(ups), o = { t:'up', id:q, to:lvOf(b, q) + 1 }, i = out.findIndex(x => x.t === 'st2'); if (i >= 0) out[i] = o; else if (out.length < n - 1) out.push(o); else out[Math.floor(rnd()*out.length)] = o; }
+  }
+  if (!out.some(o => o.t !== 'st' && o.t !== 'st2')) { // garde-fou : jamais une montée de niveau avec seulement des statistiques
+    for (let k = 0; k < 40; k++) { const q = wpick(0, rc); if (blocked(b, q) || seen.has(q)) continue; const i = out.findIndex(o => o.t === 'st2'); if (i >= 0) out[i] = { t:'sk', id:q }; else out.push({ t:'sk', id:q }); break; }
   }
   out.push(singleStat(b));
   RB = 0;
@@ -5946,7 +5949,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.190', b:'11/12 22:47' };
+const APP_VER = { v:'v1.191', b:'11/12 22:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
