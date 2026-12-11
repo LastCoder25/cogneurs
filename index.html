@@ -1177,7 +1177,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.94</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.95</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5097,7 +5097,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.94', b:'11/12 07:26' };
+const APP_VER = { v:'v1.95', b:'11/12 07:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6695,12 +6695,13 @@ function pickGridHtml(sel, n, id){
 const advOrder = (idx, id) => id === 'melee' ? idx.slice().sort((x, y) => st.roster[x].hp - st.roster[y].hp) : idx.slice().reverse();
 // ---------- Tournoi relais : 8 équipes, chaque rencontre en relais (le gagnant reste en piste avec sa vie) ----------
 const relayN = () => unl('relais5') ? 5 : 3, RLREG = 0.1;
+const ucOf = (e, i) => e.uc && e.uc[i] > 0 ? e.uc[i] : 0; // barre d’ultime à la fin du combat (conservée par le combattant qui reste en piste)
 const rlKeep = (f, hp) => Math.max(1, Math.min(maxHp(f), Math.round(hp + RLREG*maxHp(f))));
 function relaySim(TA, TB, key){ // matchs entre adversaires : dés figés, sans animation
-  const m = Math.random, ha = TA.map(maxHp), hb = TB.map(maxHp); let ia = 0, ib = 0, k = 0;
+  const m = Math.random, ha = TA.map(maxHp), hb = TB.map(maxHp), ua = TA.map(() => 0), ub = TB.map(() => 0); let ia = 0, ib = 0, k = 0;
   try { while (ia < TA.length && ib < TB.length) { Math.random = seeded(hash(key + ':' + (k++)));
-      const e = simulate(Object.assign({}, TA[ia], { hpNow:ha[ia] }), Object.assign({}, TB[ib], { hpNow:hb[ib] })).at(-1);
-      if (e.win === 0) { ha[ia] = rlKeep(TA[ia], e.hp[0]); ib++; } else { hb[ib] = rlKeep(TB[ib], e.hp[1]); ia++; } } }
+      const e = simulate(Object.assign({}, TA[ia], { hpNow:ha[ia], ucNow:ua[ia] }), Object.assign({}, TB[ib], { hpNow:hb[ib], ucNow:ub[ib] })).at(-1);
+      if (e.win === 0) { ha[ia] = rlKeep(TA[ia], e.hp[0]); ua[ia] = ucOf(e, 0); ib++; } else { hb[ib] = rlKeep(TB[ib], e.hp[1]); ub[ib] = ucOf(e, 1); ia++; } } }
   finally { Math.random = m; }
   return ia < TA.length;
 }
@@ -6724,14 +6725,14 @@ function openTeam(){
 }
 // Relais : la rencontre est jouée (et ses effets enregistrés) d'abord, puis rejouée à l'écran
 function relayPre(team, foes, foeName){
-  const n = team.length, ha = team.map(maxHp), hb = foes.map(maxHp), kills = team.map(() => 0), steps = []; let ia = 0, ib = 0;
+  const n = team.length, ha = team.map(maxHp), hb = foes.map(maxHp), ua = team.map(() => 0), ub = foes.map(() => 0), kills = team.map(() => 0), steps = []; let ia = 0, ib = 0;
   while (ia < n && ib < n) {
-    const a = team[ia], f = foes[ib], A = Object.assign({}, a, { own:true, hpNow:ha[ia] }), B = Object.assign({}, f, { hpNow:hb[ib] });
+    const a = team[ia], f = foes[ib], A = Object.assign({}, a, { own:true, hpNow:ha[ia], ucNow:ua[ia] }), B = Object.assign({}, f, { hpNow:hb[ib], ucNow:ub[ib] });
     const S = { ia, ib, A, B, msg:`<b>${esc(a.name)}</b> (${ha[ia]}/${maxHp(a)} PV) contre <b>${esc(f.name)}</b> (${hb[ib]}/${maxHp(f)} PV)`, hint:`Relais contre ${foeName} : ${a.name} contre ${f.name}`, left:`Restants : toi ${n - ia} · eux ${n - ib}`, bn:null };
     S.evs = simulate(A, B); const e = S.evs.at(-1);
-    if (e.win === 0) { kills[ia]++; ha[ia] = rlKeep(a, e.hp[0]); ib++; giveXp(a, lvXp(a, 0.08)); addRen(a.lvl*0.5, 'tournoi relais');
+    if (e.win === 0) { kills[ia]++; ha[ia] = rlKeep(a, e.hp[0]); ua[ia] = ucOf(e, 0); ib++; giveXp(a, lvXp(a, 0.08)); addRen(a.lvl*0.5, 'tournoi relais');
       if (ib < n) S.bn = [kills[ia] >= 2 ? `${a.name} enchaîne : ${kills[ia]}ᵉ victoire !` : `${a.name} reste en piste !`, '#5fd068']; }
-    else { hb[ib] = rlKeep(f, e.hp[1]); ia++; if (ia < n) S.bn = [`Au tour de ${team[ia].name} !`, '#f2b33d']; }
+    else { hb[ib] = rlKeep(f, e.hp[1]); ub[ib] = ucOf(e, 1); ia++; if (ia < n) S.bn = [`Au tour de ${team[ia].name} !`, '#f2b33d']; }
     steps.push(S);
   }
   team.forEach((x, j) => { x.rlBest = Math.max(x.rlBest || 0, kills[j]); if (kills[j] >= n) unlock('solo'); });
@@ -6818,16 +6819,16 @@ async function playEndurance(){
   const orig = Math.random; let foes = [];
   try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k))); } finally { Math.random = orig; }
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
-  const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, k = 0, stop = false;
+  const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, uc = 0, k = 0, stop = false;
   tourView = { endu:{ k:0, hp, mx, best:best0, foes } }; refresh();
   for (; k < ENDN; k++) {
     const f = foes[k]; Object.assign(tourView.endu, { k, hp }); renderSide();
     setStep('Épreuve d’endurance', [{ n:`Adversaire ${k + 1}/${ENDN}`, s:'cur' }], `${hp}/${mx} PV · record ${best0}`);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `Endurance : ${b.name} (${hp} PV) contre ${f.name}, niveau ${f.lvl}`; banner(`Adversaire ${k + 1}`, '#ff9a3c');
-    const A = Object.assign({}, b, { own:true, hpNow:hp }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; fhAdd(b, { k:'t', t:'Épreuve d’endurance', l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
+    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; fhAdd(b, { k:'t', t:'Épreuve d’endurance', l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`Adversaire ${k + 1} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
-    hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + ENDREG*mx))); addRen(b.lvl*0.5, 'épreuve d’endurance');
+    uc = ucOf(e, 0); hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + ENDREG*mx))); addRen(b.lvl*0.5, 'épreuve d’endurance');
     if (k + 1 === best0 + 1 && best0) banner('Nouveau record !', '#5fd068');
     await wait(700);
     if (k + 1 < ENDN) {
@@ -8196,10 +8197,10 @@ async function friendDuel(mode, F, back, rp){
   let winSide = 0, txt = '', bar = null; const col = sd2 => sd2 === me ? '#5fd068' : '#e24b3b';
   try {
     if (mode === 'melee') { Math.random = seeded(sd); let evs; try { evs = simulateMelee(A, B); } finally { Math.random = orig; } hint.textContent = `Mêlée : ${nm[0]} contre ${nm[1]}`; await meleeFight(A, B, evs, nm); crowd = null; idle(); winSide = evs.at(-1).win; const hp = evs.at(-1).hpa; txt = `Il restait ${hp.filter((h, i) => (winSide === 0 ? i < n : i >= n) && h > 0).length} combattant(s) debout.`; }
-    else { const ha = A.map(maxHp), hb = B.map(maxHp), kills = [0, 0], da = A.map(() => false), db = B.map(() => false); if (n > 1) bar = frBar(A, B, nm); let ia = 0, ib = 0, kk = 0;
-      while (ia < n && ib < n) { const SA = Object.assign({}, A[ia], { hpNow:ha[ia] }), SB = Object.assign({}, B[ib], { hpNow:hb[ib] }); Math.random = seeded(hash(sd + ':' + (kk++))); let evs; try { evs = simulate(SA, SB); } finally { Math.random = orig; }
+    else { const ha = A.map(maxHp), hb = B.map(maxHp), ua = A.map(() => 0), ub = B.map(() => 0), kills = [0, 0], da = A.map(() => false), db = B.map(() => false); if (n > 1) bar = frBar(A, B, nm); let ia = 0, ib = 0, kk = 0;
+      while (ia < n && ib < n) { const SA = Object.assign({}, A[ia], { hpNow:ha[ia], ucNow:ua[ia] }), SB = Object.assign({}, B[ib], { hpNow:hb[ib], ucNow:ub[ib] }); Math.random = seeded(hash(sd + ':' + (kk++))); let evs; try { evs = simulate(SA, SB); } finally { Math.random = orig; }
         hint.textContent = `${A[ia].name} (${nm[0]}) contre ${B[ib].name} (${nm[1]})`; if (bar) bar.set(ia, ib, da, db); await fight(SA, SB, evs, true); const e = evs.at(-1);
-        if (e.win === 0) { kills[0]++; db[ib] = true; ha[ia] = rlKeep(A[ia], e.hp[0]); ib++; if (n > 1) banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', col(0)); } else { kills[1]++; da[ia] = true; hb[ib] = rlKeep(B[ib], e.hp[1]); ia++; if (n > 1) banner(ia < n ? `${B[ib].name} reste en piste !` : 'Victoire !', col(1)); }
+        if (e.win === 0) { kills[0]++; db[ib] = true; ha[ia] = rlKeep(A[ia], e.hp[0]); ua[ia] = ucOf(e, 0); ib++; if (n > 1) banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', col(0)); } else { kills[1]++; da[ia] = true; hb[ib] = rlKeep(B[ib], e.hp[1]); ub[ib] = ucOf(e, 1); ia++; if (n > 1) banner(ia < n ? `${B[ib].name} reste en piste !` : 'Victoire !', col(1)); }
         if (bar) bar.set(ia < n ? ia : -1, ib < n ? ib : -1, da, db); await wait(900); }
       winSide = ib >= n ? 0 : 1; txt = n > 1 ? `K.O. : ${nm[0]} ${kills[0]} · ${nm[1]} ${kills[1]}` : ''; }
   } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; if (bar) bar.off(); }
