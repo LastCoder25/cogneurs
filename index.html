@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.176</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.177</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5907,7 +5907,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.176', b:'11/12 18:29' };
+const APP_VER = { v:'v1.177', b:'11/12 18:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7741,7 +7741,7 @@ const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.
   <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
 
 // ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
-const DUNLV = [3, 4, 8, 14, 22, 30, 40, 50], DUNLU = [10, 16, 22, 30, 40, 50]; // niveau de cogneur requis pour chaque niveau de donjon
+const DUNLV = [5, 6, 8, 14, 22, 30, 40, 50], DUNLU = [10, 16, 22, 30, 40, 50]; // niveau de cogneur requis pour chaque niveau de donjon
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8],[0,6,30,45,19],[0,2,20,50,28],[0,0,10,50,40]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75],[0,10,90]];
 const DUNN = dk => dk.ult ? 6 : 8, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // niveaux de donjon (8, 6 pour l’Abîme) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
@@ -8468,11 +8468,12 @@ const WELC = () => [
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 7 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie et salle des trophées. Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
+  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire (pour la réincarnation). Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
-  ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé</b> du jour, et 6 h sans jeton dans l’abîme des ultimes.'],
+  ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : un sort, une compétence, un animal… ou un <b>passif</b> qui renforce toute une catégorie (le donjon des armes ne donne que des passifs d’armes). Dès le <b>niveau 5</b> du cogneur (10 pour l’abîme des ultimes). Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé</b> du jour, et 6 h sans jeton dans l’abîme des ultimes.'],
   ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
-  ['🏆', 'Tournois et Panthéon', `Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Dès qu’un cogneur atteint le niveau ${PROT}, ${RETN} défaites d’affilée l’envoient au <b>Panthéon</b>… en léguant une compétence au suivant.`]
+  ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
+  ['✦', 'Réincarnation et endgame', 'Vers le <b>niveau 50</b>, tu croises des adversaires déjà <b>réincarnés</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
 let welcI = 0;
 function welcHtml(replay){
