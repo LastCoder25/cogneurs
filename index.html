@@ -208,7 +208,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .cb2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin-top:4px;font-size:14px}
 .cb2 .num{text-align:right;font-weight:800;white-space:normal}
 .cb2 .snote{grid-column:1 / -1;margin-bottom:4px}
-.skwrap{position:relative}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
+.skwrap{position:relative}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media (prefers-reduced-motion:reduce){.pbuff.on{animation:none}}@media(pointer:coarse){.hbtn,.hnav{min-height:44px;min-width:44px}}.lvdet>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cbf button{min-height:44px}
 .sktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
 .sktile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px 6px;min-height:0;border-radius:12px;border:2px solid var(--rc);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#190f0a),#190f0a);font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
 .sktile:hover{transform:translateY(-2px)}
@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.194</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.195</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1559,7 +1559,7 @@ const WQM = [1, 1.2, 1.4, 1.65, 1.9], wq = (b, w) => (b && b.wq && b.wq[w]) || 0
 const wRoll = (min = 0, max = 4) => { const W = [0.58, 0.26, 0.11, 0.04, 0.01]; let t = 0; for (let i = min; i <= max; i++) t += W[i]; let r = rnd()*t; for (let i = min; i <= max; i++) { r -= W[i]; if (r <= 0) return i; } return min; };
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(wBase(b, w)*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
 const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 && lvOf(b, w) < 6 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w')); // + 1 dégât tous les 8 niveaux du cogneur
-const stars = (L, M = MAXLV) => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span>`;
+const stars = (L, M = MAXLV) => `<span aria-hidden="true">${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span></span><span class="sr-only">niveau ${L} sur ${M}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
   let t = lvText0(id, L); const v = SK[id];
@@ -5619,7 +5619,8 @@ function dur(ms){ const m = Math.ceil(ms/60000), h = Math.floor(m/60); return h 
 function fullMs(){ let m = 0; for (const b of st.roster) { const mx = maxF(b); if (b.fights < mx) m = Math.max(m, nextMs(b) + (mx - b.fights - 1)*regenH(b)*3600e3); } return m; }
 function tomorrowHtml(){
   const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
-  return `<p class="small tmr">🌙 ${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>`;
+  const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
+  return `<p class="small tmr">🌙 ${none && first ? `Prochain jeton dans <b>${dur(first)}</b> · ` : ''}${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>${none ? '<p class="small dim tmr">Plus de jeton : crée un autre cogneur ou fais un Défi (+1 jeton).</p>' : ''}`;
 }
 const cdTxt = (b, i) => b.fights < maxF(b) ? `<span data-cd="${i}">${dur(nextMs(b))}</span>` : '';
 // places par race : 5 au maximum ; les humains en ont 1 au départ, puis 2 et 3 dès le premier jour, 4 et 5 les jours suivants
@@ -5950,7 +5951,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.194', b:'11/12 22:58' };
+const APP_VER = { v:'v1.195', b:'11/12 22:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7136,7 +7137,7 @@ const TIPS = [
 const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
-  const n = st.stats.fights || 0, ok = [true, n >= 1, n >= 2];
+  const n = st.stats.fights || 0, ok = [n >= 5, n >= 1, n >= 2];
   if (n >= 25 || tLv() >= 4) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
   const i = TIPS.findIndex((t, j) => ok[j] && !st.tips[t[0]]);
   return i < 0 ? '' : `<div class="tip" role="note"><span class="tipi">💡</span><p>${TIPS[i][1]}</p><button type="button" class="tipx" data-tip="${TIPS[i][0]}" aria-label="Compris, masquer ce conseil">×</button></div>`;
@@ -7178,7 +7179,7 @@ function quests(){
   if (!st.q || st.q.day !== d) {
     const orig = Math.random; let ids = [];
     try { Math.random = seeded(hash('defis' + d)); const combo = st.roster.some(b => COMBOS.some(c => b.sk.includes(c.a) && b.sk.includes(c.b)));
-    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo)); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
+    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo) && (k !== 'tr' || st.roster.some(x => x.lvl >= 3))); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
     finally { Math.random = orig; }
     const qm = clamp(Math.ceil(st.roster.length/4), 1, 6); // les défis de volume suivent la taille de l'écurie
     st.q = { day:d, list:ids.map(id => { const base = QUESTS.find(x => x[0] === id)[2], g = id === 'w2' || id === 'cr' ? base*qm : id === 'two' ? clamp(2*qm, 2, Math.max(2, st.roster.length)) : base; return { id, n:0, done:0, g }; }), names:[] };
@@ -7994,7 +7995,7 @@ async function playTower(b){
   if (lost) log.push(`Étage ${F + 1} : battu par ${esc(lost.name)}`);
   histAdd(b, { t:'La Tour', i:'🗼', n:F, w:false });
   await wait(300);
-  tourEnd(b, 'La Tour', F ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${b.tw.best}. <b>+${ren} Renommée${xp ? `, +${xp} XP` : ''}</b>.` : `${esc(b.name)} chute dès le premier étage. Reviens demain, plus fort.`, { champ:F > 0, title:F ? `Étage ${F}` : 'Défaite', tone:F ? 'win' : 'loss', log });
+  tourEnd(b, 'La Tour', F ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${b.tw.best}. <b>+${ren} Renommée${xp ? `, +${xp} XP` : ''}</b>.` : `${esc(b.name)} chute dès le premier étage. Reviens demain, plus fort.`, { champ:F > 0, title:F ? (lost ? `Étage ${F} atteint` : `Étage ${F}`) : 'Défaite', tone:F && !lost ? 'win' : 'loss', log });
 }
 // ---------- Boss du monde : un seul boss par semaine pour toute l'écurie, plus dur que ceux de la Tour ----------
 const wbIdx = () => Math.abs(hash('wb' + weekKey())) % TWBOSS.length, wbDone = () => st.wbWk === weekKey();
