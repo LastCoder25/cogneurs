@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.139</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.140</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5824,7 +5824,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.139', b:'11/12 14:58' };
+const APP_VER = { v:'v1.140', b:'11/12 15:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7229,14 +7229,16 @@ function friendHtml(){
       <textarea id="chal" placeholder="CGB1…" aria-label="Code du cogneur à défier"></textarea>
       <button type="button" id="chalgo" style="margin-top:6px" ${can ? '' : 'disabled'}>Lancer le défi</button><p class="small" id="chalm"></p></details>`;
 }
+// multiplicateur commun d'un tableau : 65 % d'après un cogneur de référence du même niveau, 35 % d'après le cogneur réel (comme l'arène)
+function fieldMult(b, pr, p){ const c = blendRival(calibrateRef(refMates(b.lvl), pr, p), calibrate(b, pr, p)); return clamp(c.hp/pr.hp, 0.7, 1.9); }
+const scaleTeam = (T, m) => m === 1 ? T : T.map(t => Object.assign({}, t, { members:t.members.map(x => scaleRival(x, m)) }));
 // Adversaires de tournoi calibrés sur la force réelle du cogneur (comme à l'arène) : p = chances visées par combat contre un adversaire type
 // (un multiplicateur commun à tout le tableau : un champion fort n'écrase plus tout, un cogneur faible n'est pas écrasé)
 function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3 === 2 ? 1 : 0), p = 0.8){
   const out = [b], orig = Math.random, rs = [];
   try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); rs.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
   finally { Math.random = orig; }
-  let m = 1;
-  if (p && b.lvl >= 20) { const pr = rs[0], c = blendRival(calibrateRef(refMates(b.lvl), pr, p), calibrate(b, pr, p)); m = clamp(c.hp/pr.hp, 0.7, 1.9); }
+  const m = p && b.lvl >= 20 ? fieldMult(b, rs[0], p) : 1;
   for (const r of rs) out.push(m === 1 ? r : scaleRival(r, m));
   return out;
 }
@@ -7515,6 +7517,7 @@ async function playRelay(team){
     const names = TEAMN.slice().sort(() => rnd() - 0.5);
     for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/n), members:m, isTeam:true }); }
   } finally { Math.random = orig; }
+  { const avg = me1.lvl; if (avg >= 20) { const m = fieldMult(team[0], field[1].members[0], 0.8); field.splice(1, 7, ...scaleTeam(field.slice(1), m)); } }
   let best = [null, 0];
   const res = await runBracket({ b:me1, field, rule:null, key:'rl' + wk, title:'Tournoi relais', team:true,
     duel:(x, y, k) => relaySim(x.members, y.members, 'rl' + wk + k) ? x : y,
@@ -7554,6 +7557,7 @@ async function playMeleeCup(team){
     const names = TEAMN.slice().sort(() => rnd() - 0.5);
     for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/5), members:m, isTeam:true }); }
   } finally { Math.random = orig; }
+  if (avg >= 20) { const m = fieldMult(team[0], field[1].members[0], 0.8); field.splice(1, 7, ...scaleTeam(field.slice(1), m)); }
   let ren = 0;
   const res = await runBracket({ b:me1, field, rule:null, key:'ml' + wk, title:'Grande mêlée', team:true,
     duel:(x, y, k) => { const m = Math.random; Math.random = seeded(hash('ml' + wk + k)); try { return simulateMelee(x.members, y.members).at(-1).win === 0 ? x : y; } finally { Math.random = m; } },
@@ -7579,6 +7583,7 @@ async function playEndurance(){
   b.evW = Object.assign({}, b.evW, { endur:wk }); stat('endur'); save();
   const orig = Math.random; let foes = [];
   try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k), rivalRace())); } finally { Math.random = orig; }
+  if (b.lvl >= 20) { const m = fieldMult(b, foes[Math.floor(ENDN/2)], 0.85); foes = foes.map(f => scaleRival(f, m)); }
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, uc = 0, k = 0, stop = false;
   tourView = { endu:{ k:0, hp, mx, best:best0, foes } }; refresh();
