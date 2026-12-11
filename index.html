@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.140</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.141</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5824,7 +5824,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.140', b:'11/12 15:02' };
+const APP_VER = { v:'v1.141', b:'11/12 15:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7736,7 +7736,7 @@ async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
   const L = I.L, n = dunRooms(L); b.dunK = Object.assign({}, b.dunK); b.dunK[dk.k] = today(); stat('dun'); save();
-  const foes = dunFoes(dk, b, L);
+  const foes = dunFoes(dk, b, L), dd = clamp(2*dunReq(dk, L)/Math.max(1, b.lvl), 0.25, 1); // un donjon bien en dessous du niveau du cogneur rapporte moins d'XP et de Renommée (jusqu'à ÷4)
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), log = []; let hp = mx, uc = 0, k = 0, xp = 0;
   tourView = { endu:{ k:0, hp, mx, best:0, foes, ttl:`${dk.i} ${dk.n} · niveau ${L}` } }; refresh();
@@ -7748,7 +7748,7 @@ async function playDungeon(dk){
     fhAdd(b, { k:'t', t:dk.n, l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
-    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4, 'donjon'); xp += lvXp(b, 0.04);
+    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += lvXp(b, 0.04*dd);
     await wait(700);
   }
   const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
