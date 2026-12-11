@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.122</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.123</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2140,10 +2140,10 @@ function levelChoices(b, n = 2){
     let id = wpick(0, rc);
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = raceOf(b) === 'humain' ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
-    if (i === 0 && wups.length && b.lvl % 5 !== 0 && rnd() < 0.3) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
+    if (i === 0 && wups.length && b.lvl % 5 !== 0 && rnd() < (wups.some(k => SK[k].two) ? 0.45 : 0.3)) { const q = pick(wups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } // armes : peu de cartes, qui montent régulièrement
     if (i === 0 && pups.length && b.lvl % 5 !== 0 && rnd() < 0.16 + 0.04*(st.roster.includes(b) ? domLv('che') : 0)) { const q = pick(pups); seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; }
     if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < maxLv(id))) break; }
-    if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['arm', isWpn], ['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0, rc); if (w) id = w; } }
+    if (i === 0 && st.roster.includes(b)) for (const [k, f] of [['che', isPet]]) { const L = domLv(k); if (L && !seen.has(id) === true && rnd() < Math.min(1, 0.2*L) && !f(id)) { const w = domWpick(x => f(x) && !blocked(b, x) && !seen.has(x), b.lvl % 5 === 0 ? 2 : 0, rc); if (w) id = w; } }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
@@ -3926,6 +3926,9 @@ function drawFighter(s, now){
   if (D.acc === 5 && !RC) piece('collier', 1, () => necklace(L.fem, col));
   if (L.cs && !RC) costumeBody(L, col);
   if (fx.potion) { const by = L.fem ? -50 : -52; rr(-27,by - 3,9,13,3); g.fillStyle = col('#4fd17a'); g.fill(); g.lineWidth = 2; g.stroke(); rr(-25,by - 7,5,5,1); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-25.5,by - 1,2,6); }
+  if (s.f && s.f.sk && s.f.sk.includes('arc')) { g.save(); g.translate(-24, -80); g.rotate(-0.4); g.lineWidth = 2;
+    for (const [ax, ay] of [[-3, -12], [1, -15], [5, -11]]) { g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(ax, 2); g.lineTo(ax, ay); g.stroke(); g.strokeStyle = col('#ead9a8'); g.lineWidth = 2; g.stroke(); g.fillStyle = col('#d6453a'); g.fillRect(ax - 2.5, ay - 3, 5, 5); }
+    rr(-8, 0, 16, 34, 5); g.fillStyle = col('#7a4a22'); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = col('#c58a4a'); g.fillRect(-8, 7, 16, 4); g.fillRect(-8, 24, 16, 4); g.restore(); }
   if (fx.bombe) { const by = L.fem ? -42 : -40; ell(-13,by,6.5,6.5); g.fillStyle = col('#2b2b33'); g.fill(); g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(-10,by - 6); g.quadraticCurveTo(-6,by - 12,-2,by - 10); g.stroke(); g.fillStyle = '#ffd23f'; ell(-2,by - 10,2,2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; ell(-15,by - 2,1.8,1.4); g.fill(); }
   g.restore();
   // tête
@@ -4705,6 +4708,11 @@ function render(now){
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#ff7a2f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10,-4); ctx.lineTo(0,2); ctx.lineTo(8,-8); ctx.moveTo(0,2); ctx.lineTo(4,12); ctx.stroke();
       ctx.restore();
+    } else if (p.kind === 'arrow') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir*1.3, 1.3); ctx.rotate(p.ang || 0); ctx.lineCap = 'round';
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
+      ctx.strokeStyle = '#ead9a8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
+      ctx.fillStyle = '#cfd6df'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, -4.5); ctx.lineTo(19, 0); ctx.lineTo(8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d6453a'; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, -5); ctx.lineTo(-19, -1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, 5); ctx.lineTo(-19, 1); ctx.closePath(); ctx.fill(); ctx.restore();
     } else if (p.kind === 'star') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.04); shuriken(12); ctx.restore(); }
     else if (p.kind === 'boom') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.03*p.dir); boomerang(); ctx.restore(); }
     else if (p.kind === 'bomb') {
@@ -4883,7 +4891,21 @@ async function strike(A, D, h, fast, e){
   outcome(A, D, h, e);
   await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
 }
+async function shootArrow(A, D, h, e){
+  sfx('swing');
+  await tween(A, { arm:-2.1, lean:-0.12 }, 230); // l'arc se bande
+  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*16, y:hd.y - 32, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw');
+  tween(A, { arm:-1.7, lean:0.12 }, 120, 'in');
+  const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
+  p.ang = Math.atan2(ty - p.y, Math.abs(tx - p.x))*0.7;
+  await tween(p, { x:tx, y:ty }, h.r === 'dodge' ? 360 : 260, 'lin');
+  PROJ.splice(PROJ.indexOf(p), 1);
+  outcome(A, D, h, e);
+  if (h.r === 'hit') burst(D.x, chest(D), 8, 'spark', 4, 3, { max:260 });
+  await tween(A, { arm:0.35, lean:0 }, 200);
+}
 async function throwStar(A, D, h, e){
+  if (e.w === 'arc') return shootArrow(A, D, h, e);
   sfx('throw');
   await tween(A, { arm:-2.6, lean:-0.2 }, 170);
   const hd = handOf(A), boom = e.w === 'boomerang', p = { kind:boom ? 'boom' : 'star', x:hd.x, y:hd.y - 30, dir:A.dir }; PROJ.push(p);
@@ -5375,7 +5397,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau automatiques.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
-  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 6 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts et reliquaire.'],
+  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 5 bâtiments : salle, dortoir, chenil, forge des sorts et reliquaire.'],
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
@@ -5400,7 +5422,6 @@ const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 const DOM = [
   { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
   { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
-  { k:'arm', ac:'#c0c8d4', i:'⚔️', n:'Armurerie', d:['20 % des récompenses de niveau proposent une arme.', '40 % des récompenses de niveau proposent une arme.', '60 % des récompenses de niveau proposent une arme.', '80 % des récompenses de niveau proposent une arme.', 'Toute première récompense de niveau propose une arme.'] },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['20 % des récompenses de niveau proposent un animal.', '40 % des récompenses de niveau proposent un animal.', '60 % des récompenses de niveau proposent un animal.', '80 % des récompenses de niveau proposent un animal.', 'Toute première récompense de niveau propose un animal.'] },
@@ -5613,7 +5634,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.122', b:'11/12 12:31' };
+const APP_VER = { v:'v1.123', b:'11/12 12:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -5842,7 +5863,7 @@ const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton
 for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = col => drawWeapon(r.evo, col); }
 WFAM.espadon = 'blade'; WFAM.arc = 'throw';
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
-RWDRAW.arc = col => { g.lineWidth = 3; g.strokeStyle = col('#8b5a2b'); g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(30, 44, 0, 84); g.stroke(); g.lineWidth = 1.3; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(0, 6); g.lineTo(0, 84); g.stroke(); g.strokeStyle = INK; };
+RWDRAW.arc = col => { g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12); };
 function sfx(k, w){
   if (!st || st.snd === false || quiet || skipNow) return;
   if (VIB[k] && navigator.vibrate && matchMedia('(pointer:coarse)').matches) { try { navigator.vibrate(VIB[k]); } catch (e) {} }
@@ -6004,7 +6025,7 @@ function describe(e){
   switch (e.k) {
     case 'melee': {
       const tg = e.tp != null && fs[1 - e.a] && fs[1 - e.a].pets[e.tp] ? `${petL(fs[1 - e.a].pets[e.tp].id)} de ${d}` : d;
-      let t = e.fast ? `${a} : Rafale sur ${d} (${e.hits.map(res).join(', ')})` : e.thr ? `${a} lance ${e.w === 'boomerang' ? 'un boomerang' : 'un shuriken'} sur ${tg} : ${res(e.hits[0])}` : `${a} frappe ${tg}${e.w ? ` (${esc(SK[e.w].n.toLowerCase())})` : ' (mains nues)'} : ${res(e.hits[0])}`;
+      let t = e.fast ? `${a} : Rafale sur ${d} (${e.hits.map(res).join(', ')})` : e.thr ? `${a} ${e.w === 'arc' ? 'tire une flèche' : 'lance ' + (e.w === 'boomerang' ? 'un boomerang' : 'un shuriken')} sur ${tg} : ${res(e.hits[0])}` : `${a} frappe ${tg}${e.w ? ` (${esc(SK[e.w].n.toLowerCase())})` : ' (mains nues)'} : ${res(e.hits[0])}`;
       if (e.c) t += ` · riposte de ${d} : ${res(e.c)}`;
       return [t, e.fast ? 'sp-tech' : ''];
     }
@@ -8025,7 +8046,7 @@ const WELC = () => [
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon. Bonne nouvelle : <b>une défaite contre lui ne compte pas</b> pour la retraite.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 6 bâtiments : salle, dortoir, armurerie, chenil, forge des sorts et reliquaire. Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
+  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 5 bâtiments : salle, dortoir, chenil, forge des sorts et reliquaire. Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
   ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé et 6 h sans jeton</b>.'],
   ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
