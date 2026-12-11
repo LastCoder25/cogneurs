@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.200</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.201</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2404,6 +2404,8 @@ function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk
 function makeRival(lvl, race){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
+  { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
+    for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; rivalReinc(b); return b;
 }
@@ -5953,7 +5955,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.200', b:'11/12 23:05' };
+const APP_VER = { v:'v1.201', b:'11/12 23:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
