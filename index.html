@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.175</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.176</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3269,6 +3269,7 @@ function shade(c, t){
   const A = hx(c), f = v => Math.round(clamp(t < 0 ? v*(1 + t) : v + (255 - v)*t, 0, 255)).toString(16).padStart(2,'0');
   return shC[key] = '#' + f(A[0]) + f(A[1]) + f(A[2]);
 }
+let ARMA = 0; // angle du bras qui tient l'arme (pour orienter l'arc)
 const RWDRAW = {
   r_clef(col){ rr(-3,16,6,50,3); g.fillStyle = col('#c9d3dc'); g.fill(); g.stroke(); g.beginPath(); g.arc(0,74,11,0.55,Math.PI*2 - 0.55); g.lineWidth = 7; g.stroke(); g.strokeStyle = col('#c9d3dc'); g.lineWidth = 4; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
   r_scie(col){ rr(-3,16,6,30,3); g.fillStyle = col('#7a4a1a'); g.fill(); g.stroke(); ell(0,58,17,17); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
@@ -4103,7 +4104,7 @@ function drawFighter(s, now){
     g.restore();
   };
   const arm = (x, a, front) => {
-    g.save(); g.translate(x, -92); g.rotate(-a);
+    g.save(); g.translate(x, -92); g.rotate(-a); ARMA = a;
     if (front && s.weapon) { g.save(); g.translate(0, 3); drawWeapon(s.weapon, col); g.restore(); }
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
@@ -5151,9 +5152,9 @@ async function strike(A, D, h, fast, e){
 }
 async function shootArrow(A, D, h, e){
   sfx('swing');
-  await tween(A, { arm:-2.1, lean:-0.12 }, 230); // l'arc se bande
-  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*16, y:hd.y - 32, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw');
-  tween(A, { arm:-1.7, lean:0.12 }, 120, 'in');
+  await tween(A, { arm:1.5, lean:-0.08 }, 230); // le bras vise, l'arc se bande
+  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw');
+  tween(A, { arm:1.4, lean:0.1 }, 120, 'in');
   const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
   p.ang = Math.atan2(ty - p.y, Math.abs(tx - p.x))*0.7;
   await tween(p, { x:tx, y:ty }, h.r === 'dodge' ? 360 : 260, 'lin');
@@ -5906,7 +5907,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.175', b:'11/12 18:25' };
+const APP_VER = { v:'v1.176', b:'11/12 18:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6136,7 +6137,7 @@ const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton
 for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = col => drawWeapon(r.evo, col); }
 WFAM.espadon = 'blade'; WFAM.arc = 'throw';
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
-RWDRAW.arc = col => { g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12); };
+RWDRAW.arc = col => { g.translate(0, 29); g.rotate(Math.PI/2*clamp((ARMA - 0.35)/1.2, 0, 1)); g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12); };
 function sfx(k, w){
   if (!st || st.snd === false || quiet || skipNow) return;
   if (VIB[k] && navigator.vibrate && matchMedia('(pointer:coarse)').matches) { try { navigator.vibrate(VIB[k]); } catch (e) {} }
