@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.120</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.121</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1478,6 +1478,26 @@ function lvText0(id, L){
 const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal
 const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri'], ONCE = ['meteore','temps','chaparde','cri'];
 for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
+// ---------- Évolutions de sorts (humain) : un sort niveau 3 peut évoluer en l'une de deux branches ----------
+// L'évolution remplace la carte de base (elle repart au niveau 1) et peut elle-même monter. Mêmes mécanismes que les fusions (FUSD).
+const EVOR = [
+  { id:'v_fournaise', evo:'feu',    n:'Fournaise',        rar:1, ev:'fire',  fx:'fire', c:6,   k:1.1,  bn:1, bm:2,   col:'#ff6a2f', ico:'🌋', d:'Un brasier plus dense : dégâts en hausse et brûlure deux fois plus forte.' },
+  { id:'v_nova',      evo:'feu',    n:'Nova solaire',     rar:2, ev:'bomb',  fx:'fire', c:5.5, k:1,    bn:1, sn:0.25, pets:[4, 8], col:'#ffb02e', ico:'🌞', d:'Une explosion de lumière : brûle, 25 % de chance d’assommer, et malmène les animaux.' },
+  { id:'v_glacier',   evo:'givre',  n:'Lance de glace',   rar:1, ev:'ice',   fx:'vamp', c:5.5, k:1,    fz:1, col:'#9fe3ff', ico:'🧊', d:'Un javelot de glace : gel garanti à chaque coup.' },
+  { id:'v_eclats',    evo:'givre',  n:'Éclats de givre',  rar:2, ev:'bomb',  fx:'vamp', c:7.5, k:1.3,  fzp:0.5, pets:[3, 6], col:'#7fd3ff', ico:'❄️', d:'Une gerbe d’éclats : gros dégâts, 50 % de chance de geler, et les animaux ne sont pas épargnés.' },
+  { id:'v_chaine',    evo:'eclair', n:'Foudre en chaîne', rar:1, ev:'bolt',  fx:'bolt', c:10.5, k:1.6, sn:0.2, col:'#fff08a', ico:'⚡', d:'La foudre rebondit : gros dégâts et 20 % de chance d’assommer.' },
+  { id:'v_orage',     evo:'eclair', n:'Orage',            rar:2, ev:'bolt',  fx:'fire', c:9,   k:1.4,  sn:0.45, pets:[4, 7], col:'#ffe66b', ico:'⛈️', d:'Un orage s’abat : 45 % de chance d’assommer, et les animaux sont touchés.' },
+  { id:'v_peste',     evo:'poison', n:'Peste verte',      rar:1, ev:'bomb',  fx:'tox',  c:4.8, k:0.8,  tx:1, tm:2, pets:[3, 6], col:'#8fd14a', ico:'🦠', d:'Un poison deux fois plus virulent, qui gagne aussi les animaux.' },
+  { id:'v_venin',     evo:'poison', n:'Venin vampire',    rar:2, ev:'bomb',  fx:'vamp', c:6,   k:1,    tx:1, tm:1.5, lh:0.3, col:'#b06aff', ico:'🧪', d:'Un venin qui nourrit : poison, et tu récupères 30 % des dégâts en vie.' },
+];
+const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 8; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
+for (const r of EVOR) { FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
+const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
+const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
+  if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null;
+  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV); if (!base) return null;
+  return EVOR.filter(r => r.evo === base).map(r => ({ t:'sk', id:r.id, rep:base }));
+};
 // ---------- Races jouables : chacune a ses propres cartes, sans croisement avec les autres ----------
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
@@ -1989,6 +2009,7 @@ function blocked(b, id){
   if (!okRace(raceOf(b), id)) return true;
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
+  if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
   if (v.need && !b.sk.includes(v.need)) return true;
   if (BOOST.includes(id)) {
     const n = b.sk.filter(s => BOOST.includes(s)).length;
@@ -2102,6 +2123,7 @@ function levelChoices(b, n = 2){
     else out.push(doubleStat(b));
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
+  { const ev = rnd() < 0.5 ? evoOffer(b) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   out.push(singleStat(b));
   RB = 0;
   return out.sort(() => rnd() - 0.5);
@@ -2122,8 +2144,8 @@ function cardInfo(o){
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
 }
-function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && b.sk.includes(c.b)) || (c.b === id && b.sk.includes(c.a))); }
-function activeCombos(b){ return COMBOS.filter(c => b.sk.includes(c.a) && b.sk.includes(c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => b.sk.includes(k)))); }
+function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
+function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
 function makeRival(lvl, race){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { const c = levelChoices(b, 2); apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
@@ -2150,7 +2172,7 @@ function simulate(A, B){
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
-  const has = (x,s) => x.f.sk.includes(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
@@ -2322,8 +2344,8 @@ function simulate(A, B){
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
       const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
-      const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
-      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
+      const fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
+      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ k:F0.ev, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
@@ -2406,7 +2428,7 @@ function simulateMelee(TA, TB){
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
   const ev = []; let pend = [];
-  const has = (x,s) => x.f.sk.includes(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const alive = side => F.filter(x => x.side === side && x.hp > 0);
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
@@ -2546,8 +2568,8 @@ function simulateMelee(TA, TB){
       push({ ...E, k:'smash', w, h:o });
     } else if (FUSD[move]) {
       const F0 = FUSD[move], v0 = (F0.c + spw(a)*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
-      const fz = al && !!F0.fz, sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
-      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d); if (tx) poison(a,d);
+      const fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
+      if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ ...E, k:F0.ev, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
@@ -5564,7 +5586,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.120', b:'11/12 09:57' };
+const APP_VER = { v:'v1.121', b:'11/12 12:03' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6309,7 +6331,7 @@ function histOverlay(b){
 }
 function ficheHtml(){
   const b = me(), combos = activeCombos(b), E = eff(b);
-  const near = COMBOS.filter(c => b.sk.includes(c.a) !== b.sk.includes(c.b)).map(c => ({ c, need:b.sk.includes(c.a) ? c.b : c.a }));
+  const near = COMBOS.filter(c => hasS(b.sk, c.a) !== hasS(b.sk, c.b)).map(c => ({ c, need:hasS(b.sk, c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
     ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${(cur && cur !== c.k) || (cur !== c.k && costumeWorn(c.k, b)) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
@@ -8310,7 +8332,7 @@ function synTags(id){
 }
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
-  for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
+  for (const tag of synTags(id)) { const own = b.sk.filter(x => x !== id && synTags(x).includes(tag)); if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (!SK[id].evo && ['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
   if (v.bst) { const n = v.bst.t === 'w' ? weaponsOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'] }[v.bst.t]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `Aucun ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'), sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) S.push(['ok', `Adapté à sa ${STATN[sk]}`]); else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
