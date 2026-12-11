@@ -1222,7 +1222,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.150</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.151</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1329,6 +1329,8 @@ const SK = {
   u_pluie:   { n:'Pluie de météores', k:'Ultime', ult:true, w:1.2, c:'#ff8a4a', d:'Le ciel s’abat sur l’adversaire : gros dégâts et brûlure.' },
   u_phenix:  { n:'Souffle du phénix', k:'Ultime', ult:true, w:1.2, c:'#ff7a3c', d:'Tu te soignes de 14 % de ta vie et tu embrases l’adversaire.' },
   u_mur:     { n:'Mur de fer', k:'Ultime', ult:true, w:3, c:'#b8c4d2', d:'Pendant 2 tours, tu subis 40 % de dégâts en moins.' },
+  syn2:      { n:'Lien de meute', k:'Animal', w:2, rar:3, syn:2, c:'#5fd068', d:'Avec 2 familiers ou plus : chaque familier gagne +12 % de PV et de dégâts par autre familier actif (jusqu’à +24 %). Ne tombe que dans le donjon des animaux, si tu as au moins 2 familiers.' },
+  syn3:      { n:'Hurlement du chef', k:'Animal', w:0.5, rar:4, syn:3, c:'#f2b33d', d:'Avec 3 familiers actifs : tous tes familiers gagnent +25 % de PV et de dégâts. Légendaire : une seule fois, dans le donjon des animaux, si tu as 3 familiers.' },
   u_meute:   { n:'Charge de la meute', k:'Ultime', ult:true, w:1.2, c:'#d79a5a', needPet:true, d:'Tous tes animaux attaquent deux fois de suite.' },
   u_zero:    { n:'Zéro absolu', k:'Ultime', ult:true, w:1.2, c:'#7fd3ff', d:'Dégâts de givre : l’adversaire est gelé (et figé plus longtemps aux niveaux supérieurs).' },
   u_fureur:  { n:'Fureur sanguinaire', k:'Ultime', ult:true, w:3, c:'#ff5a5a', d:'2 tours : dégâts +35 % et 30 % de vol de vie.' },
@@ -1345,7 +1347,7 @@ const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥
   pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poings:'👊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
-  biche:'🦌', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
+  biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);
 // Chance d'une rareté à chaque tirage (puis, dans la rareté, selon le poids de chaque objet)
 const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
@@ -1426,11 +1428,15 @@ function beteOffers(b, L, offers){
   const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[L - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
   const draw = ex => { const P = pool.filter(id => !ex.has(id)); for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = P.filter(id => rarOf(id) === u); if (C.length) { let q = rnd()*C.reduce((a, k) => a + (SK[k].w || 1), 0); for (const k of C) { q -= SK[k].w || 1; if (q <= 0) return k; } return C[0]; } } return P[0] || null; };
   const ex = new Set(), a = draw(ex); if (a) { ex.add(a); offers[0] = { t:'sk', id:a, lv:petStart(b) }; }
+  { const n = petsOf(b).length; // cartes de meute : seulement avec 2 puis 3 familiers actifs, une seule fois chacune
+    if (n >= 3 && !b.sk.includes('syn3') && rnd() < 0.2) { offers[1] = { t:'sk', id:'syn3' }; return; }
+    if (n >= 2 && !b.sk.includes('syn2') && rnd() < 0.35) { offers[1] = { t:'sk', id:'syn2' }; return; } }
   const up = petsOf(b).filter(id => lvOf(b, id) < MAXLV);
   if (up.length && rnd() < 0.65) { const q = pick(up); offers[1] = { t:'up', id:q, from:lvOf(b, q), to:lvOf(b, q) + 1 }; }
   else { const c = draw(ex); if (c) offers[1] = { t:'sk', id:c, lv:petStart(b) }; }
 }
-const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3)); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb, ph:+(PSH.h[r]*m*ro.h*pm.h*cb*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*100).toFixed(1) }; };
+const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3))
+  const np = petsOf(f).length, sy = (f.sk.includes('syn2') && np >= 2 ? 1 + 0.12*(np - 1) : 1)*(f.sk.includes('syn3') && np >= 3 ? 1.25 : 1); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb*sy), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb*sy, ph:+(PSH.h[r]*m*ro.h*pm.h*cb*sy*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*sy*100).toFixed(1) }; };
 // statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
 function petStats(b, id, L){
   const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), h0 = petHp(b, id);
@@ -2172,6 +2178,7 @@ function blocked(b, id){
   if (b.sk.includes(id)) return true;
   if (!okRace(raceOf(b), id)) return true;
   if (isPet(id) && !DUNOK && (MKC || (st.roster && st.roster.includes(b)))) return true; // les familiers de tes cogneurs ne viennent que du donjon des animaux (les adversaires gardent les cartes)
+  if (v.syn) return true; // cartes de meute : seulement par le coffre du donjon des animaux
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
@@ -5853,7 +5860,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.150', b:'11/12 16:15' };
+const APP_VER = { v:'v1.151', b:'11/12 16:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
