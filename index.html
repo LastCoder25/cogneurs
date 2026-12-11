@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.129</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.130</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1344,15 +1344,27 @@ const PFORM = { A:{ chass:['Chasseur', 'Mord plus fort (+20 % de dégâts).'], h
   S:{ soign:['Soigneur', 'Te soigne de 4 % de tes PV à chaque coup qu’il porte.'], meneur:['Meneur', '+1 Force (ou Magie) et +1 Agilité pour toi, et les autres animaux mordent 15 % plus fort.'] } };
 const PFNAME = { chien:['Molosse', 'Lévrier'], chien3:['Loup alpha', 'Loup de meute'], panthere:['Panthère noire', 'Panthère rôdeuse'], chien2:['Bouquetin', 'Bouc bélier'], ours:['Ours des cavernes', 'Ours enragé'], grizzly:['Grizzly colossal', 'Grizzly furieux'], chat:['Chat de temple', 'Lynx'], biche:['Biche blanche', 'Cerf royal'] };
 const petForms = id => PFORM[PETROLE[id]] || null;
-const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f); return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${pe.af ? ' II' : ''}`; };
-const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
-const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1;
+const PSIG = { A:{ a:['Curée', 'Dégâts doublés sur une cible sous 25 % de vie.'], b:['Traque', '+15 % de dégâts et saignements plus longs.'] },
+  D:{ a:['Mur', 'Intercepte encore 15 % de coups en plus.'], b:['Représailles', 'Renvoie 30 % des dégâts interceptés.'] },
+  S:{ a:['Lien vital', 'Les soins du familier sont doublés.'], b:['Ralliement', 'Les autres animaux mordent 30 % plus fort.'] } };
+const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.'], D:['Colosse ancien', '+20 % de PV et +10 % d’interception (plafond 50 %).'], S:['Esprit gardien', 'Soins et renforts ×1,5.'] };
+const PSTEP = [['f', 8], ['af', 25], ['e', 45], ['s', 70], ['ap', 95]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
+const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
+const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
+const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
   if (pe.f === 'chass') m.d = 1 + 0.2*a; else if (pe.f === 'harc') { m.d = 0.85 + (pe.af ? 0.1 : 0); m.spd = 2*a; m.bleed = 1 + (pe.af ? 1 : 0); }
   else if (pe.f === 'remp') { m.h = 1 + 0.25*a; m.gb = 0.1*a; } else if (pe.f === 'belier') { m.d = 1 + 0.6*a; m.stun = 0.15*a; }
   else if (pe.f === 'soign') m.heal = 0.04*a; else m.lead = a;
-  return m; };
-const petOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = b.pevo && b.pevo[id];
-  if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); if (!pe.af && b.lvl >= 25) return [{ t:'pev', id, step:'af', v:1, pe }]; } return null; };
+  if (pe.e) m.el = pe.e;
+  if (pe.s === 'a') { if (ro === 'A') m.cur = true; else if (ro === 'D') m.gb += 0.15; else m.heal = (m.heal || 0.03)*2; }
+  if (pe.s === 'b') { if (ro === 'A') { m.d *= 1.15; m.bleed += 1; } else if (ro === 'D') m.rep = 0.3; else m.lead = Math.max(m.lead, 1) + 0.5; }
+  if (pe.ap) { if (ro === 'A') { m.d *= 1.25; m.bleed = Math.max(m.bleed, 1); } else if (ro === 'D') { m.h *= 1.2; m.gb += 0.1; } else { m.heal *= 1.5; m.lead *= 1.5; } }
+  m.gb = Math.min(0.5, m.gb); return m; };
+const petOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
+  if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
+  if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
+  if (k === 'e') { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EVOB; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
+  if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
 const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d, ph:+(PSH.h[r]*m*ro.h*pm.h*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*100).toFixed(1) }; };
 // statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
 function petStats(b, id, L){
@@ -1435,7 +1447,21 @@ const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux m
 const wlv = (f, w) => { const L = lvOf(f, w) - 1; return SK[w] && SK[w].two ? L*0.4 : L; }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
-const upv = (b, id) => UPG[id][lvOf(b, id) - 1];
+// Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
+const QEVO = {
+  pierre:{ fer:{ n:'Peau de fer', d:'Dégâts subis encore réduits, mais −1 Vitesse.', v:(v, af) => v*(af ? 0.89 : 0.92), st:{ spd:-1 } }, ecorce:{ n:'Écorce', d:'Un peu moins de protection, mais régénère 2 % de PV à chaque action.', v:(v, af) => v + (af ? 0.06 : 0.07), regen:0.02 } },
+  acro:{ danseur:{ n:'Danseur', d:'Après une esquive, ton coup suivant frappe 30 % plus fort.', v:v => v, dnc:0.3 }, funambule:{ n:'Funambule', d:'+5 % d’esquive.', v:(v, af) => v + (af ? 0.07 : 0.05) } },
+  rage:{ froide:{ n:'Fureur froide', d:'Se déclenche plus tôt (sous 50 % de vie), un peu moins fort.', v:(v, af) => 1 + (v - 1)*(af ? 0.9 : 0.8), thr:0.5 }, berserk:{ n:'Berserk', d:'Se déclenche sous 25 % de vie, bien plus fort.', v:(v, af) => 1 + (v - 1)*(af ? 1.45 : 1.3), thr:0.25 } },
+  bouclier:{ pavois:{ n:'Pavois', d:'+5 % de blocage, mais −1 Vitesse.', v:(v, af) => v + (af ? 0.07 : 0.05), st:{ spd:-1 } }, ronde:{ n:'Rondache', d:'Blocage un peu plus faible ; un coup bloqué peut déclencher une riposte (40 %).', v:(v, af) => v - (af ? 0.03 : 0.05), rip:0.4 } },
+  vampire:{ sangsue:{ n:'Sangsue', d:'Vol de vie accru (+8 %).', v:(v, af) => v + (af ? 0.11 : 0.08) }, calice:{ n:'Calice', d:'Vol de vie réduit, mais +1 Force.', v:(v, af) => v*(af ? 0.85 : 0.8), st:{ str:1 } } },
+  pyro:{ incendiaire:{ n:'Incendiaire', d:'Enflamme plus souvent (+10 %).', v:(v, af) => v + (af ? 0.13 : 0.1) }, braise:{ n:'Braise', d:'Enflamme un peu moins souvent, mais la brûlure est 50 % plus forte.', v:(v, af) => v - 0.05, bm:1.5 } } };
+const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && QEVO[id][q.f] ? QEVO[id][q.f] : null; };
+const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
+const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
+const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
+const qOffer = b => { if (raceOf(b) !== 'humain' || b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
+  if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 25) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f]; return q ? q.v(v, b.qevo[id].af) : v; };
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v; }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(SK[w].dmg*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
@@ -2198,7 +2224,7 @@ function levelChoices(b, n = 2){
     else out.push(doubleStat(b));
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b)) : (petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
+  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b)) : (qOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   out.push(singleStat(b));
   RB = 0;
   return out.sort(() => rnd() - 0.5);
@@ -2206,8 +2232,9 @@ function levelChoices(b, n = 2){
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
-    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; }
+    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.qevo) delete b.qevo[o.rep]; }
   if (o.t === 'sk') { b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
+  else if (o.t === 'qev') { b.qevo = Object.assign({}, b.qevo); b.qevo[o.id] = Object.assign({}, b.qevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'pev') { b.pevo = Object.assign({}, b.pevo); b.pevo[o.id] = Object.assign({}, b.pevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'tev') { b.timb = Object.assign({}, b.timb); b.timb[o.id] = Object.assign({}, b.timb[o.id], { [o.step]:o.v }); }
   else if (o.t === 'up') { b.lv = b.lv || {}; b.lv[o.id] = o.to; if (o.id === 'regen' && b.fights != null) b.fights += 1; }
@@ -2217,7 +2244,13 @@ function apply(b, o){
 }
 function cardInfo(o){
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? `${wLine(o.id)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : o.lv ? o.lv + 1 : rarOf(o.id) }; }
-  if (o.t === 'pev') { const v = SK[o.id], F = PFORM[PETROLE[o.id]], pe = o.pe || {}; if (o.step === 'f') return { k:`${v.k} · évolution`, n:petName(o.id, { f:o.v }), d:`${F[o.v][0]} : ${F[o.v][1]}`, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${petName(o.id, pe)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
+  if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
+  if (o.t === 'pev') { const v = SK[o.id], ro = PETROLE[o.id], F = PFORM[ro], pe = o.pe || {}, kk = `${v.k} · évolution`;
+    if (o.step === 'f') return { k:kk, n:petName(o.id, { f:o.v }), d:`${F[o.v][0]} : ${F[o.v][1]}`, c:v.c, r:2 };
+    if (o.step === 'af') return { k:kk, n:`${petName(o.id, pe)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true };
+    if (o.step === 'e') { const E = ELEM[o.v]; return { k:kk, n:`${petName(o.id, pe)} ${E.ic} ${E.n}`, d:`Ses coups portent l’élément ${E.n} : ${o.v === 'feu' ? 'brûlure' : o.v === 'poison' ? 'poison' : o.v === 'givre' ? 'gel' : 'étourdissement'}.`, c:E.c, r:2, up:true }; }
+    if (o.step === 's') { const sg = PSIG[ro][o.v]; return { k:kk, n:`${petName(o.id, pe)} · ${sg[0]}`, d:`Signature : ${sg[1]}`, c:pe.e ? ELEM[pe.e].c : v.c, r:3, up:true }; }
+    return { k:kk, n:`${petName(o.id, pe)} · ${PAPEX[ro][0]}`, d:`Apex : ${PAPEX[ro][1]}`, c:pe.e ? ELEM[pe.e].c : v.c, r:4, up:true }; }
   if (o.t === 'tev') { const v = SK[o.id], te = o.te || {}; let nm, d, r = 2; const kk = `${v.k} · évolution`;
     if (o.step === 'f') { nm = `${v.n} ${TFORM[o.id][o.v][0].toLowerCase()}`; d = TFORM[o.id][o.v][1]; r = 2; }
     else if (o.step === 'af') { nm = `${techName(o.id, te)} · affinage`; d = 'La forme gagne en puissance (plus de dégâts, de touches ou de portée).'; r = 2; }
@@ -2275,7 +2308,7 @@ function simulate(A, B){
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0,
-      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = petHp(f, id) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1)) + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed }; }) };
+      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = petHp(f, id) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1)) + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
@@ -2295,6 +2328,7 @@ function simulate(A, B){
       if ((PBEH[p.id] || p.id) === 'biche' && p.lv >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
     }
     { const ld = x.pets.reduce((q, p) => Math.max(q, petMod(x.f, p.id).lead), 0); if (ld) { x.s[isArc(x.f) ? 'mag' : 'str'] += Math.ceil(ld); x.s.agi += Math.ceil(ld); for (const p of x.pets) if (!petMod(x.f, p.id).lead) p.dmg *= 1 + 0.15*ld; } }
+    for (const id of Object.keys(x.f.qevo || {})) { const q = x.f.sk.includes(id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
     if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
   }
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
@@ -2318,7 +2352,7 @@ function simulate(A, B){
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -2326,21 +2360,22 @@ function simulate(A, B){
   };
   const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : has(a,'poings') ? U(a,'poings') : 0);
   function hit(a, d, m, w, o = {}){
+    if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null;
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) - ((w && SK[w].acc || 0) + (w ? 0.03*wlv(a.f, w) : 0)), 0.03, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
-      if (rnd() < dodge) { addCh(d, UCH.avoid); return { r:'dodge' }; }
+      if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
-      if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { gd.hp = Math.max(0, gd.hp - Math.max(1, Math.round(base(a,w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1)))); return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
+      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
-    if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d); r.burn = true; }
+    if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
     let stc = W && W.stun || 0;
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
@@ -2388,9 +2423,9 @@ function simulate(A, B){
       let h;
       if (rnd() < clamp(0.06 + (d.s.agi - p.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0), 0.03, 0.45)) h = { r:'dodge' };
       else if (rnd() < parry(d)) h = { r:'block' };
-      else h = { r:'hit', dmg:hurt(d, p.dmg*pimbM(F[p.side].f, p.id)*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak, p), crit:false };
+      else h = { r:'hit', dmg:hurt(d, p.dmg*(p.cur && d.hp < d.max*0.25 ? 2 : 1)*pimbM(F[p.side].f, p.id)*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak, p), crit:false };
       const ow = F[p.side];
-      { const pi = ow.f && ow.f.pimb && ow.f.pimb[p.id]; if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { d.frozen = true; h.frz = true; } else { d.stun = true; h.stun = true; } } } }
+      { const pi = (ow.f && ow.f.pimb && ow.f.pimb[p.id]) || (p.el ? { e:p.el, l:1 } : null); if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { d.frozen = true; h.frz = true; } else { d.stun = true; h.stun = true; } } } }
       if (PETROLE[p.id] === 'A' && p.lv >= 2 && h.r === 'hit' && d.hp > 0) { d.tox = Math.max(d.tox, p.lv === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(p.dmg*0.25))); h.tox = h.bleed = true; }
       if (h.r === 'hit' && d.hp > 0 && p.stun && !d.stun && rnd() < p.stun) { d.stun = true; h.stun = true; }
       if (h.r === 'hit' && p.heal && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*p.heal)); if (v > 0) { ow.hp += v; h.pheal = (h.pheal || 0) + v; } }
@@ -2404,6 +2439,7 @@ function simulate(A, B){
     const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
     if (a.tox > 0) { a.tox--; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
+    { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; push({ k:'frozen', t:a.i }); continue; }
     if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
     if (a.net) { a.net--; push({ k:'netted', t:a.i }); continue; }
@@ -2545,6 +2581,7 @@ function simulateMelee(TA, TB){
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
     for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, (SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, id).d)*(1 + bstP(x.f, 'm'))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
+    for (const id of Object.keys(x.f.qevo || {})) { const q = x.f.sk.includes(id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
   const ev = []; let pend = [];
@@ -2578,7 +2615,7 @@ function simulateMelee(TA, TB){
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo : 1; return w; };
   const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? SK[d.cur].parry || 0 : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*0.4) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -2586,20 +2623,21 @@ function simulateMelee(TA, TB){
   };
   const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : has(a,'poings') ? U(a,'poings') : 0);
   function hit(a, d, m, w, o = {}){
+    if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null;
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) - ((w && SK[w].acc || 0) + (w ? 0.03*wlv(a.f, w) : 0)), 0.03, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
-      if (rnd() < dodge) { addCh(d, UCH.avoid); return { r:'dodge' }; }
+      if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       if (d.pl.D >= 2 && rnd() < (d.pl.D === 3 ? 0.2 : 0.14)) { addCh(d, UCH.avoid); return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
-    if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d); r.burn = true; }
+    if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
     let stc = W && W.stun || 0;
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
@@ -2637,6 +2675,7 @@ function simulateMelee(TA, TB){
     const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
     if (a.tox > 0) { a.tox--; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
+    { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; push({ k:'frozen', t:a.i }); continue; }
     if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
     if (a.net) { a.net--; push({ k:'netted', t:a.i }); continue; }
@@ -5713,7 +5752,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk);
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk);
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
   }
@@ -5737,7 +5776,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.129', b:'11/12 13:38' };
+const APP_VER = { v:'v1.130', b:'11/12 13:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6171,7 +6210,7 @@ logHook = e => {
 };
 
 // ---------- morceaux d'interface ----------
-const chip = (id, lv, f) => SK[id] ? `<span class="chip r${rarOf(id)}" title="${RAR[rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : SK[id].n)}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
+const chip = (id, lv, f) => SK[id] ? `<span class="chip r${rarOf(id)}" title="${RAR[rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : f && f.qevo && f.qevo[id] ? qName(id, f.qevo[id]) : SK[id].n)}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
 function meter(v, max, c){ return `<div class="meter"><i style="width:${clamp(v/max*100,4,100)}%;background:${c}"></i></div>`; }
 const dots = n => `<span class="dots" title="Défaites d’affilée : ${n} sur ${RETN}">${[0,1,2,3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function portrait(c, b, k){
@@ -6441,7 +6480,7 @@ function skTipHtml(b, id){
     ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
     ${avg ? `<p class="kfoot">≈ : valeur moyenne, chaque coup varie un peu. Avant la défense de l’adversaire (Peau de pierre, esquive…).</p>` : ''}`;
 }
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id), maxLv(id))}</span>` : ''}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl">${stars(lvOf(me(), id), maxLv(id))}</span>` : ''}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -8525,7 +8564,7 @@ function sageHtml(b){
   return `<div class="sage"><button type="button" id="sage" ${used ? 'disabled' : ''}>🧙 Consulter le vieux maître</button><span class="small dim">${used ? 'Revient demain.' : 'Estime le potentiel de chaque carte (1×/jour).'}</span></div>`;
 }
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
-const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function potDelta(b, o){
   const c = potClone(b);
   apply(c, o); return potential(c) - potential(b);
@@ -8661,7 +8700,7 @@ function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');
   burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); ring(s.x, GY, 150, '#f2b33d', 8, 600); banner('Niveau ' + me().lvl);
   hint.textContent = 'Niveau supérieur : choisis une carte';
-  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' ? cardInfo(o).r : -1));
+  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' || o.t === 'qev' ? cardInfo(o).r : -1));
   if (top >= 2) { sfx('rare');
     const R = RAR[top]; setTimeout(() => banner(top === 4 ? 'Carte légendaire !' : top === 3 ? 'Carte épique !' : 'Carte rare !', R.c), 700);
     screenFlash(R.c, top === 4 ? 0.55 : 0.3); shake(top === 4 ? 0.8 : 0.4);
@@ -8764,14 +8803,14 @@ async function sbSession(){
   if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
   return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
 }
-const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
 // Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
 function cleanFoe(c){
   const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
   const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
   const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
   const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
-  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cleanTimb(c.timb), pevo:cleanPevo(c.pevo),
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cleanTimb(c.timb), pevo:cleanPevo(c.pevo), qevo:cleanQevo(c.qevo),
     w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
     look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
 }
