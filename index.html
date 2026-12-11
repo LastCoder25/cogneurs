@@ -1224,7 +1224,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.163</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.164</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5900,7 +5900,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.163', b:'11/12 17:40' };
+const APP_VER = { v:'v1.164', b:'11/12 17:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7320,7 +7320,8 @@ function ruled(f, r){
   return c;
 }
 const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend feu` : ''}${e.tx ? `, ${d} est empoisonné` : ''}${e.sn ? `, ${d} est assommé` : ''}`;
-const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : ''].filter(Boolean).join(' · ');
+const tbTitle = k => 'Tombeur : ' + TWBOSS[(k - 1) % 10];
+const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : '', h.tw && h.tw.boss ? `🏅 ${tbTitle(h.tw.boss)}` : ''].filter(Boolean).join(' · ');
 function friendHtml(){
   const can = !busy && me() && !me().pending;
   return `<details class="box"><summary>Défier le cogneur d’un ami</summary>
@@ -7926,7 +7927,7 @@ async function playTower(b){
     if (!win) { lost = foe; F--; break; }
     const r = twRen(F), gx0 = Math.min(10, xpGain(b, foe, true)); ren += r; xp += gx0; addRen(r, 'la Tour');
     log.push(`Étage ${F} : ${esc(foe.name)}${twBoss(F) ? ' (boss)' : ''} battu`); b.tw.best = Math.max(b.tw.best, F);
-    if (twBoss(F) && b.tw.boss < F/10) b.tw.boss = F/10;
+    if (twBoss(F) && b.tw.boss < F/10) { b.tw.boss = F/10; const bx = lvXp(b, 1.5); xp += bx; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé, +${bx} XP`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
     save(); await wait(300);
     if (!(await twAsk(b, F, r, foe))) break;
   }
