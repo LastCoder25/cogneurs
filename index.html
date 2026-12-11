@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.124</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.125</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1423,7 +1423,8 @@ const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 const upv = (b, id) => UPG[id][lvOf(b, id) - 1];
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v; }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
-const wDmg = (b, w) => (SK[w].dmg + 2*wlv(b, w) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w')); // + 1 dégât tous les 8 niveaux du cogneur
+const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(SK[w].dmg*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
+const wDmg = (b, w) => (SK[w].dmg + wMid(b, w) + 2*wlv(b, w) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w')); // + 1 dégât tous les 8 niveaux du cogneur
 const stars = (L, M = MAXLV) => `${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
@@ -1435,7 +1436,7 @@ function lvText(id, L){
 function lvText0(id, L){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
-  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => +(x*q).toFixed(1); return `+${+(SK[id].dmg + 2*(L - 1)*q).toFixed(1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
+  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => +(x*q).toFixed(1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
   if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
   if (PETROLE[id]) {
@@ -5634,7 +5635,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.124', b:'11/12 12:55' };
+const APP_VER = { v:'v1.125', b:'11/12 13:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6318,7 +6319,7 @@ function skCalc(b, id){
       if (has('feu')) L.push(['Renaissance ardente', `6 + ${SP} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
     default:
       if (isWpn(id)) { const W = SK[id];
-        if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg} + 2 × ${lvl - 1} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
+        if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
         L.push(['Dégâts par coup', hitTxt(id), `≈ ${r(hitD(id))}`], ['Rythme', `${tempoW(W.tempo)} (×${fr(W.tempo, 2)} sur le temps d’attaque)`, '']);
         L.push(['Critique', `8 % + ${E.agi} Agilité × 1,2 %${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + E.agi*0.012 + (W.crit || 0))*100, 1)} %`]);
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 25 % Bouclier' : '12 %', has('bouclier') ? '37 %' : '12 %']);
