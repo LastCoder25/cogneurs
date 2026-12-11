@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.131</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.132</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2238,7 +2238,7 @@ function blendRival(a, c){
 function xpGain(b, foe, win){
   const d = foe.lvl - b.lvl;
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
-    return g + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0); }
+    return g + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0) + (sl >= 6 && d >= 0 ? 1 : 0); }
   const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + (sl >= 4 && d >= 1 ? 1 : 0);
 }
 // Passage de niveau : une carte récompense tirée selon sa rareté (+1/+1 si déjà possédée)
@@ -5579,7 +5579,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau automatiques.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
-  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 5 bâtiments : salle, dortoir, chenil, forge des sorts et reliquaire.'],
+  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 7 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie et salle des trophées.'],
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
@@ -5592,8 +5592,9 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],
   [15, 'champ', 'Championnat du mois', 'Le dernier jour du mois : 64 cogneurs, un titre de champion.'],
   [20, 'boss', 'Défi du vieux maître', 'Le premier vendredi du mois, affronte le vieux maître en personne.'],
-  [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (5 points).'],
-  [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (6 points).'],
+  [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (4 points).'],
+  [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (5 points).'],
+  [40, 'dom6', 'Domaine : bâtiments niveau 6', 'Quatre bâtiments (salle, dortoir, reliquaire, trophées) peuvent monter jusqu’au niveau 6 (6 points).'],
   [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
 ];
 for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place dans l’écurie`, `Tu peux avoir ${n} cogneurs en même temps.`]);
@@ -5602,21 +5603,24 @@ UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
-  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
-  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
+  { k:'sal', mx:6, ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP de plus.'] },
+  { k:'dor', mx:6, ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.', '+6 jetons maximum (12) : +6 combats par jour pour une visite quotidienne.'] },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
-  { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
+  { k:'rel', mx:6, ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.', 'Encore plus de cartes rares ou mieux, et plus de légendaires.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent au niveau 3 au lieu de 2.', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
+  { k:'inf', ac:'#ff7a9a', i:'🩹', n:'Infirmerie', d:['Dans les donjons, tu récupères +5 % de PV entre deux salles.', '+10 % de PV entre deux salles.', '+15 % de PV entre deux salles.', '+20 % de PV entre deux salles.', '+25 % de PV entre deux salles.'] },
+  { k:'tro', mx:6, ac:'#e8c14a', i:'🏆', n:'Salle des trophées', d:['+6 % de Renommée gagnée.', '+12 % de Renommée gagnée.', '+18 % de Renommée gagnée.', '+24 % de Renommée gagnée.', '+30 % de Renommée gagnée.', '+36 % de Renommée gagnée.'] },
 ];
-const domCost = n => n + 1; // niveau n : n + 1 points
-const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3;
+const domCost = n => n; // niveau n : n points (1, 2, 3…)
+const domMax = () => unl('dom6') ? 6 : unl('dom5') ? 5 : unl('dom4') ? 4 : 3;
+const domMaxOf = d => Math.min(d.mx || 5, domMax());
 const domLv = k => (unl('domaine') && st.dom && st.dom[k]) || 0;
 const DOMCD = 24*3600*1000; // délai entre deux « tout reprendre » : on ne jongle pas avec les points d'un bâtiment à l'autre
 const domResetWait = () => { const left = (st.domRs || 0) + DOMCD - Date.now(); if (st.test || left <= 0) return ''; const m = Math.ceil(left/60000); return m >= 60 ? `${Math.floor(m/60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 const domSpent = () => DOM.reduce((a, d) => { let c = 0; for (let n = 1; n <= ((st.dom && st.dom[d.k]) || 0); n++) c += domCost(n); return a + c; }, 0);
 const domTot = () => Math.max(0, tLv() - 4) + 2*chapDone();
 const domPts = () => domTot() - domSpent();
-const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMax() && domPts() >= domCost(l + 1); });
+const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMaxOf(d) && domPts() >= domCost(l + 1); });
 const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id = wpick(minT, race); if (test(id)) return id; } return null; };
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
 for (const [k, n] of [['equipe', 3], ['melee', 5], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n + 2) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
@@ -5666,7 +5670,7 @@ const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], 
 let renLog = [], renUps = [];
 function syncM(){ const m = unl('maitre'); if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); } }
 function addRen(v, why){
-  v = Math.round(v); if (!(v > 0)) return 0;
+  v = Math.round(v*(1 + 0.06*domLv('tro'))); if (!(v > 0)) return 0;
   const n0 = tLv(); st.ren = (st.ren || 0) + v; renLog.push([v, why]);
   for (let n = n0 + 1, n1 = tLv(); n <= n1; n++) renUps.push(n);
   syncM(); return v;
@@ -5817,7 +5821,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.131', b:'11/12 14:02' };
+const APP_VER = { v:'v1.132', b:'11/12 14:06' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7677,7 +7681,7 @@ function dunEst(dk, b, L){
   if (DUNEST.size > 200) DUNEST.clear();
   const foes = dunFoes(dk, b, L), mx = maxHp(b), orig = Math.random; let w = 0;
   try { for (let t = 0; t < DUNESTN; t++) { Math.random = seeded(hash('dest' + dk.k + b.name + ':' + t)); let hp = mx, ok = true;
-    let uc0 = 0; for (const f of foes) { const e = simulate(Object.assign({}, b, { hpNow:hp, ucNow:uc0 }), f).at(-1); if (e.win !== 0) { ok = false; break; } uc0 = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + DUNP.reg*mx))); }
+    let uc0 = 0; for (const f of foes) { const e = simulate(Object.assign({}, b, { hpNow:hp, ucNow:uc0 }), f).at(-1); if (e.win !== 0) { ok = false; break; } uc0 = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); }
     if (ok) w++; } } finally { Math.random = orig; }
   const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Équilibré', 'Facile'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
   DUNEST.set(key, v); return v;
@@ -7728,7 +7732,7 @@ async function playDungeon(dk){
     fhAdd(b, { k:'t', t:dk.n, l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
-    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + DUNP.reg*mx))); addRen(b.lvl*0.4, 'donjon'); xp += lvXp(b, 0.04);
+    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4, 'donjon'); xp += lvXp(b, 0.04);
     await wait(700);
   }
   const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
@@ -7861,11 +7865,11 @@ function domHtml(){
   const pts = domPts(), tot = domTot();
   return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🏰</span><p class="small" style="margin:0">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé.<br>Passer un bâtiment au niveau N coûte N + 1 points. <b>Tu peux tout reprendre, gratuitement, une fois toutes les 24 h.</b></p></div>
     <div class="dompts"><span class="dpn">${pts}</span><span class="dpl">point${pts > 1 ? 's' : ''} de Domaine<small>${tot - pts} dépensé${tot - pts > 1 ? 's' : ''} sur ${tot}</small></span></div>
-    <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMax() ? domCost(L + 1) : 0;
-      const mx = domMax(), full = L >= mx;
+    <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMaxOf(d) ? domCost(L + 1) : 0;
+      const mx = domMaxOf(d), full = L >= mx;
       return `<div class="domc${L ? ' has' : ''}" style="--ac:${d.ac}"><div class="dhd"><span class="dic" aria-hidden="true">${d.i}</span><div class="dtx"><b>${d.n}</b><span class="dseg" role="img" aria-label="niveau ${L} sur ${mx}">${Array.from({ length: mx }, (_, j) => `<i${j < L ? ' class="on"' : ''}></i>`).join('')}</span></div><span class="dlv">${L ? `niv. ${L}` : 'à construire'}</span></div>
         ${L ? `<p class="dcur small"><b>Actuel</b> ${d.d[L - 1]}</p>` : ''}
-        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pts</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? (() => { const F = st.roster.map(x => [x.name, fuseOpts(x).can.length]).filter(z => z[1]), n = F.reduce((t, z) => t + z[1], 0); return `<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge${n ? ` <span class="fbadge" aria-label="${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''}">${n}</span>` : ''}</button>${n ? `<p class="small dim fbl" style="margin:4px 0 0">${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''} : ${F.slice().sort((p, q) => q[1] - p[1]).slice(0, 4).map(z => `${esc(z[0])} <b>${z[1]}</b>`).join(' · ')}${F.length > 4 ? ` · +${F.length - 4} autre${F.length > 5 ? 's' : ''}` : ''}</p>` : ''}`; })() : ''}</div>`; }).join('')}</div>
+        ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pt${c > 1 ? "s" : ""}</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? (() => { const F = st.roster.map(x => [x.name, fuseOpts(x).can.length]).filter(z => z[1]), n = F.reduce((t, z) => t + z[1], 0); return `<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge${n ? ` <span class="fbadge" aria-label="${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''}">${n}</span>` : ''}</button>${n ? `<p class="small dim fbl" style="margin:4px 0 0">${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''} : ${F.slice().sort((p, q) => q[1] - p[1]).slice(0, 4).map(z => `${esc(z[0])} <b>${z[1]}</b>`).join(' · ')}${F.length > 4 ? ` · +${F.length - 4} autre${F.length > 5 ? 's' : ''}` : ''}</p>` : ''}`; })() : ''}</div>`; }).join('')}</div>
     ${domSpent() ? (() => { const w = domResetWait(); return `<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button type="button" id="domreset" ${w ? 'disabled' : ''}>${w ? `↺ Reprise possible dans ${w}` : '↺ Tout reprendre (gratuit)'}</button>${w ? '' : '<span class="small dim">Une fois toutes les 24 h.</span>'}</div>`; })() : ''}`;
 }
 function fuseDo(b, r){
@@ -8249,7 +8253,7 @@ const WELC = () => [
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Un rival juré, un peu plus fort que ton cogneur, t’attend dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon. Bonne nouvelle : <b>une défaite contre lui ne compte pas</b> pour la retraite.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
-  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 5 bâtiments : salle, dortoir, chenil, forge des sorts et reliquaire. Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
+  ['🏰', 'Le domaine', 'À partir du <b>niveau d’entraîneur 5</b> (🎖️ en haut à droite), le bouton <b>Domaine</b> de la barre du bas te laisse dépenser tes points de Domaine dans 7 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie et salle des trophées. Pas de panique : tu peux tout reprendre pour choisir autrement (une fois toutes les 24 h).'],
   ['🔥', 'La Forge des sorts', 'Dans le Domaine, la forge <b>fusionne les cartes d’un même cogneur</b> : deux sorts en un (Tornade + Boule de feu), une arme ou un animal imprégné d’un élément (Épée + Feu : elle brûle). Plus la forge monte, plus les cartes rares sont permises. Défusionner est gratuit.'],
   ['🕳️', 'Les Donjons', 'Chaque jour, <b>une clé par cogneur et par donjon</b>. Traverse les salles, puis choisis une carte parmi 2 dans le <b>coffre</b> : une arme, un sort, un animal… ou un <b>passif</b> qui renforce toute une catégorie. Les niveaux s’ouvrent dans l’ordre, de plus en plus durs : à son niveau requis, un cogneur a environ une chance sur deux. Attention : <b>une défaite coûte la clé et 6 h sans jeton</b>.'],
   ['🌐', 'Le classement en ligne', 'Touche <b>🌐</b> en haut. La première fois, <b>choisis un pseudo</b> (2 à 20 caractères) : c’est le nom que les autres joueurs verront, et ton écurie est alors publiée au classement. Pas de compte, pas d’e-mail. Ensuite, tu peux <b>défier n’importe quel joueur</b> : un contre un, 5 contre 5 enchaînés ou mêlée, avec l’historique de vos combats. Un duel est amical : ni gain, ni perte.'],
@@ -8321,7 +8325,7 @@ function bindHome(){
     else openInfo(k); }));
   ovc.querySelectorAll('[data-tlv]').forEach(bt => bt.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.tlv); if (busy || !me() || !me().pending) return; lvBack = true; openLevel(); }));
   ovc.querySelectorAll('[data-tt]').forEach(bt => bt.addEventListener('click', () => { tourTab = bt.dataset.tt; ovc.querySelectorAll('[data-tt]').forEach(x => { const on = x === bt; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); ovc.querySelectorAll('[data-tp]').forEach(x => { x.hidden = x.dataset.tp !== tourTab; }); }));
-  ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMax()) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
+  ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMaxOf(DOM.find(x => x.k === k))) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
   ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }));
   { const dh = ovc.querySelector('#dunhide'); if (dh) dh.addEventListener('change', () => { st.dunHide = dh.checked; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }); }
   { const di = ovc.querySelector('#dinfo'); if (di) di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
