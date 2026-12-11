@@ -1199,7 +1199,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.145</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.146</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5827,7 +5827,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.145', b:'11/12 16:02' };
+const APP_VER = { v:'v1.146', b:'11/12 16:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6676,7 +6676,7 @@ function pantheonHtml(){
     ${P.map((h,i) => `<div class="hof"><canvas data-h="${i}" width="96" height="96"></canvas>
     <div><h3>${esc(h.name)} <span class="small dim">niv. ${h.best} · ${h.w} victoire${h.w > 1 ? 's' : ''} · ${h.l} défaite${h.l > 1 ? 's' : ''}${h.bws ? ` · série ${h.bws}` : ''}</span>${troTxt(h) ? ` <span class="tro small">${troTxt(h)}</span>` : ''}</h3>
     <details class="fdet"><summary>${h.sk.length} compétence${h.sk.length > 1 ? 's' : ''}</summary><div class="chips" style="margin-top:4px">${h.sk.map(id => chip(id, lvOf(h, id), h)).join('')}</div></details>
-    <p class="small dim" style="margin-top:4px">Retraite le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
+    <p class="small dim" style="margin-top:4px">${h.del ? 'Supprimé' : 'Retraite'} le ${esc(fhDate(h.date))} ${esc(h.date.slice(0, 4))}${h.heir ? ` · ${gx(h, 'héritier', 'héritière')} de ${esc(h.heir)}` : ''}</p></div></div>`).join('')}
     ${achBox}`;
 }
 const KPL = { Sort:'Sorts', Technique:'Techniques', Passif:'Passifs', Booster:'Boosters', Arme:'Armes', Animal:'Animaux', Ultime:'Ultimes' };
@@ -6812,7 +6812,7 @@ function bindSide(R = bodyEl){
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
     const b = me(); if (!b) return;
-    askSure(dl, `Confirmer : supprimer ${b.name} pour de bon (aucune retraite, aucun héritage)`, () => deleteFighter(b));
+    askSure(dl, `Confirmer : supprimer ${b.name} (trace au Panthéon, ni héritage ni Renommée)`, () => deleteFighter(b));
   });
   const rs = R.querySelector('#reset');
   if (rs) rs.addEventListener('click', () => {
@@ -8562,9 +8562,10 @@ function resolveFight(b){
   chapCheck();
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr };
 }
-// suppression volontaire (cogneur dans une impasse) : ni Panthéon, ni héritage, ni Renommée ; la place est libérée
+// suppression volontaire (cogneur dans une impasse) : une trace au Panthéon, mais ni héritage ni Renommée ; la place est libérée
 function deleteFighter(b){
   const i = st.roster.indexOf(b); if (i < 0) return;
+  st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir, del:1 }); // trace au Panthéon, marquée « supprimé »
   st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat'; save(); refresh(); if (!st.roster.length) demoLoop();
 }
 function retire(b){
