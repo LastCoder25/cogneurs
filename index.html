@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.245</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.246</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2633,6 +2633,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
+  if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it), c:RAR[o.it.q || 0].c, r:o.it.q || 0 };
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme · changement de qualité', n:`${v.n} · ${RAR[o.q].n}`, d:`${o.from != null ? `Ton ${v.n} passe de la qualité ${RAR[o.from].n.toLowerCase()} à ${RAR[o.q].n.toLowerCase()}. ` : ''}Tes niveaux et ton évolution sont conservés : seuls les dégâts de base changent (${wLine(o.id, o.q)}).`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
@@ -2664,7 +2665,13 @@ function makeRival(lvl, race, prc){
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
-  b.lvl = lvl; rivalReinc(b, prc); return b;
+  b.lvl = lvl; rivalGear(b); rivalReinc(b, prc); return b;
+}
+// les adversaires portent eux aussi de l'équipement (invisible), adapté à leur niveau : l'équipement du joueur est un atout, pas un déséquilibre
+function rivalGear(b){
+  const L = b.lvl, n = L < 8 ? 0 : L < 30 ? 2 : L < 60 ? 3 : 4; if (!n) return;
+  const q0 = L < 20 ? 0 : L < 40 ? 1 : L < 70 ? 2 : 3, sl = Object.keys(GSLOT).sort(() => rnd() - 0.5).slice(0, n), fam = Object.keys(GFAM); b.gear = {};
+  for (const s of sl) b.gear[s] = { s, f:pick(fam), q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s };
 }
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
@@ -6227,7 +6234,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.245', b:'12/12 09:33' };
+const APP_VER = { v:'v1.246', b:'12/12 09:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8092,6 +8099,7 @@ const DUN = [
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un nouvel animal, ou l’amélioration d’un animal qu’il a déjà.', f:id => SK[id].dun === 'bete' },
+  { k:'equip', ac:'#7fb0d8', sh:'Pièces d’équipement', i:'🛡️', n:'Donjon des équipements', d:'Des gardes en armure. Butin : une pièce d’équipement (casque, armure, jambières, bottes), plus rare que le butin des combats. Les pièces rejoignent le coffre de l’écurie.', f:() => false, gear:true },
   { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable  ; ton ultime peut aussi monter d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -8176,7 +8184,19 @@ function curBox(b, rep){
 }
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
+// Donjon des équipements : le coffre propose deux pièces (rareté selon le niveau du donjon, niveau du cogneur) ; on en garde une, qui rejoint le coffre de l'écurie
+function gearChest(b, dk, L){
+  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
+  const mk = () => ({ s:pick(Object.keys(GSLOT)), f:pick(Object.keys(GFAM)), q:Math.min(4, wr(DUNT[L - 1]) + (rnd() < 0.25 ? 1 : 0)), l:Math.max(1, b.lvl), id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36) });
+  const offers = [mk(), mk()];
+  return new Promise(res => {
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux pièces, ou aucune. Elle rejoint le coffre de l’écurie (équipe-la depuis la fiche).</p><div class="lvx">${offers.map((it, i) => `<div class="box" style="margin:8px 0">${gearHtml(it)}<div style="margin-top:6px"><button type="button" data-gc="${i}">Prendre</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="gcnone">Ne rien prendre</button></div>`, {});
+    ovc.querySelectorAll('[data-gc]').forEach(el => el.addEventListener('click', () => { const it = offers[+el.dataset.gc]; (st.gear ||= []).push(it); fhAdd(b, { k:'t', t:'Coffre : ' + gearName(it), l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res({ t:'gear', it }); }));
+    ovc.querySelector('#gcnone').addEventListener('click', () => { save(); closeOv(); res(null); });
+  });
+}
 function dunChest(b, dk, L){
+  if (dk.gear) return gearChest(b, dk, L);
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && canUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
