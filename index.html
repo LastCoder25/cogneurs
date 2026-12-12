@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.335</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.336</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2053,7 +2053,12 @@ const gOffer = b => { if (b.lvl < EVOMIN) return null;
   const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || (isWpn(id) ? !wFull(b, id) : lvOf(b, id) < maxLv(id))) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
   if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
-const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id)) ? potOf(b, id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
+// Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
+const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
+// passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
+const PASSK = { pierre:'red', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob' };
+const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarM(id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarM(id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
 const gMulE = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'ge') v += q.bst.v*2; else if (q.bst.t === 'gb') v += q.bst.v*1.4; } } return v*bstSc(f); }, gMulS = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'gs') v += q.bst.v; else if (q.bst.t === 'gb') v += q.bst.v*0.7; } } return v*bstSc(f); }; // passifs du donjon des équipements : pièces / panoplies
 const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donjon gagnent 1/60 par niveau au-delà de 30 (×2 au niveau 90)
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v*bstSc(f) + gfx(f, t); };
@@ -2922,13 +2927,13 @@ function statParts(b){
   const P = {}; for (const k of STATK) { const v = k === 'mag' && b.mag == null ? b.str : b[k]; P[k] = { base:v, total:v, parts:[] }; }
   const add = (k, id, v) => { if (v) { P[k].parts.push({ id, v }); P[k].total += v; } };
   { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); if (rc && rc.spm) add('spd', raceOf(b), Math.round(P.spd.total*rc.spm) - P.spd.total); }
-  const bl = id => lvOf(b, id), upL = (v, id) => Math.max(v + 1 + bl(id), Math.ceil(v*UPG[id][bl(id) - 1])); // +2 / ×1,5 au niveau 1, de plus en plus à chaque niveau
+  const bl = id => lvOf(b, id), upL = (v, id) => v + Math.round((Math.max(v + 1 + bl(id), Math.ceil(v*UPG[id][bl(id) - 1])) - v)*rarM(id)); // +2 / ×1,5 au niveau 1, de plus en plus à chaque niveau
   if (has('hercule')) add('str', 'hercule', upL(P.str.total, 'hercule') - P.str.total);
   if (has('arcane')) add('mag', 'arcane', upL(P.mag.total, 'arcane') - P.mag.total);
   if (has('felin')) add('agi', 'felin', upL(P.agi.total, 'felin') - P.agi.total);
   if (has('vif')) add('spd', 'vif', upL(P.spd.total, 'vif') - P.spd.total);
   if (has('premier') && bl('premier') > 1) add('spd', 'premier', bl('premier') - 1);
-  if (has('colosse')) add('hp', 'colosse', Math.max(P.hp.total + 6 + 4*bl('colosse'), Math.round(P.hp.total*UPG.colosse[bl('colosse') - 1])) - P.hp.total);
+  if (has('colosse')) add('hp', 'colosse', Math.round((Math.max(P.hp.total + 6 + 4*bl('colosse'), Math.round(P.hp.total*UPG.colosse[bl('colosse') - 1])) - P.hp.total)*rarM('colosse')));
   if (has('immortel')) {
     const Li = bl('immortel') - 1;
     add('hp', 'immortel', Math.round(P.hp.total*UPG.immortel[Li]) - P.hp.total);
@@ -3090,6 +3095,8 @@ function cardInfo(o){
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
 }
+// la rareté d'un sort, d'un booster, d'un passif ou d'une technique renforce (ou affaiblit) son effet : on l'écrit sur la carte
+{ const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && !isPet(o.id) && !isWpn(o.id) && !SK[o.id].ult) { const id = o.id, sc = DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort') || PASSK[id] || ['hercule', 'arcane', 'felin', 'vif', 'colosse'].includes(id), m = rarM(id); if (sc && m !== 1) r.d += ` Rareté ${RAR[Math.min(4, rarOf(id))].n.toLowerCase()} : effet ×${String(m).replace('.', ',')}.`; } return r; }; }
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
 function makeRival(lvl, race, prc){
@@ -6690,7 +6697,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.335', b:'12/12 19:31' };
+const APP_VER = { v:'v1.336', b:'12/12 19:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
