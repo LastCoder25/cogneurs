@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.322</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.323</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1955,6 +1955,7 @@ const FUSR = [
   { id:'f_cristal',    race:'elem', a:'e_prisme', b:'e_braise', n:'Cristal ardent', ev:'ice', fx:'fire', c:20, k:2.8, bn:1, fz:1, col:'#ffb8a0', d:'Un cristal brûlant : dégâts, brûlure, et l’adversaire est gelé.' },
   { id:'f_racines',    race:'golem', a:'g_lierre', b:'g_eboulement', n:'Racines de roc', ev:'tornado', fx:'tox', c:20, k:2.8, fz:1, sn:0.3, col:'#7fa05a', d:'Des racines de pierre emprisonnent l’adversaire : gel garanti, 30 % d’assommer.' },
 ];
+const FUSBOOST = 1.4; for (const r of FUSR) { r.c = Math.round(r.c*FUSBOOST); r.k = +(r.k*FUSBOOST).toFixed(2); } // une fusion coûte deux sorts au maximum : elle frappe bien plus fort que chacun
 const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
 const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }]));
 Object.assign(SK, FUSSK); for (const id in FUSSK) UPG[id] = SPM;
@@ -6674,7 +6675,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.322', b:'12/12 18:46' };
+const APP_VER = { v:'v1.323', b:'12/12 18:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8975,19 +8976,21 @@ function domHtml(){
         ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pt${c > 1 ? "s" : ""}</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? (() => { const F = st.roster.map(x => [x.name, fuseOpts(x).can.length]).filter(z => z[1]), n = F.reduce((t, z) => t + z[1], 0); return `<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge${n ? ` <span class="fbadge" aria-label="${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''}">${n}</span>` : ''}</button>${n ? `<p class="small dim fbl" style="margin:4px 0 0">${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''} : ${F.slice().sort((p, q) => q[1] - p[1]).slice(0, 4).map(z => `${esc(z[0])} <b>${z[1]}</b>`).join(' · ')}${F.length > 4 ? ` · +${F.length - 4} autre${F.length > 5 ? 's' : ''}` : ''}</p>` : ''}`; })() : ''}</div>`; }).join('')}</div>
     ${domSpent() ? (() => { const w = domResetWait(); return `<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button type="button" id="domreset" ${w ? 'disabled' : ''}>${w ? `↺ Reprise possible dans ${w}` : '↺ Tout reprendre (gratuit)'}</button>${w ? '' : '<span class="small dim">Une fois toutes les 24 h.</span>'}</div>`; })() : ''}`;
 }
-const FUSON = false; // fusion sort + sort en pause : à repenser (arbres d'évolution, niveau avancé, puissance rentable)
+const FUSON = true, FUSLV = 50; // fusion de sorts : à partir du niveau 50 du cogneur, avec deux sorts au niveau maximum et déjà évolués ; le sort fusionné a son propre arbre de rangs
+// le sort réellement possédé pour une base : la base elle-même, ou son évolution ; une base qui peut évoluer doit l'avoir fait pour fusionner
+const fusSrc = (b, base) => { const ev = b.sk.find(k => SK[k] && SK[k].evo === base && !isWpn(k)); if (ev) return ev; return b.sk.includes(base) && !EVOB.includes(base) ? base : null; };
+const fusReady = (b, base) => { const id = fusSrc(b, base); return !!id && lvOf(b, id) >= maxLv(id) && !dunBonus(b).has(id) && !dunBonus(b).has(base); };
+const fusWhy = (b, r) => !fusSrc(b, r.a) || !fusSrc(b, r.b) ? 'il manque un des deux sorts (ou il doit d’abord évoluer)' : !fusReady(b, r.a) || !fusReady(b, r.b) ? 'les deux sorts doivent être au niveau maximum' : '';
 function fuseDo(b, r){
-  if (!FUSON) return false;
-  if (dunBonus(b).has(r.a) || dunBonus(b).has(r.b)) return false;
-  if (!b.sk.includes(r.a) || !b.sk.includes(r.b) || b.sk.includes(r.id)) return false;
-  const la = lvOf(b, r.a), lb = lvOf(b, r.b), start = Math.min(MAXLV, Math.max(la, lb) + (domLv('for') >= 5 ? 1 : 0));
-  b.sk = b.sk.filter(k => k !== r.a && k !== r.b); b.lv = b.lv || {}; delete b.lv[r.a]; delete b.lv[r.b];
-  b.sk.push(r.id); b.lv[r.id] = start; b.fus = b.fus || {}; b.fus[r.id] = { la, lb }; return true;
+  if (!FUSON || (b.lvl || 1) < FUSLV || b.sk.includes(r.id) || fusWhy(b, r)) return false;
+  const sa = fusSrc(b, r.a), sb = fusSrc(b, r.b), la = lvOf(b, sa), lb = lvOf(b, sb);
+  b.sk = b.sk.filter(k => k !== sa && k !== sb); b.lv = b.lv || {}; delete b.lv[sa]; delete b.lv[sb]; if (b.rk) { b.rk = Object.assign({}, b.rk); delete b.rk[sa]; delete b.rk[sb]; }
+  b.sk.push(r.id); b.lv[r.id] = MAXLV; b.fus = b.fus || {}; b.fus[r.id] = { la, lb, sa, sb }; return true;
 }
 function defuseDo(b, r){
   if (!b.sk.includes(r.id)) return false;
   const f = (b.fus && b.fus[r.id]) || { la:1, lb:1 }; b.sk = b.sk.filter(k => k !== r.id); b.lv = b.lv || {}; delete b.lv[r.id];
-  for (const [k, L] of [[r.a, f.la], [r.b, f.lb]]) { if (!b.sk.includes(k)) b.sk.push(k); if (L > 1) b.lv[k] = Math.max(b.lv[k] || 1, L); }
+  for (const [k, L] of [[f.sa || r.a, f.la], [f.sb || r.b, f.lb]]) { if (!b.sk.includes(k)) b.sk.push(k); if (L > 1) b.lv[k] = Math.max(b.lv[k] || 1, L); }
   if (b.fus) delete b.fus[r.id]; return true;
 }
 // imprégnation : une arme (kind 'imb') ou un animal (kind 'pimb') absorbe un sort élémentaire
@@ -9032,10 +9035,10 @@ function dunMigrate(){
 }
 const dunReN = () => st.roster.reduce((n, x) => n + Object.keys(x.dunRe || {}).length, 0);
 function fuseOpts(b){
-  const FL = domLv('for'), o = { can:[], lock:[], has:[] }, bn = dunBonus(b);
+  const FL = domLv('for'), o = { can:[], lock:[], has:[], wait:[] }, bn = dunBonus(b);
   const put = (need, it) => (need <= FL ? o.can : o.lock).push(Object.assign({ need }, it));
   o.bonus = [];
-  for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (FUSON && b.sk.includes(r.a) && b.sk.includes(r.b)) { if (bn.has(r.a) || bn.has(r.b)) o.bonus.push(r); else put(forgeNeed(r.a, r.b), { t:'ss', r }); } }
+  for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (FUSON && fusSrc(b, r.a) && fusSrc(b, r.b)) { if (bn.has(r.a) || bn.has(r.b) || bn.has(fusSrc(b, r.a)) || bn.has(fusSrc(b, r.b))) o.bonus.push(r); else if (fusWhy(b, r) || (b.lvl || 1) < FUSLV) o.wait.push({ r, why:(b.lvl || 1) < FUSLV ? `niveau ${FUSLV} du cogneur requis` : fusWhy(b, r) }); else put(forgeNeed(r.a, r.b), { t:'ss', r }); } }
   for (const [kind, tl, f] of [['imb', 'wp', isWpn], ['pimb', 'an', isPet]]) for (const w of b.sk.filter(f)) {
     const im = b[kind] && b[kind][w]; if (im) { o.has.push({ t:tl, kind, w, im }); continue; }
     if (!bn.has(w)) for (const e of Object.keys(ELEM)) if (b.sk.includes(e) && !bn.has(e)) put(forgeNeed(w, e), { t:tl, kind, w, e });
@@ -9078,7 +9081,7 @@ function forgeHtml(){
     <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl}</span></p>
     ${(() => { const bn = [...dunBonus(x)].filter(k => x.sk.includes(k) && SK[k]); return bn.length ? `<p class="small dim">🕳️ Bonus de donjon (non fusionnables) : ${bn.map(k => esc(SK[k].n)).join(', ')}</p>` : ''; })()}
     ${o.has.length ? `<h4 class="skg">✔ En place</h4>${has}` : ''}
-    ${FUSON ? grp('Sort + sort', '✨', o.can.filter(z => z.t === 'ss')) : '<p class="small dim" style="margin:8px 0">✨ <b>Fusion de sorts</b> : en pause, le temps de la repenser (arbres d’évolution, niveau avancé, sorts au maximum). Les fusions déjà faites restent défusionnables.</p>'}${grp('Arme + élément', '⚔️', o.can.filter(z => z.t === 'wp'))}${grp('Animal + élément', '🐾', o.can.filter(z => z.t === 'an'))}
+    ${grp('Sort + sort', '✨', o.can.filter(z => z.t === 'ss'))}<p class="small dim" style="margin:8px 0">✨ <b>Fusion de sorts</b> : à partir du niveau ${FUSLV} du cogneur, avec deux sorts au niveau maximum et déjà évolués. Le sort fusionné est bien plus puissant et a son propre arbre de rangs.${o.wait.length ? ` En attente : ${o.wait.slice(0, 4).map(z => `${esc(z.r.n)} (${z.why})`).join(' ; ')}.` : ''}</p>${grp('Arme + élément', '⚔️', o.can.filter(z => z.t === 'wp'))}${grp('Animal + élément', '🐾', o.can.filter(z => z.t === 'an'))}
     ${o.bonus.length ? `<p class="small dim">🕳️ ${o.bonus.length} fusion${o.bonus.length > 1 ? 's' : ''} impossible${o.bonus.length > 1 ? 's' : ''} : ${o.bonus.map(r => esc(r.n)).join(', ')} (un des deux sorts est un bonus de donjon, qui ne se fusionne pas).</p>` : ''}
     ${!o.can.length && !o.has.length ? '<p class="small dim">Aucune fusion possible avec ses cartes pour l’instant. Il lui faut par exemple un sort élémentaire (feu, givre, éclair, poison) avec une arme, un animal ou un autre sort.</p>' : ''}
     ${o.lock.length ? `<details class="fdet"><summary>🔒 ${o.lock.length} verrouillée${o.lock.length > 1 ? 's' : ''} (niveau de forge)</summary>${o.lock.map(z => forgeLine(z, i, true)).join('')}</details>` : ''}</div>`;
