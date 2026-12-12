@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.243</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.244</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6223,7 +6223,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.243', b:'12/12 09:31' };
+const APP_VER = { v:'v1.244', b:'12/12 09:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8249,8 +8249,8 @@ function towerFoe(b, F){
   const orig = Math.random, boss = twBoss(F); let m;
   try { Math.random = seeded(hash('tour' + b.name + ':' + F + ':' + today()));
     const lv = b.lvl + Math.floor(F/6); m = makeRival(lv);
-    const rc = clamp(1 + Math.floor(F/3), 1, 9), more = rc - (m.rc || 0);
-    if (more > 0) { const T = more*rBonus(Math.max(55, lv - 5)), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
+    const rc = Math.min(clamp(1 + Math.floor(F/3), 1, 9), lv >= 50 ? 9 : 1 + Math.floor(lv/12)), more = rc - (m.rc || 0);
+    if (more > 0) { const T = more*rBonus(lv >= 50 ? Math.max(55, lv - 5) : lv), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
     m.rc = rc;
     if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['phenix', 'bouclier', 'sang', 'rage']) if (!m.sk.includes(q)) m.sk.push(q); m.name = k + (F > 100 ? ' ' + ROM[Math.min(5, Math.floor(F/100))] : ''); m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
     const nm = m.name; m = calibrate(b, m, twP(F)); m.name = nm; m.rc = rc; m.tw = F;
