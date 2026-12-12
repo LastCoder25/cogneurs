@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.230</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.231</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2596,9 +2596,10 @@ function makeRival(lvl, race, prc){
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
 function rivalReinc(b, prc){
-  if (prc != null) { // adversaire d'un cogneur précis : jamais plus réincarné que lui avant le niveau 50, jusqu'à une vie de plus ensuite
-    const L = b.lvl, up = L < 50 ? 0 : clamp(0.4 + (L - 50)*0.03, 0.4, 0.8);
-    const rc = rnd() < up ? prc + 1 : Math.max(0, prc - (rnd() < 0.3 ? 1 : 0)); if (!rc) return;
+  if (prc != null) { // adversaire d'un cogneur précis. Avant le niveau 50 : 75 % une vie de moins, 18 % autant, 7 % une de plus (rien si le cogneur n'est jamais réincarné). Dès 50 : 35 % → 60 % une vie de plus, 20 % une de moins, le reste autant
+    const L = b.lvl, r = rnd();
+    const up = !prc && L < 50 ? 0 : L < 50 ? 0.07 : clamp(0.35 + (L - 50)*0.0125, 0.35, 0.6), dn = !prc ? 0 : L < 50 ? 0.75 : 0.2;
+    const rc = r < up ? prc + 1 : r < up + dn ? prc - 1 : prc; if (rc <= 0) return;
     if (L >= 50) { const T = rc*rBonus(Math.max(55, L - 5)), no = (RACES[raceOf(b)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (b[q] != null && !no.includes(q)) b[q] += T; b.hp += T*3; }
     b.rc = rc; return; }
   // nombre de vies : 1 vers le niveau 50, puis 2, 3, 4, 5 à mesure qu'on monte (±1 au hasard) ; chaque vie apporte son bonus, comme pour le joueur
@@ -6150,7 +6151,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.230', b:'12/12 07:58' };
+const APP_VER = { v:'v1.231', b:'12/12 07:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
