@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.317</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.318</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6658,7 +6658,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.317', b:'12/12 18:08' };
+const APP_VER = { v:'v1.318', b:'12/12 18:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8960,7 +8960,9 @@ function domHtml(){
         ${!full ? `<p class="dnx small"><span class="dar">${L ? '▲ Suivant' : 'Effet'}</span> ${d.d[L]}</p><button type="button" class="${pts >= c ? 'go' : ''}" data-dom="${d.k}" ${pts >= c ? '' : 'disabled'}>${L ? 'Améliorer' : 'Construire'} · ${c} pt${c > 1 ? "s" : ""}</button>` : (L < 5 && !unl(L === 3 ? 'dom4' : 'dom5') ? `<p class="small win">✔ Maximum pour l’instant : niveau ${L + 1} à l’entraîneur niv. ${L === 3 ? 24 : 30}</p>` : '<p class="small win">✔ Niveau maximum</p>')}${d.k === 'for' && (L || st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) ? (() => { const F = st.roster.map(x => [x.name, fuseOpts(x).can.length]).filter(z => z[1]), n = F.reduce((t, z) => t + z[1], 0); return `<button type="button" class="go" data-forge="1" style="margin-top:8px;width:100%">🔥 Ouvrir la forge${n ? ` <span class="fbadge" aria-label="${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''}">${n}</span>` : ''}</button>${n ? `<p class="small dim fbl" style="margin:4px 0 0">${n} fusion${n > 1 ? 's' : ''} possible${n > 1 ? 's' : ''} : ${F.slice().sort((p, q) => q[1] - p[1]).slice(0, 4).map(z => `${esc(z[0])} <b>${z[1]}</b>`).join(' · ')}${F.length > 4 ? ` · +${F.length - 4} autre${F.length > 5 ? 's' : ''}` : ''}</p>` : ''}`; })() : ''}</div>`; }).join('')}</div>
     ${domSpent() ? (() => { const w = domResetWait(); return `<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button type="button" id="domreset" ${w ? 'disabled' : ''}>${w ? `↺ Reprise possible dans ${w}` : '↺ Tout reprendre (gratuit)'}</button>${w ? '' : '<span class="small dim">Une fois toutes les 24 h.</span>'}</div>`; })() : ''}`;
 }
+const FUSON = false; // fusion sort + sort en pause : à repenser (arbres d'évolution, niveau avancé, puissance rentable)
 function fuseDo(b, r){
+  if (!FUSON) return false;
   if (dunBonus(b).has(r.a) || dunBonus(b).has(r.b)) return false;
   if (!b.sk.includes(r.a) || !b.sk.includes(r.b) || b.sk.includes(r.id)) return false;
   const la = lvOf(b, r.a), lb = lvOf(b, r.b), start = Math.min(MAXLV, Math.max(la, lb) + (domLv('for') >= 5 ? 1 : 0));
@@ -9018,7 +9020,7 @@ function fuseOpts(b){
   const FL = domLv('for'), o = { can:[], lock:[], has:[] }, bn = dunBonus(b);
   const put = (need, it) => (need <= FL ? o.can : o.lock).push(Object.assign({ need }, it));
   o.bonus = [];
-  for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (b.sk.includes(r.a) && b.sk.includes(r.b)) { if (bn.has(r.a) || bn.has(r.b)) o.bonus.push(r); else put(forgeNeed(r.a, r.b), { t:'ss', r }); } }
+  for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (FUSON && b.sk.includes(r.a) && b.sk.includes(r.b)) { if (bn.has(r.a) || bn.has(r.b)) o.bonus.push(r); else put(forgeNeed(r.a, r.b), { t:'ss', r }); } }
   for (const [kind, tl, f] of [['imb', 'wp', isWpn], ['pimb', 'an', isPet]]) for (const w of b.sk.filter(f)) {
     const im = b[kind] && b[kind][w]; if (im) { o.has.push({ t:tl, kind, w, im }); continue; }
     if (!bn.has(w)) for (const e of Object.keys(ELEM)) if (b.sk.includes(e) && !bn.has(e)) put(forgeNeed(w, e), { t:tl, kind, w, e });
@@ -9061,7 +9063,7 @@ function forgeHtml(){
     <p><b>${esc(x.name)}</b> <span class="small dim">niv. ${x.lvl}</span></p>
     ${(() => { const bn = [...dunBonus(x)].filter(k => x.sk.includes(k) && SK[k]); return bn.length ? `<p class="small dim">🕳️ Bonus de donjon (non fusionnables) : ${bn.map(k => esc(SK[k].n)).join(', ')}</p>` : ''; })()}
     ${o.has.length ? `<h4 class="skg">✔ En place</h4>${has}` : ''}
-    ${grp('Sort + sort', '✨', o.can.filter(z => z.t === 'ss'))}${grp('Arme + élément', '⚔️', o.can.filter(z => z.t === 'wp'))}${grp('Animal + élément', '🐾', o.can.filter(z => z.t === 'an'))}
+    ${FUSON ? grp('Sort + sort', '✨', o.can.filter(z => z.t === 'ss')) : '<p class="small dim" style="margin:8px 0">✨ <b>Fusion de sorts</b> : en pause, le temps de la repenser (arbres d’évolution, niveau avancé, sorts au maximum). Les fusions déjà faites restent défusionnables.</p>'}${grp('Arme + élément', '⚔️', o.can.filter(z => z.t === 'wp'))}${grp('Animal + élément', '🐾', o.can.filter(z => z.t === 'an'))}
     ${o.bonus.length ? `<p class="small dim">🕳️ ${o.bonus.length} fusion${o.bonus.length > 1 ? 's' : ''} impossible${o.bonus.length > 1 ? 's' : ''} : ${o.bonus.map(r => esc(r.n)).join(', ')} (un des deux sorts est un bonus de donjon, qui ne se fusionne pas).</p>` : ''}
     ${!o.can.length && !o.has.length ? '<p class="small dim">Aucune fusion possible avec ses cartes pour l’instant. Il lui faut par exemple un sort élémentaire (feu, givre, éclair, poison) avec une arme, un animal ou un autre sort.</p>' : ''}
     ${o.lock.length ? `<details class="fdet"><summary>🔒 ${o.lock.length} verrouillée${o.lock.length > 1 ? 's' : ''} (niveau de forge)</summary>${o.lock.map(z => forgeLine(z, i, true)).join('')}</details>` : ''}</div>`;
