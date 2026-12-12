@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.238</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.239</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1376,7 +1376,7 @@ const PFNAME = { chien:['Molosse', 'Lévrier'], chien3:['Renard argenté', 'Rena
 const petForms = id => PFORM[PETROLE[id]] || null;
 const PSIG = { A:{ a:['Curée', 'Dégâts doublés sur une cible sous 25 % de vie.'], b:['Traque', '+15 % de dégâts et saignements plus longs.'] },
   D:{ a:['Mur', 'Intercepte encore 15 % de coups en plus.'], b:['Représailles', 'Renvoie 30 % des dégâts interceptés.'] },
-  S:{ a:['Lien vital', 'Les soins du familier sont doublés.'], b:['Ralliement', 'Les autres animaux mordent 30 % plus fort.'] } };
+  S:{ a:['Lien vital', 'Les soins du familier sont doublés (pour un Meneur, qui soigne peu, l’effet est faible : préfère Ralliement).'], b:['Ralliement', 'Les autres animaux mordent plus fort (+30 % pour un Soigneur ; s’ajoute aux +15 % du Meneur).'] } };
 const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.'], D:['Colosse ancien', '+20 % de PV et +10 % d’interception (plafond 50 %).'], S:['Esprit gardien', 'Soins et renforts ×1,5.'] };
 const PSTEP = [['f', 8], ['af', 25], ['e', 45], ['s', 70], ['ap', 95]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
@@ -2556,7 +2556,7 @@ function levelChoices(b, n = 2){
     if (ows.length && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.14)) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => o.t === 'st2'), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  { const ev = rnd() < 0.5 ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
+  { const ev = rnd() < (b.lvl >= 50 ? 0.7 : 0.5) ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
   // un passage de niveau sur huit au moins propose de faire monter une carte déjà possédée (quand c'est possible)
   if (b.lvl > 2 && b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
     const ups = b.sk.filter(k => canUp(k) && lvOf(b, k) < maxLv(k) && !(isPet(k) && st.roster.includes(b)) && !(k === 'regen'));
@@ -6181,7 +6181,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.238', b:'12/12 09:18' };
+const APP_VER = { v:'v1.239', b:'12/12 09:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
