@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.307</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.308</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1562,6 +1562,7 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
   const L = wch(b); L.push({ id:wRoot(id), q:wq(b, id), r:0.5, l:b.lvl || 1, lv:wSrcLv(b, id), wx:wSrcXp(b, id), pu:potSrcU(b, id), u:Date.now() });
 }
 const wBump = () => { const x = rnd(); return x < 0.1 ? -2 : x < 0.3 ? -1 : x < 0.7 ? 0 : x < 0.9 ? 1 : 2; }; // niveau d'objet : le plus souvent celui du combat, parfois un peu plus, très rarement bien plus
+const wHave = (b, id, q) => (b.sk.includes(id) && wq(b, id) >= q) || wch(b).some(e => e.id === id && e.q >= q) || wpd(b).some(e => e.id === id && e.q >= q);
 function wpnDrop(b, foe, win){
   if (!win || !st.roster.includes(b)) return null;
   const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.08 + 0.001*Math.min(L, 50)) return null;
@@ -1569,11 +1570,12 @@ function wpnDrop(b, foe, win){
   if (!roots.length) return null;
   /* les évolutions ne tombent qu'à partir du niveau 10 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g); for (const r of EVOR) forms.push(r.id);
     if (forms.length) { const id = forms[Math.floor(rnd()*forms.length)], m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0; for (let i = 0; i < 5; i++) { q = i; x -= W[i]; if (x <= 0) break; }
-      const it = { id, q:sEv(id) ? SK[id].rar : q, r:0.5, pu:0, u:Date.now() }; wpnPut(b, it); return it; } }
+      if (wHave(b, id, sEv(id) ? SK[id].rar : q)) return null; const it = { id, q:sEv(id) ? SK[id].rar : q, r:0.5, pu:0, u:Date.now() }; wpnPut(b, it); return it; } }
   const owned = new Set(); for (const f of st.roster) for (const id of [...f.sk, ...(f.ar || []).map(x => x.id)]) owned.add(wRoot(id));
   const mine = roots.filter(id => owned.has(id)), pool = mine.length && rnd() < 0.8 ? mine : roots, id = pool[Math.floor(rnd()*pool.length)];
   const m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
   for (let i = 0; i < 5; i++) { x -= W[i]; if (x <= 0) { q = i; break; } q = i; }
+  if (wHave(b, id, q)) return null; /* pas de doublon inutile : déjà une pièce de ce type, de même rareté ou plus */
   const it = { id, q, r:0.5, l:Math.max(1, L + wBump()), pu:0, u:Date.now() }; wpnPut(b, it);
   return it;
 }
@@ -3008,7 +3010,7 @@ function apply(b, o){
 function cardInfo(o){
   if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it), c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
-  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme · exemplaire neuf', n:`${v.n} · ${RAR[o.q].n}`, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) rejoint le coffre d’armes : tu pourras l’équiper depuis la fiche, ou remplacer ta source. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
+  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) rejoint le coffre d’armes : tu pourras l’équiper depuis la fiche, ou remplacer ta source. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
   if (o.t === 'pev') { const v = SK[o.id], ro = PETROLE[o.id], F = PFORM[ro], pe = o.pe || {}, kk = `${v.k} · évolution`;
@@ -6627,7 +6629,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.307', b:'12/12 16:58' };
+const APP_VER = { v:'v1.308', b:'12/12 17:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7759,7 +7761,7 @@ function pickCandidate(C, pk){
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
     const card = ({ b, pot }, i) => { const k = topSk(b), rk = rarOf(k), e = eff(b);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
-        <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${rk >= 1 ? ` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>` : ''}</span></span></span>
+        <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
         ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
