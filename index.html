@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.236</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.237</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1372,7 +1372,7 @@ const PROLE = { A:{ h:0.6, d:1.5 }, D:{ h:1.6, d:0.5 }, S:{ h:0.8, d:0.7 } }; //
 const PFORM = { A:{ chass:['Chasseur', 'Mord plus fort (+20 % de dégâts).'], harc:['Harceleur', 'Plus vif (+2 Vitesse) mais mord moins fort (−15 %), avec des saignements plus durables.'] },
   D:{ remp:['Rempart', 'Plus résistant (+25 % de PV) et intercepte davantage de coups (+10 %).'], belier:['Bélier', 'Frappe bien plus fort (+60 %) et étourdit parfois (15 %).'] },
   S:{ soign:['Soigneur', 'Te soigne de 4 % de tes PV à chaque coup qu’il porte.'], meneur:['Meneur', '+1 Force (ou Magie) et +1 Agilité pour toi, et les autres animaux mordent 15 % plus fort.'] } };
-const PFNAME = { chien:['Molosse', 'Lévrier'], chien3:['Loup alpha', 'Loup de meute'], panthere:['Panthère noire', 'Panthère rôdeuse'], chien2:['Bouquetin', 'Bouc bélier'], ours:['Ours des cavernes', 'Ours enragé'], grizzly:['Grizzly colossal', 'Grizzly furieux'], chat:['Chat de temple', 'Lynx'], biche:['Biche blanche', 'Cerf royal'] };
+const PFNAME = { chien:['Molosse', 'Lévrier'], chien3:['Renard argenté', 'Renard rusé'], panthere:['Panthère noire', 'Panthère rôdeuse'], chien2:['Bouquetin', 'Bouc bélier'], ours:['Ours des cavernes', 'Ours enragé'], grizzly:['Grizzly colossal', 'Grizzly furieux'], chat:['Chat de temple', 'Lynx'], biche:['Biche blanche', 'Cerf royal'] };
 const petForms = id => PFORM[PETROLE[id]] || null;
 const PSIG = { A:{ a:['Curée', 'Dégâts doublés sur une cible sous 25 % de vie.'], b:['Traque', '+15 % de dégâts et saignements plus longs.'] },
   D:{ a:['Mur', 'Intercepte encore 15 % de coups en plus.'], b:['Représailles', 'Renvoie 30 % des dégâts interceptés.'] },
@@ -1511,12 +1511,14 @@ function beteOffers(b, L, offers){
   else { const c = draw(ex); if (c) offers[1] = { t:'sk', id:c, lv:petStart(b) }; }
 }
 const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3))
-  const np = petsOf(f).length, sy = (f.sk.includes('syn2') && np >= 2 ? 1 + 0.12*(np - 1) : 1)*(f.sk.includes('syn3') && np >= 3 ? 1.25 : 1); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb*sy), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb*sy, ph:+(PSH.h[r]*m*ro.h*pm.h*cb*sy*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*sy*100).toFixed(1) }; };
+  const np = petsOf(f).length, sy = (f.sk.includes('syn2') && np >= 2 ? 1 + 0.12*(np - 1) : 1)*(f.sk.includes('syn3') && np >= 3 ? 1.25 : 1); const lg = Math.max(0, (f.lvl || 1) - 30); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb*sy*(1 + 0.02*lg)), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb*sy*(1 + 0.04*lg), ph:+(PSH.h[r]*m*ro.h*pm.h*cb*sy*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*sy*100).toFixed(1) }; };
+// vitesse des familiers : elle suit la Vitesse du cogneur au-delà de 20 (sinon ils n'agissent presque plus aux hauts niveaux)
+const petSpdUp = e => Math.max(0, Math.round(0.9*((e && e.spd || 0) - 20)));
 // statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
 function petStats(b, id, L){
-  const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), h0 = petHp(b, id);
-  const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1));
-  return { hp, dmg:Math.round((d0 + ps.d)*pb*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
+  const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), pm = petMod(b, id), h0 = Math.round(petHp(b, id)*pm.h);
+  const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1))*pm.d;
+  return { spd:p.spd + pm.spd + petSpdUp(e), hp, dmg:Math.round((d0 + ps.d)*pb*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
 }
 // fiche chiffrée d'un familier : vitesse (comme une arme), agilité, DPS, et ses compétences selon son niveau
 const petSpdWord = sp => { const iv = 10/(sp + 3); return iv <= 0.85 ? 'très rapide' : iv < 1.05 ? 'rapide' : iv < 1.35 ? 'normale' : iv < 1.7 ? 'lente' : 'très lente'; };
@@ -1530,8 +1532,8 @@ function petSkills(b, id, L){
   return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 8, puis 4 rangs de maîtrise</span>']);
 }
 function petSheet(b, id, L, q){
-  const p = SK[id].pet, iv = 10/(p.spd + 3), dps = Math.round(q.dmg/iv*10)/10;
-  return `<span class="pst">⏱️ Vitesse <b>${p.spd}</b> <span class="dim">(${petSpdWord(p.spd)})</span> · 💥 <b>≈ ${fr(dps)} DPS</b> · 🎯 Agilité <b>${p.agi}</b> <span class="dim">(esquive)</span><br>✨ ${petSkills(b, id, L).join(' · ')}</span><br>`;
+  const p = SK[id].pet, sp = q.spd, iv = 10/(sp + 3), dps = Math.round(q.dmg/iv*10)/10;
+  return `<span class="pst">⏱️ Vitesse <b>${sp}</b> <span class="dim">(${petSpdWord(sp)})</span> · 💥 <b>≈ ${fr(dps)} DPS</b> · 🎯 Agilité <b>${p.agi}</b> <span class="dim">(esquive)</span><br>✨ ${petSkills(b, id, L).join(' · ')}</span><br>`;
 }
 function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
@@ -2673,7 +2675,7 @@ function simulate(A, B){
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow || 0)) : 0, wall:0, fury:0,
-      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = petHp(f, id) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1)) + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd, lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
+      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = Math.round(petHp(f, id)*petMod(f, id).h) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1))*petMod(f, id).d + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd + petSpdUp(s), lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
@@ -6177,7 +6179,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.236', b:'12/12 08:39' };
+const APP_VER = { v:'v1.237', b:'12/12 09:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6871,7 +6873,7 @@ function skCalc(b, id){
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 22 % Bouclier' : '12 %', has('bouclier') ? '34 %' : '12 %']);
         if (W.stun) L.push(['Étourdir', 'à chaque coup qui touche', `${fr(W.stun*100)} %`]);
         if (W.acc) L.push(['Précision', 'esquive adverse réduite', `−${fr(W.acc*100)} %`]);
-      } else if (isPet(id)) { const p = SK[id].pet; { const q = petStats(b, id); L.push(['Vie', `${q.h0} + ${fr(q.ph)} % de tes PV`, `${q.hp} PV`], ['Morsure', `${fr(q.d0)} + ${fr(q.pd)} % de ${q.mag ? 'ta magie' : 'ton coup de base'}, ±15 %`, `${fr(q.dmg)} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${p.spd}`]); } }
+      } else if (isPet(id)) { const p = SK[id].pet; { const q = petStats(b, id); L.push(['Vie', `${q.h0} + ${fr(q.ph)} % de tes PV`, `${q.hp} PV`], ['Morsure', `${fr(q.d0)} + ${fr(q.pd)} % de ${q.mag ? 'ta magie' : 'ton coup de base'}, ±15 %`, `${fr(q.dmg)} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${q.spd}`]); } }
   }
   return L;
 }
