@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.219</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.220</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1393,7 +1393,7 @@ const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd
 const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
   if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
   if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
-  if (k === 'e') { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EVOB; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
+  if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
   if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
 // ---------- Familiers : emplacements (Chenil), réserve, remplacement ----------
 const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 9; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
@@ -1835,7 +1835,7 @@ const techOffer = b => {
     if (!step || b.lvl < step[1]) continue;
     const k = step[0], T = Object.assign({}, te);
     if (k === 'f') return Object.keys(TFORM[id]).map(v => ({ t:'tev', id, step:k, v, te:T }));
-    if (k === 'e') { const own = EVOB.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EVOB; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'tev', id, step:k, v, te:T })); }
+    if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return pool.slice().sort(() => rnd() - 0.5).slice(0, 2).map(v => ({ t:'tev', id, step:k, v, te:T })); }
     if (k === 's') return ['a', 'b'].map(v => ({ t:'tev', id, step:k, v, te:T }));
     return [{ t:'tev', id, step:k, v:1, te:T }];
   }
@@ -6129,7 +6129,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.219', b:'12/12 00:30' };
+const APP_VER = { v:'v1.220', b:'12/12 00:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6670,12 +6670,12 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { const L = b.rivals.map(r => estimate(b, r)); sameEst = L.length > 1 && L.every(e => e.t === L[0].t && pcE(e) === pcE(L[0])); return sameEst ? `<p class="small dim fshint"><span class="est e${L[0].t}">${EST_N[L[0].t]} · ${pcE(L[0])}</span></p>` : ''; })()}
+    ${(() => { sameEst = false; const pm = power(b); setTimeout(fillPw, 30); return `<p class="small dim fshint">⚡ Ta puissance : <b>${pm}</b>. Vise des adversaires de puissance proche.</p>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
-      const lab = `Combattre ${r.name}, niveau ${r.lvl}${sameEst ? '' : `, ${EST_N[E.t]} ${pcE(E)}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
+      const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
-      <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${sameEst ? '' : `<span class="est e${E.t}" title="Estimation sur ${ESTN} combats simulés">${EST_N[E.t]} · ${pcE(E)}</span>`}<span class="rch" aria-hidden="true">▾</span></div>
+      <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${pwTag(b, r, i)}<span class="rch" aria-hidden="true">▾</span></div>
         <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${rcGap(b, r) ? ` (${rcGap(b, r) > 0 ? '+' : '−'}${Math.abs(rcGap(b, r))} XP : il a ${rcGap(b, r) > 0 ? 'plus' : 'moins'} de réincarnations que toi)` : ''}` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
         ${statLine(r, b)}</div>
       <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
@@ -6884,7 +6884,7 @@ function formDots(b){
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Score sans plafond : statistiques, cartes (rareté, niveau, évolutions), armes, familiers">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -7012,8 +7012,8 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li><b>${FIGHTS} jetons</b> par cogneur ; un jeton revient toutes les <b>2 h</b>. <span class="dim">Avec Régénération : 8 jetons, 1 h 30.</span></li>
-      <li>Chaque adversaire affiche <b>tes chances</b>, estimées sur 80 combats simulés :
-        <span class="rchips"><span class="est e2">Facile · 75 % et plus</span><span class="est e1">Serré · 40 à 74 %</span><span class="est e0">Risqué · moins de 40 %</span></span></li>
+      <li>Chaque adversaire affiche sa <b>puissance</b> et l’écart avec la tienne. La puissance est le niveau de référence que ton cogneur bat une fois sur deux, × 10 : elle tient compte des statistiques, des cartes, des armes et des animaux.
+        <span class="rchips"><span class="est e2">Vert · plus faible de 18 % ou plus</span><span class="est e1">Bleu · proche</span><span class="est e0">Orange · plus fort de 8 % ou plus</span></span></li>
       <li>Un combat rapporte de l’XP, sauf une victoire contre un adversaire de deux niveaux de moins (ou plus) et une défaite contre un adversaire de niveau inférieur. Un adversaire plus fort rapporte plus :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
       <tr><td>niveau −2 ou moins</td><td>0</td><td>0</td></tr><tr><td>niveau −1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>niveau +1</td><td>3</td><td>1</td></tr><tr><td>niveau +2</td><td>4</td><td>1</td></tr></table>
@@ -8509,14 +8509,27 @@ function refRival(i, lvl){
   if (!REF.has(k)) { const orig = Math.random; Math.random = seeded(hash('reference' + i)); try { REF.set(k, makeRival(lvl)); } finally { Math.random = orig; } }
   return REF.get(k);
 }
-// Puissance : score sans plafond (statistiques, cartes et rangs, armes, familiers), pour comparer des cogneurs et mesurer ce qu'on gagne ou perd en changeant de carte
+// Puissance : « niveau de référence équivalent » × 10. On cherche à quel niveau un adversaire de référence (les mêmes que pour le Potentiel)
+// est battu une fois sur deux : un cogneur de puissance 340 tient tête à des cogneurs de référence de niveau 34. Mesuré par simulation (mêmes dés à chaque calcul),
+// donc il tient compte de tout (statistiques, cartes, armes, familiers, combos) et se compare directement d'un cogneur à l'autre, adversaires compris.
+const PWR = new Map(), PW_REF = 10, PW_DRAW = 8;
+function pwrRate(b, L){
+  let w = 0; const orig = Math.random;
+  try { for (let i = 0; i < PW_REF; i++) { const r = refRival(i, L); for (let k = 0; k < PW_DRAW; k++) { Math.random = seeded(hash('pw' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
+  finally { Math.random = orig; }
+  return w/(PW_REF*PW_DRAW);
+}
+const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0]);
+const powerCached = b => PWR.get(pwrKey(b));
 function power(b){
-  const e = eff(b); let v = e.hp*0.5 + (e.str + (e.mag || 0))*4 + e.agi*3 + e.spd*3;
-  for (const id of new Set(b.sk)) { const x = SK[id]; if (!x) continue; const L = lvOf(b, id), r = Math.max(0, rarOf(id));
-    if (isPet(id)) { const q = petStats(b, id); v += q.hp*0.25 + q.dmg*4 + 6*L; } else if (isWpn(id)) v += wDmg(b, id)*3 + 6*r*L; else v += (8 + 6*r)*L; }
-  for (const k of ['timb', 'pevo', 'qevo', 'rk']) for (const id of Object.keys(b[k] || {})) v += 12*Object.keys(b[k][id]).length;
-  v += 10*(Object.keys(b.imb || {}).length + Object.keys(b.pimb || {}).length);
-  return Math.round(v);
+  const key = pwrKey(b);
+  if (PWR.has(key)) return PWR.get(key);
+  if (PWR.size > 600) PWR.clear();
+  let lo = 1, hi = Math.max(8, Math.ceil(b.lvl*3) + 5); // plus grand niveau où il gagne au moins une fois sur deux
+  if (pwrRate(b, 1) < 0.5) { PWR.set(key, 10); return 10; }
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pwrRate(b, m) >= 0.5) lo = m; else hi = m; }
+  const a = pwrRate(b, lo), c = pwrRate(b, lo + 1), v = Math.round(10*(lo + (a > c ? clamp((a - 0.5)/(a - c), 0, 1) : 0.5)));
+  PWR.set(key, v); return v;
 }
 function potential(b){
   const key = JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
@@ -8537,6 +8550,10 @@ function overRate(b){
   finally { Math.random = orig; }
   const v = w/60; OVR.set(key, v); return v;
 }
+// étiquette de puissance d'un adversaire : sa puissance, l'écart avec la tienne, et une couleur (vert : plus faible de 18 % ou plus, bleu : proche, orange : plus fort de 8 % ou plus)
+const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.18 ? 2 : d >= 0.08 ? 0 : 1; };
+const pwTag = (b, r, i) => { const pm = power(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr} <small>${d >= 0 ? '+' : '−'}${Math.abs(d)}</small></span>`; };
+function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } power(r); el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
 function tilesHtml(){
@@ -8689,7 +8706,7 @@ function openInfo(k){
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
 const WELC = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
-  ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette donne tes chances : <b>Facile</b>, <b>Serré</b> ou <b>Risqué</b>. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
+  ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette ⚡ donne la <b>puissance</b> de l’adversaire (la tienne est affichée au-dessus) : vert = plus faible, bleu = proche, orange = plus fort. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
   ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu en as 1 au départ, et davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
@@ -8725,7 +8742,7 @@ function coachHtml(where){
   if (!tutoOn()) return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
     1: where === 'create' && 'Choisis <b>féminin</b> ou <b>masculin</b> et touche <b>🎲 Autre visuel</b> pour changer d’apparence. Donne-lui ensuite un <b>nom</b> (le 🎲 à côté du champ en tire un au hasard), puis touche <b>Créer</b>.',
-    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde ses chances (Facile, Serré, Risqué), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde ses chances (Facile, Serré, Risqué), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.')),
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde sa puissance (⚡, vert, bleu ou orange), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde sa puissance (⚡, vert, bleu ou orange), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.')),
     3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` Il en revient un toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. L’XP remplit la barre : à chaque niveau, une nouvelle carte.`),
     4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b>, au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'} et aux <b>donjons</b>.`)
   }[n];
@@ -9115,11 +9132,18 @@ function cardHtml(b, o, i){
     <span class="evw">${cardEffect(b, o)}${pd}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${b.sage ? `<span class="sagev">🧙 Potentiel estimé : <b style="color:${potCol(b.sage.after[i])}">${b.sage.after[i]}</b> <span class="dim">(actuel ${b.sage.now})</span></span>` : ''}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
-function wSheet(id, q, ref, rq){
+// DPS : dégâts moyens par unité de temps avec cette arme, pour CE cogneur (force, critiques, bonus d'arme, maîtrise). Sans compter les esquives ni les parades de l'adversaire.
+function wDps(b, w, q, lv){
+  const c = Object.assign({}, b, { sk:b.sk.includes(w) ? b.sk : b.sk.concat(w), wq:Object.assign({}, b.wq, { [w]:q }), lv:Object.assign({}, b.lv, { [w]:lv }) }), E = eff(c), v = SK[w];
+  const hit = 3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1);
+  const crit = Math.min(1, 0.08 + E.agi*0.012 + (v.crit || 0) + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
+  return hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm'))/(v.tempo*(1 - bst(c, 'wt')));
+}
+function wSheet(b, id, q, lv, ref, rq, rlv){
   const g = (w, qq) => { const v = SK[w]; return { dmg:+(v.dmg*(WQM[qq] || 1)).toFixed(1), spd:+(1/v.tempo).toFixed(2), crit:Math.round((v.crit || 0)*100), parry:Math.round((v.parry || 0)*100), acc:Math.round((v.acc || 0)*100), rg:rgOf(w), hands:v.two ? 2 : 1 }; };
-  const a = g(id, q), r = ref ? g(ref, rq) : null, f1 = x => String(x).replace('.', ','), sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(+n.toFixed(2)));
+  const a = g(id, q), r = ref ? g(ref, rq) : null, dp = wDps(b, id, q, lv), rdp = ref ? wDps(b, ref, rq, rlv) : null, f1 = x => String(x).replace('.', ','), sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(+n.toFixed(2)));
   const dl = (k, u = '') => r && a[k] !== r[k] ? ` <small class="${a[k] > r[k] ? 'up' : 'down'}">(${sg(a[k] - r[k])}${u})</small>` : '';
-  const rows = [['⚔️', 'Dégâts', f1(a.dmg) + dl('dmg')], ['⚡', 'Vitesse', `×${f1(a.spd.toFixed(2))} · ${tempoW(SK[id].tempo)}` + dl('spd')]];
+  const rows = [['💥', 'DPS', `<span title="Dégâts moyens par unité de temps, avec tes statistiques (sans les esquives de l’adversaire)">${f1(dp.toFixed(1))}</span>` + (rdp != null && Math.abs(dp - rdp) >= 0.05 ? ` <small class="${dp > rdp ? 'up' : 'down'}">(${sg(+(dp - rdp).toFixed(1))})</small>` : '')], ['⚔️', 'Dégâts', f1(a.dmg) + dl('dmg')], ['⚡', 'Vitesse', `×${f1(a.spd.toFixed(2))} · ${tempoW(SK[id].tempo)}` + dl('spd')]];
   for (const [k, ic, n] of [['crit', '🎯', 'Critiques'], ['parry', '🛡️', 'Parade'], ['acc', '👁️', 'Précision']]) if (a[k] || (r && r[k])) rows.push([ic, n, `${a[k] ? '+' : ''}${a[k]} %` + dl(k, ' %')]);
   rows.push(['📏', 'Portée', RGN[a.rg] + (r && a.rg !== r.rg ? ` <small class="${a.rg > r.rg ? 'up' : 'down'}">(${a.rg > r.rg ? 'plus longue' : 'plus courte'})</small>` : '')], ['✋', 'Prise', a.hands === 2 ? '2 mains' : '1 main']);
   const v = SK[id], sp = []; if (v.stun) sp.push(`étourdit ${Math.round(v.stun*100)} %`); if (v.pierce) sp.push('coups imparables');
@@ -9128,7 +9152,7 @@ function wSheet(id, q, ref, rq){
 }
 // effet chiffré d'une carte sur les statistiques du cogneur (avant → après)
 function cardEffect(b, o){
-  if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wSheet(o.id, o.q || (rp && SK[o.id].evo === rp ? wq(b, rp) : 0), rp, rp ? wq(b, rp) : 0); }
+  if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wSheet(b, o.id, o.q || (rp && SK[o.id].evo === rp ? wq(b, rp) : 0), o.lv || 1, rp, rp ? wq(b, rp) : 0, rp ? lvOf(b, rp) : 1); }
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petLine(b, o.id, o.t === 'up' ? o.to : (o.lv || lvOf(b, o.id) || 1)); return `<span class="eff">${q}</span>`; }
   const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
   const P0 = statParts(b); apply(c, o); const P1 = statParts(c);
