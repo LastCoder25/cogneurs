@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.300</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.301</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1490,9 +1490,10 @@ const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] &
 const wDup = id => (SK[id] && SK[id].dup) || id;
 // Niveau d'arme : l'arme gagne de l'XP à chaque combat où elle est équipée ; le niveau maximum dépend de sa rareté
 const WMAXQ = [2, 3, 4, 5, 5];
-const wEv = id => !!(SK[id] && SK[id].evo && SK[id].dmg);
-const wSrcMax = (b, id) => { const v = SK[id]; if (v.race) return maxLv(id); return WMAXQ[Math.min(4, wq(b, id))]*(v.two ? 2 : 1); };
-const wEvoMax = (b, id) => { const v = SK[id]; if (v.race) return Math.max(maxLv(id), lvOf(b, id)); return Math.max(WMAXQ[Math.min(4, weQ(b, id))]*(v.two ? 2 : 1), lvOf(b, id)); };
+const sEv = id => !!(SK[id] && SK[id].evo && FUSD[id] && EVOB.includes(SK[id].evo)); // évolution d'un sort (même arbre que les armes)
+const wEv = id => !!(SK[id] && SK[id].evo && (SK[id].dmg || sEv(id)));
+const wSrcMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return MAXLV; if (v.race) return maxLv(id); return WMAXQ[Math.min(4, wq(b, id))]*(v.two ? 2 : 1); };
+const wEvoMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return Math.max(MAXLV, lvOf(b, id)); if (v.race) return Math.max(maxLv(id), lvOf(b, id)); return Math.max(WMAXQ[Math.min(4, weQ(b, id))]*(v.two ? 2 : 1), lvOf(b, id)); };
 const wSrcLv = (b, id) => wEv(id) ? ((b.wsl && b.wsl[id]) || wSrcMax(b, id)) : lvOf(b, id); // une évolution déjà portée sans niveau de source enregistré : source considérée au maximum
 const wSrcXp = (b, id) => wEv(id) ? ((b.wsx && b.wsx[id]) || 0) : ((b.wx && b.wx[id]) || 0);
 const wSrcM = (b, id) => Math.max(wSrcMax(b, id), wSrcLv(b, id));
@@ -1507,7 +1508,7 @@ const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'me
 function usageOf(evs, b, side = 0){ // {id: nombre d'usages} d'après le déroulé du combat
   const u = {}, add = (id, n = 1) => { if (id) u[id] = (u[id] || 0) + n; };
   for (const e of evs) {
-    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (SPK[e.k]) add(SPK[e.k]); }
+    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
     else if (e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
     if (e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
   }
@@ -1521,7 +1522,7 @@ function gainUse(b, uses){ // renvoie les montées de niveau [{id, to}] ; dans u
   const run = (id, L, x, M, src) => { while (L < M) { const nd = xpNeedU(b, id, L); if (x < nd) break; x -= nd; L++; ups.push({ id, to:L, src }); } if (L >= M) x = 0; return [L, x]; };
   for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id) || isPet(id)) continue;
     const add = uses[id]*USEXP(id);
-    if (isWpn(id) && wEv(id)) {
+    if (wEv(id)) {
       if (!wSrcFull(b, id)) { const [L, x] = run(id, wSrcLv(b, id), wSrcXp(b, id) + add, wSrcM(b, id), true); b.wsl = Object.assign({}, b.wsl, { [id]:L }); b.wsx = Object.assign({}, b.wsx, { [id]:x }); }
       if (lvOf(b, id) < xpMax(b, id)) { const [L, x] = run(id, lvOf(b, id), wxOf(b, id) + add, xpMax(b, id), false); b.lv = Object.assign({}, b.lv, { [id]:L }); b.wx = Object.assign({}, b.wx, { [id]:x }); }
       continue; }
@@ -1529,7 +1530,7 @@ function gainUse(b, uses){ // renvoie les montées de niveau [{id, to}] ; dans u
   return ups;
 }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier']);
-const cardUp = id => canUp(id) && !isWpn(id) && !USE_IDS.has(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
+const cardUp = id => canUp(id) && !isWpn(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7];
 const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1) : 1; };
@@ -1549,9 +1550,9 @@ function wpnDrop(b, foe, win){
   const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.08 + 0.001*Math.min(L, 50)) return null;
   const rc = raceOf(b), roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
   if (!roots.length) return null;
-  /* les évolutions ne tombent qu'à partir du niveau 10 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g);
+  /* les évolutions ne tombent qu'à partir du niveau 10 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g); for (const r of EVOR) forms.push(r.id);
     if (forms.length) { const id = forms[Math.floor(rnd()*forms.length)], m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0; for (let i = 0; i < 5; i++) { q = i; x -= W[i]; if (x <= 0) break; }
-      const it = { id, q, r:0.5, u:Date.now() }; wpnPut(it); return it; } }
+      const it = { id, q:sEv(id) ? SK[id].rar : q, r:0.5, u:Date.now() }; wpnPut(it); return it; } }
   const owned = new Set(); for (const f of st.roster) for (const id of [...f.sk, ...(f.ar || []).map(x => x.id)]) owned.add(wRoot(id));
   const mine = roots.filter(id => owned.has(id)), pool = mine.length && rnd() < 0.8 ? mine : roots, id = pool[Math.floor(rnd()*pool.length)];
   const m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
@@ -1579,6 +1580,51 @@ function chestOpen(back){
   const jb = ovc.querySelector('#chjunk'); if (jb) jb.addEventListener('click', () => { if (jb.dataset.ok !== '1') { jb.dataset.ok = '1'; jb.textContent = 'Confirmer : jeter ' + junk + ' armes ?'; return; } st.wpn = st.wpn.filter(e => !(e.q === 0 && !(e.lv > 1) && !e.wx)); again(); });
   ovc.querySelectorAll('[data-cdrop]').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.textContent = 'Sûr ?'; return; } const k = bt.dataset.cdrop; if (k[0] === 'p') st.wpnPend.splice(+k.slice(1), 1); else st.wpn.splice(+k, 1); again(); }));
   ovc.querySelectorAll('[data-cget]').forEach(bt => bt.addEventListener('click', () => { if (st.wpn.length >= WCAP) return; const e = st.wpnPend.splice(+bt.dataset.cget, 1)[0]; if (e) { delete e.pend; st.wpn.push(e); } again(); }));
+}
+function spellSource(b, id, back, sel){
+  const root = wRoot(id), ev = wEv(id), RB = RAR[rarOf(root)], bank = (st.wpn || []).map((e, i) => ({ e, i }));
+  const kids = Object.keys(SK).filter(k => SK[k].evo === root && sEv(k));
+  const sL = ev ? wSrcLv(b, id) : lvOf(b, id), sM = MAXLV, sX = ev ? wSrcXp(b, id) : wxOf(b, id), eL = ev ? lvOf(b, id) : 0, eM = MAXLV, eX = ev ? wxOf(b, id) : 0;
+  const srcOn = sL < sM, evoOn = ev && eL < eM;
+  const bar = (L, M, X, N, on) => L >= M ? `<span class="wjet"><i style="width:100%;background:var(--gold)"></i></span>` : `<span class="wjet"><i style="width:${Math.min(100, Math.round(((L - 1 + X/N)/(M - 1 || 1))*100))}%;background:${on ? 'var(--gold)' : '#8a7a6a'}"></i></span>`;
+  const nlv = (L, M, X, N, on) => `<span class="wtl">${L >= M ? 'niv. max' : 'niv. ' + L + '/' + M}</span>${bar(L, M, X, N, on)}`;
+  const lvRow = (lab, L, M, X, N, on) => `<div class="row" style="justify-content:space-between;margin-top:8px"><span>${lab}${on ? ' <span class="wtag">en rodage</span>' : ''}</span><b>${L >= M ? '★ niveau max' : `niv. ${L}/${M} · ${X}/${N} XP`}</b></div>${bar(L, M, X, N, on)}`;
+  const nodeSq = (k, o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.unl ? ' unl' : ''}${o.full ? ' full' : ''}${o.pick && o.pick === sel ? ' wsel' : ''}"${o.pick ? ` data-wsel="${o.pick}" role="button" tabindex="0"` : ''} style="--lc:${SK[k].c};--rc:${o.rc}" title="${esc(SK[k].n)}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[k] || '✨'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(SK[k].n)}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
+  const cur = ev ? id : '';
+  let tree = `<div class="wtr root">${nodeSq(root, { on:true, rc:RB.c, sub:esc(RB.n), full:sL >= sM, lv:nlv(sL, sM, sX, xpNeedU(b, root, sL), srcOn) })}</div><div class="wtstem" style="--lc:${ev ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${kids.length}">${kids.map(k => { const nb = bank.filter(x => x.e.id === k).length;
+    return k === cur ? nodeSq(k, { pick:k, on:true, rc:RAR[SK[k].rar].c, sub:esc(RAR[SK[k].rar].n), full:eL >= eM, lv:nlv(eL, eM, eX, xpNeedU(b, id, eL), evoOn) })
+      : nodeSq(k, { pick:k, on:false, lock:!nb, unl:!!nb, rc:'#8a7a6a', sub:nb ? `<span style="color:var(--gold)">débloquée${nb > 1 ? ' ×' + nb : ''}</span>` : 'verrouillée' }); }).join('')}</div>`;
+  const rootDesc = SK[root].d || '';
+  let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une évolution de l’arbre pour la voir, l’activer ou la désactiver.</p></div>`;
+  if (sel && kids.includes(sel)) { const k = sel, isOn = cur === k, mine = bank.filter(x => x.e.id === k).sort((x, y) => (y.e.lv || 1) - (x.e.lv || 1) || (y.e.wx || 0) - (x.e.wx || 0));
+    const rows = mine.map(({ e, i }) => `<div class="wbk" style="--rc:${RAR[SK[k].rar].c}"><span class="wbi" aria-hidden="true">${ICO[k] || '✨'}</span><div class="wbm"><b>${esc(SK[k].n)}</b><span class="small dim">niv. ${e.lv || 1}/${MAXLV}${e.wx ? ' (+XP)' : ''}</span></div><button type="button" data-spg="${i}:${esc(k)}"${b.lvl < EVOMIN ? ' disabled' : ''}>${isOn ? 'Remplacer' : 'Activer'}</button></div>`).join('');
+    selBox = `<div class="box wevb" style="--rc:${isOn ? RAR[SK[k].rar].c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n)} <span class="wsr" style="color:${isOn ? RAR[SK[k].rar].c : 'inherit'}">${isOn ? 'activée' : (mine.length ? 'désactivée' : 'verrouillée')}</span></h3><p class="small dim" style="margin:0 0 6px">${esc(FUSD[k].d || '')}</p>
+      ${isOn ? lvRow('Cette évolution', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + `<button type="button" class="wunb" data-spun="1">⏻ Désactiver</button>` : ''}
+      ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}
+      <h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : cette évolution tombe en récompense après une victoire (à partir du niveau 10).</p>'}</div>`; }
+  openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(SK[root].n)}</h2></div>
+    <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${RB.c}"><div class="wsx" style="--rc:${RB.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '✨'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${RB.c}">${esc(RB.n)}</span></div></div>${lvRow('Sort de base', sL, sM, sX, xpNeedU(b, root, sL), srcOn)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque lancer.</p></div>
+    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
+    ${selBox}
+    <div class="box"><div class="row" style="justify-content:space-between"><span class="small dim">Les évolutions trouvées vont au coffre commun.</span><button type="button" id="wschest" class="btn-src">📦 ${(st.wpn || []).length}/${WCAP}${(st.wpnPend || []).length ? ' ⏳' + st.wpnPend.length : ''}</button></div></div>`, { esc:() => back() });
+  if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
+  ovc.querySelector('#wsback').addEventListener('click', () => back());
+  ovc.querySelector('#wschest').addEventListener('click', () => chestOpen(() => spellSource(b, id, back, sel)));
+  ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => spellSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  const again = (msg, nid, ns) => { save(); refresh(); spellSource(b, nid || id, back, ns === undefined ? sel : ns); if (msg) toast(msg); };
+  const unplug = fid => { const rid = SK[fid].evo; if (!SK[rid]) return null;
+    (st.wpn ||= []).push({ id:fid, q:SK[fid].rar, r:0.5, lv:lvOf(b, fid), wx:wxOf(b, fid), u:Date.now() });
+    const i = b.sk.indexOf(fid), sl = wSrcLv(b, fid), sx = wSrcXp(b, fid), rk0 = b.rk && b.rk[fid], im0 = b.imb && b.imb[fid];
+    b.sk = b.sk.slice(); b.sk[i] = rid;
+    for (const f of ['lv', 'wx', 'wsl', 'wsx', 'rk', 'imb']) if (b[f] && b[f][fid] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][fid]; }
+    b.lv = Object.assign({}, b.lv); if (sl > 1) b.lv[rid] = sl; else delete b.lv[rid]; b.wx = Object.assign({}, b.wx, { [rid]:sx });
+    if (rk0) b.rk = Object.assign({}, b.rk, { [rid]:rk0 }); if (im0) b.imb = Object.assign({}, b.imb, { [rid]:im0 });
+    return rid; };
+  ovc.querySelectorAll('[data-spg]').forEach(bt => bt.addEventListener('click', () => { const [i0, k] = bt.dataset.spg.split(':'), i = +i0, e = (st.wpn || [])[i]; if (!e || e.id !== k || b.lvl < EVOMIN) return;
+    st.wpn.splice(i, 1); let rid = id; if (ev) { rid = unplug(id); if (!rid) return; }
+    apply(b, { t:'sk', id:k, rep:rid }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[k] = e.lv; else delete b.lv[k]; b.wx = Object.assign({}, b.wx, { [k]:e.wx || 0 });
+    again(`🧬 ${SK[k].n} activée`, k, k); }));
+  ovc.querySelectorAll('[data-spun]').forEach(bt => bt.addEventListener('click', () => { if (!ev) return; const rid = unplug(id); if (!rid) return; again(`⏻ ${SK[id].n} désactivée : elle est au coffre avec son niveau`, rid, id); }));
 }
 function weaponSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), R = RAR[wq(b, id)], cur = wBase(b, id), bank = (st.wpn || []).map((e, i) => ({ e, i }));
@@ -3192,7 +3238,7 @@ function simulate(A, B){
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
-      push({ k:F0.ev, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
+      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
     } else if (move === 'tornade') {
       const dmg = hurt(d, (8 + spw(a)*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
@@ -3435,7 +3481,7 @@ function simulateMelee(TA, TB){
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
-      push({ ...E, k:F0.ev, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
+      push({ ...E, k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
     } else if (move === 'tornade') {
       const v0 = (8 + spw(a)*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
       const bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { d.frozen = true; announce(a,'Blizzard'); }
@@ -6500,8 +6546,8 @@ function repair(x){
     if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
   }
   x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
-  x.wpn = Array.isArray(x.wpn) ? x.wpn.filter(w => w && typeof w.id === 'string' && SK[w.id] && SK[w.id].dmg && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, u:w.u || '' })).slice(0, 120) : [];
-  x.wpnPend = Array.isArray(x.wpnPend) ? x.wpnPend.filter(w => w && typeof w.id === 'string' && SK[w.id] && SK[w.id].dmg && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, u:w.u || '' })).slice(0, 10) : [];
+  x.wpn = Array.isArray(x.wpn) ? x.wpn.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, u:w.u || '' })).slice(0, 120) : [];
+  x.wpnPend = Array.isArray(x.wpnPend) ? x.wpnPend.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, u:w.u || '' })).slice(0, 10) : [];
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
@@ -6522,7 +6568,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.300', b:'12/12 16:24' };
+const APP_VER = { v:'v1.301', b:'12/12 16:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7269,10 +7315,11 @@ function skillsAll(b){
   for (const id of L) { const v = SK[id], R = RAR[rarOf(id)];
     if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
-    out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}</div></details>`; }
+    out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
   openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
   petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b));
+  ovc.querySelectorAll('[data-sptree]').forEach(bt => bt.addEventListener('click', () => spellSource(b, bt.dataset.sptree, () => skillsAll(b))));
 }
 function skTilesHtml(b){
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => KORD.indexOf(SK[x].k) - KORD.indexOf(SK[y].k)), cb = comboIds(b); let last = '', out = '';
