@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.305</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.306</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1588,12 +1588,14 @@ function chestOpen(b, back){
   openOv(`<div class="row hpg"><button type="button" id="chback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${esc(b.name)}</h2></div>
     <div class="box"><div class="row" style="justify-content:space-between"><b>${L.length} / ${WCAP}</b><span class="small dim">${full ? 'Plein' : (WCAP - L.length) + ' place' + (WCAP - L.length > 1 ? 's' : '')}</span></div><span class="wjet"><i style="width:${Math.round(L.length/WCAP*100)}%;background:${full ? '#e06c5f' : 'var(--gold)'}"></i></span>
       <p class="small dim" style="margin:8px 0 0">Chaque cogneur a son propre coffre. Rien n’est jamais jeté tout seul : quand il est plein, un butin attend ici que tu fasses de la place.</p>
+      ${wUpgrades(b).some(u => u.kind === 'dup') ? `<button type="button" id="chdup" class="btn-src" style="width:100%;margin-top:8px;border-color:var(--gold);color:var(--gold)">⬆️ Doublons à nettoyer (${wUpgrades(b).filter(u => u.kind === 'dup').length})</button>` : ''}
       <button type="button" id="chjunk" class="wunb"${junk ? '' : ' disabled'}>🧹 Jeter les ${junk} armes communes non montées</button></div>
     ${P.length ? `<div class="box" style="border-color:#e0a85f"><h3 style="margin:0 0 4px">⏳ En attente <span class="dim small">${P.length}</span></h3>${P.map((e, i) => row(e, `<button type="button" data-cget="${i}"${full ? ' disabled' : ''}>Récupérer</button><button type="button" data-cdrop="p${i}" aria-label="Laisser tomber">🗑</button>`)).join('')}${full ? '<p class="small" style="margin:6px 0 0;color:#e0a85f">Libère une place pour les récupérer.</p>' : ''}</div>` : ''}
     ${R.length ? `<div class="box"><h3 style="margin:0 0 4px">🏛️ Reliquaire de l’écurie <span class="dim small">${R.length}</span></h3><p class="small dim" style="margin:0 0 4px">Anciennes armes du coffre commun et affaires laissées par les cogneurs partis. On peut y piocher, pas y déposer.</p>${R.map((e, i) => row(e, `<button type="button" data-crel="${i}"${full ? ' disabled' : ''}>Prendre</button><button type="button" data-cdrop="r${i}" aria-label="Jeter">🗑</button>`)).join('')}</div>` : ''}
     <div class="box"><h3 style="margin:0 0 4px">Contenu <span class="dim small">du moins au plus rare</span></h3>${order.map(({ e, i }) => row(e, `<button type="button" data-cdrop="${i}" aria-label="Jeter">🗑</button>`)).join('') || '<p class="small dim" style="margin:0">Le coffre est vide.</p>'}</div>`, { esc:bk });
   ovc.querySelector('#chback').addEventListener('click', bk);
   const again = () => { save(); refresh(); chestOpen(b, back); };
+  const cdp = ovc.querySelector('#chdup'); if (cdp) cdp.addEventListener('click', () => upgOpen(b, () => chestOpen(b, back)));
   const jb = ovc.querySelector('#chjunk'); if (jb) jb.addEventListener('click', () => { if (jb.dataset.ok !== '1') { jb.dataset.ok = '1'; jb.textContent = 'Confirmer : jeter ' + junk + ' armes ?'; return; } b.wch = L.filter(e => !(e.q === 0 && !(e.lv > 1) && !e.wx)); again(); });
   ovc.querySelectorAll('[data-cdrop]').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.textContent = 'Sûr ?'; return; } const k = bt.dataset.cdrop; if (k[0] === 'p') P.splice(+k.slice(1), 1); else if (k[0] === 'r') R.splice(+k.slice(1), 1); else L.splice(+k, 1); again(); }));
   ovc.querySelectorAll('[data-cget]').forEach(bt => bt.addEventListener('click', () => { if (L.length >= WCAP) return; const e = P.splice(+bt.dataset.cget, 1)[0]; if (e) { delete e.pend; L.push(e); } again(); }));
@@ -1676,7 +1678,7 @@ function weaponSource(b, id, back, sel){
       ${isOn ? lvRow('Cet exemplaire', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + potRow(potU(b, id), id) + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver</button>` : ''}
       ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}<h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : cette évolution tombe en récompense après une victoire. Chaque rareté a sa propre barre d’XP.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
-    <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}${potRow(potSrcU(b, id), ev ? wRoot(id) : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
+    <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}${potRow(potSrcU(b, id), ev ? wRoot(id) : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Remplacer par une pièce plus rare écrase l’ancienne. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
     ${selBox}<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${esc(SK[root].n)}</span></h3><button type="button" id="wschest" class="btn-src">📦 ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></div>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et vont dans le coffre de ce cogneur.</p>`}</div>`, { esc:() => back() });
   if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
@@ -1685,10 +1687,10 @@ function weaponSource(b, id, back, sel){
   ovc.querySelector('#wschest').addEventListener('click', () => chestOpen(b, () => weaponSource(b, id, back, sel)));
   ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => weaponSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
   ovc.querySelectorAll('[data-wrep]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.wrep, e = wch(b)[i]; if (!e || e.id !== root || b.lvl < wReq(e)) return;
-    wch(b).splice(i, 1); wpnBank(b, id); b.wq = Object.assign({}, b.wq, { [id]:e.q });
+    wch(b).splice(i, 1); const oq0 = wq(b, id); if (e.q <= oq0) wpnBank(b, id); /* une source plus rare écrase l'ancienne */ b.wq = Object.assign({}, b.wq, { [id]:e.q });
     if (ev) { b.wsl = Object.assign({}, b.wsl, { [id]:e.lv || 1 }); b.wsx = Object.assign({}, b.wsx, { [id]:e.wx || 0 }); b.wsp = Object.assign({}, b.wsp); if (e.pu != null) b.wsp[id] = e.pu; else delete b.wsp[id]; }
     else { b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[id] = e.lv; else delete b.lv[id]; b.wx = Object.assign({}, b.wx, { [id]:e.wx || 0 }); b.wp = Object.assign({}, b.wp); if (e.pu != null) b.wp[id] = e.pu; else delete b.wp[id]; }
-    again(`🧬 ${SK[id].n} remplacée : ${RAR[e.q].n}. L’ancienne est au coffre`); }));
+    again(`🧬 ${SK[id].n} remplacée : ${RAR[e.q].n}${e.q <= oq0 ? '. L’ancienne est au coffre' : ' (l’ancienne est écrasée)'}`); }));
   // désactive l'évolution portée par `fid` : elle retourne au coffre avec son niveau et son XP, l'arme retrouve sa forme de base
   const unplug = fid => { const rid = SK[fid].evo; if (!SK[rid]) return null;
     wch(b).push({ id:wDup(fid), q:weQ(b, fid), r:0.5, lv:lvOf(b, fid), wx:wxOf(b, fid), pu:potU(b, fid), u:Date.now() });
@@ -1699,7 +1701,7 @@ function weaponSource(b, id, back, sel){
     if (rk0) b.rk = Object.assign({}, b.rk, { [rid]:rk0 }); if (im0) b.imb = Object.assign({}, b.imb, { [rid]:im0 });
     return rid; };
   ovc.querySelectorAll('[data-wgr]').forEach(bt => bt.addEventListener('click', () => { const [i0, k] = bt.dataset.wgr.split(':'), i = +i0, e = wch(b)[i]; if (!e || e.id !== k || b.lvl < wReq(e) || b.lvl < EVOMIN) return;
-    wch(b).splice(i, 1); let rid = id; if (ev) { rid = unplug(id); if (!rid) return; }
+    wch(b).splice(i, 1); let rid = id; if (ev) { if (wDup(id) === k && e.q > weQ(b, id)) { b.we = Object.assign({}, b.we, { [id]:{ q:e.q } }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[id] = e.lv; else delete b.lv[id]; b.wx = Object.assign({}, b.wx, { [id]:e.wx || 0 }); b.wp = Object.assign({}, b.wp); if (e.pu != null) b.wp[id] = e.pu; else delete b.wp[id]; again(`🧬 ${SK[id].n} remplacée par une pièce ${RAR[e.q].n.toLowerCase()} (l’ancienne est écrasée)`, id, k); return; } rid = unplug(id); if (!rid) return; }
     const fid = rid.endsWith(DUPW) ? k + DUPW : k; if (!SK[fid]) return;
     apply(b, { t:'sk', id:fid, rep:rid }); b.we = Object.assign({}, b.we, { [fid]:{ q:e.q } }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[fid] = e.lv; else delete b.lv[fid]; b.wx = Object.assign({}, b.wx, { [fid]:e.wx || 0 }); b.wp = Object.assign({}, b.wp); if (e.pu != null) b.wp[fid] = e.pu; else delete b.wp[fid];
     again(`🌱 ${SK[fid].n} activée (${RAR[e.q].n})`, fid, k); }));
@@ -1721,17 +1723,24 @@ function wUpgrades(b){
     L.forEach((e, i) => { if (b.lvl < wReq(e)) return;
       if (!SK[e.id].evo && e.id === wRoot(id) && e.q > wq(b, id)) out.push({ i, e, id, kind:'src' });
       else if (ev && e.id === wDup(id) && e.q > weQ(b, id)) out.push({ i, e, id, kind:'evo' }); }); }
-  const best = new Map(); for (const u of out) { const k = u.id + u.kind; if (!best.has(k) || u.e.q > best.get(k).e.q) best.set(k, u); }
+  const byId = new Map(); L.forEach((e, i) => { if (!byId.has(e.id)) byId.set(e.id, []); byId.get(e.id).push({ e, i }); });
+  for (const arr of byId.values()) { if (arr.length < 2) continue; const hi = arr.reduce((m, x) => x.e.q > m.e.q ? x : m, arr[0]); for (const lo of arr) if (lo.e.q < hi.e.q) out.push({ i:lo.i, hi:hi.i, e:hi.e, lo:lo.e, id:lo.e.id, kind:'dup' }); }
+  const best = new Map(); for (const u of out) if (u.kind === 'dup') best.set('dup' + u.i, u); for (const u of out) if (u.kind !== 'dup') { { const k = u.id + u.kind; if (!best.has(k) || u.e.q > best.get(k).e.q) best.set(k, u); } }
   return [...best.values()];
 }
 function upgOpen(b, back){
   const U = wUpgrades(b), bk = () => back ? back() : closeOv();
-  const row = u => { const { e, id, kind } = u, RN = RAR[e.q], oq = kind === 'src' ? wq(b, id) : weQ(b, id), RO = RAR[oq], oL = kind === 'src' ? wSrcLv(b, id) : lvOf(b, id), oP = kind === 'src' ? potSrcU(b, id) : potU(b, id), nm = SK[kind === 'src' ? wRoot(id) : id].n.replace(' (2)', '');
+  const dupRow = u => { const { e, lo } = u, RN = RAR[e.q], RO = RAR[lo.q], nm = SK[e.id].n.replace(' (2)', '');
+    return `<div class="box" style="border-color:${RN.c}"><h3 style="margin:0 0 6px">${ICO[e.id] || '🗡️'} ${esc(nm)} <span class="dim small">en double au coffre</span></h3>
+      <div class="row" style="gap:8px;align-items:stretch"><div class="wbk" style="flex:1;--rc:${RO.c};margin:0"><div class="wbm"><span class="small dim">La plus faible</span><b style="color:${RO.c}">${esc(RO.n)}</b><span class="small dim">niv. ${lo.lv || 1} · rodage ${potPct(lo.pu == null ? PNEED(lo.id) : lo.pu, lo.id)} %</span></div></div><span aria-hidden="true" style="align-self:center">→</span><div class="wbk" style="flex:1;--rc:${RN.c};margin:0"><div class="wbm"><span class="small dim">La meilleure</span><b style="color:${RN.c}">${esc(RN.n)}</b><span class="small dim">niv. ${e.lv || 1} · rodage ${potPct(e.pu == null ? PNEED(e.id) : e.pu, e.id)} %</span></div></div></div>
+      <p class="small" style="margin:8px 0 6px;color:#e0a85f">La plus faible est supprimée, avec son niveau et son XP.</p><button type="button" class="wunb" data-udup="${u.i}">🗑 Supprimer la plus faible</button></div>`; };
+  const row = u => { if (u.kind === 'dup') return dupRow(u); const { e, id, kind } = u, RN = RAR[e.q], oq = kind === 'src' ? wq(b, id) : weQ(b, id), RO = RAR[oq], oL = kind === 'src' ? wSrcLv(b, id) : lvOf(b, id), oP = kind === 'src' ? potSrcU(b, id) : potU(b, id), nm = SK[kind === 'src' ? wRoot(id) : id].n.replace(' (2)', '');
     return `<div class="box" style="--rc:${RN.c};border-color:${RN.c}"><h3 style="margin:0 0 6px">${ICO[kind === 'src' ? wRoot(id) : id] || '🗡️'} ${esc(nm)} <span class="dim small">${kind === 'src' ? 'arme' : 'évolution'}</span></h3>
       <div class="row" style="gap:8px;align-items:stretch"><div class="wbk" style="flex:1;--rc:${RO.c};margin:0"><div class="wbm"><span class="small dim">Portée</span><b style="color:${RO.c}">${esc(RO.n)}</b><span class="small dim">niv. ${oL} · rodage ${potPct(oP, id)} %</span></div></div><span aria-hidden="true" style="align-self:center">→</span><div class="wbk" style="flex:1;--rc:${RN.c};margin:0"><div class="wbm"><span class="small dim">Au coffre</span><b style="color:${RN.c}">${esc(RN.n)}</b><span class="small dim">niv. ${e.lv || 1} · rodage ${potPct(e.pu == null ? PNEED(e.id) : e.pu, e.id)} %</span></div></div></div>
       <p class="small" style="margin:8px 0 6px;color:#e0a85f">L’ancienne est écrasée, avec son niveau et son XP.</p><button type="button" class="wunb" data-upg="${u.i}:${esc(id)}:${kind}">⬆️ Remplacer</button></div>`; };
-  openOv(`<div class="row hpg"><button type="button" id="ugback">← Retour</button><h2 id="ovt" style="margin:0">⬆️ Meilleures armes</h2></div>${U.length ? `<p class="small dim">Des pièces de ${esc(b.name)} au coffre sont plus rares que celles qu’il porte.</p>` + U.map(row).join('') : '<p class="small dim">Aucune pièce du coffre n’est meilleure que ce que ce cogneur porte.</p>'}`, { esc:bk });
+  openOv(`<div class="row hpg"><button type="button" id="ugback">← Retour</button><h2 id="ovt" style="margin:0">⬆️ Meilleures pièces</h2></div>${U.length ? `<p class="small dim">Pièces plus rares que celles que ${esc(b.name)} porte, ou en double dans son coffre.</p>` + U.map(row).join('') : '<p class="small dim">Aucune pièce du coffre n’est meilleure que ce que ce cogneur porte.</p>'}`, { esc:bk });
   ovc.querySelector('#ugback').addEventListener('click', bk);
+  ovc.querySelectorAll('[data-udup]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.udup, u = wUpgrades(b).find(x => x.kind === 'dup' && x.i === i); if (!u) return; wch(b).splice(i, 1); save(); refresh(); upgOpen(b, back); toast('🗑 La pièce la plus faible est supprimée'); }));
   ovc.querySelectorAll('[data-upg]').forEach(bt => bt.addEventListener('click', () => { const [i0, id, kind] = bt.dataset.upg.split(':'), i = +i0, e = wch(b)[i]; if (!e || !b.sk.includes(id)) return;
     const u = wUpgrades(b).find(x => x.i === i && x.id === id && x.kind === kind); if (!u) return;
     wch(b).splice(i, 1);
@@ -6617,7 +6626,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.305', b:'12/12 16:46' };
+const APP_VER = { v:'v1.306', b:'12/12 16:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
