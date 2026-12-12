@@ -218,6 +218,14 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .sktile:hover{transform:translateY(-2px)}
 .sktile .ski{font-size:26px;line-height:1.1}
 .sktile .skl{font-size:12px;letter-spacing:1px;color:var(--gold);line-height:1}
+.lvb{display:inline-flex;align-items:center;gap:0;flex:none;vertical-align:middle;font:800 11px/1.25 Nunito,sans-serif;white-space:nowrap;color:#e9d8bd;background:rgba(255,255,255,.08);border:1px solid rgba(233,216,189,.35);border-radius:999px;padding:0 7px;letter-spacing:.01em}
+.lvb.mx{position:relative;overflow:hidden;gap:5px;padding:0 3px 0 7px;color:#3a2505;background:linear-gradient(180deg,#ffe9a3,#f6b93b 55%,#d98c12);border-color:#fff1bf;box-shadow:0 0 0 1px rgba(80,45,0,.55),0 0 8px rgba(255,190,50,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.lvb.mx i{font-style:normal;font-weight:800}.lvb.mx b{font-weight:900;letter-spacing:.06em;background:#3a2505;color:#ffd978;border-radius:999px;padding:0 6px;margin:1px 0}
+.lvb.mx::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:lvsh 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes lvsh{0%,70%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.lvb.mx::after{animation:none;display:none}}
+.eqs .eqv .lvb{margin-top:2px}.sktile .skl{display:flex;justify-content:center;line-height:1}.sktile .skl .lvb{font-size:11px;padding:0 6px}.sktile .skl .lvb.mx{padding:0 3px}.offer .ks{flex:none}.offer .ks .lvb{font-size:12px;padding:0 7px}.offer .ks .lvb.mx{padding:0 3px 0 7px}.offer .ks{display:inline-flex;align-items:center;gap:4px}.offer .ks .lva{color:var(--dim);font-weight:800;font-size:12px}
+.badge .blv.mx{color:#3a2505;border-color:#fff1bf;left:50%;right:auto;bottom:-6px;transform:translateX(-50%);min-width:0;padding:1px 4px;letter-spacing:0;font-size:11px;white-space:nowrap;background:linear-gradient(180deg,#ffe9a3,#f6b93b 60%,#d98c12);box-shadow:0 0 7px rgba(255,190,50,.7)}
 .skr{display:flex;gap:2px;justify-content:center}.skr i{width:6px;height:6px;border-radius:50%;background:#4a3624;border:1px solid #00000066}.skr i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}.rkrow2{margin:6px 0;padding:6px 8px;border-radius:10px;background:#00000033}.rkrow2 .skr{display:inline-flex;margin-left:6px;vertical-align:middle}
 .st-off{color:#8a7088}
 .lvs{font-size:12px;background:var(--gold);color:#2a1a10;border-radius:999px;padding:1px 7px;vertical-align:2px}
@@ -228,7 +236,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .lvrow b{color:var(--gold);margin-right:4px}
 .lvup{display:block;margin-top:6px;font-size:13px;font-weight:800;color:var(--gold)}
 .badge{position:relative}
-.badge .blv{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:11px;font-weight:900;line-height:1;min-width:15px;padding:2px 3px;border-radius:999px;background:var(--gold);color:#2a1a10;border:1.5px solid #2a1a10}
+.badge .blv{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:11px;font-weight:900;line-height:1;min-width:15px;padding:2px 3px;border-radius:999px;background:#2a1a10;color:var(--gold);border:1.5px solid var(--gold)}
 .sktile .skn{font-size:12px;font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 @media (max-width:520px){.sktiles{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}.sktile .ski{font-size:22px}.sktile .skn{font-size:11.5px}.sktile{padding:6px 3px 5px}}
 .sktile[aria-expanded="true"]{outline:3px solid var(--gold);outline-offset:1px;background:#3a2618}
@@ -335,6 +343,8 @@ button:disabled{opacity:1;cursor:default;background:#2a1c13;border-color:#4a3424
 button.go:disabled{background:#4b3a22;border-color:#5c4730;color:#cbb594}
 .tabs button{min-height:44px}.sage button,.lastc button{min-height:44px}.sktip .kx{min-height:44px;min-width:44px}.bar button{min-width:48px}
 .est{display:inline-block;font-size:12px;font-weight:900;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:1px;border:1.5px solid currentColor}
+.est.e3{color:#cfb898}.tpw{margin:0;font-size:12px;padding:0 7px;white-space:nowrap}.tpw.q{opacity:.65}.dunf .pvs{font-weight:700;opacity:.9}
+.pwc{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font:800 12px/1.35 Nunito,sans-serif;padding:1px 9px;border-radius:999px;border:1.5px solid #8a7a6a;color:#cfb898;margin:2px 0}.pwc b{font-weight:900}.pwc.up{color:#7dff9a;border-color:#3d8a55;background:rgba(43,138,62,.18)}.pwc.down{color:#ff9a8a;border-color:#b83a2e;background:rgba(184,58,46,.18)}.pwc.wait{opacity:.6}
 .est.e2{color:var(--ok)}.est.e1{color:var(--gold)}.est.e0{color:#ff8a6a}
 .tip{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:4px 8px;align-items:center;background:#3a2a14;border:2px solid var(--gold);border-radius:12px;padding:6px 6px 6px 10px;font-size:14px;line-height:1.35}
 .tip .tipi{font-size:20px;line-height:1}.tip .tipx{min-height:44px;min-width:44px;padding:0;font-size:22px;border-color:transparent;background:transparent}
@@ -845,10 +855,10 @@ div.offer:hover{border-color:var(--dim)}
 div.offer:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .offer .ob{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%;padding:12px 14px;cursor:pointer;text-align:left}
 .offer .ob:focus-visible{outline:none}
-.offer .k{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;max-width:100%}
+.offer .k{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;white-space:nowrap;max-width:100%}
 .offer .kt{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .offer .rb{margin-left:0;flex:none;white-space:nowrap}
-.offer .ks{flex:none;color:var(--gold);letter-spacing:1px}
+.offer .ks{flex:none;color:var(--gold)}
 .offer .evw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.offer .evw:empty{display:none}
 .offer .wdet{border-top:1px solid #ffffff1f;padding:0 14px 6px}
 .offer .wdet summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--dim);min-height:44px;display:flex;align-items:center}
@@ -1265,7 +1275,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.341</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.342</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1472,10 +1482,10 @@ function petPick(b, titre, note, storeLbl){
 }
 function petPanel(b){
   const cap = petCap(b), ps = petsOf(b), kn = b.kn || [];
-  const row = (id, lv, pe, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🐾'}</span><b>${esc(petName(id, pe))}</b><span class="dim small">${esc(ROLEN[PETROLE[id]] || '')} · niv. ${lv}</span>${act}</div>`;
+  const row = (id, lv, pe, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🐾'}</span><b>${esc(petName(id, pe))}</b>${lv}<span class="dim small">${esc(ROLEN[PETROLE[id]] || '')}</span>${act}</div>`;
   return `<div class="box" id="petpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🐾 Familiers <span class="dim small">${ps.length}/${cap} actif${cap > 1 ? 's' : ''}</span></h3>
-    ${ps.map(id => row(id, lvOf(b, id), b.pevo && b.pevo[id], `<button type="button" data-pst="${id}">Mettre au Chenil</button>`)).join('') || '<p class="small dim" style="margin:0">Aucun familier actif. Ils viennent des récompenses de niveau.</p>'}
-    ${kn.length ? `<h4 class="skg" style="margin-top:8px">Au Chenil <span class="dim">${kn.length}</span></h4>${kn.map((x, i) => row(x.id, x.lv, x.pevo, `<button type="button" data-pre="${i}">${ps.length < cap ? 'Activer' : 'Échanger'}</button>`)).join('')}` : ''}
+    ${ps.map(id => row(id, lvB(b, id), b.pevo && b.pevo[id], `<button type="button" data-pst="${id}">Mettre au Chenil</button>`)).join('') || '<p class="small dim" style="margin:0">Aucun familier actif. Ils viennent des récompenses de niveau.</p>'}
+    ${kn.length ? `<h4 class="skg" style="margin-top:8px">Au Chenil <span class="dim">${kn.length}</span></h4>${kn.map((x, i) => row(x.id, lvBs(x), x.pevo, `<button type="button" data-pre="${i}">${ps.length < cap ? 'Activer' : 'Échanger'}</button>`)).join('')}` : ''}
     <p class="small dim" style="margin:6px 0 0">Emplacements : 1, +1 au niveau 1 du Chenil, +1 au niveau 3. Un familier mis de côté garde son niveau et ses évolutions.</p></div>`;
 }
 function petPanelBind(b, again){
@@ -1485,10 +1495,10 @@ function petPanelBind(b, again){
 function weaponPanel(b){
   if (!hasHands(b)) return '';
   const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
-  const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv} · ${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
+  const row = (id, lvx, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b>${lvx}<span class="dim small">${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
-    ${eq.map(id => row(id, lvOf(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
-    ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, x.lv || 1, x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
+    ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
+    ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
     <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
 }
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
@@ -1763,7 +1773,7 @@ function weaponPanelBind(b, again){
 // ---- Emplacements d'équipement sur la fiche : main gauche, main droite, familiers ----
 function equipHtml(b){
   const hum = hasHands(b), hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [];
-  const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id ? `<span class="eqv">niv. ${lvOf(b, id)}</span>` : ''}</button>`;
+  const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id && hasLv(id) ? `<span class="eqv">${lvB(b, id)}</span>` : ''}</button>`;
   let h = '';
   if (hum) { const two = hi.find(k => handsOf(k) === 2);
     h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
@@ -1778,7 +1788,7 @@ function gearOpen(b, slot){
   const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${gtName(gtype(slot), raceOf(b))}${/\d$/.test(slot) ? ' ' + slot.slice(-1) : ''}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">${gearHtml(cur)}<button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de l’écurie <span class="dim small">${pool.length}</span></h3><p class="small dim" style="margin:0 0 6px">Les pièces sont communes à toute l’écurie et gardées à la réincarnation. Elles s’obtiennent par les cartes de montée de niveau et au donjon des équipements. Elles n’apparaissent jamais sur le cogneur.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de l’écurie <span class="dim small">${pool.length}</span></h3><p class="small dim" style="margin:0 0 6px">Les pièces sont communes à toute l’écurie et gardées à la réincarnation. Elles s’obtiennent par les cartes de montée de niveau et au donjon des équipements. Elles n’apparaissent jamais sur le cogneur.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} ${gearPd(b, slot, x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { (st.gear ||= []).push(cur); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
@@ -1808,14 +1818,14 @@ function equipOpen(b, key){
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
   const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
   const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
-  const row = (id, lv, q, act, jr) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv}${!hand && q >= 0 ? ' · ' + RAR[q].n + ' · ×' + String(PQM[q]).replace('.', ',') : ''}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + '' + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') + ' · 💥 ' + String(Math.round(wDps(b, id, q || 0, lv))) + ' DPS' : ''}</span>${act}</div>`;
+  const row = (id, lv, q, act, jr) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b>${lv}<span class="dim small">${!hand && q >= 0 ? ' · ' + RAR[q].n + ' · ×' + String(PQM[q]).replace('.', ',') : ''}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + '' + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') + ' · 💥 ' + String(Math.round(wDps(b, id, q || 0, lv))) + ' DPS' : ''}</span>${act}</div>`;
   const note = x => { if (!hand) return ''; const need = handsOf(x.id), rest = hi.filter(w => w !== cur), left = rest.reduce((a, w) => a + handsOf(w), 0); return need + left > 2 ? ` <span class="small dim">(${rest.map(w => esc(SK[w].n)).join(', ')} part aussi au râtelier)</span>` : ''; };
   const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => wDm(q.e.id, q.e.q, q.e.r) - wDm(p.e.id, p.e.q, p.e.r)) : [];
-  const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e); return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)}</b><span class="dim small"><b style="color:${RR.c};white-space:nowrap">${esc(RR.n)}</b> · ${e.lv > 1 ? 'niv. ' + e.lv + ' · ' : ''}${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}${wReqTag(b, e)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
+  const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e); return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)}</b><span class="dim small">${lvBs(e)} <b style="color:${RR.c};white-space:nowrap">${esc(RR.n)}</b> · ${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}${wReqTag(b, e)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : pqOf(b, cur), '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : '') + (!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, x.lv || 1, hand ? x.wq : (x.pq != null ? x.pq : -1), `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`, hand ? (Number.isFinite(x.wr) ? x.wr : 0.5) : null) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvB(b, cur), hand ? wq(b, cur) : pqOf(b, cur), '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : '') + (!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, lvBs(x), hand ? x.wq : (x.pq != null ? x.pq : -1), `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`, hand ? (Number.isFinite(x.wr) ? x.wr : 0.5) : null) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const eug = ovc.querySelector('#equpg'); if (eug) eug.addEventListener('click', () => upgOpen(b, () => equipOpen(b, key)));
@@ -2050,7 +2060,17 @@ const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(wBase(b, w)*0.5
 const WSA = { a:0.5, L0:30 }; // le bonus d'arme grandit avec le niveau du cogneur (sinon, à haut niveau, seule la vitesse compte et les armes lourdes sont désavantagées)
 const wLs = L => 1 - WSA.a + WSA.a*Math.min(L || 1, 150)/WSA.L0;
 const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(b.lvl); // + 1 dégât tous les 8 niveaux du cogneur
-const stars = (L, M = MAXLV) => `<span aria-hidden="true">${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span></span><span class="sr-only">niveau ${L} sur ${M}</span>`;
+// Pastille de niveau unique (remplace les étoiles) : « niv. N », ou « MAX » en or quand l'objet est réellement au plafond (maxLv, wMax/wEvoMax, évolutions)
+const hasLv = id => !!SK[id] && (canUp(id) || isPet(id));
+const lvFull = (b, id) => hasLv(id) && ((isWpn(id) || wEv(id)) ? wFull(b, id) : lvOf(b, id) >= maxLv(id));
+function stoFighter(x){ const o = { sk:[x.id] }; for (const f of WARF) if (x[f] !== undefined) o[f] = { [x.id]:x[f] }; if (x.lv > 1) o.lv = { [x.id]:x.lv }; if (x.pq != null) o.pq = { [x.id]:x.pq }; if (x.wq === undefined && x.q != null) o.wq = { [x.id]:x.q }; return o; } // un objet rangé (râtelier, Chenil) vu comme un cogneur qui le porte
+function lvB(b, id, o = {}){
+  if (!b || !hasLv(id)) return '';
+  const L = lvOf(b, id), M = mxl(b, id), full = lvFull(b, id);
+  if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} : au maximum">${o.q ? '' : `<span class="sr-only">niveau ${L}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
+  return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}</span>`}<span aria-hidden="true">niv. ${L}</span></span>`;
+}
+const lvBs = x => lvB(stoFighter(x), x.id); // pastille d'un objet rangé
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
   let t = lvText0(id, L); const v = SK[id];
@@ -3075,7 +3095,7 @@ function cardInfo(o){
     else if (o.step === 's') { const E = ELEM[te.e], sg = TSIG[te.e][o.v]; nm = `${v.n} ${E.ic} ${sg[0]}`; d = `Signature du ${E.n} : ${sg[1]}`; r = 3; }
     else { nm = `${techName(o.id, te)} · ${TAPEX[o.id][0]}`; d = `Apex : ${TAPEX[o.id][1]}`; r = 4; }
     return { k:kk, n:nm, d, c:te.e ? ELEM[te.e].c : v.c, r, up:o.step !== 'f' }; }
-  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration${o.st ? (isPet(o.id) ? ' · au Chenil' : ' · au râtelier') : ''}`, n:`${v.n} niv. ${o.to}`, d:`${o.st ? (isPet(o.id) ? 'Rangé au Chenil : il monte de niveau sans être équipé. ' : 'Rangée au râtelier : elle monte de niveau sans être équipée. ') : ''}${isWpn(o.id) ? 'Même arme, un niveau de plus : sa qualité ne change pas. ' : ''}Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : isWpn(o.id) ? Math.max(rarOf(o.id), o.q || 0) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
+  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration${o.st ? (isPet(o.id) ? ' · au Chenil' : ' · au râtelier') : ''}`, n:v.n, d:`${o.st ? (isPet(o.id) ? 'Rangé au Chenil : il monte de niveau sans être équipé. ' : 'Rangée au râtelier : elle monte de niveau sans être équipée. ') : ''}${isWpn(o.id) ? 'Même arme, un niveau de plus : sa qualité ne change pas. ' : ''}Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : isWpn(o.id) ? Math.max(rarOf(o.id), o.q || 0) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
   if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv > 1 ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
@@ -5435,7 +5455,7 @@ function renderBadges(){
     const minB = LW*K > 700 ? 30 : 26;
     if (ids.length > fit) { bs = Math.max(minB, Math.floor((W + gap)/ids.length - gap)); fit = Math.floor((W + gap)/(bs + gap)); }
     const extra = ids.length > fit ? ids.splice(fit - 1) : [];
-    box.innerHTML = ids.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${SK[k].k}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}">${ICO[k] || '•'}${lvOf(s.f, k) > 1 ? `<i class="blv">${lvOf(s.f, k)}</i>` : ''}</button>`; }).join('');
+    box.innerHTML = ids.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${SK[k].k}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}">${ICO[k] || '•'}${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px');
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K); }
@@ -5446,7 +5466,7 @@ function renderBadges(){
       const k = bt.dataset.k, v = SK[k];
       const R = RAR[rarOf(k)];
       const lv = lvOf(s.f, k);
-      btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${canUp(k) ? ` niv. ${lv}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
+      btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${hasLv(k) ? ` niv. ${lv}${lvFull(s.f, k) ? " · MAX" : ""}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
       btip.style.top = (box.offsetTop + box.offsetHeight + 6) + 'px';
       btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 6000);
     }));
@@ -6682,7 +6702,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.341', b:'12/12 22:53' };
+const APP_VER = { v:'v1.342', b:'12/12 23:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7423,7 +7443,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl"${mxl(bb, id) > 3 ? ' style="font-size:9px;letter-spacing:0"' : ''}>${stars(lvOf(me(), id), mxl(bb, id))}</span>` : ''}${rkPips(bb, id)}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -8671,7 +8691,7 @@ const dpTag = (dk, x, i, L) => {
   const key = dpKey(dk, x, L), v = DPW.get(key);
   if (v == null) return `<span class="est e1 dpq" data-dpk="${dk.k}:${i}:${L}" title="Puissance du gardien du donjon : calcul en cours">⚡ …</span>`;
   const me = powerShown(x), c = me >= v*1.15 ? 2 : me >= v*0.9 ? 1 : 0;
-  return `<span class="est e${c}" title="Puissance du gardien du donjon (la tienne : ${me}). Elle ne dit pas tout : les salles précédentes te fatiguent, et des compétences bien choisies peuvent renverser un combat.">⚡ gardien ${v}</span>`;
+  return `<span class="est e${c}" title="Puissance du gardien du donjon (la tienne : ${me}). Elle ne dit pas tout : les salles précédentes te fatiguent, et des compétences bien choisies peuvent renverser un combat.">⚡ gardien ${v}<span class="pvs"> · toi ${me}</span></span>`;
 };
 function fillDp(){
   const el = document.querySelector('.dpq'); if (!el) return; const [k, i, L] = el.dataset.dpk.split(':'), dk = DUN.find(d => d.k === k), x = st.roster[+i];
@@ -9062,11 +9082,15 @@ function fusePot(b, x){
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
-const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] ? pwBadge(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] ? pwBadge(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; };
 const pwHtml = d => d == null ? '' : Math.abs(d) < 4 ? `<span class="pdl" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">＝ ⚡ Puissance inchangée</span>` : `<span class="pdl ${d > 0 ? 'up' : 'down'}" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">${d > 0 ? '▲' : '▼'} ⚡ Puissance ${d > 0 ? '+' : ''}${d}</span>`;
 const pwBadge = d => d == null ? '' : Math.abs(d) < 4 ? `<span class="pwb eq" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ≈ 0</span>` : `<span class="pwb ${d > 0 ? 'up' : 'down'}" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
 const fusePdNow = (b, x) => pwHtml(fusePot(b, x));
+// échange d'équipement : ⚡ avant → après (« ≈ » et pas de flèche sous ±4), calculé en différé comme les autres
+const gearPwD = (b, slot, it) => { const c0 = potClone(b), c1 = potClone(b); c1.gear = Object.assign({}, b.gear, { [slot]:it }); return power(c1) - power(c0); };
+const pwCmp = (a, d) => d == null ? '' : Math.abs(d) < 4 ? `<span class="pwc eq" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ≈ ${a}</span>` : `<span class="pwc ${d > 0 ? 'up' : 'down'}" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ${a} → ${a + d} <b>${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</b></span>`;
+const gearPd = (b, slot, it) => { const id = 'pd' + (pdN++); pdQ.push([id, b, { slot, it }, 2]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwc wait" id="${id}" title="Effet sur ta puissance : calcul en cours">⚡ …</span>`; };
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
   if (x.t === 'ss') { const r = x.r, sa = fusSrc(b, r.a) || r.a, sb = fusSrc(b, r.b) || r.b, st0 = MAXLV;
@@ -9173,7 +9197,7 @@ function homeHtml(){
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `${st.roster.length ? homeBand() : ''}
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · cartes ${aCards() ? 'auto' : 'à choisir'}</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})</button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
-    ${st.roster.length > 2 ? `<div class="rtb"><div class="rsrt" role="group" aria-label="Trier les cogneurs">${[['pct', '🏅 Victoires'], ['lvl', '⭐ Niveau'], ['jet', '⚔ Jetons'], ['nom', '🔤 Nom'], ['gift', '🎁 Récompenses']].map(([k, t]) => `<button type="button" data-rs="${k}" class="${(st.rsort || 'pct') === k ? 'on' : ''}">${t}</button>`).join('')}</div><button type="button" class="rcm${st.rcmp ? ' on' : ''}" id="rcmp" aria-pressed="${!!st.rcmp}" title="Affichage compact">${st.rcmp ? '▦ Cartes' : '☰ Liste'}</button></div>` : ''}
+    ${st.roster.length > 2 ? `<div class="rtb"><div class="rsrt" role="group" aria-label="Trier les cogneurs">${[['pct', '🏅 Victoires'], ['lvl', '⭐ Niveau'], ['jet', '⚔ Jetons'], ['nom', '🔤 Nom'], ['pow', '⚡ Puissance'], ['gift', '🎁 Récompenses']].map(([k, t]) => `<button type="button" data-rs="${k}" class="${(st.rsort || 'pct') === k ? 'on' : ''}">${t}</button>`).join('')}</div><button type="button" class="rcm${st.rcmp ? ' on' : ''}" id="rcmp" aria-pressed="${!!st.rcmp}" title="Affichage compact">${st.rcmp ? '▦ Cartes' : '☰ Liste'}</button></div>` : ''}
     <div class="htiles${st.rcmp ? ' cmp' : ''}">${tilesHtml()}</div>`;
 }
 const POT = new Map();
@@ -9240,12 +9264,28 @@ const pwTag = (b, r, i) => { const pm = powerShown(b), pr = powerCached(r); if (
 function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } power(r); el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
+// ⚡ de chaque cogneur sur sa tuile : valeur déjà connue tout de suite, sinon calcul différé (un cogneur à la fois, sans bloquer l'affichage) ; le tri par puissance se réordonne une fois les calculs finis
+const pwOrd = b => powerCached(b) != null ? powerShown(b) : (b.pwS ? b.pwS.v : -1);
+function pwTile(b, i){
+  const c = powerCached(b) != null; if (c) powerShown(b);
+  const v = c ? b.pwS.v : b.pwS ? b.pwS.v : null; if (!c) tpwKick();
+  return `<span class="est e3 tpw${c ? '' : ' q'}" data-pw="${i}" title="Puissance : niveau de référence équivalent × 10, mesuré par simulation${c ? '' : ' (mise à jour en cours)'}">⚡ ${v != null ? v : '…'}</span>`;
+}
+let tpwT = 0;
+const tpwKick = () => { if (!tpwT) tpwT = setTimeout(tpwRun, 60); };
+function tpwRun(){
+  tpwT = 0; const el = document.querySelector('.tpw.q');
+  if (!el) { if (homeOpen && homeView === 'ecurie' && st.rsort === 'pow') { const cur0 = [...document.querySelectorAll('.htile[data-play]')].map(x => x.dataset.play).join(), want = [...tilesHtml().matchAll(/data-play="(\d+)"/g)].map(m => m[1]).join(); if (cur0 !== want) { const y = ovEl.scrollTop; showHome('ecurie'); ovEl.scrollTop = y; } } return; }
+  const i = +el.dataset.pw, b = st.roster[i];
+  if (b) { powerShown(b); el.outerHTML = pwTile(b, i); } else el.classList.remove('q');
+  tpwKick();
+}
 function tilesHtml(){
   const can = canCreate();
   const R = st.roster, n = b => (b.w || 0) + (b.l || 0), pct = b => n(b) ? b.w / n(b) : -1;
   // Tri : % de victoires, puis nombre de combats, puis niveau ; les cogneurs sans combat à la fin
   const base = (x, y) => pct(R[y]) - pct(R[x]) || n(R[y]) - n(R[x]) || R[y].lvl - R[x].lvl || R[y].xp - R[x].xp, rs = st.rsort || 'pct';
-  const keyf = { pct: base, lvl: (x, y) => R[y].lvl - R[x].lvl || base(x, y), jet: (x, y) => R[y].fights - R[x].fights || base(x, y), nom: (x, y) => R[x].name.localeCompare(R[y].name, 'fr') || base(x, y), gift: (x, y) => (!!R[y].pending - !!R[x].pending) || base(x, y) }[rs] || base;
+  const keyf = { pct: base, lvl: (x, y) => R[y].lvl - R[x].lvl || base(x, y), jet: (x, y) => R[y].fights - R[x].fights || base(x, y), nom: (x, y) => R[x].name.localeCompare(R[y].name, 'fr') || base(x, y), gift: (x, y) => (!!R[y].pending - !!R[x].pending) || base(x, y), pow: (x, y) => pwOrd(R[y]) - pwOrd(R[x]) || base(x, y) }[rs] || base;
   const order = R.map((b, i) => i).sort(keyf);
   return order.map(i => {
     const b = st.roster[i];
@@ -9253,7 +9293,7 @@ function tilesHtml(){
     return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'}, ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
       <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}</span>
       <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
-      <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span></span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
+      <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span>${pwTile(b, i)}</span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
   }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(Math.min(3, freeSlots())) : '')
     + SLOTL.filter(x => x[0] > tLv() && x[1] > R.length).slice(0, 1).map(x => `<div class="htile lockd" role="img" aria-label="Place verrouillée : niveau d’entraîneur ${x[0]}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${x[0]}</b></span></div>`).join('');
@@ -9818,11 +9858,18 @@ function wNote(b, o){
   return `<span class="wn">S’ajoute à tes armes, rien n’est remplacé. À chaque attaque, ton cogneur en prend une au hasard. Bonus Arsenal : +1 dégât sur tous tes coups.</span>
     <span class="wn dim wnl">Tu as : ${ws.map(w => `${esc(SK[w].n)} (${wLine(w)})`).join(' · ')}</span><span class="wn dim wns">Tu as : ${ws.map(w => esc(SK[w].n)).join(', ')}</span>`;
 }
+// carte d'amélioration : niveau actuel → suivant, « MAX » en or si le niveau visé est le plafond de l'objet
+function upChip(b, o){
+  const x = o.st ? (isPet(o.id) ? (b.kn || []) : (b.ar || [])).find(y => y.id === o.id) : null, f = x ? stoFighter(x) : b;
+  if (!f || !hasLv(o.id)) return '';
+  const from = o.from || o.to - 1, g = Object.assign({}, f, { lv:Object.assign({}, f.lv, { [o.id]:o.to }), sk:f.sk.includes(o.id) ? f.sk : f.sk.concat(o.id) });
+  return `<span class="ks"><span class="sr-only">niveau ${from} puis ${o.to}${lvFull(g, o.id) ? ', maximum' : ''}</span><span class="lva" aria-hidden="true">niv. ${from} →</span>${lvB(g, o.id, { q:1 })}</span>`;
+}
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null;
   const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwb wait" id="${id}" title="Effet de la carte sur ta puissance">⚡ …</span>`; })();
   return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
-    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
+    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
