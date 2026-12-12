@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.234</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.235</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2584,7 +2584,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n} · style ${WPN[v.prof]}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme · changement de qualité', n:`${v.n} · ${RAR[o.q].n}`, d:`${o.from != null ? `Ton ${v.n} passe de la qualité ${RAR[o.from].n.toLowerCase()} à ${RAR[o.q].n.toLowerCase()}. ` : ''}Tes niveaux et ton évolution sont conservés : seuls les dégâts de base changent (${wLine(o.id, o.q)}).`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
@@ -2806,8 +2806,8 @@ function simulate(A, B){
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; push({ k:'frozen', t:a.i }); continue; }
     if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
-    if (a.net) { a.net--; push({ k:'netted', t:a.i }); continue; }
-    if (a.held) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
+    if (a.net > 0) { a.net--; push({ k:'netted', t:a.i }); continue; }
+    if (a.held > 0) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
@@ -2838,7 +2838,7 @@ function simulate(A, B){
       const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); if (apo) d.stun = true; }
       push({ k:'meteor', a:a.i, dmg, apo, heal:heal(a,dmg) });
     } else if (move === 'filet') {
-      d.net = U(a,'filet'); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
+      d.net = Math.max(1, Math.round(U(a,'filet'))); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
       if (both(a,'filet','fouet')) { d.net++; announce(a,'Dompteur'); }
       if (all3(a, ['filet','trident','bouclier'])) d.net += 2;
       push({ k:'net', a:a.i });
@@ -2861,7 +2861,7 @@ function simulate(A, B){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       const fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
@@ -2876,7 +2876,7 @@ function simulate(A, B){
       d.weak = U(a,'cri');
       push({ k:'shout', a:a.i, v:d.weak });
     } else if (move === 'temps') {
-      d.held = U(a,'temps'); d.frozen = false;
+      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false;
       push({ k:'timestop', a:a.i, n:d.held });
     } else if (move === 'chaparde') {
       const pool = wpool(d), sw = d.cur && pool.includes(d.cur) ? d.cur : pick(pool);
@@ -3044,8 +3044,8 @@ function simulateMelee(TA, TB){
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; push({ k:'frozen', t:a.i }); continue; }
     if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
-    if (a.net) { a.net--; push({ k:'netted', t:a.i }); continue; }
-    if (a.held) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
+    if (a.net > 0) { a.net--; push({ k:'netted', t:a.i }); continue; }
+    if (a.held > 0) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; if (over()) break; if (a.hp <= 0) continue; } }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; push({ k:'potion', a:a.i, heal:v }); }
@@ -3076,7 +3076,7 @@ function simulateMelee(TA, TB){
       const also = splash(a, d, 1, 0.4, v0);
       push({ ...E, k:'meteor', dmg, apo, heal:heal(a,dmg), also });
     } else if (move === 'filet') {
-      d.net = U(a,'filet'); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
+      d.net = Math.max(1, Math.round(U(a,'filet'))); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
       if (both(a,'filet','fouet')) { d.net++; announce(a,'Dompteur'); }
       if (all3(a, ['filet','trident','bouclier'])) d.net += 2;
       push({ ...E, k:'net' });
@@ -3099,7 +3099,7 @@ function simulateMelee(TA, TB){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ ...E, k:'smash', w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], v0 = (F0.c + spw(a)*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], v0 = (F0.c + spw(a)*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       const fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       if (fz) d.frozen = true; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
@@ -3113,7 +3113,7 @@ function simulateMelee(TA, TB){
     } else if (move === 'cri') {
       d.weak = U(a,'cri'); push({ ...E, k:'shout', v:d.weak });
     } else if (move === 'temps') {
-      d.held = U(a,'temps'); d.frozen = false; push({ ...E, k:'timestop', n:d.held });
+      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false; push({ ...E, k:'timestop', n:d.held });
     } else if (move === 'chaparde') {
       const pool = wpool(d), sw = d.cur && pool.includes(d.cur) ? d.cur : pick(pool);
       if (d.stolen.includes(sw)) d.stolen.splice(d.stolen.indexOf(sw), 1); else d.lost.add(sw);
@@ -6175,7 +6175,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.234', b:'12/12 08:15' };
+const APP_VER = { v:'v1.235', b:'12/12 08:34' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
