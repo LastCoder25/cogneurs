@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.248</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.249</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6235,7 +6235,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.248', b:'12/12 09:48' };
+const APP_VER = { v:'v1.249', b:'12/12 09:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8688,7 +8688,7 @@ function overRate(b){
 }
 // étiquette de puissance d'un adversaire : sa puissance, l'écart avec la tienne, et une couleur (vert : plus faible de 18 % ou plus, bleu : proche, orange : plus fort de 8 % ou plus)
 const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.18 ? 2 : d >= 0.08 ? 0 : 1; };
-const pwTag = (b, r, i) => { const pm = power(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr} <small>${d >= 0 ? '+' : '−'}${Math.abs(d)}</small></span>`; };
+const pwTag = (b, r, i) => { const pm = power(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
 function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } power(r); el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
