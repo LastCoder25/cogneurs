@@ -494,6 +494,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .wgraft .wbm .small{white-space:normal}.wgraft{border-color:color-mix(in srgb,#5fd068 55%,transparent)}.wbk button:disabled{opacity:.45}.wreq{display:inline-block;align-self:flex-start;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}.wreq.bad{color:#ff8a8a;border-color:#ff8a8a}
 .wevb{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.wbon{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12px;margin:2px 2px 0 0}
 .wtq[data-wsel]{cursor:pointer}.wtq.unl .wtb{border-color:var(--gold);border-style:solid;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)}.wtq.lock .wtb{opacity:.55}.wtq.wsel .wtb{outline:3px solid #fff;outline-offset:2px}.wtq.wsel .wtn2{text-decoration:underline}
+.wpz{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:99px;font-size:11px;background:#3a2f26;border:1px dashed #8a7a6a;color:#d9c9b4;white-space:nowrap}.wbk button,.wunb{min-height:44px}.wbm{flex:1;min-width:0}.wbm b{white-space:nowrap}.wbd{flex:none;white-space:nowrap}.wbk button{flex:none}
 .wtl{font-size:10.5px;opacity:.85}.wtq .wjet{width:100%;min-width:0;height:6px;margin-top:2px}.wtst{position:absolute;top:2px;right:6px;color:var(--gold);font-size:13px;text-shadow:0 0 6px rgba(0,0,0,.8)}.wtb{position:relative}
 .wtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);color:var(--gold)}
 .wunb{margin-top:10px;width:100%;font-size:13px}
@@ -503,7 +504,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .wjet{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px;min-width:70px}.wjet i{display:block;height:100%;border-radius:5px}
 .wtn{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:4px 0;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18)}.wtn.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .wbk{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-left:4px solid var(--rc);border-radius:12px;background:rgba(0,0,0,.18)}
-.wbi{font-size:24px}.wbm{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.wbm .small{white-space:nowrap}.wbk button{padding:8px 10px;font-size:13px}.wbd{font-size:13px}.wbd{font-weight:700;white-space:nowrap}.wbd.up{color:#5fd068}.wbd.dn{color:#e07a7a}
+.wbi{font-size:24px}.wbm{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.wbm .small{white-space:normal}.wbk button{padding:8px 10px;font-size:13px}.wbd{font-size:13px}.wbd{font-weight:700;white-space:nowrap}.wbd.up{color:#5fd068}.wbd.dn{color:#e07a7a}
 .btn-src{margin-left:auto}
 .gset{margin:8px 0 2px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--gc) 55%,transparent);border-left:4px solid var(--gc);border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 14%,transparent),rgba(0,0,0,.18) 80%)}
 .gsh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:14px}.gsh b{color:var(--gc)}.gsy{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--gc) 22%,#0008);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 60%,transparent)}
@@ -1266,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.297</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.298</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1577,7 +1578,7 @@ function weaponSource(b, id, back, sel){
   let par = root, d = 0;
   while (d < 4) { const ks = kids(par); if (!ks.length) break; const pick = worn[d];
     tree += lvl(ks.map(k => { const nb = bank.filter(x => x.e.id === k).length;
-      return k === pick ? nodeSq(k, { pick:k, on:true, rc:RAR[weQ(b, chain[d])].c, sub:esc(RAR[weQ(b, chain[d])].n), full:eL >= eM, lv:nlv(eL, eM, eX, xpNeedU(b, id, eL), evoOn) })
+      return k === pick ? nodeSq(k, { pick:k, on:true, rc:RAR[weQ(b, chain[d])].c, sub:esc(RAR[weQ(b, chain[d])].n), full:eL >= eM, lv:nlv(eL, eM, eX, xpNeedU(b, id, eL), evoOn) + (!wSrcFull(b, id) ? '<span class="wpz">⏸ en pause</span>' : '') })
         : nodeSq(k, { pick:k, on:false, lock:!nb, unl:!!nb, rc:'#8a7a6a', sub:nb ? `<span style="color:var(--gold)">débloquée${nb > 1 ? ' ×' + nb : ''}</span>` : 'verrouillée' }); }), !!pick);
     if (!pick) break; par = pick; d++; }
   const xr = b.rk && b.rk[id] ? gPicks(b, id).length : 0;
@@ -1591,12 +1592,13 @@ function weaponSource(b, id, back, sel){
       return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[k] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">niv. ${e.lv || 1}/${WMAXQ[Math.min(4, e.q)]*(SK[k].two ? 2 : 1)}${e.wx ? ' (+XP)' : ''}${bo.length ? ' · ' + esc(bo.join(', ')) : ''}</span>${wReqTag(b, e)}</div>${dd == null ? '' : `<span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span>`}<button type="button" data-wgr="${i}:${esc(k)}"${b.lvl < wReq(e) ? ' disabled' : ''}>${isOn ? 'Remplacer' : 'Activer'}</button></div>`; }).join('');
     const RE = isOn ? RAR[weQ(b, id)] : null, bons = isOn ? wBon(b, id) : [];
     selBox = `<div class="box wevb" style="--rc:${RE ? RE.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n.replace(' (2)', ''))} ${isOn ? `<span class="wsr" style="color:${RE.c}">${esc(RE.n)} · activée</span>` : `<span class="wsr dim">${mine.length ? 'désactivée' : 'verrouillée'}</span>`}</h3><p class="small dim" style="margin:0 0 6px">${esc(SK[k].d || '')}</p>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}
-      ${isOn ? lvRow('Cet exemplaire', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + (!wSrcFull(b, id) ? `<p class="small dim" style="margin:6px 0 0">⏸ En pause : l’arme de base doit d’abord être au niveau maximum (elle gagne l’XP en premier).</p>` : '') + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver (elle garde son niveau au coffre)</button>` : ''}
+      ${isOn ? lvRow('Cet exemplaire', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + (!wSrcFull(b, id) ? `<p class="small dim" style="margin:6px 0 0">⏸ Gagne de l’XP dès que l’arme de base est au niveau max.</p>` : '') + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver</button>` : ''}
       <h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : cette évolution tombe en récompense après une victoire. Chaque rareté a sa propre barre d’XP.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}<p class="small dim" style="margin:6px 0 0">Seul le premier nœud qui n’est pas au maximum gagne de l’XP, à chaque coup porté. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
-    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><div class="wtree">${tree}</div><p class="small dim" style="margin:10px 0 0">Cellule allumée = évolution active. Contour doré = débloquée (au coffre). Grisé = pas encore trouvée. ★ = nœud au niveau maximum.</p></div>
-    <div class="box"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${baseBk ? '' : '0 · '}${esc(SK[root].n)} seulement</span></h3>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>${selBox}`, { esc:() => back() });
+    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
+    ${selBox}<div class="box"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${baseBk ? '' : '0 · '}${esc(SK[root].n)} seulement</span></h3>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>`, { esc:() => back() });
+  if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
   ovc.querySelector('#wsback').addEventListener('click', () => back());
   const again = (msg, nid, ns) => { save(); refresh(); weaponSource(b, nid || id, back, ns === undefined ? sel : ns); if (msg) toast(msg); };
   ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => weaponSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
@@ -6500,7 +6502,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.297', b:'12/12 16:01' };
+const APP_VER = { v:'v1.298', b:'12/12 16:03' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
