@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.246</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.247</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6234,7 +6234,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.246', b:'12/12 09:38' };
+const APP_VER = { v:'v1.247', b:'12/12 09:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6781,11 +6781,11 @@ function combatHtml(){
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
-      <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${pwTag(b, r, i)}<span class="rch" aria-hidden="true">▾</span></div>
+      <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences, ses statistiques et son équipement"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${pwTag(b, r, i)}<span class="rch" aria-hidden="true">▾</span></div>
         <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${rcGap(b, r) ? ` (${rcGap(b, r) > 0 ? '+' : '−'}${Math.abs(rcGap(b, r))} XP : il a ${rcGap(b, r) > 0 ? 'plus' : 'moins'} de réincarnations que toi)` : ''}` : 'Trop faible : aucune XP'}"><span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>
-        ${statLine(r, b)}</div>
+        </div>
       <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
-      <div class="chips rsk" hidden>${ids.map(id => chip(id, lvOf(r, id), r)).join('')}</div></div>`; }).join('')}</div>`;
+      <div class="chips rsk" hidden><div class="rdet" style="flex-basis:100%">${statLine(r, b)}${gearOf(r).length ? `<ul class="rgear small" style="list-style:none;margin:4px 0 2px;padding:0">${gearOf(r).map(it => `<li>${gearHtml(it)}</li>`).join('')}</ul>` : '<p class="small dim" style="margin:4px 0 2px">Aucun équipement.</p>'}</div>${ids.map(id => chip(id, lvOf(r, id), r)).join('')}</div></div>`; }).join('')}</div>`;
   // plus de jeton : on cache les adversaires, il ne reste que le temps de repos
   const rest = !b.fights && !b.pending && !busy && !st.test;
   const rivOut = rest ? (() => { const j = st.roster.findIndex((x, i) => i !== cur && x.fights > 0 && !x.pending), pj = st.roster.findIndex((x, i) => i !== cur && x.pending);
