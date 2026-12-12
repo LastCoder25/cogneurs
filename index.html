@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.258</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.259</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6111,7 +6111,7 @@ const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd :
 const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" class="lkb" data-lk="${L}" aria-label="${lbl}, se débloque au niveau ${L} d’entraîneur">🔒 ${lbl} · niv. ${L}</button>`; };
 const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
 const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];
-const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], [75, 1500], [100, 2500]];
+const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], [80, 1500], [100, 2500]];
 const parRk = id => (st.par && st.par.buy && st.par.buy[id]) || 0;
 let renLog = [], renUps = [];
 function syncM(){ const m = unl('maitre'); if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); } }
@@ -6274,7 +6274,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.258', b:'12/12 10:23' };
+const APP_VER = { v:'v1.259', b:'12/12 10:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7678,7 +7678,7 @@ const EVW = [
   { d:6, id:'cat', i:'🏅', n:'Coupes par catégorie', u:'cat', size:16, desc:'16 cogneurs par catégorie : Espoirs (niv. 3 à 9), Confirmés (10 à 19), Élite (20 et plus). Un seul représentant de l’écurie par catégorie : choisis le meilleur.' },
 ];
 // niveau minimum du cogneur pour s'inscrire (par épreuve)
-const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:8, endur:8, champ:15, boss:20 };
+const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, endur:10, champ:15, boss:20 };
 const minL = id => MINL[id] || 1, okL = (x, id) => x.lvl >= minL(id);
 // paliers annoncés à la montée de niveau et sur la fiche
 const LVSTEPS = () => [[3, [['🏆 Tournoi du jour', null], ['🏅 coupe des Espoirs', 'cat']]], [5, [['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
@@ -8140,7 +8140,7 @@ const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.
   <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
 
 // ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
-const DUNLV = [5, 6, 8, 14, 22, 30, 40, 50], DUNLU = [10, 16, 22, 30, 40, 50]; // niveau de cogneur requis pour chaque niveau de donjon
+const DUNLV = [5, 10, 15, 20, 30, 40, 50, 60], DUNLU = [10, 20, 30, 40, 50, 60]; // niveau de cogneur requis pour chaque niveau de donjon
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8],[0,6,30,45,19],[0,2,20,50,28],[0,0,10,50,40]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75],[0,10,90]];
 const DUNN = dk => dk.ult ? 6 : 8, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // niveaux de donjon (8, 6 pour l’Abîme) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
