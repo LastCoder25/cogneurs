@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.316</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.317</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1434,7 +1434,7 @@ const petMod0 = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, sp
   if (pe.ap) { if (ro === 'A') { m.d *= 1.25; m.bleed = Math.max(m.bleed, 1); } else if (ro === 'D') { m.h *= 1.2; m.gb += 0.1; } else { m.heal *= 1.5; m.lead *= 1.5; } }
   m.gb = Math.min(0.5, m.gb); return m; };
 const pfUnl = (b, id) => { const pe = b.pevo && b.pevo[id], F = petForms(id) || {}; return [...new Set([pe && pe.f, ...((b.pfu && b.pfu[id]) || [])])].filter(k => k && F[k]); }; // formes débloquées : on peut basculer de l'une à l'autre
-const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || lvOf(b, id) < MAXLV || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
+const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
   if (pe && pe.f) { const oth = Object.keys(petForms(id)).filter(v => !pfUnl(b, id).includes(v)); if (oth.length && rnd() < 0.35) return [{ t:'pev', id, step:'f', v:oth[0], alt:1 }]; }
   if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
   if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
@@ -1996,7 +1996,7 @@ const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && 
 const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
 const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
-const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
+const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id)) continue; const q = b.qevo && b.qevo[id];
   if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
 // Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 90.
 // Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
@@ -2205,8 +2205,8 @@ Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
   if (b.lvl < EVOMIN) return null;
-  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || b.sk.find(k => isWpn(k) && lvOf(b, k) >= wMax(b, k) && (raceOf(b) === 'humain' || SK[k].race === raceOf(b)) && WEVO.some(r => r.evo === k)); if (!base) return null;
-  return (isWpn(base) ? WEVO : EVOR).filter(r => r.evo === base).map(r => ({ t:'sk', id:r.id, rep:base }));
+  const bases = EVOB.filter(k => b.sk.includes(k)).concat(b.sk.filter(k => isWpn(k) && (raceOf(b) === 'humain' || SK[k].race === raceOf(b)) && WEVO.some(r => r.evo === k)));
+  const out = []; for (const base of bases) for (const r of (isWpn(base) ? WEVO : EVOR)) if (r.evo === base) out.push({ t:'sk', id:r.id, rep:base }); return out.length ? out : null; // plus de niveau max exigé : chaque évolution est une carte comme une autre
 };
 // Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
 // b.timb[id] = { f, af, e, s, ap }. La technique garde son nom.
@@ -2229,7 +2229,7 @@ const cleanTimb = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') re
 const techOffer = b => {
   if (b.lvl < EVOMIN) return null;
   for (const id of TECHEV) {
-    if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue;
+    if (!b.sk.includes(id)) continue;
     const te = (b.timb && b.timb[id]) || {};
     const step = TSTEP.find(([k, lv]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s));
     if (!step || b.lvl < step[1]) continue;
@@ -2969,7 +2969,12 @@ function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'s
 function levelChoices(b, n = 2){
   const out = [], seen = new Set(), rc = raceOf(b);
   RB = st.roster.includes(b) ? domLv('rel') : 0;
-  for (let i = 0; i < n - 1; i++) {
+  const isSt = o => o.t === 'st' || o.t === 'st2';
+  const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b)].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
+  for (let i = 0; i < n; i++) {
+    // chaque carte est tirée au hasard et indépendamment : statistique, évolution ou carte de la race (on peut avoir trois statistiques, ou deux évolutions)
+    if (rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; }
+    if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
     // tous les 5 niveaux : la première récompense est rare ou mieux
     let id = wpick(0, rc);
     for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id)))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
@@ -2986,36 +2991,22 @@ function levelChoices(b, n = 2){
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
       let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(b.lvl % 5 === 0 ? 2 : 0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
-      const i = id ? out.findIndex(o => o.t === 'st2') : -1; if (i >= 0) { seen.add(id); out[i] = { t:'sk', id, rep }; }
+      const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(id); out[i] = { t:'sk', id, rep }; }
     }
-  }
-  if (b.lvl % 5 === 0 && !out.some(o => o.t === 'sk' || o.t === 'up' || o.t === 'wq')) { // palier : jamais que des statistiques, on propose d'améliorer une bonne carte possédée
-    const ups = b.sk.filter(k => cardUp(k) && lvOf(b, k) < maxLv(k) && rarOf(k) >= 1 && !(isPet(k) && st.roster.includes(b)) && k !== 'regen'), i = out.findIndex(o => o.t === 'st2');
-    if (ups.length && i >= 0) { const q = pick(ups); out[i] = { t:'up', id:q, to:lvOf(b, q) + 1 }; }
   }
   if (rc === 'humain') { // qualité des armes proposées ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = b.lvl % 5 === 0 ? 1 : 0;
-    for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race) o.q = wRoll(mn);
+    for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(mn);
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
-    if (ows.length && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.14)) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => o.t === 'st2'), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
+    if (ows.length && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.14)) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
-  { const ev = rnd() < (b.lvl >= 50 ? 0.7 : 0.5) ? (rnd() < 0.5 ? (evoOffer(b) || techOffer(b) || petOffer(b) || qOffer(b) || gOffer(b)) : (qOffer(b) || gOffer(b) || petOffer(b) || techOffer(b) || evoOffer(b))) : null; if (ev) { out.length = 0; out.push(...ev); if (n >= 3) out.push(singleStat(b)); RB = 0; return out; } }
-  // un passage de niveau sur huit au moins propose de faire monter une carte déjà possédée (quand c'est possible)
-  if (b.lvl > 2 && b.lvl % 8 === 2 && !out.some(o => o.t === 'up')) {
-    const ups = b.sk.filter(k => cardUp(k) && lvOf(b, k) < maxLv(k) && !(isPet(k) && st.roster.includes(b)) && !(k === 'regen'));
-    if (ups.length) { const q = pick(ups), o = { t:'up', id:q, to:lvOf(b, q) + 1 }, i = out.findIndex(x => x.t === 'st2'); if (i >= 0) out[i] = o; else if (out.length < n - 1) out.push(o); else out[Math.floor(rnd()*out.length)] = o; }
-  }
-  if (!out.some(o => o.t !== 'st' && o.t !== 'st2')) { // garde-fou : jamais une montée de niveau avec seulement des statistiques
-    for (let k = 0; k < 40; k++) { const q = wpick(0, rc); if (blocked(b, q) || seen.has(q)) continue; const i = out.findIndex(o => o.t === 'st2'); if (i >= 0) out[i] = { t:'sk', id:q }; else out.push({ t:'sk', id:q }); break; }
-  }
-  out.push(singleStat(b));
   RB = 0;
-  if (st.roster.includes(b) && petsOf(b).length < petCap(b) && rnd() < 0.8) { /* un 2e exemplaire d'un familier déjà possédé, s'il reste une place */ const have = k => b.sk.includes(k) || (b.kn || []).some(x => x.id === k), own = b.sk.concat((b.kn || []).map(x => x.id)).filter(k => isPet(k) && !SK[k].dup && SK[k + DUPW] && !have(k + DUPW)), i = out.findIndex(o => o.t === 'st2');
+  if (st.roster.includes(b) && petsOf(b).length < petCap(b) && rnd() < 0.8) { /* un 2e exemplaire d'un familier déjà possédé, s'il reste une place */ const have = k => b.sk.includes(k) || (b.kn || []).some(x => x.id === k), own = b.sk.concat((b.kn || []).map(x => x.id)).filter(k => isPet(k) && !SK[k].dup && SK[k + DUPW] && !have(k + DUPW)), i = out.findIndex(o => isSt(o));
     if (own.length && i >= 0 && !out.some(o => o.t === 'sk' && isPet(o.id))) out[i] = { t:'sk', id:pick(own) + DUPW }; }
   for (const o of out) if (o.t === 'sk' && isPet(o.id) && o.q == null) o.q = wRoll(Math.min(4, rarOf(o.id)), 4); /* variante de rareté du familier, tirée à l'offre */
-  if (rnd() < 0.15) { const ps = b.sk.filter(isPet).concat((b.kn || []).map(x => x.id)), id = ps.length ? pick(ps) : null, q = id ? wRoll(1, 4) : 0, i = out.findIndex(o => o.t === 'st2'); if (id && q > Math.max(1, pqOf(b, id)) && i >= 0 && !out.some(o => o.id === id)) out[i] = { t:'pq', id, q, from:pqOf(b, id) }; }
-  for (const o of out) if ((o.t === 'wq' || (o.t === 'sk' && !o.store)) && isWpn(o.id) && SK[o.id] && SK[o.id].dmg && o.r == null) o.r = Math.round(rnd()*100)/100; // le jet de l'arme est tiré à l'offre : on le voit avant de choisir
+  if (rnd() < 0.15) { const ps = b.sk.filter(isPet).concat((b.kn || []).map(x => x.id)), id = ps.length ? pick(ps) : null, q = id ? wRoll(1, 4) : 0, i = out.findIndex(o => isSt(o)); if (id && q > Math.max(1, pqOf(b, id)) && i >= 0 && !out.some(o => o.id === id)) out[i] = { t:'pq', id, q, from:pqOf(b, id) }; }
+  for (const o of out) if ((o.t === 'wq' || (o.t === 'sk' && !o.store)) && isWpn(o.id) && SK[o.id] && SK[o.id].dmg && o.r == null && !(o.rep && SK[o.id].evo === o.rep)) o.r = Math.round(rnd()*100)/100; // le jet de l'arme est tiré à l'offre : on le voit avant de choisir
   for (const o of out) if (o.t === 'up' && isWpn(o.id)) o.q = o.st ? ((stoOf(b, o.id) || {}).wq || 0) : wq(b, o.id); // une amélioration garde la qualité de l'arme
   return out.sort(() => rnd() - 0.5);
 }
@@ -6667,7 +6658,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.316', b:'12/12 17:40' };
+const APP_VER = { v:'v1.317', b:'12/12 18:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8572,8 +8563,8 @@ const DUN = [
   { k:'arme', ac:'#e07a5f', sh:'Passifs qui renforcent les armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : uniquement des passifs qui renforcent toutes tes armes (dégâts, critiques, cadence de frappe). Les armes et leurs améliorations viennent des niveaux du cogneur.', f:id => SK[id].dun === 'arme' },
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
-  { k:'bete', ac:'#6fbf6a', sh:'Animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un nouvel animal, ou l’amélioration d’un animal qu’il a déjà.', f:id => SK[id].dun === 'bete' },
-  { k:'equip', ac:'#7fb0d8', sh:'Pièces d’équipement', i:'🛡️', n:'Donjon des équipements', d:'Des gardes en armure. Butin : une pièce d’équipement (casque, armure, jambières, bottes), plus rare que le butin des combats. Les pièces rejoignent le coffre de l’écurie.', f:() => false, gear:true },
+  { k:'bete', ac:'#6fbf6a', sh:'Animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : uniquement des passifs qui renforcent tes animaux. Les animaux eux-mêmes viennent des niveaux du cogneur.', f:id => SK[id].dun === 'bete' },
+  { k:'equip', ac:'#7fb0d8', sh:'Pièces d’équipement', i:'🛡️', n:'Donjon des équipements', d:'Des gardes en armure. Butin : une pièce d’équipement (casque, armure, jambières, bottes), Les pièces rejoignent le coffre de l’écurie.', f:() => false, gear:true },
   { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable. Il peut aussi faire monter ton ultime d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
@@ -8689,7 +8680,6 @@ function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && cardUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
-  if (dk.k === 'bete') beteOffers(b, L, offers);
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
@@ -9667,7 +9657,7 @@ function resolveFight(b){
   }
   chapCheck();
   let loot = null; if (!retired) { try { const wd = null; /* butin d'armes retiré : les armes et évolutions viennent des cartes (montée de niveau, donjons) */ if (wd) { save(); if (wUpgrades(b).some(u => u.e === wd)) setTimeout(() => toast(`⬆️ ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} : meilleure que ce que porte ${b.name} (ouvre sa main dans la fiche)`), 1500);
-      toast(wd.pend ? `📦 Coffre d’armes plein : ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} t’attend. Fais de la place (Équipement → Gérer)` : `🗡️ Butin : ${SK[wd.id].n}${SK[wd.id].evo ? ' (évolution)' : ''} ${RAR[wd.q].n.toLowerCase()} — dans le coffre d’armes`); } } catch (_) {} try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
+      toast(wd.pend ? `📦 Coffre d’armes plein : ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} t’attend. Fais de la place (Équipement → Gérer)` : `🗡️ Butin : ${SK[wd.id].n}${SK[wd.id].evo ? ' (évolution)' : ''} ${RAR[wd.q].n.toLowerCase()} — dans le coffre d’armes`); } } catch (_) {} /* butin d'équipement après combat retiré : les pièces viennent du donjon des équipements */ if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
