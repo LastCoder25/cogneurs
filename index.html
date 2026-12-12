@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.228</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.229</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6145,7 +6145,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.228', b:'12/12 07:56' };
+const APP_VER = { v:'v1.229', b:'12/12 07:57' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7062,6 +7062,19 @@ function rulesHtml(){
       <li><b>🎖️ Titres de niveau</b> : Vétéran (30), Maître (50), Grand maître (70), Champion (90), Légende vivante (100).</li>
       <li><b>🌟 Apothéose</b> : un cogneur de niveau 100 peut entrer dans la légende (bouton en bas de sa fiche). Il quitte l’écurie pour le Panthéon, rapporte 3 000 Renommée et des <b>points de Paragon</b> : 3, plus 2 par réincarnation.</li>
       <li><b>Paragon</b> (Panthéon) : un arbre propre à l’écurie, qui profite à tous tes cogneurs : Prestige (+5 % de Renommée), Ferveur (+1 XP sous le niveau 30), Assaut (+1 ascension de la Tour par jour).</li></ul>`)}
+    ${sec('📖', 'Glossaire', `<ul class="rul2">
+      <li><b>⚡ Puissance</b> : la force d’un cogneur (ou d’un adversaire) en un seul nombre. Elle vaut dix fois le niveau d’un cogneur de référence qu’il bat une fois sur deux.</li>
+      <li><b>Potentiel</b> : le pourcentage de victoires du cogneur sur 150 combats contre des cogneurs de référence.</li>
+      <li><b>💥 DPS</b> : les dégâts d’une arme par unité de temps, pour ce cogneur (coups, critiques et vitesse compris).</li>
+      <li><b>Maîtrise</b> : jusqu’à 5 rangs de bonus pour une carte arrivée au niveau maximum. <b>Évolution</b> : une carte au niveau maximum se transforme en une forme plus spécialisée.</li>
+      <li><b>Râtelier / Chenil</b> : la réserve d’armes / de familiers. Une arme ou un familier rangé garde son niveau et peut encore monter.</li>
+      <li><b>Qualité</b> : commune à légendaire, elle multiplie les dégâts de base d’une arme et ne change jamais quand on l’améliore.</li>
+      <li><b>Parade</b> : chance d’arrêter un coup. <b>Riposte</b> : contre-attaque après un coup reçu. <b>Imparable</b> : un coup que ni la parade ni le bouclier n’arrêtent.</li>
+      <li><b>Précision</b> : rend les coups plus difficiles à esquiver. <b>Coup parfait</b> : un critique garanti tous les N coups.</li>
+      <li><b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter ; une arme plus courte la rend plus facile à contrer.</li>
+      <li><b>Prise</b> : une ou deux mains. <b>Association</b> : bonus automatique de deux armes à une main de même style, ou d’une arme et d’un bouclier.</li>
+      <li><b>✦ Réincarnation</b> : un cogneur repart au niveau 1 avec un bonus permanent. Le nombre de vies est affiché ✦.</li>
+    </ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li><b>Gratuits</b> : un tournoi ne coûte pas de jeton et ne compte pas de défaite.</li>
       <li><b>Tournoi du jour</b> : 8 cogneurs, une règle qui change chaque jour. Chaque cogneur peut le jouer une fois par jour (dès le niveau ${minL('jour')}).</li>
