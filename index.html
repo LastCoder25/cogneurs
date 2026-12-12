@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.262</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.263</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1544,7 +1544,7 @@ function petSkills(b, id, L){
   if (beh === 'biche') T.push(L >= 2 ? `<b>+${L === 3 ? 2 : 1} ${isArc(b) ? 'Magie' : 'Force'}</b> pour toi${L === 3 ? ' et +1 Agilité' : ''}` : `+1 ${isArc(b) ? 'Magie' : 'Force'} pour toi au niveau 2`);
   if (id === 'chat') T.push(L >= 2 ? `soigne <b>${L === 3 ? 5 : 3} %</b> de ta vie à chaque coup porté${L === 3 ? ', +1 Agilité pour toi' : ''}` : 'soigne un peu à chaque coup au niveau 2');
   if (id === 'chien' || id === 'panthere') T.push('synergie : chien + loup = <b>meute</b> (+40 % de dégâts)');
-  return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 8, puis 4 rangs de maîtrise</span>']);
+  return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 10, puis 4 rangs de maîtrise</span>']);
 }
 function petSheet(b, id, L, q){
   const p = SK[id].pet, sp = q.spd, iv = 10/(sp + 3), dps = Math.round(q.dmg/iv*10)/10;
@@ -5920,6 +5920,8 @@ const $ = q => document.querySelector(q);
 const ovEl = $('#ov'), ovc = $('#ovc');
 const hint = $('#hint'), skipBtn = $('#skip'), apStopB = $('#apstop'), stableEl = $('#stable'), tkEl = $('#tk'), tabsEl = $('#tabs'), bodyEl = $('#tabbody'), toastEl = $('#toast');
 const FIGHTS = 6, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
+// REMISE À ZÉRO À DISTANCE : pour faire repartir tous les joueurs de zéro, augmente RESET_EPOCH de 1 puis publie. À sa prochaine ouverture sur cette version, chaque appareil dont la sauvegarde porte un numéro plus bas la met de côté (clé « -avant-reset ») et démarre une partie neuve ; les anciens codes de sauvegarde sont refusés. 0 = aucune remise à zéro.
+const RESET_EPOCH = 0;
 // Recharge des combats : un combat revient toutes les 2 heures (1 h 30 avec Régénération), jusqu'au maximum.
 const regenH = b => b.sk.includes('regen') ? UPG.regen[lvOf(b, 'regen') - 1] : 2;
 function tickFights(now = Date.now()){
@@ -5969,7 +5971,7 @@ const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} places)` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0) + domLv('dor');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const fresh = () => ({ v:2, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
+const fresh = () => ({ v:2, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
 let st = fresh(), cur = 0, busy = false, demo = 0, baseSpeed = 2.5, tab = 'combat', special = null, LOG = [], tourOn = false;
 const TABS = [['combat','Arène'],['fiche','Fiche']];
 const PROT = 5; // pas de retraite avant ce niveau
@@ -6030,7 +6032,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
-  [1, 'donjons', 'Donjons', 'Cinq donjons (armes, compétences, sorts, animaux, ultimes), une clé par jour, par cogneur et par donjon : à la fin, un coffre de 2 cartes.'],
+  [1, 'donjons', 'Donjons', 'Six donjons (armes, compétences, sorts, animaux, équipements, ultimes), une clé par jour, par cogneur et par donjon : à la fin, un coffre de 2 cartes.'],
   [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
@@ -6275,7 +6277,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.262', b:'12/12 10:33' };
+const APP_VER = { v:'v1.263', b:'12/12 10:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6334,6 +6336,10 @@ function load(){
     try { localStorage.setItem(KEY + '-abimee', raw); } catch (_) {}
     try { v2 = parse(localStorage.getItem(KEY + '-bak')); } catch (_) {}
     loadWarn = v2 ? 'Ta sauvegarde était abîmée : la copie de secours a été restaurée.' : 'Ta sauvegarde était illisible. Elle a été mise de côté ; tu peux importer un code de sauvegarde dans l’onglet Règles.';
+  }
+  if (v2 && (v2.epoch || 0) < RESET_EPOCH) { // remise à zéro décidée par une nouvelle version : l'ancienne partie est gardée de côté, la nouvelle démarre vide
+    try { localStorage.setItem(KEY + '-avant-reset', JSON.stringify(v2)); localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-bak'); localStorage.removeItem(KEY + '-abimee'); localStorage.removeItem('cogneurs-v1'); } catch (_) {}
+    loadWarn = 'Nouvelle saison : la partie repart de zéro. Ton ancienne partie a été mise de côté sur cet appareil.'; return null;
   }
   if (v2) {
     for (const b of [...v2.roster, ...(Array.isArray(v2.pantheon) ? v2.pantheon : [])]) if (b && b.look && /^zazita$/i.test((b.name || '').trim()) && !b.look.fem) { b.look.fem = true; b.look.beard = false; b.look.style = (b.look.style || 0) % 4; }
@@ -7175,12 +7181,12 @@ function rulesHtml(){
       <li>🛡️ Le <b>Donjon des équipements</b> offre, au lieu de cartes, le choix entre <b>deux pièces d’équipement</b> (plus rares que le butin des combats). Elles rejoignent le coffre de l’écurie.</li>
       <li>🕳️ <b>Donjons</b> : 6 donjons (armes, compétences, sorts, animaux, <b>équipements</b>, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
-      <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
+      <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux donne aussi de nouveaux animaux ; ses passifs de catégorie ne servent que si le cogneur a un animal.</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Une arme au râtelier ou un familier au Chenil monte aussi quand sa carte revient (elle précise « au râtelier » ou « au Chenil »). Les cartes d’arme montrent le <b>💥 DPS</b> avant et après.</li>
-      <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau de cogneur 8, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
+      <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau de cogneur 10, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
-      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’élémentaire, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’élémentaire cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
+      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
@@ -7219,7 +7225,7 @@ function rulesHtml(){
       <li>Chaque tour gagné rapporte de la <b>Renommée</b> ; le vainqueur gagne une part de niveau en XP, plus grosse pour les grands tournois.</li></ul>`)}
     ${sec('🎖️', 'Entraîneur et Renommée', `<ul class="rul2">
       <li>Ton <b>niveau d’entraîneur</b> (badge en haut à droite) monte avec la Renommée gagnée en combat et en tournoi.</li>
-      <li>Il débloque des <b>places dans l’écurie</b> : 3 au départ, puis
+      <li>Il débloque des <b>places dans l’écurie</b> : 1 au départ, puis
         <span class="rchips">${SLOTL.slice(1).map(x => `<span class="rrar${tLv() >= x[0] ? ' ok' : ''}">niv. ${x[0]} → ${x[1]} places</span>`).join('')}</span>
         Tu en as <b>${slots()}</b>.</li>
       <li>Il débloque aussi les tournois et les options. Touche le badge pour voir la liste complète et le prochain déblocage.</li></ul>`)}
@@ -7280,6 +7286,7 @@ function bindSide(R = bodyEl){
     const m = R.querySelector('#impm'), v = readSave(R.querySelector('#impt').value);
     if (busy) { m.textContent = 'Attends la fin du combat.'; m.className = 'small warnt'; return; }
     if (!v) { m.textContent = 'Code illisible : il doit commencer par CGN1.'; m.className = 'small warnt'; return; }
+    if ((v.epoch || 0) < RESET_EPOCH) { m.textContent = 'Ce code date d’avant la remise à zéro : il n’est plus accepté.'; m.className = 'small warnt'; return; }
     if (!ib.dataset.sure) { ib.dataset.sure = '1'; ib.textContent = `Confirmer : remplacer par cette partie (${v.roster.length} cogneur${v.roster.length > 1 ? 's' : ''})`; ib.classList.add('danger'); return; }
     if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
@@ -7593,7 +7600,7 @@ const ACHX = [
   ['dk50', 'Explorateur des profondeurs', 'Tenter 50 donjons', 1, () => gst('dun') >= 50], ['dk200', 'Seigneur des cellules', 'Tenter 200 donjons', 2, () => gst('dun') >= 200],
   ['dh1', 'Niveau supérieur', 'Réussir un donjon de niveau 5 ou plus', 1, () => gst('dun5') >= 1], ['dh10', 'Têtes brûlées', 'Réussir 10 donjons de niveau 5 ou plus', 2, () => gst('dun5') >= 10],
   ...[['arme', 'des armes', 'Donjon des armes'], ['comp', 'des compétences', 'Donjon des compétences'], ['sort', 'des sorts', 'Donjon des sorts'], ['bete', 'des animaux', 'Donjon des animaux'], ['ult', 'de l’Abîme', 'Abîme des ultimes']].map(([k, a, n]) => ['dm' + k, k === 'ult' ? 'Maître de l’Abîme' : 'Maître du donjon ' + a, 'Réussir ' + (k === 'ult' ? 'l’' : 'le ') + n.replace(/^Donjon/, 'donjon') + ' au niveau ' + (k === 'ult' ? 4 : 5) + ' ou plus', 1, () => dunBest(k) >= (k === 'ult' ? 4 : 5)]),
-  ['dall', 'Tour du propriétaire', 'Réussir chacun des 5 donjons au moins une fois (avec n’importe quel cogneur)', 1, () => DUN.every(d => dunBest(d.k) >= 1)],
+  ['dall', 'Tour du propriétaire', 'Réussir chacun des 6 donjons au moins une fois (avec n’importe quel cogneur)', 1, () => DUN.every(d => dunBest(d.k) >= 1)],
   ['dc25', 'Pilleur', 'Obtenir 25 cartes de donjon différentes', 0, () => gotN(id => DUNIDS.includes(id)) >= 25], ['dc100', 'Butin colossal', 'Obtenir 100 cartes de donjon différentes', 1, () => gotN(id => DUNIDS.includes(id)) >= 100],
   ['dc300', 'Dragon sur son trésor', 'Obtenir 300 cartes de donjon différentes', 2, () => gotN(id => DUNIDS.includes(id)) >= 300],
   ['cu25', 'Collectionneur', 'Découvrir 25 % de toutes les cartes du Codex', 0, () => cxUniverse().filter(id => st.got[id]).length * 4 >= cxUniverse().length],
@@ -8151,7 +8158,7 @@ const DUN = [
   { k:'sort', ac:'#a78bfa', sh:'Sort unique ou passif de sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : un sort unique, ou un passif qui renforce tous ses sorts.', f:id => SK[id].dun === 'sort' },
   { k:'bete', ac:'#6fbf6a', sh:'Animaux', i:'🐾', n:'Donjon des animaux', d:'Des dresseurs. Butin : un nouvel animal, ou l’amélioration d’un animal qu’il a déjà.', f:id => SK[id].dun === 'bete' },
   { k:'equip', ac:'#7fb0d8', sh:'Pièces d’équipement', i:'🛡️', n:'Donjon des équipements', d:'Des gardes en armure. Butin : une pièce d’équipement (casque, armure, jambières, bottes), plus rare que le butin des combats. Les pièces rejoignent le coffre de l’écurie.', f:() => false, gear:true },
-  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable  ; ton ultime peut aussi monter d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
+  { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable ; ton ultime peut aussi monter d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
 const dunMax = (dk, b) => Math.min(DUNN(dk), ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
