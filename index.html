@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.299</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.300</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1549,7 +1549,7 @@ function wpnDrop(b, foe, win){
   const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.08 + 0.001*Math.min(L, 50)) return null;
   const rc = raceOf(b), roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
   if (!roots.length) return null;
-  if (rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g);
+  /* les évolutions ne tombent qu'à partir du niveau 10 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g);
     if (forms.length) { const id = forms[Math.floor(rnd()*forms.length)], m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0; for (let i = 0; i < 5; i++) { q = i; x -= W[i]; if (x <= 0) break; }
       const it = { id, q, r:0.5, u:Date.now() }; wpnPut(it); return it; } }
   const owned = new Set(); for (const f of st.roster) for (const id of [...f.sk, ...(f.ar || []).map(x => x.id)]) owned.add(wRoot(id));
@@ -6522,7 +6522,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.299', b:'12/12 16:19' };
+const APP_VER = { v:'v1.300', b:'12/12 16:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
