@@ -92,6 +92,7 @@ p{margin:0}
 .rem{display:flex;max-width:100%;min-height:44px;margin:-6px 0;align-items:center;padding:1px 0 0;border:0;background:none;font-size:15px;line-height:1.25;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-align:left;cursor:pointer;color:var(--dim)}
 .rem:focus-visible{outline:2px solid var(--gold)}.rem span{white-space:nowrap;flex:none}.rem b{flex:none;margin-left:4px;font-size:12px;color:var(--dim)}
 .rsk[hidden]{display:none}
+.mypw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;padding:8px 12px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(180deg,#4a3115,#2f1f10);box-shadow:0 0 0 3px #f2b33d22}.mypw .mpl{font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em;font-size:13px}.mypw .mpv{font-size:26px;line-height:1;color:#fff1d6}.mypw .mph{flex-basis:100%;font-size:12px;color:var(--dim)}
 .rival .rst,.box .rst{display:flex;flex-direction:row;flex-wrap:wrap;gap:1px 9px;margin:3px 0 1px;font-size:12.5px;font-weight:800;color:var(--dim)}.rst>span{display:inline-block!important;font-size:12.5px!important;white-space:nowrap}.rst .hi{color:#ff8f80}.rst .lo{color:#82e08c}
 .xpg{color:var(--gold);font-weight:800;margin-top:1px}.xpg.none{color:var(--dim)}
 .rival .ri h3,.rival .rm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1227,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.247</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.248</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6234,7 +6235,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.247', b:'12/12 09:47' };
+const APP_VER = { v:'v1.248', b:'12/12 09:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6776,7 +6777,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = power(b); setTimeout(fillPw, 30); return `<p class="small dim fshint">⚡ Ta puissance : <b>${pm}</b>. Vise des adversaires de puissance proche.</p>`; })()}
+    ${(() => { sameEst = false; const pm = power(b); setTimeout(fillPw, 30); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}"><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mph">Vise des adversaires de puissance proche : leur ⚡ est comparée à la tienne.</span></div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
