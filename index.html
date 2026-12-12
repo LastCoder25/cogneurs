@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.233</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.234</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1518,9 +1518,24 @@ function petStats(b, id, L){
   const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1));
   return { hp, dmg:Math.round((d0 + ps.d)*pb*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
 }
+// fiche chiffrée d'un familier : vitesse (comme une arme), agilité, DPS, et ses compétences selon son niveau
+const petSpdWord = sp => { const iv = 10/(sp + 3); return iv <= 0.85 ? 'très rapide' : iv < 1.05 ? 'rapide' : iv < 1.35 ? 'normale' : iv < 1.7 ? 'lente' : 'très lente'; };
+function petSkills(b, id, L){
+  const beh = PBEH[id] || id, ro = PETROLE[id], T = []; L = L || 1;
+  if (ro === 'D') T.push(L >= 2 ? `intercepte <b>${L === 3 ? 35 : 25} %</b> des coups visés sur toi` : 'intercepte des coups visés sur toi dès le niveau 2');
+  if (ro === 'A') T.push(L >= 3 ? '<b>+15 %</b> de dégâts (niveau 3)' : '+15 % de dégâts au niveau 3');
+  if (beh === 'biche') T.push(L >= 2 ? `<b>+${L === 3 ? 2 : 1} ${isArc(b) ? 'Magie' : 'Force'}</b> pour toi${L === 3 ? ' et +1 Agilité' : ''}` : `+1 ${isArc(b) ? 'Magie' : 'Force'} pour toi au niveau 2`);
+  if (id === 'chat') T.push(L >= 2 ? `soigne <b>${L === 3 ? 5 : 3} %</b> de ta vie à chaque coup porté${L === 3 ? ', +1 Agilité pour toi' : ''}` : 'soigne un peu à chaque coup au niveau 2');
+  if (id === 'chien' || id === 'panthere') T.push('synergie : chien + loup = <b>meute</b> (+40 % de dégâts)');
+  return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 8, puis 4 rangs de maîtrise</span>']);
+}
+function petSheet(b, id, L, q){
+  const p = SK[id].pet, iv = 10/(p.spd + 3), dps = Math.round(q.dmg/iv*10)/10;
+  return `<span class="pst">⏱️ Vitesse <b>${p.spd}</b> <span class="dim">(${petSpdWord(p.spd)})</span> · 💥 <b>≈ ${fr(dps)} DPS</b> · 🎯 Agilité <b>${p.agi}</b> <span class="dim">(esquive)</span><br>✨ ${petSkills(b, id, L).join(' · ')}</span><br>`;
+}
 function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
-  return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : 'de ton coup de base'})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br><span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
+  return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : 'de ton coup de base'})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
 }
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
@@ -6160,7 +6175,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.233', b:'12/12 08:11' };
+const APP_VER = { v:'v1.234', b:'12/12 08:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
