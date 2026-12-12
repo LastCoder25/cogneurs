@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.252</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.253</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3011,6 +3011,8 @@ function meleeSyn(T){ // T : liste de cogneurs ; renvoie les bonus (multiplicate
   if (dv) { for (const k in m) m[k] += dv; lines.push(`🧬 Diversité (${rs.length} races) : +${Math.round(dv*100)} % à tout`); }
   return { m, lines };
 }
+// un combattant « à portée » (arme à distance, longue arme, magie, race sans mains) atteint toute l'équipe adverse, même derrière la première ligne
+const reachOf = (f, s) => { s = s || eff(f); return !hasHands(f) || f.sk.filter(isWpn).some(k => SK[k].prof === 'dist' || SK[k].reach) || (s.mag > s.str*1.25); };
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
   TA = TA.map(rAl); TB = TB.map(rAl);
@@ -3047,7 +3049,7 @@ function simulateMelee(TA, TB){
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.
   // Un combattant de mêlée vise la première ligne dans 75 % des cas tant qu'elle tient ; l'arme à distance, la magie ou une longue arme (lance, fouet) atteignent tout le monde.
-  const reach = a => { if (a.rch == null) { const ws = a.f.sk.filter(isWpn), s = a.s; a.rch = !hasHands(a.f) || ws.some(k => SK[k].prof === 'dist' || SK[k].reach) || (s.mag > s.str*1.25); } return a.rch; };
+  const reach = a => { if (a.rch == null) a.rch = reachOf(a.f, a.s); return a.rch; };
   const target = a => { let E = alive(1 - a.side); if (!E.length) return null; if (!reach(a)) { const fr = E.filter(d => d.lane >= 3); if (fr.length && fr.length < E.length && rnd() < 0.75) E = fr; } const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
   const near = (d, n) => alive(d.side).filter(x => x !== d).sort((p, q) => Math.abs(p.lane - d.lane) - Math.abs(q.lane - d.lane) || rnd() - 0.5).slice(0, n);
@@ -6258,7 +6260,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.252', b:'12/12 10:00' };
+const APP_VER = { v:'v1.253', b:'12/12 10:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7947,7 +7949,8 @@ function pickGridHtml(sel, n, id){
         ${formHtml(x)}</button>`; }).join('')}</div>`;
 }
 // mêlée : le plus résistant (plus de vie) au centre, en 5ᵉ position ; relais : le meilleur en dernier (capitaine)
-const advOrder = (idx, id) => id === 'melee' ? idx.slice().sort((x, y) => st.roster[x].hp - st.roster[y].hp) : idx.slice().reverse();
+const fmOrder = (idx, mode) => idx.slice().sort((x, y) => { const a = st.roster[x], c = st.roster[y], ea = eff(a), ec = eff(c); if (mode === 'atk') return (ea.str + ea.mag) - (ec.str + ec.mag); return (reachOf(c, ec) - reachOf(a, ea)) || (ea.hp - ec.hp); }); // du fond vers le centre
+const advOrder = (idx, id) => id === 'melee' ? fmOrder(idx) : idx.slice().reverse();
 // ---------- Tournoi relais : 8 équipes, chaque rencontre en relais (le gagnant reste en piste avec sa vie) ----------
 const relayN = () => unl('relais5') ? 5 : 3, RLREG = 0.1;
 const ucOf = (e, i) => e.uc && e.uc[i] > 0 ? e.uc[i] : 0; // barre d’ultime à la fin du combat (conservée par le combattant qui reste en piste)
@@ -8026,15 +8029,23 @@ async function playRelay(team){
   tourEnd(team[0], 'Tournoi relais', (res.champ ? `Ton écurie remporte le tournoi relais : <b>un bonus d’XP</b> (40 % d’un niveau) pour ${team.map(x => `<strong>${esc(x.name)}</strong>`).join(', ')}, en plus d’un peu d’XP par adversaire éliminé.` : `Ton équipe s’arrête en ${res.RL[res.reached].toLowerCase()}. Chaque adversaire éliminé a rapporté un peu d’XP.`) + bs, res, false, true);
 }
 // ---------- Grande mêlée : 8 équipes de 5, tableau quarts / demies / finale, chaque rencontre en 5 contre 5 ----------
+// aperçu de la formation : les deux derniers de l'ordre forment la première ligne, les trois autres l'arrière
+function fmHtml(sel){
+  if (sel.length < 2) return '';
+  const T = sel.map(i => st.roster[i]), fr = T.slice(-2).reverse(), bk = T.slice(0, -2), tag = b => `<span class="small" style="white-space:nowrap">${reachOf(b) ? '🏹' : '🗡️'} ${esc(b.name)}</span>`;
+  return `<div class="box" style="margin:8px 0"><b>🧭 Formation</b><p class="small" style="margin:4px 0 2px"><b>Première ligne (au centre)</b> : ${fr.map(tag).join(' · ')}</p><p class="small" style="margin:2px 0">Arrière : ${bk.length ? bk.map(tag).join(' · ') : '—'}</p><p class="small dim" style="margin:2px 0 6px">🏹 atteint toute l’équipe adverse · 🗡️ mêlée : vise surtout la première ligne ennemie</p><div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" data-fm="adv">🛡️ Conseillée</button><button type="button" data-fm="atk">⚔️ Offensive</button><button type="button" data-fm="rev">↔️ Inverser</button></div></div>`;
+}
 function openMelee(){
   if (busy || !unl('melee') || evToday().id !== 'melee' || evDone(EVW.find(x => x.id === 'melee'))) return;
   const sel = advOrder(teamAdvice(5, 'melee'), 'melee');
   const draw = () => {
     openOv(`<div class="row hpg"><button type="button" id="tmx">✕ Annuler</button><h2 id="ovt" style="margin:0">⚔️ Ton équipe de mêlée</h2></div>
       <p class="small dim" title="Les animaux restent à la loge.">Formation : les trois premiers restent à l’arrière, les deux derniers forment la première ligne (au centre) et encaissent environ 75 % des coups de mêlée ; archers et magiciens atteignent tout le monde. Mets les plus résistants en dernier. Sans jeton ni défaite.</p>
+      ${fmHtml(sel)}
       <div class="row tmgr"><button class="go" type="button" id="tmgo" ${sel.length === 5 && !catDone('melee', teamCat(sel.map(i => st.roster[i]))) ? '' : 'disabled'}>Lancer la mêlée (${sel.length}/5)</button></div>
       ${pickGridHtml(sel, 5, 'melee')}`, { esc:closeOv });
     ovc.querySelectorAll('[data-tm]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.tm, y = ovEl.scrollTop; if (sel.includes(i)) sel.splice(sel.indexOf(i), 1); else { sel.push(i); if (sel.length > 5) sel.shift(); } draw(); ovEl.scrollTop = y; }));
+    ovc.querySelectorAll('[data-fm]').forEach(bt => bt.addEventListener('click', () => { const y = ovEl.scrollTop, m = bt.dataset.fm, o = m === 'rev' ? sel.slice().reverse() : fmOrder(sel, m); sel.splice(0, sel.length, ...o); draw(); ovEl.scrollTop = y; }));
     ovc.querySelector('#tmx').addEventListener('click', closeOv);
     ovc.querySelector('#tmgo').addEventListener('click', () => { if (sel.length === 5) playMeleeCup(sel.map(i => st.roster[i])); });
     ovc.querySelector('#tmadv').addEventListener('click', () => { sel.splice(0, sel.length, ...advOrder(teamAdvice(5, 'melee'), 'melee')); draw(); });
@@ -8058,7 +8069,7 @@ async function playMeleeCup(team){
     pre:(foe, r, lab) => {
       const snap = team.map(x => Object.assign({}, x)), evs = simulateMelee(team, foe.members), win = evs.at(-1).win === 0;
       if (win) { const up = team.filter((x, i) => evs.at(-1).hpa[i] > 0); for (const x of up) giveXp(x, lvXp(x, 0.08)); ren += addRen(Math.round(team.reduce((p, x) => p + x.lvl, 0)*0.6), 'grande mêlée'); }
-      return { win, anim:async () => { hint.textContent = `Grande mêlée · ${lab} : ton écurie contre ${foe.name}`; await meleeFight(snap, foe.members, evs, ['Ton écurie', foe.name]); crowd = null; idle(); } }; },
+      return { win, anim:async () => { hint.textContent = `Grande mêlée · ${lab} : ton écurie contre ${foe.name} (leur première ligne : ${foe.members.slice(-2).reverse().map(x => x.name).join(', ')})`; await meleeFight(snap, foe.members, evs, ['Ton écurie', foe.name]); crowd = null; idle(); } }; },
     settle:res => {
       if (res.champ) { for (const x of team) { x.troM = (x.troM || 0) + 1; giveXp(x, lvXp(x, 0.4)); } stat('tourW'); unlock('melee'); }
       for (const x of team) histAdd(x, { t:'Grande mêlée', i:'⚔️', tm:1, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
