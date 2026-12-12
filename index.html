@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.235</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.236</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1618,6 +1618,8 @@ const UCH = { hit:22, crit:32, spell:26, taken:15, avoid:9, full:100 }; // rempl
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
+// bonus de critiques de l'Agilité : linéaire jusqu'à 30 %, puis moitié moins vite (évite de saturer à 100 % vers 77 d'Agilité)
+const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
 const wlv = (f, w) => { const L = lvOf(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
@@ -1688,7 +1690,7 @@ const wRoll = (min = 0, max = 4) => { const W = [0.58, 0.26, 0.11, 0.04, 0.01]; 
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(wBase(b, w)*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
 const WSA = { a:0.5, L0:30 }; // le bonus d'arme grandit avec le niveau du cogneur (sinon, à haut niveau, seule la vitesse compte et les armes lourdes sont désavantagées)
 const wLs = L => 1 - WSA.a + WSA.a*Math.min(L || 1, 150)/WSA.L0;
-const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 && lvOf(b, w) < 6 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(b.lvl); // + 1 dégât tous les 8 niveaux du cogneur
+const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(b.lvl); // + 1 dégât tous les 8 niveaux du cogneur
 const stars = (L, M = MAXLV) => `<span aria-hidden="true">${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span></span><span class="sr-only">niveau ${L} sur ${M}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
@@ -2734,7 +2736,7 @@ function simulate(A, B){
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -2754,7 +2756,7 @@ function simulate(A, B){
   }
   function hitPet(a, p, w){
     if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.03, 0.45)) return { r:'dodge' };
-    const crit = rnd() < 0.08 + a.s.agi*0.012 + (w && SK[w].crit || 0) + (w ? bst(a.f, 'wc') : 0);
+    const crit = rnd() < 0.08 + critAg(a.s.agi) + (w && SK[w].crit || 0) + (w ? bst(a.f, 'wc') : 0);
     const dmg = Math.max(1, Math.round(base(a, w)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
     const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
     const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
@@ -2998,7 +3000,7 @@ function simulateMelee(TA, TB){
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -6175,7 +6177,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.235', b:'12/12 08:34' };
+const APP_VER = { v:'v1.236', b:'12/12 08:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6755,7 +6757,7 @@ function combatHtml2(b){
   const L = [];
   L.push(['Dégâts par coup', `${Math.round(baseD + (has('poings') ? U('poings') : 0))} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
     [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('poings') ? `+ ${U('poings')} Poings d’acier` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
-  L.push(['Coups critiques', pc(0.08 + E.agi*0.012), `8 % + Agilité × 1,2 %, dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
+  L.push(['Coups critiques', pc(0.08 + critAg(E.agi)), `8 % + Agilité × 1,2 % (deux fois moins au-delà de 25 d’Agilité), dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
   L.push(['Esquive', pc(0.06 + (has('acro') ? U('acro') : 0)), `face à un adversaire aussi agile : 6 %${has('acro') ? ` + ${pc(U('acro'))} Acrobate` : ''}, +2,5 % par point d’agilité d’avance`]);
   const par = (has('bouclier') ? U('bouclier') : 0), bat = ws.includes('baton');
   if (par || bat) L.push(['Parade', pc(par) + (bat ? ` (${pc(par + 0.12)} bâton en main)` : ''), [par ? `${pc(par)} Bouclier` : '', bat ? '+12 % Bâton en main' : ''].filter(Boolean).join(' ')]);
@@ -6865,7 +6867,7 @@ function skCalc(b, id){
       if (isWpn(id)) { const W = SK[id];
         if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
         L.push(['Dégâts par coup', hitTxt(id), `≈ ${r(hitD(id))}`], ['Rythme', `${tempoW(W.tempo)} (×${fr(W.tempo, 2)} sur le temps d’attaque)`, '']);
-        L.push(['Critique', `8 % + ${E.agi} Agilité × 1,2 %${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + E.agi*0.012 + (W.crit || 0))*100, 1)} %`]);
+        L.push(['Critique', `8 % + ${E.agi} Agilité × 1,2 %${E.agi > 25 ? ' (réduit au-delà de 25)' : ''}${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + critAg(E.agi) + (W.crit || 0))*100, 1)} %`]);
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 22 % Bouclier' : '12 %', has('bouclier') ? '34 %' : '12 %']);
         if (W.stun) L.push(['Étourdir', 'à chaque coup qui touche', `${fr(W.stun*100)} %`]);
         if (W.acc) L.push(['Précision', 'esquive adverse réduite', `−${fr(W.acc*100)} %`]);
@@ -9196,7 +9198,7 @@ function cardHtml(b, o, i){
 function wDps(b, w, q, lv){
   const c = Object.assign({}, b, { sk:b.sk.includes(w) ? b.sk : b.sk.concat(w), wq:Object.assign({}, b.wq, { [w]:q }), lv:Object.assign({}, b.lv, { [w]:lv }) }), E = eff(c), v = SK[w];
   const hit = 3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1);
-  const crit = Math.min(1, 0.08 + E.agi*0.012 + (v.crit || 0) + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
+  const crit = Math.min(1, 0.08 + critAg(E.agi) + (v.crit || 0) + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
   return hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm'))/(v.tempo*(1 - bst(c, 'wt')));
 }
 function wSheet(b, id, q, lv, ref, rq, rlv){
