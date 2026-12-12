@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.257</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.258</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1379,7 +1379,7 @@ const PSIG = { A:{ a:['Curée', 'Dégâts doublés sur une cible sous 25 % de vi
   D:{ a:['Mur', 'Intercepte encore 15 % de coups en plus.'], b:['Représailles', 'Renvoie 30 % des dégâts interceptés.'] },
   S:{ a:['Lien vital', 'Les soins du familier sont doublés (pour un Meneur, qui soigne peu, l’effet est faible : préfère Ralliement).'], b:['Ralliement', 'Les autres animaux mordent plus fort (+30 % pour un Soigneur ; s’ajoute aux +15 % du Meneur).'] } };
 const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.'], D:['Colosse ancien', '+20 % de PV et +10 % d’interception (plafond 50 %).'], S:['Esprit gardien', 'Soins et renforts ×1,5.'] };
-const PSTEP = [['f', 8], ['af', 25], ['e', 45], ['s', 70], ['ap', 95]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
+const PSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
 const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
 const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
@@ -1657,10 +1657,10 @@ const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
 const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
 const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id) || lvOf(b, id) < MAXLV) continue; const q = b.qevo && b.qevo[id];
-  if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 25) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
-// Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 95.
+  if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
+// Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 90.
 // Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
-const GRT = [8, 25, 45, 70, 95];
+const GRT = [10, 30, 50, 70, 90]; // paliers ronds, espacés comme la progression : plus longs à atteindre à mesure qu'on monte
 const GRM = { s:{ a:['Puissance', 'Dégâts +12 %.'], b:['Concentration', '+1 Magie et +1 Vitesse (plus avec le niveau du cogneur).'] },
   p:{ a:['Robustesse', '+12 PV (plus avec le niveau du cogneur).'], b:['Aplomb', '+1 Force et +1 Agilité (plus avec le niveau du cogneur).'] },
   w:{ a:['Maîtrise', 'L’arme gagne un tiers de niveau de puissance (un peu plus pour une arme à deux mains).'], b:['Prise ferme', '+1 Force et +1 Vitesse (plus avec le niveau du cogneur).'] },
@@ -1671,7 +1671,7 @@ const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) 
 const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
 const gCount = (b, id, c) => gPicks(b, id).split(c).length - 1;
 const WPN = { tranch:'tranchant', garde:'garde', lourd:'lourd', dist:'distance', vif:'vif' };
-// Maîtrise des formes d'armes : 4 rangs (niveaux de cogneur 25, 45, 70, 95), deux choix par rang. Effets cumulés lus par mfx().
+// Maîtrise des formes d'armes : 4 rangs (niveaux de cogneur 30, 50, 70, 90), deux choix par rang. Effets cumulés lus par mfx().
 const WPROF = {
   tranch:[ [{ n:'Affûtage', d:'+6 % de critiques.', crit:0.06 }, { n:'Saignée', d:'25 % de chance de faire saigner.', bld:0.25 }],
     [{ n:'Enchaînement', d:'+1 Vitesse.', st:{ spd:1 } }, { n:'Fil parfait', d:'+6 % de critiques.', crit:0.06 }],
@@ -1782,7 +1782,7 @@ const EVOR = [
   { id:'v_peste',     evo:'poison', n:'Peste verte',      rar:1, ev:'bomb',  fx:'tox',  c:4.8, k:0.8,  tx:1, tm:2, pets:[3, 6], col:'#8fd14a', ico:'🦠', d:'Un poison deux fois plus virulent, qui gagne aussi les animaux.' },
   { id:'v_venin',     evo:'poison', n:'Venin vampire',    rar:2, ev:'bomb',  fx:'vamp', c:6,   k:1,    tx:1, tm:1.5, lh:0.3, col:'#b06aff', ico:'🧪', d:'Un venin qui nourrit : poison, et tu récupères 30 % des dégâts en vie.' },
 ];
-const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 8; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
+const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 10; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
 for (const r of EVOR) { FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
 // Évolutions d'armes (rang 1). Une évolution à deux mains vaut deux fois celle d'une arme à une main.
 const WEVO = [
@@ -1869,7 +1869,7 @@ const evoOffer = b => { // les deux branches du premier sort de base arrivé au 
 };
 // Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
 // b.timb[id] = { f, af, e, s, ap }. La technique garde son nom.
-const TECHEV = ['bond', 'rafale', 'ombre', 'bombe'], TSTEP = [['f', 8], ['af', 25], ['e', 45], ['s', 70], ['ap', 95]];
+const TECHEV = ['bond', 'rafale', 'ombre', 'bombe'], TSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]];
 const TFORM = {
   bond:{ sism:['Sismique', 'Touche aussi les animaux adverses et étourdit parfois.'], prec:['Précis', 'Critique garanti, et l’effet élémentaire est assuré.'] },
   rafale:{ pluie:['Pluie', 'Plus de coups, mais plus faibles.'], salve:['Salve lourde', 'Moins de coups, plus forts ; le dernier porte toujours l’élément.'] },
@@ -6274,7 +6274,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.257', b:'12/12 10:21' };
+const APP_VER = { v:'v1.258', b:'12/12 10:23' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6994,7 +6994,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   if (TECHEV.includes(id)) { const te = (b.timb && b.timb[id]) || {}, st1 = TSTEP.find(([k]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s)); return st1 ? st1[1] : null; }
   if (PETROLE[id]) { const pe = (b.pevo && b.pevo[id]) || {}, st1 = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); return st1 ? st1[1] : null; }
   if (EVOB.includes(id) || WEVO.some(r => r.evo === id)) return EVOMIN;
-  const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 25 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
+  const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
 const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${canUp(id) ? `<span class="skl"${maxLv(id) > 3 ? ' style="font-size:9px;letter-spacing:0"' : ''}>${stars(lvOf(me(), id), maxLv(id))}</span>` : ''}${rkPips(bb, id)}</button>`; };
@@ -7177,7 +7177,7 @@ function rulesHtml(){
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Une arme au râtelier ou un familier au Chenil monte aussi quand sa carte revient (elle précise « au râtelier » ou « au Chenil »). Les cartes d’arme montrent le <b>💥 DPS</b> avant et après.</li>
       <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau de cogneur 8, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
-      <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
+      <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
       <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’élémentaire, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’élémentaire cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
