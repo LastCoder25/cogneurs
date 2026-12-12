@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.226</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.227</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1817,7 +1817,7 @@ Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
   if (b.lvl < EVOMIN) return null;
-  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || raceOf(b) === 'humain' && b.sk.find(k => isWpn(k) && lvOf(b, k) >= maxLv(k) && WEVO.some(r => r.evo === k)); if (!base) return null;
+  const base = EVOB.find(k => b.sk.includes(k) && lvOf(b, k) >= MAXLV) || b.sk.find(k => isWpn(k) && lvOf(b, k) >= maxLv(k) && (raceOf(b) === 'humain' || SK[k].race === raceOf(b)) && WEVO.some(r => r.evo === k)); if (!base) return null;
   return (isWpn(base) ? WEVO : EVOR).filter(r => r.evo === base).map(r => ({ t:'sk', id:r.id, rep:base }));
 };
 // Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
@@ -1935,6 +1935,9 @@ const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
   { id:'g_cristal',race:'golem', n:'Lame de cristal', w:3,  c:'#8fe0ff', dmg:5, tempo:0.9, crit:0.2, ico:'💎', d:'Tranchante : +20 % de critiques.' },
 ];
 for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; if (r.inn) SK[r.id].inn = true; for (const q of ['crit','parry','stun','reach','pierce']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
+for (const r of RWP.filter(x => !x.inn)) [['lourd', 'forme lourde', 1.9, 1, 0, 2, '🔨'], ['vif', 'forme vive', 1.2, 0.9, 0.06, 1, '⚡']].forEach(([k, nm, dm, tp, cr, rar]) => { // chaque arme de race a deux évolutions (une lourde, une vive)
+  const id = `${r.id}_${k}`, o = { id, evo:r.id, n:`${r.n}, ${nm}`, rar, dmg:+(r.dmg*dm).toFixed(1), tempo:+(r.tempo*tp).toFixed(2), crit:(r.crit || 0) + cr || undefined, parry:r.parry, stun:k === 'lourd' ? Math.min(0.4, (r.stun || 0) + 0.08) : r.stun, pierce:r.pierce, reach:r.reach, two:SK[r.id].two, ico:r.ico };
+  WEVO.push(o); SK[id] = { n:o.n, k:'Arme', w:0, rar, evo:r.id, race:r.race, c:'#e8d27a', dmg:o.dmg, tempo:o.tempo, crit:o.crit, parry:o.parry, stun:o.stun, pierce:o.pierce, reach:o.reach, two:o.two, d:`Évolution de ${r.n} (${k === 'lourd' ? 'bien plus de dégâts, 8 % d’étourdir en plus' : 'plus rapide, un peu plus de dégâts et de critiques'}).` }; ICO[id] = r.ico; });
 const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutien) que les animaux
   { id:'r_drone',    race:'robot', n:'Drone d’attaque', role:'A', w:18, c:'#7fe3ff', pet:{ hp:12, dmg:4, agi:6, spd:7 }, k:0.68, ico:'🛸', d:'Un petit drone armé qui tire sur l’adversaire (12 PV).' },
   { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon (24 PV).' },
@@ -2600,7 +2603,8 @@ function rivalReinc(b){
   b.hp += T*3; b.rc = rc;
 }
 
-for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.dmg && v.race && v.race !== 'humain' && !(RACES[v.race] && RACES[v.race].arc) && v.dmg >= 9) v.two = true; } // les grosses armes de race se tiennent à deux mains
+for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.dmg && v.race && v.race !== 'humain' && !(RACES[v.race] && RACES[v.race].arc) && v.dmg >= 9 && !v.evo) v.two = true; }
+for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.evo && v.race && v.race !== 'humain' && SK[v.evo] && SK[v.evo].two) v.two = true; } // les grosses armes de race se tiennent à deux mains
 // ================== SIMULATION ==================
 // renfort apporté par un compagnon de soutien : nom du renfort et son effet (null si aucun à ce niveau)
 function petBuffOf(x, p){
@@ -6141,7 +6145,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.226', b:'12/12 07:51' };
+const APP_VER = { v:'v1.227', b:'12/12 07:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
