@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.309</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.310</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1422,7 +1422,8 @@ const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.
 const PSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
 const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
-const petMod = (f, id) => { const m = petMod0(f, id), p = potOf(f, id); if (p < 1) { m.h *= p; m.d *= p; } return m; };
+const PQM = [0.85, 1, 1.2, 1.45, 1.7], pqOf = (f, id) => (f.pq && f.pq[id] != null) ? f.pq[id] : -1;
+const petMod = (f, id) => { const m = petMod0(f, id), p = potOf(f, id)*(PQM[pqOf(f, id)] || 1); if (p !== 1) { m.h *= p; m.d *= p; } return m; };
 const petMod0 = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
   if (pe.f === 'chass') m.d = 1 + 0.2*a; else if (pe.f === 'harc') { m.d = 0.85 + (pe.af ? 0.1 : 0); m.spd = 2*a; m.bleed = 1 + (pe.af ? 1 : 0); }
   else if (pe.f === 'remp') { m.h = 1 + 0.25*a; m.gb = 0.1*a; } else if (pe.f === 'belier') { m.d = 1 + 0.6*a; m.stun = 0.15*a; }
@@ -1441,10 +1442,10 @@ const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) 
 const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 9; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
 const petsOf = b => b.sk.filter(isPet);
 const petStart = b => (st.roster && st.roster.includes(b) && domLv('che') >= 2) ? 3 : 2; // niveau d'arrivée d'un nouveau familier : le Chenil aide à rattraper
-function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).filter(x => x.id !== id); b.kn.push({ id, lv:lvOf(b, id), pevo:b.pevo && b.pevo[id], pimb:b.pimb && b.pimb[id] }); if (b.kn.length > 12) b.kn.shift();
-  b.sk = b.sk.filter(k => k !== id); for (const f of ['lv', 'pevo', 'pimb']) if (b[f] && b[f][id] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][id]; } }
+function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).filter(x => x.id !== id); b.kn.push({ id, lv:lvOf(b, id), pevo:b.pevo && b.pevo[id], pimb:b.pimb && b.pimb[id], pq:b.pq && b.pq[id], pu:b.wp && b.wp[id] }); if (b.kn.length > 12) b.kn.shift();
+  b.sk = b.sk.filter(k => k !== id); for (const f of ['lv', 'pevo', 'pimb', 'pq', 'wp']) if (b[f] && b[f][id] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][id]; } }
 function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.kn.filter((_, j) => j !== i); b.sk.push(p.id);
-  if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } }
+  if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } if (p.pq != null) { b.pq = Object.assign({}, b.pq); b.pq[p.id] = p.pq; } if (p.pu != null) { b.wp = Object.assign({}, b.wp); b.wp[p.id] = p.pu; } }
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
 // Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
 const WARF = ['lv', 'wq', 'wr', 'we', 'wx', 'wsl', 'wsx', 'wp', 'wsp', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
@@ -2982,6 +2983,8 @@ function levelChoices(b, n = 2){
   }
   out.push(singleStat(b));
   RB = 0;
+  for (const o of out) if (o.t === 'sk' && isPet(o.id) && o.q == null) o.q = wRoll(Math.min(4, rarOf(o.id)), 4); /* variante de rareté du familier, tirée à l'offre */
+  if (rnd() < 0.15) { const ps = b.sk.filter(isPet).concat((b.kn || []).map(x => x.id)), id = ps.length ? pick(ps) : null, q = id ? wRoll(1, 4) : 0, i = out.findIndex(o => o.t === 'st2'); if (id && q > Math.max(1, pqOf(b, id)) && i >= 0 && !out.some(o => o.id === id)) out[i] = { t:'pq', id, q, from:pqOf(b, id) }; }
   for (const o of out) if ((o.t === 'wq' || (o.t === 'sk' && !o.store)) && isWpn(o.id) && SK[o.id] && SK[o.id].dmg && o.r == null) o.r = Math.round(rnd()*100)/100; // le jet de l'arme est tiré à l'offre : on le voit avant de choisir
   for (const o of out) if (o.t === 'up' && isWpn(o.id)) o.q = o.st ? ((stoOf(b, o.id) || {}).wq || 0) : wq(b, o.id); // une amélioration garde la qualité de l'arme
   return out.sort(() => rnd() - 0.5);
@@ -2994,9 +2997,10 @@ function apply(b, o){
   if (o.rep && b.wq && b.wq[o.rep] != null) { b.wq = Object.assign({}, b.wq); if (SK[o.id] && SK[o.id].evo === o.rep) b.wq[o.id] = b.wq[o.rep]; delete b.wq[o.rep]; } // une évolution garde la qualité de son arme
   const evoKeep = o.rep && SK[o.id] && SK[o.id].evo === o.rep ? { lv:lvOf(b, o.rep), wx:(b.wx && b.wx[o.rep]) || 0, pu:potU(b, o.rep) } : null;
   if (o.rep) { if (b.imb && b.imb[o.rep] && SK[o.id] && SK[o.id].evo === o.rep) { b.imb = Object.assign({}, b.imb); b.imb[o.id] = b.imb[o.rep]; }
-    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.qevo) delete b.qevo[o.rep]; if (b.rk) delete b.rk[o.rep]; if (b.wx) { b.wx = Object.assign({}, b.wx); delete b.wx[o.rep]; } if (b.wp) { b.wp = Object.assign({}, b.wp); delete b.wp[o.rep]; } }
+    b.sk = b.sk.filter(k => k !== o.rep); if (b.lv) delete b.lv[o.rep]; if (b.imb) delete b.imb[o.rep]; if (b.pimb) delete b.pimb[o.rep]; if (b.timb) delete b.timb[o.rep]; if (b.pevo) delete b.pevo[o.rep]; if (b.pq) { b.pq = Object.assign({}, b.pq); delete b.pq[o.rep]; } if (b.qevo) delete b.qevo[o.rep]; if (b.rk) delete b.rk[o.rep]; if (b.wx) { b.wx = Object.assign({}, b.wx); delete b.wx[o.rep]; } if (b.wp) { b.wp = Object.assign({}, b.wp); delete b.wp[o.rep]; } }
+  if (o.t === 'pq') { if (b.sk.includes(o.id)) { b.pq = Object.assign({}, b.pq, { [o.id]:o.q }); } else b.kn = (b.kn || []).map(x => x.id === o.id ? Object.assign({}, x, { pq:o.q }) : x); return; } /* rareté supérieure : écrase l'ancienne */
   if (o.t === 'wq') { if (st.roster.includes(b)) { wpnPut(b, { id:wRoot(o.id), q:o.q, r:o.r != null ? o.r : 0.5, l:b.lvl || 1, u:Date.now() }); } return; }
-  if (o.t === 'sk') { if (isWpn(o.id)) { b.wq = Object.assign({}, b.wq); if (o.q) b.wq[o.id] = o.q; else if (!(o.rep && SK[o.id].evo === o.rep)) delete b.wq[o.id]; if (o.r != null) { b.wr = Object.assign({}, b.wr); b.wr[o.id] = o.r; } else if (!(o.rep && SK[o.id].evo === o.rep) && b.wr) { b.wr = Object.assign({}, b.wr); delete b.wr[o.id]; } } b.sk.push(o.id); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } if (hasPot(o.id)) { b.wp = Object.assign({}, b.wp, { [o.id]:o.pu != null ? o.pu : 0 }); if (evoKeep && evoKeep.pu != null) b.wsp = Object.assign({}, b.wsp, { [o.id]:evoKeep.pu }); } if (evoKeep) { b.wsl = Object.assign({}, b.wsl, { [o.id]:evoKeep.lv }); b.wsx = Object.assign({}, b.wsx, { [o.id]:evoKeep.wx }); if (b.lv) { b.lv = Object.assign({}, b.lv); delete b.lv[o.id]; } } }
+  if (o.t === 'sk') { if (isWpn(o.id)) { b.wq = Object.assign({}, b.wq); if (o.q) b.wq[o.id] = o.q; else if (!(o.rep && SK[o.id].evo === o.rep)) delete b.wq[o.id]; if (o.r != null) { b.wr = Object.assign({}, b.wr); b.wr[o.id] = o.r; } else if (!(o.rep && SK[o.id].evo === o.rep) && b.wr) { b.wr = Object.assign({}, b.wr); delete b.wr[o.id]; } } b.sk.push(o.id); if (isPet(o.id) && o.q != null) b.pq = Object.assign({}, b.pq, { [o.id]:o.q }); if (o.id === 'regen' && b.fights != null) b.fights += 2; if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } if (hasPot(o.id)) { b.wp = Object.assign({}, b.wp, { [o.id]:o.pu != null ? o.pu : 0 }); if (evoKeep && evoKeep.pu != null) b.wsp = Object.assign({}, b.wsp, { [o.id]:evoKeep.pu }); } if (evoKeep) { b.wsl = Object.assign({}, b.wsl, { [o.id]:evoKeep.lv }); b.wsx = Object.assign({}, b.wsx, { [o.id]:evoKeep.wx }); if (b.lv) { b.lv = Object.assign({}, b.lv); delete b.lv[o.id]; } } }
   else if (o.t === 'grk') { b.rk = Object.assign({}, b.rk); b.rk[o.id] = gPicks(b, o.id) + o.v; }
   else if (o.t === 'qev') { b.qevo = Object.assign({}, b.qevo); b.qevo[o.id] = Object.assign({}, b.qevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'pev') { b.pevo = Object.assign({}, b.pevo); b.pevo[o.id] = Object.assign({}, b.pevo[o.id], { [o.step]:o.v }); }
@@ -3009,7 +3013,8 @@ function apply(b, o){
 }
 function cardInfo(o){
   if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it), c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q && !isPet(o.id) ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'pq') { const v = SK[o.id]; return { k:'Familier', n:v.n, d:`Ton ${v.n.toLowerCase()} gagne en rareté : ${RAR[Math.max(1, o.from)].n} → ${RAR[o.q].n} (stats ×${String(PQM[o.q]).replace('.', ',')}). Il garde son niveau et son rodage.`, c:v.c, r:o.q }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) rejoint le coffre d’armes : tu pourras l’équiper depuis la fiche, ou remplacer ta source. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
@@ -6629,7 +6634,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.309', b:'12/12 17:03' };
+const APP_VER = { v:'v1.310', b:'12/12 17:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
