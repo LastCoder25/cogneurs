@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.225</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.226</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6141,7 +6141,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.225', b:'12/12 07:13' };
+const APP_VER = { v:'v1.226', b:'12/12 07:51' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6874,7 +6874,7 @@ function skillsAll(b){
     if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}</div></details>`; }
-  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}${weaponPanel(b)}${petPanel(b)}</div>`, { esc:() => closeOv() });
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
   petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b));
 }
