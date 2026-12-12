@@ -493,6 +493,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .wti{font-size:30px;line-height:1}.wtn2{font-size:12px;line-height:1.15;overflow-wrap:anywhere}.wts{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.9}
 .wgraft .wbm .small{white-space:normal}.wgraft{border-color:color-mix(in srgb,#5fd068 55%,transparent)}.wbk button:disabled{opacity:.45}.wreq{display:inline-block;align-self:flex-start;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}.wreq.bad{color:#ff8a8a;border-color:#ff8a8a}
 .wevb{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.wbon{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12px;margin:2px 2px 0 0}
+.wtq[data-wsel]{cursor:pointer}.wtq.unl .wtb{border-color:var(--gold);border-style:solid;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 55%,transparent)}.wtq.lock .wtb{opacity:.55}.wtq.wsel .wtb{outline:3px solid #fff;outline-offset:2px}.wtq.wsel .wtn2{text-decoration:underline}
 .wtl{font-size:10.5px;opacity:.85}.wtq .wjet{width:100%;min-width:0;height:6px;margin-top:2px}.wtst{position:absolute;top:2px;right:6px;color:var(--gold);font-size:13px;text-shadow:0 0 6px rgba(0,0,0,.8)}.wtb{position:relative}
 .wtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);color:var(--gold)}
 .wunb{margin-top:10px;width:100%;font-size:13px}
@@ -1265,7 +1266,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.296</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.297</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1561,7 +1562,7 @@ const wReq = e => e && e.l ? e.l : 0, wReqTag = (b, e) => { const n = wReq(e); r
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
 function wJetBar(r){ return ''; }
 function wJetBarOld(r){ return `<span class="wjet" title="Jet : ${wJet(r)} % — fait varier les dégâts de base de −8 % à +8 %"><i style="width:${wJet(r)}%;background:${wJetCol(r)}"></i></span>`; }
-function weaponSource(b, id, back){
+function weaponSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), R = RAR[wq(b, id)], cur = wBase(b, id), bank = (st.wpn || []).map((e, i) => ({ e, i }));
   const kids = p => Object.keys(SK).filter(k => SK[k].evo === p && SK[k].dmg && !SK[k].dup);
   const chain = []; for (let k = id; k && wDup(k) !== root; k = SK[k].evo) chain.unshift(k);
@@ -1569,53 +1570,57 @@ function weaponSource(b, id, back){
   const sL = wSrcLv(b, id), sM = wSrcM(b, id), sX = wSrcXp(b, id), eL = ev ? lvOf(b, id) : 0, eM = ev ? wEvoMax(b, id) : 0, eX = ev ? wxOf(b, id) : 0;
   const srcOn = !ev || !wSrcFull(b, id), evoOn = ev && wSrcFull(b, id) && eL < eM; // le premier nœud non plein est celui qui s'entraîne
   const bar = (L, M, X, N, on) => L >= M ? `<span class="wjet"><i style="width:100%;background:var(--gold)"></i></span>` : `<span class="wjet"><i style="width:${Math.min(100, Math.round(((L - 1 + X/N)/(M - 1 || 1))*100))}%;background:${on ? 'var(--gold)' : '#8a7a6a'}"></i></span>`;
-  const nodeSq = (k, o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.full ? ' full' : ''}" style="--lc:${wFlav(k)};--rc:${o.rc}" title="${esc(SK[k].n)}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[k] || '🗡️'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(SK[k].n.replace(' (2)', ''))}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
+  const nodeSq = (k, o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.unl ? ' unl' : ''}${o.full ? ' full' : ''}${o.pick && o.pick === sel ? ' wsel' : ''}"${o.pick ? ` data-wsel="${o.pick}" role="button" tabindex="0"` : ''} style="--lc:${wFlav(k)};--rc:${o.rc}" title="${esc(SK[k].n)}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[k] || '🗡️'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(SK[k].n.replace(' (2)', ''))}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
   const lvl = (ids, par) => `<div class="wtstem" style="--lc:${par ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${ids.length}">${ids.join('')}</div>`;
   const nlv = (L, M, X, N, on) => `<span class="wtl">${L >= M ? 'niv. max' : 'niv. ' + L + '/' + M}</span>${bar(L, M, X, N, on)}`;
   let tree = `<div class="wtr root">${nodeSq(root, { on:true, rc:R.c, sub:esc(R.n), full:sL >= sM, lv:nlv(sL, sM, sX, xpNeedU(b, id, sL), srcOn) })}</div>`;
   let par = root, d = 0;
   while (d < 4) { const ks = kids(par); if (!ks.length) break; const pick = worn[d];
-    tree += lvl(ks.map(k => k === pick ? nodeSq(k, { on:true, rc:RAR[weQ(b, chain[d])].c, sub:esc(RAR[weQ(b, chain[d])].n), full:eL >= eM, lv:nlv(eL, eM, eX, xpNeedU(b, id, eL), evoOn) }) : nodeSq(k, { on:false, lock:true, rc:'#8a7a6a', sub:bank.some(x => x.e.id === k) ? `<span style="color:var(--gold)">en coffre ×${bank.filter(x => x.e.id === k).length}</span>` : (pick ? '—' : '🔒') })), !!pick);
+    tree += lvl(ks.map(k => { const nb = bank.filter(x => x.e.id === k).length;
+      return k === pick ? nodeSq(k, { pick:k, on:true, rc:RAR[weQ(b, chain[d])].c, sub:esc(RAR[weQ(b, chain[d])].n), full:eL >= eM, lv:nlv(eL, eM, eX, xpNeedU(b, id, eL), evoOn) })
+        : nodeSq(k, { pick:k, on:false, lock:!nb, unl:!!nb, rc:'#8a7a6a', sub:nb ? `<span style="color:var(--gold)">débloquée${nb > 1 ? ' ×' + nb : ''}</span>` : 'verrouillée' }); }), !!pick);
     if (!pick) break; par = pick; d++; }
   const xr = b.rk && b.rk[id] ? gPicks(b, id).length : 0;
   const lvRow = (lab, L, M, X, N, on) => `<div class="row" style="justify-content:space-between;margin-top:8px"><span>${lab}${on ? ' <span class="wtag">en rodage</span>' : ''}</span><b>${L >= M ? '★ niveau max' : `niv. ${L}/${M} · ${X}/${N} XP`}</b></div>${bar(L, M, X, N, on)}`;
   const baseBk = bank.filter(x => !SK[x.e.id].evo && x.e.id === root).sort((x, y) => wDm(root, y.e.q, y.e.r) - wDm(root, x.e.q, x.e.r)).map(({ e, i }) => { const dd = Math.round((wDm(id, e.q, 0.5) - cur)/Math.max(1, cur)*100), RR = RAR[e.q];
     return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">niv. ${e.lv || 1}${e.wx ? ' (+XP)' : ''}</span>${wReqTag(b, e)}</div><span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span><button type="button" data-wrep="${i}"${b.lvl < wReq(e) ? ' disabled' : ''}>Remplacer</button></div>`; }).join('');
-  const par0 = wDup(id), grafts = bank.filter(x => !ev && SK[x.e.id].evo === par0 && SK[x.e.id].dmg), lvOk = !ev && lvOf(b, id) >= wMax(b, id);
-  const bonOf = (g, e) => { const m = EVQM[e.q] || 1, pc = x => String(Math.round(x*m*1000)/10).replace('.', ','); return [SK[g].crit ? `critiques +${pc(SK[g].crit)} %` : '', SK[g].parry ? `parade +${pc(SK[g].parry)} %` : '', SK[g].stun ? `étourdit ${pc(SK[g].stun)} %` : '', SK[g].pierce ? 'coups imparables' : '', SK[g].reach ? 'frappe de loin' : ''].filter(Boolean); };
-  const graftBox = grafts.length ? `<div class="box wgraft"><h3 style="margin:0 0 4px">🌱 Évolutions à greffer <span class="dim small">${grafts.length}</span></h3><p class="small dim" style="margin:0 0 6px">${lvOk ? `Ton ${esc(SK[id].n)} est au niveau maximum : tu peux lui greffer une évolution. Elle commence au niveau 1, la source garde son niveau.` : `Il faut que ${esc(SK[id].n)} soit au niveau maximum (niveau ${lvOf(b, id)} sur ${wMax(b, id)}).`}</p>${grafts.sort((x, y) => (y.e.q*10 + (y.e.lv || 1)) - (x.e.q*10 + (x.e.lv || 1))).map(({ e, i }) => { const RR = RAR[e.q], g = e.id, bo = bonOf(g, e);
-    return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[g] || '🗡️'}</span><div class="wbm"><b>${esc(SK[g].n)} <span style="color:${RR.c}">${esc(RR.n)}</span></b><span class="dim small">niv. ${e.lv || 1}${bo.length ? ' · ' + esc(bo.join(', ')) : ''}</span></div><button type="button" data-wgr="${i}"${lvOk && b.lvl >= wReq(e) ? '' : ' disabled'}>Greffer</button></div>`; }).join('')}</div>` : '';
-  const evBox = chain.map((k, ci) => { const g = worn[ci], RE = RAR[weQ(b, k)], bons = wBon(b, k);
-    const items = bank.filter(x => x.e.id === g).sort((x, y) => (y.e.q*10 + (y.e.lv || 1)) - (x.e.q*10 + (x.e.lv || 1))).map(({ e, i }) => { const RR = RAR[e.q], dd = Math.round(((EVQM[e.q] || 1) - evMul(b, k))/evMul(b, k)*100);
-      return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[g] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">niv. ${e.lv || 1}${e.wx ? ' (+XP)' : ''}</span></div><span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span><button type="button" data-wev="${i}:${esc(k)}">Remplacer</button></div>`; }).join('');
-    return `<div class="box wevb" style="--rc:${RE.c}"><h3 style="margin:0 0 4px">${ICO[g] || ''} ${esc(SK[k].n.replace(' (2)', ''))} <span class="wsr" style="color:${RE.c}">${esc(RE.n)}</span></h3>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}${lvRow('Évolution', eL, eM, eX, xpNeedU(b, id, eL), evoOn)}${!wSrcFull(b, id) ? `<p class="small dim" style="margin:6px 0 0">⏸ En pause : la source doit d’abord revenir au niveau maximum.</p>` : ''}<h4 class="skg" style="margin:8px 0 2px">Exemplaires au coffre <span class="dim">${items ? '' : '0'}</span></h4>${items || '<p class="small dim" style="margin:0">Aucune évolution de ce type au coffre.</p>'}<button type="button" class="wunb" data-wun="1">↩ Retirer l’évolution (elle garde son niveau au coffre)</button></div>`; }).join('');
+  const par0 = wDup(ev ? SK[id].evo : id), bonOf = (g, e) => { const m = EVQM[e.q] || 1, pc = x => String(Math.round(x*m*1000)/10).replace('.', ','); return [SK[g].crit ? `critiques +${pc(SK[g].crit)} %` : '', SK[g].parry ? `parade +${pc(SK[g].parry)} %` : '', SK[g].stun ? `étourdit ${pc(SK[g].stun)} %` : '', SK[g].pierce ? 'coups imparables' : '', SK[g].reach ? 'frappe de loin' : ''].filter(Boolean); };
+  let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une évolution de l’arbre pour la voir, l’activer ou la désactiver.</p></div>`;
+  if (sel && SK[sel] && SK[sel].evo === par0) { const k = sel, isOn = ev && wDup(id) === k, mine = bank.filter(x => x.e.id === k).sort((x, y) => (y.e.q*10 + (y.e.lv || 1)) - (x.e.q*10 + (x.e.lv || 1)));
+    const rows = mine.map(({ e, i }) => { const RR = RAR[e.q], bo = bonOf(k, e), dd = isOn ? Math.round(((EVQM[e.q] || 1) - evMul(b, id))/evMul(b, id)*100) : null;
+      return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[k] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">niv. ${e.lv || 1}/${WMAXQ[Math.min(4, e.q)]*(SK[k].two ? 2 : 1)}${e.wx ? ' (+XP)' : ''}${bo.length ? ' · ' + esc(bo.join(', ')) : ''}</span>${wReqTag(b, e)}</div>${dd == null ? '' : `<span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span>`}<button type="button" data-wgr="${i}:${esc(k)}"${b.lvl < wReq(e) ? ' disabled' : ''}>${isOn ? 'Remplacer' : 'Activer'}</button></div>`; }).join('');
+    const RE = isOn ? RAR[weQ(b, id)] : null, bons = isOn ? wBon(b, id) : [];
+    selBox = `<div class="box wevb" style="--rc:${RE ? RE.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n.replace(' (2)', ''))} ${isOn ? `<span class="wsr" style="color:${RE.c}">${esc(RE.n)} · activée</span>` : `<span class="wsr dim">${mine.length ? 'désactivée' : 'verrouillée'}</span>`}</h3><p class="small dim" style="margin:0 0 6px">${esc(SK[k].d || '')}</p>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}
+      ${isOn ? lvRow('Cet exemplaire', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + (!wSrcFull(b, id) ? `<p class="small dim" style="margin:6px 0 0">⏸ En pause : l’arme de base doit d’abord être au niveau maximum (elle gagne l’XP en premier).</p>` : '') + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver (elle garde son niveau au coffre)</button>` : ''}
+      <h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : cette évolution tombe en récompense après une victoire. Chaque rareté a sa propre barre d’XP.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}<p class="small dim" style="margin:6px 0 0">Seul le premier nœud qui n’est pas au maximum gagne de l’XP, à chaque coup porté. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
-    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><div class="wtree">${tree}</div><p class="small dim" style="margin:10px 0 0">Le trait doré suit la voie choisie. Le cadre porte la couleur de la rareté, ★ indique un nœud au maximum.</p></div>
-    <div class="box"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${baseBk ? '' : '0 · '}${esc(SK[root].n)} seulement</span></h3>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>${graftBox}${evBox}`, { esc:() => back() });
+    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><div class="wtree">${tree}</div><p class="small dim" style="margin:10px 0 0">Cellule allumée = évolution active. Contour doré = débloquée (au coffre). Grisé = pas encore trouvée. ★ = nœud au niveau maximum.</p></div>
+    <div class="box"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${baseBk ? '' : '0 · '}${esc(SK[root].n)} seulement</span></h3>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>${selBox}`, { esc:() => back() });
   ovc.querySelector('#wsback').addEventListener('click', () => back());
-  const again = msg => { save(); refresh(); weaponSource(b, ev && !b.sk.includes(id) ? wDup(id) : id, back); if (msg) toast(msg); };
+  const again = (msg, nid, ns) => { save(); refresh(); weaponSource(b, nid || id, back, ns === undefined ? sel : ns); if (msg) toast(msg); };
+  ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => weaponSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
   ovc.querySelectorAll('[data-wrep]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.wrep, e = (st.wpn || [])[i]; if (!e || e.id !== root || b.lvl < wReq(e)) return;
     st.wpn.splice(i, 1); wpnBank(b, id); b.wq = Object.assign({}, b.wq, { [id]:e.q });
     if (ev) { b.wsl = Object.assign({}, b.wsl, { [id]:e.lv || 1 }); b.wsx = Object.assign({}, b.wsx, { [id]:e.wx || 0 }); }
     else { b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[id] = e.lv; else delete b.lv[id]; b.wx = Object.assign({}, b.wx, { [id]:e.wx || 0 }); }
     again(`🧬 ${SK[id].n} remplacée : ${RAR[e.q].n}. L’ancienne est au coffre`); }));
-  ovc.querySelectorAll('[data-wgr]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.wgr, e = (st.wpn || [])[i]; if (!e || SK[e.id].evo !== par0 || !lvOk || b.lvl < wReq(e)) return;
-    const fid = id.endsWith(DUPW) ? e.id + DUPW : e.id; if (!SK[fid]) return;
-    st.wpn.splice(i, 1); apply(b, { t:'sk', id:fid, rep:id }); b.we = Object.assign({}, b.we, { [fid]:{ q:e.q } }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[fid] = e.lv; else delete b.lv[fid]; b.wx = Object.assign({}, b.wx, { [fid]:e.wx || 0 });
-    save(); refresh(); weaponSource(b, fid, back); toast(`🌱 ${SK[fid].n} greffée (${RAR[e.q].n})`); }));
-  ovc.querySelectorAll('[data-wev]').forEach(bt => bt.addEventListener('click', () => { const [i0, k] = bt.dataset.wev.split(':'), i = +i0, e = (st.wpn || [])[i]; if (!e || e.id !== wDup(k)) return;
-    st.wpn.splice(i, 1); st.wpn.push({ id:wDup(k), q:weQ(b, k), r:0.5, lv:lvOf(b, k), wx:wxOf(b, k), u:Date.now() });
-    b.we = Object.assign({}, b.we, { [k]:{ q:e.q } }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[k] = e.lv; else delete b.lv[k]; b.wx = Object.assign({}, b.wx, { [k]:e.wx || 0 });
-    again(`🧬 ${SK[k].n} remplacée : ${RAR[e.q].n}. L’ancienne est au coffre`); }));
-  ovc.querySelectorAll('[data-wun]').forEach(bt => bt.addEventListener('click', () => { if (!ev) return; const rid = SK[id].evo; if (!SK[rid]) return;
-    (st.wpn ||= []).push({ id:wDup(id), q:weQ(b, id), r:0.5, lv:lvOf(b, id), wx:wxOf(b, id), u:Date.now() });
-    const i = b.sk.indexOf(id), sl = wSrcLv(b, id), sx = wSrcXp(b, id), q0 = wq(b, id), rk0 = b.rk && b.rk[id], im0 = b.imb && b.imb[id];
+  // désactive l'évolution portée par `fid` : elle retourne au coffre avec son niveau et son XP, l'arme retrouve sa forme de base
+  const unplug = fid => { const rid = SK[fid].evo; if (!SK[rid]) return null;
+    (st.wpn ||= []).push({ id:wDup(fid), q:weQ(b, fid), r:0.5, lv:lvOf(b, fid), wx:wxOf(b, fid), u:Date.now() });
+    const i = b.sk.indexOf(fid), sl = wSrcLv(b, fid), sx = wSrcXp(b, fid), q0 = wq(b, fid), rk0 = b.rk && b.rk[fid], im0 = b.imb && b.imb[fid];
     b.sk = b.sk.slice(); b.sk[i] = rid;
-    for (const f of ['lv', 'wx', 'wsl', 'wsx', 'wq', 'we', 'rk', 'imb']) if (b[f] && b[f][id] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][id]; }
+    for (const f of ['lv', 'wx', 'wsl', 'wsx', 'wq', 'we', 'rk', 'imb']) if (b[f] && b[f][fid] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][fid]; }
     b.wq = Object.assign({}, b.wq, { [rid]:q0 }); b.lv = Object.assign({}, b.lv); if (sl > 1) b.lv[rid] = sl; else delete b.lv[rid]; b.wx = Object.assign({}, b.wx, { [rid]:sx });
     if (rk0) b.rk = Object.assign({}, b.rk, { [rid]:rk0 }); if (im0) b.imb = Object.assign({}, b.imb, { [rid]:im0 });
-    save(); refresh(); weaponSource(b, rid, back); toast(`↩ ${SK[id].n} retirée : elle est au coffre avec son niveau`); }));
+    return rid; };
+  ovc.querySelectorAll('[data-wgr]').forEach(bt => bt.addEventListener('click', () => { const [i0, k] = bt.dataset.wgr.split(':'), i = +i0, e = (st.wpn || [])[i]; if (!e || e.id !== k || b.lvl < wReq(e)) return;
+    st.wpn.splice(i, 1); let rid = id; if (ev) { rid = unplug(id); if (!rid) return; }
+    const fid = rid.endsWith(DUPW) ? k + DUPW : k; if (!SK[fid]) return;
+    apply(b, { t:'sk', id:fid, rep:rid }); b.we = Object.assign({}, b.we, { [fid]:{ q:e.q } }); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[fid] = e.lv; else delete b.lv[fid]; b.wx = Object.assign({}, b.wx, { [fid]:e.wx || 0 });
+    again(`🌱 ${SK[fid].n} activée (${RAR[e.q].n})`, fid, k); }));
+  ovc.querySelectorAll('[data-wun]').forEach(bt => bt.addEventListener('click', () => { if (!ev) return; const rid = unplug(id); if (!rid) return;
+    again(`⏻ ${SK[id].n} désactivée : elle est au coffre avec son niveau`, rid, wDup(id)); }));
 }
 function weaponPick(b, titre, opts){
   return new Promise(res => {
@@ -6495,7 +6500,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.296', b:'12/12 15:44' };
+const APP_VER = { v:'v1.297', b:'12/12 16:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
