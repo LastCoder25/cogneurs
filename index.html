@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.256</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.257</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2477,11 +2477,10 @@ const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
 const GSETS = {
   gla:{ n:'du Gladiateur', f:'bru', lv:20, b:[{ str:.06, mag:.06 }, { str:.12, mag:.12 }, { str:.2, mag:.2, spd:.08 }] },
   bas:{ n:'du Bastion', f:'rem', lv:40, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
-  omb:{ n:'de l’Ombre', f:'fuy', lv:58, b:[{ agi:.06, spd:.06 }, { agi:.12, spd:.12 }, { agi:.2, spd:.2, str:.06 }] },
-  con:{ n:'du Conquérant', f:'mix', lv:72, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] },
-  col:{ n:'du Colosse', f:'rem', lv:84, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
-  tit:{ n:'du Titan', f:'mix', lv:95, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] } };
-// Espacement : réunir une panoplie demande environ 400 à 500 combats ; les paliers (niveaux 20, 40, 58, 72, 84, 95) laissent entre 400 et 2 400 combats pour la réunir et en profiter (≈ 85, 485, 1 240, 2 570, 4 200 et 6 600 combats depuis le début).
+  omb:{ n:'de l’Ombre', f:'fuy', lv:60, b:[{ agi:.06, spd:.06 }, { agi:.12, spd:.12 }, { agi:.2, spd:.2, str:.06 }] },
+  con:{ n:'du Conquérant', f:'mix', lv:80, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] },
+  tit:{ n:'du Titan', f:'mix', lv:90, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] } };
+// Espacement : réunir une panoplie demande environ 400 à 500 combats ; les paliers ronds (niveaux 20, 40, 60, 80, 90) laissent de 400 à 1 700 combats pour la réunir et en profiter.
 // Les panoplies se débloquent par paliers de niveau (niveau requis pour porter chaque pièce) : les plus hautes sont un peu plus fortes (+12 % par palier).
 Object.keys(GSETS).forEach((k, i) => { GSETS[k].b = GSETS[k].b.map(o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, Math.round(v*65*(1 + 0.12*i))/100]))); });
 // panoplies qui peuvent tomber à un niveau donné : niveau requis atteint (à 2 près) et pas plus de 35 niveaux en dessous
@@ -6275,7 +6274,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.256', b:'12/12 10:18' };
+const APP_VER = { v:'v1.257', b:'12/12 10:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7189,7 +7188,7 @@ function rulesHtml(){
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
       <li><b>⚔️ Formation en mêlée</b> : dans la grande mêlée, l’ordre de ton équipe compte. Les <b>deux derniers</b> (au centre) forment la première ligne et reçoivent environ 75 % des coups de mêlée tant qu’ils tiennent ; les trois premiers restent à l’arrière. Archers, magiciens et armes longues (lance, fouet) atteignent tout le monde. Place tes plus résistants en dernier.</li>
-      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> (verte) est plus rare : ses pièces forment des <b>panoplies</b> (Gladiateur, Bastion, Ombre, Conquérant, Colosse, Titan) avec des bonus de statistiques à <b>2, 3 et 4 pièces</b>. Les panoplies se débloquent <b>par paliers de niveau</b> (niveaux 20, 40, 58, 72, 84, 95) : chaque pièce demande le niveau de sa panoplie, et les plus hautes sont plus fortes. Elles n’apparaissent jamais sur le cogneur.</li>
+      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> (verte) est plus rare : ses pièces forment des <b>panoplies</b> (Gladiateur, Bastion, Ombre, Conquérant, Titan) avec des bonus de statistiques à <b>2, 3 et 4 pièces</b>. Les panoplies se débloquent <b>par paliers de niveau</b> (niveaux 20, 40, 60, 80, 90) : chaque pièce demande le niveau de sa panoplie, et les plus hautes sont plus fortes. Elles n’apparaissent jamais sur le cogneur.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa vie précédente, chaque victoire utile lui rapporte <b>+1 XP</b> (+2 dès la 2ᵉ réincarnation).</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
       <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
