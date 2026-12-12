@@ -1231,7 +1231,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.283</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.284</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6292,7 +6292,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.283', b:'12/12 12:35' };
+const APP_VER = { v:'v1.284', b:'12/12 12:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8973,7 +8973,7 @@ const WELC_ALL = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette ⚡ donne la <b>puissance</b> de l’adversaire (la tienne est affichée au-dessus) : vert = plus faible, bleu = proche, orange = plus fort. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
-  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une (l’ancienne part au <b>râtelier</b>). Une arme au niveau maximum peut <b>évoluer</b> en 4 formes, puis gagner des <b>maîtrises</b> ; la carte d’une arme affiche son <b>DPS</b> (dégâts par seconde) pour la comparer à celle que tu as.'],
+  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. La pastille <b>⚡ +N</b> d’une carte dit de combien elle ferait monter la puissance de ton cogneur. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une. Le reste (raretés, évolutions, maîtrises, DPS) se lit dans 📜 Règles.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur. Tu as <b>1 cogneur</b> au départ, puis plus en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
