@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.318</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.319</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2974,6 +2974,7 @@ function levelChoices(b, n = 2){
   for (let i = 0; i < n; i++) {
     // chaque carte est tirée au hasard et indépendamment : statistique, évolution ou carte de la race (on peut avoir trois statistiques, ou deux évolutions)
     if (rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; }
+    if (st.roster.includes(b) && rnd() < 0.1) { out.push({ t:'gear', it:gearMake(b, Math.max(1, b.lvl), gearRoll(Math.max(1, b.lvl))) }); continue; } /* pièce d'équipement : même tirage que l'ancien butin, désormais une carte comme une autre */
     if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
     // tous les 5 niveaux : la première récompense est rare ou mieux
     let id = wpick(0, rc);
@@ -3012,6 +3013,7 @@ function levelChoices(b, n = 2){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
+  if (o.t === 'gear') { (st.gear ||= []).push(o.it); if (st.gear.length > 40) { const i = st.gear.findIndex(x => gQ(x) === Math.min(...st.gear.map(y => gQ(y)))); st.gear.splice(i, 1); } return; }
   if (o.store && isWpn(o.id)) { b.ar = (b.ar || []).filter(x => x.id !== o.id); const e = { id:o.id }; if (o.q) e.wq = o.q; if (o.r != null) e.wr = o.r; b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); return; } // arme rangée directement au râtelier
   if (o.rep && isWpn(o.rep) && !(SK[o.id] && SK[o.id].evo === o.rep)) wStash(b, o.rep); // l'arme remplacée part au râtelier
   if (o.rep && b.wr && b.wr[o.rep] != null) { b.wr = Object.assign({}, b.wr); if (SK[o.id] && SK[o.id].evo === o.rep) b.wr[o.id] = b.wr[o.rep]; delete b.wr[o.rep]; }
@@ -3033,7 +3035,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it), c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
+  if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it) + ' · rejoint le coffre de l’écurie', c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q && !isPet(o.id) ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'pq') { const v = SK[o.id]; return { k:'Familier', n:v.n, d:`Ton ${v.n.toLowerCase()} gagne en rareté : ${RAR[Math.max(1, o.from)].n} → ${RAR[o.q].n} (stats ×${String(PQM[o.q]).replace('.', ',')}). Il garde son niveau et son rodage.`, c:v.c, r:o.q }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) rejoint le coffre d’armes : tu pourras l’équiper depuis la fiche, ou remplacer ta source. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
@@ -6658,7 +6660,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.318', b:'12/12 18:15' };
+const APP_VER = { v:'v1.319', b:'12/12 18:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -9796,7 +9798,7 @@ function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null;
   const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwb wait" id="${id}" title="Effet de la carte sur ta puissance">⚡ …</span>`; })();
   return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
-    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
+    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
