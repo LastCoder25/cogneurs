@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.325</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.327</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2992,30 +2992,29 @@ function levelChoices(b, n = 2){
     if (!st.roster.includes(b) && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont plus de cartes de statistiques pures : leurs stats viennent de l'équipement
     if (st.roster.includes(b) && rnd() < 0.3) { out.push({ t:'gear', it:gearMake(b, Math.max(1, b.lvl), gearRoll(Math.max(1, b.lvl))) }); continue; } /* pièce d'équipement : même tirage que l'ancien butin, désormais une carte comme une autre */
     if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
-    // tous les 5 niveaux : la première récompense est rare ou mieux
     let id = wpick(0, rc);
     for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id)))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = []; // les armes montent par l'XP gagnée en combat, plus par cartes
     if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups), sto = b.sk.includes(q) ? null : stoOf(b, q), wql = sto ? (sto.wq || 0) : wq(b, q); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wql)) { seen.add(q); out.push(sto ? { t:'up', id:q, from:sto.lv || 1, to:(sto.lv || 1) + 1, st:1 } : { t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement
-    if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (cardUp(id) && lvOf(b, id) < maxLv(id))) break; }
+    // plus de garantie « rare ou mieux » tous les 5 niveaux : tout est tiré au hasard
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
-    else if (!seen.has(id) && b.sk.includes(id) && cardUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
+    else if (!seen.has(id) && b.sk.includes(id) && cardUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && (rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else out.push(doubleStat(b));
   }
   // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
-  if (hasHands(b) && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.16)) {
+  if (hasHands(b) && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < 0.16) {
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
-      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(b.lvl % 5 === 0 ? 2 : 0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
+      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
       const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(id); out[i] = { t:'sk', id, rep }; }
     }
   }
   if (rc === 'humain') { // qualité des armes proposées ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
-    const mn = b.lvl % 5 === 0 ? 1 : 0;
+    const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(mn);
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
-    if (ows.length && rnd() < (b.lvl % 5 === 0 ? 0.3 : 0.14)) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
+    if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   RB = 0;
@@ -6676,7 +6675,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.325', b:'12/12 19:00' };
+const APP_VER = { v:'v1.327', b:'12/12 19:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7546,7 +7545,7 @@ function createHtml(){
 const lvUnlHtml = b => { const L = b.lvl - (b.lvq || 0), u = LVSTEPS().find(t => t[0] === L), pr = ''; if (!u) return pr;
   const ok = u[1].filter(x => !x[1] || unl(x[1])), wait = u[1].filter(x => x[1] && !unl(x[1]));
   return pr + `${ok.length ? `<p class="lvun">🔓 Débloqué pour ${esc(b.name)} : <b>${stepTxt(ok)}</b></p>` : ''}${wait.length ? `<p class="lvun wait">⏳ ${esc(b.name)} a le niveau pour : <b>${stepTxt(wait)}</b>. Il te faut encore ${wait.map(x => `l’entraîneur niv. ${unlLv(x[1])}`).filter((v, i, a) => a.indexOf(v) === i).join(' ou ')} (tu es niv. ${tLv()}).</p>` : ''}`; };
-const cardsMsg = b => (b.lvl % 5 === 0 ? '<strong>Palier de niveau : une carte rare ou mieux est garantie.</strong> ' : '') + (b.lvq ? ` <strong style="color:var(--gold)">Encore ${b.lvq} carte${b.lvq > 1 ? 's' : ''} après celle-ci.</strong>` : '');
+const cardsMsg = b => (b.lvq ? ` <strong style="color:var(--gold)">Encore ${b.lvq} carte${b.lvq > 1 ? 's' : ''} après celle-ci.</strong>` : '');
 function levelHtml(){
   const b = me();
   return `<h2>${esc(b.name)} passe au niveau ${b.lvl} !</h2>${coachHtml('level')}${cardsMsg(b) ? `<p class="dim small">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}`;
@@ -7816,7 +7815,7 @@ function pickCandidate(C, pk){
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; les statistiques évolueront ensuite avec ses cartes.</p>
+      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; les statistiques viendront ensuite surtout de son équipement.</p>
       <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
