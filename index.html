@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.323</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.324</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2855,7 +2855,8 @@ const gsetPool = L => { const lv = [...new Set(Object.values(GSETS).filter(g => 
 function gsAff(b){ const a = { bru:0, rem:0, arc:0 }; for (const id of b.sk || []) { const q = SK[id]; if (!q) continue; if (isPet(id) || q.k === 'Sort') a.arc++; else if (isWpn(id)) a.bru++; else if (['pierre', 'acro', 'bouclier', 'contre', 'regen', 'vampire'].includes(id)) a.rem++; } const t = a.bru + a.rem + a.arc || 1; return { bru:a.bru/t, rem:a.rem/t, arc:a.arc/t }; }
 const gQ = it => it.q || 0;
 const GSLW = { head:1, chest:1.4, legs:1.1, feet:0.9, arms:1, neck:0.8, ring:0.7 }, GKEY = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
-const gearBud = it => (0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
+const GEARM = 2; // les cartes de statistiques pures ont disparu : les pièces des cogneurs de l'écurie (pas celles des adversaires) donnent plus
+const gearBud = it => (it.rv ? 1 : GEARM)*(0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
 function gearStats(it){ const o = {}, B = gearBud(it), F = GFAM[it.f] || GFAM.rem; for (const k in F.s) o[k] = Math.max(1, Math.round(B*F.s[k]))*(k === 'hp' ? 6 : 1); return o; }
 const gearName = (it, race) => `${gtName(it.s, race || gearRace())} ${it.set ? GSETS[it.set].n : GFAM[it.f].n}`;
 const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
@@ -3090,7 +3091,7 @@ function makeRival(lvl, race, prc){
 function rivalGear(b){
   const L = b.lvl, n = L < 8 ? 0 : L < 30 ? 2 : L < 60 ? 3 : 4; if (!n) return;
   const q0 = L < 20 ? 0 : L < 40 ? 1 : L < 70 ? 2 : 3, sl = Object.keys(GSLOT).sort(() => rnd() - 0.5).slice(0, n), fam = GFAM3; b.gear = {};
-  for (const s of sl) b.gear[s] = { s:gtype(s), f:pick(fam), q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s };
+  for (const s of sl) b.gear[s] = { s:gtype(s), f:pick(fam), q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s, rv:1 };
 }
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
@@ -6675,7 +6676,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.323', b:'12/12 18:48' };
+const APP_VER = { v:'v1.324', b:'12/12 18:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
