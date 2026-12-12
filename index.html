@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.303</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.304</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1540,6 +1540,9 @@ function gainUse(b, uses){ // renvoie les montées de niveau [{id, to}] ; dans u
       continue; }
     const [L, x] = run(id, lvOf(b, id), wxOf(b, id) + add, xpMax(b, id), false); b.lv = Object.assign({}, b.lv, { [id]:L }); b.wx = Object.assign({}, b.wx, { [id]:x }); }
   return ups;
+}
+function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du combat font aussi progresser les objets
+  try { if (!b || !st.roster.includes(b) || !Array.isArray(evs)) return; const wu = gainUse(b, usageOf(evs, b)); if (wu.length) { save(); setTimeout(() => toast('🗡️ ' + wu.map(u => `${SK[u.id].n} passe niveau ${u.to}`).join(' · ')), 600); } else save(); checkAch({ b }); } catch (_) {}
 }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier']);
 const cardUp = id => canUp(id) && !isWpn(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
@@ -6585,7 +6588,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.303', b:'12/12 16:39' };
+const APP_VER = { v:'v1.304', b:'12/12 16:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7832,7 +7835,8 @@ const ACH = [
   ['e5','Belle écurie','Avoir 5 cogneurs en même temps',0], ['jub','Jubilé','Envoyer au Panthéon un cogneur de niveau 10 ou plus',1], ['c100','Centurion','Envoyer au Panthéon un cogneur de 100 victoires',2],
   ['fin','Finaliste','Atteindre la finale du tournoi du jour',0], ['tour','Coupe du jour','Remporter le tournoi du jour',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
   ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['endu','Increvable','Battre les 10 adversaires de l’épreuve d’endurance',2], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
-  ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2]];
+  ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2],
+  ['wmax','Arme maîtrisée','Une arme au niveau maximum et à 100 % de potentiel',1], ['wlin','Lignée d’arme accomplie','Une arme évoluée dont la source et l’évolution sont au maximum et à 100 %',2], ['smax','Sort maîtrisé','Un sort au niveau maximum et à 100 % de potentiel',1], ['slin','Lignée de sort accomplie','Un sort évolué dont la base et l’évolution sont au maximum et à 100 %',2]];
 const ACHR = [25, 75, 200], ACHI = ['🥉', '🥈', '🥇'], ACHT = ['Bronze', 'Argent', 'Or'];
 let achNew = [];
 // ---------- défis du jour : 2 par jour, tirés de la date, sans pénalité. Récompense : +1 jeton ----------
@@ -7940,8 +7944,18 @@ const ACHX = [
 ];
 ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
 const checkAchX = () => { for (const a of ACHX) { try { if (!st.ach[a[0]] && a[4]()) unlock(a[0]); } catch (_) {} } };
+const potFull = (b, u, id) => u == null || u >= PNEED(id);
+function masteries(b){ // objets « maîtrisés » : niveau maximum et potentiel à 100 %
+  const r = { w:0, wl:0, s:0, sl:0 };
+  for (const id of b.sk) { if (!hasPot(id)) continue;
+    if (wEv(id)) { const ok = wSrcFull(b, id) && lvOf(b, id) >= (isWpn(id) ? wEvoMax(b, id) : MAXLV) && potFull(b, potSrcU(b, id), id) && potFull(b, potU(b, id), id); if (ok) r[isWpn(id) ? 'wl' : 'sl']++; }
+    else if (isWpn(id)) { if (lvOf(b, id) >= wMax(b, id) && potFull(b, potU(b, id), id)) r.w++; }
+    else if (lvOf(b, id) >= MAXLV && potFull(b, potU(b, id), id)) r.s++; }
+  return r;
+}
 function checkAch(c){
   const b = c.b;
+  if (b && b.sk) { const m = masteries(b); if (m.w + m.wl) unlock('wmax'); if (m.wl) unlock('wlin'); if (m.s + m.sl) unlock('smax'); if (m.sl) unlock('slin'); }
   if (c.fight) {
     if (c.win) {
       unlock('v1'); if (c.tier === 0) unlock('out'); if (c.foe.lvl - c.lvl0 >= 2) unlock('p2');
@@ -8102,7 +8116,7 @@ async function runBracket(o){
   const duel0 = o.duel || ((x, y, k) => { const m = Math.random; Math.random = seeded(hash(o.key + k)); try { return simulate(ruled(x, o.rule), ruled(y, o.rule)).at(-1).win === 0 ? x : y; } finally { Math.random = m; } });
   const dm = new Map(), duel = (x, y, k) => { if (!dm.has(k)) dm.set(k, duel0(x, y, k)); return dm.get(k); };
   // 1) le résultat est tiré AVANT l'animation (o.settle l'enregistre) : recharger la page ne l'annule pas
-  const pre = o.pre || (foe => { const A = ruled(b, o.rule), B = ruled(foe, o.rule), evs = simulate(A, B), win = evs.at(-1).win === 0; fhAdd(b, { k:'t', t:o.title, l:b.lvl, o:foe.lvl, n:foe.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(B)), evs, who:b.name }; return { win, anim:() => fight(A, B, evs, true) }; });
+  const pre = o.pre || (foe => { const A = ruled(b, o.rule), B = ruled(foe, o.rule), evs = simulate(A, B), win = evs.at(-1).win === 0; useXp(b, evs); fhAdd(b, { k:'t', t:o.title, l:b.lvl, o:foe.lvl, n:foe.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(B)), evs, who:b.name }; return { win, anim:() => fight(A, B, evs, true) }; });
   const plan = [], log = []; let al = o.field.slice(), rc = 0, ou = false;
   for (let r = 0; r < R; r++) {
     const ms = []; for (let i = 0; i < al.length; i += 2) ms.push([al[i], al[i + 1], null]);
@@ -8438,7 +8452,7 @@ async function playEndurance(){
     const f = foes[k]; Object.assign(tourView.endu, { k, hp }); renderSide();
     setStep('Épreuve d’endurance', [{ n:`Adversaire ${k + 1}/${ENDN}`, s:'cur' }], `${hp}/${mx} PV · record ${best0}`);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `Endurance : ${b.name} (${hp} PV) contre ${f.name}, niveau ${f.lvl}`; banner(`Adversaire ${k + 1}`, '#ff9a3c');
-    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; fhAdd(b, { k:'t', t:'Épreuve d’endurance', l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
+    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; useXp(b, evs); fhAdd(b, { k:'t', t:'Épreuve d’endurance', l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`Adversaire ${k + 1} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
     uc = ucOf(e, 0); hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + ENDREG*mx))); addRen(b.lvl*0.5, 'épreuve d’endurance');
@@ -8643,7 +8657,7 @@ async function playDungeon(dk){
     const f = foes[k]; Object.assign(tourView.endu, { k, hp }); renderSide();
     setStep(dk.n, [{ n:k === n - 1 ? 'Gardien du donjon' : `Salle ${k + 1}/${n}`, s:'cur' }], `${hp}/${mx} PV`);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `${dk.n} : ${b.name} (${hp} PV) contre ${f.name}, niveau ${f.lvl}`; banner(k === n - 1 ? 'Gardien du donjon' : `Salle ${k + 1}`, '#ff9a3c');
-    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0;
+    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; useXp(b, evs);
     fhAdd(b, { k:'t', t:dk.n, l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
@@ -8722,7 +8736,7 @@ async function playTower(b){
   for (;;) {
     F++; const foe = towerFoe(b, F);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🗼 Étage ${F} : ${b.name} contre ${foe.name}`; banner(twBoss(F) ? `Étage ${F} · ${foe.name}` : `Étage ${F}`, twBoss(F) ? '#ff5c7a' : '#8fd0ff');
-    const evs = await fight(ruled(b, null), foe), win = evs.at(-1).win === 0;
+    const evs = await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
     skipBtn.disabled = true; speed = baseSpeed;
     if (!win) { lost = foe; F--; break; }
     const r = twRen(F), gx0 = Math.min(10, xpGain(b, foe, true)); ren += r; xp += gx0; addRen(r, 'la Tour');
@@ -8755,7 +8769,7 @@ async function playWorld(b){
   const boss = worldFoe(b); st.wbWk = weekKey(); st.wbPend = b.name; stat('wboss'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🌍 ${b.name} contre ${boss.name}`; banner(boss.name, '#ff9a5c');
-  const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0;
+  const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0; useXp(b, evs);
   skipBtn.disabled = true; speed = baseSpeed;
   st.wbPend = null; const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
   if (win) { xp = lvXp(b, 2); giveXp(b, xp); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
@@ -8803,7 +8817,7 @@ async function playBoss(){
   const L = b.lvl, boss = makeBoss(b); st.bossMo = monthKey(); stat('boss'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `Défi du vieux maître : ${b.name} contre le maître (niv. ${boss.lvl})`; banner('Le vieux maître', '#c77dff');
-  const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0;
+  const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0; useXp(b, evs);
   skipBtn.disabled = true; speed = baseSpeed;
   addRen(L*(win ? 10 : 2), 'défi du vieux maître');
   const bxp = lvXp(b, 1); if (win) { giveXp(b, bxp); unlock('boss'); }
@@ -8816,7 +8830,7 @@ async function exhibition(foe){
   const b = me(); if (!b || busy || b.pending) return;
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   skipBtn.disabled = false; hint.textContent = `Exhibition : ${b.name} contre ${foe.name}`; speed = baseSpeed; stat('exhibitions');
-  const evs = await fight(b, foe), win = evs.at(-1).win === 0;
+  const evs = await fight(b, foe), win = evs.at(-1).win === 0; useXp(b, evs);
   skipBtn.disabled = true; speed = baseSpeed; idle(); refresh();
   await wait(400);
   openOv(`<div class="row sp"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${win ? 'Victoire !' : 'Défaite'}</span><span class="dim small">Exhibition</span></div>
