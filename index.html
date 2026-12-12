@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.221</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.222</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6131,7 +6131,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.221', b:'12/12 00:38' };
+const APP_VER = { v:'v1.222', b:'12/12 00:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -9154,6 +9154,12 @@ function wSheet(b, id, q, lv, ref, rq, rlv){
 }
 // effet chiffré d'une carte sur les statistiques du cogneur (avant → après)
 function cardEffect(b, o){
+  if (o.t === 'up' && isWpn(o.id) && SK[o.id]) { // amélioration d'arme : DPS et bonus de dégâts avant → après
+    const sto = o.st ? stoOf(b, o.id) : null, q = o.q || 0, l0 = o.from || (sto ? sto.lv || 1 : lvOf(b, o.id)), f1 = x => String(+x.toFixed(1)).replace('.', ',');
+    const c0 = Object.assign({}, b, { sk:b.sk.includes(o.id) ? b.sk : b.sk.concat(o.id), wq:Object.assign({}, b.wq, { [o.id]:q }), lv:Object.assign({}, b.lv, { [o.id]:l0 }) }), c1 = Object.assign({}, c0, { lv:Object.assign({}, c0.lv, { [o.id]:o.to }) });
+    const d0 = wDps(b, o.id, q, l0), d1 = wDps(b, o.id, q, o.to), g0 = wDmg(c0, o.id), g1 = wDmg(c1, o.id), row = (ic, n, a, z) => `<span class="wr"><span class="wi" aria-hidden="true">${ic}</span><span class="wl">${n}</span><b>${f1(a)} → <span class="${z > a ? 'up' : 'down'}">${f1(z)}</span></b></span>`;
+    return `<span class="wst">${row('💥', 'DPS', d0, d1)}${row('⚔️', 'Bonus de dégâts', g0, g1)}</span>`;
+  }
   if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wSheet(b, o.id, o.q || (rp && SK[o.id].evo === rp ? wq(b, rp) : 0), o.lv || 1, rp, rp ? wq(b, rp) : 0, rp ? lvOf(b, rp) : 1); }
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petLine(b, o.id, o.t === 'up' ? o.to : (o.lv || lvOf(b, o.id) || 1)); return `<span class="eff">${q}</span>`; }
   const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
