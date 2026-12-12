@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.242</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.243</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3010,7 +3010,10 @@ function simulateMelee(TA, TB){
   const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
-  const target = a => { const E = alive(1 - a.side); if (!E.length) return null; const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
+  // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.
+  // Un combattant de mêlée vise la première ligne dans 75 % des cas tant qu'elle tient ; l'arme à distance, la magie ou une longue arme (lance, fouet) atteignent tout le monde.
+  const reach = a => { if (a.rch == null) { const ws = a.f.sk.filter(isWpn), s = a.s; a.rch = !hasHands(a.f) || ws.some(k => SK[k].prof === 'dist' || SK[k].reach) || (s.mag > s.str*1.25); } return a.rch; };
+  const target = a => { let E = alive(1 - a.side); if (!E.length) return null; if (!reach(a)) { const fr = E.filter(d => d.lane >= 3); if (fr.length && fr.length < E.length && rnd() < 0.75) E = fr; } const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
   const near = (d, n) => alive(d.side).filter(x => x !== d).sort((p, q) => Math.abs(p.lane - d.lane) - Math.abs(q.lane - d.lane) || rnd() - 0.5).slice(0, n);
   const push = e => {
@@ -6220,7 +6223,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.242', b:'12/12 09:29' };
+const APP_VER = { v:'v1.243', b:'12/12 09:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7132,6 +7135,7 @@ function rulesHtml(){
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
+      <li><b>⚔️ Formation en mêlée</b> : dans la grande mêlée, l’ordre de ton équipe compte. Les <b>deux derniers</b> (au centre) forment la première ligne et reçoivent environ 75 % des coups de mêlée tant qu’ils tiennent ; les trois premiers restent à l’arrière. Archers, magiciens et armes longues (lance, fouet) atteignent tout le monde. Place tes plus résistants en dernier.</li>
       <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). Elles n’apparaissent jamais sur le cogneur.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa vie précédente, chaque victoire utile lui rapporte <b>+1 XP</b> (+2 dès la 2ᵉ réincarnation).</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
@@ -7991,7 +7995,7 @@ function openMelee(){
   const sel = advOrder(teamAdvice(5, 'melee'), 'melee');
   const draw = () => {
     openOv(`<div class="row hpg"><button type="button" id="tmx">✕ Annuler</button><h2 id="ovt" style="margin:0">⚔️ Ton équipe de mêlée</h2></div>
-      <p class="small dim" title="Chacun frappe un ennemi proche. Les animaux restent à la loge.">Ordre : le premier au fond, le cinquième au centre. Sans jeton ni défaite.</p>
+      <p class="small dim" title="Les animaux restent à la loge.">Formation : les trois premiers restent à l’arrière, les deux derniers forment la première ligne (au centre) et encaissent environ 75 % des coups de mêlée ; archers et magiciens atteignent tout le monde. Mets les plus résistants en dernier. Sans jeton ni défaite.</p>
       <div class="row tmgr"><button class="go" type="button" id="tmgo" ${sel.length === 5 && !catDone('melee', teamCat(sel.map(i => st.roster[i]))) ? '' : 'disabled'}>Lancer la mêlée (${sel.length}/5)</button></div>
       ${pickGridHtml(sel, 5, 'melee')}`, { esc:closeOv });
     ovc.querySelectorAll('[data-tm]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.tm, y = ovEl.scrollTop; if (sel.includes(i)) sel.splice(sel.indexOf(i), 1); else { sel.push(i); if (sel.length > 5) sel.shift(); } draw(); ovEl.scrollTop = y; }));
@@ -8009,7 +8013,7 @@ async function playMeleeCup(team){
   const me1 = { name:'Ton écurie', lvl:avg, members:team, isTeam:true }, field = [me1];
   try { Math.random = seeded(hash('melee' + wk + ':' + lv.join('-')));
     const names = TEAMN.slice().sort(() => rnd() - 0.5);
-    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/5), members:m, isTeam:true }); }
+    for (let t = 0; t < 7; t++) { const m = lv.map(l => makeRival(Math.max(1, l + (t % 3 === 2 ? 1 : 0)), rivalRace())).sort((p, q) => eff(p).hp - eff(q).hp); field.push({ name:names[t], lvl:Math.round(m.reduce((p, x) => p + x.lvl, 0)/5), members:m, isTeam:true }); }
   } finally { Math.random = orig; }
   if (avg >= 20) { const m = fieldMult(team[0], field[1].members[0], 0.8); field.splice(1, 7, ...scaleTeam(field.slice(1), m)); }
   let ren = 0;
