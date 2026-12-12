@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.339</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.340</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3008,6 +3008,8 @@ function levelChoices(b, n = 2){
   RB = st.roster.includes(b) ? domLv('rel') : 0; RL = Math.max(0, Math.round(b.lvl || 0)); // la rareté des cartes suit le niveau
   const isSt = o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'; // cartes « remplaçables » : les statistiques pures ont disparu, l'équipement (qui donne des stats) prend leur place
   const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b)].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
+  { const GO = gOffer(b); // maîtrise disponible (niveaux 10, 30, 50, 70, 90) : le choix entre deux options remplace les cartes habituelles, une carte d'équipement ou de statistique reste proposée
+    if (GO && rnd() < 0.7) { const ex = n >= 3 ? [st.roster.includes(b) ? { t:'gear', it:gearMake(b, Math.max(1, b.lvl), gearRoll(Math.max(1, b.lvl))) } : singleStat(b)] : []; RB = 0; RL = 0; return GO.concat(ex).sort(() => rnd() - 0.5); } }
   for (let i = 0; i < n; i++) {
     // chaque carte est tirée au hasard et indépendamment : statistique, évolution ou carte de la race (on peut avoir trois statistiques, ou deux évolutions)
     if (!st.roster.includes(b) && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont plus de cartes de statistiques pures : leurs stats viennent de l'équipement
@@ -6701,7 +6703,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.339', b:'12/12 21:09' };
+const APP_VER = { v:'v1.340', b:'12/12 21:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
