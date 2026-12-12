@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.232</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.233</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6160,7 +6160,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.232', b:'12/12 08:10' };
+const APP_VER = { v:'v1.233', b:'12/12 08:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7038,7 +7038,7 @@ function rulesHtml(){
   const sec = (ic, t, body, sub = '') => `<details class="rsec"><summary><span class="rsi" aria-hidden="true">${ic}</span><span class="rst">${t}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="rsb">${body}</div></details>`;
   const RP = [56, 27, 13, 3, 1], D = dow();
   return `<div class="rq">
-      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche tes chances et l’XP qu’il rapporte.</span></div>
+      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte.</span></div>
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
@@ -7059,17 +7059,18 @@ function rulesHtml(){
       <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
-      <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3).</li>
+      <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Une arme au râtelier ou un familier au Chenil monte aussi quand sa carte revient (elle précise « au râtelier » ou « au Chenil »). Les cartes d’arme montrent le <b>💥 DPS</b> avant et après.</li>
+      <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau de cogneur 8, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>8, 25, 45, 70 et 95</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
-      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’élémentaire, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’élémentaire cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal.</li>
+      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’élémentaire, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’élémentaire cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
       <li>🧙 Le <b>vieux maître</b>, une fois par jour, estime le potentiel du cogneur après chaque carte proposée.</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">Le potentiel est le pourcentage de victoires sur 150 combats simulés contre des adversaires de référence. Ce n’est qu’un indice : chacun affronte des adversaires à sa mesure.</p>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
-      <li>À partir du <b>niveau 50</b>, tu croises de plus en plus d’adversaires <b>déjà réincarnés</b> : plus forts, marqués ✦, et l’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La progression devient raide, et la réincarnation est la voie pour repartir plus fort.</li>
+      <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes.</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
       <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
@@ -7358,7 +7359,7 @@ const sumHtml = L => `<ul class="fsum">${L.map(l => `<li>${l}</li>`).join('')}</
 const TIPS = [
   ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon.'],
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : compétence, arme, animal ou statistiques.'],
-  ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et les adversaires se durcissent.`]];
+  ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort : au début, il croise surtout des adversaires moins réincarnés que lui.`]];
 const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
@@ -8752,14 +8753,14 @@ const WELC = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette ⚡ donne la <b>puissance</b> de l’adversaire (la tienne est affichée au-dessus) : vert = plus faible, bleu = proche, orange = plus fort. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
-  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une.'],
+  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une (l’ancienne part au <b>râtelier</b>). Une arme au niveau maximum peut <b>évoluer</b> en 4 formes, puis gagner des <b>maîtrises</b> ; la carte d’une arme affiche son <b>DPS</b> (dégâts par seconde) pour la comparer à celle que tu as.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu en as 1 au départ, et davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
-  ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, compétences, et l’historique 🕘 dans <b>Plus</b>.'],
+  ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, <b>puissance</b> ⚡, tes <b>emplacements d’équipement</b> (main gauche, main droite, familiers : touche-les pour changer d’arme) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
   ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Tout est expliqué dans les <b>Règles</b> 📜.'],
   ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
-  ['✦', 'Réincarnation et endgame', 'Vers le <b>niveau 50</b>, tu croises des adversaires déjà <b>réincarnés</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
+  ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné croise surtout des adversaires avec <b>une vie de moins</b> que lui avant le niveau 50 ; à partir du <b>niveau 50</b>, certains ont <b>une vie de plus</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
 let welcI = 0;
 function welcHtml(replay){
