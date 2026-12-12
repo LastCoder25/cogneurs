@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.306</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.307</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1422,7 +1422,8 @@ const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.
 const PSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
 const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
-const petMod = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
+const petMod = (f, id) => { const m = petMod0(f, id), p = potOf(f, id); if (p < 1) { m.h *= p; m.d *= p; } return m; };
+const petMod0 = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
   if (pe.f === 'chass') m.d = 1 + 0.2*a; else if (pe.f === 'harc') { m.d = 0.85 + (pe.af ? 0.1 : 0); m.spd = 2*a; m.bleed = 1 + (pe.af ? 1 : 0); }
   else if (pe.f === 'remp') { m.h = 1 + 0.25*a; m.gb = 0.1*a; } else if (pe.f === 'belier') { m.d = 1 + 0.6*a; m.stun = 0.15*a; }
   else if (pe.f === 'soign') m.heal = 0.04*a; else m.lead = a;
@@ -1508,7 +1509,7 @@ const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'me
 function usageOf(evs, b, side = 0){ // {id: nombre d'usages} d'après le déroulé du combat
   const u = {}, add = (id, n = 1) => { if (id) u[id] = (u[id] || 0) + n; };
   for (const e of evs) {
-    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
+    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
     else if (e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
     if (e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
   }
@@ -1517,9 +1518,9 @@ function usageOf(evs, b, side = 0){ // {id: nombre d'usages} d'après le déroul
 const USEXP = id => 1; // 1 XP par usage ; ce sont les barres qui diffèrent : une arme frappe environ 3 à 4 fois par combat, un sort 1 à 2 fois, un bouclier para environ 1 fois
 const xpMax = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
 // Potentiel (rodage) : un objet neuf donne 70 % de ses stats ; chaque usage le rapproche de 100 %. b.wp[id] = usages cumulés (absent = pleinement rodé : anciennes sauvegardes), b.wsp[id] = idem pour la source d'une lignée évoluée.
-const PNEED = id => isWpn(id) ? 200 : 60; // usages pour atteindre 100 % : une arme frappe ~3-4 fois par combat, un sort ~1
+const PNEED = id => isWpn(id) ? 200 : isPet(id) ? 100 : 60; // usages pour atteindre 100 % : une arme frappe ~3-4 fois par combat, un sort ~1
 const DMGSP = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre']);
-const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id);
+const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || isPet(id);
 const potF = (u, id) => u == null ? 1 : 0.7 + 0.3*Math.min(1, u/PNEED(id));
 const potU = (b, id) => b && b.wp && b.wp[id] != null ? b.wp[id] : null;
 const potOf = (b, id) => hasPot(id) ? potF(potU(b, id), id) : 1;
@@ -1527,11 +1528,11 @@ const potSrcU = (b, id) => wEv(id) ? (b && b.wsp && b.wsp[id] != null ? b.wsp[id
 const potDmg = (b, id) => wEv(id) ? (potF(potSrcU(b, id), id) + potOf(b, id))/2 : potOf(b, id);
 const potPct = (u, id) => Math.round(potF(u, id)*100);
 const potRow = (u, id) => { const p = potPct(u, id); return `<div class="row" style="justify-content:space-between;margin-top:8px"><span>Potentiel${p < 100 ? ' <span class="wtag">en rodage</span>' : ''}</span><b>${p >= 100 ? '★ 100 %' : p + ' %'}</b></div><span class="wjet"><i style="width:${Math.round((p - 70)/0.3)}%;background:#6fb3ff"></i></span>`; };
-const xpNeedU = (b, id, L = lvOf(b, id)) => (isWpn(id) ? (SK[id].two ? 50 : 70) : id === 'bouclier' ? 25 : 30)*L;
+const xpNeedU = (b, id, L = lvOf(b, id)) => (isWpn(id) ? (SK[id].two ? 50 : 70) : isPet(id) ? 30 : id === 'bouclier' ? 25 : 30)*L;
 function gainUse(b, uses){ // renvoie les montées de niveau [{id, to}] ; dans une lignée d'arme, la source et l'évolution active gagnent chacune de l'XP
   const ups = [];
   const run = (id, L, x, M, src) => { while (L < M) { const nd = xpNeedU(b, id, L); if (x < nd) break; x -= nd; L++; ups.push({ id, to:L, src }); } if (L >= M) x = 0; return [L, x]; };
-  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id) || isPet(id)) continue;
+  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id)) continue;
     const add = uses[id]*USEXP(id);
     if (hasPot(id)) { if (b.wp && b.wp[id] != null) b.wp = Object.assign({}, b.wp, { [id]:Math.min(PNEED(id), b.wp[id] + uses[id]) }); if (wEv(id) && b.wsp && b.wsp[id] != null) b.wsp = Object.assign({}, b.wsp, { [id]:Math.min(PNEED(id), b.wsp[id] + uses[id]) }); }
     if (wEv(id)) {
@@ -1545,7 +1546,7 @@ function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du
   try { if (!b || !st.roster.includes(b) || !Array.isArray(evs)) return; const wu = gainUse(b, usageOf(evs, b)); if (wu.length) { save(); setTimeout(() => toast('🗡️ ' + wu.map(u => `${SK[u.id].n} passe niveau ${u.to}`).join(' · ')), 600); } else save(); checkAch({ b }); } catch (_) {}
 }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier']);
-const cardUp = id => canUp(id) && !isWpn(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
+const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7];
 const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*potOf(f, id) : 1; };
@@ -3198,7 +3199,7 @@ function simulate(A, B){
     else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55 + d.max*0.24)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
     else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
-    else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', a:a.i, p:a.pets.indexOf(p), h }); } }
+    else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', pid:p.id, a:a.i, p:a.pets.indexOf(p), h }); } }
     else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { d.frozen = true; d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:true, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
@@ -3223,7 +3224,7 @@ function simulate(A, B){
       if (h.r === 'hit' && p.heal && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*p.heal)); if (v > 0) { ow.hp += v; h.pheal = (h.pheal || 0) + v; } }
       if (PETROLE[p.id] === 'A' && p.bleed && h.r === 'hit' && d.hp > 0) d.tox = Math.max(d.tox, Math.min(5, 4 + p.bleed));
       if (p.id === 'chat' && p.lv >= 2 && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*(p.lv === 3 ? 0.05 : 0.03))); if (v > 0) { ow.hp += v; h.pheal = v; } }
-      push({ k:'pet', a:p.side, p:F[p.side].pets.indexOf(p), h });
+      push({ k:'pet', pid:p.id, a:p.side, p:F[p.side].pets.indexOf(p), h });
       if (!F[0].hp || !F[1].hp) break;
       continue;
     }
@@ -6626,7 +6627,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.306', b:'12/12 16:50' };
+const APP_VER = { v:'v1.307', b:'12/12 16:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
