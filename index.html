@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.269</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.270</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6279,7 +6279,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.269', b:'12/12 11:32' };
+const APP_VER = { v:'v1.270', b:'12/12 11:37' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8234,6 +8234,20 @@ function dunEst(dk, b, L){
   const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Équilibré', 'Facile'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
   DUNEST.set(key, v); return v;
 }
+// puissance requise d'un donjon : celle de son gardien (le plus fort adversaire), à comparer à la puissance du cogneur ; calculée à la demande, une salle à la fois
+const DPW = new Map(), dpKey = (dk, b, L) => JSON.stringify([today(), dk.k, L, b.name, b.lvl]);
+const dpTag = (dk, x, i, L) => {
+  const key = dpKey(dk, x, L), v = DPW.get(key);
+  if (v == null) return `<span class="est e1 dpq" data-dpk="${dk.k}:${i}:${L}" title="Puissance du gardien du donjon : calcul en cours">⚡ …</span>`;
+  const me = powerShown(x), c = me >= v*1.15 ? 2 : me >= v*0.9 ? 1 : 0;
+  return `<span class="est e${c}" title="Puissance du gardien du donjon (la tienne : ${me}). Elle ne dit pas tout : les salles précédentes te fatiguent, vois aussi les chances de réussite.">⚡ gardien ${v}</span>`;
+};
+function fillDp(){
+  const el = document.querySelector('.dpq'); if (!el) return; const [k, i, L] = el.dataset.dpk.split(':'), dk = DUN.find(d => d.k === k), x = st.roster[+i];
+  if (!dk || !x) { el.classList.remove('dpq'); return; }
+  const foes = dunFoes(dk, x, +L); DPW.set(dpKey(dk, x, +L), power(foes[foes.length - 1]));
+  el.outerHTML = dpTag(dk, x, +i, +L); setTimeout(fillDp, 20);
+}
 const dunEstTxt = v => `${v.n} · ${v.p >= 0.95 ? '≥ 95' : Math.round(v.p*100)} %`, dunEstCls = v => v.t >= 3 ? 'e2' : v.t === 2 ? 'e1' : 'e0';
 // carte de donjon actuelle (qui sera remplacée ou améliorée) : effet et synergies avec le reste de ses cartes
 function curBox(b, rep){
@@ -8345,7 +8359,7 @@ function dunHtml(){
   return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue (et, pour l’abîme des ultimes, 6 h sans jeton).</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
-    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span> ${dpTag(dk, x, i, I.L)}`; })()}</button>${pills}</div>`; }).join('');
     const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir · niv. ${x.dunRe[dk.k]}</small></button>` : '').join('');
     const best = st.roster.reduce((m, x) => { const I = dunInfo(dk, x); if (I.why) return m; const p = dunEst(dk, x, I.L).p; return m == null || p > m ? p : m; }, null);
     const nIn = st.roster.filter(x => !dunInfo(dk, x).why).length, nRe = st.roster.filter(x => x.dunRe && x.dunRe[dk.k] && !x.pending).length, nAv = nIn + nRe;
@@ -9036,6 +9050,7 @@ function bindHome(){
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
   { const mx = ovc.querySelector('#dalmax'), pp = ovc.querySelector('#dalp'), go = ovc.querySelector('#dalgo');
     const chg = () => { st.dunAll = { max:+mx.value, p:+pp.value }; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; };
+    if (ovc.querySelector('.dpq')) setTimeout(fillDp, 80);
     if (mx) mx.addEventListener('change', chg); if (pp) pp.addEventListener('change', chg); if (go) go.addEventListener('click', dunAllRun); }
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
   ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (bt.dataset.why) { lockToast(0, bt.dataset.why); return; } const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
