@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.220</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.221</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1661,7 +1661,9 @@ const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; i
 const WQM = [1, 1.2, 1.4, 1.65, 1.9], wq = (b, w) => (b && b.wq && b.wq[w]) || 0, wBase = (b, w) => SK[w].dmg*WQM[wq(b, w)];
 const wRoll = (min = 0, max = 4) => { const W = [0.58, 0.26, 0.11, 0.04, 0.01]; let t = 0; for (let i = min; i <= max; i++) t += W[i]; let r = rnd()*t; for (let i = min; i <= max; i++) { r -= W[i]; if (r <= 0) return i; } return min; };
 const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(wBase(b, w)*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
-const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 && lvOf(b, w) < 6 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w')); // + 1 dégât tous les 8 niveaux du cogneur
+const WSA = { a:0.5, L0:30 }; // le bonus d'arme grandit avec le niveau du cogneur (sinon, à haut niveau, seule la vitesse compte et les armes lourdes sont désavantagées)
+const wLs = L => 1 - WSA.a + WSA.a*Math.min(L || 1, 150)/WSA.L0;
+const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 && lvOf(b, w) < 6 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(b.lvl); // + 1 dégât tous les 8 niveaux du cogneur
 const stars = (L, M = MAXLV) => `<span aria-hidden="true">${'★'.repeat(L)}<span class="st-off">${'★'.repeat(Math.max(0, M - L))}</span></span><span class="sr-only">niveau ${L} sur ${M}</span>`;
 // Effet d'une compétence à un niveau donné, en une phrase courte
 function lvText(id, L){
@@ -6129,7 +6131,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.220', b:'12/12 00:36' };
+const APP_VER = { v:'v1.221', b:'12/12 00:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
