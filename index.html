@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.276</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.277</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6284,7 +6284,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.276', b:'12/12 12:10' };
+const APP_VER = { v:'v1.277', b:'12/12 12:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7898,7 +7898,7 @@ function tourEnd(b, head, msg, res, daily, team){
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }
   if (daily) questProgress({ tour:true, b }); checkAch({ b }); save(); idle(); refresh();
-  const next = () => { closeOv(); if (tourQueue.length && !team) { runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { const bt = backTours; backTours = false; openHome(bt === 'dun' ? 'donjons' : 'tours'); } };
+  const next = () => { closeOv(); if (tourQueue.length && !team) { runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { const bt = backTours; backTours = false; openHome(bt === 'dun' ? 'donjons' : 'tours'); if (bt === 'dun') ovEl.scrollTop = dunY; } };
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { if (res.champ && !tl) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; } hint.textContent = `${b.name} s’arrête là : ${head.toLowerCase()}. Suite de la routine…`; setTimeout(() => { if (routineOn) next(); }, 1500); return; } // une défaite n'arrête plus la routine : elle passe au tournoi suivant, le bilan final récapitule tout
   openOv(`<div class="row sp"><span class="res ${res.tone || (res.champ ? 'win' : res.R && res.reached === res.R - 1 ? 'mid' : 'loss')}" id="ovt">${res.title || (res.champ ? (team ? 'Victoire !' : gx(b, 'Champion !', 'Championne !')) : res.R && res.reached === res.R - 1 ? (team ? 'Finalistes' : gx(b, 'Finaliste', 'Finaliste')) : team ? 'Éliminés' : 'Tournoi terminé')}</span><span class="dim small">${head}</span></div>
@@ -8308,7 +8308,7 @@ function dunAllHtml(){
 }
 async function dunAllRun(){
   if (busy || dunChain) return; const cfg = dunAllCfg(), plan = dunAllPlan(cfg, true); if (!plan.length) return;
-  dunChain = { res:[] }; closeOv(); backTours = false;
+  dunChain = { res:[] }; dunY = ovEl.scrollTop; closeOv(); backTours = false;
   try {
     for (const q of plan) { const x = st.roster[q.i]; if (!x || x.pending || dunInfo(q.dk, x).why) continue;
       x.dunSel = Object.assign({}, x.dunSel); x.dunSel[q.dk.k] = q.L; selectSlot(q.i); if (busy || me() !== x) break;
@@ -8316,7 +8316,7 @@ async function dunAllRun(){
   } finally { const res = dunChain.res; dunChain = null; refresh(); idle();
     const w = res.filter(r => r.won).length;
     openOv(`<div class="row sp"><span class="res ${w === res.length ? 'win' : 'mid'}" id="ovt">⚡ Tous les donjons</span></div><p class="msg">${res.length ? `<b>${w}</b> réussi${w > 1 ? 's' : ''} sur ${res.length}.` : 'Aucun donjon joué.'}</p><ul class="fsum">${res.map(r => `<li>${r.won ? '✅' : '❌'} ${esc(r.who)} · ${r.dk.i} ${esc(r.dk.n)} niv. ${r.L}${r.card ? ` · 🎁 ${esc(r.card)}` : ''}</li>`).join('')}</ul><div class="row tsticky"><button class="go" type="button" id="dalend">Continuer</button></div>`, { esc:() => { closeOv(); openHome('donjons'); } });
-    ovc.querySelector('#dalend').addEventListener('click', () => { closeOv(); openHome('donjons'); }); }
+    ovc.querySelector('#dalend').addEventListener('click', () => { closeOv(); openHome('donjons'); ovEl.scrollTop = dunY; }); }
 }
 async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
@@ -9013,6 +9013,7 @@ function coachMarks(){
   if (sel) document.querySelectorAll(sel).forEach(el => el.classList.add('tpulse'));
 }
 function tutoStep(from, to){ if (st.tuto === from) { st.tuto = to; if (to === 'done' || to === 3) st.tips.bat = 1; save(); } }
+let dunY = 0;
 function openHome(v){
   if (busy && st.roster.length) return;
   if (!v && st.roster.length && !busy) v = 'ecurie';
@@ -9022,7 +9023,7 @@ function openHome(v){
   if (v === 'ecurie' && keepScroll) ovEl.scrollTop = ecuScroll; keepScroll = false;
 }
 function topLive(){ const t = document.querySelector('.top'); if (t) t.inert = false; }
-function showHome(v){ if (v === 'hub') return openHome(); homeView = v; homeOpen = true; ovc.innerHTML = homeHtml(); ovEl.scrollTop = 0; bindHome(); renderNav(); const f = ovc.querySelector('#hback'); if (f) f.focus();
+function showHome(v){ if (v === 'hub') return openHome(); const y0 = homeView === v && homeOpen && !ovEl.hidden ? ovEl.scrollTop : 0; homeView = v; homeOpen = true; ovc.innerHTML = homeHtml(); ovEl.scrollTop = y0; bindHome(); renderNav(); const f = ovc.querySelector('#hback'); if (f) f.focus();
 }
 function bindHome(){
   paint(ovc);
@@ -9062,11 +9063,11 @@ function bindHome(){
     if (mx) mx.addEventListener('change', chg); if (pw) pw.addEventListener('change', chg); if (go) go.addEventListener('click', dunAllRun); }
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
   ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (bt.dataset.why) { lockToast(0, bt.dataset.why); return; } const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
-  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
+  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); dunY = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
     const b = me(), I = dunInfo(dk, b); if (I.why) { backTours = false; return; }
     // un gardien plus puissant demande confirmation : une défaite coûte la clé (et 6 h sans jeton pour l'abîme)
     const gp = dunPowV(dk, b, I.L), mp = powerShown(b); if (gp <= mp*1.1) { go(); return; }
-    const out = () => { backTours = false; closeOv(); openHome('donjons'); };
+    const out = () => { backTours = false; closeOv(); openHome('donjons'); ovEl.scrollTop = dunY; };
     openOv(`<h2 id="ovt">⚠️ Gardien plus puissant que toi</h2><p class="msg"><strong>${esc(b.name)}</strong> (niv. ${b.lvl}) affronte ${esc(dk.n)} niveau ${I.L} : ⚡ Gardien <b>${gp}</b> contre ⚡ <b>${mp}</b> pour ton cogneur.</p><p class="small">En cas de défaite : la clé du jour de ce cogneur est perdue${dk.ult ? ` et ${esc(b.name)} ne récupère aucun jeton pendant 6 h` : ''}.</p><div class="row"><button type="button" class="go" id="dyes">Tenter quand même</button><button type="button" id="dno2" data-autofocus>Renoncer</button></div>`, { esc:out });
     ovc.querySelector('#dno2').addEventListener('click', out); ovc.querySelector('#dyes').addEventListener('click', () => { closeOv(); go(); }); }));
   ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
@@ -9671,7 +9672,7 @@ async function chooseOffer(i){
   achBanner();
   if (b.pending) setTimeout(() => { if (!busy && me() === b && b.pending && ovEl.hidden) openLevel(); }, 1100);
   else if (apBack) { const f = apBack; apBack = null; setTimeout(() => { if (!busy && ovEl.hidden) f(); }, 900); }
-  else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); }, 1100); }
+  else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); if (lb === 'dun') ovEl.scrollTop = dunY; }, 1100); }
   else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
 }
 
