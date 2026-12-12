@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.261</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.262</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1701,8 +1701,9 @@ const gOffer = b => { if (b.lvl < EVOMIN) return null;
   if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
 const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r = q ? q.v(v, b.qevo[id].af) : v; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m; }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
-const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v; };
-const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v; }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
+const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donjon gagnent 1/60 par niveau au-delà de 30 (×2 au niveau 90)
+const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v*bstSc(f); };
+const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v*bstSc(f); }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
 // Qualité d'une arme (humain) : une même arme existe en plusieurs raretés, aux dégâts de base différents. Les niveaux et l'évolution sont indépendants : changer de qualité ne remplace que les stats de base.
 const WQM = [1, 1.2, 1.4, 1.65, 1.9], wq = (b, w) => (b && b.wq && b.wq[w]) || 0, wBase = (b, w) => SK[w].dmg*WQM[wq(b, w)];
 const wRoll = (min = 0, max = 4) => { const W = [0.58, 0.26, 0.11, 0.04, 0.01]; let t = 0; for (let i = min; i <= max; i++) t += W[i]; let r = rnd()*t; for (let i = min; i <= max; i++) { r -= W[i]; if (r <= 0) return i; } return min; };
@@ -2244,8 +2245,8 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
         if (bt === 'w' && i === 1) { ef = 'wc'; v = +DUNBV[t].toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +DUNBV[t].toFixed(2); } // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
           v = +DUNBV[t].toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
-          d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`;
-        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[ef];
+          d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`; d += ' Grandit de 1/60 par niveau après le niveau 30.';
+        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.` }[ef] + ' Grandit de 1/60 par niveau après le niveau 30.';
         DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
@@ -6274,7 +6275,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.261', b:'12/12 10:31' };
+const APP_VER = { v:'v1.262', b:'12/12 10:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
