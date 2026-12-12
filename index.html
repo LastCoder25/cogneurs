@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.312</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.313</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1825,6 +1825,12 @@ function equipOpen(b, key){
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-eq]'); if (!t || busy) return; const b = me(); if (b) equipOpen(b, t.dataset.eq); });
 // butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
 function beteOffers(b, L, offers){
+  beteOffers0(b, L, offers);
+  if (petsOf(b).length < petCap(b) && rnd() < 0.25) { /* un 2e exemplaire d'un familier déjà possédé */ const have = k => b.sk.includes(k) || (b.kn || []).some(x => x.id === k), own = b.sk.concat((b.kn || []).map(x => x.id)).filter(k => isPet(k) && !SK[k].dup && SK[k + DUPW] && !have(k + DUPW));
+    if (own.length && offers.length > 1) offers[1] = { t:'sk', id:pick(own) + DUPW, lv:petStart(b) }; }
+  for (const o of offers) if (o && o.t === 'sk' && isPet(o.id) && o.q == null) o.q = wRoll(Math.min(4, rarOf(o.id)), 4);
+}
+function beteOffers0(b, L, offers){
   const rc = raceOf(b), owned = new Set([...b.sk, ...(b.kn || []).map(x => x.id)]); let pool;
   DUNOK = true; try { pool = Object.keys(SK).filter(id => isPet(id) && !owned.has(id) && (SK[id].dun ? dunOk(id) && SK[id].dunR === rc : okRace(rc, id))); } finally { DUNOK = false; }
   const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[L - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
@@ -6637,7 +6643,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.312', b:'12/12 17:17' };
+const APP_VER = { v:'v1.313', b:'12/12 17:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8664,7 +8670,7 @@ function dunChest(b, dk, L){
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux cartes, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
-    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
+    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1, pq:o.q != null ? o.q : undefined, pu:0 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
 // « Tous les donjons » : enchaîne chaque donjon disponible pour chaque cogneur, au plus haut niveau permis par le niveau maximum choisi et la chance de réussite minimale
