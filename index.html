@@ -1231,7 +1231,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.285</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.286</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2518,7 +2518,7 @@ const gsTxt = (o) => Object.keys(o).map(k => `+${Math.round(o[k]*100)} % ${GBK[k
 function gearSets(b){ const c = {}; for (const it of gearOf(b)) if (it.set) c[it.set] = (c[it.set] || 0) + 1; return Object.keys(c).map(k => ({ k, n:c[k], tier:c[k] >= 2 ? c[k] - 1 : 0 })).filter(x => x.tier > 0); }
 const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= i + 2 ? '#7dff9a' : 'inherit'};opacity:${n >= i + 2 ? 1 : .75}">(${i + 2}) ${gsTxt(o)}</span>`).join(' · ');
 const gearTxt = it => { const g = gearStats(it); return Object.keys(g).map(k => `+${g[k]} ${GKEY[k]}`).join(', '); };
-const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GSLOT[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? `<br><span class="small">Panoplie ${esc(GSETS[it.set].n)} : ${gsLines(it.set, (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length)}</span>` : ''}`;
+const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GSLOT[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? `<br><span class="small">Panoplie ${esc(GSETS[it.set].n)} <b>(${GSTYN[GSETS[it.set].sty]})</b> : ${gsLines(it.set, (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length)}</span>` : ''}`;
 // butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre commun de l'écurie
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
@@ -2535,6 +2535,11 @@ function gearMake(b, L, q){
     it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv;
     const miss = Object.keys(GSLOT).filter(k => !(have[it.set] && have[it.set].has(k))); if (miss.length && rnd() < 0.75) it.s = pick(miss); } }
   return it;
+}
+// message d'un butin de panoplie : style, effets des paliers 2/3/4 pièces, et adéquation avec le cogneur
+function gsDropMsg(it, b){
+  const G = GSETS[it.set], y = G.sty === 'omb' ? 'rem' : G.sty, af = gsAff(b)[y], fit = af >= 0.4 ? '✔ colle à ton style' : af >= 0.2 ? '≈ style partiel' : '✘ peu adaptée à ton style';
+  return `🛡️ Butin Set : ${gearName(it)} · ${GSTYN[G.sty]} · ${fit}. Bonus à 2, 3 et 4 pièces : touche le slot sur la fiche pour les lire.`;
 }
 function gearDrop(b, foe, win){
   if (!win || !st.roster.includes(b)) return null;
@@ -6306,7 +6311,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.285', b:'12/12 12:42' };
+const APP_VER = { v:'v1.286', b:'12/12 12:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6411,7 +6416,7 @@ function toast(msg){ lockToast(0, msg); }
 function lockToast(n, msg){ n = +n;
   let t = document.getElementById('lktoast');
   if (!t) { t = document.createElement('div'); t.id = 'lktoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.textContent = msg || `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, msg ? 4200 : 2600);
+  t.textContent = msg || `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, msg ? Math.min(12000, Math.max(4200, msg.length*40)) : 2600);
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lk]'); if (b) lockToast(+b.dataset.lk); });
 document.addEventListener('click', e => { // détail d'une carte du cogneur dans les choix de récompense
@@ -9280,7 +9285,7 @@ function resolveFight(b){
     stat('retires'); (st.stats.retLv ||= []).push(b.lvl); retire(b);
   }
   chapCheck();
-  let loot = null; if (!retired) { try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(`🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
+  let loot = null; if (!retired) { try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
