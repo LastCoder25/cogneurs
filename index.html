@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.304</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.305</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1480,7 +1480,7 @@ function weaponPanel(b){
   if (!hasHands(b)) return '';
   const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
   const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv} · ${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
-  return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>
+  return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     ${eq.map(id => row(id, lvOf(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
     ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, x.lv || 1, x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
     <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
@@ -1714,7 +1714,34 @@ function weaponPick(b, titre, opts){
     box.querySelectorAll('[data-wo]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.wo === '' ? null : opts[+bt.dataset.wo]); }));
   });
 }
+// Meilleures armes au coffre : une pièce de plus haute rareté que celle qui est portée (arme ou évolution) peut la remplacer ; l'ancienne est écrasée
+function wUpgrades(b){
+  const out = [], eq = weaponsEq(b).filter(id => SK[id].dmg), L = wch(b);
+  for (const id of eq) { const ev = wEv(id);
+    L.forEach((e, i) => { if (b.lvl < wReq(e)) return;
+      if (!SK[e.id].evo && e.id === wRoot(id) && e.q > wq(b, id)) out.push({ i, e, id, kind:'src' });
+      else if (ev && e.id === wDup(id) && e.q > weQ(b, id)) out.push({ i, e, id, kind:'evo' }); }); }
+  const best = new Map(); for (const u of out) { const k = u.id + u.kind; if (!best.has(k) || u.e.q > best.get(k).e.q) best.set(k, u); }
+  return [...best.values()];
+}
+function upgOpen(b, back){
+  const U = wUpgrades(b), bk = () => back ? back() : closeOv();
+  const row = u => { const { e, id, kind } = u, RN = RAR[e.q], oq = kind === 'src' ? wq(b, id) : weQ(b, id), RO = RAR[oq], oL = kind === 'src' ? wSrcLv(b, id) : lvOf(b, id), oP = kind === 'src' ? potSrcU(b, id) : potU(b, id), nm = SK[kind === 'src' ? wRoot(id) : id].n.replace(' (2)', '');
+    return `<div class="box" style="--rc:${RN.c};border-color:${RN.c}"><h3 style="margin:0 0 6px">${ICO[kind === 'src' ? wRoot(id) : id] || '🗡️'} ${esc(nm)} <span class="dim small">${kind === 'src' ? 'arme' : 'évolution'}</span></h3>
+      <div class="row" style="gap:8px;align-items:stretch"><div class="wbk" style="flex:1;--rc:${RO.c};margin:0"><div class="wbm"><span class="small dim">Portée</span><b style="color:${RO.c}">${esc(RO.n)}</b><span class="small dim">niv. ${oL} · rodage ${potPct(oP, id)} %</span></div></div><span aria-hidden="true" style="align-self:center">→</span><div class="wbk" style="flex:1;--rc:${RN.c};margin:0"><div class="wbm"><span class="small dim">Au coffre</span><b style="color:${RN.c}">${esc(RN.n)}</b><span class="small dim">niv. ${e.lv || 1} · rodage ${potPct(e.pu == null ? PNEED(e.id) : e.pu, e.id)} %</span></div></div></div>
+      <p class="small" style="margin:8px 0 6px;color:#e0a85f">L’ancienne est écrasée, avec son niveau et son XP.</p><button type="button" class="wunb" data-upg="${u.i}:${esc(id)}:${kind}">⬆️ Remplacer</button></div>`; };
+  openOv(`<div class="row hpg"><button type="button" id="ugback">← Retour</button><h2 id="ovt" style="margin:0">⬆️ Meilleures armes</h2></div>${U.length ? `<p class="small dim">Des pièces de ${esc(b.name)} au coffre sont plus rares que celles qu’il porte.</p>` + U.map(row).join('') : '<p class="small dim">Aucune pièce du coffre n’est meilleure que ce que ce cogneur porte.</p>'}`, { esc:bk });
+  ovc.querySelector('#ugback').addEventListener('click', bk);
+  ovc.querySelectorAll('[data-upg]').forEach(bt => bt.addEventListener('click', () => { const [i0, id, kind] = bt.dataset.upg.split(':'), i = +i0, e = wch(b)[i]; if (!e || !b.sk.includes(id)) return;
+    const u = wUpgrades(b).find(x => x.i === i && x.id === id && x.kind === kind); if (!u) return;
+    wch(b).splice(i, 1);
+    const stp = (f, v) => { b[f] = Object.assign({}, b[f]); if (v != null && (f !== 'lv' || v > 1)) b[f][id] = v; else delete b[f][id]; };
+    if (kind === 'src') { b.wq = Object.assign({}, b.wq, { [id]:e.q }); if (wEv(id)) { stp('wsl', e.lv || 1); stp('wsx', e.wx || 0); stp('wsp', e.pu); } else { stp('lv', e.lv || 1); stp('wx', e.wx || 0); stp('wp', e.pu); } }
+    else { b.we = Object.assign({}, b.we, { [id]:{ q:e.q } }); stp('lv', e.lv || 1); stp('wx', e.wx || 0); stp('wp', e.pu); }
+    save(); refresh(); upgOpen(b, back); toast(`⬆️ ${SK[kind === 'src' ? wRoot(id) : id].n} remplacée par une pièce ${RAR[e.q].n.toLowerCase()}`); }));
+}
 function weaponPanelBind(b, again){
+  ovc.querySelectorAll('[data-wup]').forEach(bt => bt.addEventListener('click', () => upgOpen(b, again)));
   ovc.querySelectorAll('[data-wst]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; wStash(b, bt.dataset.wst); save(); again(); }));
   ovc.querySelectorAll('[data-wre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const i = +bt.dataset.wre, e = (b.ar || [])[i]; if (!e) return; const need = handsOf(e.id), eq = weaponsEq(b);
     if (handsUsed(b) + need > 2) {
@@ -1759,10 +1786,12 @@ function equipOpen(b, key){
   const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => wDm(q.e.id, q.e.q, q.e.r) - wDm(p.e.id, p.e.q, p.e.r)) : [];
   const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e); return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)} <span style="color:${RR.c}">${esc(RR.n)}</span></b><span class="dim small">${e.lv > 1 ? 'niv. ' + e.lv + ' · ' : ''}${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}${wReqTag(b, e)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre. Elles tombent après les victoires.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
+    ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : 0, '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, x.lv || 1, x.wq, `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`, hand ? (Number.isFinite(x.wr) ? x.wr : 0.5) : null) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
+  const eug = ovc.querySelector('#equpg'); if (eug) eug.addEventListener('click', () => upgOpen(b, () => equipOpen(b, key)));
   const ech = ovc.querySelector('#eqchest'); if (ech) ech.addEventListener('click', () => chestOpen(b, () => equipOpen(b, key)));
   ovc.querySelectorAll('[data-eqb]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.eqb, e = wch(b)[i]; if (!e || b.lvl < wReq(e)) return;
     const t = e.id, has = k => b.sk.includes(k) || (b.ar || []).some(x => x.id === k), id = !has(t) ? t : !has(t + DUPW) && SK[t + DUPW] ? t + DUPW : null;
@@ -6588,7 +6617,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.304', b:'12/12 16:43' };
+const APP_VER = { v:'v1.305', b:'12/12 16:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -9584,7 +9613,8 @@ function resolveFight(b){
     stat('retires'); (st.stats.retLv ||= []).push(b.lvl); retire(b);
   }
   chapCheck();
-  let loot = null; if (!retired) { try { const wd = wpnDrop(b, foe, win); if (wd) { save(); toast(wd.pend ? `📦 Coffre d’armes plein : ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} t’attend. Fais de la place (Équipement → Gérer)` : `🗡️ Butin : ${SK[wd.id].n}${SK[wd.id].evo ? ' (évolution)' : ''} ${RAR[wd.q].n.toLowerCase()} — dans le coffre d’armes`); } } catch (_) {} try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
+  let loot = null; if (!retired) { try { const wd = wpnDrop(b, foe, win); if (wd) { save(); if (wUpgrades(b).some(u => u.e === wd)) setTimeout(() => toast(`⬆️ ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} : meilleure que ce que porte ${b.name} (ouvre sa main dans la fiche)`), 1500);
+      toast(wd.pend ? `📦 Coffre d’armes plein : ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} t’attend. Fais de la place (Équipement → Gérer)` : `🗡️ Butin : ${SK[wd.id].n}${SK[wd.id].evo ? ' (évolution)' : ''} ${RAR[wd.q].n.toLowerCase()} — dans le coffre d’armes`); } } catch (_) {} try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
