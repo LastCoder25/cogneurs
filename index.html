@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.259</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.260</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1904,16 +1904,16 @@ const techOffer = b => {
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
   humain:{ n:'Humain', i:'🧑', lvl:1, ready:true, d:'Polyvalent : toute la magie élémentaire et tous les animaux.', st:{}, good:['✨ Toute la magie : feu, givre, poison, tornade, météore…','🐾 Les animaux : chat, chien, loup, ours…','💚 Soins, vampirisme, renaissance du phénix'], bad:['Aucun bonus de départ'], t:[] },
-  robot:{ n:'Robot', i:'🤖', lvl:12, ready:true, imm:['burn','tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.84, dm:0.9, d:'Mécanique et précis : électricité, missiles, blindage.',
+  robot:{ n:'Robot', i:'🤖', lvl:10, ready:true, imm:['burn','tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.84, dm:0.9, d:'Mécanique et précis : électricité, missiles, blindage.',
     st:{ hp:[-0.42, '−16 %'] }, good:['🔮 Beaucoup de magie (énergie)','🔥 Insensible à la brûlure','☠️ Insensible au poison','⚡ Électricité : éclair, rayon laser, EMP, missiles','🛸 Des drones à la place des animaux','🔧 Des armes de robot'], bad:['💚 Ni soin ni vampirisme','❄️ Pas de givre, de feu, de poison ni de tornade'], t:[],
     ok:['eclair','bombe','u_titan','u_mur','u_meute'] },
-  squelette:{ n:'Squelette', i:'💀', lvl:16, ready:true, imm:['tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
+  squelette:{ n:'Squelette', i:'💀', lvl:15, ready:true, imm:['tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
     st:{ hp:[-0.3, '−12 %'] }, good:['🔮 Beaucoup de magie, peu de force','☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
     ok:['ombre','u_mur','u_meute'] },
   orc:{ n:'Orc', i:'👹', lvl:20, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.68, d:'Brute des collines : force, rage et gros rochers.',
     st:{}, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['🔮 Presque aucune magie : ses rochers et cris utilisent la Force','💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
     ok:['bombe','u_titan','u_fureur','u_meute'] },
-  elem:{ n:'Esprit', i:'🌀', lvl:32, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.9, dm:0.8, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
+  elem:{ n:'Esprit', i:'🌀', lvl:30, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.9, dm:0.8, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
     st:{ hp:[-0.76, '−38 %'], str:[-1, '0'], mag:[0.3, '+1'] }, good:['🔮 Toute sa puissance est dans la Magie','🌀 Orbe d’énergie : son attaque de base ne dépend que de la Magie','✨ Toute la magie élémentaire : feu, givre, éclair, poison, météore…','🕯️ Des esprits élémentaires comme compagnons'], bad:['💪 Aucune Force : pas d’armes de corps à corps ni de Force de taureau','🛡️ Très fragile : −38 % de vie'], t:[],
     ok:['feu','givre','eclair','poison','tornade','temps','meteore','bombe','pyro','phenix','u_jugement','u_pluie','u_zero','u_phenix','u_mur'] },
   golem:{ n:'Golem', i:'🗿', lvl:25, ready:true, imm:['tox'], bon:{ str:3, agi:-2, mag:-3 }, sw:{ str:1.3, hp:1.4, mag:0.2, agi:0.6 }, sp:'str', hpm:1.05, spm:0.7, dm:0.66, d:'Colosse de pierre : très résistant, lent, mais redoutable.',
@@ -6274,7 +6274,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.259', b:'12/12 10:25' };
+const APP_VER = { v:'v1.260', b:'12/12 10:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
