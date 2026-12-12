@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.321</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.322</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1571,7 +1571,7 @@ function wpnDrop(b, foe, win){
   const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.08 + 0.001*Math.min(L, 50)) return null;
   const rc = raceOf(b), roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
   if (!roots.length) return null;
-  /* les évolutions ne tombent qu'à partir du niveau 10 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g); for (const r of EVOR) forms.push(r.id);
+  /* les évolutions ne tombent qu'à partir du niveau 5 (palier EVOMIN) */ if (L >= EVOMIN && rnd() < 0.25) { const forms = []; for (const rt of roots) for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race) forms.push(g); for (const r of EVOR) forms.push(r.id);
     if (forms.length) { const id = forms[Math.floor(rnd()*forms.length)], m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0; for (let i = 0; i < 5; i++) { q = i; x -= W[i]; if (x <= 0) break; }
       if (wHave(b, id, sEv(id) ? SK[id].rar : q)) return null; const it = { id, q:sEv(id) ? SK[id].rar : q, r:0.5, pu:0, u:Date.now() }; wpnPut(b, it); return it; } }
   const owned = new Set(); for (const f of st.roster) for (const id of [...f.sk, ...(f.ar || []).map(x => x.id)]) owned.add(wRoot(id));
@@ -1791,7 +1791,7 @@ function gearOpen(b, slot){
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { (st.gear ||= []).push(cur); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
   ovc.querySelectorAll('[data-geq]').forEach(bt => bt.addEventListener('click', () => { const it = pool[+bt.dataset.geq]; if (!it || !gearOk(b, it)) return; st.gear = st.gear.filter(x => x !== it); if (cur) st.gear.push(cur); (b.gear ||= {})[slot] = it; done(); }));
 }
-// Arbre d'évolution d'un familier : le familier, ses deux formes (une seule est choisie, au niveau 10 du cogneur), puis les rangs qui s'ajoutent à la forme
+// Arbre d'évolution d'un familier : le familier, ses deux formes (une seule est choisie, dès le niveau 5 du cogneur), puis les rangs qui s'ajoutent à la forme
 function petTree(b, id, back, sel){
   const base = SK[id].dup || id, F = petForms(id), ks = F ? Object.keys(F) : [], pe = (b.pevo && b.pevo[id]) || {}, q = pqOf(b, id), RQ = RAR[q >= 0 ? q : Math.max(1, rarOf(id))], L = lvOf(b, id), X = wxOf(b, id), N = xpNeedU(b, id, L);
   const bar = (p, on) => `<span class="wjet"><i style="width:${Math.max(0, Math.min(100, Math.round(p*100)))}%;background:${on ? 'var(--gold)' : '#8a7a6a'}"></i></span>`;
@@ -1801,7 +1801,7 @@ function petTree(b, id, back, sel){
   const tree = `<div class="wtr root">${node({ n:SK[id].n, on:true, rc:RQ.c, sub:esc(q >= 0 ? RQ.n : 'Familier') + (q >= 0 ? ' · ×' + String(PQM[q]).replace('.', ',') : ''), full:L >= MAXLV, lv:`<span class="wtl">${L >= MAXLV ? 'niv. max' : 'niv. ' + L + '/' + MAXLV}</span>${bar(L >= MAXLV ? 1 : (L - 1 + X/N)/(MAXLV - 1), true)}` })}</div><div class="wtstem" style="--lc:${pe.f ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${kids.length}">${kids.join('')}</div>`;
   const ro = PETROLE[id], steps = PSTEP.slice(1).map(([k, lv]) => { const got = !!pe[k], nm = k === 'af' ? 'Affinage' : k === 'e' ? 'Élément' : k === 's' ? 'Signature' : 'Apex', d = k === 'af' ? 'Renforce l’effet de la forme (×1,5).' : k === 'e' ? 'Infuse les coups d’un élément.' : k === 's' ? (PSIG[ro] ? PSIG[ro].a[0] + ' ou ' + PSIG[ro].b[0] : '') : (PAPEX[ro] ? PAPEX[ro][0] + ' : ' + PAPEX[ro][1] : '');
     return `<div class="wbk" style="--rc:${got ? RQ.c : '#8a7a6a'};${got ? '' : 'opacity:.7'}"><span class="wbi" aria-hidden="true">${got ? '✅' : '🔒'}</span><div class="wbm"><b>${nm}</b><span class="small dim">${got ? 'obtenu' : 'niveau ' + lv + ' du cogneur'} · ${esc(d)}</span></div></div>`; }).join('');
-  let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une forme pour lire son effet. La première forme vient d’une carte d’évolution (niveau ${EVOMIN} du cogneur, familier au niveau max) ; l’autre peut être débloquée plus tard. Une fois les deux débloquées, on bascule librement de l’une à l’autre : les rangs sont conservés.</p></div>`;
+  let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une forme pour lire son effet. La première forme vient d’une carte d’évolution (à partir du niveau ${EVOMIN} du cogneur) ; l’autre peut être débloquée plus tard. Une fois les deux débloquées, on bascule librement de l’une à l’autre : les rangs sont conservés.</p></div>`;
   if (sel && F && F[sel]) selBox = `<div class="box wevb" style="--rc:${pe.f === sel ? RQ.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${esc((PFNAME[base] && PFNAME[base][ks.indexOf(sel)]) || F[sel][0])} <span class="wsr">${pe.f === sel ? 'active' : pfUnl(b, id).includes(sel) ? 'débloquée' : pe.f ? 'verrouillée' : 'disponible'}</span></h3><p class="small" style="margin:0">${esc(F[sel][1])}</p>${pe.f && pe.f !== sel && pfUnl(b, id).includes(sel) ? `<button type="button" class="wunb" data-ptact="${sel}" style="margin-top:8px">Activer cette forme</button>` : ''}${pe.f && pe.f !== sel && !pfUnl(b, id).includes(sel) ? '<p class="small dim" style="margin:6px 0 0">Pas encore débloquée : elle peut tomber en récompense (carte d’évolution) quand ce familier est au niveau max.</p>' : ''}</div>`;
   openOv(`<div class="row hpg"><button type="button" id="ptback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(SK[id].n)}</h2></div>
     <div class="box wsbox${L >= MAXLV ? ' wmax' : ''}" style="--rc:${RQ.c}"><div class="row" style="justify-content:space-between"><span>Niveau${L < MAXLV ? ' <span class="wtag">en rodage</span>' : ''}</span><b>${L >= MAXLV ? '★ niveau max' : `niv. ${L}/${MAXLV} · ${X}/${N} XP`}</b></div>${bar(L >= MAXLV ? 1 : (L - 1 + X/N)/(MAXLV - 1), true)}${potRow(potU(b, id), id)}</div>
@@ -2124,7 +2124,7 @@ const EVOR = [
   { id:'v_peste',     evo:'poison', n:'Peste verte',      rar:1, ev:'bomb',  fx:'tox',  c:4.8, k:0.8,  tx:1, tm:2, pets:[3, 6], col:'#8fd14a', ico:'🦠', d:'Un poison deux fois plus virulent, qui gagne aussi les animaux.' },
   { id:'v_venin',     evo:'poison', n:'Venin vampire',    rar:2, ev:'bomb',  fx:'vamp', c:6,   k:1,    tx:1, tm:1.5, lh:0.3, col:'#b06aff', ico:'🧪', d:'Un venin qui nourrit : poison, et tu récupères 30 % des dégâts en vie.' },
 ];
-const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 10; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
+const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 5; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
 for (const r of EVOR) { FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:`${r.d} Lancé en plus de son coup normal.` }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
 // Évolutions d'armes (rang 1). Une évolution à deux mains vaut deux fois celle d'une arme à une main.
 const WEVO = [
@@ -6674,7 +6674,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.321', b:'12/12 18:41' };
+const APP_VER = { v:'v1.322', b:'12/12 18:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7593,7 +7593,7 @@ function rulesHtml(){
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux donne aussi de nouveaux animaux ; ses passifs de catégorie ne servent que si le cogneur a un animal.</li>
       <li>Une carte de passif ou de familier déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Les <b>armes</b>, les <b>sorts lancés</b> (boule de feu, givre, éclair, poison…) et le <b>bouclier</b> montent à l’<b>usage</b> : chaque coup porté, sort lancé ou coup paré leur donne 1 XP, jusqu’à un niveau maximum (3 pour un sort ; pour une arme, selon sa rareté : Commune 2, Peu commune 3, Rare 4, Épique 5, Légendaire 5 ; une arme à deux mains a deux fois plus de niveaux). Une arme au râtelier ou au coffre ne progresse pas.</li>
-      <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau 10 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
+      <li>🗡️ <b>Évolution des armes</b> : une arme peut évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
       <li><b>Niveau d’objet</b> : chaque arme tombée a un niveau, le plus souvent celui du combat, parfois un peu plus, très rarement bien plus. Il faut avoir au moins ce niveau pour s’en servir. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
