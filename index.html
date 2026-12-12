@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.268</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.269</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6279,7 +6279,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.268', b:'12/12 11:22' };
+const APP_VER = { v:'v1.269', b:'12/12 11:32' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8269,6 +8269,35 @@ function dunChest(b, dk, L){
     ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
+// « Tous les donjons » : enchaîne chaque donjon disponible pour chaque cogneur, au plus haut niveau permis par le niveau maximum choisi et la chance de réussite minimale
+let dunChain = null;
+const dunAllCfg = () => Object.assign({ max:8, p:65 }, st.dunAll);
+function dunAllPlan(cfg){
+  const plan = [];
+  for (const dk of DUN) st.roster.forEach((x, i) => { if (dunInfo(dk, x).why) return;
+    for (let L = Math.min(cfg.max, DUNN(dk), dunMax(dk, x)); L >= 1; L--) if (dunOkL(dk, x, L) && dunEst(dk, x, L).p*100 >= cfg.p) { plan.push({ dk, i, L, p:dunEst(dk, x, L).p }); break; } });
+  return plan;
+}
+function dunAllHtml(){
+  if (!unl('donjons')) return '';
+  const c = dunAllCfg(), n = dunAllPlan(c).length, opt = (arr, v, f) => arr.map(a => `<option value="${a}"${a === v ? ' selected' : ''}>${f(a)}</option>`).join('');
+  return `<div class="box dunall"><b>⚡ Tous les donjons</b><p class="small dim" style="margin:2px 0 6px">Joue d’un coup les donjons disponibles de tous tes cogneurs, chacun au plus haut niveau qui respecte tes réglages. Tu gardes le choix des cartes de chaque coffre.</p>
+    <div class="row"><label class="small">Niveau de donjon max <select id="dalmax">${opt([1, 2, 3, 4, 5, 6, 7, 8], c.max, v => v === 8 ? '8 (le plus haut)' : v)}</select></label>
+    <label class="small">Chance de réussite mini <select id="dalp">${opt([40, 50, 65, 80, 90], c.p, v => v + ' %')}</select></label></div>
+    <button type="button" class="go" id="dalgo"${n ? '' : ' disabled'}>${n ? `Enchaîner ${n} donjon${n > 1 ? 's' : ''}` : 'Aucun donjon ne correspond'}</button></div>`;
+}
+async function dunAllRun(){
+  if (busy || dunChain) return; const cfg = dunAllCfg(), plan = dunAllPlan(cfg); if (!plan.length) return;
+  dunChain = { res:[] }; closeOv(); backTours = false;
+  try {
+    for (const q of plan) { const x = st.roster[q.i]; if (!x || x.pending || dunInfo(q.dk, x).why) continue;
+      x.dunSel = Object.assign({}, x.dunSel); x.dunSel[q.dk.k] = q.L; selectSlot(q.i); if (busy || me() !== x) break;
+      await playDungeon(q.dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; }); }
+  } finally { const res = dunChain.res; dunChain = null; refresh(); idle();
+    const w = res.filter(r => r.won).length;
+    openOv(`<div class="row sp"><span class="res ${w === res.length ? 'win' : 'mid'}" id="ovt">⚡ Tous les donjons</span></div><p class="msg">${res.length ? `<b>${w}</b> réussi${w > 1 ? 's' : ''} sur ${res.length}.` : 'Aucun donjon joué.'}</p><ul class="fsum">${res.map(r => `<li>${r.won ? '✅' : '❌'} ${esc(r.who)} · ${r.dk.i} ${esc(r.dk.n)} niv. ${r.L}${r.card ? ` · 🎁 ${esc(r.card)}` : ''}</li>`).join('')}</ul><div class="row tsticky"><button class="go" type="button" id="dalend">Continuer</button></div>`, { esc:() => { closeOv(); openHome('donjons'); } });
+    ovc.querySelector('#dalend').addEventListener('click', () => { closeOv(); openHome('donjons'); }); }
+}
 async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
@@ -8298,7 +8327,9 @@ async function playDungeon(dk){
   { const rooms = foes.map((f, q) => ({ n:f.name, lvl:f.lvl, boss:q === n - 1, st:q < k ? 'win' : q === k && !won ? 'loss' : 'todo' })), chips = [];
     if (won) { if (xp) chips.push(`✨ +${xp} XP`); chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
     else { chips.push('🔑 Clé perdue'); if (dk.ult) chips.push('⏳ Pas de jeton pendant 6 h'); if (xp) chips.push(`✨ +${xp} XP`); }
-    if (won) { b.dunRe = Object.assign({}, b.dunRe); b.dunRe[dk.k] = L; save(); const o = await dunChest(b, dk, L); b.dunRe = Object.assign({}, b.dunRe); delete b.dunRe[dk.k]; save(); chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
+    let got = null;
+    if (won) { b.dunRe = Object.assign({}, b.dunRe); b.dunRe[dk.k] = L; save(); const o = await dunChest(b, dk, L); b.dunRe = Object.assign({}, b.dunRe); delete b.dunRe[dk.k]; save(); got = o ? cardInfo(o).n : null; chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
+    if (dunChain) { dunChain.res.push({ who:b.name, dk, L, won, card:got }); hint.textContent = `${dk.i} ${dk.n} : ${b.name} ${won ? 'réussit' : 'échoue'} (niv. ${L})`; idle(); refresh(); return; }
     tourEnd(b, `${dk.i} ${dk.n} · niveau ${L}`, '', { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log:[], dun:{ rooms, chips, who:b.name } }, false); }
 }
 // sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
@@ -8311,7 +8342,7 @@ function dunPenalty(b){
 }
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now); let hid = 0;
-  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue (et, pour l’abîme des ultimes, 6 h sans jeton).</b></p></div><label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue (et, pour l’abîme des ultimes, 6 h sans jeton).</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : (() => { const v = dunEst(dk, x, I.L); return `<span class="est ${dunEstCls(v)}" title="Chances de réussir les ${I.L + 2} salles, estimées sur ${DUNESTN} simulations">${dunEstTxt(v)}</span>`; })()}</button>${pills}</div>`; }).join('');
@@ -9003,6 +9034,9 @@ function bindHome(){
   ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; askSure(bt, `Confirmer : ${x.name} affronte le boss, une seule tentative cette semaine`, () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }); }));
   ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); playTower(me()); }));
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
+  { const mx = ovc.querySelector('#dalmax'), pp = ovc.querySelector('#dalp'), go = ovc.querySelector('#dalgo');
+    const chg = () => { st.dunAll = { max:+mx.value, p:+pp.value }; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; };
+    if (mx) mx.addEventListener('change', chg); if (pp) pp.addEventListener('change', chg); if (go) go.addEventListener('click', dunAllRun); }
   ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
   ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (bt.dataset.why) { lockToast(0, bt.dataset.why); return; } const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
   ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
