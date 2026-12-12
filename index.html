@@ -475,13 +475,29 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dlv[role="group"]{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.lvcur.big{display:flex;flex-direction:column;gap:3px;border:2px solid var(--rc,var(--gold));border-left-width:6px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 65%);padding:8px 12px;margin:0 0 10px}.lvcur.big summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer}.lvcur.big summary::-webkit-details-marker{display:none}.lvcur.big .lvch{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.lvcur.big .chev{margin-left:auto}.lvcur.big details[open] .chev{transform:rotate(90deg)}.lvcur.big .skmod{padding:6px 0 4px}.lvcur.big .skmod>strong,.lvcur.big .skmod>.bt-r{display:none}
+.wsbox{border-color:color-mix(in srgb,var(--rc) 60%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 35%,transparent) inset}
+.wtree{display:flex;flex-direction:column;align-items:stretch}
+.wtr{display:flex;justify-content:center;gap:8px;position:relative;padding-top:18px}.wtr.root{padding-top:0}
+.wtr>.wtq{flex:1;min-width:0;max-width:92px;position:relative}
+.wtstem{align-self:center;width:4px;height:14px;background:var(--lc);margin:4px 0 0;position:relative;z-index:1;border-radius:2px}
+.wtr:not(.root)>.wtq::before{content:'';position:absolute;left:50%;top:-18px;height:18px;width:4px;margin-left:-2px;background:#6b5a4a;border-radius:2px}
+.wtr:not(.root)>.wtq::after{content:'';position:absolute;top:-18px;left:-4px;right:-4px;height:4px;background:#6b5a4a}
+.wtr:not(.root)>.wtq:first-child::after{left:50%}.wtr:not(.root)>.wtq:last-child::after{right:50%}.wtr.n1>.wtq::after{display:none}
+.wtr:not(.root)>.wtq.on::before,.wtr:not(.root)>.wtq.on::after{background:var(--gold);box-shadow:0 0 8px color-mix(in srgb,var(--gold) 70%,transparent);z-index:2}
+.wtq{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.wtb{width:100%;aspect-ratio:1;max-width:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:3px solid color-mix(in srgb,var(--rc) 70%,#000);background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 22%,#1b1411),#140f0c);box-shadow:inset 0 0 14px color-mix(in srgb,var(--lc) 25%,transparent)}
+.wtq.on .wtb{border-color:var(--rc);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--lc) 35%,transparent)}
+.wtq.lock .wtb{opacity:.45;filter:grayscale(.6);border-style:dashed}.wtq.lock .wtn2,.wtq.lock .wts{opacity:.55}
+.wtr.root .wtq{max-width:100px}.wtr.root .wtb{max-width:100px;border-width:4px}
+.wti{font-size:30px;line-height:1}.wtn2{font-size:12px;line-height:1.15;overflow-wrap:anywhere}.wts{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.9}
+.wevb{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.wbon{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12px;margin:2px 2px 0 0}
 .wsx{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-left:5px solid var(--rc);border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 16%,transparent),rgba(0,0,0,.2) 85%)}
 .wsi{font-size:34px;line-height:1}.wsm{flex:1;display:flex;flex-direction:column;gap:2px}.wsm b{font-size:18px}.wsr{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
 .wsd{text-align:right;display:flex;flex-direction:column}.wsd b{font-size:24px;color:var(--gold)}
 .wjet{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px;min-width:70px}.wjet i{display:block;height:100%;border-radius:5px}
 .wtn{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:4px 0;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18)}.wtn.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .wbk{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-left:4px solid var(--rc);border-radius:12px;background:rgba(0,0,0,.18)}
-.wbi{font-size:24px}.wbm{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.wbd{font-weight:700;white-space:nowrap}.wbd.up{color:#5fd068}.wbd.dn{color:#e07a7a}
+.wbi{font-size:24px}.wbm{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.wbm .small{white-space:nowrap}.wbk button{padding:8px 10px;font-size:13px}.wbd{font-size:13px}.wbd{font-weight:700;white-space:nowrap}.wbd.up{color:#5fd068}.wbd.dn{color:#e07a7a}
 .btn-src{margin-left:auto}
 .gset{margin:8px 0 2px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--gc) 55%,transparent);border-left:4px solid var(--gc);border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 14%,transparent),rgba(0,0,0,.18) 80%)}
 .gsh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:14px}.gsh b{color:var(--gc)}.gsy{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--gc) 22%,#0008);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 60%,transparent)}
@@ -1244,7 +1260,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.290</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.291</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1423,13 +1439,13 @@ function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.k
   if (p.lv > 1) { b.lv = Object.assign({}, b.lv); b.lv[p.id] = p.lv; } if (p.pevo) { b.pevo = Object.assign({}, b.pevo); b.pevo[p.id] = p.pevo; } if (p.pimb) { b.pimb = Object.assign({}, b.pimb); b.pimb[p.id] = p.pimb; } }
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
 // Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
-const WARF = ['lv', 'wq', 'wr', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
+const WARF = ['lv', 'wq', 'wr', 'we', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
 function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || !hasHands(b)) return; const e = { id };
   for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
 function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
   for (const f of WARF) if (e[f] !== undefined) { b[f] = Object.assign({}, b[f]); b[f][e.id] = e[f]; } }
-const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, maxLv(x.id)); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); if (Number.isFinite(x.wr)) o.wr = clamp(x.wr, 0, 1); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
+const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, maxLv(x.id)); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); if (Number.isFinite(x.wr)) o.wr = clamp(x.wr, 0, 1); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo', 'we']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
 const stoOf = (b, id) => (b.ar && b.ar.find(x => x.id === id)) || (b.kn && b.kn.find(x => x.id === id)) || null; // arme au râtelier ou familier au Chenil : ils montent de niveau sans être équipés
 const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
 // choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
@@ -1465,6 +1481,13 @@ function weaponPanel(b){
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
 const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] && n++ < 5) id = SK[id].evo; return SK[id] && SK[id].dup || id; };
 const wDup = id => (SK[id] && SK[id].dup) || id;
+// Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
+const EVQM = [0.8, 1, 1.2, 1.45, 1.7];
+const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*(1 + ((e.r != null ? e.r : 0.5) - 0.5)*0.3) : 1; };
+const wxv = (f, w, k) => (SK[w][k] || 0)*evMul(f, w);
+const weQ = (b, id) => (b && b.we && b.we[id] && b.we[id].q != null) ? b.we[id].q : 1, weR = (b, id) => (b && b.we && b.we[id] && b.we[id].r != null) ? b.we[id].r : 0.5;
+const wFlav = id => { const v = SK[id] || {}; return v.stun ? '#ff7a5c' : v.crit ? '#c77dff' : v.parry ? '#4ea8ff' : (v.reach || v.pierce) ? '#5fd068' : '#e8d27a'; };
+const wBon = (b, id) => { const v = SK[id], m = evMul(b, id), pc = x => String(Math.round(x*m*1000)/10).replace('.', ','), o = []; if (v.crit) o.push(`critiques +${pc(v.crit)} %`); if (v.parry) o.push(`parade +${pc(v.parry)} %`); if (v.stun) o.push(`étourdit ${pc(v.stun)} %`); if (v.pierce) o.push('coups imparables'); if (v.reach) o.push('frappe de loin'); if (v.thr) o.push('se lance'); return o; };
 function wpnBank(b, id){ // l'exemplaire actuel part au coffre commun quand une récompense le remplace
   if (!st.roster.includes(b) || !b.sk.includes(id)) return;
   const L = (st.wpn ||= []); L.push({ id:wRoot(id), q:wq(b, id), r:Math.round(wrOf(b, id)*100)/100, u:Date.now() });
@@ -1475,6 +1498,9 @@ function wpnDrop(b, foe, win){
   const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.08 + 0.001*Math.min(L, 50)) return null;
   const rc = raceOf(b), roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
   if (!roots.length) return null;
+  if (rnd() < 0.25) { const forms = []; for (const f of st.roster) for (const k of [...f.sk, ...(f.ar || []).map(x => x.id)]) { const rt = wRoot(k); for (const g of Object.keys(SK)) if (SK[g].evo === rt && SK[g].dmg && !SK[g].dup && !SK[g].race && !forms.includes(g)) forms.push(g); }
+    if (forms.length) { const id = forms[Math.floor(rnd()*forms.length)], m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0; for (let i = 0; i < 5; i++) { q = i; x -= W[i]; if (x <= 0) break; }
+      const it = { id, q, r:Math.round(rnd()*100)/100, u:Date.now() }; (st.wpn ||= []).push(it); if (st.wpn.length > 60) { const sc = e => e.q + e.r*0.9; st.wpn.sort((p, c) => sc(c) - sc(p)); st.wpn.length = 60; } return it; } }
   const owned = new Set(); for (const f of st.roster) for (const id of [...f.sk, ...(f.ar || []).map(x => x.id)]) owned.add(wRoot(id));
   const mine = roots.filter(id => owned.has(id)), pool = mine.length && rnd() < 0.8 ? mine : roots, id = pool[Math.floor(rnd()*pool.length)];
   const m = Math.min(1, L/40), W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m]; let x = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
@@ -1486,23 +1512,35 @@ function wpnDrop(b, foe, win){
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
 function wJetBar(r){ return `<span class="wjet" title="Jet : ${wJet(r)} % — fait varier les dégâts de base de −8 % à +8 %"><i style="width:${wJet(r)}%;background:${wJetCol(r)}"></i></span>`; }
 function weaponSource(b, id, back){
-  const root = wRoot(id), R = RAR[wq(b, id)], r = wrOf(b, id), cur = wBase(b, id), bank = (st.wpn || []).map((e, i) => ({ e, i })).filter(x => x.e.id === root);
-  const kids = p => Object.keys(SK).filter(k => SK[k].evo === p && SK[k].dmg);
-  const chain = []; for (let k = id; k && wDup(k) !== root; k = SK[k].evo) chain.push(wDup(k)); chain.push(root);
-  const node = (k, on, depth) => `<div class="wtn${on ? ' on' : ''}" style="margin-left:${depth*18}px"><span aria-hidden="true">${ICO[k] || '🗡️'}</span><b>${esc(SK[k].n)}</b><span class="dim small">${k === root ? 'source' : 'évolution'}${on ? ' · portée' : ''}</span></div>`;
-  let tree = node(root, wDup(id) === root, 0);
-  const lvl1 = kids(root); for (const k of lvl1) { tree += node(k, chain.includes(k), 1); if (chain.includes(k)) for (const g of kids(k)) tree += node(g, g === wDup(id), 2); }
+  const root = wRoot(id), R = RAR[wq(b, id)], r = wrOf(b, id), cur = wBase(b, id), bank = (st.wpn || []).map((e, i) => ({ e, i }));
+  const kids = p => Object.keys(SK).filter(k => SK[k].evo === p && SK[k].dmg && !SK[k].dup);
+  const chain = []; for (let k = id; k && wDup(k) !== root; k = SK[k].evo) chain.unshift(k); // formes portées, de la 1re évolution à l'actuelle
+  const worn = chain.map(wDup), top = wDup(id);
+  const sq = (k, o) => { const ev = k !== root, rc = o.rc, sub = o.sub; return `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}" style="--lc:${wFlav(k)};--rc:${rc}" title="${esc(SK[k].n)}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[k] || '🗡️'}</span></div><b class="wtn2">${esc(SK[k].n.replace(' (2)', ''))}</b><span class="wts" style="color:${o.on ? rc : 'inherit'}">${sub}</span></div>`; };
+  const lvl = (ids, par) => `<div class="wtstem" style="--lc:${par ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${ids.length}">${ids.join('')}</div>`;
+  let tree = `<div class="wtr root">${sq(root, { on:true, rc:R.c, sub:esc(R.n), })}</div>`;
+  let par = root, d = 0;
+  while (d < 4) { const ks = kids(par); if (!ks.length) break; const pick = worn[d];
+    tree += lvl(ks.map(k => k === pick ? sq(k, { on:true, rc:RAR[weQ(b, chain[d])].c, sub:esc(RAR[weQ(b, chain[d])].n) }) : sq(k, { on:false, lock:true, rc:'#8a7a6a', sub:pick ? '—' : 'à débloquer' })), !!pick);
+    if (!pick) break; par = pick; d++; }
   const xr = b.rk && b.rk[id] ? gPicks(b, id).length : 0;
-  const bk = bank.sort((x, y) => wDm(root, y.e.q, y.e.r) - wDm(root, x.e.q, x.e.r)).map(({ e, i }) => { const d = Math.round((wDm(id, e.q, e.r) - cur)/Math.max(1, cur)*100), RR = RAR[e.q];
-    return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">jet ${wJet(e.r)} %</span>${wJetBar(e.r)}</div><span class="wbd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d} %</span><button type="button" data-wrep="${i}">Remplacer</button></div>`; }).join('');
+  const jetRow = (lab, col, rr) => `<div class="row" style="justify-content:space-between"><span>${lab}</span><b style="color:${wJetCol(rr)}">${wJet(rr)} %</b></div>${wJetBar(rr)}`;
+  const baseBk = bank.filter(x => !SK[x.e.id].evo && x.e.id === root).sort((x, y) => wDm(root, y.e.q, y.e.r) - wDm(root, x.e.q, x.e.r)).map(({ e, i }) => { const dd = Math.round((wDm(id, e.q, e.r) - cur)/Math.max(1, cur)*100), RR = RAR[e.q];
+    return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">jet ${wJet(e.r)} %</span>${wJetBar(e.r)}</div><span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span><button type="button" data-wrep="${i}">Remplacer</button></div>`; }).join('');
+  const evBox = chain.map((k, ci) => { const g = worn[ci], RE = RAR[weQ(b, k)], rr = weR(b, k), bons = wBon(b, k);
+    const items = bank.filter(x => x.e.id === g).sort((x, y) => (y.e.q + y.e.r*0.9) - (x.e.q + x.e.r*0.9)).map(({ e, i }) => { const RR = RAR[e.q], m1 = (EVQM[e.q] || 1)*(1 + (e.r - 0.5)*0.3), m0 = evMul(b, k), dd = Math.round((m1 - m0)/m0*100);
+      return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[g] || '🗡️'}</span><div class="wbm"><b style="color:${RR.c}">${esc(RR.n)}</b><span class="dim small">jet ${wJet(e.r)} %</span>${wJetBar(e.r)}</div><span class="wbd ${dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span><button type="button" data-wev="${i}:${esc(k)}">Remplacer</button></div>`; }).join('');
+    return `<div class="box wevb" style="--rc:${RE.c}"><h3 style="margin:0 0 4px">${ICO[g] || ''} ${esc(SK[k].n.replace(' (2)', ''))} <span class="wsr" style="color:${RE.c}">${esc(RE.n)}</span></h3>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}${jetRow('Jet de l’évolution', RE.c, rr)}<p class="small dim" style="margin:6px 0 4px">Qualité et jet font varier les bonus de cette évolution (de −20 % à +70 %).</p><h4 class="skg" style="margin:6px 0 2px">Exemplaires au coffre <span class="dim">${items ? '' : '0'}</span></h4>${items || '<p class="small dim" style="margin:0">Aucune évolution de ce type au coffre. Elles tombent, plus rarement, après les victoires.</p>'}</div>`; }).join('');
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
-    <div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[id] || '🗡️'}</span><div class="wsm"><b>${esc(SK[id].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>
-    <div class="box"><div class="row" style="justify-content:space-between"><span>Jet de la source</span><b style="color:${wJetCol(r)}">${wJet(r)} %</b></div>${wJetBar(r)}<p class="small dim" style="margin:6px 0 0">La source donne les dégâts de base ; ses évolutions et maîtrises s’y accrochent et sont gardées quand tu la remplaces.</p></div>
-    <div class="box"><h3 style="margin:0 0 6px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3>${tree}</div>
-    <div class="box"><h3 style="margin:0 0 6px">Exemplaires au coffre <span class="dim small">${bank.length} · ${esc(SK[root].n)} seulement</span></h3>${bk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>`, { esc:() => back() });
+    <div class="box wsbox" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${jetRow('Jet de la source', R.c, r)}<p class="small dim" style="margin:6px 0 0">La source donne les dégâts de base ; ses évolutions et maîtrises s’y accrochent et sont gardées quand tu la remplaces.</p></div>
+    <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><div class="wtree">${tree}</div><p class="small dim" style="margin:10px 0 0">Le trait doré suit la voie choisie. Le cadre de chaque carré porte la couleur de sa rareté.</p></div>
+    <div class="box"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${baseBk ? '' : '0 · '}${esc(SK[root].n)} seulement</span></h3>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type. Les armes tombent après les victoires et sont partagées par toute l’écurie.</p>`}</div>${evBox}`, { esc:() => back() });
   ovc.querySelector('#wsback').addEventListener('click', () => back());
   ovc.querySelectorAll('[data-wrep]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.wrep, e = (st.wpn || [])[i]; if (!e || e.id !== root) return;
     st.wpn.splice(i, 1); wpnBank(b, id); b.wq = Object.assign({}, b.wq); b.wr = Object.assign({}, b.wr); b.wq[id] = e.q; b.wr[id] = e.r; save(); refresh(); weaponSource(b, id, back); toast(`🧬 ${SK[id].n} remplacée : ${RAR[e.q].n}, jet ${wJet(e.r)} % — l’ancienne est au coffre`); }));
+  ovc.querySelectorAll('[data-wev]').forEach(bt => bt.addEventListener('click', () => { const [i0, k] = bt.dataset.wev.split(':'), i = +i0, e = (st.wpn || [])[i]; if (!e || e.id !== wDup(k)) return;
+    st.wpn.splice(i, 1); const old = { id:wDup(k), q:weQ(b, k), r:Math.round(weR(b, k)*100)/100, u:Date.now() }; st.wpn.push(old);
+    b.we = Object.assign({}, b.we); b.we[k] = { q:e.q, r:e.r }; save(); refresh(); weaponSource(b, id, back); toast(`🧬 ${SK[k].n} remplacée : ${RAR[e.q].n}, jet ${wJet(e.r)} % — l’ancienne est au coffre`); }));
 }
 function weaponPick(b, titre, opts){
   return new Promise(res => {
@@ -1554,7 +1592,7 @@ function equipOpen(b, key){
   const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
   const row = (id, lv, q, act, jr) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + (jr != null ? ' · jet ' + wJet(jr) + ' %' : '') + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') + ' · 💥 ' + String(Math.round(wDps(b, id, q || 0, lv))) + ' DPS' : ''}</span>${act}</div>`;
   const note = x => { if (!hand) return ''; const need = handsOf(x.id), rest = hi.filter(w => w !== cur), left = rest.reduce((a, w) => a + handsOf(w), 0); return need + left > 2 ? ` <span class="small dim">(${rest.map(w => esc(SK[w].n)).join(', ')} part aussi au râtelier)</span>` : ''; };
-  const bankList = hand && !cur ? (st.wpn || []).map((e, i) => ({ e, i })).filter(x => okRace(raceOf(b), x.e.id)).sort((p, q) => wDm(q.e.id, q.e.q, q.e.r) - wDm(p.e.id, p.e.q, p.e.r)) : [];
+  const bankList = hand && !cur ? (st.wpn || []).map((e, i) => ({ e, i })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => wDm(q.e.id, q.e.q, q.e.r) - wDm(p.e.id, p.e.q, p.e.r)) : [];
   const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2; return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)} <span style="color:${RR.c}">${esc(RR.n)}</span></b><span class="dim small">jet ${wJet(e.r)} % · ${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Pas assez de mains libres"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre. Elles tombent après les victoires.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : 0, '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
@@ -2900,7 +2938,7 @@ function simulate(A, B){
     }
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
-  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -2925,7 +2963,7 @@ function simulate(A, B){
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
-    let stc = (W && W.stun || 0) + (w ? mfx(a.f, w, 'stun') : 0);
+    let stc = (w ? wxv(a.f, w, 'stun') : 0) + (w ? mfx(a.f, w, 'stun') : 0);
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
@@ -2940,7 +2978,7 @@ function simulate(A, B){
   }
   function hitPet(a, p, w){
     if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.01, 0.45)) return { r:'dodge' };
-    const crit = rnd() < 0.08 + critAg(a.s.agi) + (w && SK[w].crit || 0) + (w ? bst(a.f, 'wc') : 0);
+    const crit = rnd() < 0.08 + critAg(a.s.agi) + (w ? wxv(a.f, w, 'crit') : 0) + (w ? bst(a.f, 'wc') : 0);
     const dmg = Math.max(1, Math.round(base(a, w)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
     const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
     const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
@@ -3170,7 +3208,7 @@ function simulateMelee(TA, TB){
     }
   };
   const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
-  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -3194,7 +3232,7 @@ function simulateMelee(TA, TB){
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
-    let stc = (W && W.stun || 0) + (w ? mfx(a.f, w, 'stun') : 0);
+    let stc = (w ? wxv(a.f, w, 'stun') : 0) + (w ? mfx(a.f, w, 'stun') : 0);
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
@@ -6348,7 +6386,7 @@ function repair(x){
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(3, n); }
-    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = hasHands(b) ? cleanAr(b.ar, b.sk).filter(x => okRace(raceOf(b), x.id) || SK[x.id].dun) : []; if (!b.ar.length) delete b.ar; }
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); if (b.we) { const w2 = {}; for (const k of Object.keys(b.we)) { const e = b.we[k]; if (b.sk.includes(k) && SK[k] && SK[k].evo && e && Number.isFinite(e.q)) w2[k] = { q:clamp(Math.round(e.q), 0, 4), r:clamp(Number.isFinite(e.r) ? e.r : 0.5, 0, 1) }; } b.we = Object.keys(w2).length ? w2 : undefined; if (!b.we) delete b.we; } b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = hasHands(b) ? cleanAr(b.ar, b.sk).filter(x => okRace(raceOf(b), x.id) || SK[x.id].dun) : []; if (!b.ar.length) delete b.ar; }
     if (hasHands(b)) for (let g = 0; g < 20 && handsUsed(b) > 2; g++) { const w = weaponsEq(b).sort((x, y) => lvOf(b, x) - lvOf(b, y) || handsOf(x) - handsOf(y))[0]; if (!w) break; wStash(b, w); } // ancienne sauvegarde : trop d'armes pour deux mains, les moins hautes vont au râtelier
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
@@ -6380,7 +6418,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.290', b:'12/12 13:41' };
+const APP_VER = { v:'v1.291', b:'12/12 13:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7298,7 +7336,7 @@ function rulesHtml(){
       <li>🗡️ <b>Évolution des armes</b> : une arme au niveau maximum (3, ou 6 à deux mains) peut évoluer, à partir du niveau 10 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
-      <li><b>Jet des armes</b> : chaque arme a une qualité (rareté) <i>et</i> un <b>jet</b> de 0 à 100 %, qui fait varier ses dégâts de base de −8 % à +8 %. Le jet suit l’arme à travers ses niveaux et ses évolutions. Les armes tombent aussi après les victoires, dans un <b>coffre d’armes partagé</b> par toute l’écurie. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son jet, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées.</li>
+      <li><b>Jet des armes</b> : chaque arme a une qualité (rareté) <i>et</i> un <b>jet</b> de 0 à 100 %, qui fait varier ses dégâts de base de −8 % à +8 %. Le jet suit l’arme à travers ses niveaux et ses évolutions. Les armes tombent aussi après les victoires, dans un <b>coffre d’armes partagé</b> par toute l’écurie. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son jet, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; des évolutions tombent aussi au coffre et se remplacent dans l’arbre.</li>
       <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
       <li>↩️ <b>Annuler</b> sa dernière récompense : une fois par jour par cogneur, tant qu’il n’a pas recombattu.</li></ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
@@ -8873,7 +8911,7 @@ function pwrRate(b, L){
   finally { Math.random = orig; }
   return w/(PW_REF*PW_DRAW);
 }
-const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wr || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set]) : 0]);
+const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wr || 0, b.we || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set]) : 0]);
 const powerCached = b => PWR.get(pwrKey(b));
 function power(b){
   const key = pwrKey(b);
@@ -9363,7 +9401,7 @@ function resolveFight(b){
     stat('retires'); (st.stats.retLv ||= []).push(b.lvl); retire(b);
   }
   chapCheck();
-  let loot = null; if (!retired) { try { const wd = wpnDrop(b, foe, win); if (wd) { save(); toast(`🗡️ Butin : ${SK[wd.id].n} ${RAR[wd.q].n.toLowerCase()} (jet ${wJet(wd.r)} %) — dans le coffre d’armes`); } } catch (_) {} try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
+  let loot = null; if (!retired) { try { const wd = wpnDrop(b, foe, win); if (wd) { save(); toast(`🗡️ Butin : ${SK[wd.id].n}${SK[wd.id].evo ? ' (évolution)' : ''} ${RAR[wd.q].n.toLowerCase()} (jet ${wJet(wd.r)} %) — dans le coffre d’armes`); } } catch (_) {} try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(loot.set ? gsDropMsg(loot, b) : `🛡️ Butin : ${gearName(loot)} (${GRAR[gQ(loot)].n}, niv. ${loot.l}) — dans le coffre`); } }
   return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
@@ -9508,7 +9546,7 @@ function cardHtml(b, o, i){
 function wDps(b, w, q, lv){
   const c = Object.assign({}, b, { sk:b.sk.includes(w) ? b.sk : b.sk.concat(w), wq:Object.assign({}, b.wq, { [w]:q }), lv:Object.assign({}, b.lv, { [w]:lv }) }), E = eff(c), v = SK[w];
   const hit = 3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1);
-  const crit = Math.min(1, 0.08 + critAg(E.agi) + (v.crit || 0) + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
+  const crit = Math.min(1, 0.08 + critAg(E.agi) + wxv(c, w, 'crit') + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
   return hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm'))/(v.tempo*(1 - bst(c, 'wt')));
 }
 function wSheet(b, id, q, lv, ref, rq, rlv){
@@ -9583,7 +9621,7 @@ function cardHints(b, o){
 const hintsHtml = (b, o) => cardHints(b, o).map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('');
 const sageHtml = () => '';
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
-const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), wq:JSON.parse(JSON.stringify(b.wq || {})), wr:JSON.parse(JSON.stringify(b.wr || {})), gear:b.gear, pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
+const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), wq:JSON.parse(JSON.stringify(b.wq || {})), wr:JSON.parse(JSON.stringify(b.wr || {})), we:JSON.parse(JSON.stringify(b.we || {})), gear:b.gear, pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 function cardPw(b, o){ const c = potClone(b); apply(c, o); return power(c) - power(potClone(b)); }
 function potDelta(b, o){
   const c = potClone(b);
