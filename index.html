@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.264</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.265</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6209,10 +6209,10 @@ function statLine(r, b){
   return `<div class="rst" aria-hidden="true">${[['hp', '❤️'], ['str', '💪'], ['agi', '🐟'], ['spd', '👟'], ['mag', '🔮']].map(([k, i]) => { const v = Math.round(E[k] || 0), m = M ? M[k] || 0 : 0; return `<span class="${!M ? '' : v > m*1.1 + 1 ? 'hi' : v < m*0.9 - 1 ? 'lo' : ''}" title="${STATN[k]}${M ? ` : toi ${Math.round(m)}` : ''}">${i} ${v}</span>`; }).join('')}</div>`;
 }
 function matchNote(b, r){
-  const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'frappe plus fort', 'frappe moins fort'], ['mag', 'plus magique', 'moins magique'], ['hp', 'plus résistant', 'plus fragile']];
+  const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'plus de Force', 'moins de Force'], ['mag', 'plus de Magie', 'moins de Magie'], ['hp', 'plus résistant', 'plus fragile']];
   let best = null, bd = 0;
   for (const [k, up, dn] of T) { const d = (B[k] - A[k])/Math.max(1, A[k]); if (Math.abs(d) > Math.abs(bd)) { bd = d; best = d > 0 ? up : dn; } }
-  return Math.abs(bd) < 0.12 ? 'à ta mesure' : best.replace('frappe ', '') + ' que toi';
+  return Math.abs(bd) < 0.12 ? 'à ta mesure' : best + ' que toi';
 }
 // couleur du niveau d'un adversaire selon l'écart avec le cogneur : vert = plus faible, or = égal, orange puis rouge = plus fort
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
@@ -6277,7 +6277,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.264', b:'12/12 11:01' };
+const APP_VER = { v:'v1.265', b:'12/12 11:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
