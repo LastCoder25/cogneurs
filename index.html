@@ -956,7 +956,7 @@ body.fich .hpills{right:4px;top:4px}
   body.calm .gearb[aria-expanded=true],body.fich .gearb[aria-expanded=true]{background:#4a3322;border-color:var(--dim)}
   body.calm .bar,body.fich .bar{display:none}
   body.barop.calm .bar,body.barop.fich .bar{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;position:absolute;left:auto;right:56px;top:auto;bottom:6px;padding:4px;gap:4px;background:rgba(26,15,10,.96);border:2px solid var(--line);border-radius:14px;z-index:6}
-  body.calm .bar>.hint,body.calm .bar>.grow,body.calm .bar>#skip,body.calm .bar>#apstop,body.fich .bar>.hint,body.fich .bar>.grow,body.fich .bar>#skip,body.fich .bar>#apstop{display:none}
+  body.calm .bar>.hint,body.calm .bar>.grow,body.calm .bar>#skip,body.calm .bar>#apstop,body.calm .bar>#apall,body.fich .bar>.hint,body.fich .bar>.grow,body.fich .bar>#skip,body.fich .bar>#apstop{display:none}
   body.calm .bar button,body.fich .bar button{min-width:44px;min-height:44px;width:auto;padding:0 8px}
   body.calm .bar button::after,body.fich .bar button::after{inset:0}
   body.calm .bar button.lk::after,body.fich .bar button.lk::after{content:"🔒";position:static;inset:auto;font-size:10px;margin-left:2px;vertical-align:super}
@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.267</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.268</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1243,6 +1243,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
         <button type="button" id="spd" aria-label="Vitesse des combats ×1" title="Vitesse des combats (touche V)">×1</button>
         <button type="button" id="skip" disabled title="Passe l’animation du combat (Espace) : disponible pendant un combat">Passer</button>
         <button type="button" id="apstop" hidden title="Arrêter la série après ce combat">⏹ Arrêter</button>
+        <button type="button" id="apall" hidden title="Passe toute la série : les combats restants se jouent sans animation, puis le bilan s’affiche">⏭ Passer la série</button>
         <button type="button" id="snd" class="snd" aria-pressed="true" aria-label="Son" title="Son et vibrations">🔊</button>
       </div>
       <button type="button" class="gearb" id="gear" aria-label="Réglages de l’arène : zoom, son, vitesse" aria-expanded="false" aria-controls="bar" title="Réglages">⚙</button>
@@ -5918,7 +5919,7 @@ const kfastU = () => typeof skipNow !== 'undefined' && (skipNow || speed >= 4);
 // ================== JEU ==================
 const $ = q => document.querySelector(q);
 const ovEl = $('#ov'), ovc = $('#ovc');
-const hint = $('#hint'), skipBtn = $('#skip'), apStopB = $('#apstop'), stableEl = $('#stable'), tkEl = $('#tk'), tabsEl = $('#tabs'), bodyEl = $('#tabbody'), toastEl = $('#toast');
+const hint = $('#hint'), skipBtn = $('#skip'), apStopB = $('#apstop'), apAllB = $('#apall'), stableEl = $('#stable'), tkEl = $('#tk'), tabsEl = $('#tabs'), bodyEl = $('#tabbody'), toastEl = $('#toast');
 const FIGHTS = 6, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
 // REMISE À ZÉRO À DISTANCE : pour faire repartir tous les joueurs de zéro, augmente RESET_EPOCH de 1 puis publie. À sa prochaine ouverture sur cette version, chaque appareil dont la sauvegarde porte un numéro plus bas la met de côté (clé « -avant-reset ») et démarre une partie neuve ; les anciens codes de sauvegarde sont refusés. 0 = aucune remise à zéro.
 const RESET_EPOCH = 0;
@@ -6107,7 +6108,8 @@ function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
   document.addEventListener('keydown', onk, true); const bt = el.querySelector('.wgo'); bt.addEventListener('click', close); bt.focus({ preventScroll:true });
 }
 // réglages « automatiques » : sans effet tant que la fonction n'est pas débloquée
-const aSkip = () => false, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
+let apSkipAll = false; // « Passer la série » : les combats restants se jouent sans animation
+const aSkip = () => apSkipAll, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
 const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : 2; // ×2 dès le départ
 const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd : 1);
@@ -6277,7 +6279,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.267', b:'12/12 11:18' };
+const APP_VER = { v:'v1.268', b:'12/12 11:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6392,6 +6394,7 @@ document.addEventListener('click', e => { // détail d'une carte du cogneur dans
   t.classList.add('on'); const lt = canUp(id) ? lvText(id, L) : '';
   det.innerHTML = `<b style="color:${RAR[rarOf(id)].c}">${esc(v.n)}</b> <span class="dim">· ${RAR[rarOf(id)].n}${L > 1 ? ` · niv. ${L}` : ''}</span><br>${esc(v.d)}${lt ? `<br><span class="dim">${esc(lt)}</span>` : ''}`; det.hidden = false;
 });
+apAllB.addEventListener('click', () => { if (!unl('skip')) return lockToast(unlLv('skip')); apSkipAll = true; apAllB.disabled = true; skipNow = true; speed = 14; stat('skips'); });
 apStopB.addEventListener('click', () => { apStopReq = true; apStopB.disabled = true; hint.textContent = 'Arrêt après ce combat…'; });
 const autoSkipBtn = () => '';
 // ---------- rappels : notification quand un jeton est rechargé (le jeu doit rester ouvert) ----------
@@ -9091,7 +9094,7 @@ async function playAll(list, keep){
   if (busy) return; const mode = st.apMode || 'xp'; if (!keep) { apPicked.clear(); rtStat = null; }
   list = list.filter(x => x.fights > 0 && !x.pending && !apBlocked(x)); apBack = null;
   if (!list.length) { apLast = { rec:new Map(), k:0 }; return apBilan(); }
-  closeOv(); apRun = true; apStopReq = false; apStopB.hidden = false; apStopB.disabled = false;
+  closeOv(); apRun = true; apStopReq = false; apSkipAll = false; apStopB.hidden = false; apStopB.disabled = false; apAllB.hidden = !unl('skip'); apAllB.disabled = false;
   const tot = list.reduce((n, x) => n + x.fights, 0); let k = 0; const rec = new Map(); let aborted = false;
   try { for (const b of list) {
     if (apStopReq || aborted) break;
@@ -9111,7 +9114,7 @@ async function playAll(list, keep){
     if (b.pending && !R.stop) R.stop = 'niveau gagné : récompense à choisir';
     else if (R.auto && !R.stop) R.stop = '';
   } } catch (err) { console.error(err); aborted = true; }
-  finally { apRun = false; apStopB.hidden = true; setStep(null); skipBtn.disabled = true; busy = false; save(); refresh(); idle(); }
+  finally { apRun = false; apSkipAll = false; apStopB.hidden = true; apAllB.hidden = true; setStep(null); skipBtn.disabled = true; busy = false; save(); refresh(); idle(); }
   if (aborted) return;
   apLast = { rec, k }; apBilan();
 }
