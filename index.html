@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.241</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.242</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1471,10 +1471,24 @@ function equipHtml(b){
   if (hum) { const two = hi.find(k => handsOf(k) === 2);
     h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
-  const nstore = ar.length + kn.length;
+  const gs = Object.keys(GSLOT).map(k => { const it = b.gear && b.gear[k]; return `<button type="button" class="eqs${it ? '' : ' empty'}" data-eq="g:${k}" aria-label="${GSLOT[k][0]} : ${it ? esc(gearName(it)) : 'vide'}"><span class="eql">${GSLOT[k][0]}</span><span class="eqi" aria-hidden="true">${it ? GSLOT[k][1] : '＋'}</span><span class="eqn"${it ? ` style="color:${RAR[it.q || 0].c}"` : ''}>${it ? esc(gearName(it)) : 'vide'}</span>${it ? `<span class="eqv">niv. ${it.l}</span>` : ''}</button>`; }).join('');
+  h += gs;
+  const nstore = ar.length + kn.length + (st.gear || []).length;
   return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p></div>`;
 }
+function gearOpen(b, slot){
+  const cur = b.gear && b.gear[slot], pool = (st.gear || []).filter(x => x.s === slot).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
+  const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
+  openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${GSLOT[slot][0]}</h2></div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">${gearHtml(cur)}<button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de l’écurie <span class="dim small">${pool.length}</span></h3><p class="small dim" style="margin:0 0 6px">Les pièces sont communes à toute l’écurie et gardées à la réincarnation. Elles s’obtiennent après des victoires. Elles n’apparaissent jamais sur le cogneur.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
+  ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
+  const done = () => { save(); closeOv(); refresh(); };
+  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { (st.gear ||= []).push(cur); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
+  ovc.querySelectorAll('[data-geq]').forEach(bt => bt.addEventListener('click', () => { const it = pool[+bt.dataset.geq]; if (!it || !gearOk(b, it)) return; st.gear = st.gear.filter(x => x !== it); if (cur) st.gear.push(cur); (b.gear ||= {})[slot] = it; done(); }));
+}
 function equipOpen(b, key){
+  if (key.startsWith('g:')) return gearOpen(b, key.slice(2));
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
   const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
   const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
@@ -2449,6 +2463,28 @@ function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6
   if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
   do id = wpick(0, rc); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
+// ---------- Équipement de protection : casque, armure, jambières, bottes (jamais dessinés à l'écran) ----------
+// Une pièce a un emplacement, une famille (rempart = défense, brute = attaque, fuyard = agilité), une rareté (0 à 4) et un niveau.
+// Elle n'ajoute que des caractéristiques : le moteur de combat n'a donc rien à savoir de l'équipement.
+const GSLOT = { head:['Casque', '⛑️'], chest:['Armure', '🦺'], legs:['Jambières', '👖'], feet:['Bottes', '🥾'] };
+const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.7, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } } };
+const GSLW = { head:1, chest:1.4, legs:1.1, feet:0.9 }, GKEY = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
+const gearBud = it => (0.8 + 0.04*(it.l || 1))*(1 + 0.3*(it.q || 0))*(GSLW[it.s] || 1);
+function gearStats(it){ const o = {}, B = gearBud(it), F = GFAM[it.f] || GFAM.rem; for (const k in F.s) o[k] = Math.max(1, Math.round(B*F.s[k]))*(k === 'hp' ? 6 : 1); return o; }
+const gearName = it => `${GSLOT[it.s][0]} ${GFAM[it.f].n}`;
+const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
+const gearOk = (b, it) => (b.lvl || 1) >= Math.max(1, (it.l || 1) - 2);
+const gearTxt = it => { const g = gearStats(it); return Object.keys(g).map(k => `+${g[k]} ${GKEY[k]}`).join(', '); };
+const gearHtml = it => `<span style="color:${RAR[it.q || 0].c}"><b>${GSLOT[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(RAR[it.q || 0].n)} · niv. ${it.l} · ${gearTxt(it)}</span>`;
+// butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre commun de l'écurie
+function gearDrop(b, foe, win){
+  if (!win || !st.roster.includes(b)) return null;
+  const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.06 + 0.002*Math.min(L, 50)) return null;
+  let q = 0; const r = rnd(), qb = Math.min(0.15, L/400); if (r < 0.015 + qb*0.2) q = 4; else if (r < 0.07 + qb*0.5) q = 3; else if (r < 0.2 + qb) q = 2; else if (r < 0.5) q = 1;
+  const it = { s:pick(Object.keys(GSLOT)), f:pick(Object.keys(GFAM)), q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e4).toString(36) };
+  (st.gear ||= []).push(it); if (st.gear.length > 40) { const i = st.gear.findIndex(x => (x.q || 0) === Math.min(...st.gear.map(y => y.q || 0))); st.gear.splice(i, 1); }
+  return it;
+}
 function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
   const P = {}; for (const k of STATK) { const v = k === 'mag' && b.mag == null ? b.str : b[k]; P[k] = { base:v, total:v, parts:[] }; }
@@ -2468,6 +2504,7 @@ function statParts(b){
   }
   for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = (1 + 0.5*(bl(id) - 1))*DUNSB; for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
   if (b.rk) for (const id of b.sk) { const c = gCat(id), pk = c && gPicks(b, id); if (!pk) continue; if (c === 'w' && SK[id].prof) { for (let i = 0; i < pk.length; i++) { const e = wmEff(id, i, pk[i]); if (e && e.st) for (const k in e.st) add(k, id, Math.max(1, Math.round(e.st[k]*mastSc(b)))); } continue; } const sc = mastSc(b), q1 = Math.max(1, Math.round(sc)); for (const ch of pk) { if (ch === 'a') { if (c === 'p' || c === 'u') add('hp', id, Math.round(12*sc)); } else if (c === 's') { add('mag', id, q1); add('spd', id, q1); } else if (c === 'p') { add('str', id, q1); add('agi', id, q1); } else if (c === 'u') { add('str', id, q1); add('mag', id, q1); } else { add('str', id, q1); add('spd', id, q1); } } }
+  for (const it of gearOf(b)) { const g = gearStats(it); for (const k in g) add(k, 'g:' + it.s, g[k]); }
   return P;
 }
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
@@ -6183,7 +6220,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.241', b:'12/12 09:27' };
+const APP_VER = { v:'v1.242', b:'12/12 09:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6823,7 +6860,7 @@ function skCalc(b, id){
     const m = before*f, mn = k === 'hp' ? Math.max(before + min, Math.round(m)) : Math.max(before + min, Math.ceil(m));
     const rd = k === 'hp' ? Math.round(m) : Math.ceil(m);
     L.push([label, `${before} × ${n(f)} = ${n(m)}${before + min > rd ? `, mais au moins +${min}` : rd !== m ? ', arrondi au-dessus' : ''}`, `${before} → ${mn}`], ['Bonus', '', `+${mn - before}`]);
-    if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id] ? SK[q.id].n : 'race ' + RACES[q.id].n}`).join('')}`, `= ${P[k].total}`]);
+    if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id] ? SK[q.id].n : /^g:/.test(q.id) ? GSLOT[q.id.slice(2)][0] : 'race ' + RACES[q.id].n}`).join('')}`, `= ${P[k].total}`]);
   };
   switch (id) {
     case 'hercule': up('str', 'Force', 2); break;
@@ -7095,6 +7132,7 @@ function rulesHtml(){
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
+      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). Elles n’apparaissent jamais sur le cogneur.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa vie précédente, chaque victoire utile lui rapporte <b>+1 XP</b> (+2 dès la 2ᵉ réincarnation).</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
       <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
@@ -9063,7 +9101,8 @@ function resolveFight(b){
     stat('retires'); (st.stats.retLv ||= []).push(b.lvl); retire(b);
   }
   chapCheck();
-  return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr };
+  let loot = null; if (!retired) { try { loot = gearDrop(b, foe, win); } catch (_) {} if (loot) { save(); toast(`🛡️ Butin : ${gearName(loot)} (${RAR[loot.q].n}, niv. ${loot.l}) — dans le coffre`); } }
+  return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
 function farewellFx(b){
