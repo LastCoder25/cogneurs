@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.337</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.338</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1401,7 +1401,7 @@ const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
 // Courbe de rareté selon le niveau (la même pour l'équipement, les cartes, les armes et les familiers) : le niveau 1 voit surtout du commun ; le commun disparaît vers le niveau 50, le peu commun s'amenuise, le rare, l'épique et le légendaire gagnent du poids
 const rarW = L => [100*Math.max(0, 1 - L/50), 40*Math.max(0.1, 1 - L/80), 14*(1 + L/40), 4*(1 + L/20), 1.5*(1 + L/15)];
 let RL = 0; // niveau du cogneur pendant un tirage (0 = pas de courbe : donjons, boutique…)
-const rarF = i => RL ? rarW(RL)[i]/rarW(0)[i] : 1;
+const rarF = i => RL ? ((i === 4 && RL < 12) || (i === 3 && RL < 6) ? 0 : rarW(RL)[i]/rarW(0)[i]) : 1; // pas d'épique avant le niveau 6 ni de légendaire avant le 12
 // Récompenses de maître : n'entrent dans les tirages qu'à partir du niveau d'entraîneur 7
 const MSK = new Set(['cri','sang','second','brise']);
 let MON = false;
@@ -3212,7 +3212,7 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const weapon = x => { let ws = wpool(x); if (has(x,'poings')) { const fd = U(x,'poings'); ws = ws.filter(q => wDmg(x.f, q)*(has(x,'maitre') ? U(x,'maitre') : 1) > fd); } const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -3482,7 +3482,7 @@ function simulateMelee(TA, TB){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const weapon = x => { let ws = wpool(x); if (has(x,'poings')) { const fd = U(x,'poings'); ws = ws.filter(q => wDmg(x.f, q)*(has(x,'maitre') ? U(x,'maitre') : 1) > fd); } const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -6699,7 +6699,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.337', b:'12/12 19:50' };
+const APP_VER = { v:'v1.338', b:'12/12 20:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
