@@ -265,6 +265,7 @@ button.chip[aria-expanded="true"]{background:#3a2618;outline:2px solid var(--gol
 .offer{text-align:left;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;min-height:170px;width:100%;border-radius:14px;animation:deal .5s cubic-bezier(.2,1.4,.4,1) both}
 .offer:nth-child(2){animation-delay:.12s}.offer:nth-child(3){animation-delay:.24s}
 .offer .k{font-size:13px;font-weight:800;color:var(--dim)}.opill{display:flex;align-items:center;gap:10px;align-self:center;max-width:100%;padding:6px 16px 6px 10px;border:2px solid var(--rc,var(--line));border-radius:999px;background:rgba(0,0,0,.28)}.opill .oi{font-size:30px;line-height:1}.opill .ot{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
+.offer{position:relative;padding-top:24px}.pwb{position:absolute;top:-11px;right:12px;z-index:2;pointer-events:none;font:400 20px/1 "Luckiest Guy",Impact,sans-serif;letter-spacing:.02em;padding:5px 12px 4px;border-radius:999px;border:2px solid #0008;box-shadow:0 2px 6px #0006;background:#2b8a3e;color:#fff}.pwb.down{background:#b83a2e}.pwb.eq,.pwb.wait{background:#4a4036;color:#e6d9c2;font-size:17px}
 .offer .n{font:400 26px/1.05 "Luckiest Guy",Impact,sans-serif;letter-spacing:.01em}
 .wst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px 10px;font-size:14px;background:#0003;border-radius:8px;padding:6px 8px;width:100%}.wst .wr{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.wst .wl{opacity:.75;white-space:nowrap}.wst b{font-weight:800;margin-left:auto;text-align:right}.wst small{font-weight:700}.wst .up{color:var(--ok)}.wst .down{color:var(--hit)}
 .eff{font-size:14px;font-weight:700;background:#0003;border-radius:8px;padding:4px 8px}.eff b{font-weight:800}.eff .up{color:var(--ok)}.eff .down{color:var(--hit)}
@@ -1229,7 +1230,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.280</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.281</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6289,7 +6290,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.280', b:'12/12 12:22' };
+const APP_VER = { v:'v1.281', b:'12/12 12:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8640,9 +8641,10 @@ function fusePot(b, x){
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
-const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] ? pwHtml(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] ? pwBadge(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; };
 const pwHtml = d => d == null ? '' : Math.abs(d) < 4 ? `<span class="pdl" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">＝ ⚡ Puissance inchangée</span>` : `<span class="pdl ${d > 0 ? 'up' : 'down'}" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">${d > 0 ? '▲' : '▼'} ⚡ Puissance ${d > 0 ? '+' : ''}${d}</span>`;
+const pwBadge = d => d == null ? '' : Math.abs(d) < 4 ? `<span class="pwb eq" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ≈ 0</span>` : `<span class="pwb ${d > 0 ? 'up' : 'down'}" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
 const fusePdNow = (b, x) => pwHtml(fusePot(b, x));
 function forgeLine(x, i, locked){
   const b = st.roster[i], FL = domLv('for');
@@ -9397,10 +9399,10 @@ function wNote(b, o){
 }
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null;
-  const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; })();
-  return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}><button type="button" class="ob">
+  const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwb wait" id="${id}" title="Effet de la carte sur ta puissance">⚡ …</span>`; })();
+  return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
     <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
-    <span class="evw">${cardEffect(b, o)}${pd}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
+    <span class="evw">${cardEffect(b, o)}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
 // DPS : dégâts moyens par unité de temps avec cette arme, pour CE cogneur (force, critiques, bonus d'arme, maîtrise). Sans compter les esquives ni les parades de l'adversaire.
