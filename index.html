@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.278</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.279</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6288,7 +6288,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.278', b:'12/12 12:17' };
+const APP_VER = { v:'v1.279', b:'12/12 12:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7849,7 +7849,7 @@ function fightLogHtml(b){
   const grp = [['Adversaire plus faible', h => h.o < h.l], ['Même niveau', h => h.o === h.l], ['Plus fort de 1', h => h.o === h.l + 1], ['Plus fort de 2 ou plus', h => h.o >= h.l + 2]]
     .map(([t, f]) => { const L = H.filter(f), w = L.filter(h => h.w).length; return L.length ? `<tr><td>${t}</td><td>${L.length}</td><td><b>${pc(w, L.length)}</b></td></tr>` : ''; }).join('');
   const C = H.filter(h => h.p != null), cw = C.filter(h => h.w).length, ce = C.reduce((a, h) => a + h.p/100, 0), d = cw - ce;
-  const luck = C.length >= 10 ? `<p class="small fhluck">Combats classés : <b>${cw} victoires</b> pour <b>${fr(ce, 1)}</b> attendues d’après les chances affichées : ${Math.abs(d) < Math.max(1.5, 0.08*C.length) ? gx(b, 'il', 'elle') + ' fait à peu près ce qu’on attend ' + gx(b, 'de lui', 'd’elle') + '.' : d > 0 ? `<b class="win">${gx(b, 'il', 'elle')} fait mieux que prévu</b> (+${fr(d, 1)}).` : `<b class="loss">${gx(b, 'il', 'elle')} fait moins bien que prévu</b> (−${fr(Math.abs(d), 1)}).`}</p>` : '';
+  const luck = '' && C.length >= 10 ? `<p class="small fhluck">Combats classés : <b>${cw} victoires</b> pour <b>${fr(ce, 1)}</b> attendues d’après les chances affichées : ${Math.abs(d) < Math.max(1.5, 0.08*C.length) ? gx(b, 'il', 'elle') + ' fait à peu près ce qu’on attend ' + gx(b, 'de lui', 'd’elle') + '.' : d > 0 ? `<b class="win">${gx(b, 'il', 'elle')} fait mieux que prévu</b> (+${fr(d, 1)}).` : `<b class="loss">${gx(b, 'il', 'elle')} fait moins bien que prévu</b> (−${fr(Math.abs(d), 1)}).`}</p>` : '';
   const T = H.filter(h => h.k === 't'), tw = T.filter(h => h.w).length;
   const last = H.slice(0, 12), rest = H.slice(12);
   return `<div class="hist fhist"><h3>Historique des combats <span class="dim small">${H.length}${H.length >= FHMAX ? ' derniers' : ''} combat${H.length > 1 ? 's' : ''} · ${pc(H.filter(h => h.w).length, H.length)} de victoires</span></h3>
@@ -8400,7 +8400,7 @@ function towerFoe(b, F){
 function twAsk(b, F, ren, foe){
   return new Promise(res => {
     openOv(`<div class="row sp"><span class="res win" id="ovt">Étage ${F} franchi !</span><span class="dim small">🗼 La Tour</span></div>
-      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. <b>+${ren} Renommée</b>.<br>Prochain étage : environ ${Math.round(twP(F + 1)*100)} % de chances${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
+      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. <b>+${ren} Renommée</b>.<br>Prochain étage : le ${F + 1}ᵉ${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
       <div class="row tsticky"><button class="go" type="button" id="twgo">⬆️ Monter à l’étage ${F + 1}</button><button type="button" id="twstop">🚪 S’arrêter ici</button></div>`, { esc:() => { closeOv(); res(false); } });
     ovc.querySelector('#twgo').addEventListener('click', () => { closeOv(); res(true); });
     ovc.querySelector('#twstop').addEventListener('click', () => { closeOv(); res(false); });
