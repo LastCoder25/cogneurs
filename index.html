@@ -1236,7 +1236,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.287</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.288</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2480,7 +2480,7 @@ function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6
 // Une pièce a un emplacement, une famille (rempart = défense, brute = attaque, fuyard = agilité), une rareté (0 à 4) et un niveau.
 // Elle n'ajoute que des caractéristiques : le moteur de combat n'a donc rien à savoir de l'équipement.
 const GSLOT = { head:['Casque', '⛑️'], chest:['Armure', '🦺'], legs:['Jambières', '👖'], feet:['Bottes', '🥾'] };
-const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.7, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } } };
+const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } } };
 const GFAM3 = ['rem', 'bru', 'fuy'];
 // Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
 const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
@@ -2489,9 +2489,9 @@ const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
 // Brute = dégâts, Défense = PV / parade / esquive, Arcane = sorts et familiers.
 const GSTY = {
   bru:{ f:'bru', b:[{ str:.06, w:.04 }, { str:.12, w:.08, wc:.04 }, { str:.18, w:.12, wc:.08, wt:.05 }] },
-  rem:{ f:'rem', b:[{ hp:.05, parry:.02 }, { hp:.1, agi:.04, parry:.04, dodge:.02 }, { hp:.14, agi:.06, parry:.06, dodge:.03 }] },
+  rem:{ f:'rem', b:[{ hp:.04, parry:.02 }, { hp:.08, agi:.04, parry:.04, dodge:.02 }, { hp:.12, agi:.05, parry:.05, dodge:.03 }] },
   omb:{ f:'fuy', b:[{ agi:.06, spd:.06, dodge:.02 }, { agi:.12, spd:.12, dodge:.04 }, { agi:.18, spd:.18, str:.06, dodge:.06 }] },
-  arc:{ f:'arc', b:[{ mag:.08, s:.07 }, { mag:.16, s:.14, p:.07 }, { mag:.24, s:.21, p:.14, sd:.15 }] } };
+  arc:{ f:'arc', b:[{ mag:.09, s:.08 }, { mag:.18, s:.16, p:.08 }, { mag:.27, s:.24, p:.16, sd:.18 }] } };
 const GSTYN = { bru:'Brute', rem:'Défense', omb:'Défense', arc:'Arcane' };
 const GSETS = {};
 [[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc']]],
@@ -6319,7 +6319,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.287', b:'12/12 12:46' };
+const APP_VER = { v:'v1.288', b:'12/12 12:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
