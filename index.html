@@ -475,6 +475,11 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .lvic{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px}.ci{position:relative;width:38px;height:38px;border-radius:10px;background:#2a1c15;border:2px solid var(--rc,var(--line));font-size:20px;line-height:1;padding:0;cursor:pointer;color:inherit}.ci.on{background:#4a3320;box-shadow:0 0 0 2px var(--rc,var(--gold))}.ci i{position:absolute;right:-3px;bottom:-3px;background:var(--gold);color:#2a1c15;font-size:10px;font-weight:900;font-style:normal;border-radius:8px;padding:0 4px;line-height:14px}.lvid{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .lvcur{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px dashed var(--line)}
 .dunf{display:flex;flex-direction:column;gap:3px;min-width:0}.dunf .tch{flex:1}.dlv{display:flex;gap:3px}.dlv[role="group"]{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.lvcur.big{display:flex;flex-direction:column;gap:3px;border:2px solid var(--rc,var(--gold));border-left-width:6px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,#241810),#241810 65%);padding:8px 12px;margin:0 0 10px}.lvcur.big summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer}.lvcur.big summary::-webkit-details-marker{display:none}.lvcur.big .lvch{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.lvcur.big .chev{margin-left:auto}.lvcur.big details[open] .chev{transform:rotate(90deg)}.lvcur.big .skmod{padding:6px 0 4px}.lvcur.big .skmod>strong,.lvcur.big .skmod>.bt-r{display:none}
+.gset{margin:8px 0 2px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--gc) 55%,transparent);border-left:4px solid var(--gc);border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 14%,transparent),rgba(0,0,0,.18) 80%)}
+.gsh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:14px}.gsh b{color:var(--gc)}.gsy{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--gc) 22%,#0008);color:var(--gc);border:1px solid color-mix(in srgb,var(--gc) 60%,transparent)}
+.gst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.gst li{display:flex;align-items:flex-start;gap:8px;opacity:.72;font-size:13px;line-height:1.3}.gst li.on{opacity:1}
+.gsn{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 15px/1 "Luckiest Guy",Impact,sans-serif;background:#0006;border:2px solid #fff3;color:var(--dim)}.gst li.on .gsn{background:#2b8a3e;border-color:#7dff9a;color:#fff}
+.gsx{display:flex;flex-wrap:wrap;gap:3px 5px}.gsx i{font-style:normal;font-weight:700;padding:1px 7px;border-radius:999px;background:#0004;border:1px solid #fff1}.gst li.on .gsx i{border-color:#7dff9a66;color:#cfffd9}
 .dlv{gap:6px}.dl{min-width:44px;min-height:44px}#dunhide{width:24px;height:24px}#dinfo{min-width:44px;min-height:44px}.dl.lk{opacity:.65;border-style:dashed}.dl{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-height:38px}.dl .dq{font-style:normal;font-size:9px;font-weight:700;opacity:.75}.dl.on .dq{opacity:.9}.dl{flex:1;min-height:44px;padding:0;border-radius:8px;background:#2a1c15;border:1.5px solid var(--line);color:inherit;font:inherit;font-weight:900;font-size:13px;cursor:pointer}.dl.on{border-color:var(--gold);background:#4a3320;color:var(--gold)}.dl:disabled{opacity:.35;cursor:default}
 .tchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.tch b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tch{min-width:0}
 .tch{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:44px;padding:5px 12px;border-radius:12px;background:#2a1c15;border:2px solid var(--gold);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -1231,7 +1236,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.286</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.287</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2484,9 +2489,9 @@ const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
 // Brute = dégâts, Défense = PV / parade / esquive, Arcane = sorts et familiers.
 const GSTY = {
   bru:{ f:'bru', b:[{ str:.06, w:.04 }, { str:.12, w:.08, wc:.04 }, { str:.18, w:.12, wc:.08, wt:.05 }] },
-  rem:{ f:'rem', b:[{ hp:.08, parry:.04 }, { hp:.15, agi:.05, parry:.07, dodge:.03 }, { hp:.22, agi:.08, parry:.1, dodge:.05 }] },
-  omb:{ f:'fuy', b:[{ agi:.06, spd:.06, dodge:.03 }, { agi:.12, spd:.12, dodge:.05 }, { agi:.18, spd:.18, str:.06, dodge:.08 }] },
-  arc:{ f:'arc', b:[{ mag:.06, s:.05 }, { mag:.12, s:.1, p:.05 }, { mag:.18, s:.15, p:.1, sd:.1 }] } };
+  rem:{ f:'rem', b:[{ hp:.05, parry:.02 }, { hp:.1, agi:.04, parry:.04, dodge:.02 }, { hp:.14, agi:.06, parry:.06, dodge:.03 }] },
+  omb:{ f:'fuy', b:[{ agi:.06, spd:.06, dodge:.02 }, { agi:.12, spd:.12, dodge:.04 }, { agi:.18, spd:.18, str:.06, dodge:.06 }] },
+  arc:{ f:'arc', b:[{ mag:.08, s:.07 }, { mag:.16, s:.14, p:.07 }, { mag:.24, s:.21, p:.14, sd:.15 }] } };
 const GSTYN = { bru:'Brute', rem:'Défense', omb:'Défense', arc:'Arcane' };
 const GSETS = {};
 [[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc']]],
@@ -2518,7 +2523,10 @@ const gsTxt = (o) => Object.keys(o).map(k => `+${Math.round(o[k]*100)} % ${GBK[k
 function gearSets(b){ const c = {}; for (const it of gearOf(b)) if (it.set) c[it.set] = (c[it.set] || 0) + 1; return Object.keys(c).map(k => ({ k, n:c[k], tier:c[k] >= 2 ? c[k] - 1 : 0 })).filter(x => x.tier > 0); }
 const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= i + 2 ? '#7dff9a' : 'inherit'};opacity:${n >= i + 2 ? 1 : .75}">(${i + 2}) ${gsTxt(o)}</span>`).join(' · ');
 const gearTxt = it => { const g = gearStats(it); return Object.keys(g).map(k => `+${g[k]} ${GKEY[k]}`).join(', '); };
-const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GSLOT[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? `<br><span class="small">Panoplie ${esc(GSETS[it.set].n)} <b>(${GSTYN[GSETS[it.set].sty]})</b> : ${gsLines(it.set, (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length)}</span>` : ''}`;
+const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GSLOT[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
+const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#5aa9ff', arc:'#c28bff' };
+function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty];
+  return `<div class="gset" style="--gc:${c}"><div class="gsh"><b>🛡️ Panoplie ${esc(G.n)}</b><span class="gsy">${GSTYN[G.sty]}</span></div><ul class="gst">${G.b.map((o, q) => `<li class="${n >= q + 2 ? 'on' : ''}"><span class="gsn">${q + 2}</span><span class="gsx">${gsTxt(o).split(', ').map(t => `<i>${t}</i>`).join('')}</span></li>`).join('')}</ul></div>`; }
 // butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre commun de l'écurie
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
@@ -6311,7 +6319,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.286', b:'12/12 12:44' };
+const APP_VER = { v:'v1.287', b:'12/12 12:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
