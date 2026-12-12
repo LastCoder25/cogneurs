@@ -50,6 +50,7 @@ h3{font:800 16px/1.25 Nunito,sans-serif;margin:0}
 .main{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,36vw,540px);gap:10px;min-height:0}
 .stage{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#140c08}
 .view{position:relative;flex:1;min-height:0}
+.pwrb{position:absolute;z-index:3;left:8px;bottom:8px;display:flex;align-items:baseline;gap:6px;padding:5px 12px 5px 9px;border-radius:12px;background:linear-gradient(180deg,rgba(40,26,14,.9),rgba(20,12,8,.92));border:2px solid var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.6),0 0 14px rgba(242,179,61,.25);color:#fff3d6;pointer-events:none;line-height:1}.pwrb i{font-style:normal;font-size:18px;filter:drop-shadow(0 0 4px #f2b33d)}.pwrb small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#e8c98a;font-weight:700}.pwrb b{font-size:26px;font-weight:900;color:#ffd36b;text-shadow:0 1px 0 #6b3d00,0 0 10px rgba(255,190,60,.45);font-variant-numeric:tabular-nums}body.fighting .pwrb,body.nob .pwrb{display:none}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--panel);border-top:2px solid var(--line)}
 .bar .grow{flex:1}
@@ -1267,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.327</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.329</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1275,7 +1276,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
     <section class="stage" aria-label="Arène">
       <div class="xbar" id="xbar" hidden><button type="button" id="xlist" title="Fermer la fenêtre du cogneur">✕ <span>Fermer · retour aux cogneurs</span></button></div>
       <div class="tstep" id="tstep" aria-live="polite" hidden></div>
-      <div class="view"><canvas id="cv" role="img" aria-label="Arène"></canvas><div class="toast" id="toast" hidden></div><button type="button" class="hbtn" id="fbtn" aria-label="Ouvrir la fiche du cogneur" hidden>Fiche <span aria-hidden="true">›</span></button><div class="hnav" id="hnav" hidden><button type="button" id="fprev" aria-label="Cogneur précédent" title="Cogneur précédent">‹</button><button type="button" id="fnext" aria-label="Cogneur suivant" title="Cogneur suivant">›</button></div></div>
+      <div class="view"><canvas id="cv" role="img" aria-label="Arène"></canvas><div class="toast" id="toast" hidden></div><div class="pwrb" id="pwrb" hidden aria-live="polite"></div><button type="button" class="hbtn" id="fbtn" aria-label="Ouvrir la fiche du cogneur" hidden>Fiche <span aria-hidden="true">›</span></button><div class="hnav" id="hnav" hidden><button type="button" id="fprev" aria-label="Cogneur précédent" title="Cogneur précédent">‹</button><button type="button" id="fnext" aria-label="Cogneur suivant" title="Cogneur suivant">›</button></div></div>
       <div class="bar" id="bar">
         <span class="hint" id="hint" aria-live="polite">Démonstration en cours</span>
         <span class="grow"></span>
@@ -6675,7 +6676,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.327', b:'12/12 19:04' };
+const APP_VER = { v:'v1.329', b:'12/12 19:06' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7178,7 +7179,7 @@ function renderTop(){
 }
 function renderTabs(){ tabsEl.innerHTML = ''; tabsEl.hidden = true; } // plus de rangée Arène / Fiche : la Fiche s'ouvre depuis le héros (touche ou « Fiche › »), l'Arène revient par la barre du bas
 let btipSig = '';
-function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); liveTitle(); fitRem(); worldSoon(); }
+function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); renderPwr(); liveTitle(); fitRem(); worldSoon(); }
 // Ligne d'emojis des adversaires : autant d'icônes qu'il en tient, le reste en « +N » (jamais coupé)
 function fitRem(){
   for (const r of document.querySelectorAll('.rem')) {
@@ -7208,6 +7209,7 @@ function renderSide(){
 }
 
 // contrôles de l'encart du héros : « Fiche › » (Arène), ‹ › (Fiche), ⚙ (réglages)
+function renderPwr(){ const el = document.getElementById('pwrb'); if (!el) return; const b = me(); if (!b || busy || tourOn || special) { el.hidden = true; return; } el.innerHTML = `<i aria-hidden="true">⚡</i><small>Puissance</small><b>${powerShown(b)}</b>`; el.hidden = false; }
 function renderHeroCtl(){
   const own = !!me() && !busy && !tourOn && !special && !!st.roster.length;
   const fb = document.getElementById('fbtn'), hn = document.getElementById('hnav');
@@ -9847,7 +9849,7 @@ function cardEffect(b, o){
   if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wSheet(b, o.id, o.q || (rp && SK[o.id].evo === rp ? wq(b, rp) : 0), o.lv || 1, rp, rp ? wq(b, rp) : 0, rp ? lvOf(b, rp) : 1); }
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petLine(b, o.id, o.t === 'up' ? o.to : (o.lv || lvOf(b, o.id) || 1)); return `<span class="eff">${q}</span>`; }
   const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
-  const P0 = statParts(b); apply(c, o); const P1 = statParts(c);
+  const P0 = statParts(b); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); const P1 = statParts(c);
   const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${P0[k].total} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${P1[k].total}</b>`);
   return d.length ? `<span class="eff">${d.join(' · ')}</span>` : '';
 }
@@ -9898,10 +9900,12 @@ const hintsHtml = (b, o) => cardHints(b, o).map(([c, t]) => `<span class="hn h-$
 const sageHtml = () => '';
 // copie d'un cogneur pour estimer son potentiel : tout ce que le simulateur lit (dont imprégnations et fusions)
 const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), wq:JSON.parse(JSON.stringify(b.wq || {})), wr:JSON.parse(JSON.stringify(b.wr || {})), we:JSON.parse(JSON.stringify(b.we || {})), wsl:JSON.parse(JSON.stringify(b.wsl || {})), gear:b.gear, pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
-function cardPw(b, o){ const c = potClone(b); apply(c, o); return power(c) - power(potClone(b)); }
+// aperçu d'une carte d'équipement : la pièce est équipée sur la copie (dans l'emplacement libre, sinon à la place de la plus faible) ; on ne touche jamais au coffre réel
+function gearPreview(c, it){ const ks = Object.keys(GSLOT).filter(k => gtype(k) === it.s); c.gear = Object.assign({}, c.gear); const k = ks.find(k => !c.gear[k]) || ks.slice().sort((a, z) => gearBud(c.gear[a]) - gearBud(c.gear[z]))[0]; if (k && (!c.gear[k] || gearBud(it) > gearBud(c.gear[k]))) c.gear[k] = it; return c; }
+function cardPw(b, o){ const c = potClone(b); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); return power(c) - power(potClone(b)); }
 function potDelta(b, o){
   const c = potClone(b);
-  apply(c, o); return potential(c) - potential(b);
+  if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); return potential(c) - potential(b);
 }
 // Choix automatique : la carte qui fait le plus monter le potentiel (égalité : la première)
 function autoPick(b){
@@ -9920,7 +9924,7 @@ const autoCardsBtn = () => '';
 function bindAuto(){}
 function consultSage(){
   const b = me(); if (!b || !b.pending || b.sage || (!st.test && st.sageDay === today())) return;
-  const after = b.pending.map(o => { const c = potClone(b); apply(c, o); return potential(c); });
+  const after = b.pending.map(o => { const c = potClone(b); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); return potential(c); });
   b.sage = { now:potential(b), after }; st.sageDay = today(); stat('sage'); save();
   document.querySelectorAll('.lvx').forEach(x => { x.outerHTML = offersHtml(b); });
   bindOffers(document);
