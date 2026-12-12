@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.336</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.337</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1514,12 +1514,12 @@ const mxl = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
 const wxOf = (b, id) => (b && b.wx && b.wx[id]) || 0, wxNeed = (b, id) => (SK[id].two ? 28 : 40)*lvOf(b, id);
 // XP à l'usage : chaque coup d'arme, sort lancé ou coup paré par le bouclier fait avancer la barre de l'objet concerné
 const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'meteore', bomb:'bombe', tornado:'tornade', timestop:'temps', shout:'cri', net:'filet', shadow:'ombre', potion:'potion' };
-function usageOf(evs, b, side = 0){ // {id: nombre d'usages} d'après le déroulé du combat
+function usageOf(evs, b, side = 0, own = false){ // {id: nombre d'usages} d'après le déroulé du combat
   const u = {}, add = (id, n = 1) => { if (id) u[id] = (u[id] || 0) + n; };
   for (const e of evs) {
     if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
-    else if (e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
-    if (e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
+    else if (!own && e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
+    if (!own && e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
   }
   return u;
 }
@@ -1553,6 +1553,8 @@ function gainUse(b, uses){ // renvoie les montées de niveau [{id, to}] ; dans u
 function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du combat font aussi progresser les objets
   try { if (!b || !st.roster.includes(b) || !Array.isArray(evs)) return; const wu = gainUse(b, usageOf(evs, b)); if (wu.length) { save(); setTimeout(() => toast('🗡️ ' + wu.map(u => `${SK[u.id].n} passe niveau ${u.to}`).join(' · ')), 600); } else save(); checkAch({ b }); } catch (_) {}
 }
+// mêlée d'équipe (tournoi de l'écurie, pas les duels du classement ni entre amis) : chaque membre fait progresser ses armes et ses sorts selon ce qu'il a joué
+function useXpTeam(team, evs){ try { team.forEach((x, i) => { if (!x || !st.roster.includes(x)) return; const wu = gainUse(x, usageOf(evs, x, i, true)); if (wu.length) setTimeout(() => toast('🗡️ ' + x.name + ' : ' + wu.map(u => `${SK[u.id].n} passe niveau ${u.to}`).join(' · ')), 600); }); save(); } catch (_) {} }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier']);
 const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
@@ -2911,7 +2913,7 @@ function gearMake(b, L, q){
 // message d'un butin de panoplie : style, effets des paliers 2/3/4 pièces, et adéquation avec le cogneur
 function gsDropMsg(it, b){
   const G = GSETS[it.set], y = G.sty === 'omb' ? 'rem' : G.sty, af = gsAff(b)[y], fit = af >= 0.4 ? '✔ colle à ton style' : af >= 0.2 ? '≈ style partiel' : '✘ peu adaptée à ton style';
-  return `🛡️ Butin Set : ${gearName(it)} · ${GSTYN[G.sty]} · ${fit}. Bonus à 2, 3 et 4 pièces : touche le slot sur la fiche pour les lire.`;
+  return `🛡️ Butin Set : ${gearName(it)} · ${GSTYN[G.sty]} · ${fit}. Bonus de panoplie (2 à 8 pièces) : touche le slot sur la fiche pour les lire.`;
 }
 function gearDrop(b, foe, win){
   if (!win || !st.roster.includes(b)) return null;
@@ -6697,7 +6699,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.336', b:'12/12 19:40' };
+const APP_VER = { v:'v1.337', b:'12/12 19:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7610,16 +7612,16 @@ function rulesHtml(){
     ${sec('🃏', 'Niveaux et cartes', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, compétence, arme, animal ou statistiques. Plusieurs niveaux d’un coup = une carte par niveau.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
-      <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
+      <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
-      <li>🛡️ Le <b>Donjon des équipements</b> offre, au lieu de cartes, le choix entre <b>deux pièces d’équipement</b> (plus rares que le butin des combats). Elles rejoignent le coffre de l’écurie.</li>
+      <li>🛡️ Le <b>Donjon des équipements</b> offre des <b>passifs d’équipement</b> (pièces ou panoplies plus fortes). Les donjons d’armes, de sorts et de compétences ne donnent que des passifs.</li>
       <li>🕳️ <b>Donjons</b> : 6 donjons (armes, compétences, sorts, animaux, <b>équipements</b>, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau du cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Le <b>⚡ gardien</b> indique la puissance du dernier adversaire : à toi de juger si ton cogneur peut l’affronter (les salles précédentes le fatiguent, et des compétences bien choisies peuvent renverser un combat). Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux donne aussi de nouveaux animaux ; ses passifs de catégorie ne servent que si le cogneur a un animal.</li>
       <li>Une carte de passif ou de familier déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Les <b>armes</b>, les <b>sorts lancés</b> (boule de feu, givre, éclair, poison…) et le <b>bouclier</b> montent à l’<b>usage</b> : chaque coup porté, sort lancé ou coup paré leur donne 1 XP, jusqu’à un niveau maximum (3 pour un sort ; pour une arme, selon sa rareté : Commune 2, Peu commune 3, Rare 4, Épique 5, Légendaire 5 ; une arme à deux mains a deux fois plus de niveaux). Une arme au râtelier ou au coffre ne progresse pas.</li>
       <li>🗡️ <b>Évolution des armes</b> : une arme peut évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
-      <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Remplacer une arme par une meilleure qualité ne change que ses dégâts de base : niveaux et évolution sont conservés.</li>
+      <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Trouver la même arme en qualité supérieure propose de <b>remplacer</b> la tienne : l’ancienne disparaît, la nouvelle repart au niveau 0 (l’arbre d’évolution est conservé).</li>
       <li><b>Niveau d’objet</b> : chaque arme tombée a un niveau, le plus souvent celui du combat, parfois un peu plus, très rarement bien plus. Il faut avoir au moins ce niveau pour s’en servir. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
       <li><b>Potentiel</b> : une arme, une évolution ou un sort tout neuf ne donne que <b>70 %</b> de ses stats. Chaque usage (coup porté, sort lancé) le rapproche de <b>100 %</b> : environ 200 coups pour une arme, 60 lancers pour un sort. Un objet retiré garde son potentiel. Les armes tombent aussi après les victoires, dans le <b>coffre de chaque cogneur</b>. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son potentiel, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; chaque arme du coffre garde le niveau du combat où elle est tombée et demande un <b>niveau minimum</b> pour être utilisée (de 40 % de ce niveau pour un exemplaire commun jusqu’à 100 % pour un légendaire) ; des évolutions tombent aussi au coffre, pour n’importe quel type d’arme : on les garde comme une carte à part, puis on les <b>greffe</b> sur l’arme requise une fois celle-ci au niveau maximum, ou on les échange contre l’évolution portée.</li>
       <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
@@ -7630,7 +7632,7 @@ function rulesHtml(){
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
       <li><b>⚔️ Formation en mêlée</b> : dans la grande mêlée, l’ordre de ton équipe compte. Les <b>deux derniers</b> (au centre) forment la première ligne et reçoivent environ 75 % des coups de mêlée tant qu’ils tiennent ; les trois premiers restent à l’arrière. Archers, magiciens et armes longues (lance, fouet) atteignent tout le monde. Place tes plus résistants en dernier.</li>
-      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> (verte) est plus rare : ses pièces forment des <b>panoplies</b> avec des bonus de statistiques et d’effets de combat (critique, parade, esquive, sorts, familiers…) à <b>2, 3 et 4 pièces</b>. Il y en a <b>3 par palier de niveau</b> (20, 40, 60, 80, 90), une par style : <b>Brute</b> (dégâts des armes), <b>Défense</b> (PV, parade, esquive) et <b>Arcane</b> (sorts et familiers). Les pièces qui tombent favorisent le style de ton cogneur (armes, défense ou sorts et familiers). Chaque pièce demande le niveau de sa panoplie, et les plus hautes sont plus fortes. Elles n’apparaissent jamais sur le cogneur.</li>
+      <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces arrivent par les <b>cartes de montée de niveau</b> et le coffre de l’écurie, gardé à la réincarnation. Équipe-les depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des cogneurs de l’écurie comptent double ; celles des adversaires jamais.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa vie précédente, chaque victoire utile lui rapporte <b>+1 XP</b> (+2 dès la 2ᵉ réincarnation).</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
       <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
@@ -8536,7 +8538,7 @@ async function playMeleeCup(team){
   const res = await runBracket({ b:me1, field, rule:null, key:'ml' + wk, title:'Grande mêlée', team:true,
     duel:(x, y, k) => { const m = Math.random; Math.random = seeded(hash('ml' + wk + k)); try { return simulateMelee(x.members, y.members).at(-1).win === 0 ? x : y; } finally { Math.random = m; } },
     pre:(foe, r, lab) => {
-      const snap = team.map(x => Object.assign({}, x)), evs = simulateMelee(team, foe.members), win = evs.at(-1).win === 0;
+      const snap = team.map(x => Object.assign({}, x)), evs = simulateMelee(team, foe.members), win = evs.at(-1).win === 0; useXpTeam(team, evs);
       if (win) { const up = team.filter((x, i) => evs.at(-1).hpa[i] > 0); for (const x of up) giveXp(x, lvXp(x, 0.08)); ren += addRen(Math.round(team.reduce((p, x) => p + x.lvl, 0)*0.6), 'grande mêlée'); }
       return { win, anim:async () => { hint.textContent = `Grande mêlée · ${lab} : ton écurie contre ${foe.name} (leur première ligne : ${foe.members.slice(-2).reverse().map(x => x.name).join(', ')})`; await meleeFight(snap, foe.members, evs, ['Ton écurie', foe.name]); crowd = null; idle(); } }; },
     settle:res => {
