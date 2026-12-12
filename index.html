@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.224</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.225</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1647,11 +1647,11 @@ const WPROF = {
     [{ n:'Contre parfait', d:'+15 % de riposte et +5 % de parade.', rip:0.15, parry:0.05 }, { n:'Coup parfait', d:'Un coup sur 6 est un critique garanti.', perf:6 }] ],
   lourd:[ [{ n:'Poids', d:'Dégâts +8 %.', dm:0.08 }, { n:'Impact', d:'+5 % de chance d’étourdir.', stun:0.05 }],
     [{ n:'Bras de fer', d:'+1 Force.', st:{ str:1 } }, { n:'Choc', d:'+5 % de chance d’étourdir.', stun:0.05 }],
-    [{ n:'Fracture', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Écrasement', d:'Dégâts +10 %.', dm:0.1 }],
+    [{ n:'Fracture', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Brise-garde', d:'Coups imparables (ni parade ni bouclier) et dégâts +5 %.', pierce:1, dm:0.05 }],
     [{ n:'Séisme', d:'+8 % d’étourdir et dégâts +8 %.', stun:0.08, dm:0.08 }, { n:'Coup parfait', d:'Un coup sur 6 est un critique garanti.', perf:6 }] ],
   dist:[ [{ n:'Visée', d:'Plus dur à esquiver (+6 %).', acc:0.06 }, { n:'Tir précis', d:'+5 % de critiques.', crit:0.05 }],
     [{ n:'Œil de lynx', d:'+1 Agilité.', st:{ agi:1 } }, { n:'Cadence', d:'+1 Vitesse.', st:{ spd:1 } }],
-    [{ n:'Pointe barbelée', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Tir perçant', d:'Dégâts +10 %.', dm:0.1 }],
+    [{ n:'Pointe barbelée', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Tir perçant', d:'Coups imparables et dégâts +5 %.', pierce:1, dm:0.05 }],
     [{ n:'Coup parfait', d:'Un coup sur 5 est un critique garanti.', perf:5 }, { n:'Tireur d’élite', d:'+8 % de critiques et +6 % de précision.', crit:0.08, acc:0.06 }] ],
   vif:[ [{ n:'Dextérité', d:'+1 Vitesse.', st:{ spd:1 } }, { n:'Lames aiguës', d:'+6 % de critiques.', crit:0.06 }],
     [{ n:'Entailles', d:'25 % de chance de faire saigner.', bld:0.25 }, { n:'Esquive', d:'+1 Agilité.', st:{ agi:1 } }],
@@ -2697,7 +2697,7 @@ function simulate(A, B){
       if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
       if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
@@ -2961,7 +2961,7 @@ function simulateMelee(TA, TB){
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
       if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       if (d.pl.D >= 2 && rnd() < (d.pl.D === 3 ? 0.2 : 0.14)) { addCh(d, UCH.avoid); return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
@@ -6141,7 +6141,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.224', b:'12/12 07:11' };
+const APP_VER = { v:'v1.225', b:'12/12 07:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
