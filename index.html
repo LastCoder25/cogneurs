@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.266</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.267</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6277,7 +6277,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.266', b:'12/12 11:15' };
+const APP_VER = { v:'v1.267', b:'12/12 11:18' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6823,7 +6823,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = power(b); setTimeout(fillPw, 30); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b></div>`; })()}
+    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b></div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
@@ -7037,7 +7037,7 @@ function formDots(b){
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${power(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${powerShown(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -8724,6 +8724,14 @@ function power(b){
   const a = pwrRate(b, lo), c = pwrRate(b, lo + 1), v = Math.round(10*(lo + (a > c ? clamp((a - 0.5)/(a - c), 0, 1) : 0.5)));
   PWR.set(key, v); return v;
 }
+// puissance AFFICHÉE du joueur : elle ne baisse pas quand le cogneur s'est renforcé (niveau, cartes, améliorations, statistiques) ; la mesure par simulation peut varier de quelques points, on garde la meilleure valeur tant que l'investissement augmente
+const invOf = b => Math.round(b.lvl*100 + Object.values(b.lv || {}).reduce((a, v) => a + (+v || 0), 0)*10 + b.sk.length*10 + (b.hp || 0)/3 + (b.str || 0) + (b.agi || 0) + (b.spd || 0) + (b.mag || 0) + Object.values(b.wq || {}).reduce((a, v) => a + (+v || 0), 0)*5);
+function powerShown(b){
+  const raw = power(b), inv = invOf(b), p = b.pwS;
+  const v = p && p.rc === (b.rc || 0) && inv > p.inv ? Math.max(raw, p.v) : raw;
+  if (!p || p.v !== v || p.inv !== inv || p.rc !== (b.rc || 0)) b.pwS = { v, inv, rc:b.rc || 0 };
+  return v;
+}
 function potential(b){
   const key = JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (POT.has(key)) return POT.get(key);
@@ -8745,7 +8753,7 @@ function overRate(b){
 }
 // étiquette de puissance d'un adversaire : sa puissance, l'écart avec la tienne, et une couleur (vert : plus faible de 18 % ou plus, bleu : proche, orange : plus fort de 8 % ou plus)
 const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.18 ? 2 : d >= 0.08 ? 0 : 1; };
-const pwTag = (b, r, i) => { const pm = power(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
+const pwTag = (b, r, i) => { const pm = powerShown(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
 function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } power(r); el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
