@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.272</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.273</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5074,7 +5074,7 @@ function renderHeroPills(){
   const mf = maxF(b), cd = b.fights < mf ? dur(nextMs(b)) : '', cs = cd ? `<span data-cd="${cur}">${cd}</span>` : '';
   const P = b.pending ? ['gift', '🎁', 'Récompense de niveau en attente', 'Récompense de niveau à choisir']
     : !b.fights ? ['rest', `😴 <small>${cs}</small>`, `Au repos : plus de jeton, prochain dans ${cd}`, `Prochain jeton dans ${cd}`]
-    : ['ok', `⚔ <b>${b.fights}/${mf}</b>`, `Jetons : ${b.fights} sur ${mf}${cd ? `, prochain dans ${cd}` : ''}`, cd ? `Prochain jeton dans ${cd}` : 'Jetons au complet'];
+    : ['ok', `⚔ <b>${b.fights}/${mf}</b> <small>jetons</small>`, `Jetons : ${b.fights} sur ${mf}${cd ? `, prochain dans ${cd}` : ''}`, cd ? `Prochain jeton dans ${cd}` : 'Jetons au complet'];
   const todo = !b.pending && tourQueueAll().some(q => q[1] === cur), did = !b.pending && !todo && okL(b, 'jour') && tjDone(b);
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
     + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi du jour : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
@@ -6284,7 +6284,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.272', b:'12/12 11:49' };
+const APP_VER = { v:'v1.273', b:'12/12 11:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7042,11 +7042,11 @@ function riskPill(b){
 function formDots(b){
   const r = (b.rec || '').split(''), w = r.filter(c => c === 'V').length;
   const sl = r.slice(-10); while (sl.length < 10) sl.unshift('');
-  return `<span class="ffrm" role="img" aria-label="${r.length ? `Forme récente : ${w} victoire${w > 1 ? 's' : ''} sur les ${r.length} derniers combats` : 'Pas encore de forme'}">${sl.map(c => `<i class="${c === 'V' ? 'w' : c ? 'l' : 'e'}"></i>`).join('')}</span>`;
+  return `<span class="ffrm" role="img" aria-label="${r.length ? `Derniers combats : ${w} victoire${w > 1 ? 's' : ''} sur les ${r.length} derniers combats` : 'Pas encore de forme'}">${sl.map(c => `<i class="${c === 'V' ? 'w' : c ? 'l' : 'e'}"></i>`).join('')}</span>`;
 }
 function statusHtml(b){
   const pot = potential(b);
-  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${powerShown(b)}</b></span><span class="ffl">Forme ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(pot)}">${pot}</b><span class="dim">/100</span></span><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${powerShown(b)}</b></span><span class="ffl">Derniers combats ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -8960,12 +8960,12 @@ function openInfo(k){
 }
 // ——— tutoriel du premier lancement ———
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
-const WELC = () => [
+const WELC_ALL = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'Chaque combat, c’est toi qui choisis l’adversaire. L’étiquette ⚡ donne la <b>puissance</b> de l’adversaire (la tienne est affichée au-dessus) : vert = plus faible, bleu = proche, orange = plus fort. L’XP dépend du niveau : un adversaire plus haut rapporte plus, un adversaire trop bas ne rapporte rien. Le <b>badge de niveau</b> change de couleur selon l’écart avec ton cogneur : <b>vert</b> plus faible, <b>or</b> égal, <b>orange</b> et <b>rouge</b> plus fort. Touche une ligne pour voir ses compétences, et <b>⚔️ Attaquer</b> lance le combat.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
   ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : compétence, arme, animal ou statistiques. Ton cogneur devient unique. Les <b>armes</b> existent en plusieurs raretés (de commune à légendaire) : une meilleure version ne change que les dégâts de base, tes niveaux et ton évolution restent. Tu n’as que <b>deux mains</b> : une nouvelle arme peut en remplacer une (l’ancienne part au <b>râtelier</b>). Une arme au niveau maximum peut <b>évoluer</b> en 4 formes, puis gagner des <b>maîtrises</b> ; la carte d’une arme affiche son <b>DPS</b> (dégâts par seconde) pour la comparer à celle que tu as.'],
-  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu en as 1 au départ, et davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
+  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur : tu peux en avoir <b>1</b> au départ, puis davantage en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, <b>puissance</b> ⚡, tes <b>emplacements d’équipement</b> (main gauche, main droite, familiers : touche-les pour changer d’arme) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
@@ -8973,9 +8973,11 @@ const WELC = () => [
   ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné croise surtout des adversaires avec <b>une vie de moins</b> que lui avant le niveau 50 ; à partir du <b>niveau 50</b>, certains ont <b>une vie de plus</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
+// première ouverture : 4 écrans seulement (bienvenue, adversaires, niveaux, jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
+const WELC = replay => replay ? WELC_ALL() : [0, 1, 3, 4].map(i => WELC_ALL()[i]);
 let welcI = 0;
 function welcHtml(replay){
-  const W = WELC(), [ic, t, d] = W[welcI], last = welcI === W.length - 1;
+  const W = WELC(replay), [ic, t, d] = W[welcI], last = welcI === W.length - 1;
   return `<div class="welc"><div class="wtop"><button type="button" id="wskip" class="wsk">${replay ? 'Fermer' : 'Passer le tuto'}</button></div><div class="wic" aria-hidden="true">${ic}</div><h2 id="ovt">${t}</h2><p>${d}</p>
     <div class="wdots" aria-label="Page ${welcI + 1} sur ${W.length}">${W.map((_, j) => `<i class="${j === welcI ? 'on' : ''}"></i>`).join('')}</div>
     <div class="row wnav">${welcI ? '<button type="button" id="wprev">← Retour</button>' : ''}
@@ -8983,9 +8985,9 @@ function welcHtml(replay){
 }
 function openWelcome(replay){
   welcI = 0;
-  const end = skip => { closeOv(); if (!replay) { st.tuto = 1; save(); refresh(); } };
+  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) toast('Tu peux revoir le tuto dans 📜 Règles.'); } };
   const bind = () => {
-    ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC().length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
+    ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC(replay).length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
     const pv = ovc.querySelector('#wprev'); if (pv) pv.addEventListener('click', () => { welcI--; ovc.innerHTML = welcHtml(replay); bind(); });
     const sk = ovc.querySelector('#wskip'); if (sk) sk.addEventListener('click', () => end(true));
   };
@@ -9588,6 +9590,7 @@ async function showToast(r){
   else if (win) msg = '';
   else msg = `${saved ? ` <strong style="color:var(--gold)">${RETN} défaites d’affilée, mais ${esc(b.name)} ${b.lvl >= 50 ? 'trouve la montagne bien raide : la <b>réincarnation</b> est la voie pour repartir plus fort' : `est ${gx(b, 'protégé', 'protégée')} avant le niveau ${PROT}`} : la série repart à zéro.</strong>` : b.streak === RETN - 1 && retZ(b) ? ' <strong style="color:var(--hit)">Troisième défaite d’affilée : la prochaine sera la dernière.</strong>' : ''}`;
   if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
+  if (!win && !retired) { try { const pf = power(foe), pm = powerShown(b); if (pf > pm*1.3) msg += ` <strong>Il était nettement plus fort (⚡${pf} contre ⚡${pm}) : vise un adversaire plus faible.</strong>`; } catch (_) {} }
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
   const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}</span>`}</div><p class="msg">${msg}</p>`, head = () => top + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
