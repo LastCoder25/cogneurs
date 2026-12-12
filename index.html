@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.255</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.256</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1474,11 +1474,11 @@ function equipHtml(b){
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
   const gs = Object.keys(GSLOT).map(k => { const it = b.gear && b.gear[k]; return `<button type="button" class="eqs${it ? '' : ' empty'}" data-eq="g:${k}" aria-label="${GSLOT[k][0]} : ${it ? esc(gearName(it)) : 'vide'}"><span class="eql">${GSLOT[k][0]}</span><span class="eqi" aria-hidden="true">${it ? GSLOT[k][1] : '＋'}</span><span class="eqn"${it ? ` style="color:${GRAR[gQ(it)].c}"` : ''}>${it ? esc(gearName(it)) : 'vide'}</span>${it ? `<span class="eqv">niv. ${gearLv(it)}</span>` : ''}</button>`; }).join('');
   h += gs; for (const g of gearSets(b)) h += `<span class="small" style="flex-basis:100%;color:#3ddc84">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}</span>`;
-  const nstore = ar.length + kn.length + (st.gear || []).length;
+  const nstore = ar.length + kn.length + gearStash().length;
   return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p></div>`;
 }
 function gearOpen(b, slot){
-  const cur = b.gear && b.gear[slot], pool = (st.gear || []).filter(x => x.s === slot).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
+  const cur = b.gear && b.gear[slot], pool = gearStash().filter(x => x.s === slot).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
   const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${GSLOT[slot][0]}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">${gearHtml(cur)}<button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
@@ -2475,24 +2475,24 @@ const GFAM3 = ['rem', 'bru', 'fuy'];
 // Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
 const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
 const GSETS = {
-  gla:{ n:'du Gladiateur', f:'bru', lv:10, b:[{ str:.06, mag:.06 }, { str:.12, mag:.12 }, { str:.2, mag:.2, spd:.08 }] },
-  bas:{ n:'du Bastion', f:'rem', lv:20, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
-  omb:{ n:'de l’Ombre', f:'fuy', lv:30, b:[{ agi:.06, spd:.06 }, { agi:.12, spd:.12 }, { agi:.2, spd:.2, str:.06 }] },
-  con:{ n:'du Conquérant', f:'mix', lv:40, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] },
-  fou:{ n:'de la Foudre', f:'bru', lv:55, b:[{ str:.06, mag:.06 }, { str:.12, mag:.12 }, { str:.2, mag:.2, spd:.08 }] },
-  col:{ n:'du Colosse', f:'rem', lv:70, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
-  spe:{ n:'du Spectre', f:'fuy', lv:85, b:[{ agi:.06, spd:.06 }, { agi:.12, spd:.12 }, { agi:.2, spd:.2, str:.06 }] },
-  tit:{ n:'du Titan', f:'mix', lv:100, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] } };
+  gla:{ n:'du Gladiateur', f:'bru', lv:20, b:[{ str:.06, mag:.06 }, { str:.12, mag:.12 }, { str:.2, mag:.2, spd:.08 }] },
+  bas:{ n:'du Bastion', f:'rem', lv:40, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
+  omb:{ n:'de l’Ombre', f:'fuy', lv:58, b:[{ agi:.06, spd:.06 }, { agi:.12, spd:.12 }, { agi:.2, spd:.2, str:.06 }] },
+  con:{ n:'du Conquérant', f:'mix', lv:72, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] },
+  col:{ n:'du Colosse', f:'rem', lv:84, b:[{ hp:.08 }, { hp:.15, str:.05 }, { hp:.25, str:.1, agi:.05 }] },
+  tit:{ n:'du Titan', f:'mix', lv:95, b:[{ hp:.04, str:.04, agi:.04, spd:.04, mag:.04 }, { hp:.08, str:.08, agi:.08, spd:.08, mag:.08 }, { hp:.14, str:.14, agi:.14, spd:.14, mag:.14 }] } };
+// Espacement : réunir une panoplie demande environ 400 à 500 combats ; les paliers (niveaux 20, 40, 58, 72, 84, 95) laissent entre 400 et 2 400 combats pour la réunir et en profiter (≈ 85, 485, 1 240, 2 570, 4 200 et 6 600 combats depuis le début).
 // Les panoplies se débloquent par paliers de niveau (niveau requis pour porter chaque pièce) : les plus hautes sont un peu plus fortes (+12 % par palier).
 Object.keys(GSETS).forEach((k, i) => { GSETS[k].b = GSETS[k].b.map(o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, Math.round(v*65*(1 + 0.12*i))/100]))); });
 // panoplies qui peuvent tomber à un niveau donné : niveau requis atteint (à 2 près) et pas plus de 35 niveaux en dessous
-const gsetPool = L => Object.keys(GSETS).filter(k => GSETS[k].lv <= L + 2 && GSETS[k].lv >= L - 35);
+const gsetPool = L => Object.keys(GSETS).filter(k => GSETS[k].lv <= L + 2).sort((a, c) => GSETS[c].lv - GSETS[a].lv).slice(0, 2); // les deux panoplies les plus hautes accessibles : on peut finir la précédente tout en visant la suivante
 const gQ = it => it.q || 0;
 const GSLW = { head:1, chest:1.4, legs:1.1, feet:0.9 }, GKEY = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
 const gearBud = it => (0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
 function gearStats(it){ const o = {}, B = gearBud(it), F = GFAM[it.f] || GFAM.rem; for (const k in F.s) o[k] = Math.max(1, Math.round(B*F.s[k]))*(k === 'hp' ? 6 : 1); return o; }
 const gearName = it => `${GSLOT[it.s][0]} ${it.set ? GSETS[it.set].n : GFAM[it.f].n}`;
 const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
+const gearStash = () => { if (st.gear) st.gear.forEach(x => { if (x && x.set && !GSETS[x.set]) { delete x.set; x.q = 4; } }); return st.gear || []; };
 const gearOk = (b, it) => (b.lvl || 1) >= (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2));
 const gearLv = it => it.set ? GSETS[it.set].lv : it.l;
 // Bonus de panoplie : 2, 3 ou 4 pièces de la même panoplie (en pourcentage des statistiques du cogneur)
@@ -2506,22 +2506,27 @@ const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GSLOT[it.s][1
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
 function gearRoll(L, lvBoost = 0){
-  const m = 1 + L/60 + lvBoost, W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m, 2.5*m]; let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
+  const m = 1 + L/60 + lvBoost, W = [100*Math.max(0.3, 1 - L/100), 40, 14*m, 4*m, 1.5*m, gsetPool(L).length ? 14 : 0]; let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
   for (; q < W.length - 1; q++) { r -= W[q]; if (r <= 0) break; } return q;
 }
 function gearMake(b, L, q){
   const it = { s:pick(Object.keys(GSLOT)), f:pick(GFAM3), q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36) };
-  if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else { const own = {}; for (const x of [...gearOf(b), ...(st.gear || [])]) if (x.set) own[x.set] = (own[x.set] || 0) + 1; const best = ks.slice().sort((a, c) => (own[c] || 0) - (own[a] || 0))[0];
-    it.set = own[best] && rnd() < 0.5 ? best : pick(ks); it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv; } }
+  if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
+    const have = {}; for (const x of [...gearOf(b), ...(st.gear || [])]) if (x.set) (have[x.set] ||= new Set()).add(x.s);
+    const best = ks.slice().sort((a, c) => ((have[c] || []).size || 0) - ((have[a] || []).size || 0))[0];
+    it.set = (have[best] && rnd() < 0.5) ? best : (rnd() < 0.7 ? ks[0] : pick(ks)); it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv;
+    const miss = Object.keys(GSLOT).filter(k => !(have[it.set] && have[it.set].has(k))); if (miss.length && rnd() < 0.75) it.s = pick(miss); } }
   return it;
 }
 function gearDrop(b, foe, win){
   if (!win || !st.roster.includes(b)) return null;
-  const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.06 + 0.002*Math.min(L, 50)) return null;
+  const L = Math.max(1, Math.min(foe.lvl || 1, (b.lvl || 1) + 2)); if (rnd() > 0.15 + 0.002*Math.min(L, 50)) return null;
   const it = gearMake(b, L, gearRoll(L));
   (st.gear ||= []).push(it); if (st.gear.length > 40) { const i = st.gear.findIndex(x => gQ(x) === Math.min(...st.gear.map(y => gQ(y)))); st.gear.splice(i, 1); }
   return it;
 }
+// sauvegardes anciennes : une panoplie qui n'existe plus devient une pièce légendaire ordinaire
+function gearClean(x){ if (x && x.set && !GSETS[x.set]) { delete x.set; x.q = 4; } return x; }
 function statParts(b){
   const has = s => b.sk.includes(s), up = v => Math.max(v + 2, Math.ceil(v*1.5));
   const P = {}; for (const k of STATK) { const v = k === 'mag' && b.mag == null ? b.str : b[k]; P[k] = { base:v, total:v, parts:[] }; }
@@ -2541,7 +2546,7 @@ function statParts(b){
   }
   for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = (1 + 0.5*(bl(id) - 1))*DUNSB; for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
   if (b.rk) for (const id of b.sk) { const c = gCat(id), pk = c && gPicks(b, id); if (!pk) continue; if (c === 'w' && SK[id].prof) { for (let i = 0; i < pk.length; i++) { const e = wmEff(id, i, pk[i]); if (e && e.st) for (const k in e.st) add(k, id, Math.max(1, Math.round(e.st[k]*mastSc(b)))); } continue; } const sc = mastSc(b), q1 = Math.max(1, Math.round(sc)); for (const ch of pk) { if (ch === 'a') { if (c === 'p' || c === 'u') add('hp', id, Math.round(12*sc)); } else if (c === 's') { add('mag', id, q1); add('spd', id, q1); } else if (c === 'p') { add('str', id, q1); add('agi', id, q1); } else if (c === 'u') { add('str', id, q1); add('mag', id, q1); } else { add('str', id, q1); add('spd', id, q1); } } }
-  for (const it of gearOf(b)) { const g = gearStats(it); for (const k in g) add(k, 'g:' + it.s, g[k]); }
+  for (const it of gearOf(b)) { gearClean(it); const g = gearStats(it); for (const k in g) add(k, 'g:' + it.s, g[k]); }
   for (const g of gearSets(b)) { const o = GSETS[g.k].b[g.tier - 1]; for (const k in o) add(k, 'g:set', Math.max(1, Math.round(P[k].total*o[k]))); }
   return P;
 }
@@ -6270,7 +6275,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.255', b:'12/12 10:16' };
+const APP_VER = { v:'v1.256', b:'12/12 10:18' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7184,7 +7189,7 @@ function rulesHtml(){
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
       <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort.</li>
       <li><b>⚔️ Formation en mêlée</b> : dans la grande mêlée, l’ordre de ton équipe compte. Les <b>deux derniers</b> (au centre) forment la première ligne et reçoivent environ 75 % des coups de mêlée tant qu’ils tiennent ; les trois premiers restent à l’arrière. Archers, magiciens et armes longues (lance, fouet) atteignent tout le monde. Place tes plus résistants en dernier.</li>
-      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> (verte) est plus rare : ses pièces forment des <b>panoplies</b> (Gladiateur, Bastion, Ombre, Conquérant, Foudre, Colosse, Spectre, Titan) avec des bonus de statistiques à <b>2, 3 et 4 pièces</b>. Les panoplies se débloquent <b>par paliers de niveau</b> (niveaux 10, 20, 30, 40, 55, 70, 85, 100) : chaque pièce demande le niveau de sa panoplie, et les plus hautes sont plus fortes. Elles n’apparaissent jamais sur le cogneur.</li>
+      <li><b>🛡️ Équipement</b> : après certaines victoires, une pièce (casque, armure, jambières, bottes) tombe dans le <b>coffre de l’écurie</b>, commun à tous tes cogneurs et gardé à la réincarnation. Équipe-la depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> (verte) est plus rare : ses pièces forment des <b>panoplies</b> (Gladiateur, Bastion, Ombre, Conquérant, Colosse, Titan) avec des bonus de statistiques à <b>2, 3 et 4 pièces</b>. Les panoplies se débloquent <b>par paliers de niveau</b> (niveaux 20, 40, 58, 72, 84, 95) : chaque pièce demande le niveau de sa panoplie, et les plus hautes sont plus fortes. Elles n’apparaissent jamais sur le cogneur.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa vie précédente, chaque victoire utile lui rapporte <b>+1 XP</b> (+2 dès la 2ᵉ réincarnation).</li></ul>`)}
     ${sec('🗼', 'Endgame : Tour, boss, Apothéose', `<ul class="rul2">
       <li><b>🗼 La Tour</b> (Donjons, dès le niveau ${TOWMIN}) : une ascension par cogneur et par jour. Les étages s’enchaînent jusqu’à ta première défaite ; les adversaires sont de plus en plus réincarnés, et un <b>boss</b> garde chaque dixième étage. La première victoire sur chaque boss donne un <b>titre</b> et de l’XP.</li>
