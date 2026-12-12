@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.263</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.264</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6241,7 +6241,7 @@ function repair(x){
   for (const k of ['roster','pantheon','legacy']) if (!Array.isArray(x[k])) x[k] = [];
   for (const k of ['stats','tips','ach','combos','got']) if (!x[k] || typeof x[k] !== 'object' || Array.isArray(x[k])) x[k] = {};
   if (x.ren != null && !(Number.isFinite(x.ren) && x.ren >= 0)) x.ren = null;
-  x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, SLOTS);
+  x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
   for (const b of x.roster) {
     b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
@@ -6277,7 +6277,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.263', b:'12/12 10:41' };
+const APP_VER = { v:'v1.264', b:'12/12 11:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -9283,11 +9283,13 @@ const PAR = [
 ];
 const parPts = b => 3 + 2*(b.rc || 0), parLeft = () => (st.par && st.par.pts) || 0;
 const parBuy = id => { const d = PAR.find(x => x.id === id), r = parRk(id); if (!d || r >= d.max || parLeft() < d.cost[r]) return false; st.par.pts -= d.cost[r]; st.par.buy = Object.assign({}, st.par.buy, { [id]:r + 1 }); save(); return true; };
+// les pièces portées retournent au coffre de l'écurie quand un cogneur part (apothéose, départ ou suppression)
+function gearBack(b){ if (!b || !b.gear) return; st.gear = Array.isArray(st.gear) ? st.gear : []; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (g && typeof g === 'object') st.gear.push(g); } b.gear = {}; }
 function apotheose(b){
   const i = st.roster.indexOf(b); if (i < 0 || b.lvl < LVMAX) return;
   const pts = parPts(b); st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts += pts; st.par.n++;
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), rc:b.rc || 0, leg:1, tw:b.tw });
-  st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat';
+  gearBack(b); st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat';
   addRen(3000, `Apothéose de ${b.name}`); stat('legends'); save(); refresh(); if (!st.roster.length) demoLoop();
   toast(`🌟 ${b.name} entre dans la légende : +${pts} point${pts > 1 ? 's' : ''} de Paragon.`);
   return pts;
@@ -9297,11 +9299,11 @@ const parHtml = () => !(st.par && (st.par.n || st.par.pts)) ? '' : `<div class="
 function deleteFighter(b){
   const i = st.roster.indexOf(b); if (i < 0) return;
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir, del:1 }); // trace au Panthéon, marquée « supprimé »
-  st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat'; save(); refresh(); if (!st.roster.length) demoLoop();
+  gearBack(b); st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat'; save(); refresh(); if (!st.roster.length) demoLoop();
 }
 function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
-  const ri = st.roster.indexOf(b); if (ri >= 0) st.roster.splice(ri, 1); cur = 0; legSel = -1; legPicks = [];
+  const ri = st.roster.indexOf(b); if (ri >= 0) { gearBack(b); st.roster.splice(ri, 1); } cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
   addRen((b.best || b.lvl)*5, `départ de ${b.name}`);
 }
