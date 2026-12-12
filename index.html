@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.308</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.309</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6629,7 +6629,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.308', b:'12/12 17:02' };
+const APP_VER = { v:'v1.309', b:'12/12 17:03' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7729,7 +7729,7 @@ function bindSide(R = bodyEl){
     const leg = legSel >= 0 ? st.legacy[legSel] : null, pks = leg ? legPicks.filter(k => legSk(leg).includes(k)).slice(0, legMax()) : [], pk = pks[0] || null, nC = unl('cand4') ? 4 : 3;
     const C = [], orig = Math.random;
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
-    Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+')));
+    Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+') + ':' + n + ':' + mkRace));
     MKC = true;
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
       const c = newFighter(n, sx, mkSeed, mkRace); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs);
