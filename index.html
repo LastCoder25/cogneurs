@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.333</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.334</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1566,9 +1566,11 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
   const L = wch(b); L.push({ id:wRoot(id), q:wq(b, id), r:0.5, l:b.lvl || 1, lv:wSrcLv(b, id), wx:wSrcXp(b, id), pu:potSrcU(b, id), u:Date.now() });
 }
 // arme équipée (forme de base) pouvant être remplacée par un exemplaire de meilleure qualité ; renvoie son id
-const wqTarget = (b, o) => { if (!o || o.t !== 'wq') return null; const id = b.sk.find(k => isWpn(k) && !wEv(k) && wRoot(k) === wRoot(o.id)); return id && o.q > wq(b, id) ? id : null; };
+const wqTarget = (b, o) => { if (!o || o.t !== 'wq') return null; const id = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(o.id)); return id && o.q > wq(b, id) ? id : null; };
 // meilleure qualité de l'arme équipée : l'ancienne est supprimée (rien au coffre) et la nouvelle repart de zéro (niveau 1, 0 XP)
 function wqSwap(b, o){ const id = wqTarget(b, o); if (!id) return false; b.wq = Object.assign({}, b.wq, { [id]:o.q }); if (o.r != null) b.wr = Object.assign({}, b.wr, { [id]:o.r });
+  if (wEv(id)) { // arme évoluée : l'arbre (évolution, rangs, niveau de la forme) ne change pas ; seule la source de base, plus rare, repart de zéro
+    b.wsl = Object.assign({}, b.wsl, { [id]:1 }); b.wsx = Object.assign({}, b.wsx, { [id]:0 }); b.wsp = Object.assign({}, b.wsp); delete b.wsp[id]; return true; }
   b.lv = Object.assign({}, b.lv); delete b.lv[id]; b.wx = Object.assign({}, b.wx); delete b.wx[id]; b.wp = Object.assign({}, b.wp); delete b.wp[id]; return true; }
 const wBump = () => { const x = rnd(); return x < 0.1 ? -2 : x < 0.3 ? -1 : x < 0.7 ? 0 : x < 0.9 ? 1 : 2; }; // niveau d'objet : le plus souvent celui du combat, parfois un peu plus, très rarement bien plus
 const wHave = (b, id, q) => (b.sk.includes(id) && wq(b, id) >= q) || wch(b).some(e => e.id === id && e.q >= q) || wpd(b).some(e => e.id === id && e.q >= q);
@@ -3061,7 +3063,7 @@ function cardInfo(o){
   if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it) + ' · rejoint le coffre de l’écurie', c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q && !isPet(o.id) ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'pq') { const v = SK[o.id]; return { k:'Familier', n:v.n, d:`Ton ${v.n.toLowerCase()} gagne en rareté : ${RAR[Math.max(1, o.from)].n} → ${RAR[o.q].n} (stats ×${String(PQM[o.q]).replace('.', ',')}). Trois choix : l’améliorer (il garde son niveau), le prendre en plus s’il reste une place, ou le remplacer (l’ancien part au Chenil).`, c:v.c, r:o.q }; }
-  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) remplace ton arme équipée : l’ancienne est supprimée et la nouvelle repart du niveau 1. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
+  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) remplace ton arme équipée : l’ancienne est supprimée et la nouvelle repart du niveau 1 (l’évolution et ses rangs sont conservés). Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
   if (o.t === 'pev') { const v = SK[o.id], ro = PETROLE[o.id], F = PFORM[ro], pe = o.pe || {}, kk = `${v.k} · évolution`;
@@ -6683,7 +6685,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.333', b:'12/12 19:21' };
+const APP_VER = { v:'v1.334', b:'12/12 19:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
