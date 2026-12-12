@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.223</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.224</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1478,7 +1478,7 @@ function equipOpen(b, key){
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
   const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
   const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
-  const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') : ''}</span>${act}</div>`;
+  const row = (id, lv, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b><span class="dim small">niv. ${lv}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') + ' · 💥 ' + String(Math.round(wDps(b, id, q || 0, lv))) + ' DPS' : ''}</span>${act}</div>`;
   const note = x => { if (!hand) return ''; const need = handsOf(x.id), rest = hi.filter(w => w !== cur), left = rest.reduce((a, w) => a + handsOf(w), 0); return need + left > 2 ? ` <span class="small dim">(${rest.map(w => esc(SK[w].n)).join(', ')} part aussi au râtelier)</span>` : ''; };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : 0, '<button type="button" id="equn">Ranger (laisser vide)</button>') : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
@@ -6141,7 +6141,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.223', b:'12/12 00:58' };
+const APP_VER = { v:'v1.224', b:'12/12 07:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
