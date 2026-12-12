@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.249</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.250</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6235,7 +6235,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.249', b:'12/12 09:48' };
+const APP_VER = { v:'v1.250', b:'12/12 09:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7132,7 +7132,8 @@ function rulesHtml(){
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>Tous les 5 niveaux</b>, une carte Rare ou mieux est garantie.</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif.</li>
-      <li>🕳️ <b>Donjons</b> : 5 donjons (armes, compétences, sorts, animaux, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
+      <li>🛡️ Le <b>Donjon des équipements</b> offre, au lieu de cartes, le choix entre <b>deux pièces d’équipement</b> (plus rares que le butin des combats). Elles rejoignent le coffre de l’écurie.</li>
+      <li>🕳️ <b>Donjons</b> : 6 donjons (armes, compétences, sorts, animaux, <b>équipements</b>, ultimes), <b>une clé par jour, par cogneur et par donjon</b>. Les niveaux s’ouvrent dans l’ordre pour chaque cogneur : <b>${DUNLV.length} niveaux</b> (niveau de cogneur requis : ${DUNLV.join(', ')} ; ${DUNLU.length} niveaux de ${DUNLU[0]} à ${DUNLU[DUNLU.length - 1]} pour l’abîme des ultimes). Les adversaires sont calés sur le niveau requis : à ce niveau, compte environ une chance sur deux, plus si ton cogneur est bien équipé. Salles enchaînées avec +30 % de vie entre deux, puis un <b>coffre de 2 cartes</b> dont tu gardes une. C’est un <b>bonus</b> : la carte du donjon suivant remplace la précédente (ou l’améliore), et elle ne se fusionne pas à la forge : plus le niveau du donjon est haut, meilleures sont les raretés. Une défaite coûte la clé du jour ; dans l’<b>abîme des ultimes</b>, elle coûte aussi <b>6 h sans jeton</b> pour ce cogneur. L’écran de fin résume les salles franchies.</li>
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux ne donne que des passifs (ils servent dès qu’il aura un animal).</li>
       <li>Une carte déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Une arme au râtelier ou un familier au Chenil monte aussi quand sa carte revient (elle précise « au râtelier » ou « au Chenil »). Les cartes d’arme montrent le <b>💥 DPS</b> avant et après.</li>
@@ -8274,10 +8275,10 @@ function towerFoe(b, F){
   const orig = Math.random, boss = twBoss(F); let m;
   try { Math.random = seeded(hash('tour' + b.name + ':' + F + ':' + today()));
     const lv = b.lvl + Math.floor(F/6); m = makeRival(lv);
-    const rc = Math.min(clamp(1 + Math.floor(F/3), 1, 9), lv >= 50 ? 9 : 1 + Math.floor(lv/12)), more = rc - (m.rc || 0);
+    const rc = Math.min(clamp(1 + Math.floor(F/5), 1, 9), lv >= 50 ? 9 : 1 + Math.floor(lv/12)), more = rc - (m.rc || 0);
     if (more > 0) { const T = more*rBonus(lv >= 50 ? Math.max(55, lv - 5) : lv), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
     m.rc = rc;
-    if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['phenix', 'bouclier', 'sang', 'rage']) if (!m.sk.includes(q)) m.sk.push(q); m.name = k + (F > 100 ? ' ' + ROM[Math.min(5, Math.floor(F/100))] : ''); m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
+    if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['bouclier', 'sang', 'rage', 'phenix'].slice(0, Math.min(4, 1 + Math.floor(F/15)))) if (!m.sk.includes(q)) m.sk.push(q); m.name = k + (F > 100 ? ' ' + ROM[Math.min(5, Math.floor(F/100))] : ''); m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
     const nm = m.name; m = calibrate(b, m, twP(F)); m.name = nm; m.rc = rc; m.tw = F;
   } finally { Math.random = orig; }
   return m;
@@ -8849,7 +8850,7 @@ const WELC = () => [
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, potentiel, <b>puissance</b> ⚡, tes <b>emplacements d’équipement</b> (main gauche, main droite, familiers : touche-les pour changer d’arme) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
-  ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Tout est expliqué dans les <b>Règles</b> 📜.'],
+  ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Chaque adversaire se déplie : <b>statistiques, équipement, sorts et armes</b>, avec sa <b>⚡ puissance</b> comparable à la tienne. Tout est expliqué dans les <b>Règles</b> 📜.'],
   ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné croise surtout des adversaires avec <b>une vie de moins</b> que lui avant le niveau 50 ; à partir du <b>niveau 50</b>, certains ont <b>une vie de plus</b> (✦) : plus forts, et ils rapportent plus d’XP. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
