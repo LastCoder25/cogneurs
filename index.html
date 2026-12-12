@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.260</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.261</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5945,7 +5945,7 @@ function tomorrowHtml(){
 }
 const cdTxt = (b, i) => b.fights < maxF(b) ? `<span data-cd="${i}">${dur(nextMs(b))}</span>` : '';
 // places par race : 5 au maximum ; les humains en ont 1 au départ, puis 2 et 3 dès le premier jour, 4 et 5 les jours suivants
-const SLOTL = [[1, 1], [2, 2], [4, 3], [8, 4], [12, 5]];
+const SLOTL = [[1, 1], [2, 2], [4, 3], [6, 4], [8, 5]];
 // places par race : les humains gardent la progression ci-dessus ; chaque autre race a RQ places (une équipe complète), ouvertes une par une
 // entre son déblocage et celui de la race suivante (la dernière place la veille du déblocage suivant)
 const RQ = 5, rcLv = () => Object.values(RACES).filter(r => r.ready && r.lvl > 1).map(r => r.lvl).sort((a, b) => a - b);
@@ -6274,7 +6274,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.260', b:'12/12 10:28' };
+const APP_VER = { v:'v1.261', b:'12/12 10:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
