@@ -1268,7 +1268,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.338</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.339</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1333,7 +1333,6 @@ const SK = {
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'30 % de chance de riposter quand on te frappe.' },
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'22 % de chance de bloquer un coup.' },
   vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
-  poings:  { n:'Poings d’acier', k:'Passif', w:11, c:'#f2b33d', d:'+13 dégâts à mains nues (au niveau 1 du passif). Se bat sans arme une fois sur deux.' },
   maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
   regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 8 jetons au lieu de 6, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
   premier: { n:'Coup d’avance', k:'Passif', w:7, c:'#f2b33d', d:'Ouvre toujours le combat : son premier coup part avant celui de l’adversaire.' },
@@ -1361,6 +1360,7 @@ const SK = {
   shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:5, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
   marteau: { n:'Marteau', k:'Arme', w:6, c:'#d8dde6', dmg:10, tempo:1.1, stun:0.15, d:'15 % de chance d’étourdir.' },
   hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups.' },
+  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, avec les deux mains. +4 % de critiques.' },
   fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:7, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
   hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs.' },
   espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : gros dégâts et +5 % de critiques. Occupe les deux mains.' },
@@ -1391,7 +1391,7 @@ const SK = {
 };
 Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont pas des compétences
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
-  pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poings:'👊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
+  pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
@@ -1933,7 +1933,7 @@ const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.4, 0.55, 0.7], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
-  vampire:[0.3, 0.4, 0.5], poings:[13, 16, 20], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
+  vampire:[0.3, 0.4, 0.5], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
   cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
@@ -2004,7 +2004,6 @@ const QEVO = {
   bouclier:{ pavois:{ n:'Pavois', d:'+5 % de blocage, mais −1 Vitesse.', v:(v, af) => v + (af ? 0.07 : 0.05), st:{ spd:-1 } }, ronde:{ n:'Rondache', d:'Blocage un peu plus faible ; un coup bloqué peut déclencher une riposte (40 %).', v:(v, af) => v - (af ? 0.03 : 0.05), rip:0.4 } },
   vampire:{ sangsue:{ n:'Sangsue', d:'Vol de vie accru (+8 %).', v:(v, af) => v + (af ? 0.11 : 0.08) }, calice:{ n:'Calice', d:'Vol de vie réduit, mais +1 Force.', v:(v, af) => v*(af ? 0.85 : 0.8), st:{ str:1 } } },
   contre:{ vengeur:{ n:'Vengeur', d:'Riposte plus souvent (+10 %), mais −1 Agilité.', v:(v, af) => v + (af ? 0.13 : 0.1), st:{ agi:-1 } }, parade:{ n:'Contre-attaque', d:'Riposte plus rarement, mais +1 Force et +1 Agilité.', v:(v, af) => v*(af ? 0.85 : 0.8), st:{ str:1, agi:1 } } },
-  poings:{ brute:{ n:'Brute', d:'Dégâts à mains nues +25 %, mais −1 Agilité.', v:(v, af) => v*(af ? 1.35 : 1.25), st:{ agi:-1 } }, boxeur:{ n:'Boxeur', d:'Dégâts à mains nues +8 %, mais +1 Vitesse.', v:(v, af) => v*(af ? 1.12 : 1.08), st:{ spd:1 } } },
   phenix:{ cendres:{ n:'Cendres', d:'Renaît avec plus de vie (+10 %).', v:(v, af) => v + (af ? 0.12 : 0.1) }, flamme:{ n:'Flamme vive', d:'Renaît avec moins de vie (−5 %), mais +1 Force et +1 Magie.', v:(v, af) => v - 0.05, st:{ str:1, mag:1 } } },
   pyro:{ incendiaire:{ n:'Incendiaire', d:'Enflamme plus souvent (+10 %).', v:(v, af) => v + (af ? 0.13 : 0.1) }, braise:{ n:'Braise', d:'Enflamme un peu moins souvent, mais la brûlure est 50 % plus forte.', v:(v, af) => v - 0.05, bm:1.5 } } };
 const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && QEVO[id][q.f] ? QEVO[id][q.f] : null; };
@@ -2119,7 +2118,6 @@ function lvText0(id, L){
     case 'contre': return `${pc(u)} de riposte`;
     case 'bouclier': return `${pc(u)} de blocage`;
     case 'vampire': return `${pc(u)} de vol de vie`;
-    case 'poings': return `+${u} dégâts à mains nues`;
     case 'pyro': return `${pc(u)} d’enflammer`;
     case 'phenix': return `renaît avec ${pc(u)} de vie`;
     case 'cri': return `l’adversaire frappe ${pc(1 - u)} moins fort`;
@@ -2200,6 +2198,10 @@ const WEVO = [
   { id:'v_w_halle2', evo:'hallebarde', n:'Hallebarde royale', rar:2, dmg:17, tempo:1.4, reach:true, pierce:true, two:true, prof:'lourd', ico:'🪓' },
   { id:'v_w_halle3', evo:'hallebarde', n:'Guisarme', rar:2, dmg:11, tempo:1.0, reach:true, crit:0.15, two:true, prof:'tranch', ico:'🪓' },
   { id:'v_w_halle4', evo:'hallebarde', n:'Fauchard', rar:2, dmg:6, tempo:0.85, reach:true, parry:0.12, two:true, prof:'garde', ico:'🪓' },
+  { id:'v_w_poing1', evo:'poingam', n:'Gantelet de fer', rar:2, dmg:13, tempo:1.2, stun:0.14, rg:1, two:true, prof:'lourd', ico:'🥊' },
+  { id:'v_w_poing2', evo:'poingam', n:'Griffes', rar:1, dmg:4, tempo:0.65, crit:0.12, rg:1, two:true, prof:'vif', ico:'🥊' },
+  { id:'v_w_poing3', evo:'poingam', n:'Gants de boxe', rar:1, dmg:9, tempo:0.9, parry:0.14, rg:1, two:true, prof:'garde', ico:'🥊' },
+  { id:'v_w_poing4', evo:'poingam', n:'Cestus à lames', rar:2, dmg:8, tempo:0.9, crit:0.08, pierce:true, rg:1, two:true, prof:'tranch', ico:'🥊' },
   { id:'v_w_espa1', evo:'espadon', n:'Zweihänder', rar:1, dmg:14, tempo:1.1, crit:0.1, two:true, prof:'tranch', ico:'⚔️' },
   { id:'v_w_espa2', evo:'espadon', n:'Lame des géants', rar:2, dmg:14, tempo:1.4, stun:0.14, two:true, prof:'lourd', ico:'⚔️' },
   { id:'v_w_espa3', evo:'espadon', n:'Claymore', rar:2, dmg:10, tempo:1.0, parry:0.15, two:true, prof:'garde', ico:'⚔️' },
@@ -2282,7 +2284,7 @@ const RACES = {
     st:{ hp:[0.6, '+15 %'], spd:[-0.6, '−30 %'] }, good:['💪 Très fort, mais lent et peu agile','🛡️ Énorme réserve de vie','☠️ Insensible au poison','🌋 Éboulements, magma, lierre étouffant','🗿 Élémentaires de pierre, de mousse et de lave'], bad:['🔮 Quasiment aucune magie : ses techniques utilisent la Force','🐌 Lent','💚 Ni soin ni vampirisme','⚡ Pas de magie élémentaire classique'], t:[],
     ok:['u_titan','u_mur','u_meute'] },
 };
-const RCOMMON0 = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poings','maitre','brise']));
+const RCOMMON0 = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['epee','dague','lance','trident','marteau','hache','hallebarde','shuriken','fleau','gourdin','bond','rafale','filet','pierre','acro','contre','premier','poingam','maitre','brise']));
 const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['bond','rafale','filet'])); // les races n'ont plus d'armes ni de passifs génériques : elles ont les leurs
 const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_laser',   race:'robot', n:'Rayon laser',       ev:'bolt', fx:'fire', c:16, k:2.3, col:'#ff5a5a', w:9, ico:'🔴', d:'Un rayon rouge perfore l’adversaire : gros dégâts.' },
@@ -2547,7 +2549,7 @@ const DUNRC = {
     S:[['Nova', 'bolt', 'bolt', { sn:.2 }], ['Prisme', 'ice', 'ice', { fz:1 }], ['Braise', 'fire', 'fire', { bn:1 }], ['Tempête', 'tornado', 'bolt', { sn:.3, pets:[5, 9] }], ['Poison astral', 'bomb', 'tox', { tx:1 }], ['Comète', 'meteor', null, { sn:.3 }]],
     P:{ A:[['Feu follet', 'cat'], ['Loup de foudre', 'wolf']], D:[['Ondine', 'boar'], ['Golem d’eau', 'bear']], S:[['Sylphe', 'deer'], ['Esprit follet', 'cat']] }, ic:{ A:'🕯️', D:'💧', S:'🍃' }, bw:['mag', 'agi', 'spd'], bc:['hp', 'mag', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1, noFist:1 }
 };
-const DUNPA = [['pierre', 'acro', 'bouclier'], ['contre', 'poings', 'rage'], ['vampire', 'maitre', 'pyro'], ['premier', 'second', 'sang'], ['phenix', 'brise', 'rage']]; // effets de passif par rareté
+const DUNPA = [['pierre', 'acro', 'bouclier'], ['contre', 'premier', 'rage'], ['vampire', 'maitre', 'pyro'], ['premier', 'second', 'sang'], ['phenix', 'brise', 'rage']]; // effets de passif par rareté
 const DUNPN = { pierre:['Peau', '🛡️'], acro:['Esquive', '👣'], bouclier:['Garde', '🔰'], contre:['Riposte', '🔁'], poings:['Poigne', '👊'], rage:['Fureur', '😠'], vampire:['Soif', '🩸'], maitre:['Maîtrise', '🎯'], pyro:['Flamme', '🔥'], premier:['Initiative', '⚡'], second:['Résilience', '💚'], sang:['Frénésie', '💢'], phenix:['Renaissance', '🕯️'], brise:['Brise-garde', '🏴'] };
 const pcs = v => Math.round(v*100) + ' %';
 function dunGen(){
@@ -3212,7 +3214,7 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = x => { let ws = wpool(x); if (has(x,'poings')) { const fd = U(x,'poings'); ws = ws.filter(q => wDmg(x.f, q)*(has(x,'maitre') ? U(x,'maitre') : 1) > fd); } const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const weapon = x => { const ws = wpool(x); const w = !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -3220,7 +3222,7 @@ function simulate(A, B){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : has(a,'poings') ? U(a,'poings') : 0);
+  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null;
@@ -3482,7 +3484,7 @@ function simulateMelee(TA, TB){
       stamp(o); flush();
     }
   };
-  const weapon = x => { let ws = wpool(x); if (has(x,'poings')) { const fd = U(x,'poings'); ws = ws.filter(q => wDmg(x.f, q)*(has(x,'maitre') ? U(x,'maitre') : 1) > fd); } const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const weapon = x => { const ws = wpool(x); const w = !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
@@ -3490,7 +3492,7 @@ function simulateMelee(TA, TB){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : has(a,'poings') ? U(a,'poings') : 0);
+  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null;
@@ -4035,7 +4037,7 @@ const RWDRAW = {
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
 };
 const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'marteau', 'fouet', 'hallebarde', 'trident', 'fleau', 'shuriken', 'boomerang', 'poele', 'poireau']);
-const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|poing|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
+const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
 const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
 function drawWeapon(id, col){
   g.lineWidth = 2.5;
@@ -4448,7 +4450,7 @@ function necklace(fem, col){
 // ---------- l'allure suit les compétences (et grandit avec leur niveau) ----------
 function skillFx(f){
   const h = id => f.sk && f.sk.includes(id) ? lvOf(f, id) : 0, o = {};
-  for (const id of ['hercule','arcane','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','poings','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
+  for (const id of ['hercule','arcane','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
   try { o.laurel = f.lvl >= 20 && (f.own || st.roster.includes(f) || st.pantheon.includes(f)) && unl('neige'); } catch (_) {}
   return o;
 }
@@ -6654,7 +6656,7 @@ function repair(x){
   if (x.ren != null && !(Number.isFinite(x.ren) && x.ren >= 0)) x.ren = null;
   x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
   for (const b of x.roster) {
-    b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (!b.sk.length) b.sk.push('epee');
+    { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
@@ -6699,7 +6701,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.338', b:'12/12 20:43' };
+const APP_VER = { v:'v1.339', b:'12/12 21:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6948,6 +6950,7 @@ const DUPW = '#2';
 /* Familiers jumeaux : un 2e familier du même type est un exemplaire à part (id + '#2') : sa propre rareté, son niveau, son rodage, ses évolutions */
 for (const id of Object.keys(SK)) { const v = SK[id], al = id + DUPW; if (!v.pet || v.dun || v.dup || SK[al]) continue;
   SK[al] = Object.assign({}, v, { n:v.n + ' (2)', dup:id, w:0, rar:rarOf(id) }); if (PETROLE[id]) PETROLE[al] = PETROLE[id]; PBEH[al] = PBEH[id] || id; if (BIGP.has(id)) BIGP.add(al); if (ICO[id]) ICO[al] = ICO[id]; if (UPG[id]) UPG[al] = UPG[id]; }
+RWDRAW.poingam = col => { g.lineWidth = 2.5; rr(-12,30,24,10,4); g.fillStyle = col('#8a929c'); g.fill(); g.stroke(); g.fillStyle = col('#c9d0d8'); for (const x of [-8,-2.7,2.7,8]) { ell(x,40,2.6,2.6); g.fill(); g.stroke(); } };
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
 RWDRAW.arc = col => { g.translate(0, 29); g.rotate(Math.PI/2*clamp((ARMA - 0.35)/1.2, 0, 1)); g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12);
   const aim = clamp((ARMA - 0.9)/0.5, 0, 1); if (aim > 0) { /* flèche encochée, corde tirée */ g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(-13*aim, 44); g.lineTo(0, 88); g.stroke(); g.lineWidth = 2.4; g.strokeStyle = INK; g.beginPath(); g.moveTo(-13*aim, 44); g.lineTo(34, 44); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = col('#e8d6a8'); g.stroke(); g.fillStyle = '#c9d3dc'; g.beginPath(); g.moveTo(38, 44); g.lineTo(30, 40); g.lineTo(30, 48); g.closePath(); g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); } };
@@ -7296,8 +7299,8 @@ function combatHtml2(b){
   const E = eff(b), has = s => b.sk.includes(s), pc = v => `${fr(v*100)}\u00a0%`, ws = [...new Set(weaponsOf(b))], U = id => upv(b, id);
   const baseD = 3 + atwOf(b, E)*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? upv(b, 'maitre') : 1));
   const L = [];
-  L.push(['Dégâts par coup', `${Math.round(baseD + (has('poings') ? U('poings') : 0))} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
-    [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('poings') ? `+ ${U('poings')} Poings d’acier` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
+  L.push(['Dégâts par coup', `${Math.round(baseD)} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
+    [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
   L.push(['Coups critiques', pc(0.08 + critAg(E.agi)), `8 % + Agilité × 1,2 % (deux fois moins au-delà de 25 d’Agilité), dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
   L.push(['Esquive', pc(0.06 + (has('acro') ? U('acro') : 0)), `face à un adversaire aussi agile : 6 %${has('acro') ? ` + ${pc(U('acro'))} Acrobate` : ''}, +2,5 % par point d’agilité d’avance`]);
   const par = (has('bouclier') ? U('bouclier') : 0), bat = ws.includes('baton');
@@ -7343,10 +7346,10 @@ function recordHtml(b){
 function skCalc(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
-  const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : has('poings') ? U('poings') : 0);
-  const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : has('poings') ? ` + ${U('poings')} Poings` : ''}`;
+  const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0);
+  const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}`;
   const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${SP} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
-  const opts = ws.length ? [...ws, ...(has('poings') ? [null] : [])] : [null];
+  const opts = ws.length ? [...ws] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
   const avgTxt = opts.length > 1 ? 'selon l’arme tenue' : opts[0] ? `avec ${SK[opts[0]].n}` : 'à mains nues';
   const bd = (2 + SP*0.4) * (has('feu') && has('pyro') ? 2 : 1), bdTxt = `2 + ${SP} × 0,4${has('feu') && has('pyro') ? ', ×2 Brasier' : ''}`;
@@ -7393,7 +7396,6 @@ function skCalc(b, id){
       if (ws.includes('baton')) L.push(['Avec le bâton en main', `${pc(U('bouclier'))} + 12 %`, pc(U('bouclier') + 0.12)]); break;
     case 'vampire': { const rr2 = has('rage'), vr = U('vampire'); L.push(['Vol de vie', `${pc(vr)} d’un coup normal de ${r(hitD(opts[0]))}`, `≈ +${r(hitD(opts[0])*vr)} PV`]);
       if (rr2) { const rg = hitD(opts[0])*U('rage'); L.push(['Frénésie', `en rage : ${pc(vr*2)} de ${r(rg)}`, `≈ +${r(rg*vr*2)} PV`]); } break; }
-    case 'poings': L.push(['À mains nues', `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''} + ${U('poings')}`, `≈ ${r(3 + S*1.2 + ars + U('poings'))}`]); if (ws.length) L.push(['Sans arme', 'une attaque sur deux', '50 %']); break;
     case 'maitre': if (ws.length) for (const w of ws) L.push([SK[w].n, `bonus ${wDmg(b, w)} × ${fr(mt, 2)}`, `+${fr(Math.round(wDmg(b, w)*mt), 0)}`]); else L.push(['Pour l’instant', 'aucune arme : pas d’effet', '—']); break;
     case 'regen': L.push(['Réserve de jetons', '6 + 2', '8']); L.push(['Recharge', '2 h − 30 min', '1 h 30']); break;
     case 'premier': L.push(['Effet', 'joue toujours le premier tour', '']); break;
@@ -7619,6 +7621,7 @@ function rulesHtml(){
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>✨ Les coffres proposent aussi des <b>passifs de catégorie</b> : par exemple +6 % de dégâts pour toutes les armes, tous les sorts ou tous les animaux du cogneur. Le donjon des animaux donne aussi de nouveaux animaux ; ses passifs de catégorie ne servent que si le cogneur a un animal.</li>
       <li>Une carte de passif ou de familier déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Les <b>armes</b>, les <b>sorts lancés</b> (boule de feu, givre, éclair, poison…) et le <b>bouclier</b> montent à l’<b>usage</b> : chaque coup porté, sort lancé ou coup paré leur donne 1 XP, jusqu’à un niveau maximum (3 pour un sort ; pour une arme, selon sa rareté : Commune 2, Peu commune 3, Rare 4, Épique 5, Légendaire 5 ; une arme à deux mains a deux fois plus de niveaux). Une arme au râtelier ou au coffre ne progresse pas.</li>
+      <li>🥊 <b>Poing américain</b> : arme à deux mains, courte et rapide. Il évolue en Gantelet de fer (lourd), Griffes (vif), Gants de boxe (garde) ou Cestus à lames (tranchant).</li>
       <li>🗡️ <b>Évolution des armes</b> : une arme peut évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, la carte de statistique reste disponible.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Trouver la même arme en qualité supérieure propose de <b>remplacer</b> la tienne : l’ancienne disparaît, la nouvelle repart au niveau 0 (l’arbre d’évolution est conservé).</li>
@@ -9912,7 +9915,6 @@ function cardHints(b, o){
   if (o.t !== 'sk') return H.slice(0, 2);
   const id = o.id;
   if (id === 'maitre') ws.length ? ok(`Double le bonus de ses ${ws.length} arme${ws.length > 1 ? 's' : ''}`) : warn('Aucune arme pour l’instant : sans effet');
-  if (id === 'poings') ws.length >= 2 ? warn(`Une fois sur deux, ses ${ws.length} armes resteront au fourreau`) : !ws.length ? ok(gx(b, 'Il se bat', 'Elle se bat') + ' déjà à mains nues') : null;
   if (isWpn(id) && ws.length) { const avg = ws.reduce((t, w) => t + wDmg(b, w), 0)/ws.length; if (SK[id].dmg < avg - 2) info(hasHands(b) || raceOf(b) === 'humain' ? `Plus faible que ses armes : elle sera prise 1 fois sur ${ws.length + 1}` : `Plus faible que ses armes (1 coup sur ${ws.length + 1}), mais +1 Arsenal sur tous ses coups`); else if (SK[id].dmg > avg + 2) ok('Plus forte que ses armes actuelles'); }
   if (DEF.includes(id) && !b.sk.some(x => DEF.includes(x))) ok('Sa première défense');
   if (id === 'regen') info('Pas plus forte en combat : plus de jetons par jour');
