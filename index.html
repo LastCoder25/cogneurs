@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.270</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.271</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6239,6 +6239,7 @@ function prep(b){
   return b;
 }
 // Réparation d'une sauvegarde incomplète : on garde ce qui est lisible, on complète le reste
+const gearValid = g => !!g && typeof g === 'object' && typeof g.s === 'string' && !!GSLOT[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l);
 function repair(x){
   for (const k of ['roster','pantheon','legacy']) if (!Array.isArray(x[k])) x[k] = [];
   for (const k of ['stats','tips','ach','combos','got']) if (!x[k] || typeof x[k] !== 'object' || Array.isArray(x[k])) x[k] = {};
@@ -6257,8 +6258,12 @@ function repair(x){
     for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
     if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
-    for (const k of ['hist','fh']) if (b[k] != null && !Array.isArray(b[k])) b[k] = [];
+    for (const k of ['hist','fh','tHist','troC']) if (b[k] != null) b[k] = Array.isArray(b[k]) ? b[k].filter(e => k === 'troC' ? e != null : e && typeof e === 'object') : [];
+    if (b.lives != null && !Array.isArray(b.lives)) delete b.lives;
+    if (b.gear != null) { if (typeof b.gear !== 'object' || Array.isArray(b.gear)) b.gear = {}; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (!GSLOT[k] || !gearValid(g)) delete b.gear[k]; } }
+    if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
   }
+  x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
@@ -6279,7 +6284,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.270', b:'12/12 11:37' };
+const APP_VER = { v:'v1.271', b:'12/12 11:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -6323,6 +6328,7 @@ function save(){
   try {
     const x = JSON.stringify(st), prev = localStorage.getItem(KEY);
     if (prev && prev !== x) localStorage.setItem(KEY + '-bak', prev);
+    { const d = today(); if (prev && localStorage.getItem(KEY + '-jourd') !== d) { localStorage.setItem(KEY + '-jour', prev); localStorage.setItem(KEY + '-jourd', d); } } // copie de la veille : l'état d'avant la première sauvegarde du jour, pour rattraper un bug qui aurait abîmé la partie
     localStorage.setItem(KEY, x);
     if (saveFail) { saveFail = false; showSW(''); }
   } catch (_) {
@@ -6336,7 +6342,7 @@ function load(){
   let v2 = raw ? parse(raw) : null;
   if (raw && !v2) {
     try { localStorage.setItem(KEY + '-abimee', raw); } catch (_) {}
-    try { v2 = parse(localStorage.getItem(KEY + '-bak')); } catch (_) {}
+    try { v2 = parse(localStorage.getItem(KEY + '-bak')) || parse(localStorage.getItem(KEY + '-jour')); } catch (_) {}
     loadWarn = v2 ? 'Ta sauvegarde était abîmée : la copie de secours a été restaurée.' : 'Ta sauvegarde était illisible. Elle a été mise de côté ; tu peux importer un code de sauvegarde dans l’onglet Règles.';
   }
   if (v2 && (v2.epoch || 0) < RESET_EPOCH) { // remise à zéro décidée par une nouvelle version : l'ancienne partie est gardée de côté, la nouvelle démarre vide
@@ -7290,7 +7296,8 @@ function bindSide(R = bodyEl){
     if (busy) { m.textContent = 'Attends la fin du combat.'; m.className = 'small warnt'; return; }
     if (!v) { m.textContent = 'Code illisible : il doit commencer par CGN1.'; m.className = 'small warnt'; return; }
     if ((v.epoch || 0) < RESET_EPOCH) { m.textContent = 'Ce code date d’avant la remise à zéro : il n’est plus accepté.'; m.className = 'small warnt'; return; }
-    if (!ib.dataset.sure) { ib.dataset.sure = '1'; ib.textContent = `Confirmer : remplacer par cette partie (${v.roster.length} cogneur${v.roster.length > 1 ? 's' : ''})`; ib.classList.add('danger'); return; }
+    if (!v.roster.length) { m.textContent = 'Ce code ne contient aucun cogneur : il n’est pas importé.'; m.className = 'small warnt'; return; }
+    if (!ib.dataset.sure) { ib.dataset.sure = '1'; ib.textContent = `Confirmer : remplacer ta partie (${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''}, niv. ${Math.max(0, ...st.roster.map(x => x.lvl))}) par celle-ci (${v.roster.length} cogneur${v.roster.length > 1 ? 's' : ''}, niv. ${Math.max(0, ...v.roster.map(x => x.lvl || 1))})`; ib.classList.add('danger'); return; }
     if (!ovEl.hidden) closeOv(); st = repair(Object.assign(fresh(), v)); if (!DEV()) { st.test = false; st.cards = 3; } renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); cur = 0; special = null; tab = 'combat'; LOG = []; save();
     if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
   });
@@ -9671,7 +9678,8 @@ async function chooseOffer(i){
 
 function start(data){
   const saved = data && data.roster ? data : load();
-  if (saved && saved.roster) st = repair(Object.assign(fresh(), saved));
+  if (saved && saved.roster) { try { st = repair(Object.assign(fresh(), saved)); } catch (err) { // sauvegarde inutilisable malgré la réparation : on la met de côté et on repart d'une partie neuve plutôt que d'afficher un écran mort
+    console.error(err); try { localStorage.setItem(KEY + '-abimee', JSON.stringify(saved)); } catch (_) {} st = fresh(); loadWarn = 'Ta sauvegarde n’a pas pu être lue : elle a été mise de côté et une partie neuve démarre. Tu peux importer un code de sauvegarde dans l’onglet Règles.'; } }
   if (!DEV()) { st.test = false; st.cards = 3; }
   if (!st.lifo) { st.legacy.reverse(); st.lifo = true; } // l'héritage propose d'abord la retraite la plus récente
   renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); sndUi();
