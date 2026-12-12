@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.231</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.232</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1810,6 +1810,15 @@ const WEVO = [
   { id:'v_w_arc2', evo:'arc', n:'Arc court', rar:1, dmg:4, tempo:0.75, thr:true, crit:0.06, two:true, prof:'vif', ico:'🏹' },
   { id:'v_w_arc3', evo:'arc', n:'Arc composite', rar:2, dmg:16, tempo:1.0, thr:true, acc:0.15, two:true, prof:'dist', ico:'🏹' },
   { id:'v_w_arc4', evo:'arc', n:'Arbalète', rar:2, dmg:17, tempo:1.4, thr:true, pierce:true, two:true, prof:'lourd', ico:'🏹' },
+
+  { id:'v_w_cloche1', evo:'poele', n:'Grosse cloche', rar:1, dmg:15, tempo:1.2, stun:0.3, prof:'lourd', ico:'🔔' },
+  { id:'v_w_cloche2', evo:'poele', n:'Cloche de concours', rar:2, dmg:12, tempo:0.95, stun:0.32, parry:0.08, prof:'garde', ico:'🔔' },
+  { id:'v_w_cloche3', evo:'poele', n:'Clochette', rar:1, dmg:4, tempo:0.8, stun:0.2, prof:'vif', ico:'🔔' },
+  { id:'v_w_cloche4', evo:'poele', n:'Gong de guerre', rar:2, dmg:14, tempo:1.4, stun:0.4, prof:'lourd', ico:'🔔' },
+  { id:'v_w_poulet1', evo:'poireau', n:'Poulet géant', rar:1, dmg:10, tempo:0.95, prof:'lourd', ico:'🐔' },
+  { id:'v_w_poulet2', evo:'poireau', n:'Poulet de combat', rar:1, dmg:5, tempo:0.6, crit:0.08, prof:'vif', ico:'🐔' },
+  { id:'v_w_poulet3', evo:'poireau', n:'Canard en plastique', rar:2, dmg:5, tempo:0.8, parry:0.12, prof:'garde', ico:'🦆' },
+  { id:'v_w_poulet4', evo:'poireau', n:'Poulet kamikaze', rar:2, dmg:9, tempo:0.8, crit:0.1, prof:'tranch', ico:'🐔' },
 ];
 for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; if (r.crit) ds.push(`+${pc(r.crit)} de critiques`); if (r.parry) ds.push(`+${pc(r.parry)} de parade`); if (r.stun) ds.push(`${pc(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.thr) ds.push('se lance : pas de riposte'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push('plus dur à esquiver');
   SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, thr:r.thr, two:r.two, prof:r.prof, rg:r.rg, d:`Évolution de ${SK[r.evo].n} (style ${WPN[r.prof]})${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
@@ -6151,7 +6160,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.231', b:'12/12 07:59' };
+const APP_VER = { v:'v1.232', b:'12/12 08:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
