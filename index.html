@@ -1226,7 +1226,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.217</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.218</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1410,7 +1410,8 @@ function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || !hasHands(b)) 
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
 function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
   for (const f of WARF) if (e[f] !== undefined) { b[f] = Object.assign({}, b[f]); b[f][e.id] = e[f]; } }
-const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, 3); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
+const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, maxLv(x.id)); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; return o; }) : [];
+const stoOf = (b, id) => (b.ar && b.ar.find(x => x.id === id)) || (b.kn && b.kn.find(x => x.id === id)) || null; // arme au râtelier ou familier au Chenil : ils montent de niveau sans être équipés
 const cleanKn = (a, sk) => Array.isArray(a) ? a.filter(x => x && isPet(x.id) && !(sk && sk.includes(x.id))).slice(0, 12).map(x => { const o = { id:x.id, lv:clamp(Math.round(x.lv) || 1, 1, 3) }; if (x.pevo) { const c = cleanPevo({ [x.id]:x.pevo }); if (c[x.id]) o.pevo = c[x.id]; } if (x.pimb && x.pimb.e && Object.hasOwn(ELEM, x.pimb.e)) o.pimb = { e:x.pimb.e, l:clamp(Math.round(x.pimb.l) || 1, 1, 3), sl:clamp(Math.round(x.pimb.sl) || 1, 1, 3) }; return o; }) : [];
 // choisir quel familier actif remplacer (ou mettre de côté) : renvoie son id ou null
 function petPick(b, titre, note, storeLbl){
@@ -1504,8 +1505,8 @@ function beteOffers(b, L, offers){
   { const n = petsOf(b).length; // cartes de meute : seulement avec 2 puis 3 familiers actifs, une seule fois chacune
     if (n >= 3 && !b.sk.includes('syn3') && rnd() < 0.2) { offers[1] = { t:'sk', id:'syn3' }; return; }
     if (n >= 2 && !b.sk.includes('syn2') && rnd() < 0.35) { offers[1] = { t:'sk', id:'syn2' }; return; } }
-  const up = petsOf(b).filter(id => lvOf(b, id) < MAXLV);
-  if (up.length && rnd() < 0.65) { const q = pick(up); offers[1] = { t:'up', id:q, from:lvOf(b, q), to:lvOf(b, q) + 1 }; }
+  const up = petsOf(b).filter(id => lvOf(b, id) < MAXLV).map(id => ({ id, lv:lvOf(b, id) })).concat((b.kn || []).filter(x => x.lv < MAXLV).map(x => ({ id:x.id, lv:x.lv, st:1 })));
+  if (up.length && rnd() < 0.65) { const q = pick(up); offers[1] = { t:'up', id:q.id, from:q.lv, to:q.lv + 1 }; if (q.st) offers[1].st = 1; }
   else { const c = draw(ex); if (c) offers[1] = { t:'sk', id:c, lv:petStart(b) }; }
 }
 const petShare = (f, e, id, L) => { const r = rarOf(id), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3))
@@ -2480,8 +2481,8 @@ function levelChoices(b, n = 2){
     let id = wpick(0, rc);
     for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && canUp(id) && lvOf(b, id) < maxLv(id)))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
-    const wups = hasHands(b) ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)) : [];
-    if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wq(b, q))) { seen.add(q); out.push({ t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement
+    const wups = hasHands(b) ? weaponsOf(b).filter(k => lvOf(b, k) < maxLv(k)).concat((b.ar || []).filter(x => (x.lv || 1) < maxLv(x.id) && canUp(x.id)).map(x => x.id)) : [];
+    if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups), sto = b.sk.includes(q) ? null : stoOf(b, q), wql = sto ? (sto.wq || 0) : wq(b, q); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wql)) { seen.add(q); out.push(sto ? { t:'up', id:q, from:sto.lv || 1, to:(sto.lv || 1) + 1, st:1 } : { t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement
     if (i === 0 && b.lvl % 5 === 0) for (let k = 0; k < 12; k++) { id = wpick(2, rc); if (!blocked(b, id) || (canUp(id) && lvOf(b, id) < maxLv(id))) break; }
     if (!seen.has(id) && !blocked(b, id)) { seen.add(id); out.push({ t:'sk', id }); }
     else if (!seen.has(id) && b.sk.includes(id) && canUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && ((i === 0 && b.lvl % 5 === 0) || rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
@@ -2517,7 +2518,7 @@ function levelChoices(b, n = 2){
   }
   out.push(singleStat(b));
   RB = 0;
-  for (const o of out) if (o.t === 'up' && isWpn(o.id)) o.q = wq(b, o.id); // une amélioration garde la qualité de l'arme
+  for (const o of out) if (o.t === 'up' && isWpn(o.id)) o.q = o.st ? ((stoOf(b, o.id) || {}).wq || 0) : wq(b, o.id); // une amélioration garde la qualité de l'arme
   return out.sort(() => rnd() - 0.5);
 }
 function apply(b, o){
@@ -2533,6 +2534,7 @@ function apply(b, o){
   else if (o.t === 'qev') { b.qevo = Object.assign({}, b.qevo); b.qevo[o.id] = Object.assign({}, b.qevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'pev') { b.pevo = Object.assign({}, b.pevo); b.pevo[o.id] = Object.assign({}, b.pevo[o.id], { [o.step]:o.v }); }
   else if (o.t === 'tev') { b.timb = Object.assign({}, b.timb); b.timb[o.id] = Object.assign({}, b.timb[o.id], { [o.step]:o.v }); }
+  else if (o.t === 'up' && o.st) { const k = isPet(o.id) ? 'kn' : 'ar'; b[k] = (b[k] || []).map(x => x.id === o.id ? Object.assign({}, x, { lv:o.to }) : x); } // l'arme ou le familier rangé monte de niveau sans être équipé
   else if (o.t === 'up') { b.lv = b.lv || {}; b.lv[o.id] = o.to; if (o.id === 'regen' && b.fights != null) b.fights += 1; }
   else if (o.t === 'ult') { const i = b.sk.indexOf(o.old); if (i >= 0) b.sk.splice(i, 1); if (b.lv) delete b.lv[o.old]; b.sk.push(o.id); if (o.lv > 1) { b.lv = b.lv || {}; b.lv[o.id] = o.lv; } }
   else if (o.t === 'st2') { b[o.s[0]] += o.v[0]; b[o.s[1]] += o.v[1]; }
@@ -2556,7 +2558,7 @@ function cardInfo(o){
     else if (o.step === 's') { const E = ELEM[te.e], sg = TSIG[te.e][o.v]; nm = `${v.n} ${E.ic} ${sg[0]}`; d = `Signature du ${E.n} : ${sg[1]}`; r = 3; }
     else { nm = `${techName(o.id, te)} · ${TAPEX[o.id][0]}`; d = `Apex : ${TAPEX[o.id][1]}`; r = 4; }
     return { k:kk, n:nm, d, c:te.e ? ELEM[te.e].c : v.c, r, up:o.step !== 'f' }; }
-  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration`, n:`${v.n} niv. ${o.to}`, d:`${isWpn(o.id) ? 'Même arme, un niveau de plus : sa qualité ne change pas. ' : ''}Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : isWpn(o.id) ? Math.max(rarOf(o.id), o.q || 0) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
+  if (o.t === 'up') { const v = SK[o.id]; return { k:`${isPet(o.id) ? v.k + ' · ' + ROLEN[PETROLE[o.id]] : v.k} · amélioration${o.st ? (isPet(o.id) ? ' · au Chenil' : ' · au râtelier') : ''}`, n:`${v.n} niv. ${o.to}`, d:`${o.st ? (isPet(o.id) ? 'Rangé au Chenil : il monte de niveau sans être équipé. ' : 'Rangée au râtelier : elle monte de niveau sans être équipée. ') : ''}${isWpn(o.id) ? 'Même arme, un niveau de plus : sa qualité ne change pas. ' : ''}Avant : ${lvText(o.id, o.from || o.to - 1)}. Après : ${lvText(o.id, o.to)}.`, c:v.c, r:v.ult ? rarOf(o.id) : isWpn(o.id) ? Math.max(rarOf(o.id), o.q || 0) : Math.min(4, rarOf(o.id) + o.to - 1), up:true }; }
   if (o.t === 'ult') { const v = SK[o.id]; return { k:'Ultime · remplacement', n:v.n, d:`Remplace ${SK[o.old].n}. ${v.d}${o.lv > 1 ? ` Puissance ${o.lv}/3.` : ''}`, c:v.c, r:rarOf(o.id) }; }
   if (o.t === 'st2') return { k:'Statistiques', n:`+${o.v[0]} ${STATN[o.s[0]]} · +${o.v[1]} ${STATN[o.s[1]]}`, d:'', c:'#fff1d6', r:-1 };
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
@@ -6121,7 +6123,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.217', b:'12/12 00:19' };
+const APP_VER = { v:'v1.218', b:'12/12 00:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
