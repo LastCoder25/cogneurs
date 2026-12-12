@@ -1267,7 +1267,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.313</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.314</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1789,6 +1789,24 @@ function gearOpen(b, slot){
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { (st.gear ||= []).push(cur); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
   ovc.querySelectorAll('[data-geq]').forEach(bt => bt.addEventListener('click', () => { const it = pool[+bt.dataset.geq]; if (!it || !gearOk(b, it)) return; st.gear = st.gear.filter(x => x !== it); if (cur) st.gear.push(cur); (b.gear ||= {})[slot] = it; done(); }));
 }
+// Arbre d'évolution d'un familier : le familier, ses deux formes (une seule est choisie, au niveau 10 du cogneur), puis les rangs qui s'ajoutent à la forme
+function petTree(b, id, back, sel){
+  const base = SK[id].dup || id, F = petForms(id), ks = F ? Object.keys(F) : [], pe = (b.pevo && b.pevo[id]) || {}, q = pqOf(b, id), RQ = RAR[q >= 0 ? q : Math.max(1, rarOf(id))], L = lvOf(b, id), X = wxOf(b, id), N = xpNeedU(b, id, L);
+  const bar = (p, on) => `<span class="wjet"><i style="width:${Math.max(0, Math.min(100, Math.round(p*100)))}%;background:${on ? 'var(--gold)' : '#8a7a6a'}"></i></span>`;
+  const node = (o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.unl ? ' unl' : ''}${o.full ? ' full' : ''}${o.pick && o.pick === sel ? ' wsel' : ''}"${o.pick ? ` data-ptsel="${o.pick}" role="button" tabindex="0"` : ''} style="--lc:${SK[base].c};--rc:${o.rc}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[base] || '🐾'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(o.n)}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
+  const kids = ks.map((k, i) => { const on = pe.f === k, nm = (PFNAME[base] && PFNAME[base][i]) || F[k][0];
+    return node({ pick:k, n:nm, on, lock:!on, rc:on ? RQ.c : '#8a7a6a', sub:on ? 'choisie' : pe.f ? 'non choisie' : 'au niv. ' + EVOMIN }); });
+  const tree = `<div class="wtr root">${node({ n:SK[id].n, on:true, rc:RQ.c, sub:esc(q >= 0 ? RQ.n : 'Familier') + (q >= 0 ? ' · ×' + String(PQM[q]).replace('.', ',') : ''), full:L >= MAXLV, lv:`<span class="wtl">${L >= MAXLV ? 'niv. max' : 'niv. ' + L + '/' + MAXLV}</span>${bar(L >= MAXLV ? 1 : (L - 1 + X/N)/(MAXLV - 1), true)}` })}</div><div class="wtstem" style="--lc:${pe.f ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${kids.length}">${kids.join('')}</div>`;
+  const ro = PETROLE[id], steps = PSTEP.slice(1).map(([k, lv]) => { const got = !!pe[k], nm = k === 'af' ? 'Affinage' : k === 'e' ? 'Élément' : k === 's' ? 'Signature' : 'Apex', d = k === 'af' ? 'Renforce l’effet de la forme (×1,5).' : k === 'e' ? 'Infuse les coups d’un élément.' : k === 's' ? (PSIG[ro] ? PSIG[ro].a[0] + ' ou ' + PSIG[ro].b[0] : '') : (PAPEX[ro] ? PAPEX[ro][0] + ' : ' + PAPEX[ro][1] : '');
+    return `<div class="wbk" style="--rc:${got ? RQ.c : '#8a7a6a'};${got ? '' : 'opacity:.7'}"><span class="wbi" aria-hidden="true">${got ? '✅' : '🔒'}</span><div class="wbm"><b>${nm}</b><span class="small dim">${got ? 'obtenu' : 'niveau ' + lv + ' du cogneur'} · ${esc(d)}</span></div></div>`; }).join('');
+  let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une forme pour lire son effet. La forme se choisit par une carte d’évolution (niveau ${EVOMIN} du cogneur, familier au niveau max) ; les rangs suivants viennent ensuite par cartes et s’ajoutent à elle.</p></div>`;
+  if (sel && F && F[sel]) selBox = `<div class="box wevb" style="--rc:${pe.f === sel ? RQ.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${esc((PFNAME[base] && PFNAME[base][ks.indexOf(sel)]) || F[sel][0])} <span class="wsr">${pe.f === sel ? 'choisie' : pe.f ? 'non choisie' : 'disponible'}</span></h3><p class="small" style="margin:0">${esc(F[sel][1])}</p></div>`;
+  openOv(`<div class="row hpg"><button type="button" id="ptback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(SK[id].n)}</h2></div>
+    <div class="box wsbox${L >= MAXLV ? ' wmax' : ''}" style="--rc:${RQ.c}"><div class="row" style="justify-content:space-between"><span>Niveau${L < MAXLV ? ' <span class="wtag">en rodage</span>' : ''}</span><b>${L >= MAXLV ? '★ niveau max' : `niv. ${L}/${MAXLV} · ${X}/${N} XP`}</b></div>${bar(L >= MAXLV ? 1 : (L - 1 + X/N)/(MAXLV - 1), true)}${potRow(potU(b, id), id)}</div>
+    <div class="wtree">${tree}</div>${selBox}<h4 class="skg" style="margin:10px 0 2px">Rangs de la forme</h4>${steps}`);
+  ovc.querySelector('#ptback').addEventListener('click', () => back ? back() : closeOv());
+  ovc.querySelectorAll('[data-ptsel]').forEach(el => { const go = () => petTree(b, id, back, el.dataset.ptsel); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+}
 function equipOpen(b, key){
   if (key.startsWith('g:')) return gearOpen(b, key.slice(2));
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
@@ -1800,7 +1818,7 @@ function equipOpen(b, key){
   const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e); return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)} <span style="color:${RR.c}">${esc(RR.n)}</span></b><span class="dim small">${e.lv > 1 ? 'niv. ' + e.lv + ' · ' : ''}${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}${wReqTag(b, e)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre. Elles tombent après les victoires.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : pqOf(b, cur), '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvOf(b, cur), hand ? wq(b, cur) : pqOf(b, cur), '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : '') + (!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, x.lv || 1, hand ? x.wq : (x.pq != null ? x.pq : -1), `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`, hand ? (Number.isFinite(x.wr) ? x.wr : 0.5) : null) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
@@ -1811,6 +1829,7 @@ function equipOpen(b, key){
     if (!id) { toast('Tu portes déjà deux exemplaires de ce type (mains ou râtelier).'); return; } if (handsUsed(b) + handsOf(id) > 2) { toast('Pas assez de mains libres.'); return; }
     wch(b).splice(i, 1); b.sk.push(id); b.wq = Object.assign({}, b.wq); b.wr = Object.assign({}, b.wr); b.wq[id] = e.q; b.wr[id] = e.r; b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[id] = e.lv; else delete b.lv[id]; if (e.wx) b.wx = Object.assign({}, b.wx, { [id]:e.wx }); b.wp = Object.assign({}, b.wp); if (e.pu != null) b.wp[id] = e.pu; else delete b.wp[id];
     done(); toast(`🗡️ ${SK[id].n} équipée (${RAR[e.q].n})`); }));
+  const pt = ovc.querySelector('#eqpt'); if (pt) pt.addEventListener('click', () => petTree(b, cur, () => equipOpen(b, key)));
   const sr = ovc.querySelector('#eqsrc'); if (sr) sr.addEventListener('click', () => weaponSource(b, cur, () => equipOpen(b, key)));
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { if (hand) wStash(b, cur); else petStash(b, cur); done(); });
   ovc.querySelectorAll('[data-eqs]').forEach(bt => bt.addEventListener('click', () => { const j = +bt.dataset.eqs, e = lst[j]; if (!e) return;
@@ -6643,7 +6662,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.313', b:'12/12 17:20' };
+const APP_VER = { v:'v1.314', b:'12/12 17:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
