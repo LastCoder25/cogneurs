@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.229</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.230</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2584,18 +2584,23 @@ function cardInfo(o){
 }
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
-function makeRival(lvl, race){
+function makeRival(lvl, race, prc){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { b.lvl = i + 1; const c = levelChoices(b, 2); // le niveau atteint compte (paliers de 5, armes améliorables…), comme pour un cogneur du joueur
     apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
-  b.lvl = lvl; rivalReinc(b); return b;
+  b.lvl = lvl; rivalReinc(b, prc); return b;
 }
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
-function rivalReinc(b){
+function rivalReinc(b, prc){
+  if (prc != null) { // adversaire d'un cogneur précis : jamais plus réincarné que lui avant le niveau 50, jusqu'à une vie de plus ensuite
+    const L = b.lvl, up = L < 50 ? 0 : clamp(0.4 + (L - 50)*0.03, 0.4, 0.8);
+    const rc = rnd() < up ? prc + 1 : Math.max(0, prc - (rnd() < 0.3 ? 1 : 0)); if (!rc) return;
+    if (L >= 50) { const T = rc*rBonus(Math.max(55, L - 5)), no = (RACES[raceOf(b)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (b[q] != null && !no.includes(q)) b[q] += T; b.hp += T*3; }
+    b.rc = rc; return; }
   // nombre de vies : 1 vers le niveau 50, puis 2, 3, 4, 5 à mesure qu'on monte (±1 au hasard) ; chaque vie apporte son bonus, comme pour le joueur
   const L = b.lvl; if (L < 50 || rnd() >= clamp(0.5 + (L - 50)*0.05, 0.5, 1)) return;
   const rc = clamp(Math.round(1 + (L - 50)/8 + rnd()*2 - 1), 1, 5), T = rc*rBonus(Math.max(55, L - 5)), no = (RACES[raceOf(b)] || {}).no || [];
@@ -6086,7 +6091,7 @@ function matchNote(b, r){
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
 const lvTt = (d, l) => `Niveau ${l} : ${d === 0 ? 'le tien' : d > 0 ? `${d} niveau${d > 1 ? 'x' : ''} de plus que toi` : `${-d} niveau${-d > 1 ? 'x' : ''} de moins que toi`}`;
 function rivalsFor(b){
-  const refs = refMates(b.lvl), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace()); // la race la plus récente est proposée au moins une fois
+  const refs = refMates(b.lvl), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace(), b.rc || 0); // la race la plus récente est proposée au moins une fois
     return blendRival(calibrateRef(refs, r0, RIV_P[i]), calibrate(b, r0, RIV_P[i])); });
   // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
   for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
@@ -6145,7 +6150,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.229', b:'12/12 07:57' };
+const APP_VER = { v:'v1.230', b:'12/12 07:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
