@@ -1227,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.222</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.223</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1472,7 +1472,7 @@ function equipHtml(b){
     h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
   const nstore = ar.length + kn.length;
-  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.</p></div>`;
+  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p></div>`;
 }
 function equipOpen(b, key){
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
@@ -1527,6 +1527,16 @@ const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'no
 // Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
 const rgOf = w => !w || !SK[w] ? 1 : SK[w].rg || (SK[w].thr ? 4 : SK[w].reach ? 3 : 2), RGN = ['', 'courte', 'normale', 'longue', 'distance'];
 const rgMul = (wa, wd) => { const d = rgOf(wa) - rgOf(wd); return d >= 2 ? 0 : d === 1 ? 0.4 : d === 0 ? 1 : d === -1 ? 1.3 : 1.6; };
+// Associations d'armes (humain, une main chacune) : deux armes à une main attaquent 6 % plus vite (et frappent 6 % plus fort si elles ont le même style) ; une arme à une main + le bouclier gagnent 6 % de parade.
+const ASSOC_M = new WeakMap();
+function assoc(f){
+  if (!f || !f.sk || !hasHands(f)) return null;
+  const m = ASSOC_M.get(f.sk); if (m && m.n === f.sk.length && m.k === f.sk.join()) return m.v;
+  const ws = f.sk.filter(k => isWpn(k) && !SK[k].two), sh = f.sk.includes('bouclier'); let spd = 0, parry = 0, dm = 0, txt = [];
+  if (ws.length >= 2) { spd = 0.06; txt.push('deux armes : attaque 6 % plus vite'); const p = SK[ws[0]].prof; if (p && ws.every(k => SK[k].prof === p)) { dm = 0.06; txt.push(`même style (${WPN[p]}) : +6 % de dégâts`); } }
+  else if (ws.length === 1 && sh) { parry = 0.06; txt.push('arme + bouclier : +6 % de parade'); }
+  const v = spd || parry || dm ? { spd, parry, dm, txt } : null; ASSOC_M.set(f.sk, { n:f.sk.length, k:f.sk.join(), v }); return v;
+}
 const wLine = (id, q = 0) => `+${String(+(SK[id].dmg*([1, 1.2, 1.4, 1.65, 1.9][q] || 1)).toFixed(1)).replace('.', ',')} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
@@ -2669,8 +2679,8 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt')) : 1; return w; };
-  const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -2691,7 +2701,7 @@ function simulate(A, B){
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') : 0)));
+    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
@@ -2934,8 +2944,8 @@ function simulateMelee(TA, TB){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt')) : 1; return w; };
-  const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const weapon = x => { const ws = wpool(x); const w = !ws.length || (has(x,'poings') && rnd() < 0.5) ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const parry = d => (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? (SK[d.cur].parry || 0) + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -2955,7 +2965,7 @@ function simulateMelee(TA, TB){
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + a.s.agi*0.012 + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') : 0)));
+    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
@@ -6131,7 +6141,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.222', b:'12/12 00:40' };
+const APP_VER = { v:'v1.223', b:'12/12 00:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
