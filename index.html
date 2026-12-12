@@ -265,6 +265,7 @@ button.chip[aria-expanded="true"]{background:#3a2618;outline:2px solid var(--gol
 .offer:nth-child(2){animation-delay:.12s}.offer:nth-child(3){animation-delay:.24s}
 .offer .k{font-size:13px;font-weight:800;color:var(--dim)}.opill{display:flex;align-items:center;gap:10px;align-self:center;max-width:100%;padding:6px 16px 6px 10px;border:2px solid var(--rc,var(--line));border-radius:999px;background:rgba(0,0,0,.28)}.opill .oi{font-size:30px;line-height:1}.opill .ot{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
 .offer .n{font:400 26px/1.05 "Luckiest Guy",Impact,sans-serif;letter-spacing:.01em}
+.wst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px 10px;font-size:14px;background:#0003;border-radius:8px;padding:6px 8px;width:100%}.wst .wr{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.wst .wl{opacity:.75;white-space:nowrap}.wst b{font-weight:800;margin-left:auto;text-align:right}.wst small{font-weight:700}.wst .up{color:var(--ok)}.wst .down{color:var(--hit)}
 .eff{font-size:14px;font-weight:700;background:#0003;border-radius:8px;padding:4px 8px}.eff b{font-weight:800}.eff .up{color:var(--ok)}.eff .down{color:var(--hit)}
 .hn{font-size:13px;font-weight:700;line-height:1.3}.hn.h-ok{color:var(--ok)}.hn.h-warn{color:#ffb347}.hn.h-info{color:var(--dim)}
 .sage{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px}.sage button{min-height:38px}
@@ -1226,7 +1227,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.218</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.219</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1308,7 +1309,7 @@ const SK = {
   immortel:{ n:'Tête de mule', k:'Booster', w:0.2, c:'#ffb020', d:'Vie ×2,2, mais vitesse −30 % et force, agilité −10 %.' },
   // Armes
   epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
-  dague:   { n:'Dague', k:'Arme', w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
+  dague:   { n:'Dague', k:'Arme', rg:1, w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
   baton:   { n:'Bâton', k:'Arme', w:65, c:'#d8dde6', dmg:4, tempo:0.9, parry:0.12, d:'En main, +12 % de chance de parer les coups.' },
   lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter.' },
   gourdin: { n:'Gourdin', k:'Arme', w:20, c:'#d8dde6', dmg:10, tempo:1.05, stun:0.08, d:'Un gros bout de bois noueux : 8 % de chance d’étourdir.' },
@@ -1523,6 +1524,9 @@ function petLine(b, id, L){
 }
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
+// Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
+const rgOf = w => !w || !SK[w] ? 1 : SK[w].rg || (SK[w].thr ? 4 : SK[w].reach ? 3 : 2), RGN = ['', 'courte', 'normale', 'longue', 'distance'];
+const rgMul = (wa, wd) => { const d = rgOf(wa) - rgOf(wd); return d >= 2 ? 0 : d === 1 ? 0.4 : d === 0 ? 1 : d === -1 ? 1.3 : 1.6; };
 const wLine = (id, q = 0) => `+${String(+(SK[id].dmg*([1, 1.2, 1.4, 1.65, 1.9][q] || 1)).toFixed(1)).replace('.', ',')} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
@@ -1738,10 +1742,10 @@ const WEVO = [
   { id:'v_w_duel', evo:'epee', n:'Rapière', rar:2, dmg:6, tempo:0.7, parry:0.08, acc:0.1, prof:'garde', ico:'⚔️' },
   { id:'v_w_katana', evo:'epee', n:'Katana', rar:2, dmg:14, tempo:0.9, crit:0.2, prof:'tranch', ico:'⚔️' },
   { id:'v_w_batarde', evo:'epee', n:'Épée bâtarde', rar:2, dmg:22, tempo:1.3, stun:0.08, prof:'lourd', ico:'⚔️' },
-  { id:'v_w_assassin', evo:'dague', n:'Lame d’assassin', rar:1, dmg:4, tempo:0.7, crit:0.25, prof:'vif', ico:'🗡️' },
-  { id:'v_w_jumelles', evo:'dague', n:'Dagues jumelles', rar:2, dmg:4, tempo:0.5, prof:'vif', ico:'🔪' },
-  { id:'v_w_kris', evo:'dague', n:'Kris', rar:1, dmg:6, tempo:0.75, crit:0.08, acc:0.15, prof:'tranch', ico:'🗡️' },
-  { id:'v_w_main', evo:'dague', n:'Main gauche', rar:1, dmg:4, tempo:0.7, parry:0.18, prof:'garde', ico:'🗡️' },
+  { id:'v_w_assassin', evo:'dague', n:'Lame d’assassin', rar:1, dmg:4, tempo:0.7, crit:0.25, rg:1, prof:'vif', ico:'🗡️' },
+  { id:'v_w_jumelles', evo:'dague', n:'Dagues jumelles', rar:2, dmg:4, tempo:0.5, rg:1, prof:'vif', ico:'🔪' },
+  { id:'v_w_kris', evo:'dague', n:'Kris', rar:1, dmg:6, tempo:0.75, crit:0.08, acc:0.15, rg:1, prof:'tranch', ico:'🗡️' },
+  { id:'v_w_main', evo:'dague', n:'Main gauche', rar:1, dmg:4, tempo:0.7, parry:0.18, rg:1, prof:'garde', ico:'🗡️' },
   { id:'v_w_moine', evo:'baton', n:'Bâton de moine', rar:1, dmg:8, tempo:0.9, parry:0.25, prof:'garde', ico:'🥢' },
   { id:'v_w_guerre', evo:'baton', n:'Bâton de guerre', rar:2, dmg:14, tempo:1.15, parry:0.08, stun:0.12, prof:'lourd', ico:'🥢' },
   { id:'v_w_bo', evo:'baton', n:'Bō long', rar:1, dmg:21, tempo:1.0, reach:true, acc:0.1, prof:'dist', ico:'🥢' },
@@ -1796,7 +1800,7 @@ const WEVO = [
   { id:'v_w_arc4', evo:'arc', n:'Arbalète', rar:2, dmg:17, tempo:1.4, thr:true, pierce:true, two:true, prof:'lourd', ico:'🏹' },
 ];
 for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; if (r.crit) ds.push(`+${pc(r.crit)} de critiques`); if (r.parry) ds.push(`+${pc(r.parry)} de parade`); if (r.stun) ds.push(`${pc(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.thr) ds.push('se lance : pas de riposte'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push('plus dur à esquiver');
-  SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, thr:r.thr, two:r.two, prof:r.prof, d:`Évolution de ${SK[r.evo].n} (style ${WPN[r.prof]})${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
+  SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, thr:r.thr, two:r.two, prof:r.prof, rg:r.rg, d:`Évolution de ${SK[r.evo].n} (style ${WPN[r.prof]})${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
 Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
@@ -2541,7 +2545,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? `${wLine(o.id, o.q || 0)}. ${v.d}` : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n + (o.q ? ' · ' + RAR[o.q].n : ''), d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n} · style ${WPN[v.prof]}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult || isPet(o.id) ? rarOf(o.id) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme · changement de qualité', n:`${v.n} · ${RAR[o.q].n}`, d:`${o.from != null ? `Ton ${v.n} passe de la qualité ${RAR[o.from].n.toLowerCase()} à ${RAR[o.q].n.toLowerCase()}. ` : ''}Tes niveaux et ton évolution sont conservés : seuls les dégâts de base changent (${wLine(o.id, o.q)}).`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
@@ -2851,11 +2855,12 @@ function simulate(A, B){
         push({ k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) });
       } else {
         const o = hit(a, d, 1, w, charge ? { crit:true } : {}); let c = null, cw = null;
-        if (d.hp > 0 && !(W && (W.reach || W.thr))) {
+        const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
+if (d.hp > 0 && rm > 0) {
           let go = false;
-          if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')) go = true;
-          if (o.r === 'block' && both(d,'bouclier','contre')) { go = true; announce(d,'Riposte parfaite'); }
-          if (o.r === 'dodge' && both(d,'acro','contre')) { go = true; announce(d,'Danseur'); }
+          if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
+          if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
+          if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
           if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw); }
         }
         push({ k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) });
@@ -3081,11 +3086,12 @@ function simulateMelee(TA, TB){
       let w = weapon(a), charge = false;
       if (!a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
       const W = w ? SK[w] : null, o = hit(a, d, 1, w, charge ? { crit:true } : {}); let c = null, cw = null;
-      if (d.hp > 0 && !(W && (W.reach || W.thr))) {
+      const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
+if (d.hp > 0 && rm > 0) {
         let go = false;
-        if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')) go = true;
-        if (o.r === 'block' && both(d,'bouclier','contre')) { go = true; announce(d,'Riposte parfaite'); }
-        if (o.r === 'dodge' && both(d,'acro','contre')) { go = true; announce(d,'Danseur'); }
+        if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
+        if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
+        if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
         if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw); }
       }
       push({ ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr) });
@@ -6123,7 +6129,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.218', b:'12/12 00:20' };
+const APP_VER = { v:'v1.219', b:'12/12 00:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -9108,8 +9114,21 @@ function cardHtml(b, o, i){
     <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? `<span class="ks" role="img" aria-label="niveau ${o.to} sur ${MAXLV}">${stars(o.to)}</span>` : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}${pd}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${b.sage ? `<span class="sagev">🧙 Potentiel estimé : <b style="color:${potCol(b.sage.after[i])}">${b.sage.after[i]}</b> <span class="dim">(actuel ${b.sage.now})</span></span>` : ''}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails de l’arme</summary>${wNote(b, o)}</details>` : ''}</div>`;
 }
+// fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
+function wSheet(id, q, ref, rq){
+  const g = (w, qq) => { const v = SK[w]; return { dmg:+(v.dmg*(WQM[qq] || 1)).toFixed(1), spd:+(1/v.tempo).toFixed(2), crit:Math.round((v.crit || 0)*100), parry:Math.round((v.parry || 0)*100), acc:Math.round((v.acc || 0)*100), rg:rgOf(w), hands:v.two ? 2 : 1 }; };
+  const a = g(id, q), r = ref ? g(ref, rq) : null, f1 = x => String(x).replace('.', ','), sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(+n.toFixed(2)));
+  const dl = (k, u = '') => r && a[k] !== r[k] ? ` <small class="${a[k] > r[k] ? 'up' : 'down'}">(${sg(a[k] - r[k])}${u})</small>` : '';
+  const rows = [['⚔️', 'Dégâts', f1(a.dmg) + dl('dmg')], ['⚡', 'Vitesse', `×${f1(a.spd.toFixed(2))} · ${tempoW(SK[id].tempo)}` + dl('spd')]];
+  for (const [k, ic, n] of [['crit', '🎯', 'Critiques'], ['parry', '🛡️', 'Parade'], ['acc', '👁️', 'Précision']]) if (a[k] || (r && r[k])) rows.push([ic, n, `${a[k] ? '+' : ''}${a[k]} %` + dl(k, ' %')]);
+  rows.push(['📏', 'Portée', RGN[a.rg] + (r && a.rg !== r.rg ? ` <small class="${a.rg > r.rg ? 'up' : 'down'}">(${a.rg > r.rg ? 'plus longue' : 'plus courte'})</small>` : '')], ['✋', 'Prise', a.hands === 2 ? '2 mains' : '1 main']);
+  const v = SK[id], sp = []; if (v.stun) sp.push(`étourdit ${Math.round(v.stun*100)} %`); if (v.pierce) sp.push('coups imparables');
+  if (sp.length) rows.push(['✨', 'Effet', sp.join(', ')]);
+  return `<span class="wst">${rows.map(x => `<span class="wr"><span class="wi" aria-hidden="true">${x[0]}</span><span class="wl">${x[1]}</span><b>${x[2]}</b></span>`).join('')}</span>`;
+}
 // effet chiffré d'une carte sur les statistiques du cogneur (avant → après)
 function cardEffect(b, o){
+  if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wSheet(o.id, o.q || (rp && SK[o.id].evo === rp ? wq(b, rp) : 0), rp, rp ? wq(b, rp) : 0); }
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petLine(b, o.id, o.t === 'up' ? o.to : (o.lv || lvOf(b, o.id) || 1)); return `<span class="eff">${q}</span>`; }
   const c = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, look:b.look, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}) };
   const P0 = statParts(b); apply(c, o); const P1 = statParts(c);
