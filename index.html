@@ -1228,7 +1228,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.277</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.278</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -5942,6 +5942,10 @@ const nextMs = b => b.ft && b.fights < maxF(b) ? Math.max(0, b.ft + regenH(b)*36
 function dur(ms){ const m = Math.ceil(ms/60000), h = Math.floor(m/60); return h ? `${h}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}` : `${m}\u00a0min`; }
 // temps avant que tous les jetons de l'écurie soient pleins (le plafond reste FIGHTS + Régénération + Dortoir)
 function fullMs(){ let m = 0; for (const b of st.roster) { const mx = maxF(b); if (b.fights < mx) m = Math.max(m, nextMs(b) + (mx - b.fights - 1)*regenH(b)*3600e3); } return m; }
+function seasonLine(){
+  if (!st.season) return ''; seasonRoll(); const SE = st.season, nxt = seat().find(t => SE.pts < t[0]), cur = seat().filter(t => SE.pts >= t[0]).pop(), endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
+  return `<p class="small tmr" title="Les points de saison se gagnent en jouant ; la Renommée du palier est versée à la fin de la semaine.">🌟 Saison : <b>${SE.pts}</b> pts · ${nxt ? `prochain palier ${nxt[1]} à ${nxt[0]} pts` : `palier max (${cur[1]})`} · encore ${endIn} j</p>`;
+}
 function tomorrowHtml(){
   const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
   const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
@@ -6284,7 +6288,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.277', b:'12/12 12:14' };
+const APP_VER = { v:'v1.278', b:'12/12 12:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7343,6 +7347,7 @@ function bindSide(R = bodyEl){
   if (dice) dice.addEventListener('click', () => { // le nom seulement : l'apparence ne bouge pas
     nmEl.value = randName(sexOf(), mkRace); dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
   });
+  if (nmEl) { if (!nmEl.value) nmEl.value = randName(sexOf(), mkRace); nmEl.addEventListener('focus', () => nmEl.select()); }
   const preview = () => {
     if (!pv) return; bigPortrait(pv, { look:(() => { const L = lookFor('Cogneur', sexOf(), mkSeed, mkRace); if (mkCs) costumeNew(L, mkRace, mkCs); return L; })(), sk:[], hp:60, str:2, agi:2, spd:2 });
   };
@@ -7408,7 +7413,7 @@ function pickCandidate(C, pk){
         ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
-    openOv(`<h2 id="ovt">Choisis ${esc(C[0].b.name)}</h2>
+    openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
       <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; les statistiques évolueront ensuite avec ses cartes.</p>
       <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
@@ -8741,7 +8746,7 @@ function homeHtml(){
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Ici, tu dépenses tes <b>points de Domaine</b> pour améliorer les bâtiments de l’écurie : des bonus qui profitent à <b>tous</b> tes cogneurs.') + domHtml();
   if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b>. Choisis un cogneur et un niveau : plus il est haut, meilleure est la carte… mais plus c’est risqué. <b>1 clé par jour</b>.') + towerHtml() + dunHtml();
   if (homeView === 'forge') return top('🔥 Forge des sorts') + forgeHtml();
-  return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `
+  return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`) + `${st.roster.length && fullMs() ? tomorrowHtml() : ''}${st.roster.length ? seasonLine() : ''}
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · cartes ${aCards() ? 'auto' : 'à choisir'}</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})</button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
     ${st.roster.length > 2 ? `<div class="rtb"><div class="rsrt" role="group" aria-label="Trier les cogneurs">${[['pct', '🏅 Victoires'], ['lvl', '⭐ Niveau'], ['jet', '⚔ Jetons'], ['nom', '🔤 Nom'], ['gift', '🎁 Récompenses']].map(([k, t]) => `<button type="button" data-rs="${k}" class="${(st.rsort || 'pct') === k ? 'on' : ''}">${t}</button>`).join('')}</div><button type="button" class="rcm${st.rcmp ? ' on' : ''}" id="rcmp" aria-pressed="${!!st.rcmp}" title="Affichage compact">${st.rcmp ? '▦ Cartes' : '☰ Liste'}</button></div>` : ''}
