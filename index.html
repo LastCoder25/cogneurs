@@ -1427,7 +1427,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.364</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.365</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1466,6 +1466,12 @@ const RAR = [
   { n:'Épique', c:'#c77dff' },
   { n:'Légendaire', c:'#ffb020' },
 ];
+// Point 20 : nom d'ARME selon sa rareté (qualité) ; sans accord de genre. Les armes à nom propre (évolutions, armes uniques) gardent leur nom.
+const WQL = ['de base', 'de bonne facture', 'de maître', 'de champion', 'des dieux'];
+const wDyn = id => { const r = SK[id] && SK[id].dup || id; return !!SK[r] && SK[r].k === 'Arme' && !SK[r].evo && (!SK[r].race || SK[r].race === 'humain') && (/^[a-z]+$/.test(r) || /^[gx]_humain_w\d/.test(r)); }; // armes de base et armes générées de l'humain
+const wN = (id, q) => { const v = SK[id]; if (!v) return ''; const r = v.dup || id; if (!wDyn(r)) return v.n.replace(' (2)', ''); const st = SK[r].wst || SK[r].n; if (q == null) q = /^[gx]_/.test(r) ? rarOf(r) : null; return q == null ? st : `${st} ${WQL[Math.max(0, Math.min(4, q | 0))]}`; };
+const dDe = n => /^[AEIOUÉÈÊÀÂHaeiouéèêàâh]/.test(n) ? 'd’' + n : 'de ' + n; // élision : « d’Espadon », « de Cognée »
+const wQs = (id, q) => { const v = SK[id]; return v && !wDyn(v.dup || id) && v.evo && q != null ? WQL[Math.max(0, Math.min(4, q | 0))] : ''; }; // sous-titre des évolutions : le nom d'évolution prime, la rareté suit
 const rarOf = id => { if (SK[id].rar != null) return SK[id].rar; const w = SK[id].w; return w >= 30 ? 0 : w >= 10 ? 1 : w >= 3 ? 2 : w >= 1 ? 3 : 4; };
 const SK = {
   // Sorts
@@ -1649,7 +1655,7 @@ function petPanelBind(b, again){
 function weaponPanel(b){
   if (!hasHands(b)) return '';
   const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
-  const row = (id, lvx, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(SK[id].n)}</b>${lvx}<span class="dim small">${esc(qn(q))} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
+  const row = (id, lvx, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(wN(id, q || 0))}</b>${lvx}<span class="dim small">${esc(qn(q))}${wQs(id, q || 0) ? ' · ' + esc(wQs(id, q || 0)) : ''} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
     ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
@@ -1884,7 +1890,7 @@ function weaponSource(b, id, back, sel){
       ${isOn ? blkRow(b, id, { lab:'Cette évolution' }) + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver</button>` : ''}
       ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}${row}${U ? '' : '<p class="small dim" style="margin:6px 0 0">Pas encore débloquée : les évolutions d’armes tombent du butin après une victoire (elles ne prennent aucune place au coffre).</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
-    <div class="box wsbox${!blkState(b, id, true).nx ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${blkRow(b, id, { src:true, lab:'Source' })}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Remplacer par une pièce plus rare écrase l’ancienne. Après les 3 blocs, les raretés hautes ont encore des niveaux d’arme : niveau max de la source ${WMAXQ.map((m, i) => RAR[i].n.toLowerCase() + ' ' + Math.max(3, m*(SK[id].two ? 2 : 1))).join(', ')}.</p></div>
+    <div class="box wsbox${!blkState(b, id, true).nx ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(wN(root, wq(b, id)))}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${blkRow(b, id, { src:true, lab:'Source' })}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Remplacer par une pièce plus rare écrase l’ancienne. Après les 3 blocs, les raretés hautes ont encore des niveaux d’arme : niveau max de la source ${WMAXQ.map((m, i) => RAR[i].n.toLowerCase() + ' ' + Math.max(3, m*(SK[id].two ? 2 : 1))).join(', ')}.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour de rareté</b> = débloquée (rareté et niveau d’objet) · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
     ${selBox}<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${esc(SK[root].n)}</span></h3><button type="button" id="wschest" class="btn-src">📦 ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></div>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type.</p>`}</div>`, { esc:() => back() });
   if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
@@ -1935,7 +1941,7 @@ function wUpgrades(b){
 }
 function upgOpen(b, back){
   const U = wUpgrades(b), bk = () => back ? back() : closeOv();
-  const dupRow = u => { const { e, lo } = u, RN = RAR[e.q], RO = RAR[lo.q], nm = SK[e.id].n.replace(' (2)', '');
+  const dupRow = u => { const { e, lo } = u, RN = RAR[e.q], RO = RAR[lo.q], nm = wN(e.id, e.q);
     return `<div class="box" style="border-color:${RN.c}"><h3 style="margin:0 0 6px">${ICO[e.id] || '🗡️'} ${esc(nm)} <span class="dim small">en double au coffre</span></h3>
       <div class="row" style="gap:8px;align-items:stretch"><div class="wbk" style="flex:1;--rc:${RO.c};margin:0"><div class="wbm"><span class="small dim">La plus faible</span><b style="color:${RO.c}">${esc(RO.n)}</b><span class="small dim">niv. ${itLv(lo.lv, lo.pu)} · ${potPct(lo.pu, lo.id)} % des stats</span></div></div><span aria-hidden="true" style="align-self:center">→</span><div class="wbk" style="flex:1;--rc:${RN.c};margin:0"><div class="wbm"><span class="small dim">La meilleure</span><b style="color:${RN.c}">${esc(RN.n)}</b><span class="small dim">niv. ${itLv(e.lv, e.pu)} · ${potPct(e.pu, e.id)} % des stats</span></div></div></div>
       <p class="small" style="margin:8px 0 6px;color:#e0a85f">La plus faible est supprimée, avec son niveau et son XP.</p><button type="button" class="wunb" data-udup="${u.i}">🗑 Supprimer la plus faible</button></div>`; };
@@ -1963,14 +1969,14 @@ function weaponPanelBind(b, again){
       let opts = eq.filter(w => handsUsed(b) - handsOf(w) + need <= 2).map(w => [w]);
       if (!opts.length) for (let a = 0; a < eq.length; a++) for (let c = a + 1; c < eq.length; c++) if (handsUsed(b) - handsOf(eq[a]) - handsOf(eq[c]) + need <= 2) opts.push([eq[a], eq[c]]);
       if (!opts.length) { showSW('Pas assez de mains : retire d’abord le bouclier.'); return; }
-      const out = await weaponPick(b, `${SK[e.id].n} prend la place de…`, opts); if (!out) return; out.forEach(w => wStash(b, w));
+      const out = await weaponPick(b, `${wN(e.id, e.q)} prend la place de…`, opts); if (!out) return; out.forEach(w => wStash(b, w));
     }
     wRestore(b, b.ar.findIndex(x => x.id === e.id)); save(); again(); }));
 }
 // ---- Emplacements d'équipement sur la fiche : main gauche, main droite, familiers ----
 function equipHtml(b){
   const hum = hasHands(b), hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [];
-  const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id && hasLv(id) ? `<span class="eqv">${lvB(b, id)}</span>` : ''}</button>`;
+  const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(isWpn(id) ? wN(id, wq(b, id)) : SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(isWpn(id) ? wN(id, wq(b, id)) : SK[id].n) : 'vide'}</span>${id && hasLv(id) ? `<span class="eqv">${lvB(b, id)}</span>` : ''}</button>`;
   let h = '';
   if (hum) { const two = hi.find(k => handsOf(k) === 2);
     const hs = handSlots(b); h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main droite', hs[0]) + sq('h:1', 'Main gauche', hs[1]); }
@@ -2036,18 +2042,18 @@ function equipOpen(b, key){
   const kdOf = x => { try { return kitDps(kitWith(b, x, cur)) - kitDps(b); } catch (_) { return null; } };
   const refFor = (x, d) => { if (!hand) return cur ? dpsOf(cur) : null; const k = d == null ? null : kdOf(x); return k == null ? null : d - k; };
   const mk = (id, lvHtml, q, pevo, dps, ref, act, extra) => { const R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0];
-    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? SK[id].n.replace(' (2)', '') : petName(id, pevo), col:R.c, rn:R.n, lv:lvHtml,
-      meta:hand ? (handsOf(id) > 1 ? '2\u00a0mains · ' : '') + 'obj.\u00a0' + wIl(b, id) : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
-  const nmW = w => esc(SK[w].n.replace(' (2)', ''));
+    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? wN(id, q >= 0 ? q : null) : petName(id, pevo), col:R.c, rn:R.n, lv:lvHtml,
+      meta:hand ? (handsOf(id) > 1 ? '2\u00a0mains · ' : '') + (wQs(id, q) ? wQs(id, q) + ' · ' : '') + 'obj.\u00a0' + wIl(b, id) : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
+  const nmW = w => esc(wN(w, wq(b, w)));
   const lstRows = lst.map((x, j) => ({ x, j, d:dpsX(x) })).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d));
   const listHtml = lstRows.map(({ x, j, d }, n) => { const g = hand ? repl(x) : [], ref = refFor(x, d), ex = g.length > (cur ? 1 : 0);
     return mk(x.id, lvBs(x), hand ? x.wq || 0 : (x.pq != null ? x.pq : -1), x.pevo, d, ref, `<button type="button" class="wl2b" data-eqs="${j}">Équiper</button>`,
-      { ...(hand ? { meta:(handsOf(x.id) > 1 ? '2\u00a0mains · ' : '') + 'obj.\u00a0' + (x.wl != null ? x.wl : b.lvl) } : {}), best:n === 0 && d != null && ref != null && d - ref >= 1, note:ex ? `Remplace <b>${g.map(nmW).join('</b> et <b>')}</b>` : '' }); }).join('');
+      { ...(hand ? { meta:(handsOf(x.id) > 1 ? '2\u00a0mains · ' : '') + (wQs(x.id, x.wq || 0) ? wQs(x.id, x.wq || 0) + ' · ' : '') + 'obj.\u00a0' + (x.wl != null ? x.wl : b.lvl) } : {}), best:n === 0 && d != null && ref != null && d - ref >= 1, note:ex ? `Remplace <b>${g.map(nmW).join('</b> et <b>')}</b>` : '' }); }).join('');
   const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i, d:SK[e.id].dmg ? wDps(b, e.id, e.q, e.lv || 1, e.l) : null })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d)) : [];
   const bankBox = `<div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Armes du coffre <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></h3>${bankList.map(({ e, i, d }, n) => { const fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e), tag = wReqTag(b, e);
     const bref = d != null && fit ? refFor({ id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, d) : null;
     return mk(e.id, lvBs(e), e.q, null, d, bref, `<button type="button" class="wl2b" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button>`, { best:n === 0 && d != null && bref != null && d - bref >= 1, note:tag || (fit ? '' : 'Mains pleines') }); }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau et ses évolutions.</p></div>`;
-  const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? (hand ? ` · ▲ ▼ : écart de DPS de toutes tes armes (les deux mains) si tu la prends à la place de ${nmW(cur)}` : ` · ▲ ▼ : écart avec ${esc(petName(cur, b.pevo && b.pevo[cur]))}`) : (hand && hi.some(w => SK[w].dmg) ? ' · ▲ ▼ : écart de DPS de toutes tes armes' : '')}</p>` : '';
+  const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? (hand ? ` · ▲ ▼ : écart de DPS de toutes tes armes (les deux mains) si tu la prends à la place ${dDe(nmW(cur))}` : ` · ▲ ▼ : écart avec ${esc(petName(cur, b.pevo && b.pevo[cur]))}`) : (hand && hi.some(w => SK[w].dmg) ? ' · ▲ ▼ : écart de DPS de toutes tes armes' : '')}</p>` : '';
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     <div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? mk(cur, lvB(b, cur), hand ? wq(b, cur) : pqOf(b, cur), b.pevo && b.pevo[cur], dpsOf(cur), null, '<button type="button" class="wl2b" id="equn">Ranger</button>') + ((hand && SK[cur].dmg) || (!hand && petForms(cur)) ? `<div class="wl2x">${hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''}${!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''}</div>` : '') : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
@@ -2854,9 +2860,9 @@ const DUNX = [
 const DUNW = [[40, 34, 30], [18, 14, 11], [8, 5, 3.5], [2.5, 1.6, 1.1], [0.8, 0.5, 0.3]]; // poids : la rareté est lue sur le poids
 const DUNRC = {
   humain:    { ep:['de recrue', 'de vétéran', 'de capitaine', 'de champion', 'de légende'], col:'#c79a63',
-    W:[['Épée', 5, 1, { crit:.05, parry:.05 }], ['Dague', 2.5, .75, { crit:.08 }], ['Bâton', 3, .9, { parry:.12 }], ['Lance', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Hache', 9, 1.15, { crit:.04 }], ['Fouet', 4, 1, { reach:true, crit:.08 }], ['Fléau', 6, 1.05, { pierce:true }], ['Trident', 6, 1, { reach:true, acc:.1 }]],
-    S:[['Boule', 'fire', 'fire', { bn:1 }], ['Éclat de givre', 'ice', 'ice', { fz:1 }], ['Nuage', 'bomb', 'tox', { tx:1, pets:[4, 8] }], ['Foudre', 'bolt', 'bolt', { sn:.3 }], ['Tourbillon', 'tornado', 'bolt', { pets:[6, 10], sn:.25 }], ['Brasier', 'fire', 'fire', { bn:1, sn:.15 }]],
-    P:{ A:[['Chien', 'dog'], ['Loup', 'wolf']], D:[['Bouc', 'goat'], ['Sanglier', 'boar']], S:[['Chat', 'cat'], ['Biche', 'deer']] }, ic:{ A:'🐕', D:'🐗', S:'🐈' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'str', 'spd'] },
+    W:[['Glaive', 5, 1, { crit:.05, parry:.05 }], ['Poignard', 2.5, .75, { crit:.08 }], ['Bâton ferré', 3, .9, { parry:.12 }], ['Épieu', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Cognée', 9, 1.15, { crit:.04 }], ['Martinet', 4, 1, { reach:true, crit:.08 }], ['Chaîne lestée', 6, 1.05, { pierce:true }], ['Harpon', 6, 1, { reach:true, acc:.1 }]],
+    S:[['Boule ardente', 'fire', 'fire', { bn:1 }], ['Éclat de givre', 'ice', 'ice', { fz:1 }], ['Nuage nocif', 'bomb', 'tox', { tx:1, pets:[4, 8] }], ['Foudre', 'bolt', 'bolt', { sn:.3 }], ['Tourbillon', 'tornado', 'bolt', { pets:[6, 10], sn:.25 }], ['Brasier', 'fire', 'fire', { bn:1, sn:.15 }]],
+    P:{ A:[['Mâtin', 'dog'], ['Loup gris', 'wolf']], D:[['Bélier', 'goat'], ['Verrat', 'boar']], S:[['Matou', 'cat'], ['Faon', 'deer']] }, ic:{ A:'🐕', D:'🐗', S:'🐈' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'str', 'spd'] },
   robot:     { ep:['de série', 'd’atelier', 'de combat', 'd’élite', 'du prototype'], col:'#7fe3ff',
     W:[['Scie', 3, .7, { crit:.1 }], ['Clé', 5, 1, { parry:.1 }], ['Pince', 8, 1.15, { stun:.18 }], ['Bras-canon', 6, 1.1, { reach:true }], ['Taser', 3, .85, { stun:.15, crit:.05 }], ['Foreuse', 7, 1.1, { pierce:true }], ['Lame vibrante', 5, .9, { crit:.12, acc:.05 }], ['Lance-rail', 7, 1.1, { reach:true, acc:.1 }], ['Pic hydraulique', 9, 1.2, { pierce:true, stun:.05 }]],
     S:[['Rayon', 'bolt', 'fire', {}], ['Missile', 'bomb', 'fire', { bn:1, pets:[4, 8] }], ['Impulsion', 'bomb', 'bolt', { sn:.5, pets:[5, 9] }], ['Arc électrique', 'bolt', 'bolt', { sn:.3 }], ['Plasma', 'bolt', 'fire', { bn:1, sn:.2 }], ['Salve', 'bomb', 'fire', { pets:[4, 8] }]],
@@ -2888,10 +2894,10 @@ function dunGen(){
   for (const race in DUNRC) {
     const R = DUNRC[race];
     for (const t of T) {
-      const need = k => Math.max(0, 3 - (have[race + k + t] || 0)), ep = R.ep[t];
+      const need = k => Math.max(0, 3 - (have[race + k + t] || 0)), ep = R.ep[t], nm = n => race === 'humain' ? n : `${n} ${ep}`; // humain : le nom seul (la rareté est dans la pastille, point 19)
       // armes
       for (let i = 0; i < need('arme'); i++) {
-        const [n, d0, tp, fl] = R.W[(t*3 + i + (race === 'humain' ? 2 : 0)) % R.W.length], r = { dk:'arme', kind:'w', dr:race, id:`g_${race}_w${t}${i}`, n:`${n} ${ep}`, w:DUNW[t][i], col:R.col, dmg:Math.round(d0*(1 + 0.22*t)), tempo:tp, bon:bon(race, R.bw, t, i), ico:'🗡️' }, ds = [];
+        const [n, d0, tp, fl] = R.W[(t*3 + i + (race === 'humain' ? 2 : 0)) % R.W.length], r = { dk:'arme', kind:'w', dr:race, id:`g_${race}_w${t}${i}`, n:nm(n), w:DUNW[t][i], col:R.col, dmg:Math.round(d0*(1 + 0.22*t)), tempo:tp, bon:bon(race, R.bw, t, i), ico:'🗡️' }, ds = [];
         for (const q in fl) { const v = fl[q]; if (v === true) r[q] = true; else r[q] = Math.min(0.45, +(v*(1 + 0.2*t)).toFixed(2)); }
         if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = { '1.3': '🔨' }[tp] || (fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'); out.push(r);
@@ -2899,11 +2905,11 @@ function dunGen(){
       // passifs
       for (let i = 0; i < need('comp'); i++) {
         let al = DUNPA[t][(i + (race === 'humain' ? 1 : 0)) % 3]; if (R.noVamp && al === 'vampire') al = 'acro'; if (R.noFist && (al === 'poings' || al === 'maitre')) al = 'premier';
-        const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
+        const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:race === 'humain' ? SK[al].n : `${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
       }
       // sorts
       for (let i = 0; i < need('sort'); i++) {
-        const [nn, ev, fx, fl] = R.S[(t*3 + i + (race === 'humain' ? 1 : 0)) % R.S.length], met = ev === 'meteor', r = { dk:'sort', kind:'s', dr:race, id:`g_${race}_s${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], ev, c:Math.round(12 + 2.5*t + (met ? 8 : 0)), k:+(2.1 + 0.35*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, bon:bon(race, R.bs, t, i), ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
+        const [nn, ev, fx, fl] = R.S[(t*3 + i + (race === 'humain' ? 1 : 0)) % R.S.length], met = ev === 'meteor', r = { dk:'sort', kind:'s', dr:race, id:`g_${race}_s${t}${i}`, n:nm(nn), w:DUNW[t][i], ev, c:Math.round(12 + 2.5*t + (met ? 8 : 0)), k:+(2.1 + 0.35*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, bon:bon(race, R.bs, t, i), ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
         if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.04*t).toFixed(2)) : fl[q]; if (met) r.once = 1; if (r.fz && t < 4) { r.fzp = [0.3, 0.4, 0.6, 0.8][t]; delete r.fz; } 
         if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
         r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; out.push(r);
@@ -2911,7 +2917,7 @@ function dunGen(){
       // compagnons : une attaque, une défense, un soutien
       for (let i = 0; i < need('bete'); i++) {
         const role = 'ADS'[i], [nn, tt] = R.P[role][t % 2], f = 1 + 0.42*t, g = 1 + 0.4*t, B = { A:[12, 4, 6, 6], D:[26, 3, 2, 3], S:[9, 2, 9, 7] }[role], pet = { hp:Math.round(B[0]*f), dmg:Math.round(B[1]*g), agi:Math.min(14, B[2] + (t >= 3 ? 1 : 0)), spd:Math.min(10, B[3] + (t >= 3 ? 1 : 0)) },
-          r = { dk:'bete', kind:'p', dr:race, id:`g_${race}_p${t}${i}`, n:`${nn} ${ep}`, w:DUNW[t][i], col:R.col, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, bon:bon(race, R.bp, t, i), ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
+          r = { dk:'bete', kind:'p', dr:race, id:`g_${race}_p${t}${i}`, n:nm(nn), w:DUNW[t][i], col:R.col, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, bon:bon(race, R.bp, t, i), ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
         if (role === 'S') r.beh = 'biche'; if (role === 'D' && t >= 4) r.big = true; out.push(r);
       }
     }
@@ -2941,7 +2947,7 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
           v = +DUNBV[t].toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
           d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`; d += ' Grandit de 1/60 par niveau après le niveau 30.';
         } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.`, ge:`Les bonus de ses pièces d’équipement sont augmentés de ${pcs(v*2)}.`, gs:`Ses bonus de panoplie sont augmentés de ${pcs(v)}.`, gb:`Ses pièces (+${pcs(v*1.4)}) et ses panoplies (+${pcs(v*0.7)}) sont renforcées.` }[ef] + ' Grandit de 1/60 par niveau après le niveau 30.';
-        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:`${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
+        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:race === 'humain' ? DUNBN[dk][race][i] : `${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
 
@@ -2964,22 +2970,22 @@ const RLEP = {
 };
 const RGEN = [];
 for (const race in DUNRC) {
-  const R = DUNRC[race], ep = RLEP[race];
+  const R = DUNRC[race], ep = RLEP[race], hm = race === 'humain', nm = (n, t) => hm ? n : `${n} ${ep[t]}`; // humain : nom seul, la rareté est dans la pastille (point 19)
   for (let t = 0; t < 5; t++) {
     for (let i = 0; i < 3; i++) {
       const w = DUNW[t][i], id = `x_${race}_`;
-      { const [n, d0, tp, fl] = R.W[(t*3 + i + 4) % R.W.length], r = { kind:'w', id:`${id}w${t}${i}`, n:`${n} ${ep[t]}`, w, dmg:Math.round(d0*(1 + 0.1*t)), tempo:tp }, ds = [];
+      { const [n, d0, tp, fl] = R.W[(t*3 + i + 4) % R.W.length], r = { kind:'w', id:`${id}w${t}${i}`, n:nm(n, t), w, dmg:Math.round(d0*(1 + 0.1*t)), tempo:tp }, ds = [];
         for (const q in fl) r[q] = fl[q] === true ? true : Math.min(0.4, +(fl[q]*(1 + 0.12*t)).toFixed(2));
         if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'; RGEN.push(r); }
       { let al = DUNPA[t][(i + 2) % 3]; if ((R.noVamp && al === 'vampire') || (R.noFist && (al === 'poings' || al === 'maitre'))) al = ['bouclier', 'acro', 'pierre', 'premier', 'contre'].find(x => !DUNPA[t].includes(x) && !RGEN.some(q => q.kind === 'c' && q.race === undefined && q.id.startsWith(`x_${race}_c${t}`) && q.alias === x)) || 'pierre';
-        const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:`${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
-      { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:`${nn} ${ep[t]}`, w, ev, c:Math.round(11 + 2*t + (met ? 8 : 0)), k:+(1.9 + 0.3*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
+        const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:hm ? SK[al].n : `${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
+      { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:nm(nn, t), w, ev, c:Math.round(11 + 2*t + (met ? 8 : 0)), k:+(1.9 + 0.3*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
         if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.03*t).toFixed(2)) : fl[q]; if (met) r.once = 1; if (r.fz && t < 4) { r.fzp = [0.3, 0.4, 0.6, 0.8][t]; delete r.fz; } 
         if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
         r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; RGEN.push(r); }
       { const role = 'ADS'[i], [nn, tt] = R.P[role][(t + 1) % 2], f = 1 + 0.38*t, g = 1 + 0.35*t, B = { A:[11, 4, 6, 6], D:[24, 3, 2, 3], S:[9, 2, 9, 7] }[role], pet = { hp:Math.round(B[0]*f), dmg:Math.round(B[1]*g), agi:Math.min(14, B[2] + (t >= 3 ? 1 : 0)), spd:Math.min(10, B[3] + (t >= 3 ? 1 : 0)) },
-          r = { kind:'p', id:`${id}p${t}${i}`, n:`${nn} ${ep[t]}`, w, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, col:R.col, ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
+          r = { kind:'p', id:`${id}p${t}${i}`, n:nm(nn, t), w, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, col:R.col, ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
         if (role === 'S') r.beh = 'biche'; if (role === 'D' && t >= 4) r.big = true; RGEN.push(r); }
     }
   }
@@ -2993,6 +2999,7 @@ for (const r of RGEN) {
   else { SK[r.id] = Object.assign(base, { k:r.race === 'robot' ? 'Drone' : r.race === 'humain' ? 'Animal' : 'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
   ICO[r.id] = r.ico;
 }
+for (const id of Object.keys(SK)) if (/^[gx]_humain_w\d/.test(id)) { const v = SK[id]; v.wst = v.n; Object.defineProperty(v, 'n', { get(){ return `${this.wst} ${WQL[rarOf(id)]}`; }, enumerable:true, configurable:true }); } // armes générées de l'humain : « Cognée de base »… selon la rareté de la carte
 // Évolutions des sorts de base de chaque race : même mécanique que l'humain (au niveau 3 du sort, deux branches qui remplacent le sort)
 const REVOW = { robot:['turbo', 'oméga'], squelette:['funeste', 'macabre'], orc:['féroce', 'barbare'], golem:['titanesque', 'granitique'], elem:['prismatique', 'cosmique'] };
 for (const race of Object.keys(REVOW)) for (let i = 0; i < 3; i++) {
@@ -3128,6 +3135,7 @@ function blocked(b, id){
   if (isPet(id) && !DUNOK && MKC) return true; // pas de familier de départ pour tes cogneurs (ils viennent des récompenses de niveau)
   if (v.syn) return true; // cartes de meute : jamais proposées pour l'instant
   if (v.alias && b.sk.includes(v.alias)) return true;
+  if (v.alias && b.sk.some(k => SK[k] && SK[k].alias === v.alias)) return true; // deux passifs au même effet (même nom) ne se cumulent pas : une seule carte, la rareté suit le butin
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
   if (hasHands(b) && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
@@ -3348,7 +3356,7 @@ function lootDrop(b, foe, win){
 const lootQ = d => d.t === 'w' ? d.e.q : gQ(d.it), lootLv = d => d.t === 'w' ? (d.e.l || 1) : gearLv(d.it);
 const lootReq = d => d.t === 'w' ? Math.max(1, wReq(d.e)) : (d.it.set ? GSETS[d.it.set].lv : Math.max(1, (d.it.l || 1) - 2));
 const lootRank = d => lootQ(d)*1000 + lootLv(d);
-const lootNm = d => d.t === 'w' ? SK[d.e.id].n.replace(' (2)', '') : gearName(d.it);
+const lootNm = d => d.t === 'w' ? wN(d.e.id, d.e.q) : gearName(d.it);
 const lootRn = d => d.t === 'w' ? RAR[d.e.q].n.toLowerCase() : GRAR[gQ(d.it)].n.toLowerCase();
 const lootCol = d => d.t === 'w' ? RAR[d.e.q].c : GRAR[gQ(d.it)].c;
 const lootIc = d => d.t === 'w' ? (ICO[d.e.id] || '🗡️') : GTYPES[d.it.s][1];
@@ -3423,7 +3431,7 @@ function lootRecLine(x, named){
   const nm0 = y => named ? esc(y.b.name) + ' · ' : '';
   const d = x.d, nm = named ? esc(x.b.name) + ' · ' : '', bi = st.roster.indexOf(x.b), open = `<button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button>`, N = lootN(x.b);
   if (x.how === 'blocked') return `<span class="ltl bad" style="--rc:#e06c5f"><span class="lti" aria-hidden="true">⛔</span><span class="ltt"><b>${nm}Coffre plein</b> : aucun butin ne tombe tant que tu n’as pas fait de la place (${N} / ${LOOTCAP}, file d’attente ${lootNP(x.b)} / ${LOOTQ}). <span class="dim">Rien n’est perdu.</span> ${open}</span></span>`;
-  if (x.how === 'ev') { const e = x.d.e, g = x.ev, R = RAR[e.q], nm = SK[e.id].n.replace(' (2)', ''), same = g.how === 'same', cur = evuOf(x.b, e.id);
+  if (x.how === 'ev') { const e = x.d.e, g = x.ev, R = RAR[e.q], nm = wN(e.id, e.q), same = g.how === 'same', cur = evuOf(x.b, e.id);
     const t = g.how === 'new' ? `Évolution débloquée${g.act ? ' et activée' : ''}` : g.how === 'up' ? 'Évolution améliorée' : 'Évolution déjà débloquée à un niveau égal ou supérieur';
     return `<span class="ltl ev${same ? ' same' : ''}" style="--rc:${same ? '#8a7a6a' : R.c}"><span class="lti" aria-hidden="true">🧬</span><span class="ltt"><b>${nm0(x)}${t}</b> : <span style="color:${R.c}">${esc(nm)} ${R.n.toLowerCase()} niv. ${e.l}</span>${same && cur ? ` <span class="dim">· ta version : ${RAR[cur.q].n.toLowerCase()} niv. ${cur.l} · aucune place prise au coffre</span>` : g.how === 'up' && g.was ? ` <span class="dim">· avant : ${RAR[g.was.q].n.toLowerCase()} niv. ${g.was.l}</span>` : ' <span class="dim">· arbre 🧬 de l’arme</span>'}</span></span>`; }
   const how = { equip:'équipé', chest:'dans le coffre', pend:'en attente' }[x.how];
@@ -3441,7 +3449,7 @@ function lootEqInfo(b, d){
     return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">niv. ${gearLv(cur)}</span>` : 'Emplacement libre' }; }
   const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
   return { can:hasHands(b) && b.lvl >= wReq(e) && !!(up || (!has && (fits || w))),
-    sub:up ? `↔ ton ${esc(SK[up].n.replace(' (2)', ''))} <span class="dim">(rareté supérieure)</span>` : has ? 'Même type déjà porté : garde-la au coffre' : w ? `↔ prend la place de ${esc(SK[w].n)}` : fits ? 'Une main libre' : 'Mains pleines' };
+    sub:up ? `↔ ton ${esc(wN(up, wq(b, up)))} <span class="dim">(rareté supérieure)</span>` : has ? 'Même type déjà porté : garde-la au coffre' : w ? `↔ prend la place ${esc(dDe(wN(w, wq(b, w))))}` : fits ? 'Une main libre' : 'Mains pleines' };
 }
 // retire l'objet du coffre (ou de la file) : { from, i } pour le remettre à sa place si l'équipement échoue
 function lootTake(b, d){ let L = lootBin(b), i = L.indexOf(d); if (i < 0) { L = b.lp || []; i = L.indexOf(d); } if (i < 0) return null; L.splice(i, 1); return { L, i }; }
@@ -3568,7 +3576,7 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
   else if (evo) { sub = SK[d.e.id].dmg ? 'Évolution d’arme : se place depuis l’arbre de l’arme (🧬 Source & évolutions)' : 'Évolution de sort : sert de source pour évoluer un sort (🧬 Forge)'; }
   else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
-    sub = up ? `Remplace l’arme portée (${esc(SK[up].n.replace(' (2)', ''))}, ${RAR[wq(b, up)].n.toLowerCase()}) : elle prend la place de l’ancienne et garde ses blocs, son niveau et son XP` : has ? (b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(e.id)) ? 'Tu portes déjà une arme de ce type, au moins aussi bonne : garde celle-ci au coffre' : 'Une arme de ce type est au râtelier : équipe-la d’abord, ou garde celle-ci') : w ? `Mains pleines : prend la place de ${esc(SK[w].n)} (qui va au râtelier)` : fits ? 'Une main est libre' : 'Mains pleines';
+    sub = up ? `Remplace l’arme portée (${esc(wN(up, wq(b, up)))}, ${RAR[wq(b, up)].n.toLowerCase()}) : elle prend la place de l’ancienne et garde ses blocs, son niveau et son XP` : has ? (b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(e.id)) ? 'Tu portes déjà une arme de ce type, au moins aussi bonne : garde celle-ci au coffre' : 'Une arme de ce type est au râtelier : équipe-la d’abord, ou garde celle-ci') : w ? `Mains pleines : prend la place ${esc(dDe(wN(w, wq(b, w))))} (qui va au râtelier)` : fits ? 'Une main est libre' : 'Mains pleines';
     const can = !lock && hasHands(b) && (up || (!has && (fits || w)));
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${can ? '' : ' disabled'}>${up ? 'Remplacer' : w ? 'Prendre sa place' : 'Équiper'}</button>`; }
   const rc = `<button type="button" class="chrc" data-lq="${mode === 'c' ? 'rc' : 'pr'}:${key}"${lk ? ' disabled title="Verrouillé : jamais recyclé"' : ''} aria-label="Recycler ${esc(lootNm(d))} : ${sh} éclats de forge"><span aria-hidden="true">♻️</span> <b>+${sh}</b> ✨</button>`;
@@ -3723,7 +3731,7 @@ function statPick(b, not){
 function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, Math.max(2, Math.round(((b && b.lvl) || 1)/14))) }; } // la carte de statistique grandit avec le niveau (+2 jusqu'au niveau 34, +4 au 56, +7 au 98)
 function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 function levelChoices(b, n = 2, dep = 0){
-  const out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
+  const offFx = id => (SK[id] && SK[id].alias) || id, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
   let tries = 0;
   RB = st.roster.includes(b) ? domLv('rel') : 0; RL = Math.max(0, Math.round(b.lvl || 0)); // la rareté des cartes suit le niveau
   const isSt = RS ? (o => (o.t === 'sk' && !o.rep && !isPet(o.id) && !SK[o.id].ult) || (o.t === 'up' && !isPet(o.id))) : (o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'); // cartes « remplaçables » (une carte de capacité banale pour l'écurie ; les cartes de statistiques pour les adversaires)
@@ -3735,13 +3743,13 @@ function levelChoices(b, n = 2, dep = 0){
     if (!RS && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont ni carte de statistique ni carte d'équipement : leurs stats montent seules (lvGrow), leur matériel vient du butin
     if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
     let id = wpick(0, rc);
-    for (let k = 0; k < 8 && (seen.has(id) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || (RS && isWpn(id))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
+    for (let k = 0; k < 8 && (seen.has(offFx(id)) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || (RS && isWpn(id))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = []; // les armes montent par l'XP gagnée en combat, plus par cartes
     if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups), sto = b.sk.includes(q) ? null : stoOf(b, q), wql = sto ? (sto.wq || 0) : wq(b, q); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wql)) { seen.add(q); out.push(sto ? { t:'up', id:q, from:sto.lv || 1, to:(sto.lv || 1) + 1, st:1 } : { t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement
     // plus de garantie « rare ou mieux » tous les 5 niveaux : tout est tiré au hasard
-    if (!seen.has(id) && !blocked(b, id) && !(RS && isWpn(id))) { seen.add(id); out.push({ t:'sk', id }); }
-    else if (!seen.has(id) && b.sk.includes(id) && cardUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && (rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(id); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
+    if (!seen.has(offFx(id)) && !blocked(b, id) && !(RS && isWpn(id))) { seen.add(offFx(id)); out.push({ t:'sk', id }); }
+    else if (!seen.has(offFx(id)) && b.sk.includes(id) && cardUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && (rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(offFx(id)); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else if (RS && tries++ < 80) i--; // nouvelle tentative : jamais de carte sans effet pour l'écurie
     else out.push(RS ? singleStat(b) : doubleStat(b)); // (dernier recours, pratiquement jamais atteint)
   }
@@ -3749,8 +3757,8 @@ function levelChoices(b, n = 2, dep = 0){
   if (!RS && hasHands(b) && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < 0.16) {
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
-      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && q !== rep && !seen.has(q) && !blocked(c, q)) id = q; }
-      const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(id); out[i] = { t:'sk', id, rep }; }
+      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && q !== rep && !seen.has(offFx(q)) && !blocked(c, q)) id = q; }
+      const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(offFx(id)); out[i] = { t:'sk', id, rep }; }
     }
   }
   if (rc === 'humain' && !RS) { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
@@ -3802,9 +3810,9 @@ function apply(b, o){
 }
 function cardInfo(o){
   if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it) + ' · rejoint ton coffre', c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
-  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
+  if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${isWpn(o.rep) ? wN(o.rep) : SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:isWpn(o.id) ? wN(o.id, o.q != null ? o.q : null) : v.n, sub:isWpn(o.id) ? wQs(o.id, o.q != null ? o.q : rarOf(o.id)) : '', d:isWpn(o.id) ? (v.evo ? `Évolution ${dDe(SK[v.evo].n)}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'pq') { const v = SK[o.id]; return { k:'Familier', n:v.n, d:`Ton ${v.n.toLowerCase()}${o.kn ? ' du Chenil' : ''} gagne en rareté : ${RAR[Math.max(1, o.from)].n} → ${RAR[o.q].n} (stats ×${String(PQP[o.q]).replace('.', ',')}).${o.kn ? '' : ' Trois choix : l’améliorer (il garde son niveau), le prendre en plus s’il reste une place, ou le remplacer (l’ancien part au Chenil).'}`, c:v.c, r:o.q }; }
-  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} prend la place de ton arme équipée : même arme, qualité supérieure. Blocs, niveau, XP, évolution et rangs sont conservés ; seuls les dégâts de base changent. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
+  if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:wN(o.id, o.q), d:`${wN(o.id, o.q)} (${RAR[o.q].n.toLowerCase()}) prend la place de ton arme équipée : même arme, rareté supérieure. Blocs, niveau, XP, évolution et rangs sont conservés ; seuls les dégâts de base changent. Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
   if (o.t === 'grk') { const v = SK[o.id], m = grm(o.id, o.cat, o.ab - 2, o.v); return { k:`${v.k} · maîtrise ${ROM[o.ab]}`, n:`${v.n} · ${m[0]}`, d:m[1], c:v.c, r:o.ab <= 2 ? 2 : o.ab <= 4 ? 3 : 4, up:true }; }
   if (o.t === 'qev') { const v = SK[o.id]; if (o.step === 'f') return { k:`${v.k} · évolution`, n:QEVO[o.id][o.v].n, d:QEVO[o.id][o.v].d, c:v.c, r:2 }; return { k:`${v.k} · évolution`, n:`${qName(o.id, o.q)} · affinage`, d:'Les effets de la branche gagnent 50 % de puissance.', c:v.c, r:2, up:true }; }
   if (o.t === 'pev') { const v = SK[o.id], ro = PETROLE[o.id], F = PFORM[ro], pe = o.pe || {}, kk = `${v.k} · évolution`;
@@ -6931,7 +6939,7 @@ async function play(e){
     T.flash = 0.8; tween(T, { flash:0 }, 600, 'lin'); burst(T.x, chest(T), 14, 'frost', 2, 3, { max:600 });
     await wait(700);
   } else if (e.k === 'steal') {
-    const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche)/.test(SK[e.w].n) ? 'e' : '';
+    const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche|Cognée|Masse|Chaîne)/.test(SK[e.w].n) ? 'e' : '';
     cast(A, 'Chapardage', '#e0b27a'); await wait(300);
     await runTo(A, D.x - A.dir*58);
     if (D.weapon === e.w) D.weapon = null; else if (D.weapon2 === e.w) D.weapon2 = null; A.weapon = e.w; burst(D.x, chest(D), 16, 'dust', 4, 5, { max:500 }); sfx('swing'); // la victime garde son autre arme
@@ -7550,7 +7558,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.364', b:'13/12 19:07' };
+const APP_VER = { v:'v1.365', b:'13/12 19:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8011,7 +8019,7 @@ logHook = e => {
 };
 
 // ---------- morceaux d'interface ----------
-const chip = (id, lv, f) => SK[id] ? `<span class="chip r${rarOf(id)}" title="${RAR[rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : f && f.qevo && f.qevo[id] ? qName(id, f.qevo[id]) : SK[id].n)}${f && f.rk && f.rk[id] ? ` <span style="color:var(--gold)">✦${f.rk[id].length}</span>` : ''}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
+const chip = (id, lv, f) => SK[id] ? `<span class="chip r${wDyn(id) && f ? wq(f, id) : rarOf(id)}" title="${RAR[wDyn(id) && f ? wq(f, id) : rarOf(id)].n}"><b style="background:${SK[id].c}"></b>${esc(f && f.timb && f.timb[id] ? techName(id, f.timb[id]) : f && f.pevo && f.pevo[id] ? petName(id, f.pevo[id]) : f && f.qevo && f.qevo[id] ? qName(id, f.qevo[id]) : isWpn(id) && f ? wN(id, wq(f, id)) : SK[id].n)}${f && f.rk && f.rk[id] ? ` <span style="color:var(--gold)">✦${f.rk[id].length}</span>` : ''}${lv > 1 ? ` <span style="color:var(--gold)">niv. ${lv}</span>` : ''}</span>` : '';
 function meter(v, max, c){ return `<div class="meter"><i style="width:${clamp(v/max*100,4,100)}%;background:${c}"></i></div>`; }
 const dots = n => `<span class="dots" title="Défaites d’affilée : ${n} sur ${RETN}">${[0,1,2,3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function portrait(c, b, k){
@@ -8302,7 +8310,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const R = RAR[rarOf(id)], bb = me(), im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rarOf(id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -8499,7 +8507,7 @@ function rulesHtml(){
       <li><b>Niveau d’objet</b> : chaque arme ou pièce tombée a pour niveau celui du cogneur, plus ou moins 2. Il fait grandir les statistiques : une pièce d’équipement ou une arme de niveau d’objet élevé frappe plus fort qu’une de niveau bas, à rareté égale (la rareté compte aussi : une arme rare est meilleure qu’une commune de même niveau). Une arme garde son niveau d’objet quand tu la portes : plus le cogneur monte, plus il faut en trouver de plus hautes. Une arme périmée perd environ 5 % de dégâts par niveau d’objet sous celui du cogneur (au-delà de 2) : 20 niveaux d’écart coûtent près de 10 points de victoires en duel. Pour l’équipement, chaque palier de rareté ajoute au moins +1 à la caractéristique principale ; la 2e caractéristique vaut au moins +1 (rare), +2 (épique), +3 (légendaire), donc un légendaire n’est jamais égal à un commun. Il faut avoir au moins ce niveau moins 2 pour la porter. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
       <li><b>Évolutions d’armes</b> : elles ne sont plus des cartes de niveau. Elles <b>tombent du butin</b> après une victoire (rareté et niveau d’objet comme le reste), tirées parmi les évolutions de tes armes. Une évolution ne prend <b>aucune place au coffre</b> : elle se <b>déverrouille</b> dans l’arbre 🧬 de l’arme (et s’active toute seule si elle dérive de l’arme que tu portes). Si tu la retrouves avec une rareté <b>ou</b> un niveau d’objet supérieur, ta version est <b>améliorée</b> ; sinon le butin t’indique « déjà débloquée à un niveau égal ou supérieur ». Les statistiques suivent le niveau d’objet et la rareté : l’arme n’est jamais « maxée », son plafond suit ton niveau. Les évolutions de <b>sorts</b> restent des cartes de montée de niveau. À la <b>réincarnation</b>, les arbres sont vidés.</li>
       <li><b>Coffre et armes</b> : le <b>coffre de chaque cogneur</b> garde les armes que tu ne portes pas. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec ses blocs, son niveau, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; chaque arme du coffre demande un <b>niveau minimum</b> pour être utilisée (son niveau d’objet moins 2).</li>
-      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. <b>Deux armes à une main frappent toutes les deux</b>, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; avec <b>une seule arme</b>, avec ou sans bouclier, il n’y a qu’un coup (le bouclier ne frappe pas, il pare) ; une <b>arme à deux mains</b> ne frappe qu’une fois, mais <b>×${W2KT}</b> plus fort. Chaque arme gagne son XP quand elle frappe. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
+      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. <b>Deux armes à une main frappent toutes les deux</b>, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; avec <b>une seule arme</b>, avec ou sans bouclier, il n’y a qu’un coup (le bouclier ne frappe pas, il pare) ; une <b>arme à deux mains</b> ne frappe qu’une fois, mais <b>×${W2KT}</b> plus fort. Chaque arme gagne son XP quand elle frappe. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche). <b>Le nom d’une arme dit sa rareté</b> : « de base », « de bonne facture », « de maître », « de champion », « des dieux » (la pastille de couleur aussi).</li>
       <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> et du donjon des équipements, et vont dans le <b>coffre du cogneur</b> (📦, 200 objets, armes comprises). Équipe-les depuis le coffre ou depuis la fiche ; l’écran compare avant et après. 5 raretés : plus elle est haute, plus la pièce a de stats (commun <b>1 principale</b> ; peu commun 1 principale + 1 secondaire ; rare 1+2 ; épique 2+2 ; légendaire 3+2), tirées au hasard parmi PV, Force, Agilité, Vitesse et Magie : deux pièces du même type diffèrent, fouille ton coffre avec le <b>filtre « Stat »</b> et le <b>tri par valeur d’une stat</b>. La valeur monte avec la rareté <b>et le niveau d’objet</b>. La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait et tout son coffre</b> : il repart de zéro (seuls ses éclats de forge restent).</li>
       </ul>`)}
     ${sec('🎒', 'Butin', `<ul class="rul2">
@@ -8791,11 +8799,11 @@ function fightSummary(evs, A, B){
   const add = (side, src, v) => { if (!v) return; dmg[side][src] = (dmg[side][src] || 0) + v; tot[side] += v; };
   const crit = [0, 0];
   const res = (side, h, src) => { if (!h) return; if (h.r === 'dodge') dodge[1 - side]++; else if (h.r === 'block') block[1 - side]++; else { add(side, src, h.dmg); if (h.crit) crit[side]++; } };
-  const wn = w => w ? SK[w].n : 'Mains nues';
+  const wn = (w, a) => w ? wN(w, wq(a ? B : A, w)) : 'Mains nues';
   for (const e of evs) {
     const a = e.a ?? 0;
     switch (e.k) {
-      case 'melee': if (e.tp != null) break; for (const h of e.hits) res(a, h, e.fast ? 'Rafale' : wn(e.w)); if (e.c) res(1 - a, e.c, 'Riposte'); break;
+      case 'melee': if (e.tp != null) break; for (const h of e.hits) res(a, h, e.fast ? 'Rafale' : wn(e.w, a)); if (e.c) res(1 - a, e.c, 'Riposte'); break;
       case 'smash': res(a, e.h, 'Bond écrasant'); break;
       case 'shadow': res(a, e.h, 'Frappe de l’ombre'); break;
       case 'fire': add(a, e.fn || 'Boule de feu', e.dmg); break;
@@ -10787,12 +10795,12 @@ async function farewell(){
   await anim(1400, u => { s.alpha = 1 - u; if (rnd() < 0.7) part({ x:s.x + (rnd()-0.5)*90, y:s.y - rnd()*40, vx:(rnd()-0.5)*0.6, vy:-1.5 - rnd()*1.5, size:3, max:1200, kind:'spark', drag:0.99 }); });
 }
 function wNote(b, o){
-  if (hasHands(b)) { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
+  if (hasHands(b)) { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution ${esc(dDe(wN(o.rep, wq(b, o.rep))))}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(isWpn(o.rep) ? wN(o.rep, wq(b, o.rep)) : SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(wN(k, wq(b, k)))).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
     return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. ${handsOf(o.id) > 1 ? `Arme à deux mains : un seul coup, mais ×${W2KT} plus fort` : 'Deux armes à une main frappent toutes les deux, l’une après l’autre'}. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
   const ws = weaponsOf(b);
   if (!ws.length) return `<span class="wn">Ta première arme : elle remplace les mains nues.</span>`;
   return `<span class="wn">S’ajoute à tes armes, rien n’est remplacé. À chaque attaque, ton cogneur en prend une au hasard. Bonus Arsenal : +1 dégât sur tous tes coups.</span>
-    <span class="wn dim wnl">Tu as : ${ws.map(w => `${esc(SK[w].n)} (${wLine(w)})`).join(' · ')}</span><span class="wn dim wns">Tu as : ${ws.map(w => esc(SK[w].n)).join(', ')}</span>`;
+    <span class="wn dim wnl">Tu as : ${ws.map(w => `${esc(wN(w, wq(b, w)))} (${wLine(w)})`).join(' · ')}</span><span class="wn dim wns">Tu as : ${ws.map(w => esc(SK[w].n)).join(', ')}</span>`;
 }
 // carte d'amélioration : niveau actuel → suivant, « MAX » en or si le niveau visé est le plafond de l'objet
 function upChip(b, o){
@@ -10807,7 +10815,7 @@ function cardHtml(b, o, i){
   const gw = isMult(o) ? `<span class="grw" title="Cette capacité multiplie une statistique : gain d’aujourd’hui en % de ta puissance, puis en ⚡. Il peut changer quand tu montes de niveau. ⚡ est une puissance, pas une chance de victoire.">🌱 Multiplie une stat</span>` : isFlat(o) ? `<span class="grw flat" title="Un bonus fixe : il pèse moins à mesure que tes stats grandissent.">📌 Fixe : pèse moins plus tard</span>` : '';
   const cid = condOf(b, o) ? 'pd' + (pdN++) + 'c' : '', cnd = cid ? (pdQ.push([cid, b, o, 4]), !pdT && (pdT = setTimeout(pdRun, 40)), `<span id="${cid}" hidden></span>`) : '';
   return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
-    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
+    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}${c.sub ? ' · ' + esc(c.sub) : ''}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}</span>${gw}${cnd}${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}${rx.map(x => `<span class="rxp" title="${esc(RXN[x.k])} : ${esc(RXD[x.k])}">⚗️ Réagit avec ton ${RXE[x.own]} <em>${esc(RXN[x.k])}</em></span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails</summary>${(b.lvl || 1) <= 5 ? wCardSheet(b, o, false) : ''}${wNote(b, o)}</details>` : o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up') ? `<details class="wdet"><summary>Détails</summary><span class="wn">${petLine(b, o.id, petLvOf(b, o))}</span></details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
