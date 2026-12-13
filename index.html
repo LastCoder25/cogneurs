@@ -1378,7 +1378,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.353</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.354</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -7182,7 +7182,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.353', b:'13/12 13:09' };
+const APP_VER = { v:'v1.354', b:'13/12 13:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8976,7 +8976,7 @@ function relayPre(team, foes, foeName){
   while (ia < n && ib < n) {
     const a = team[ia], f = foes[ib], A = Object.assign({}, a, { own:true, hpNow:ha[ia], ucNow:ua[ia] }), B = Object.assign({}, f, { hpNow:hb[ib], ucNow:ub[ib] });
     const S = { ia, ib, A, B, msg:`<b>${esc(a.name)}</b> (${ha[ia]}/${maxHp(a)} PV) contre <b>${esc(f.name)}</b> (${hb[ib]}/${maxHp(f)} PV)`, hint:`Relais contre ${foeName} : ${a.name} contre ${f.name}`, left:`Restants : toi ${n - ia} · eux ${n - ib}`, bn:null };
-    S.evs = simulate(A, B); const e = S.evs.at(-1);
+    S.evs = simulate(A, B); useXp(a, S.evs); const e = S.evs.at(-1); // armes et sorts de chaque relayeur gagnent de l'XP selon leurs coups
     if (e.win === 0) { kills[ia]++; ha[ia] = rlKeep(a, e.hp[0]); ua[ia] = ucOf(e, 0); ib++; giveXp(a, lvXp(a, 0.08)); addRen(a.lvl*0.5, 'tournoi relais');
       if (ib < n) S.bn = [kills[ia] >= 2 ? `${a.name} enchaîne : ${kills[ia]}ᵉ victoire !` : `${a.name} reste en piste !`, '#5fd068']; }
     else { hb[ib] = rlKeep(f, e.hp[1]); ub[ib] = ucOf(e, 1); ia++; if (ia < n) S.bn = [`Au tour de ${team[ia].name} !`, '#f2b33d']; }
