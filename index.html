@@ -168,7 +168,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .pick3{display:flex;flex-direction:column;gap:8px;text-align:left;padding:12px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;font:inherit;color:inherit;cursor:pointer;min-height:44px;transition:transform .12s}
 .pick3:hover,.pick3:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 3px #f2b33d55}
 .p3k{display:flex;gap:10px;align-items:center;align-self:center;justify-content:center;text-align:center;padding:6px 16px 6px 10px;max-width:100%;border:2px solid var(--rc);border-radius:999px;background:rgba(0,0,0,.28)}.p3k>span:last-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}.p3st{font-family:'Luckiest Guy',cursive;font-size:18px;letter-spacing:.5px;color:var(--gold);line-height:1}.p3i{font-size:28px;line-height:1}
-.p3d{min-height:3.6em}
+.p3d{min-height:3.6em}.p3h{display:flex;align-items:center;justify-content:space-between;gap:8px}.p3pw{display:inline-flex;align-items:center;gap:4px;padding:1px 10px;border-radius:99px;font:800 13px/1.5 Nunito,sans-serif;color:#cfb898;border:1.5px solid #8a7a6a;background:rgba(0,0,0,.28);white-space:nowrap}.p3pw b{font-weight:900;font-size:14px;min-width:1.4em;text-align:center}.p3pw.q{opacity:.55}.p3pw.q b{animation:p3q 1s ease-in-out infinite}.p3pw.top{color:var(--gold);border-color:var(--gold);background:rgba(242,179,61,.14)}@keyframes p3q{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.p3pw.q b{animation:none}}
 .fgo{display:block;width:100%;margin:0 0 8px;min-height:44px;font-weight:800;background:var(--gold);color:#2a1a08;border:0;border-radius:12px}
 .lvst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}.lvst{justify-content:center}.lvst .lvn{flex:1 0 100%;font-weight:800;text-align:center}.lvc{display:flex;gap:5px}.lvc span{opacity:.8}.lvc b{color:var(--gold)}
 .p3b{display:grid;gap:3px;padding:2px 0 6px;border-bottom:1px solid var(--line)}.p3r{display:flex;align-items:center;gap:8px;font-size:13px}.p3l{width:62px;opacity:.85}.p3t{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.p3t i{display:block;height:100%;border-radius:5px;background:#9fb0c0}.p3r b{width:30px;text-align:right}.p3r.hi .p3t i{background:var(--gold)}.p3r.hi .p3l,.p3r.hi b{color:var(--gold)}
@@ -1378,7 +1378,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.356</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.357</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3015,7 +3015,7 @@ function newFighter(name, sex, seed, race){
   const rc = (race && RACES[race]) || {}, no = rc.no || [], ks = ['str','agi','spd','mag'].filter(k => !no.includes(k));
   // statistiques de départ identiques pour tous (4 partout, 60 PV), ajustées par la race : seul le premier sort change d'un candidat à l'autre
   for (const q of ['str', 'agi', 'spd', 'mag']) { if (no.includes(q)) b[q] = 0; else if (rc.bon && rc.bon[q]) b[q] = Math.max(q === 'mag' ? 0 : 1, b[q] + rc.bon[q]); }
-  b.sk.push(firstPerk(b));
+  { const rl = RL; RL = 1; try { b.sk.push(firstPerk(b)); } finally { RL = rl; } } // la rareté suit le niveau : les cartes de départ suivent la courbe du niveau 1 (ni épique ni légendaire)
   if (rc.arc) b.sk.unshift('e_orbe');
   return b;
 }
@@ -7244,7 +7244,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.356', b:'13/12 15:09' };
+const APP_VER = { v:'v1.357', b:'13/12 15:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8210,7 +8210,7 @@ function rulesHtml(){
       <li><b>Paragon</b> (Panthéon) : un arbre propre à l’écurie, qui profite à tous tes cogneurs : Prestige (+5 % de Renommée), Ferveur (+1 XP sous le niveau 30), Assaut (+1 ascension de la Tour par jour).</li></ul>`)}
     ${sec('📖', 'Glossaire', `<ul class="rul2">
       <li><b>⏳ Jeton</b> : un combat dans l’arène. <b>🔑 Clé</b> : une entrée de donjon par jour. <b>🎖️ Renommée</b> : elle fait monter ton niveau d’entraîneur, et ce qu’il en reste se dépense à la Boutique (Renommée dépensable).</li>
-      <li><b>⚡ Puissance</b> : la force en un seul nombre. Plus c’est haut, plus c’est fort ; vert = plus faible que toi, orange = plus fort. <span class="dim">(Elle vaut dix fois le niveau d’un cogneur de référence qu’il bat une fois sur deux.)</span></li>
+      <li><b>⚡ Puissance</b> : la force en un seul nombre. Plus c’est haut, plus c’est fort ; vert = plus faible que toi, orange = plus fort. <span class="dim">(Elle vaut dix fois le niveau d’un cogneur de référence qu’il bat une fois sur deux.)</span> À la création, chaque départ proposé affiche la ⚡ qu’aurait ton cogneur de niveau 1 avec lui ; la plus haute est en doré. Les cartes de départ suivent la rareté du niveau 1 : communes surtout, peu communes, parfois rares (jamais d’épique ni de légendaire).</li>
       <li><b>💥 DPS</b> : les dégâts d’une arme par unité de temps, pour ce cogneur (coups, critiques et vitesse compris).</li>
       <li><b>Maîtrise</b> : jusqu’à 5 rangs de bonus pour une carte arrivée au niveau maximum. <b>Évolution</b> : une carte au niveau maximum se transforme en une forme plus spécialisée.</li>
       <li><b>Râtelier / Chenil</b> : la réserve d’armes / de familiers. Une arme ou un familier rangé garde son niveau et peut encore monter.</li>
@@ -8413,18 +8413,26 @@ function pickCandidate(C, pk){
     const card = ({ b, pot }, i) => { const k = topSk(b), rk = rarOf(k), e = eff(b);
       const ro = startRole(k);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
-        <span class="p3role" style="--c:${ro[2]}"><span aria-hidden="true">${ro[0]}</span> ${ro[1]}</span><span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
+        <span class="p3h"><span class="p3role" style="--c:${ro[2]}"><span aria-hidden="true">${ro[0]}</span> ${ro[1]}</span><span class="p3pw q" id="p3pw${i}" title="Puissance du cogneur avec ce départ (mesurée par simulation, calcul en cours)">⚡ <b>…</b></span></span><span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
         ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
-    const done = v => { closeOv(); res(v); };
+    let gone = false; const done = v => { gone = true; closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
       <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; ses statistiques montent seules et son matériel vient des victoires.</p>
+      <p class="small dim" style="margin:-4px 0 6px"><b style="color:var(--gold)">⚡</b> = puissance de ton cogneur de niveau 1 avec ce départ (mesurée de la même façon pour chaque choix).</p>
       <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
     ovc.classList.add('wide');
     ovc.querySelectorAll('[data-p]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(C[+btn.dataset.p].b); }));
     ovc.querySelector('#p3x').addEventListener('click', () => done(null));
+    { // ⚡ de chaque départ : calcul différé, un candidat à la fois (≈ 0,1 s chacun), sans bloquer l'ouverture ni le choix ; mêmes adversaires de référence pour tous
+      const vals = []; let n = 0;
+      const step = () => { if (gone || n >= C.length) return; const i = n++, el = ovc.querySelector('#p3pw' + i);
+        try { const v = power(C[i].b); vals[i] = v; if (el) { el.classList.remove('q'); el.title = `Puissance de ton cogneur de niveau 1 avec ce départ : ${v} (niveau de référence équivalent × 10, mesuré par simulation)`; el.innerHTML = `⚡ <b>${v}</b>`; } } catch (err) { if (el) el.hidden = true; }
+        if (n >= C.length) { const mx = Math.max(...vals.filter(v => v != null)), mn = Math.min(...vals.filter(v => v != null)); if (mx > mn) vals.forEach((v, j) => { if (v === mx) { const e = ovc.querySelector('#p3pw' + j); if (e) e.classList.add('top'); } }); } else setTimeout(step, 20); };
+      setTimeout(step, 60);
+    }
   });
 }
 function bindRacePan(R){
