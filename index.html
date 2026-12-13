@@ -1378,7 +1378,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.352</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.353</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -6997,8 +6997,8 @@ function milestones(b){ queueMicrotask(chapCheck); for (const [L, v] of MILE) if
 const lvXp = (b, f) => Math.max(1, Math.round(xpBase(b.lvl)*f)); // les récompenses d'XP (tournois, donjons) restent calées sur l'ancien coût : elles pèsent donc moins quand le niveau coûte plus
 const LVMAX = 100; // plafond de niveau d'un cogneur
 function giveXp(b, n){
-  if (b.lvl >= LVMAX) { b.xp = 0; return 0; }
-  n = Math.round(n*xpMul(b)); // XP croissante par réincarnation et Sanctuaire
+  if (b.lvl >= LVMAX) { b.xp = 0; giveXp.last = 0; return 0; }
+  n = Math.round(n*xpMul(b)); giveXp.last = n; // XP croissante par réincarnation et Sanctuaire ; giveXp.last = XP réellement gagnée (pour l'affichage)
   b.xp += n; let ups = 0; const lv0 = b.lvl;
   while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
@@ -7182,7 +7182,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.352', b:'13/12 13:03' };
+const APP_VER = { v:'v1.353', b:'13/12 13:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8874,7 +8874,7 @@ async function playTournament(){
   const res = await runBracket({ b, field:tourField(b, 8, undefined, undefined, 0.92), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi du jour', settle:res => {
     addRen(L*res.reached, 'tournoi du jour');
     histAdd(b, { t:'Tournoi du jour', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
-    if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); lootChamp(b); }
+    if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); xp = giveXp.last; lootChamp(b); }
     if (res.reached >= 2) unlock('fin');
     st.tourRes = { name:b.name, reached:res.reached, fem:!!b.look.fem }; b.tjRes = res.reached; questProgress({ tour:true, b }); save(); } });
   await wait(400);
@@ -8889,7 +8889,7 @@ async function playCup(id){
   const res = await runBracket({ b, field:id === 'cat' ? tourField(b, E.size, id + wk + catOf(b).k, catLv(b), 0.88) : tourField(b, E.size, id + wk, undefined, E.size >= 32 ? 0.8 : 0.88), rule, key:id + wk + ':' + L, title:T, settle:res => {
     addRen((E.size >= 32 ? 3 : 2)*L*res.reached, E.n.toLowerCase());
     histAdd(b, { t:T, i:E.i, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
-    if (res.champ) { b.troW = (b.troW || 0) + 1; stat('tourW'); unlock(id === 'grand' ? 'grand' : 'hebdo'); xp = lvXp(b, E.size >= 32 ? 0.8 : 0.6); giveXp(b, xp); lootChamp(b); }
+    if (res.champ) { b.troW = (b.troW || 0) + 1; stat('tourW'); unlock(id === 'grand' ? 'grand' : 'hebdo'); xp = lvXp(b, E.size >= 32 ? 0.8 : 0.6); giveXp(b, xp); xp = giveXp.last; lootChamp(b); }
     st.cupBest = st.cupBest && st.cupBest.wk === wk ? st.cupBest : { wk };
     b.cupRes = { id, wk, reached:res.reached, R:res.R };
     const cb = st.cupBest[id]; if (!cb || res.reached > cb.reached) st.cupBest[id] = { name:b.name, reached:res.reached, R:res.R };
@@ -9104,7 +9104,7 @@ async function playEndurance(){
     }
   }
   const n = k, lost = !stop && n < ENDN; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
-  const xp = n ? Math.max(1, Math.round(lvXp(b, 0.07*n + (n >= ENDN ? 0.3 : 0))*(lost ? 0.5 : 1))) : 0; if (xp) giveXp(b, xp);
+  let xp = n ? Math.max(1, Math.round(lvXp(b, 0.07*n + (n >= ENDN ? 0.3 : 0))*(lost ? 0.5 : 1))) : 0; if (xp) { giveXp(b, xp); xp = giveXp.last; }
   b.enduBest = Math.max(best0, n); b.enduRes = { wk, n }; if (n >= ENDN) { unlock('endu'); stat('tourW'); }
   histAdd(b, { t:'Épreuve d’endurance', i:'🔥', w:n >= ENDN, n });
   await wait(400);
@@ -9296,7 +9296,7 @@ async function playDungeon(dk){
   }
   delete b.inDun; const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
   if (!won) xp = Math.round(xp*0.5);
-  if (xp) giveXp(b, xp);
+  if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
   else if (dk.ult) dunPenalty(b); // seul l'abîme des ultimes gèle les jetons après une défaite
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
@@ -9375,7 +9375,7 @@ async function playTower(b){
     save(); await wait(300);
     if (!(await twAsk(b, F, r, foe))) break;
   }
-  if (xp) giveXp(b, xp);
+  if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (lost) log.push(`Étage ${F + 1} : battu par ${esc(lost.name)}`);
   histAdd(b, { t:'La Tour', i:'🗼', n:F, w:false });
   await wait(300);
@@ -9402,7 +9402,7 @@ async function playWorld(b){
   const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0; useXp(b, evs);
   skipBtn.disabled = true; speed = baseSpeed;
   st.wbPend = null; const ren = addRen(b.lvl*(win ? 30 : 3), 'boss du monde'); let xp = 0, pt = 0;
-  if (win) { xp = lvXp(b, 2); giveXp(b, xp); lootChamp(b); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
+  if (win) { xp = lvXp(b, 2); giveXp(b, xp); xp = giveXp.last; lootChamp(b); b.wb = (b.wb || 0) + 1; st.stats.wbossW = (st.stats.wbossW || 0) + 1; st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts++; pt = 1; unlock('boss'); }
   histAdd(b, { t:'Boss du monde', i:'🌍', boss:1, w:win });
   st.wbRes = win ? `${b.name} a terrassé ${boss.name} 🌍` : `${boss.name} a eu raison de ${b.name}`; save();
   await wait(400);
@@ -9426,7 +9426,7 @@ async function playChamp(){
   const res = await runBracket({ b, field:tourField(b, 64, 'champ' + mo, undefined, 0.78), rule:null, key:'ch' + mo + ':' + L, title:'Championnat du mois', settle:res => {
     addRen(4*L*res.reached, 'championnat du mois');
     histAdd(b, { t:'Championnat du mois', i:'👑', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
-    if (res.champ) { b.troC = [...(b.troC || []), lab]; stat('tourW'); unlock('champm'); xp = lvXp(b, 1.2); giveXp(b, xp); lootChamp(b); }
+    if (res.champ) { b.troC = [...(b.troC || []), lab]; stat('tourW'); unlock('champm'); xp = lvXp(b, 1.2); giveXp(b, xp); xp = giveXp.last; lootChamp(b); }
     st.champBest = { mo, name:b.name, reached:res.reached, R:res.R }; st.champRes = res.champ ? `${b.name} est ${gx(b, 'champion', 'championne')} du mois 👑` : `${b.name} a représenté l’écurie : ${res.RL[res.reached].toLowerCase()}`; save(); } });
   await wait(400);
   tourEnd(b, 'Championnat du mois', res.champ ? `<strong>${esc(b.name)}</strong> est ${gx(b, 'champion', 'championne')} de ${lab} ! Le titre est gravé dans sa fiche, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> s’arrête en ${res.RL[res.reached].toLowerCase()}. Un seul cogneur par écurie et par mois : rendez-vous le mois prochain.`, res);
@@ -9450,7 +9450,7 @@ async function playBoss(){
   const evs = await fight(ruled(b, null), boss), win = evs.at(-1).win === 0; useXp(b, evs);
   skipBtn.disabled = true; speed = baseSpeed;
   addRen(L*(win ? 10 : 2), 'défi du vieux maître');
-  const bxp = lvXp(b, 1); if (win) { giveXp(b, bxp); unlock('boss'); lootChamp(b); }
+  let bxp = lvXp(b, 1); if (win) { giveXp(b, bxp); bxp = giveXp.last; unlock('boss'); lootChamp(b); }
   histAdd(b, { t:'Défi du vieux maître', i:'🧙', boss:1, w:win });
   st.bossRes = win ? `${b.name} a battu le vieux maître 🧙` : `${b.name} s’est incliné${b.look.fem ? 'e' : ''} face au vieux maître`;
   await wait(400);
