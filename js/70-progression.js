@@ -1,0 +1,296 @@
+// ---------- Progression : Renommée, succès, Codex ----------
+let progV = 'ren';
+let pFrom = null;
+function openProg(v){ if (busy && st.roster.length) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
+function progHtml(){
+  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex'],['stats','Stats'],['shop','Boutique']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
+  return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
+    <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : progV === 'stats' ? statsPage() : progV === 'shop' ? customHtml() : renPage()}`;
+}
+function chapPage(){
+  chapCheck(); const cur = CHAP.findIndex((c, i) => !(st.chap || {})[i]);
+  return `<p class="small dim">Chaque chapitre terminé : Renommée + 2 points de Domaine.</p>` + CHAP.map((c, i) => {
+    const ok = !!(st.chap || {})[i], lock = !ok && i !== cur;
+    return `<div class="box chap${ok ? ' done' : ''}${lock ? ' lock' : ''}"><h3>${ok ? '✅' : lock ? '🔒' : '📖'} Chapitre ${i + 1} : ${esc(c.n)}</h3><p class="small dim">${esc(c.t)}${ok ? '' : ` · +${c.ren} Renommée`}</p>
+      <ul class="rul small">${c.o.map(([t, f, g]) => { const v = Math.min(g, f()); return `<li>${v >= g ? '✔' : '○'} ${esc(t)}${g > 1 ? ` <span class="dim">(${fr(v)} / ${fr(g)})</span>` : ''}</li>`; }).join('')}</ul></div>`; }).join('');
+}
+function renPage(){
+  const L = renLv();
+  return `<div class="rhead"><div class="rbig" aria-hidden="true">🎖️<b class="num">${L.n}</b></div><div style="flex:1;min-width:0">
+      <b>${banEmo()}${esc(unl('titre') ? ecuTitle() : 'Entraîneur débutant')}</b> <span class="small dim">· niveau d’entraîneur ${L.n}</span>
+      ${meter(L.into, L.need, 'var(--gold)')}<span class="small dim">${fr(L.into)} / ${fr(L.need)} Renommée pour le niveau ${L.n + 1}</span></div></div>
+    ${(() => { const nx = UNL.find(u => !unl(u[1])); if (!nx) return ''; const all = UNL.filter(u => u[0] === nx[0]); let need = L.need - L.into; for (let k = L.n + 1; k < nx[0]; k++) need += RNEED(k);
+      return `<div class="box nxun"><h3>🔓 Niveau ${nx[0]} · encore ${fr(need)} Renommée</h3><p>${all.map(u => `<b>${esc(u[2])}</b>`).join(' · ')}</p></div>`; })()}
+    <details class="box rgain"><summary><b>Comment gagner de la Renommée</b></summary><ul class="rul small">
+      <li>Combat classé : le niveau du cogneur s’il gagne (×1,5 contre plus fort), la moitié s’il perd. Adversaire trop faible : rien.</li>
+      <li>Paliers de niveau 10, 20, 30, 40, 50 : 50, 150, 300, 500, 800.</li>
+      <li>Succès : 25, 75 ou 200. Tournois : chaque tour gagné. Départ au Panthéon : 5 × le meilleur niveau.</li></ul></details>
+    ${(() => { const li = ([lv, k, t, d]) => `<li class="${unl(k) ? 'on' : ''}"><details><summary><span class="ulv">${unl(k) ? '✅' : '🔒'} ${lv}</span><b>${esc(t)}</b></summary><p class="small dim">${esc(d)}</p></details></li>`, got = UNL.filter(u => unl(u[1])), nx0 = UNL.find(u => !unl(u[1])), todo = UNL.filter(u => !unl(u[1]) && !(nx0 && u[0] === nx0[0]));
+      return `<div class="box"><h3>Ensuite <span class="small dim">· niveau d’entraîneur</span></h3>${todo.length ? `<ul class="unl">${todo.slice(0, 4).map(li).join('')}</ul>${todo.length > 4 ? `<details><summary class="small">Voir les ${todo.length - 4} suivants</summary><ul class="unl">${todo.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="small dim">Tout est débloqué !</p>'}${got.length ? `<details><summary class="small">Déjà débloqué (${got.length})</summary><ul class="unl">${got.map(li).join('')}</ul></details>` : ''}</div>`; })()}
+    <button type="button" class="shlink" data-pv="shop">🛍️ <b>Boutique</b> · ${shopCash().toLocaleString('fr-FR')} Renommée dépensable <span aria-hidden="true">›</span></button>`;
+}
+const SHOP = [ // [clé, nom, prix en Renommée, famille]
+  ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
+  ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+SHOP.push(...COSTUMES.map(c => ['s_' + c.k, `${RACES[c.race].i} ${c.n}`, c.p, 's']));
+const shopCash = () => Math.max(0, Math.round((st.ren || 0) - (shop().spent || 0)));
+function shopHtml(){
+  const P = arenaPool(), fix = st.arena && P.includes(st.arena) ? st.arena : '', cash = shopCash(), own = shop().own;
+  const prev = k => { const A = ARENA[k]; return A ? `background:linear-gradient(180deg,${A.sky[0]},${A.sky[1]} 55%,${A.sand ? A.sand[0] : A.sky[2]})` : ''; };
+  const tile = ([k, n, price, f]) => { const have = own[k], lk = f === 'a' && ARENA[k.slice(2)] && ARENA[k.slice(2)].lock && !unl(ARENA[k.slice(2)].lock), ok = !lk && cash >= price;
+    const sw = f === 'a' ? `<span class="shsw" style="${prev(k.slice(2))}"></span>` : `<span class="shsw shr">${({ tente:'⛺', grange:'🌾', taverne:'🍺', cour:'🏋️', forge:'⚒️', armure:'🤖' })[k.slice(2)] || '🏠'}</span>`;
+    if (f === 's') { const C = COSTUMES.find(c => c.k === k.slice(2)); return `<div class="shi${have ? ' own' : ''}"><span class="shsw shr">${C ? C.i : '🎭'}</span><span class="shn">${n}</span>${have ? '<span class="shown">✓ Acheté</span>' : `<button type="button" class="shb buy" data-buy="${k}" ${cash >= price ? '' : 'disabled'}>🎖️ ${price}</button>`}</div>`; }
+    const act = have ? (f === 'a' ? `<button type="button" class="shb${fix === k.slice(2) ? ' on' : ''}" data-arena="${k.slice(2)}" aria-pressed="${fix === k.slice(2)}">${fix === k.slice(2) ? '✓ Fixé' : 'Fixer'}</button>` : '<span class="shown">✓ Acheté</span>')
+      : lk ? `<span class="shlk">🔒 Entraîneur niv. ${UNL.find(u => u[1] === ARENA[k.slice(2)].lock)[0]}</span>` : `<button type="button" class="shb buy" data-buy="${k}" ${ok ? '' : 'disabled'}>🎖️ ${price}</button>`;
+    return `<div class="shi${have ? ' own' : ''}">${sw}<span class="shn">${n}</span>${act}</div>`; };
+  return `<div class="box shop"><h3>🛍️ Boutique</h3><div class="shcash"><b class="num">${cash.toLocaleString('fr-FR')}</b><span>Renommée dépensable<small>Dépenser ne baisse pas ton niveau d’entraîneur.</small></span></div>
+    <h4 class="skg">Décors d’arène <span class="dim">${P.length}/${Object.keys(ARENA).length}</span></h4>
+    <div class="arn" role="group" aria-label="Décor de l’arène"><button type="button" data-arena="" aria-pressed="${!fix}">🎲 Au hasard parmi mes décors</button></div>
+    <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
+    <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
+    <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div>
+    <h4 class="skg">Costumes <span class="dim">inspirés du cinéma fantastique</span></h4><p class="small dim" style="margin:0 0 6px">Une fois achetés, mets-les depuis la fiche d’un cogneur de la bonne race (et retire-les quand tu veux).</p>
+    <div class="shg">${SHOP.filter(x => x[3] === 's').map(tile).join('')}</div></div>`;
+}
+function customHtml(){
+  let h = '';
+  h += shopHtml();
+  if (unl('banniere')) { const B = st.ban || { c:-1, e:-1 };
+    h += `<div class="box"><h3>Bannière de l’écurie</h3>
+      <div class="bans" role="group" aria-label="Couleur">${BANC.map((c, i) => `<button type="button" class="banc" data-banc="${i}" aria-pressed="${B.c === i}" style="--bc:${c}" aria-label="Couleur ${i + 1}"></button>`).join('')}</div>
+      <div class="bans" role="group" aria-label="Emblème">${BANE.map((e, i) => `<button type="button" class="bane" data-bane="${i}" aria-pressed="${B.e === i}">${e}</button>`).join('')}</div>
+      ${st.ban ? '<button type="button" id="banoff" class="small" style="margin-top:6px">Retirer la bannière</button>' : ''}</div>`; }
+  return h;
+}
+function achPage(){
+  const got = ACH.filter(a => st.ach[a[0]]).length, byT = [0, 1, 2].map(t => ACH.filter(a => a[3] === t && st.ach[a[0]]).length + '/' + ACH.filter(a => a[3] === t).length);
+  return `<p class="small dim">${got}/${ACH.length} succès · 🥉 ${byT[0]} · 🥈 ${byT[1]} · 🥇 ${byT[2]}</p>
+    ${(() => { const card = ([k, n, d, t]) => `<div class="ach t${t}${st.ach[k] ? ' on' : ''}"><b>${st.ach[k] ? ACHI[t] : '🔒'} ${esc(n)}</b><span class="atier">${ACHT[t]} · +${ACHR[t]}</span><span class="ad">${esc(d)}</span></div>`, G = ACH.filter(a => st.ach[a[0]]), T = ACH.filter(a => !st.ach[a[0]]);
+      return `${G.length ? `<div class="achs">${G.map(card).join('')}</div>` : ''}${T.length ? `<h3 class="kd">À obtenir <span class="small dim">${T.length}</span></h3><div class="achs">${T.slice(0, 8).map(card).join('')}</div>${T.length > 8 ? `<details><summary class="small">Voir les ${T.length - 8} autres</summary><div class="achs" style="margin-top:6px">${T.slice(8).map(card).join('')}</div></details>` : ''}` : ''}`; })()}`;
+}
+const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_'))])].filter(id => SK[id]);
+function cxAll(tile){
+  const rn = k => k && RACES[k] ? `${RACES[k].i} ${RACES[k].n}` : 'Général', det = (ic, ttl, L, body, ac) => { const g = L.filter(id => st.got[id]).length; return `<details class="cxd" style="--ac:${ac}"><summary><span class="cxdi">${ic}</span><span class="cxdt"><b>${ttl}</b><small>${g} / ${L.length}</small></span><span class="cxdp">${Math.round(100 * g / (L.length || 1))} %</span></summary><div class="cxdb">${body}</div></details>`; };
+  const D = DUN.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
+    return det(d.i, d.n, L, rs.map(r => { const M = L.filter(id => (DUNX.find(x => x.id === id).dr || '') === r); return `<h4 class="skg">${rn(r)} <span class="dim">${M.filter(id => st.got[id]).length}/${M.length}</span></h4><div class="cdx">${M.map(tile).join('')}</div>`; }).join(''), d.k === 'ult' ? '#e06a4a' : '#c9a227'); }).join('');
+  const F = Object.keys(SK).filter(id => id.startsWith('f_'));
+  return `<h3 class="kd">🕳️ Cartes de donjon <span class="small dim">${DUNIDS.filter(id => st.got[id]).length}/${DUNIDS.length}</span></h3>${D}${F.length ? `<h3 class="kd">🔥 Fusions et imprégnations <span class="small dim">${F.filter(id => st.got[id]).length}/${F.length}</span></h3><div class="cdx">${F.map(tile).join('')}</div>` : ''}`;
+}
+function statsPage(){
+  const A = [...st.roster, ...st.pantheon], S = st.stats, g = k => S[k] || 0, W = A.reduce((t, b) => t + (b.w || 0), 0), L = A.reduce((t, b) => t + (b.l || 0), 0), N = W + L;
+  const best = A.reduce((m, b) => Math.max(m, b.bws || b.ws || 0), 0), top = Math.max(0, ...A.map(b => Math.max(b.lvl || 0, st.pantheon.includes(b) ? b.best || 0 : 0))), U = cxUniverse(), got = U.filter(id => st.got[id]).length;
+  const T = (ic, v, l, ac) => `<div class="sti" style="--ac:${ac}"><span class="stic">${ic}</span><b class="num">${v}</b><span class="stl">${l}</span></div>`;
+  const rank = A.filter(b => (b.w || 0) + (b.l || 0) > 0).sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 5);
+  const rr = DUN.map(d => [d, dunBestAll(d.k)]);
+  seasonRoll(); const SE = st.season, nxt = seat().find(t => SE.pts < t[0]), cur = seat().filter(t => SE.pts >= t[0]).pop(), tgt = nxt ? nxt[0] : seat().at(-1)[0], endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
+  const seas = `<div class="sea"><div class="seah"><b>🌟 Saison de la semaine</b><span class="rzp">${endIn} j restant${endIn > 1 ? 's' : ''}</span></div><div class="seap"><span class="num">${SE.pts}</span> pts${cur ? ` · <b>${cur[1]}</b>` : ''}</div>${meter(Math.min(SE.pts, tgt), tgt, 'var(--gold)')}<div class="seat">${seat().map(t => `<span class="${SE.pts >= t[0] ? 'on' : ''}">${t[1]} <small>${t[0]} pts · +${t[2]}</small></span>`).join('')}</div><p class="small dim" style="margin:6px 0 0">+1 par victoire, +1 par donjon, +2 par défi du jour, +5 par tournoi gagné. La récompense en Renommée est versée à la fin de la semaine.</p>${st.seasonMsg ? `<p class="small" style="color:var(--gold)">${esc(st.seasonMsg)}</p>` : ''}</div>`;
+  return `${seas}<div class="stg">${T('⚔️', N.toLocaleString('fr-FR'), 'combats joués', '#c0392b')}${T('🏅', N ? Math.round(100 * W / N) + ' %' : '–', 'de victoires', '#d9a227')}${T('🔥', best, 'meilleure série', '#e07b39')}${T('⭐', top || '–', 'niveau max atteint', '#3d8b40')}${T('🏆', g('tourW'), 'tournois gagnés', '#2e6fb3')}${T('🕳️', g('dun'), 'donjons tentés', '#8e44ad')}${T('📜', g('quests'), 'défis terminés', '#16717a')}${T('📚', Math.round(100 * got / U.length) + ' %', 'du Codex', '#b03a6f')}</div>
+    <h3 class="kd">Meilleurs cogneurs <span class="small dim">victoires</span></h3>${rank.length ? `<ol class="strk">${rank.map((b, i) => `<li><span class="stn">${i + 1}</span><span class="stnm"><b>${esc(b.name)}</b><small>niv. ${st.pantheon.includes(b) ? b.best || b.lvl : b.lvl}${st.pantheon.includes(b) ? ' · retraité' : ''}</small></span><span class="stv">${b.w || 0} V <span class="dim">/ ${b.l || 0} D</span></span></li>`).join('')}</ol>` : '<p class="small dim">Aucun combat pour l’instant.</p>'}
+    <h3 class="kd">Donjons <span class="small dim">meilleur niveau réussi</span></h3><div class="stdj">${rr.map(([d, v]) => `<span class="rzp">${d.i} ${d.k === 'ult' ? 'Abîme' : d.n.replace('Donjon des ', '')} <b>${v || '–'}</b></span>`).join('')}</div>
+    <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} souvenir${st.pantheon.length > 1 ? 's' : ''} au Panthéon. Combats revus : ${g('replays')}.</p>`;
+}
+const dunBestAll = k => Math.max(0, ...[...st.roster, ...st.pantheon].map(b => (b.dunP && b.dunP[k]) || 0));
+function codexPage(){
+  const n = IDS.filter(id => st.got[id]).length, c2 = COMBOS.filter(c => st.combos[c.n]).length, c3 = COMBOS3.filter(c => st.combos[c.n]).length;
+  const tile = id => { const R = RAR[rarOf(id)], ok = !!st.got[id], lock = MSK.has(id) && !unl('maitre');
+    return ok ? `<div class="cx on" style="--rc:${R.c}" title="${esc(SK[id].n)} · ${R.n}"><span class="ci">${ICO[id] || '•'}</span><span class="cn">${esc(SK[id].n)}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`
+      : `<div class="cx" style="--rc:${R.c}"><span class="ci">${lock ? '🔒' : '?'}</span><span class="cn">${lock ? 'Maître' : '???'}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`; };
+  const AL = cxUniverse(), na = AL.filter(id => st.got[id]).length;
+  return `
+    <div class="cxhd"><div class="cxbig" style="--p:${Math.round(100 * na / AL.length)}%"><b class="num">${Math.round(100 * na / AL.length)} %</b><span>Collection complète</span></div><div class="cxst"><span><b class="num">${na}</b> / ${AL.length} cartes</span><span><b class="num">${n}</b> / ${IDS.length} de base</span><span><b class="num">${AL.filter(id => st.got[id] && SK[id] && (rarOf(id) >= 3)).length}</b> épiques ou légendaires</span></div></div>${meter(na, AL.length, 'var(--gold)')}
+    ${cxAll(tile)}
+    ${KINDS.map(kd => { const L = IDS.filter(id => SK[id].k === kd); return `<h3 class="kd">${KPL[kd]} <span class="small dim">${L.filter(id => st.got[id]).length}/${L.length}</span></h3>${L.some(id => st.got[id]) ? `<div class="cdx">${L.filter(id => st.got[id]).map(tile).join('')}</div>` : ''}${L.every(id => st.got[id]) ? '' : `<p class="small dim cxm">${L.filter(id => !st.got[id]).length} à découvrir</p>`}`; }).join('')}
+    ${Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready).map(([k, r]) => { const L = RSKL.filter(id => SK[id].race === k), g = L.filter(id => st.got[id]).length;
+      return `<h3 class="kd">${r.i} Cartes de race : ${r.n} <span class="small dim">${raceOpen(k) ? `${g}/${L.length}` : `🔒 entraîneur niveau ${r.lvl}`}</span></h3>${raceOpen(k) ? `<div class="cdx">${L.map(tile).join('')}</div>` : ''}`; }).join('')}
+    <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
+    <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span></li>`).join('')}</ul></details>
+    <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
+    <ul class="cbl">${['shock', 'gas', 'cond', 'tox'].map(k => `<li>${RXI[k]} <b>${esc(RXN[k])}</b> <span class="small dim">${esc(RXD[k])}</span></li>`).join('')}</ul></details>
+    <h3 class="kd">Combos majeurs à 3 cartes <span class="small dim">${c3}/${COMBOS3.length} découverts</span></h3>
+    ${c3 ? `<ul class="cbl">${COMBOS3.filter(c => st.combos[c.n]).map(c => `<li class="on">✨ <b>${esc(c.n)}</b> <span class="small dim">${c.s.map(k => esc(SK[k].n)).join(' + ')}</span><br><span class="small">${esc(c.d)}</span></li>`).join('')}</ul>` : ''}${c3 < COMBOS3.length ? `<p class="small dim cxm">${COMBOS3.length - c3} secret${COMBOS3.length - c3 > 1 ? 's' : ''} à découvrir</p>` : ''}`;
+}
+function bindProg(){
+  ovc.querySelector('#pclose').addEventListener('click', () => st.roster.length && !busy ? openHome(pFrom || undefined) : closeOv());
+  const re = () => { const y = ovEl.scrollTop; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = y; };
+  ovc.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => { progV = b.dataset.pv; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = 0; }));
+  ovc.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const it = SHOP.find(x => x[0] === b.dataset.buy); if (!it || shop().own[it[0]] || shopCash() < it[2]) return; shop().own[it[0]] = 1; shop().spent = (shop().spent || 0) + it[2]; save(); sfx('pick'); re(); }));
+  ovc.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => { st.arena = b.dataset.arena || null; if (st.arena) arenaK = st.arena; save(); buildBg(); re(); }));
+  ovc.querySelectorAll('[data-banc]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { c:+b.dataset.banc }); save(); buildBg(); re(); }));
+  ovc.querySelectorAll('[data-bane]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { e:+b.dataset.bane }); save(); buildBg(); re(); }));
+  const bo = ovc.querySelector('#banoff'); if (bo) bo.addEventListener('click', () => { st.ban = null; save(); buildBg(); re(); });
+}
+function openInfo(k){
+  if (busy && st.roster.length) return;
+  const pan = k === 'pan', html = `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">${pan ? '🏛️ Panthéon' : '📜 Règles'}</h2><button type="button" id="iback">← Retour</button></div><div class="ibody">${pan ? pantheonHtml() : installHtml() + rulesHtml()}</div>`;
+  const from = homeOpen ? (subV() ? 'domaine' : homeView) : null;
+  const back = () => { if (st.roster.length) openHome(from || undefined); else closeOv(); };
+  openOv(html, { esc:back }); ovc.classList.add('wide'); paint(ovc); bindSide(ovc); topLive();
+  ovc.querySelector('#iback').addEventListener('click', back);
+  { const b = ovc.querySelector('#pwab'); if (b) b.addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; b.hidden = true; }); }
+}
+// ——— tutoriel du premier lancement ———
+// st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
+const WELC_ALL = () => [
+  ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
+  ['⚔️', 'Choisis tes adversaires', 'À chaque combat, tu choisis ton adversaire. Son étiquette ⚡ donne sa <b>puissance</b> face à la tienne : <b>vert</b> plus faible, <b>bleu</b> proche, <b>orange</b> plus fort.'],
+  ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
+  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : sort, technique, passif, animal ou évolution (tes statistiques montent toutes seules). La pastille <b>⚡ +N</b> d’une carte dit de combien elle ferait monter la puissance de ton cogneur. Armes, sorts et familiers neufs commencent au <b>niveau 0 (70 % de leurs stats)</b> et gagnent <b>3 blocs de +10 %</b> en servant : le bilan du combat montre les blocs franchis. Les <b>armes et pièces d’équipement</b> tombent des victoires : elles arrivent dans le <b>coffre 📦</b> du cogneur, sans fenêtre : tu les équipes, verrouilles ou recycles (✨ éclats de forge) quand tu veux. Le reste (raretés, évolutions, maîtrises, DPS) se lit dans 📜 Règles.'],
+  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur. Tu as <b>1 cogneur</b> au départ, puis plus en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
+  !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
+  ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
+  ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, <b>puissance</b> ⚡, tes <b>emplacements d’équipement</b> (main gauche, main droite, familiers : touche-les pour changer d’arme) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
+  ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Chaque adversaire se déplie : <b>statistiques, équipement, sorts et armes</b>, avec sa <b>⚡ puissance</b> comparable à la tienne. Tout est expliqué dans les <b>Règles</b> 📜.'],
+  ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
+  ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné croise surtout des adversaires avec <b>une vie de moins</b> que lui avant le niveau 30 ; dès le <b>niveau 30</b> ils portent le bonus des vies, et à partir du <b>niveau 50</b> certains ont <b>une vie de plus</b> (✦) : plus forts, et ils rapportent plus d’XP. Pour remonter vite, son <b>XP est multipliée</b> (×1,5 à ×3 selon les vies) jusqu’à son niveau record. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
+];
+// première ouverture : 4 écrans seulement (bienvenue, adversaires, niveaux, jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
+const WELC = replay => replay ? WELC_ALL() : [0, 1, 3, 4].map(i => WELC_ALL()[i]);
+let welcI = 0;
+function welcHtml(replay){
+  const W = WELC(replay), [ic, t, d] = W[welcI], last = welcI === W.length - 1;
+  return `<div class="welc"><div class="wtop"><button type="button" id="wskip" class="wsk">${replay ? 'Fermer' : 'Passer le tuto'}</button></div><div class="wic" aria-hidden="true">${ic}</div><h2 id="ovt">${t}</h2><p>${d}</p>
+    <div class="wdots" aria-label="Page ${welcI + 1} sur ${W.length}">${W.map((_, j) => `<i class="${j === welcI ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row wnav">${welcI ? '<button type="button" id="wprev">← Retour</button>' : ''}
+    <button type="button" class="go" id="wnext" data-autofocus>${last ? (replay ? 'C’est parti !' : 'Créer mon cogneur') : 'Suivant →'}</button></div></div>`;
+}
+function openWelcome(replay){
+  welcI = 0;
+  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) lockToast(0, 'Tu peux revoir le tuto dans 📜 Règles.', 1); } };
+  const bind = () => {
+    ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC(replay).length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
+    const pv = ovc.querySelector('#wprev'); if (pv) pv.addEventListener('click', () => { welcI--; ovc.innerHTML = welcHtml(replay); bind(); });
+    const sk = ovc.querySelector('#wskip'); if (sk) sk.addEventListener('click', () => end(true));
+  };
+  openOv(welcHtml(replay), { esc:() => end(!replay) }); bind();
+}
+const tutoOn = () => typeof st.tuto === 'number';
+function coachHtml(where){
+  if (st.tuto === 3 && (st.stats.fights || 0) >= 3) { st.tuto = 4; save(); }
+  if (st.tuto === 4) { const f = st.stats.fights || 0; if (st.t4n == null) { st.t4n = f; save(); } else if (f > st.t4n) { st.tuto = 'done'; save(); } } // l’étape 4/4 se clôt au combat suivant
+  if (!tutoOn() || where === 'level') return '';
+  const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
+    1: where === 'create' && 'Choisis <b>féminin</b> ou <b>masculin</b> et touche <b>🎲 Autre visuel</b> pour changer d’apparence. Donne-lui ensuite un <b>nom</b> (le 🎲 à côté du champ en tire un au hasard), puis touche <b>Créer</b>.',
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde sa puissance (⚡, vert, bleu ou orange), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde sa puissance (⚡, vert, bleu ou orange), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.')),
+    3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` Il en revient un toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. L’XP remplit la barre : à chaque niveau, une nouvelle carte.`),
+    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b>, au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'} et aux <b>donjons</b>.`)
+  }[n];
+  if (!T) return '';
+  return `<div class="coach" role="note"><div class="row sp"><span class="cst">Tuto<span class="cxt"> · étape</span> ${n}/4</span>${where === 'level' ? '' : '<button type="button" class="cskip" data-tuto="skip">Passer<span class="cxt"> le tuto</span></button>'}</div><p>${T}</p>${n === 3 && where === 'combat' ? '<button type="button" class="go cnext" data-tuto="next">Compris →</button>' : ''}</div>`;
+}
+function coachMarks(){
+  document.querySelectorAll('.tpulse').forEach(el => el.classList.remove('tpulse'));
+  if (!tutoOn() || (busy && st.roster.length)) return;
+  const sel = { 1:'#nm', 2:'#fsopen:not([disabled]), [data-f]:not([disabled])', 4:'#xlist' }[st.tuto];
+  if (sel) document.querySelectorAll(sel).forEach(el => el.classList.add('tpulse'));
+}
+function tutoStep(from, to){ if (st.tuto === from) { st.tuto = to; if (to === 'done' || to === 3) st.tips.bat = 1; save(); } }
+let dunY = 0;
+function openHome(v){
+  if (busy && st.roster.length) return;
+  if (!v && st.roster.length && !busy) v = 'ecurie';
+  if (!v || v === 'hub') { homeOpen = false; if (st.roster.length) { ovc.classList.remove('wide'); selectSlot(cur); } else closeOv(); renderNav(); return; }
+  homeView = v;
+  openOv(homeHtml(), { esc:() => {} }); homeOpen = true; ovc.classList.add('wide'); bindHome(); topLive(); renderNav();
+  if (v === 'ecurie' && keepScroll) ovEl.scrollTop = ecuScroll; keepScroll = false;
+}
+function topLive(){ const t = document.querySelector('.top'); if (t) t.inert = false; }
+function showHome(v){ if (v === 'hub') return openHome(); const y0 = homeView === v && homeOpen && !ovEl.hidden ? ovEl.scrollTop : 0; homeView = v; homeOpen = true; ovc.innerHTML = homeHtml(); ovEl.scrollTop = y0; bindHome(); renderNav(); const f = ovc.querySelector('#hback'); if (f) f.focus();
+}
+function bindHome(){
+  paint(ovc);
+  ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { if (homeView === 'ecurie') ecuScroll = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
+  ovc.querySelectorAll('[data-hnew]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); closeOv(); special = 'create'; refresh(); }));
+  const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => (subV() ? showHome('domaine') : openHome()));
+  ovc.querySelectorAll('[data-rs]').forEach(bt => bt.addEventListener('click', () => { st.rsort = bt.dataset.rs; save(); ecuScroll = ovEl.scrollTop; keepScroll = true; showHome('ecurie'); ovEl.scrollTop = ecuScroll; }));
+  const rcm = ovc.querySelector('#rcmp'); if (rcm) rcm.addEventListener('click', () => { st.rcmp = !st.rcmp; save(); showHome('ecurie'); });
+  const hr = ovc.querySelector('#hresume'); if (hr) hr.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(cur); });
+  bindAuto(ovc, () => showHome('ecurie')); const rt = ovc.querySelector('#routine'); if (rt) rt.addEventListener('click', () => { ovc.classList.remove('wide'); runRoutine(); });
+  const apa = ovc.querySelector('#apall'); if (apa) apa.addEventListener('click', () => { ovc.classList.remove('wide'); playAll(st.roster.slice()); });
+  ovc.querySelectorAll('[data-hub]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.hub;
+    if (k === 'ecurie' || k === 'tours' || k === 'domaine') showHome(k);
+    else if (k === 'prog') { ovc.classList.remove('wide'); openProg(); }
+    else openInfo(k); }));
+  ovc.querySelectorAll('[data-tlv]').forEach(bt => bt.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.tlv); if (busy || !me() || !me().pending) return; lvBack = true; openLevel(); }));
+  ovc.querySelectorAll('[data-tt]').forEach(bt => bt.addEventListener('click', () => { tourTab = bt.dataset.tt; ovc.querySelectorAll('[data-tt]').forEach(x => { const on = x === bt; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); ovc.querySelectorAll('[data-tp]').forEach(x => { x.hidden = x.dataset.tp !== tourTab; }); }));
+  ovc.querySelectorAll('[data-dom]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.dom; st.dom = st.dom || {}; const c = domCost((st.dom[k] || 0) + 1); if (domPts() < c || (st.dom[k] || 0) >= domMaxOf(DOM.find(x => x.k === k))) return; st.dom[k] = (st.dom[k] || 0) + 1; st.roster.forEach(x => { if (k === 'dor') x.fights = Math.min(maxF(x) + 1, x.fights + 1); }); save(); { const y = ovEl.scrollTop; showHome('domaine'); ovEl.scrollTop = y; } const f = ovc.querySelector(`[data-dom="${k}"]`) || ovc.querySelector('#hback'); if (f) f.focus(); }));
+  ovc.querySelectorAll('[data-fsel]').forEach(bt => bt.addEventListener('click', () => { forgeSel = +bt.dataset.fsel; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }));
+  { const dh = ovc.querySelector('#dunhide'); if (dh) dh.addEventListener('change', () => { st.dunHide = dh.checked; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }); }
+  { const di = ovc.querySelector('#dinfo'); if (di) di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
+  ovc.querySelectorAll('[data-forge]').forEach(bt => bt.addEventListener('click', () => { forgeSel = null; showHome('forge'); }));
+  { const fb = ovc.querySelector('#fback'); if (fb) fb.addEventListener('click', () => { forgeSel = null; const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; }); }
+  ovc.querySelectorAll('[data-fu]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const [k, i, a, e] = bt.dataset.fu.split(':'), b = st.roster[+i]; if (!b) return; let ok = false;
+    if (k === 'ss' || k === 'dss') { const r = FUSD[a]; if (!r) return; if (k === 'ss') { if (domLv('for') < forgeNeed(r.a, r.b)) return; ok = fuseDo(b, r); } else ok = defuseDo(b, r); }
+    else if (k === 'wp' || k === 'an') { if (domLv('for') < forgeNeed(a, e)) return; ok = imbDo(b, k === 'wp' ? 'imb' : 'pimb', a, e); }
+    else ok = unimbDo(b, k === 'dwp' ? 'imb' : 'pimb', a);
+    if (ok) { sfx(k[0] === 'd' ? 'pick' : 'rare'); save(); { const y = ovEl.scrollTop; showHome('forge'); ovEl.scrollTop = y; } } }));
+  { const r = ovc.querySelector('#domreset'); if (r) r.addEventListener('click', () => { if (domResetWait()) return; if (!r.dataset.ok) { r.dataset.ok = 1; r.classList.add('go'); r.textContent = 'Confirmer : prochaine reprise dans 24 h'; setTimeout(() => { if (r.isConnected) { delete r.dataset.ok; r.classList.remove('go'); r.textContent = '↺ Tout reprendre (gratuit)'; } }, 5000); return; } st.domRs = Date.now(); st.dom = {}; st.roster.forEach(x => { x.fights = Math.min(x.fights, maxF(x) + 1); }); save(); showHome('domaine'); }); }
+  { const ta = ovc.querySelector('#tall'); if (ta) ta.addEventListener('click', () => { if (busy) return; apPicked.clear(); tourQueue = ta.dataset.q.split(',').map(z => z.split(':')); runTourQueue(); }); }
+  ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; askSure(bt, `Confirmer : ${x.name} affronte le boss, une seule tentative cette semaine`, () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }); }));
+  ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); playTower(me()); }));
+  ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
+  { const mx = ovc.querySelector('#dalmax'), pw = ovc.querySelector('#dalpw'), go = ovc.querySelector('#dalgo');
+    const chg = () => { st.dunAll = { max:+mx.value, pw:+pw.value }; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; };
+    if (ovc.querySelector('.dpq')) setTimeout(fillDp, 80);
+    if (mx) mx.addEventListener('change', chg); if (pw) pw.addEventListener('change', chg); if (go) go.addEventListener('click', dunAllRun); }
+  ovc.querySelectorAll('[data-dre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const [k, i] = bt.dataset.dre.split(':'), x = st.roster[+i], dk = DUN.find(d => d.k === k); if (!x || !dk || x.pending || !x.dunRe || !x.dunRe[k]) return; const L = x.dunRe[k]; ovc.classList.remove('wide'); await dunChest(x, dk, L); x.dunRe = Object.assign({}, x.dunRe); delete x.dunRe[k]; save(); refresh(); openHome('donjons'); }));
+  ovc.querySelectorAll('[data-dsel]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (bt.dataset.why) { lockToast(0, bt.dataset.why); return; } const [k, i, L] = bt.dataset.dsel.split(':'), x = st.roster[+i]; if (!x) return; x.dunSel = Object.assign({}, x.dunSel); x.dunSel[k] = +L; save(); const y = ovEl.scrollTop; showHome('donjons'); ovEl.scrollTop = y; }));
+  ovc.querySelectorAll('[data-dun]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.dun.split(':'); dunY = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = 'dun'; const dk = DUN.find(d => d.k === k), go = () => playDungeon(dk).catch(err => { console.error(err); tourOn = false; busy = false; tourView = null; refresh(); });
+    const b = me(), I = dunInfo(dk, b); if (I.why) { backTours = false; return; }
+    // un gardien plus puissant demande confirmation : une défaite coûte la clé (et 6 h sans jeton pour l'abîme)
+    const gp = dunPowV(dk, b, I.L), mp = powerShown(b); if (gp <= mp*1.1) { go(); return; }
+    const out = () => { backTours = false; closeOv(); openHome('donjons'); ovEl.scrollTop = dunY; };
+    openOv(`<h2 id="ovt">⚠️ Gardien plus puissant que toi</h2><p class="msg"><strong>${esc(b.name)}</strong> (niv. ${b.lvl}) affronte ${esc(dk.n)} niveau ${I.L} : ⚡ Gardien <b>${gp}</b> contre ⚡ <b>${mp}</b> pour ton cogneur.</p><p class="small">En cas de défaite : la clé du jour de ce cogneur est perdue${dk.ult ? ` et ${esc(b.name)} ne récupère aucun jeton pendant 6 h` : ''}.</p><div class="row"><button type="button" class="go" id="dyes">Tenter quand même</button><button type="button" id="dno2" data-autofocus>Renoncer</button></div>`, { esc:out });
+    ovc.querySelector('#dno2').addEventListener('click', out); ovc.querySelector('#dyes').addEventListener('click', () => { closeOv(); go(); }); }));
+  ovc.querySelectorAll('[data-tin]').forEach(bt => bt.addEventListener('click', () => { const [k, i] = bt.dataset.tin.split(':');
+    if (k === 'equipe') { ovc.classList.remove('wide'); openTeam(); return; }
+    if (k === 'melee') { ovc.classList.remove('wide'); openMelee(); return; }
+    ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = true;
+    if (k === 'cup') playCup(evToday().id); else ({ jour:playTournament, boss:playBoss, endu:playEndurance, champ:playChamp })[k](); }));
+}
+function selectSlot(i){
+  if (busy || !st.roster[i]) return; cur = i; toastEl.hidden = true; idle(); save();
+  special = null; if (tab === 'journal' || !ovEl.hidden) tab = 'combat'; // depuis la liste des cogneurs : on revient à l'arène, pas à la fiche
+  refresh(); closeOv(); if (me().pending) openLevel();
+}
+async function reveal(b, inh){
+  setFighters(b); const s = fs[0]; s.jump = 320; hint.textContent = `Bienvenue à ${b.name}`;
+  await tween(s, { jump:0 }, 420, 'in');
+  s.sq = 0.25; tween(s, { sq:0 }, 300);
+  ring(s.x, GY + 4, 160, '#ffe2b0', 9, 500); burst(s.x, GY, 40, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); shake(0.8); stop(120);
+  await wait(400);
+  const k = topSk(b), rk = rarOf(k); banner(SK[k].n, rk >= 1 ? RAR[rk].c : SK[k].c);
+  burst(s.x, s.y - 80, 40, 'spark', 7, 4, { max:700 });
+  if (rk >= 2) { text(s.x, s.y - 200, RAR[rk].n + ' !', RAR[rk].c, 26, 1600); screenFlash(RAR[rk].c, 0.35); ring(s.x, GY, 200, RAR[rk].c, 9, 800); }
+  setKit(s, b); s.cheer = true;
+  await tween(s, { arm:-2.8 }, 220); await wait(900);
+  if (inh) { banner('Héritage : ' + SK[inh].n, '#f2b33d'); screenFlash('#f2b33d', 0.25); ring(s.x, GY, 150, '#f2b33d', 8, 600); burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); await wait(1000); }
+  await tween(s, { arm:0.35 }, 260); s.cheer = false; if (!busy) hint.textContent = 'Choisis un adversaire';
+}
+// « Revoir le combat » : on rejoue exactement les mêmes événements, sans aucun effet sur la partie
+// ---------- partage d'un combat : graine + deux instantanés compacts dans un lien ----------
+const fSeed = () => 1 + Math.floor(Math.random() * 2147483645);
+function simSeed(A, B, sd){ const m = Math.random; Math.random = seeded(sd); try { return simulate(A, B); } finally { Math.random = m; } }
+const shareUrl = lf => location.origin.replace(/^null$|^file:\/\/$/, '') + location.pathname + '#cb=' + b64e(JSON.stringify({ s:lf.sd, a:snapOf(lf.A), b:snapOf(lf.B), w:st.online && st.online.pseudo || '' }));
+async function shareFight(){
+  const lf = lastFight; if (!lf || !lf.sd) return; const url = shareUrl(lf), msg = `${lf.A.name} contre ${lf.B.name} : regarde ce combat !`;
+  try { if (navigator.share) { await navigator.share({ title:'Les Cogneurs', text:msg, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Lien du combat copié'); } catch (_) { prompt('Copie ce lien :', url); }
+}
+function sharedFightOpen(){
+  const m = /#cb=([A-Za-z0-9+/=]+)/.exec(location.hash); if (!m) return;
+  try { const o = JSON.parse(b64d(m[1])), A = cleanFoe(o.a), B = cleanFoe(o.b); if (!A.sk.length || !B.sk.length || !(o.s > 0)) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    openOv(`<h2 id="ovt">🥊 Combat partagé</h2><div class="ibody"><p><b>${esc(A.name)}</b> <span class="dim">niv. ${A.lvl}</span> contre <b>${esc(B.name)}</b> <span class="dim">niv. ${B.lvl}</span>${o.w ? `<br><span class="small dim">Envoyé par ${esc(String(o.w).slice(0, 20))}</span>` : ''}</p><p class="small dim">Un simple visionnage : aucun effet sur ta partie.</p><div class="row" style="gap:8px"><button type="button" class="go" id="scw" data-autofocus>▶ Regarder le combat</button><button type="button" id="scx">Fermer</button></div></div>`, { esc:() => closeOv() });
+    ovc.querySelector('#scx').addEventListener('click', () => closeOv());
+    ovc.querySelector('#scw').addEventListener('click', () => { lastFight = { A, B, evs:simSeed(A, B, o.s), who:'', sd:o.s }; replayFight(); });
+  } catch (_) {}
+}
+let lastFight = null;
+async function replayFight(){
+  if (!lastFight || busy) return;
+  closeOv(); stat('replays'); busy = true; refresh();
+  skipBtn.disabled = false; hint.textContent = `Revoir : ${lastFight.A.name} contre ${lastFight.B.name}`; speed = baseSpeed;
+  await fight(lastFight.A, lastFight.B, lastFight.evs);
+  skipBtn.disabled = true; busy = false;
+  if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
+}

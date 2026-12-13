@@ -1,0 +1,439 @@
+// ---------- Forge des sorts : des cartes fusionnent, cogneur par cogneur ----------
+// Sort + sort : une nouvelle carte (ajoutée au catalogue après le calcul des tirages : jamais proposée comme récompense).
+// Arme + sort élémentaire : l'arme garde son nom et gagne un effet (b.imb). Animal + sort élémentaire : idem (b.pimb).
+// Le niveau de Forge exigé suit la rareté de la carte la plus rare des deux.
+const FUSR = [
+  { id:'f_tornfeu',    a:'tornade', b:'feu',     n:'Tornade de feu',   ev:'tornado', fx:'fire', c:24, k:3.32,  bn:1, pets:[6, 10], col:'#ff8a3c', d:'Un entonnoir de flammes frappe l’adversaire, l’enflamme et malmène ses animaux.' },
+  { id:'f_tornglace',  a:'tornade', b:'givre',   n:'Tornade de givre', ev:'tornado', fx:'ice',  c:21, k:2.98,  fz:1, pets:[6, 10], col:'#9fe3ff', d:'Un tourbillon glacial : l’adversaire est gelé et perd son tour.' },
+  { id:'f_tornpoison', a:'tornade', b:'poison',  n:'Nuée toxique',     ev:'tornado', fx:'tox',  c:21, k:2.8,  tx:1, pets:[8, 12], col:'#9be15d', d:'Une tornade de gaz verdâtre : empoisonne l’adversaire et fait souffrir ses animaux.' },
+  { id:'f_tempete',    a:'tornade', b:'eclair',  n:'Tempête',          ev:'tornado', fx:'bolt', c:28, k:3.5,  sn:0.4, pets:[6, 10], col:'#c8b6ff', d:'Une tornade chargée d’éclairs : 40 % de chance d’assommer l’adversaire.' },
+  { id:'f_foudreglace',a:'eclair',  b:'givre',   n:'Foudre glacée',    ev:'bolt',    fx:'ice',  c:21, k:3.06, fz:1, col:'#a8e8ff', d:'Un éclair givrant : gros dégâts et gel garanti.' },
+  { id:'f_foudretox',  a:'eclair',  b:'poison',  n:'Foudre toxique',   ev:'bolt',    fx:'tox',  c:19, k:2.8,  tx:1, sn:0.35, col:'#d4f06a', d:'La foudre empoisonne l’adversaire et l’assomme une fois sur trois.' },
+  { id:'f_gaz',        a:'poison',  b:'feu',     n:'Gaz explosif',     ev:'bomb',    fx:'gas',  c:23, k:2.71, tx:1, bn:1, pets:[4, 8], col:'#c8e86a', d:'Une explosion de gaz : dégâts, poison et brûlure à la fois.' },
+  { id:'f_bombeglace', a:'bombe',   b:'givre',   n:'Bombe cryogénique',ev:'bomb',    fx:'ice',  c:23, k:2.8,  fz:1, pets:[4, 8], col:'#9fe3ff', d:'Une bombe qui explose en éclats de glace : l’adversaire est gelé.' },
+  { id:'f_bombeimp',   a:'bombe',   b:'eclair',  n:'Bombe à impulsion',ev:'bomb',    fx:'bolt', c:24, k:2.98,  sn:0.6, pets:[4, 8], col:'#ffe66b', d:'Une bombe électrique : 60 % de chance d’assommer l’adversaire.' },
+  { id:'f_brume',      a:'poison',  b:'givre',   n:'Brume glaciale',   ev:'ice',     fx:'tox',  c:16, k:2.27,  fz:1, tx:1, col:'#a8e8d0', d:'Une brume qui gèle et empoisonne.' },
+  { id:'f_cometeglace',a:'meteore', b:'givre',   n:'Comète de glace',  ev:'meteor',  fx:'ice',  c:32, k:4.2,  fz:1, once:1, col:'#9fe3ff', d:'Une comète glacée s’écrase : énormes dégâts et gel garanti. Une fois par combat.' },
+  { id:'f_cometeorage',a:'meteore', b:'eclair',  n:'Comète orageuse',  ev:'meteor',  fx:'bolt', c:32, k:4.2,  sn:0.7, once:1, col:'#ffe66b', d:'Un météore électrique : 70 % de chance d’assommer. Une fois par combat.' },
+  { id:'f_feuvamp',    a:'vampire', b:'feu',     n:'Feu vampirique',   ev:'fire',    fx:'vamp', c:21, k:2.8,  bn:1, lh:0.5, col:'#ff6a8a', d:'Une boule de feu qui brûle et te rend la moitié des dégâts en vie.' },
+  { id:'f_givrevamp',  a:'vampire', b:'givre',   n:'Baiser glacé',     ev:'ice',     fx:'vamp', c:16, k:2.27,  fz:1, lh:0.5, col:'#c8b8ff', d:'Un souffle glacé qui gèle et te rend la moitié des dégâts en vie.' },
+  { id:'f_plasma',     race:'robot', a:'r_laser', b:'eclair', n:'Canon à plasma', ev:'bolt', fx:'fire', c:24, k:3.2, sn:0.3, col:'#ff7a4a', d:'Le rayon laser chargé d’électricité : très gros dégâts, et 30 % de chance d’assommer.' },
+  { id:'f_bombemp',    race:'robot', a:'r_emp',   b:'bombe',  n:'Bombe à EMP',    ev:'bomb', fx:'bolt', c:18, k:2.4, sn:0.8, pets:[6, 10], col:'#7fe3ff', d:'Une bombe qui grille l’électronique : 80 % de chance d’assommer, animaux malmenés.' },
+  { id:'f_peste',      race:'squelette', a:'s_spectre', b:'s_malediction', n:'Peste noire', ev:'bomb', fx:'tox', c:20, k:2.7, tx:1, sn:0.3, pets:[5, 9], col:'#9be15d', d:'Une vague de peste : dégâts, poison, et 30 % de chance d’assommer.' },
+  { id:'f_effroi',     race:'squelette', a:'s_hurlement', b:'s_spectre', n:'Cri du revenant', ev:'ice', fx:'vamp', c:18, k:2.5, fz:1, col:'#c8b8ff', d:'Un cri d’outre-tombe : gros dégâts et gel garanti.' },
+  { id:'f_avalanche',  race:'orc', a:'o_rocher', b:'o_rugissement', n:'Avalanche', ev:'meteor', c:26, k:3.6, sn:0.6, once:1, col:'#a07a4a', d:'Une avalanche de rochers : énormes dégâts, 60 % de chance d’assommer. Une fois par combat.' },
+  { id:'f_gazorc',     race:'orc', a:'o_marmite', b:'o_rugissement', n:'Gaz de guerre', ev:'bomb', fx:'gas', c:18, k:2.5, tx:1, sn:0.5, pets:[4, 8], col:'#c8e86a', d:'Un nuage nauséabond : poison et 50 % de chance d’assommer.' },
+  { id:'f_eruption',   race:'golem', a:'g_eboulement', b:'g_magma', n:'Éruption', ev:'meteor', fx:'fire', c:28, k:3.8, bn:1, once:1, col:'#ff7a1a', d:'Le sol explose : énormes dégâts et brûlure. Une fois par combat.' },
+  { id:'f_zenith',     race:'elem', a:'e_nova', b:'e_cataclysme', n:'Zénith', ev:'bolt', fx:'bolt', c:24, k:3.3, sn:0.3, col:'#e0c0ff', d:'Toute la magie à la fois : très gros dégâts, et 30 % de chance d’assommer.' },
+  { id:'f_cristal',    race:'elem', a:'e_prisme', b:'e_braise', n:'Cristal ardent', ev:'ice', fx:'fire', c:20, k:2.8, bn:1, fz:1, col:'#ffb8a0', d:'Un cristal brûlant : dégâts, brûlure, et l’adversaire est gelé.' },
+  { id:'f_racines',    race:'golem', a:'g_lierre', b:'g_eboulement', n:'Racines de roc', ev:'tornado', fx:'tox', c:20, k:2.8, fz:1, sn:0.3, col:'#7fa05a', d:'Des racines de pierre emprisonnent l’adversaire : gel garanti, 30 % d’assommer.' },
+];
+const FUSBOOST = 1.4; for (const r of FUSR) { r.c = Math.round(r.c*FUSBOOST); r.k = +(r.k*FUSBOOST).toFixed(2); } // une fusion coûte deux sorts au maximum : elle frappe bien plus fort que chacun
+const FUSD = Object.fromEntries(FUSR.map(r => [r.id, r]));
+const FUSSK = Object.fromEntries(FUSR.map(r => [r.id, { n:r.n, k:'Sort', fus:true, w:0, c:r.col, d:r.d }]));
+Object.assign(SK, FUSSK); for (const id in FUSSK) UPG[id] = SPM;
+Object.assign(ICO, { f_tornfeu:'🌪️', f_tornglace:'🌨️', f_tornpoison:'💨', f_tempete:'⛈️', f_foudreglace:'🧊', f_foudretox:'☣️', f_gaz:'💣', f_bombeglace:'🧊', f_bombeimp:'⚡', f_brume:'🌫️', f_cometeglace:'☄️', f_cometeorage:'🌩️', f_feuvamp:'🩸', f_givrevamp:'🧛', f_plasma:'🔆', f_bombemp:'📡', f_peste:'🤢', f_effroi:'👻', f_avalanche:'🏔️', f_gazorc:'☁️', f_eruption:'🌋', f_racines:'🌿' });
+const isFus = id => !!(SK[id] && SK[id].fus);
+// éléments qui peuvent imprégner une arme ou un animal
+const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
+const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
+// ---------- Réactions élémentaires : un élément appliqué sur un état déjà présent le consomme pour un effet ----------
+// Givre ▸ brûlure : Choc thermique · Feu ▸ poison : Explosion de gaz · Foudre ▸ gel : Conduction · Poison ▸ étourdissement : Intoxication
+const RXK = { shock:1.5, gas:1.3, cond:1.6, tox:2, toxT:0 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
+const RXN = { shock:'Choc thermique', gas:'Explosion de gaz', cond:'Conduction', tox:'Intoxication' };
+const RXI = { shock:'🌡️', gas:'💥', cond:'⚡', tox:'☣️' };
+const RXD = { shock:'givre ▸ brûlure : la brûlure s’éteint et ses dégâts restants tombent d’un coup (×1,5)', gas:'feu ▸ poison : le poison s’éteint et ses dégâts restants explosent (×1,3)', cond:'foudre ▸ gel : gros dégâts en plus (+160 % du coup), le gel est consommé et ne s’allonge pas', tox:'poison ▸ cible immobile (étourdie, empêtrée, figée) : le poison est doublé' };
+const RXP = { 'feu|poison':'gas', 'feu|givre':'shock', 'eclair|givre':'cond', 'eclair|poison':'tox' }; // paires qui réagissent
+// « cold » : gelé, ou dégelé qui n'a pas encore repris la main (fenêtre de la Conduction) ; « imm » : immobilisé (étourdi, empêtré, figé), y compris le tour déjà perdu (fenêtre de l'Intoxication)
+const cold = d => !!(d.frozen || d.fimm), imm = d => !!(d.stun || d.net > 0 || d.held > 0 || d.sonne);
+const RXE = { feu:'Feu', givre:'Givre', eclair:'Foudre', poison:'Poison' };
+const ELB = { feu:'feu', givre:'givre', eclair:'eclair', poison:'poison', meteore:'feu', pyro:'feu', fleche:'poison' };
+const ELC = {};
+// éléments portés par une carte (sort, passif, fusion, évolution de sort)
+function elsOfId(id){
+  if (ELC[id]) return ELC[id];
+  const r = typeof FUSD !== 'undefined' && FUSD[id], S = new Set();
+  if (r) { for (const k of [r.a, r.b, r.evo]) if (k === 'feu' || k === 'givre' || k === 'eclair' || k === 'poison') S.add(k);
+    if (r.bn) S.add('feu'); if (r.tx) S.add('poison'); if (r.fz || r.fzp) S.add('givre'); if (r.sn && (r.ev === 'bolt' || r.fx === 'bolt')) S.add('eclair'); }
+  else if (ELB[id]) S.add(ELB[id]);
+  return ELC[id] = S;
+}
+// éléments qu'un cogneur possède (cartes, imprégnations d'armes et de familiers, techniques)
+function ownEls(b){
+  const S = new Set(); if (!b) return S;
+  for (const k of b.sk || []) for (const e of elsOfId(k)) S.add(e);
+  for (const o of [b.imb, b.pimb]) if (o) for (const k in o) if (o[k] && o[k].e) S.add(o[k].e);
+  if (b.timb) for (const k in b.timb) if (b.timb[k] && b.timb[k].e) S.add(b.timb[k].e);
+  if (b.pevo) for (const k in b.pevo) if (b.pevo[k] && b.pevo[k].e) S.add(b.pevo[k].e);
+  return S;
+}
+// sort qui réagit à l'état de la cible (parmi ceux que le cogneur peut lancer), ou null
+function rxPick(d, acts){
+  const W = []; if (d.burn > 0) W.push('givre'); if (d.tox > 0 && d.pois) W.push('feu'); if (cold(d) && !d.cond) W.push('eclair'); if (imm(d)) W.push('poison');
+  for (const el of W) { const s = acts.find(k => elsOfId(k).has(el)); if (s) return s; }
+  return null;
+}
+// réactions possibles entre les éléments d'une carte et ceux déjà possédés : [{ own:'poison', k:'gas' }] (2 au plus)
+function rxFor(b, els){
+  const own = ownEls(b), out = [];
+  for (const e of els) for (const o of own) if (o !== e) { const k = RXP[e + '|' + o] || RXP[o + '|' + e]; if (k && !out.some(x => x.k === k)) out.push({ own:o, k }); }
+  return out.slice(0, 2);
+}
+// éléments portés par une carte de récompense (o)
+function cardEls(o){
+  if (!o) return [];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 'e' && o.v) return [o.v];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 's' && o.te && o.te.e) return [o.te.e];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 's' && o.pe && o.pe.e) return [o.pe.e];
+  if ((o.t === 'sk' || o.t === 'up' || o.t === 'qev') && o.id && SK[o.id] && !isPet(o.id) && !isWpn(o.id)) return [...elsOfId(o.id)];
+  return [];
+}
+const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
+const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
+const PIMEL = { feu:1.6, givre:.6, poison:.7, eclair:.5 }; // mêlée : l'animal imprégné agit par le maître ; chance = IMBP × ce facteur (équilibré à ±3 pts du sort gardé)
+const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.25 + 0.1*i.l : 1; };
+const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
+const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.25 + 0.1*l)*100);
+const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
+for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
+const UCH = { hit:40, crit:55, spell:45, taken:30, avoid:15, full:100, start:70 }; /* v1.350 : les combats 1 contre 1 finissent en 3-4 actions ; avec l'ancien rythme (22/32/26/15/9, départ 30) l'ultime partait 0,06 à 0,2 fois par combat et rapportait ~+1 point ; mesuré : 0,5 fois par combat, +5 points */ // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
+const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
+const canUp = id => !!UPG[id] || isWpn(id);
+const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
+// bonus de critiques de l'Agilité : linéaire jusqu'à 30 %, puis moitié moins vite (évite de saturer à 100 % vers 77 d'Agilité)
+const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
+const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
+const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
+const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
+// Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
+// chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
+const W2K = 1.8, DUALK = 0.6;
+const W2KT = String(W2K).replace('.', ',');
+// la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
+function handRule(b){
+  if (!hasHands(b)) return ''; const ws = weaponsOf(b).filter(k => SK[k].dmg), sh = b.sk.includes('bouclier'); if (!ws.length) return '';
+  if (ws.some(k => SK[k].two)) return `<b>Deux mains</b> : une seule arme, donc un seul coup par attaque, mais <b>×${W2KT}</b> plus fort.`;
+  if (ws.length >= 2) return `<b>Deux armes</b> : elles frappent toutes les deux, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets.`;
+  if (sh) return `<b>Arme + bouclier</b> : seule l’arme frappe (un seul coup) ; le bouclier pare.`;
+  return `<b>Une arme</b> : un seul coup par attaque. Une 2<sup>e</sup> arme, ou un bouclier, irait dans l’autre main.`;
+}
+const twoH = (f, w) => !!w && !!SK[w] && !!SK[w].two && hasHands(f);
+// armes qui frappent pendant une attaque normale (ordre = main droite, main gauche), parmi les armes disponibles `pool` ; une race sans mains garde le tirage d'avant
+const strikeKit = (f, pool) => { if (!pool.length) return [null]; if (!hasHands(f)) return [pick(pool)]; const t = pool.find(w => SK[w] && SK[w].two); if (t) return [t]; return pool.slice(0, 2); };
+// armes affichées sur le cogneur : [main droite, main gauche]
+const setKit = (s, f) => { const k = handKit(f || s.f); s.weapon = k[0]; s.weapon2 = k[1]; }; // arme(s) visible(s) du sprite : [main droite, main gauche]
+const handKit = f => { const ws = weaponsOf(f); if (!ws.length) return [null, null]; if (!hasHands(f)) return [bestW(f), null]; const t = ws.find(w => SK[w].two); return t ? [t, null] : [ws[0], ws[1] || null]; };
+const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
+// Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
+const QEVO = {
+  pierre:{ fer:{ n:'Peau de fer', d:'Dégâts subis encore réduits, mais −1 Vitesse.', v:(v, af) => v*(af ? 0.89 : 0.92), st:{ spd:-1 } }, ecorce:{ n:'Écorce', d:'Un peu moins de protection, mais régénère 2 % de PV à chaque action.', v:(v, af) => v + (af ? 0.06 : 0.07), regen:0.02 } },
+  acro:{ danseur:{ n:'Danseur', d:'Après une esquive, ton coup suivant frappe 30 % plus fort.', v:v => v, dnc:0.3 }, funambule:{ n:'Funambule', d:'+5 % d’esquive.', v:(v, af) => v + (af ? 0.07 : 0.05) } },
+  rage:{ froide:{ n:'Fureur froide', d:'Se déclenche plus tôt (sous 50 % de vie), un peu moins fort.', v:(v, af) => 1 + (v - 1)*(af ? 0.9 : 0.8), thr:0.5 }, berserk:{ n:'Berserk', d:'Se déclenche sous 25 % de vie, bien plus fort.', v:(v, af) => 1 + (v - 1)*(af ? 1.45 : 1.3), thr:0.25 } },
+  bouclier:{ pavois:{ n:'Pavois', d:'+5 % de blocage, mais −1 Vitesse.', v:(v, af) => v + (af ? 0.07 : 0.05), st:{ spd:-1 } }, ronde:{ n:'Rondache', d:'Blocage un peu plus faible ; un coup bloqué peut déclencher une riposte (40 %).', v:(v, af) => v - (af ? 0.03 : 0.05), rip:0.4 } },
+  vampire:{ sangsue:{ n:'Sangsue', d:'Vol de vie accru (+8 %).', v:(v, af) => v + (af ? 0.11 : 0.08) }, calice:{ n:'Calice', d:'Vol de vie réduit, mais +1 Force.', v:(v, af) => v*(af ? 0.85 : 0.8), st:{ str:1 } } },
+  contre:{ vengeur:{ n:'Vengeur', d:'Riposte plus souvent (+10 %), mais −1 Agilité.', v:(v, af) => v + (af ? 0.13 : 0.1), st:{ agi:-1 } }, parade:{ n:'Contre-attaque', d:'Riposte plus rarement, mais +1 Force et +1 Agilité.', v:(v, af) => v*(af ? 0.85 : 0.8), st:{ str:1, agi:1 } } },
+  phenix:{ cendres:{ n:'Cendres', d:'Renaît avec plus de vie (+10 %).', v:(v, af) => v + (af ? 0.12 : 0.1) }, flamme:{ n:'Flamme vive', d:'Renaît avec moins de vie (−5 %), mais +1 Force et +1 Magie.', v:(v, af) => v - 0.05, st:{ str:1, mag:1 } } },
+  pyro:{ incendiaire:{ n:'Incendiaire', d:'Enflamme plus souvent (+10 %).', v:(v, af) => v + (af ? 0.13 : 0.1) }, braise:{ n:'Braise', d:'Enflamme un peu moins souvent, mais la brûlure est 50 % plus forte.', v:(v, af) => v - 0.05, bm:1.5 } } };
+const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && QEVO[id][q.f] ? QEVO[id][q.f] : null; };
+const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
+const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
+const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
+const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id)) continue; const q = b.qevo && b.qevo[id];
+  if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
+// Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 90.
+// Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
+const GRT = [10, 30, 50, 70, 90]; // paliers ronds, espacés comme la progression : plus longs à atteindre à mesure qu'on monte
+const GRM = { s:{ a:['Puissance', 'Dégâts +12 %.'], b:['Concentration', '+1 Magie et +1 Vitesse (plus avec le niveau du cogneur).'] },
+  p:{ a:['Robustesse', '+12 PV (plus avec le niveau du cogneur).'], b:['Aplomb', '+1 Force et +1 Agilité (plus avec le niveau du cogneur).'] },
+  w:{ a:['Maîtrise', 'L’arme gagne un tiers de niveau de puissance (un peu plus pour une arme à deux mains).'], b:['Prise ferme', '+1 Force et +1 Vitesse (plus avec le niveau du cogneur).'] },
+  u:{ a:['Endurance', '+12 PV (plus avec le niveau du cogneur).'], b:['Fureur', '+1 Force et +1 Magie (plus avec le niveau du cogneur).'] } };
+const mastSc = b => 1 + Math.max(0, ((b && b.lvl) || 1) - 30)/30; // les bonus fixes de maîtrise grandissent après le niveau 30 : ×2 au niveau 60, ×3,3 au 100
+const gCat = id => { const v = SK[id]; if (!v || v.pet || v.syn || !(UPG[id] || isWpn(id)) || TECHEV.includes(id) || PETROLE[id]) return null; if (v.ult) return UPG[id] ? 'u' : null; if (isWpn(id)) return 'w'; if (v.k === 'Sort' || v.k === 'Technique') return 's'; if (v.k === 'Passif' || v.k === 'Booster') return 'p'; return null; };
+const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) && !SK[id].evo) return null; if (QEVO[id]) return b.qevo && b.qevo[id] && b.qevo[id].af ? 2 : null; return SK[id].evo ? 1 : 0; };
+const gPicks = (b, id) => (b.rk && typeof b.rk[id] === 'string' && b.rk[id]) || '';
+const gCount = (b, id, c) => gPicks(b, id).split(c).length - 1;
+const WPN = { tranch:'tranchant', garde:'garde', lourd:'lourd', dist:'distance', vif:'vif' };
+// Maîtrise des formes d'armes : 4 rangs (niveaux de cogneur 30, 50, 70, 90), deux choix par rang. Effets cumulés lus par mfx().
+const WPROF = {
+  tranch:[ [{ n:'Affûtage', d:'+6 % de critiques.', crit:0.06 }, { n:'Saignée', d:'25 % de chance de faire saigner.', bld:0.25 }],
+    [{ n:'Enchaînement', d:'+1 Vitesse.', st:{ spd:1 } }, { n:'Fil parfait', d:'+6 % de critiques.', crit:0.06 }],
+    [{ n:'Saignée profonde', d:'+25 % de chance de faire saigner.', bld:0.25 }, { n:'Précision', d:'Plus dur à esquiver (+8 %).', acc:0.08 }],
+    [{ n:'Coup parfait', d:'Un coup sur 5 est un critique garanti.', perf:5 }, { n:'Maître lame', d:'Dégâts +15 %.', dm:0.15 }] ],
+  garde:[ [{ n:'Parade ferme', d:'+6 % de parade.', parry:0.06 }, { n:'Pointe vive', d:'+6 % de précision et +4 % de critiques.', acc:0.06, crit:0.04 }],
+    [{ n:'Riposte', d:'25 % de riposter après une parade.', rip:0.25 }, { n:'Pas léger', d:'+1 Agilité.', st:{ agi:1 } }],
+    [{ n:'Garde haute', d:'+6 % de parade.', parry:0.06 }, { n:'Contre-attaque', d:'+20 % de chance de riposter.', rip:0.2 }],
+    [{ n:'Contre parfait', d:'+15 % de riposte et +5 % de parade.', rip:0.15, parry:0.05 }, { n:'Coup parfait', d:'Un coup sur 6 est un critique garanti.', perf:6 }] ],
+  lourd:[ [{ n:'Poids', d:'Dégâts +8 %.', dm:0.08 }, { n:'Impact', d:'+5 % de chance d’étourdir.', stun:0.05 }],
+    [{ n:'Bras de fer', d:'+1 Force.', st:{ str:1 } }, { n:'Choc', d:'+5 % de chance d’étourdir.', stun:0.05 }],
+    [{ n:'Fracture', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Brise-garde', d:'Coups imparables (ni parade ni bouclier) et dégâts +5 %.', pierce:1, dm:0.05 }],
+    [{ n:'Séisme', d:'+8 % d’étourdir et dégâts +8 %.', stun:0.08, dm:0.08 }, { n:'Coup parfait', d:'Un coup sur 6 est un critique garanti.', perf:6 }] ],
+  dist:[ [{ n:'Visée', d:'Plus dur à esquiver (+6 %).', acc:0.06 }, { n:'Tir précis', d:'+5 % de critiques.', crit:0.05 }],
+    [{ n:'Œil de lynx', d:'+1 Agilité.', st:{ agi:1 } }, { n:'Cadence', d:'+1 Vitesse.', st:{ spd:1 } }],
+    [{ n:'Pointe barbelée', d:'20 % de chance de faire saigner.', bld:0.2 }, { n:'Tir perçant', d:'Coups imparables et dégâts +5 %.', pierce:1, dm:0.05 }],
+    [{ n:'Coup parfait', d:'Un coup sur 5 est un critique garanti.', perf:5 }, { n:'Tireur d’élite', d:'+8 % de critiques et +6 % de précision.', crit:0.08, acc:0.06 }] ],
+  vif:[ [{ n:'Dextérité', d:'+1 Vitesse.', st:{ spd:1 } }, { n:'Lames aiguës', d:'+6 % de critiques.', crit:0.06 }],
+    [{ n:'Entailles', d:'25 % de chance de faire saigner.', bld:0.25 }, { n:'Esquive', d:'+1 Agilité.', st:{ agi:1 } }],
+    [{ n:'Furie', d:'+1 Vitesse et +4 % de critiques.', st:{ spd:1 }, crit:0.04 }, { n:'Coupures', d:'+20 % de saignement et +6 % de précision.', bld:0.2, acc:0.06 }],
+    [{ n:'Danse mortelle', d:'Un coup sur 5 est un critique garanti.', perf:5 }, { n:'Mille coupures', d:'+25 % de saignement et dégâts +10 %.', bld:0.25, dm:0.1 }] ] };
+const wmEff = (id, i, c) => { const p = SK[id] && SK[id].prof, t = p && WPROF[p]; return t && t[i] ? t[i][c === 'a' ? 0 : 1] : null; };
+const mfx = (f, w, k) => { if (!f.rk || !f.rk[w] || !SK[w].prof) return 0; const pk = gPicks(f, w); let v = 0; for (let i = 0; i < pk.length; i++) { const e = wmEff(w, i, pk[i]); if (e && e[k]) v += e[k]; } return v; };
+const grm = (id, cat, i, c) => { const e = cat === 'w' && wmEff(id, i, c); return e ? [e.n, e.d] : GRM[cat][c]; };
+const gOffer = b => { if (b.lvl < EVOMIN) return null;
+  const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || !blkFull(b, id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
+  if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
+const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
+// Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
+const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
+// passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
+const PASSK = { pierre:'red', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob' };
+const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarM(id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarM(id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
+const gMulE = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'ge') v += q.bst.v*2; else if (q.bst.t === 'gb') v += q.bst.v*1.4; } } return v*bstSc(f); }, gMulS = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'gs') v += q.bst.v; else if (q.bst.t === 'gb') v += q.bst.v*0.7; } } return v*bstSc(f); }; // passifs du donjon des équipements : pièces / panoplies
+const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donjon gagnent 1/60 par niveau au-delà de 30 (×2 au niveau 90)
+const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v*bstSc(f) + gfx(f, t); };
+const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v*bstSc(f) + gfx(f, 'p'); }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
+// Qualité d'une arme (humain) : une même arme existe en plusieurs raretés, aux dégâts de base différents. Les niveaux et l'évolution sont indépendants : changer de qualité ne remplace que les stats de base.
+const WQM = [1, 1.2, 1.4, 1.65, 1.9], WQT = [1, 1.06, 1.13, 1.22, 1.35], /* la rareté de l'arme agit aussi sur le total (pas seulement sur sa base) : sinon elle se noie dans les niveaux */ wq = (b, w) => (b && b.wq && b.wq[w]) || 0, wrOf = (b, w) => (b && b.wr && Number.isFinite(b.wr[w])) ? b.wr[w] : 0.5, wrMul = r => 1, wDm = (w, q, r) => SK[w].dmg*WQM[q || 0]*wrMul(r == null ? 0.5 : r), wBase = (b, w) => { const f = potDmg(b, w), x = wDm(w, wq(b, w), wrOf(b, w))*f; return f < 1 ? Math.round(x) : x; }; // le jet (0 à 1) fait varier les dégâts de base de ±8 % ; il suit l'arme à travers ses niveaux et ses évolutions
+const wRoll = (min = 0, max = 4) => { const W = [0.58, 0.26, 0.11, 0.04, 0.01].map((v, i) => v*rarF(i)); let t = 0; for (let i = min; i <= max; i++) t += W[i]; let r = rnd()*t; for (let i = min; i <= max; i++) { r -= W[i]; if (r <= 0) return i; } return min; };
+const wMid = (b, w) => SK[w].two && lvOf(b, w) >= 3 ? Math.round(wBase(b, w)*0.5) : 0; // arme à deux mains : étape intermédiaire au niveau 3 (la moitié de l'évolution), l'évolution complète au niveau 6
+const WSA = { a:0.5, L0:30 }; // le bonus d'arme grandit avec le niveau du cogneur (sinon, à haut niveau, seule la vitesse compte et les armes lourdes sont désavantagées)
+const wLs = L => 1 - WSA.a + WSA.a*Math.min(L || 1, 150)/WSA.L0;
+const WST = { k:0.05, free:2, min:0.25 }; // arme périmée : chaque niveau d'objet sous celui du cogneur (au-delà de 2) retire ~5 % de dégâts (20 niveaux d'écart : ×0,41 ; plancher ×0,25). Mesuré : ~-10 points de victoires en duel à rival identique, niveaux 30 et 60
+const wStale = (b, w) => Math.max(WST.min, Math.exp(-WST.k*Math.max(0, ((b && b.lvl) || 1) - wIl(b, w) - WST.free)));
+const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 2*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(wIl(b, w))*WQT[wq(b, w)]*wStale(b, w)*(SK[w].evo && SK[w].dmg ? EVQT[weQ(b, w)] : 1); // une évolution d'arme compte aussi sa propre rareté (1 = peu commune = ×1 : inchangé pour les anciennes) // + 1 dégât tous les 8 niveaux du cogneur ; le bonus d'arme suit le NIVEAU D'OBJET de l'arme (pas celui du cogneur)
+// Pastille de niveau unique (remplace les étoiles) : « niv. N », ou « MAX » en or quand l'objet est réellement au plafond (maxLv, wMax/wEvoMax, évolutions)
+const hasLv = id => !!SK[id] && (canUp(id) || isPet(id));
+const lvFull = (b, id) => hasLv(id) && blkFull(b, id);
+function stoFighter(x){ const o = { sk:[x.id] }; for (const f of WARF) if (x[f] !== undefined) o[f] = { [x.id]:x[f] }; if (x.lv > 1) o.lv = { [x.id]:x.lv }; if (x.pq != null) o.pq = { [x.id]:x.pq }; if (x.pu != null && x.wp === undefined) o.wp = { [x.id]:x.pu }; if (x.wq === undefined && x.q != null) o.wq = { [x.id]:x.q }; return o; } // un objet rangé (râtelier, Chenil) vu comme un cogneur qui le porte
+function lvB(b, id, o = {}){
+  if (!b || !hasLv(id)) return '';
+  const full = lvFull(b, id), S = hasPot(id) ? blkState(b, id, false) : null, L = S ? blkLv(S) : lvOf(b, id), M = S ? blkLvMax(S) : mxl(b, id);
+  const tt = S ? `${70 + 10*S.bk} % des stats` : '';
+  if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} : au maximum${tt ? ' · ' + tt : ''}">${o.q ? '' : `<span class="sr-only">niveau ${L}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
+  return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M}${tt ? ' · ' + tt : ''}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}${tt ? ', ' + tt : ''}</span>`}<span aria-hidden="true">niv. ${L}</span></span>`;
+}
+const lvBs = x => lvB(stoFighter(x), x.id); // pastille d'un objet rangé
+// Effet d'une compétence à un niveau donné, en une phrase courte
+function lvText(id, L){
+  let t = lvText0(id, L); const v = SK[id];
+  if (!t && v && UPG[id] && (v.k === 'Sort' || v.k === 'Technique')) { const u = UPG[id][L - 1]; t = u === 1 ? 'puissance de base' : `puissance ×${fr(u, 2)}`; } // sorts de race et sorts de départ : un texte clair plutôt qu'une ligne vide
+  if (!v || !v.bon) return t;
+  const u = UPG[id] ? UPG[id][L - 1] : 1, base = t || (FUSD[id] ? (u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`) : '');
+  { const bt = bonTxt(v, L); return (base ? base + (bt ? ' · ' : '') : '') + bt; }
+}
+function lvText0(id, L){
+  if (SK[id] && SK[id].alias) id = SK[id].alias;
+  const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
+  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
+  if (WT[id]) return `coup ×${fr(u, 2)}, ${WT[id].lv}`;
+  if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
+  if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
+  if (PETROLE[id]) {
+    const r = PETROLE[id];
+    if (L === 1) return r === 'S' ? 'compagnon discret' : 'attaque de base';
+    if (r === 'A') return L === 2 ? 'ses morsures font saigner' : 'saignement plus long, dégâts ×1,15';
+    if (r === 'D') return L === 2 ? 'prend 25\u00a0% des coups à ta place' : 'prend 35\u00a0% des coups, dégâts réduits de 40\u00a0%';
+    if (id === 'chat') return L === 2 ? 'te soigne de 3\u00a0% à chaque action' : 'te soigne de 5\u00a0% et +1 agilité';
+    return L === 2 ? '+1 force en combat' : '+2 force et +1 agilité en combat';
+  }
+  switch (id) {
+    case 'givre': return `${u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`}, ${pc(FRZ[L - 1])} de gel`;
+    case 'feu': case 'meteore': case 'poison': return `${u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`}${L > 1 ? `, ${id === 'poison' ? 'poison' : 'brûlure'} +${25*(L - 1)}\u00a0%` : ''}`;
+    case 'eclair': return `${u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`}${L > 1 ? `, ${15*(L - 1)}\u00a0% d’étourdir` : ''}`;
+    case 'bombe': case 'tornade': return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
+    case 'hercule': case 'arcane': case 'felin': case 'vif': return `${{ hercule:'Force', arcane:'Magie', felin:'Agilité', vif:'Vitesse' }[id]} ×${fr(u, 2)} (au moins +${L + 1})`;
+    case 'colosse': return `Vie ×${fr(u, 2)} (au moins +${6 + 4*L})`;
+    case 'immortel': return `Vie ×${fr(u, 2)}, vitesse −${Math.round(30 - 5*(L - 1))}\u00a0%, force et agilité −${10 - 3*(L - 1)}\u00a0%`;
+    case 'maitre': return `le bonus de dégâts des armes est ×${fr(u, 2)}`;
+    case 'regen': return `${L + 7} jetons, un jeton toutes les ${fr(u, 2)}\u00a0h`;
+    case 'premier': return L === 1 ? 'ouvre toujours le combat' : `ouvre toujours le combat, +${L - 1} vitesse`;
+    case 'temps': return `l’adversaire perd ${u} tours`;
+    case 'chaparde': return `2 coups imparables à ×${fr(u*CHAPF, 2)} chacun`;
+    case 'bond': return `coup ×${fr(u, 2)}`;
+    case 'rafale': return `${u} coups`;
+    case 'filet': return `l’adversaire perd ${u} tour${u > 1 ? 's' : ''}`;
+    case 'potion': return `rend ${pc(u)} de la vie`;
+    case 'ombre': return `coup ×${fr(u, 2)}, critique garanti`;
+    case 'pierre': return `−${pc(1 - u)} de dégâts subis`;
+    case 'acro': return `+${pc(u)} d’esquive`;
+    case 'rage': return `dégâts ×${fr(u, 2)} sous 40 % de vie`;
+    case 'contre': return `${pc(u)} de riposte`;
+    case 'bouclier': return `${pc(u)} de blocage`;
+    case 'vampire': return `${pc(u)} de vol de vie`;
+    case 'pyro': return `${pc(u)} d’enflammer`;
+    case 'phenix': return `renaît avec ${pc(u)} de vie, étourdi un tour`;
+    case 'cri': return `l’adversaire frappe ${pc(1 - u)} moins fort`;
+    case 'sang': return `+12 % de critiques, +${pc(u)} de vie à chaque critique`;
+    case 'second': return `+${pc(u)} de vie sous 30 %`;
+    case 'brise': return `dégâts ×${fr(u, 2)}, imparable`;
+  }
+  return '';
+}
+const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal (les techniques d'arme passent par la boucle des armes : la main de la famille frappe en technique, l'autre en coup normal)
+const CHAPF = 0.38; // Chapardage : coefficient de chacun des deux coups = CHAPF × niveau de puissance (×0,6 / ×0,7 / ×0,8 de base, avant rareté)
+const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri', ...Object.keys(WT)], ONCE = ['meteore','temps','chaparde','cri', ...Object.keys(WT).filter(k => WT[k].once)];
+for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
+// ---------- Évolutions de sorts (humain) : un sort niveau 3 peut évoluer en l'une de deux branches ----------
+// L'évolution remplace la carte de base (elle repart au niveau 1) et peut elle-même monter. Mêmes mécanismes que les fusions (FUSD).
+const EVOR = [
+  { id:'v_fournaise', evo:'feu',    n:'Fournaise',        rar:1, ev:'fire',  fx:'fire', c:6,   k:1.1,  bn:1, bm:2,   col:'#ff6a2f', ico:'🌋', d:'Un brasier plus dense : dégâts en hausse et brûlure deux fois plus forte.' },
+  { id:'v_nova',      evo:'feu',    n:'Nova solaire',     rar:2, ev:'bomb',  fx:'fire', c:5.5, k:1,    bn:1, sn:0.25, pets:[4, 8], col:'#ffb02e', ico:'🌞', d:'Une explosion de lumière : brûle, 25 % de chance d’assommer, et malmène les animaux.' },
+  { id:'v_glacier',   evo:'givre',  n:'Lance de glace',   rar:1, ev:'ice',   fx:'vamp', c:5.5, k:1,    fz:1, col:'#9fe3ff', ico:'🧊', d:'Un javelot de glace : gel garanti à chaque coup.' },
+  { id:'v_eclats',    evo:'givre',  n:'Éclats de givre',  rar:2, ev:'bomb',  fx:'vamp', c:7.5, k:1.3,  fzp:0.5, pets:[3, 6], col:'#7fd3ff', ico:'❄️', d:'Une gerbe d’éclats : gros dégâts, 50 % de chance de geler, et les animaux ne sont pas épargnés.' },
+  { id:'v_chaine',    evo:'eclair', n:'Foudre en chaîne', rar:1, ev:'bolt',  fx:'bolt', c:10.5, k:1.6, sn:0.2, col:'#fff08a', ico:'⚡', d:'La foudre rebondit : gros dégâts et 20 % de chance d’assommer.' },
+  { id:'v_orage',     evo:'eclair', n:'Orage',            rar:2, ev:'bolt',  fx:'fire', c:9,   k:1.4,  sn:0.45, pets:[4, 7], col:'#ffe66b', ico:'⛈️', d:'Un orage s’abat : 45 % de chance d’assommer, et les animaux sont touchés.' },
+  { id:'v_peste',     evo:'poison', n:'Peste verte',      rar:1, ev:'bomb',  fx:'tox',  c:4.8, k:0.8,  tx:1, tm:2, pets:[3, 6], col:'#8fd14a', ico:'🦠', d:'Un poison deux fois plus virulent, qui blesse aussi les animaux adverses.' },
+  { id:'v_venin',     evo:'poison', n:'Venin vampire',    rar:2, ev:'bomb',  fx:'vamp', c:6,   k:1,    tx:1, tm:1.5, lh:0.3, col:'#b06aff', ico:'🧪', d:'Un venin qui nourrit : poison, et tu récupères 30 % des dégâts en vie.' },
+  { id:'v_lave',      evo:'feu',    n:'Coulée de lave',   rar:1, ev:'fire',  fx:'fire', c:7,   k:1.4,  bn:1, bm:1.3, col:'#ff8a3c', ico:'♨️', d:'Une lave en fusion : très gros impact, et une brûlure plus forte qu’à l’ordinaire.' },
+  { id:'v_ames',      evo:'feu',    n:'Brasier des âmes', rar:2, ev:'fire',  fx:'vamp', c:5.5, k:1,    bn:1, bm:1.6, lh:0.3, col:'#ff5a7a', ico:'🕯️', d:'Un feu qui se nourrit : brûlure plus forte, et tu récupères 30 % des dégâts en vie.' },
+  { id:'v_gelure',    evo:'givre',  n:'Gelure profonde',  rar:1, ev:'ice',   fx:'vamp', c:8,   k:1.4,  fzp:0.4, col:'#b8ecff', ico:'🥶', d:'Un froid qui mord : gros dégâts, 40 % de chance de geler.' },
+  { id:'v_hiver',     evo:'givre',  n:'Hiver éternel',    rar:2, ev:'bomb',  fx:'vamp', c:4.5, k:0.9,  fz:1, pets:[4, 8], col:'#d8f4ff', ico:'☃️', d:'Un hiver sans fin : gel garanti, et les animaux adverses sont blessés avec lui.' },
+  { id:'v_foudroi',   evo:'eclair', n:'Coup de foudre',  rar:1, ev:'bolt',  fx:'bolt', c:14,  k:2.1,  col:'#fff5b0', ico:'🌩️', d:'Un coup de foudre pur : les plus gros dégâts, sans autre effet.' },
+  { id:'v_courant',   evo:'eclair', n:'Courant vital',    rar:2, ev:'bolt',  fx:'vamp', c:9,   k:1.3,  sn:0.25, lh:0.3, col:'#b6ff9a', ico:'🔋', d:'Une décharge qui t’alimente : 25 % de chance d’assommer, et 30 % des dégâts rendus en vie.' },
+  { id:'v_toxine',    evo:'poison', n:'Toxine éclair',rar:1, ev:'bomb',  fx:'tox',  c:7,   k:1.1,  tx:1, tm:1.5, sn:0.25, col:'#a6e04a', ico:'💉', d:'Un poison qui paralyse : gros dégâts, poison renforcé et 25 % de chance d’assommer.' },
+  { id:'v_fleau',     evo:'poison', n:'Fléau noir',       rar:2, ev:'bomb',  fx:'tox',  c:3.5, k:0.6,  tx:1, tm:3, col:'#5f7a2a', ico:'💀', d:'Un poison trois fois plus virulent : peu d’impact, mais une mort lente.' },
+  { id:'v_asteroide', evo:'meteore',n:'Astéroïde',        rar:1, ev:'meteor',fx:'fire', c:14,  k:1.7,  bn:1, bm:2, once:1, col:'#ff6a3a', ico:'🪨', d:'Un astéroïde incandescent : énormes dégâts et brûlure deux fois plus forte. Une fois par combat.' },
+  { id:'v_titan',     evo:'meteore',n:'Impact titan',rar:2, ev:'meteor',fx:'fire', c:13,  k:1.6,  sn:0.6, once:1, col:'#b08a5a', ico:'🏔️', d:'Un bloc de roche colossal : énormes dégâts et 60 % de chance d’assommer. Une fois par combat.' },
+  { id:'v_etoiles',   evo:'meteore',n:'Pluie d’étoiles',  rar:1, ev:'meteor',fx:'fire', c:12,  k:1.5,  bn:1, bm:1.5, pets:[6, 10], once:1, col:'#ffd27a', ico:'🌠', d:'Une averse d’étoiles filantes : dégâts, brûlure, et les animaux sont écrasés. Une fois par combat.' },
+  { id:'v_noir',      evo:'meteore',n:'Météore noir',     rar:2, ev:'meteor',fx:'tox',  c:13,  k:1.6,  bn:1, bm:1.5, tx:1, tm:1.5, once:1, col:'#7a4aa8', ico:'🌑', d:'Un astre maudit : énormes dégâts, brûlure et poison à la fois. Une fois par combat.' },
+  { id:'v_cyclone',   evo:'tornade',n:'Cyclone',          rar:1, ev:'tornado',fx:'fire',c:10,  k:1.4,  pets:[6, 10], col:'#9fd8e8', ico:'🌀', d:'Un cyclone plus vaste : dégâts en hausse, et les animaux sont balayés.' },
+  { id:'v_ouragan',   evo:'tornade',n:'Ouragan',          rar:2, ev:'tornado',fx:'bolt',c:9,   k:1.3,  sn:0.4, pets:[6, 10], col:'#c8b6ff', ico:'🌬️', d:'Un ouragan qui fracasse : 40 % de chance d’assommer, et les animaux sont balayés.' },
+  { id:'v_trombe',    evo:'tornade',n:'Trombe glacée',    rar:1, ev:'tornado',fx:'ice', c:8,   k:1.2,  fzp:0.5, pets:[6, 10], col:'#9fe3ff', ico:'🌨️', d:'Un tourbillon de glace : 50 % de chance de geler, et les animaux sont balayés.' },
+  { id:'v_sang',      evo:'tornade',n:'Vortex sanglant',rar:2, ev:'tornado',fx:'vamp',c:8, k:1.2,  lh:0.35, pets:[6, 10], col:'#ff6a8a', ico:'🩸', d:'Un tourbillon qui boit : tu récupères 35 % des dégâts en vie, et les animaux souffrent.' },
+  { id:'v_t_faille',  evo:'temps',  n:'Faille temporelle',rar:1, ev:'bolt',  fx:'bolt', c:8,   k:1.1,  hd:2.4, once:1, col:'#a8c0ff', ico:'🕳️', d:'Le temps se fend : dégâts, et l’adversaire passe 2 tours (4 au niveau 3). Une fois par combat.' },
+  { id:'v_t_stase',   evo:'temps',  n:'Stase absolue',    rar:2, ev:'ice',   fx:'ice',  c:3,   k:0.4,  hd:3, once:1, col:'#d0e0ff', ico:'⏳', d:'Le temps s’arrête plus longtemps : 3 tours (5 au niveau 3), et de petits dégâts. Une fois par combat.' },
+  { id:'v_t_boucle',  evo:'temps',  n:'Boucle temporelle',rar:1, ev:'bolt',  fx:'vamp', c:7,   k:1,    hd:2, lh:0.5, once:1, col:'#b8f0d0', ico:'♾️', d:'Le temps se rejoue : l’adversaire passe 2 tours, et tu récupères la moitié des dégâts en vie. Une fois par combat.' },
+  { id:'v_t_entropie',evo:'temps',  n:'Entropie',         rar:2, ev:'bomb',  fx:'tox',  c:6,   k:0.9,  hd:2.2, bn:1, bm:1.5, tx:1, tm:1.5, once:1, col:'#c8a0ff', ico:'🥀', d:'Tout se défait : l’adversaire passe 2 tours, brûle et s’empoisonne. Une fois par combat.' },
+  { id:'v_c_sonique', evo:'cri',    n:'Cri sonique',      rar:1, ev:'bomb',  fx:'bolt', c:6,   k:0.9,  wk:0.7, once:1, col:'#ffb06a', ico:'📢', d:'Un cri qui blesse : dégâts, et l’adversaire frappe 30 % moins fort (jusqu’à 45 % au niveau 3). Une fois par combat.' },
+  { id:'v_c_terreur', evo:'cri',    n:'Cri de terreur',rar:2, ev:'bomb', fx:'bolt', c:2.5, k:0.3,  wk:0.58, once:1, col:'#d08aff', ico:'😱', d:'Un hurlement glaçant : l’adversaire frappe 42 % moins fort (jusqu’à 63 % au niveau 3). Une fois par combat.' },
+  { id:'v_c_choc',    evo:'cri',    n:'Onde de choc',     rar:1, ev:'bomb',  fx:'fire', c:5,   k:0.8,  wk:0.78, sn:0.5, pets:[3, 6], once:1, col:'#ffd27a', ico:'🔊', d:'Une onde qui sonne : 50 % de chance d’assommer, 22 % de dégâts adverses en moins (jusqu’à 33 % au niveau 3), animaux touchés. Une fois par combat.' },
+  { id:'v_c_ralliement',evo:'cri',  n:'Cri de ralliement',rar:2, ev:'bomb', fx:'vamp', c:3,   k:0.5,  wk:0.75, lh:0.6, once:1, col:'#7dff9a', ico:'🚩', d:'Un cri qui ragaillardit : l’adversaire frappe 25 % moins fort (jusqu’à 38 % au niveau 3), et tu reprends des forces. Une fois par combat.' },
+];
+// recalage après mesure au banc (victoires à 50 % contre rivaux, mêmes graines que les évolutions d'armes) : une évolution de sort doit valoir à peu près une évolution d'arme (+5 à +8 points de victoires), un sort n'étant lancé qu'un tour sur deux
+for (const [pre, m] of [['v_t_', 8], ['v_c_ralli', 8], ['v_c_', 5.5], ['v_gelure', 4.5], ['v_', 3]]) for (const r of EVOR) if (!r.recal && r.id.startsWith(pre)) { r.recal = 1; const f = m*(r.once && pre === 'v_' ? 3.5/3 : 1); r.c = +(r.c*f).toFixed(1); r.k = +(r.k*f).toFixed(2); }
+const EVOB = ['feu', 'givre', 'eclair', 'poison', 'meteore', 'tornade', 'temps', 'cri'], EVOMIN = 5; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
+for (const r of EVOR) { if (r.once) ONCE.push(r.id); FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:r.d }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
+// Évolutions d'armes (rang 1). Une évolution à deux mains vaut deux fois celle d'une arme à une main.
+const WEVO = [
+  { id:'v_w_vive', evo:'epee', n:'Sabre', rar:1, dmg:19, tempo:0.95, crit:0.06, prof:'tranch', ico:'🗡️' },
+  { id:'v_w_duel', evo:'epee', n:'Rapière', rar:2, dmg:6, tempo:0.7, parry:0.08, acc:0.1, prof:'garde', ico:'⚔️' },
+  { id:'v_w_katana', evo:'epee', n:'Katana', rar:2, dmg:14, tempo:0.9, crit:0.2, prof:'tranch', ico:'⚔️' },
+  { id:'v_w_batarde', evo:'epee', n:'Épée bâtarde', rar:2, dmg:22, tempo:1.3, stun:0.08, prof:'lourd', ico:'⚔️' },
+  { id:'v_w_assassin', evo:'dague', n:'Lame d’assassin', rar:1, dmg:4, tempo:0.7, crit:0.25, rg:1, prof:'vif', ico:'🗡️' },
+  { id:'v_w_jumelles', evo:'dague', n:'Dagues jumelles', rar:2, dmg:4, tempo:0.5, rg:1, prof:'vif', ico:'🔪' },
+  { id:'v_w_kris', evo:'dague', n:'Kris', rar:1, dmg:6, tempo:0.75, crit:0.08, acc:0.15, rg:1, prof:'tranch', ico:'🗡️' },
+  { id:'v_w_main', evo:'dague', n:'Main gauche', rar:1, dmg:4, tempo:0.7, parry:0.18, rg:1, prof:'garde', ico:'🗡️' },
+  { id:'v_w_moine', evo:'baton', n:'Bâton de moine', rar:1, dmg:8, tempo:0.9, parry:0.25, prof:'garde', ico:'🥢' },
+  { id:'v_w_guerre', evo:'baton', n:'Bâton de guerre', rar:2, dmg:14, tempo:1.15, parry:0.08, stun:0.12, prof:'lourd', ico:'🥢' },
+  { id:'v_w_bo', evo:'baton', n:'Bō long', rar:1, dmg:21, tempo:1.0, reach:true, acc:0.1, prof:'dist', ico:'🥢' },
+  { id:'v_w_jo', evo:'baton', n:'Jō', rar:1, dmg:6, tempo:0.65, crit:0.06, prof:'vif', ico:'🥢' },
+  { id:'v_w_massue', evo:'gourdin', n:'Massue', rar:2, dmg:20, tempo:1.35, stun:0.18, prof:'lourd', ico:'🔨' },
+  { id:'v_w_matraque', evo:'gourdin', n:'Matraque cloutée', rar:2, dmg:18, tempo:1.0, stun:0.1, crit:0.06, prof:'lourd', ico:'🔨' },
+  { id:'v_w_masse', evo:'gourdin', n:'Masse d’armes', rar:2, dmg:14, tempo:1.05, parry:0.12, stun:0.06, prof:'garde', ico:'🔨' },
+  { id:'v_w_cassetete', evo:'gourdin', n:'Casse-tête', rar:1, dmg:6, tempo:0.75, crit:0.1, prof:'vif', ico:'🔨' },
+  { id:'v_w_hguerre', evo:'hache', n:'Hache de guerre', rar:2, dmg:14, tempo:1.15, crit:0.08, two:true, prof:'lourd', ico:'🪓' },
+  { id:'v_w_barbare', evo:'hache', n:'Hache barbare', rar:3, dmg:17, tempo:1.3, pierce:true, two:true, prof:'lourd', ico:'🪓' },
+  { id:'v_w_hlancer', evo:'hache', n:'Hache de lancer', rar:1, dmg:16, tempo:0.9, thr:true, prof:'dist', ico:'🪓' },
+  { id:'v_w_hmain', evo:'hache', n:'Hachette de combat', rar:1, dmg:12, tempo:0.85, crit:0.08, prof:'tranch', ico:'🪓' },
+  { id:'v_w_pique', evo:'lance', n:'Pique', rar:1, dmg:11, tempo:0.9, reach:true, two:true, prof:'dist', ico:'🔱' },
+  { id:'v_w_lguerre', evo:'lance', n:'Lance de guerre', rar:2, dmg:15, tempo:1.2, reach:true, acc:0.12, stun:0.06, two:true, prof:'lourd', ico:'🔱' },
+  { id:'v_w_javelot', evo:'lance', n:'Javelot', rar:1, dmg:14, tempo:0.85, thr:true, acc:0.08, prof:'dist', ico:'🔱' },
+  { id:'v_w_lcourte', evo:'lance', n:'Lance courte', rar:1, dmg:17, tempo:0.95, reach:true, parry:0.1, prof:'garde', ico:'🔱' },
+  { id:'v_w_fleau1', evo:'fleau', n:'Fléau d’armes', rar:1, dmg:22, tempo:1.0, pierce:true, crit:0.06, prof:'tranch', ico:'⛓️' },
+  { id:'v_w_fleau2', evo:'fleau', n:'Étoile du matin', rar:2, dmg:20, tempo:1.15, pierce:true, stun:0.12, prof:'lourd', ico:'⛓️' },
+  { id:'v_w_fleau3', evo:'fleau', n:'Fléau léger', rar:1, dmg:7, tempo:0.7, pierce:true, prof:'vif', ico:'⛓️' },
+  { id:'v_w_fleau4', evo:'fleau', n:'Fléau de bataille', rar:2, dmg:25, tempo:1.4, pierce:true, stun:0.06, prof:'lourd', ico:'⛓️' },
+  { id:'v_w_boom1', evo:'boomerang', n:'Boomerang d’os', rar:1, dmg:6, tempo:0.75, thr:true, crit:0.1, prof:'vif', ico:'🪃' },
+  { id:'v_w_boom2', evo:'boomerang', n:'Chakram', rar:2, dmg:17, tempo:0.9, thr:true, pierce:true, prof:'dist', ico:'🪃' },
+  { id:'v_w_boom3', evo:'boomerang', n:'Boomerang lourd', rar:2, dmg:21, tempo:1.2, thr:true, stun:0.12, prof:'lourd', ico:'🪃' },
+  { id:'v_w_boom4', evo:'boomerang', n:'Boomerang de chasse', rar:1, dmg:9, tempo:0.8, thr:true, acc:0.18, prof:'dist', ico:'🪃' },
+  { id:'v_w_trid1', evo:'trident', n:'Trident de mer', rar:1, dmg:12, tempo:0.95, reach:true, acc:0.18, two:true, prof:'dist', ico:'🔱' },
+  { id:'v_w_trid2', evo:'trident', n:'Trident du roi', rar:2, dmg:15, tempo:1.2, reach:true, acc:0.1, stun:0.1, two:true, prof:'lourd', ico:'🔱' },
+  { id:'v_w_trid3', evo:'trident', n:'Trident court', rar:1, dmg:7, tempo:0.75, reach:true, acc:0.1, prof:'vif', ico:'🔱' },
+  { id:'v_w_trid4', evo:'trident', n:'Fourche de guerre', rar:1, dmg:15, tempo:0.95, reach:true, parry:0.1, prof:'garde', ico:'🔱' },
+  { id:'v_w_shur1', evo:'shuriken', n:'Étoile ninja', rar:1, dmg:5, tempo:0.7, thr:true, crit:0.14, prof:'vif', ico:'✴️' },
+  { id:'v_w_shur2', evo:'shuriken', n:'Kunai étourdissant', rar:2, dmg:7, tempo:0.85, thr:true, stun:0.18, prof:'dist', ico:'🗡️' },
+  { id:'v_w_shur3', evo:'shuriken', n:'Shuriken lourd', rar:2, dmg:24, tempo:1.1, thr:true, prof:'lourd', ico:'✴️' },
+  { id:'v_w_shur4', evo:'shuriken', n:'Kunaï', rar:1, dmg:6, tempo:0.6, thr:true, acc:0.12, prof:'vif', ico:'🗡️' },
+  { id:'v_w_marteau1', evo:'marteau', n:'Maillet de guerre', rar:1, dmg:17, tempo:1.1, stun:0.22, prof:'lourd', ico:'🔨' },
+  { id:'v_w_marteau2', evo:'marteau', n:'Marteau de forge', rar:2, dmg:22, tempo:1.4, stun:0.18, pierce:true, prof:'lourd', ico:'🔨' },
+  { id:'v_w_marteau3', evo:'marteau', n:'Marteau de lancer', rar:1, dmg:17, tempo:0.95, thr:true, stun:0.12, prof:'dist', ico:'🔨' },
+  { id:'v_w_marteau4', evo:'marteau', n:'Pic de guerre', rar:2, dmg:12, tempo:0.85, pierce:true, crit:0.1, prof:'tranch', ico:'⛏️' },
+  { id:'v_w_fouet1', evo:'fouet', n:'Fouet à pointes', rar:1, dmg:16, tempo:0.95, reach:true, crit:0.18, prof:'vif', ico:'➰' },
+  { id:'v_w_fouet2', evo:'fouet', n:'Fouet de dompteur', rar:2, dmg:17, tempo:0.9, reach:true, acc:0.18, prof:'dist', ico:'➰' },
+  { id:'v_w_fouet3', evo:'fouet', n:'Fouet-chaîne', rar:2, dmg:19, tempo:1.2, reach:true, stun:0.12, prof:'lourd', ico:'⛓️' },
+  { id:'v_w_fouet4', evo:'fouet', n:'Fouet à lanières', rar:1, dmg:6, tempo:0.65, reach:true, crit:0.06, prof:'tranch', ico:'➰' },
+  { id:'v_w_halle1', evo:'hallebarde', n:'Voulge', rar:1, dmg:14, tempo:1.2, reach:true, crit:0.08, two:true, prof:'lourd', ico:'🪓' },
+  { id:'v_w_halle2', evo:'hallebarde', n:'Hallebarde royale', rar:2, dmg:17, tempo:1.4, reach:true, pierce:true, two:true, prof:'lourd', ico:'🪓' },
+  { id:'v_w_halle3', evo:'hallebarde', n:'Guisarme', rar:2, dmg:11, tempo:1.0, reach:true, crit:0.15, two:true, prof:'tranch', ico:'🪓' },
+  { id:'v_w_halle4', evo:'hallebarde', n:'Fauchard', rar:2, dmg:6, tempo:0.85, reach:true, parry:0.12, two:true, prof:'garde', ico:'🪓' },
+  { id:'v_w_poing1', evo:'poingam', n:'Gantelet de fer', rar:2, dmg:13, tempo:1.2, stun:0.14, rg:1, two:true, prof:'lourd', ico:'🥊' },
+  { id:'v_w_poing2', evo:'poingam', n:'Griffes', rar:1, dmg:4, tempo:0.65, crit:0.12, rg:1, two:true, prof:'vif', ico:'🥊' },
+  { id:'v_w_poing3', evo:'poingam', n:'Gants de boxe', rar:1, dmg:9, tempo:0.9, parry:0.14, rg:1, two:true, prof:'garde', ico:'🥊' },
+  { id:'v_w_poing4', evo:'poingam', n:'Cestus à lames', rar:2, dmg:8, tempo:0.9, crit:0.08, pierce:true, rg:1, two:true, prof:'tranch', ico:'🥊' },
+  { id:'v_w_espa1', evo:'espadon', n:'Zweihänder', rar:1, dmg:14, tempo:1.1, crit:0.1, two:true, prof:'tranch', ico:'⚔️' },
+  { id:'v_w_espa2', evo:'espadon', n:'Lame des géants', rar:2, dmg:14, tempo:1.4, stun:0.14, two:true, prof:'lourd', ico:'⚔️' },
+  { id:'v_w_espa3', evo:'espadon', n:'Claymore', rar:2, dmg:10, tempo:1.0, parry:0.15, two:true, prof:'garde', ico:'⚔️' },
+  { id:'v_w_espa4', evo:'espadon', n:'Flamberge', rar:2, dmg:5, tempo:0.8, crit:0.14, two:true, prof:'vif', ico:'⚔️' },
+  { id:'v_w_arc1', evo:'arc', n:'Arc long', rar:2, dmg:14, tempo:1.3, thr:true, crit:0.08, two:true, prof:'dist', ico:'🏹' },
+  { id:'v_w_arc2', evo:'arc', n:'Arc court', rar:1, dmg:4, tempo:0.75, thr:true, crit:0.06, two:true, prof:'vif', ico:'🏹' },
+  { id:'v_w_arc3', evo:'arc', n:'Arc composite', rar:2, dmg:16, tempo:1.0, thr:true, acc:0.15, two:true, prof:'dist', ico:'🏹' },
+  { id:'v_w_arc4', evo:'arc', n:'Arbalète', rar:2, dmg:17, tempo:1.4, thr:true, pierce:true, two:true, prof:'lourd', ico:'🏹' },
+
+  { id:'v_w_cloche1', evo:'poele', n:'Grosse cloche', rar:1, dmg:15, tempo:1.2, stun:0.3, prof:'lourd', ico:'🔔' },
+  { id:'v_w_cloche2', evo:'poele', n:'Cloche de concours', rar:2, dmg:12, tempo:0.95, stun:0.32, parry:0.08, prof:'garde', ico:'🔔' },
+  { id:'v_w_cloche3', evo:'poele', n:'Clochette', rar:1, dmg:4, tempo:0.8, stun:0.2, prof:'vif', ico:'🔔' },
+  { id:'v_w_cloche4', evo:'poele', n:'Gong de guerre', rar:2, dmg:14, tempo:1.4, stun:0.4, prof:'lourd', ico:'🔔' },
+  { id:'v_w_poulet1', evo:'poireau', n:'Poulet géant', rar:1, dmg:10, tempo:0.95, prof:'lourd', ico:'🐔' },
+  { id:'v_w_poulet2', evo:'poireau', n:'Poulet de combat', rar:1, dmg:5, tempo:0.6, crit:0.08, prof:'vif', ico:'🐔' },
+  { id:'v_w_poulet3', evo:'poireau', n:'Canard en plastique', rar:2, dmg:5, tempo:0.8, parry:0.12, prof:'garde', ico:'🦆' },
+  { id:'v_w_poulet4', evo:'poireau', n:'Poulet kamikaze', rar:2, dmg:9, tempo:0.8, crit:0.1, prof:'tranch', ico:'🐔' },
+];
+// recalage après audit : formes d'armes régulièrement moins bonnes que l'arme de base (mesures en duels), dégâts relevés
+for (const [id, m] of Object.entries({ v_w_guerre:1.35, v_w_fouet3:1.3, v_w_fouet1:1.15, v_w_arc4:1.25, v_w_arc1:1.15, v_w_trid4:1.12, v_w_fleau4:1.25, v_w_boom3:1.3 })) { const r = WEVO.find(x => x.id === id); if (r) r.dmg = Math.round(r.dmg*m); }
+const LOURDT = 0.78; // v1.350 : armes « lourdes » (1,1 à 1,4 de rythme) à la traîne de 6 à 12 points en duel à build égal ; mesuré : les dégâts n'y changent presque rien (x5 : +3 points), le rythme oui (x0,78 : à ±3 des autres familles)
+for (const r of WEVO) if (r.prof === 'lourd') r.tempo = +(r.tempo*LOURDT).toFixed(2);
+for (const k of ['marteau', 'gourdin', 'fleau', 'hache', 'espadon', 'hallebarde', 'poele']) if (SK[k] && SK[k].tempo > 1) SK[k].tempo = +(1 + (SK[k].tempo - 1)*0.4).toFixed(2); // les armes de base lentes (marteau, fléau, gourdin, hache, espadon, hallebarde, cloche) : rythme rapproché de 1
+for (const r of WEVO) { const pc = x => Math.round(x*100) + '\u00a0%', ds = []; if (r.crit) ds.push(`+${pc(r.crit)} de critiques`); if (r.parry) ds.push(`+${pc(r.parry)} de parade`); if (r.stun) ds.push(`${pc(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.thr) ds.push('se lance : pas de riposte'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push('plus dur à esquiver');
+  SK[r.id] = { n:r.n, k:'Arme', w:0, rar:r.rar, evo:r.evo, c:'#e8d27a', dmg:r.dmg, tempo:r.tempo, crit:r.crit, parry:r.parry, stun:r.stun, pierce:r.pierce, reach:r.reach, acc:r.acc, thr:r.thr, two:r.two, prof:r.prof, rg:r.rg, d:`Évolution de ${SK[r.evo].n} (style ${WPN[r.prof]})${ds.length ? ' : ' + ds.join(', ') : ''}.` }; ICO[r.id] = r.ico; }
+Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
+const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
+const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
+  if (b.lvl < EVOMIN) return null;
+  const bases = EVOB.filter(k => b.sk.includes(k)); // les évolutions d'ARMES ne sont plus des cartes : elles tombent du butin (🧬 déverrouillage dans l'arbre)
+  const out = []; for (const base of bases) for (const r of EVOR) if (r.evo === base) out.push({ t:'sk', id:r.id, rep:base }); return out.length ? out : null; // plus de niveau max exigé : chaque évolution est une carte comme une autre
+};
+// Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
+// b.timb[id] = { f, af, e, s, ap }. La technique garde son nom.
+const TECHEV = ['bond', 'rafale', 'ombre', 'bombe'], TSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]];
+const TFORM = {
+  bond:{ sism:['Sismique', 'Touche aussi les animaux adverses et étourdit parfois.'], prec:['Précis', 'Critique garanti, et l’effet élémentaire est assuré.'] },
+  rafale:{ pluie:['Pluie', 'Plus de coups, mais plus faibles.'], salve:['Salve lourde', 'Moins de coups, plus forts ; le dernier porte toujours l’élément.'] },
+  ombre:{ double:['Double ombre', 'Une seconde frappe suit la première.'], fant:['Ombre fantôme', 'Les prochains coups adverses sont esquivés.'] },
+  bombe:{ frag:['Fragmentation', 'Les animaux adverses subissent de lourds dégâts de zone.'], retard:['Retardement', 'Une charge explose au prochain coup porté.'] } };
+const TSIG = {
+  feu:{ a:['Brasier', 'Brûlures bien plus fortes.'], b:['Explosion', 'Une cible déjà en feu subit un coup bonus et le feu gagne les animaux.'] },
+  givre:{ a:['Glace profonde', 'Le gel dure plus longtemps.'], b:['Brisure', 'Dégâts bonus à chaque gel, doublés sur une cible déjà gelée.'] },
+  eclair:{ a:['Chaîne', 'L’éclair rebondit sur les animaux et la cible.'], b:['Surcharge', 'Étourdit plus souvent et recharge l’ultime.'] },
+  poison:{ a:['Contagion', 'Poison bien plus virulent, qui gagne les animaux.'], b:['Toxine', 'Poison qui ralentit la cible.'] } };
+const TAPEX = { bond:['Onde de choc', 'Chaque bond frappe aussi tout le camp adverse.'], rafale:['Écho', 'La rafale compte un coup de plus, gratuit.'], ombre:['Coup de grâce', 'Achève une cible sous 20 % de vie qui subit un état.'], bombe:['Double explosion', 'La bombe explose une seconde fois, en zone.'] };
+for (const id in WT) { const T = WT[id]; TECHEV.push(id); TFORM[id] = { fa:[T.fa.n, T.fa.t], fb:[T.fb.n, T.fb.t] }; TAPEX[id] = [T.ap, WTAP]; } // techniques d'arme : mêmes 5 rangs que bond / ombre
+const tsteps = id => ({ f:'forme', af:'affinage', e:'élément', s:'signature', ap:'apex' });
+const techName = (id, te) => { if (!te) return SK[id].n; const E = te.e && ELEM[te.e]; return `${SK[id].n}${te.f ? ' ' + TFORM[id][te.f][0].toLowerCase() : ''}${E ? ' ' + E.ic : ''}${te.s ? ' ' + TSIG[te.e][te.s][0] : ''}${te.ap ? ' ✦' : ''}`; };
+const cleanTimb = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of TECHEV) { const v = o[id]; if (!v || typeof v !== 'object' || (sk && !sk.includes(id))) continue; const t = {};
+  if (v.f && TFORM[id][v.f]) t.f = v.f; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; if (Object.keys(t).length) r[id] = t; } return r; };
+const techOffer = b => {
+  if (b.lvl < EVOMIN) return null;
+  for (const id of TECHEV) {
+    if (!b.sk.includes(id) || (WT[id] && !wtHas(b, id))) continue; // technique d'arme : son arme doit être en main pour la faire évoluer
+    const te = (b.timb && b.timb[id]) || {};
+    const step = TSTEP.find(([k, lv]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s));
+    if (!step || b.lvl < step[1]) continue;
+    const k = step[0], T = Object.assign({}, te);
+    if (k === 'f') return Object.keys(TFORM[id]).map(v => ({ t:'tev', id, step:k, v, te:T }));
+    if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return shuf(pool).slice(0, 2).map(v => ({ t:'tev', id, step:k, v, te:T })); }
+    if (k === 's') return ['a', 'b'].map(v => ({ t:'tev', id, step:k, v, te:T }));
+    return [{ t:'tev', id, step:k, v:1, te:T }];
+  }
+  return null;
+};

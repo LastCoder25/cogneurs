@@ -1,0 +1,190 @@
+// ================== BRUTES ==================
+// Tirage pondéré sur tout le catalogue (la catégorie pèse la somme de ses objets).
+let RB = 0; // niveau du Reliquaire (Domaine) pendant le tirage des récompenses de niveau : plus de cartes rares
+function wpick(minT = 0, race = 'humain'){
+  const TP = (RB ? TIERP.map((v, i) => v*(1 + 0.3*RB*i)) : TIERP.slice()).map((v, i) => v*rarF(i));
+  let t = 4, r = rnd()*TP.slice(minT).reduce((a, v) => a + v, 0);
+  for (let i = minT; i < 5; i++) { r -= TP[i]; if (r <= 0) { t = i; break; } }
+  { // une race ne tire que ses propres cartes et les cartes communes autorisées
+    const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
+    let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
+  }
+  const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
+  for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
+}
+let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de familier de départ)
+function blocked(b, id){
+  const v = SK[id];
+  if (b.sk.includes(id)) return true;
+  if (b.ar && b.ar.some(x => x.id === id)) return true; // déjà au râtelier
+  if (!okRace(raceOf(b), id)) return true;
+  if (isPet(id) && !DUNOK && MKC) return true; // pas de familier de départ pour tes cogneurs (ils viennent des récompenses de niveau)
+  if (v.syn) return true; // cartes de meute : jamais proposées pour l'instant
+  if (WT[id] && !wtHas(b, id)) return true; // technique d'arme : seulement si le cogneur porte une arme de la famille (l'humain d'abord : les autres races ne les tirent pas)
+  if (v.alias && b.sk.includes(v.alias)) return true;
+  if (v.alias && b.sk.some(k => SK[k] && SK[k].alias === v.alias)) return true; // deux passifs au même effet (même nom) ne se cumulent pas : une seule carte, la rareté suit le butin
+  if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
+  if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
+  if (hasHands(b) && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
+  if (v.need && !b.sk.includes(v.need)) return true;
+  if (BOOST.includes(id)) {
+    const n = b.sk.filter(s => BOOST.includes(s)).length;
+    if (n) return rnd() >= (n === 1 ? 0.05 : n === 2 ? 0.02 : 0.001);
+  }
+  return false;
+}
+// Allure tirée du nom (toujours la même pour un même nom) ; sex : 'f', 'm' ou rien (au hasard)
+function lookFor(name, sex, seed, race){
+  const key = seed || name; // l'apparence peut venir d'une graine propre, indépendante du nom
+  const r = seeded(hash(key.toLowerCase()) % 2147483646 + 1), p = a => a[Math.floor(r()*a.length)];
+  const L = { skin:p(SKINS), hair:p(HAIRS), cloth:p(CLOTH), pants:p(PANTS) }, sr = r(), br = r(), big = r(), fr0 = r();
+  const fem = sex === 'f' ? true : sex === 'm' ? false : fr0 < 0.5;
+  Object.assign(L, { fem, style:Math.floor(sr*(fem ? 6 : 8)), beard:!fem && br < 0.45, big:(fem ? 0.9 : 0.92) + big*0.22, d:dnaFor(key, fem) });
+  if (race && race !== 'humain' && RACES[race]) { L.race = race; L.rv = hash('rv' + key.toLowerCase()) % (race === 'robot' ? 6 : 3);
+    { const k2 = key.toLowerCase(), N = race === 'robot' ? 6 : 3, hs = HUES[race] || HUES.robot; // mélange : torse et tête d'un autre modèle, et une teinte différente par pièce (membres, torse, tête)
+      L.rt = hash('rt' + k2) % N; L.rh = hash('rh' + k2) % N; L.hs = [hs[0][hash('h0' + k2) % hs[0].length], hs[1][hash('h1' + k2) % hs[1].length], hs[2][hash('h2' + k2) % hs[2].length]]; } L.big = 1; }
+  return L;
+}
+function newFighter(name, sex, seed, race){
+  const b = { name, lvl:1, xp:0, w:0, l:0, hp:60, str:4, agi:4, spd:4, mag:4, sk:[], look:lookFor(name, sex, seed, race) };
+  const rc = (race && RACES[race]) || {}, no = rc.no || [], ks = ['str','agi','spd','mag'].filter(k => !no.includes(k));
+  // statistiques de départ identiques pour tous (4 partout, 60 PV), ajustées par la race : seul le premier sort change d'un candidat à l'autre
+  for (const q of ['str', 'agi', 'spd', 'mag']) { if (no.includes(q)) b[q] = 0; else if (rc.bon && rc.bon[q]) b[q] = Math.max(q === 'mag' ? 0 : 1, b[q] + rc.bon[q]); }
+  { const rl = RL; RL = 1; try { b.sk.push(firstPerk(b)); } finally { RL = rl; } } // la rareté suit le niveau : les cartes de départ suivent la courbe du niveau 1 (ni épique ni légendaire)
+  if (rc.arc) b.sk.unshift('e_orbe');
+  return b;
+}
+const bkStart = b => { for (const id of b.sk) if (hasPot(id)) b.wp = Object.assign({}, b.wp, { [id]:0 }); return b; }; // 13/12 : la carte de départ d'un cogneur du joueur commence au niveau 0 (70 % de ses stats, 3 blocs à gagner) ; les rivaux gardent leurs cartes de départ à 100 %
+function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k) && !SK[k].inn && rarOf(k) <= 1) : null; let id;
+  if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
+  do id = wpick(0, rc); while (blocked(b, id)); return id; }
+// Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
+// ---------- Équipement de protection : casque, armure, jambières, bottes (jamais dessinés à l'écran) ----------
+// Une pièce a un emplacement, une rareté (0 à 4), un niveau d'objet et 1 à 5 stats tirées au hasard (équipement v2 ; les anciennes pièces gardent leur « famille » rempart / brute / fuyard).
+// Elle n'ajoute que des caractéristiques : le moteur de combat n'a donc rien à savoir de l'équipement.
+// 8 emplacements : casque, armure, jambières, bottes, brassards, pendentif et deux bagues. Une pièce a un TYPE (it.s) ; les bagues vont dans l'un ou l'autre emplacement de bague.
+const GTYPES = { head:['Casque', '⛑️'], chest:['Armure', '🦺'], legs:['Jambières', '👖'], feet:['Bottes', '🥾'], arms:['Brassards', '🧤'], neck:['Pendentif', '📿'], ring:['Bague', '💍'] };
+const GSLOT = { head:GTYPES.head, chest:GTYPES.chest, legs:GTYPES.legs, feet:GTYPES.feet, arms:GTYPES.arms, neck:GTYPES.neck, ring1:['Bague 1', '💍'], ring2:['Bague 2', '💍'] };
+const gtype = k => String(k).replace(/\d$/, '');
+// noms des pièces selon la race du porteur (l'humain a les noms classiques)
+const GRN = { robot:{ head:'Processeur', chest:'Châssis', legs:'Vérins', feet:'Propulseurs', arms:'Servo-bras', neck:'Noyau', ring:'Module' }, squelette:{ head:'Crâne orné', chest:'Cage thoracique', legs:'Tibias', feet:'Os de pied', arms:'Bras d’os', neck:'Amulette macabre', ring:'Anneau d’os' },
+  orc:{ head:'Heaume', chest:'Cuirasse', legs:'Grèves', feet:'Bottes cloutées', arms:'Gantelets', neck:'Totem', ring:'Anneau de guerre' }, golem:{ head:'Crête de pierre', chest:'Carapace', legs:'Piliers', feet:'Socles', arms:'Poings de granit', neck:'Cristal', ring:'Rune' },
+  elem:{ head:'Couronne', chest:'Tunique éthérée', legs:'Voiles', feet:'Sandales de brume', arms:'Manchettes', neck:'Orbe', ring:'Sceau' } };
+const gtName = (t, race) => (race && GRN[race] && GRN[race][t]) || GTYPES[t][0];
+const gearRace = () => { try { return st.roster && st.roster[cur] ? raceOf(st.roster[cur]) : 'humain'; } catch (_) { return 'humain'; } };
+const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } }, vit:{ n:'de coursier', t:'vitesse', s:{ spd:1 } } };
+const GFAM3 = ['rem', 'bru', 'fuy'];
+// Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
+const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
+// 15 panoplies : 3 styles par palier de niveau (20, 40, 60, 80, 90). Chaque panoplie donne, à 2, 3 et 4 pièces, des pourcentages de statistiques
+// et des effets de combat (w dégâts des armes, wc critique des armes, wt cadence des armes, s puissance des sorts, sd dégâts sur la durée, p familiers, dodge esquive, parry parade).
+// Brute = dégâts, Défense = PV / parade / esquive, Arcane = sorts et familiers.
+const GSTY = {
+  bru:{ f:'bru', b:[{ str:.06, w:.04 }, { str:.12, w:.08, wc:.04 }, { str:.18, w:.12, wc:.08, wt:.05 }] },
+  rem:{ f:'rem', b:[{ hp:.04, parry:.02 }, { hp:.08, agi:.04, parry:.04, dodge:.02 }, { hp:.12, agi:.05, parry:.05, dodge:.03 }] },
+  omb:{ f:'fuy', b:[{ agi:.06, spd:.06, dodge:.02 }, { agi:.12, spd:.12, dodge:.04 }, { agi:.18, spd:.18, str:.06, dodge:.06 }] },
+  arc:{ f:'arc', b:[{ mag:.09, s:.08 }, { mag:.18, s:.16, p:.08 }, { mag:.27, s:.24, p:.16, sd:.18 }] } };
+const GSTYN = { bru:'Brute', rem:'Défense', omb:'Agilité', arc:'Arcane' };
+const GSETS = {};
+[[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc']]],
+ [40, [['ber', 'du Berserker', 'bru'], ['bas', 'du Bastion', 'rem'], ['ora', 'de l’Oracle', 'arc']]],
+ [60, [['bou', 'du Bourreau', 'bru'], ['omb', 'de l’Ombre', 'omb'], ['sor', 'du Sorcier', 'arc']]],
+ [80, [['con', 'du Conquérant', 'bru'], ['col', 'du Colosse', 'rem'], ['arh', 'de l’Archimage', 'arc']]],
+ [90, [['tit', 'du Titan', 'bru'], ['imm', 'de l’Immortel', 'rem'], ['cos', 'du Cosmos', 'arc']]]].forEach(([lv, L], ti) => L.forEach(([k, n, y]) => {
+  const m = 1 + 0.12*ti, ST = ['hp', 'str', 'agi', 'spd', 'mag'];
+  GSETS[k] = { n, f:GSTY[y].f, lv, sty:y, b:GSTY[y].b.map(o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, ST.includes(q) ? Math.round(v*65*m)/100 : Math.round(v*100*m)/100]))) };
+  { const t4 = GSETS[k].b[2], sc = f => Object.fromEntries(Object.entries(t4).map(([q, v]) => [q, Math.round(v*f*100)/100])); GSETS[k].b.push(sc(1.6), sc(2.2)); } // 6 pièces : ×1,6 le palier à 4 ; 8 pièces : ×2,2
+}));
+// Bonus d'effets de panoplie lus par le moteur (0 si aucun) : bst() pour w, wc, wt, s, sd, p ; esquive et parade directement
+const gfx = (f, k) => { if (!f || !f.gear) return 0; let v = 0; for (const g of gearSets(f)) v += GSETS[g.k].b[g.tier - 1][k] || 0; return v*(1 + gMulS(f)); };
+// panoplies qui peuvent tomber à un niveau donné : niveau requis atteint (à 2 près) et pas plus de 35 niveaux en dessous
+const gsetPool = L => { const lv = [...new Set(Object.values(GSETS).filter(g => g.lv <= L + 2).map(g => g.lv))].sort((x, y) => y - x).slice(0, 2); return Object.keys(GSETS).filter(k => lv.includes(GSETS[k].lv)).sort((x, y) => GSETS[y].lv - GSETS[x].lv); }; // les deux paliers les plus hauts accessibles (3 panoplies chacun) : on peut finir le précédent tout en visant le suivant
+// affinité du cogneur avec un style de panoplie (0 à 1) : armes = Brute, sorts et familiers = Arcane, passifs défensifs = Défense
+function gsAff(b){ const a = { bru:0, rem:0, arc:0 }; for (const id of b.sk || []) { const q = SK[id]; if (!q) continue; if (isPet(id) || q.k === 'Sort') a.arc++; else if (isWpn(id)) a.bru++; else if (['pierre', 'acro', 'bouclier', 'contre', 'regen', 'vampire'].includes(id)) a.rem++; } const t = a.bru + a.rem + a.arc || 1; return { bru:a.bru/t, rem:a.rem/t, arc:a.arc/t }; }
+const gQ = it => it.q || 0;
+const GSLW = { head:1, chest:1.4, legs:1.1, feet:0.9, arms:1, neck:0.8, ring:0.7 }, GKEY = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
+const GEARM = 2; // les cartes de statistiques pures ont disparu : les pièces des cogneurs de l'écurie (pas celles des adversaires) donnent plus
+const gearBudOld = it => (it.rv ? 1 : it.m != null ? it.m : GEARM)*(0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
+const gearBud = it => gearWorth(it); // valeur d'une pièce (sert au rangement) : somme des valeurs, PV comptés en unités de 6
+const GSEC = [0, 0, 1, 2, 3]; // 1re statistique secondaire selon la rareté : aucune avant « rare », puis rare 1, épique 2, légendaire 3 (une panoplie compte comme épique) ; les autres secondaires (familles à 3 stats ou plus, panoplies) restent proportionnelles au budget
+function gearStatsOld(it){ const o = {}, B = gearBudOld(it), F = GFAM[it.f] || GFAM.rem, ks = Object.keys(F.s).sort((a, c) => F.s[c] - F.s[a]), top = ks[0];
+  if (it.m == null) { for (const k in F.s) { let v = Math.round(B*F.s[k]); if (k === top) v = Math.max(1, v); /* pièces d'avant la refonte : plancher de 1 sur toutes les caractéristiques */ v = Math.max(1, v); if (v > 0) o[k] = v*(k === 'hp' ? 6 : 1); } return o; }
+  // pièces neuves : chaque palier de rareté ajoute au moins +1 à la caractéristique principale (à bas niveau, les arrondis donnaient les mêmes chiffres du commun au légendaire) ; la 1re secondaire a un plancher selon la rareté
+  const lk = (0.8 + 0.075*(it.l || 1))/(0.8 + 0.04*(it.l || 1)), /* la courbe de niveau est plus raide que le budget de base : à haut niveau, le niveau d'objet se voit encore au-dessus des planchers de rareté */ qe = gQ(it) === GSET ? 3 : Math.min(4, gQ(it)), nat = q => Math.round(gearBudOld(Object.assign({}, it, { q }))*lk*F.s[top]);
+  let P = Math.max(1, nat(0)); for (let q = 1; q <= qe; q++) P = Math.max(nat(q), P + 1);
+  for (const k of ks) { let v = k === top ? P : k === ks[1] ? GSEC[qe] : Math.round(B*lk*F.s[k]); if (v > 0) o[k] = v*(k === 'hp' ? 6 : 1); } return o; }
+// ---------- Équipement v2 (13/12) : stats principales / secondaires tirées au hasard, valeur qui monte avec la rareté ET le niveau d'objet ----------
+// Rareté : commun 1 principale ; peu commun 1P+1S ; rare 1P+2S ; épique 2P+2S ; légendaire 3P+2S (une pièce de panoplie compte comme épique). Stats distinctes parmi PV, Force, Agilité, Vitesse, Magie.
+// Valeur d'une stat = un POURCENTAGE de la stat de base du porteur (PV compris : plus d'unité ×6), tiré dans une fourchette qui monte avec la rareté (principale > secondaire) et avec le niveau d'objet (courbe S(L) : 1 au niveau 1, 2,8 au 90).
+// Les pourcentages sont écrits dans la pièce (it.g, it.np) : elle ne se recalcule jamais. Ils s'ajoutent pour TOUT l'équipement puis le total est arrondi une seule fois (statParts) : arrondir pièce par pièce, avec un plancher de 1 par stat,
+// donnait +1 partout sur des statistiques de base de 4 à 26 (équipement 2 à 3 fois trop lourd entre les niveaux 30 et 70). Garantie de bas niveau : toute stat présente sur une pièce portée rapporte au moins +1 au total.
+// Les stats de base (hors cartes) ne montent pas avec les cartes multiplicatives : l'équipement ne s'emballe pas avec hercule, colosse, immortel…
+const GST5 = ['hp', 'str', 'agi', 'spd', 'mag'], GSTR = [[1, 0], [1, 1], [1, 2], [2, 2], [3, 2]];
+const GEQ = { P:[[2, 4], [3, 6], [4, 7], [5, 9], [6, 10]], S:[null, [1, 3], [2, 4], [3, 5], [4, 6]], k:1, rv:1 }; // P / S : fourchettes en % à la référence du niveau 90 (S = 1) ; k : échelle globale ; rv : échelle des pièces de rivaux
+const GEQS = [[1, 1], [20, 1.2], [40, 1.5], [60, 1.9], [80, 2.4], [90, 2.8], [120, 4]]; // courbe de niveau d'objet S(L), interpolée
+const gearScale = L => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQS.length - 1 && GEQS[i][0] < L) i++; const a = GEQS[i - 1], c = GEQS[i]; return (a[1] + (c[1] - a[1])*(L - a[0])/(c[0] - a[0]))/2.8; };
+const gearQi = it => gQ(it) === GSET ? 3 : Math.min(4, gQ(it));
+// pourcentage d'une stat : u (0 à 1) = position dans la fourchette
+const gearVal = (s, prin, q, L, u, rv) => { const r = (prin ? GEQ.P : GEQ.S)[q] || GEQ.S[1], x = (r[0] + (r[1] - r[0])*u)*gearScale(L)*(GSLW[s] || 1)*GEQ.k*(rv ? GEQ.rv : 1); return Math.max(1, Math.round(x)); };
+const GFOF = { hp:'rem', str:'bru', agi:'fuy', spd:'vit', mag:'arc' };
+function gearFill(it, b, rv){ // tire les stats d'une pièce neuve (b : porteur ; une race sans Force n'en reçoit pas)
+  const q = gearQi(it), L = it.l || 1, no = (RACES[raceOf(b)] || {}).no || [], pool = GST5.filter(k => !no.includes(k)), fam = it.set ? GFAM[GSETS[it.set].f].s : null, n = Math.min(GSTR[q][0] + GSTR[q][1], pool.length), g = {};
+  for (let i = 0; i < n; i++) { const w = pool.map(k => fam && fam[k] ? 3 : 1); let r = rnd()*w.reduce((a, v) => a + v, 0), j = 0; for (; j < pool.length - 1; j++) { r -= w[j]; if (r <= 0) break; } const k = pool.splice(j, 1)[0]; g[k] = gearVal(it.s, i < GSTR[q][0], q, L, rnd(), rv); }
+  it.g = g; it.np = Math.min(GSTR[q][0], n); if (!it.set) it.f = GFOF[Object.keys(g)[0]] || 'rem'; return it;
+}
+// stat de base d'un porteur (PV et Force…, hors cartes) et points réels d'une pièce pour lui : pièce v2 = % de sa base ; ancienne pièce = points fixes
+const gearBase = (b, k) => (k === 'mag' && b.mag == null ? b.str : b[k]) || 0;
+const gearPts = (it, b) => { const g = gearStats(it), o = {}; for (const k in g) o[k] = it.g ? g[k]/100*gearBase(b, k) : g[k]; return o; };
+const gearWorth = it => { const g = gearStats(it); let v = 0; for (const k in g) v += it.g ? g[k]/(k === 'hp' ? 6 : 10) : g[k]/(k === 'hp' ? 6 : 1); return v; }; // ordre de grandeur indépendant du porteur (rangement)
+// lignes d'affichage : principales d'abord ; fourchette possible [min, max] en % pour une pièce v2 (anciennes pièces : la plus forte compte comme principale, pas de fourchette)
+function gearRows(it){ const g = gearStats(it), ks = Object.keys(g), np = it.g ? (it.np || 1) : 1, q = gearQi(it), L = it.l || 1;
+  return ks.map((k, i) => ({ k, v:g[k], p:i < np, pc:!!it.g, r:it.g ? [gearVal(it.s, i < np, q, L, 0, it.rv), gearVal(it.s, i < np, q, L, 1, it.rv)] : null })); }
+function gearStats(it){ return it.g || gearStatsOld(it); }
+const gearName = (it, race) => `${gtName(it.s, race || gearRace())} ${it.set ? GSETS[it.set].n : GFAM[it.f].n}`;
+const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(it => it && (it.rv || gearOk(b, it))) : []; // seules les pièces dont le niveau requis est atteint comptent (après une réincarnation, les pièces trop hautes dorment)
+const gearAll = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
+
+const gearOk = (b, it) => (b.lvl || 1) >= (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2));
+const gearLv = it => it.set ? GSETS[it.set].lv : it.l;
+// Bonus de panoplie : 2, 3, 4, puis 6 et 8 pièces de la même panoplie (en pourcentage des statistiques du cogneur)
+const GBK = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie', w:'de dégâts des armes', wc:'de critique', wt:'de cadence des armes', s:'de puissance des sorts', sd:'de dégâts sur la durée', p:'de force des familiers', dodge:'d’esquive', parry:'de parade' };
+const gsTxt = (o) => Object.keys(o).map(k => `+${Math.round(o[k]*100)} % ${GBK[k]}`).join(', ');
+const GST = [2, 3, 4, 6, 8]; // paliers de panoplie : 2, 3 et 4 pièces, puis deux gros paliers à 6 et 8
+function gearSets(b){ const c = {}; for (const it of gearOf(b)) if (it.set) c[it.set] = (c[it.set] || 0) + 1; return Object.keys(c).map(k => ({ k, n:c[k], tier:GST.filter(t => c[k] >= t).length })).filter(x => x.tier > 0); }
+const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= GST[i] ? '#7dff9a' : 'inherit'};opacity:${n >= GST[i] ? 1 : .75}">(${GST[i]}) ${gsTxt(o)}</span>`).join(' · ');
+const fp = v => { v = Math.round(v*10)/10; return String(Math.abs(v) >= 10 ? Math.round(v) : v).replace('.', ','); }; // nombre court : un chiffre après la virgule sous 10
+const gearTxt = it => { const r = gearRows(it), t = x => x.pc ? `+${x.v} % ${GKEY[x.k]}` : `+${x.v} ${GKEY[x.k]}`, p = r.filter(x => x.p).map(t), q = r.filter(x => !x.p).map(t); return p.join(', ') + (q.length ? ' · ' + q.join(', ') : ''); }; // texte brut : principales, puis secondaires après « · »
+// puces de stats d'une pièce : principales (dorées, en avant) puis secondaires (grises) ; une pièce v2 s'écrit en % de la stat de base (« +7 % Force »), rng = ajoute les points réels pour ce porteur ; b = porteur ; cmp = pièce équipée du même emplacement : ▲ / ▼ par stat, en points réels (les stats qu'elle a en plus apparaissent en « perdues »)
+function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x ? gearStats(x) : null, a = pt(cmp), c = pt(it), U = k => k === 'hp' ? 'PV' : GKEY[k];
+  const dl = d => Math.abs(d) < 0.05 ? '' : `<s class="${d > 0 ? 'up' : 'dn'}" aria-label="${d > 0 ? 'plus' : 'moins'} ${fp(Math.abs(d))}">${d > 0 ? '▲' : '▼'}${fp(Math.abs(d))}</s>`;
+  let h = gearRows(it).map(r => `<i class="${r.p ? 'gp' : 'g2'}${r.r ? ' gq' : ''}" style="--q:${r.r && r.r[1] > r.r[0] ? Math.round(100*clamp((r.v - r.r[0])/(r.r[1] - r.r[0]), 0, 1)) : 100}%" title="${r.p ? 'Stat principale' : 'Stat secondaire'}${r.r ? ' · fourchette ' + r.r[0] + ' à ' + r.r[1] + ' %' : ''}${r.pc && b ? ' · ≈ +' + fp(c[r.k]) + ' ' + U(r.k) + ' pour ' + b.name : ''}"><b>+${r.v}${r.pc ? ' %' : ''}</b> ${U(r.k)}${rng && r.pc && b ? `<small>≈ +${fp(c[r.k])}</small>` : ''}${a ? dl(c[r.k] - (a[r.k] || 0)) : ''}</i>`).join('');
+  if (a) for (const k in a) if (!(k in c)) h += `<i class="g2 lost" title="Stat que tu perds"><b>${U(k)}</b> <s class="dn">▼${fp(a[k])}</s></i>`;
+  return `<span class="lts gcs">${h}</span>`; }
+const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
+const gearHead = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)}</span>${it.set ? gsBlock(it) : ''}`;
+const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#6fe0a0', arc:'#c28bff' };
+function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty], t = GST.filter(x => n >= x).length;
+  const li = q => `<li class="${n >= GST[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${GST[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && n < GST[q] ? `<em class="gsm">encore ${GST[q] - n}</em>` : ''}</span></li>`;
+  return `<div class="gset" style="--gc:${c}"><div class="gsh"><b>🛡️ Panoplie ${esc(G.n)}</b><span class="gsy">${GSTYN[G.sty]}</span></div><ul class="gst">${[t - 1, t].filter(q => q >= 0 && q < G.b.length).map(li).join('')}</ul><details class="gsall"><summary>Tous les paliers</summary><ul class="gst">${G.b.map((o, q) => li(q)).join('')}</ul></details></div>`; }
+// butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre du cogneur
+// Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
+// Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
+function gearRoll(L, lvBoost = 0){
+  const w0 = rarW(L), m = 1 + lvBoost, W = [w0[0], w0[1], w0[2]*m, L < 6 ? 0 : w0[3]*m, L < 12 ? 0 : w0[4]*m, gsetPool(L).length && !LT.noset ? 14 : 0]; /* pas d'épique avant le niveau 6 ni de légendaire avant le 12 */ let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
+  for (; q < W.length - 1; q++) { r -= W[q]; if (r <= 0) break; } return q;
+}
+function gearMake(b, L, q){
+  const it = { s:pick(Object.keys(GTYPES)), f:'rem', q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36) }; // stats tirées par gearFill (équipement v2) ; les pièces d'avant n'ont pas de it.g et gardent leurs anciennes stats
+  if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
+    const have = {}; for (const x of [...gearOf(b), ...(b.lt || []), ...(b.lp || [])].map(y => y.it || y).filter(y => y && y.s)) if (x.set) (have[x.set] ||= new Set()).add(x.s);
+    const best = ks.slice().sort((a, c) => ((have[c] || []).size || 0) - ((have[a] || []).size || 0))[0];
+    const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
+    it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv;
+    const miss = Object.keys(GTYPES).filter(k => !(have[it.set] && have[it.set].has(k))); if (miss.length && rnd() < 0.75) it.s = pick(miss); } }
+  return gearFill(it, b);
+}
+// message d'un butin de panoplie : style, effets des paliers 2/3/4 pièces, et adéquation avec le cogneur
+function gsDropMsg(it, b){
+  const G = GSETS[it.set], y = G.sty === 'omb' ? 'rem' : G.sty, af = gsAff(b)[y], fit = af >= 0.4 ? '✔ colle à ton style' : af >= 0.2 ? '≈ style partiel' : '✘ peu adaptée à ton style';
+  return `🛡️ Butin Set : ${gearName(it)} · ${GSTYN[G.sty]} · ${fit}. Bonus de panoplie (2 à 8 pièces) : touche le slot sur la fiche pour les lire.`;
+}

@@ -1,0 +1,423 @@
+// ================== JEU ==================
+const $ = q => document.querySelector(q);
+const ovEl = $('#ov'), ovc = $('#ovc');
+const hint = $('#hint'), skipBtn = $('#skip'), apStopB = $('#apstop'), apAllB = $('#apall'), stableEl = $('#stable'), tkEl = $('#tk'), tabsEl = $('#tabs'), bodyEl = $('#tabbody'), toastEl = $('#toast');
+const FIGHTS = 6, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
+// REMISE À ZÉRO À DISTANCE : pour faire repartir tous les joueurs de zéro, augmente RESET_EPOCH de 1 puis publie. À sa prochaine ouverture sur cette version, chaque appareil dont la sauvegarde porte un numéro plus bas la met de côté (clé « -avant-reset ») et démarre une partie neuve ; les anciens codes de sauvegarde sont refusés. 0 = aucune remise à zéro.
+const RESET_EPOCH = 0;
+// Recharge des combats : un combat revient toutes les 2 heures (1 h 30 avec Régénération), jusqu'au maximum.
+const regenH = b => b.sk.includes('regen') ? UPG.regen[lvOf(b, 'regen') - 1] : 2;
+function tickFights(now = Date.now()){
+  let ch = false;
+  for (const b of st.roster) {
+    const mx = maxF(b), ms = regenH(b)*3600e3;
+    if (b.noRg > now) { if (b.fights < mx && b.ft !== b.noRg - (b.ftp || 0)) { b.ft = b.noRg - (b.ftp || 0); ch = true; } continue; }
+    if (b.noRg) { b.noRg = 0; b.ftp = 0; ch = true; }
+    if (b.fights >= mx) { if (b.ft) { b.ft = null; ch = true; } continue; }
+    if (!b.ft) { b.ft = now; ch = true; continue; }
+    while (b.fights < mx && now - b.ft >= ms) { b.fights++; b.ft += ms; ch = true; }
+    if (b.fights >= mx) b.ft = null;
+  }
+  return ch;
+}
+const nextMs = b => b.ft && b.fights < maxF(b) ? Math.max(0, b.ft + regenH(b)*3600e3 - Date.now()) : 0;
+function dur(ms){ const m = Math.ceil(ms/60000), h = Math.floor(m/60); return h ? `${h}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}` : `${m}\u00a0min`; }
+// temps avant que tous les jetons de l'écurie soient pleins (le plafond reste FIGHTS + Régénération + Dortoir)
+function fullMs(){ let m = 0; for (const b of st.roster) { const mx = maxF(b); if (b.fights < mx) m = Math.max(m, nextMs(b) + (mx - b.fights - 1)*regenH(b)*3600e3); } return m; }
+function seasonLine(){
+  if (!st.season) return ''; seasonRoll(); const SE = st.season, nxt = seat().find(t => SE.pts < t[0]), cur = seat().filter(t => SE.pts >= t[0]).pop(), endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
+  return `<span class="tmrs" title="Les points de saison se gagnent en jouant ; la Renommée du palier est versée à la fin de la semaine.">🌟 Saison : <b>${SE.pts}</b> pts · ${nxt ? `prochain palier ${nxt[1]} à ${nxt[0]} pts` : `palier max (${cur[1]})`} · encore ${endIn} j</span>`;
+}
+function homeBand(){ const t = fullMs() ? tomorrowHtml() : '', se = seasonLine(); if (!t) return se ? `<p class="small tmr">${se}</p>` : ''; return se ? t.replace('</p>', `<br>${se}</p>`) : t; }
+function tomorrowHtml(){
+  const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
+  const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
+  return `<p class="small tmr">🌙 ${none && first ? `Prochain jeton dans <b>${dur(first)}</b> · ` : ''}${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>${none ? '<p class="small dim tmr">Plus de jeton : crée un autre cogneur ou fais un Défi (+1 jeton).</p>' : ''}`;
+}
+const cdTxt = (b, i) => b.fights < maxF(b) ? `<span data-cd="${i}">${dur(nextMs(b))}</span>` : '';
+// places par race : 5 au maximum ; les humains en ont 1 au départ, puis 2 et 3 dès le premier jour, 4 et 5 les jours suivants
+const SLOTL = [[1, 1], [2, 2], [4, 3], [6, 4], [8, 5]];
+// places par race : les humains gardent la progression ci-dessus ; chaque autre race a RQ places (une équipe complète), ouvertes une par une
+// entre son déblocage et celui de la race suivante (la dernière place la veille du déblocage suivant)
+const RQ = 5, rcLv = () => Object.values(RACES).filter(r => r.ready && r.lvl > 1).map(r => r.lvl).sort((a, b) => a - b);
+function raceSlotsAt(k, L){
+  if (k === 'humain') return SLOTL.filter(x => L >= x[0]).at(-1)[1];
+  const r = RACES[k]; if (!r || !r.ready || L < r.lvl) return 0;
+  const nx = rcLv().find(v => v > r.lvl), end = nx ? nx - 1 : r.lvl + 8; let n = 0;
+  for (let j = 0; j < RQ; j++) if (L >= r.lvl + Math.round(j*(end - r.lvl)/(RQ - 1))) n++;
+  return n;
+}
+const slotRaces = () => ['humain'].concat(RIVR());
+const raceCount = k => st.roster.filter(x => raceOf(x) === k).length;
+const raceSlots = k => st.test ? SLOTS : raceSlotsAt(k, tLv());
+const raceFree = k => Math.max(0, raceSlots(k) - raceCount(k));
+const slots = () => st.test ? SLOTS : slotRaces().reduce((a, k) => a + raceSlots(k), 0);
+const freeSlots = () => st.test ? Math.max(0, SLOTS - st.roster.length) : slotRaces().reduce((a, k) => a + raceFree(k), 0);
+const nextSlot = () => { const L = tLv(); let best = null; for (const k of Object.keys(RACES)) { if (!RACES[k].ready) continue; for (let v = L + 1; v <= L + 60; v++) if (raceSlotsAt(k, v) > raceSlotsAt(k, L)) { if (!best || v < best[0]) best = [v, k]; break; } } return best; };
+const canCreate = () => freeSlots() > 0;
+const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
+const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} places)` : `${st.roster.length}/${slots()}`;
+const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0) + domLv('dor');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
+let st = fresh(), cur = 0, busy = false, demo = 0, baseSpeed = 2.5, tab = 'combat', special = null, LOG = [], tourOn = false;
+const TABS = [['combat','Arène'],['fiche','Fiche']];
+const PROT = 5; // pas de retraite avant ce niveau
+const RETN = 4; // défaites d'affilée qui envoient à la retraite
+const retZ = b => false; // la retraite forcée n'existe plus : on se réincarne (ou on supprime son cogneur)
+const DEV = () => /^#dev$/i.test(location.hash); // mode développeur : combats, maître et annulation illimités
+const gx = (f, m, w) => f && f.look && f.look.fem ? w : m;
+const SEAP = { wins:1, tourW:5, dun:1, quests:2 }, SEAB = [[40, '🥉 Bronze', 50], [100, '🥈 Argent', 150], [180, '🥇 Or', 400]]; // points de saison PAR COGNEUR de l'écurie, paliers (points, nom, Renommée)
+const seat = () => { const n = Math.max(1, st.roster.length), k = Math.max(1, tLv()**2/10); return SEAB.map(t => [t[0]*n, t[1], Math.round(t[2]*k)]); }; // seuils proportionnels à l'écurie, récompense proportionnelle au niveau d'entraîneur
+const wkKey = (d = new Date()) => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+function seasonRoll(){ // nouvelle semaine : on verse la récompense du palier atteint et on repart de zéro
+  const w = wkKey(); if (!st.season) { st.season = { wk:w, pts:0, hist:[] }; return; } if (st.season.wk === w) return;
+  const S = st.season, tier = seat().filter(t => S.pts >= t[0]).pop();
+  if (tier) { addRen(tier[2], 'saison ' + tier[1]); S.hist = [{ wk:S.wk, pts:S.pts, t:tier[1], r:tier[2] }].concat(S.hist || []).slice(0, 8); st.seasonMsg = `Saison terminée : ${tier[1]} (${S.pts} pts) · +${tier[2]} Renommée`; }
+  else if (S.pts) { S.hist = [{ wk:S.wk, pts:S.pts, t:'', r:0 }].concat(S.hist || []).slice(0, 8); st.seasonMsg = `Saison terminée avec ${S.pts} pts : le palier Bronze demande ${seat()[0][0]} pts.`; }
+  st.season = { wk:w, pts:0, hist:S.hist || [] }; if (st.seasonMsg) setTimeout(() => toast(st.seasonMsg), 1200);
+}
+const stat = (k, v = 1) => { st.stats[k] = (st.stats[k] || 0) + v; if (SEAP[k] && st.season) st.season.pts += SEAP[k] * v; chapCheck(); };
+// ---------- Chapitres de carrière : des objectifs par paliers, avec une récompense à chaque chapitre ----------
+const bestLvl = () => Math.max(1, ...st.roster.map(x => Math.max(x.best || 0, x.lvl || 0)), ...st.pantheon.map(x => Math.max(x.best || 0, x.lvl || 0)));
+const CHAP = [
+  { n:'Premiers pas', t:'Tu montes ton écurie.', ren:100, o:[['Un cogneur de niveau 5', () => bestLvl(), 5], ['Gagner 20 combats', () => st.stats.wins || 0, 20], ['Jouer un tournoi', () => st.stats.tours || 0, 1]] },
+  { n:'Le circuit', t:'Les tournois t’ouvrent leurs portes.', ren:300, o:[['Un cogneur de niveau 10', () => bestLvl(), 10], ['Gagner un tournoi', () => st.stats.tourW || 0, 1], ['Vaincre un rival juré', () => st.jv || 0, 1]] },
+  { n:'Les lauriers', t:'Ton nom commence à circuler.', ren:600, o:[['3 cogneurs passés niveau 10', () => st.stats.n10 || 0, 3], ['Gagner 150 combats', () => st.stats.wins || 0, 150], ['Gagner 5 tournois', () => st.stats.tourW || 0, 5]] },
+  { n:'La grande écurie', t:'On vient de loin pour t’affronter.', ren:1200, o:[['Un cogneur de niveau 25', () => bestLvl(), 25], ['Vaincre 3 rivaux jurés', () => st.jv || 0, 3], ['15 succès débloqués', () => Object.keys(st.ach || {}).length, 15]] },
+  { n:'Légende', t:'L’écurie entre dans l’histoire.', ren:2500, o:[['Un cogneur de niveau 40', () => bestLvl(), 40], ['Vaincre 6 rivaux jurés', () => st.jv || 0, 6], ['Champion du mois ou vainqueur du vieux maître', () => (st.stats.champs || 0) + (st.stats.boss || 0), 1]] },
+  { n:'Au-delà des murs', t:'Tes cogneurs renaissent plus forts.', ren:4000, o:[['Un cogneur de niveau 50', () => bestLvl(), 50], ['Une réincarnation', () => Math.max(0, ...st.roster.map(x => x.rc || 0), ...st.pantheon.map(x => x.rc || 0)), 1], ['Atteindre l’étage 5 de la Tour', () => Math.max(0, ...st.roster.map(twBest), ...st.pantheon.map(twBest)), 5]] },
+  { n:'Les tombeurs', t:'Les géants tombent devant ton écurie.', ren:8000, o:[['Terrasser un boss du monde', () => st.roster.reduce((a, x) => a + (x.wb || 0), 0) + (st.stats.wbossW || 0), 1], ['Vaincre le premier boss de la Tour', () => Math.max(0, ...st.roster.map(x => (x.tw && x.tw.boss) || 0), ...st.pantheon.map(x => (x.tw && x.tw.boss) || 0)), 1], ['Un cogneur de niveau 75', () => bestLvl(), 75]] },
+  { n:'Le panthéon vivant', t:'Un cogneur quitte l’arène en légende.', ren:15000, o:[['Un cogneur de niveau 100', () => bestLvl(), 100], ['Une Apothéose', () => (st.par && st.par.n) || 0, 1], ['Atteindre l’étage 10 de la Tour', () => Math.max(0, ...st.roster.map(twBest), ...st.pantheon.map(twBest)), 10]] },
+];
+const chapDone = () => Object.keys(st.chap || {}).length;
+let chapBusy = false;
+function chapCheck(){
+  if (chapBusy || !st || !st.roster) return; chapBusy = true;
+  try { CHAP.forEach((c, i) => { if (!(st.chap || {})[i] && c.o.every(([, cur, g]) => cur() >= g)) { (st.chap ||= {})[i] = today(); addRen(c.ren, `chapitre ${c.n}`); achNew.push(`📖 Chapitre terminé : ${c.n} (+${c.ren} Renommée, +2 points de Domaine)`); } }); }
+  finally { chapBusy = false; }
+}
+// ---------- Renommée : le niveau de l'entraîneur (le joueur) ----------
+// Chaque combat rapporte selon le NIVEAU du cogneur qui combat : supprimer et recréer des débutants ne paie pas.
+const RNEED = n => Math.round(20*n + 2.5*n**3); // Renommée pour passer du niveau n au niveau n + 1 (plus de cogneurs = plus de Renommée : la courbe monte vite)
+const RNEED1 = n => 40*n + 4*n*n; // ancienne courbe
+// conversion d'une Renommée de l'ancienne courbe : même niveau, même avancement dans le niveau
+const renConv = t => { let n = 1; while (n < 99 && t >= RNEED1(n)) { t -= RNEED1(n); n++; } let v = 0; for (let k = 1; k < n; k++) v += RNEED(k); return Math.round(v + t/RNEED1(n)*RNEED(n)); };
+function renLv(t = st.ren || 0){ let n = 1; while (n < 99 && t >= RNEED(n)) { t -= RNEED(n); n++; } return { n, into:Math.floor(t), need:RNEED(n) }; }
+const tLv = () => renLv().n;
+const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
+  [2, 'titre', 'Titre d’écurie', 'Ton écurie porte un titre, qui grandit avec ton niveau.'],
+  [3, 'cand4', '4ᵉ candidat', 'À la création, 4 tirages au choix au lieu de 3.'],
+  [4, 'nuit', 'Arène de nuit', 'Un décor de plus pour l’arène.'],
+  [3, 'spd3', 'Vitesse ×3', 'Le bouton de vitesse passe à ×3.'],
+  [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],
+  [4, 'spd4', 'Vitesse ×4', 'Le bouton de vitesse passe à ×4.'],
+  [5, 'auto5', 'Jouer les jetons', 'Un tap enchaîne tous les combats d’un cogneur, et « Tout enchaîner » les tournois.'],
+  [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau à choisir ensuite.'],
+  [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
+  [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
+  [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire.'],
+  [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
+  [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
+  [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
+  [1, 'donjons', 'Donjons', 'Six donjons (armes, compétences, sorts, animaux, équipements, ultimes), une clé par jour, par cogneur et par donjon : à la fin, un coffre de 2 cartes.'],
+  [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
+  [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
+  [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
+  [12, 'rr2', 'Plus d’adversaires', '« Autres adversaires » utilisable 2 fois par jour.'],
+  [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],
+  [15, 'champ', 'Championnat du mois', 'Le dernier jour du mois : 64 cogneurs, un titre de champion.'],
+  [20, 'boss', 'Défi du vieux maître', 'Le premier vendredi du mois, affronte le vieux maître en personne.'],
+  [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (4 points).'],
+  [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (5 points).'],
+  [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
+];
+for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place humaine`, `Tu peux avoir ${n} cogneurs humains en même temps (5 places au maximum par race).`]);
+for (const [k, r] of Object.entries(RACES)) if (k !== 'humain' && r.ready) UNL.push([r.lvl, 'race_' + k, `Race : ${r.n}`, `${r.i} Nouvelle race : ${r.d.replace(/\.?$/, '.')} Cartes et sorts propres.`]);
+UNL.sort((a, b) => a[0] - b[0]);
+const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
+// ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
+const DOM = [
+  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
+  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
+  { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
+  { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
+  { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent au niveau 3 au lieu de 2.', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
+  { k:'inf', ac:'#ff7a9a', i:'🩹', n:'Infirmerie', d:['Dans les donjons, tu récupères +5 % de PV entre deux salles.', '+10 % de PV entre deux salles.', '+15 % de PV entre deux salles.', '+20 % de PV entre deux salles.', '+25 % de PV entre deux salles.'] },
+  { k:'tro', ac:'#e8c14a', i:'🏆', n:'Salle des trophées', d:['+6 % de Renommée gagnée.', '+12 % de Renommée gagnée.', '+18 % de Renommée gagnée.', '+24 % de Renommée gagnée.', '+30 % de Renommée gagnée.'] },
+  { k:'san', ac:'#9ad7ff', i:'✨', n:'Sanctuaire', d:['À la réincarnation, ton cogneur garde 1 carte (la plus rare).', 'Tu choisis la carte gardée parmi les 3 plus rares.', 'La carte gardée conserve son premier rang d’évolution.', 'Ton familier principal garde son niveau et ses rangs d’évolution.', '+50 % d’XP jusqu’au niveau 20 de la nouvelle vie.'] },
+];
+const domCost = n => n; // niveau n : n points (1, 2, 3…)
+const domMax = () => unl('dom5') ? 5 : unl('dom4') ? 4 : 3; // tous les bâtiments ont le même nombre de niveaux (5)
+const domMaxOf = d => domMax();
+const domLv = k => (unl('domaine') && st.dom && st.dom[k]) || 0;
+const DOMCD = 24*3600*1000; // délai entre deux « tout reprendre » : on ne jongle pas avec les points d'un bâtiment à l'autre
+const domResetWait = () => { const left = (st.domRs || 0) + DOMCD - Date.now(); if (st.test || left <= 0) return ''; const m = Math.ceil(left/60000); return m >= 60 ? `${Math.floor(m/60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const domSpent = () => DOM.reduce((a, d) => { let c = 0; for (let n = 1; n <= ((st.dom && st.dom[d.k]) || 0); n++) c += domCost(n); return a + c; }, 0);
+const domTot = () => Math.max(0, tLv() - 4) + 2*chapDone();
+const domPts = () => domTot() - domSpent();
+const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMaxOf(d) && domPts() >= domCost(l + 1); });
+const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id = wpick(minT, race); if (test(id)) return id; } return null; };
+// garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
+for (const [k, n] of [['equipe', 3], ['melee', 5], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
+const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
+// ---------- Mondes : chaque race débloquée devient aussi une race d'adversaires ----------
+const RIVR = () => Object.keys(RACES).filter(k => k !== 'humain' && RACES[k].ready && unl('race_' + k)).sort((a, b) => RACES[a].lvl - RACES[b].lvl);
+const WCOL = { robot:'#6fd3ff', squelette:'#c8b8ff', orc:'#8fd16a', golem:'#d9a566', elem:'#b48aff' };
+const wd = () => st.wd || (st.wd = {});
+function rivalRace(){ const L = RIVR(); return L.length && rnd() < Math.min(0.5, 0.2 + 0.05*L.length) ? pick(L) : undefined; } // 25 % avec une race, jusqu'à 45 % avec cinq
+const rcName = (k, pl) => RACES[k].n + (pl ? 's' : '');
+function raceIntro(foe, k){ // première rencontre avec un adversaire d'une race : ce qui le distingue
+  return new Promise(res => { const R = RACES[k]; let done = false, c = WCOL[k] || '#f2b33d'; const fin = v => { if (done) return; done = true; closeOv(); res(v); };
+    openOv(`<div class="rintro" style="--wc:${c}"><span class="rik">NOUVEAU PEUPLE</span><div class="rii" aria-hidden="true">${R.i}</div><h2 id="ovt">Premier ${esc(R.n)} !</h2>
+      <p class="msg"><b>${esc(foe.name)}</b> est un ${esc(R.n)}. ${esc(R.d)}</p>
+      <ul class="rul">${(R.good || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${(R.bad || []).length ? `<p class="small dim rbad">Point faible : ${esc(R.bad[0].replace(/^\S+\s/, ''))}</p>` : ''}
+      <div class="row vbtns"><button class="go" type="button" id="rgo" data-autofocus>⚔ Combattre</button><button type="button" id="rno">Plus tard</button></div></div>`, { esc:() => fin(false) });
+    ovc.querySelector('#rgo').addEventListener('click', () => fin(true)); ovc.querySelector('#rno').addEventListener('click', () => fin(false)); });
+}
+let worldOn = false, wTm = 0;
+function worldSoon(){ if (!wTm) wTm = setTimeout(() => { wTm = 0; worldCheck(); }, 900); }
+function worldCheck(){
+  if (worldOn || busy || tourOn || !ovEl.hidden || special || st.test || !st.roster.length) return;
+  const un = RIVR().filter(k => !wd()['w_' + k]); if (!un.length) return;
+  const k = un.at(-1); for (const q of un) wd()['w_' + q] = 1; save(); worldIntro(k);
+}
+function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
+  worldOn = true; const R = RACES[k], c = WCOL[k] || '#f2b33d', el = document.createElement('div'); el.className = 'world'; el.style.setProperty('--wc', c);
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Nouveau monde : ${R.n}`);
+  el.innerHTML = `<div class="wrays" aria-hidden="true"></div>${Array.from({ length:16 }, (_, i) => `<i class="wsp" aria-hidden="true" style="left:${(i*37 + 11) % 100}%;animation-delay:${(i*0.23) % 2.4}s;font-size:${10 + (i*7) % 14}px">✦</i>`).join('')}
+    <div class="wbox"><span class="wk">UN NOUVEAU MONDE S’OUVRE</span><div class="wi" aria-hidden="true">${R.i}</div><h2 class="wn">${esc(R.n)}</h2><p class="wd">${esc(R.d)}</p>
+    <ul class="wl"><li>🧬 Nouvelle race à la création d’un cogneur</li><li>⚔️ Des ${esc(rcName(k, 1))} dans tes combats</li>${(R.good || [])[3] || (R.good || [])[0] ? `<li>${esc((R.good[3] || R.good[0]))}</li>` : ''}</ul>
+    <button type="button" class="go wgo">Découvrir</button></div>`;
+  document.body.appendChild(el); BG().forEach(x => { x.inert = true; }); sfx('rare'); setTimeout(() => sfx('level'), 450);
+  const close = () => { if (!el.isConnected) return; BG().forEach(x => { x.inert = !ovEl.hidden; }); el.classList.add('out'); document.removeEventListener('keydown', onk, true); setTimeout(() => { el.remove(); worldOn = false; refresh(); }, 350); };
+  const onk = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onk, true); const bt = el.querySelector('.wgo'); bt.addEventListener('click', close); bt.focus({ preventScroll:true });
+}
+// réglages « automatiques » : sans effet tant que la fonction n'est pas débloquée
+let apSkipAll = false; // « Passer la série » : les combats restants se jouent sans animation
+const aSkip = () => apSkipAll, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
+// vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
+const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : 2; // ×2 dès le départ
+const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd : 1);
+const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" class="lkb" data-lk="${L}" aria-label="${lbl}, se débloque au niveau ${L} d’entraîneur">🔒 ${lbl} · niv. ${L}</button>`; };
+const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
+const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];
+const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], [80, 1500], [100, 2500]];
+const parRk = id => (st.par && st.par.buy && st.par.buy[id]) || 0;
+let renLog = [], renUps = [];
+function syncM(){ const m = unl('maitre'); if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); for (const x of st.roster || []) delete x.pwS; } }
+function addRen(v, why){
+  v = Math.round(v*(1 + 0.06*domLv('tro') + 0.05*parRk('ren'))); if (!(v > 0)) return 0;
+  const n0 = tLv(); st.ren = (st.ren || 0) + v; renLog.push([v, why]);
+  for (let n = n0 + 1, n1 = tLv(); n <= n1; n++) renUps.push(n);
+  syncM(); return v;
+}
+// victoire : le niveau du cogneur (×1,5 contre plus fort) ; défaite : la moitié
+const fightRen = (lvl, win, stronger) => Math.round((win ? lvl : Math.ceil(lvl/2))*(win && stronger ? 1.5 : 1));
+function milestones(b){ queueMicrotask(chapCheck); for (const [L, v] of MILE) if (b.lvl >= L && (b.rm || 0) < L) { b.rm = L; addRen(v, `${b.name} atteint le niveau ${L}`); if (L === 10) stat('n10'); } }
+// Gain d'XP hors combat classé (tournois, vieux maître)
+// XP de tournoi : une part de ce qu'il faut pour le prochain niveau (un trophée garde sa valeur à tout niveau)
+const lvXp = (b, f) => Math.max(1, Math.round(xpBase(b.lvl)*f)); // les récompenses d'XP (tournois, donjons) restent calées sur l'ancien coût : elles pèsent donc moins quand le niveau coûte plus
+const LVMAX = 100; // plafond de niveau d'un cogneur
+function giveXp(b, n){
+  if (b.lvl >= LVMAX) { b.xp = 0; giveXp.last = 0; return 0; }
+  n = Math.round(n*xpMul(b)); giveXp.last = n; // XP croissante par réincarnation et Sanctuaire ; giveXp.last = XP réellement gagnée (pour l'affichage)
+  b.xp += n; let ups = 0; const lv0 = b.lvl;
+  while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
+  if (b.lvl >= LVMAX) b.xp = 0;
+  if (ups) {
+    lvGrow(b, lv0);
+    if (b.lvl >= PROT && b.lvl - ups < PROT) b.streak = 0;
+    b.best = Math.max(b.best || 1, b.lvl); milestones(b);
+    if (b.pending) b.lvq = (b.lvq || 0) + ups; else { b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; }
+    b.rivals = rivalsFor(b);
+  }
+  return ups;
+}
+// Parties déjà commencées : on crédite ce qui a déjà été joué (estimation prudente)
+function renMigrate(){ renMigrate0(); if (st.rc !== 2) { st.ren = renConv(st.ren || 0); st.rc = 2; } }
+function renMigrate0(){
+  if (st.ren != null) return;
+  let t = 0, n10 = 0;
+  for (const b of [...st.roster, ...st.pantheon]) {
+    const best = Math.max(b.best || 1, b.lvl || 1);
+    for (let l = 1; l < best; l++) t += Math.round(l*(l + 2)/2);
+    for (const [L, v] of MILE) if (best >= L) { t += v; b.rm = L; }
+    if (best >= 10) n10++;
+  }
+  for (const h of st.pantheon) t += Math.max(h.best || 1, h.lvl || 1)*5;
+  for (const k of Object.keys(st.ach)) { const a = ACH.find(x => x[0] === k); if (a) t += ACHR[a[3]]; }
+  for (const b of [...st.roster, ...st.pantheon]) for (const id of b.sk || []) if (SK[id] && !st.got[id]) st.got[id] = b.date || today();
+  for (const l of st.legacy) for (const id of l.sk || []) if (SK[id] && !st.got[id]) st.got[id] = today();
+  st.ren = t; st.stats.n10 = Math.max(st.stats.n10 || 0, n10);
+}
+const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d; };
+// pas d'adversaire à 2 niveaux de moins : il ne rapporterait aucune XP
+// Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
+// Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
+// sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
+const RIV_LV = [-1, 0, 0, 1, 1, 2], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3];
+function quickP(b, r, n){
+  const orig = Math.random; let w = 0;
+  try { for (let k = 0; k < n; k++) { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } }
+  finally { Math.random = orig; }
+  return w/n;
+}
+function scaleRival(base, m){
+  const r = JSON.parse(JSON.stringify(base));
+  for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(base[k]*m));
+  r.mag = Math.max(0, Math.round((base.mag == null ? base.str : base.mag)*m));
+  r.hp = Math.max(20, Math.round(base.hp*m)); return r;
+}
+const CAL = { hi:8, it:7, tol:0.1, wUp:0.6, wDn:0.6, refHi:8, refD:0.4, refS:-0.25 }; // calibrage des rivaux : plafond de l'échelle (hi), itérations, part de la force « sur mesure » dans le mélange (wUp : quand le cogneur dépasse la courbe de référence, wDn : quand il est en dessous) ; refHi : plafond de l'échelle de la courbe de référence ; refD : on vise refD chances de moins contre les cogneurs de référence (refS s'y ajoute linéairement du niveau 40 au niveau 70) : la courbe monte, les rivaux ne sont plus inférieurs aux cogneurs ordinaires. Mesuré : cogneur moyen ≈ 57 % de victoires, optimisé 65 à 73 %, du niveau 30 au 90
+function calibrate(b, r, target){
+  let best = r, bd = Math.abs(quickP(b, r, 16) - target), lo = 0.5, hi = CAL.hi;
+  for (let it = 0; it < CAL.it && bd > CAL.tol; it++) {
+    const m = CAL.hi > 2 ? Math.sqrt(lo*hi) : (lo + hi)/2, c = scaleRival(r, m), q = quickP(b, c, 16), d = Math.abs(q - target);
+    if (d < bd) { bd = d; best = c; }
+    if (q > target) lo = m; else hi = m;
+  }
+  return best;
+}
+const RIV_JURE = 0.6; // chances visées contre le rival juré (jamais une victoire acquise)
+const JURE_WINS = 3; // victoires pour le vaincre pour de bon
+function jureFor(b){
+  if (!b.rj || !b.rj.f) b.rj = { f:makeRival(b.lvl + 1), w:0, l:0 };
+  const f = b.rj.f;
+  while (f.lvl < b.lvl + 1) { f.lvl++; const c = levelChoices(f, 2), sk = c.filter(o => o.t === 'sk' || o.t === 'up'); apply(f, sk.length && rnd() < 0.7 ? pick(sk) : pick(c)); }
+  f.hpNow = undefined;
+  return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
+}
+// « Qui envoyer ? » : le style de l'adversaire et ce qui change par rapport à ton cogneur
+function foeKind(r){
+  const w = r.sk.filter(isWpn).length, p = r.sk.filter(isPet).length, m = r.sk.filter(id => SK[id] && SK[id].k === 'Sort').length;
+  return p >= 2 && p >= w && p >= m ? '🐾 Dresseur' : m >= 2 && m >= w ? '🔮 Mage' : w >= 2 ? '⚔️ Guerrier' : '🥊 Bagarreur';
+}
+// stats d'un adversaire d'un coup d'œil : rouge = plus fort que ton cogneur, vert = plus faible
+function statLine(r, b){
+  const E = eff(r), M = b ? eff(b) : null;
+  return `<div class="rst" aria-hidden="true">${[['hp', '❤️'], ['str', '💪'], ['agi', '🐟'], ['spd', '👟'], ['mag', '🔮']].map(([k, i]) => { const v = Math.round(E[k] || 0), m = M ? M[k] || 0 : 0; return `<span class="${!M ? '' : v > m*1.1 + 1 ? 'hi' : v < m*0.9 - 1 ? 'lo' : ''}" title="${STATN[k]}${M ? ` : toi ${Math.round(m)}` : ''}">${i} ${v}</span>`; }).join('')}</div>`;
+}
+function matchNote(b, r){
+  const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'plus de Force', 'moins de Force'], ['mag', 'plus de Magie', 'moins de Magie'], ['hp', 'plus résistant', 'plus fragile']];
+  let best = null, bd = 0;
+  for (const [k, up, dn] of T) { const d = (B[k] - A[k])/Math.max(1, A[k]); if (Math.abs(d) > Math.abs(bd)) { bd = d; best = d > 0 ? up : dn; } }
+  return Math.abs(bd) < 0.12 ? 'à ta mesure' : best + ' que toi';
+}
+// couleur du niveau d'un adversaire selon l'écart avec le cogneur : vert = plus faible, or = égal, orange puis rouge = plus fort
+const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
+const lvTt = (d, l) => `Niveau ${l} : ${d === 0 ? 'le tien' : d > 0 ? `${d} niveau${d > 1 ? 'x' : ''} de plus que toi` : `${-d} niveau${-d > 1 ? 'x' : ''} de moins que toi`}`;
+function rivalsFor(b){
+  const refs = refMates(b.lvl), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace(), b.rc || 0); // la race la plus récente est proposée au moins une fois
+    return blendRival(calibrateRef(refs, r0, Math.max(0.05, RIV_P[i] - (CAL.refD + CAL.refS*clamp((b.lvl - 40)/30, 0, 1))*calRamp(b))), calibrate(b, r0, RIV_P[i]), calRamp(b)); });
+  // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
+  for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
+  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
+  return L;
+}
+// Évolutions d'armes : un objet resté dans un coffre (ancienne sauvegarde) est déverrouillé dans l'arbre à sa rareté et son niveau d'objet, sans perte ; les évolutions déjà portées sont inscrites au codex. Appelé à chaque chargement.
+function evMigrate(b){
+  const okK = k => SK[k] && SK[k].evo && SK[k].dmg && !SK[k].dup;
+  if (b.evu) { const x = {}; if (typeof b.evu === 'object' && !Array.isArray(b.evu)) for (const k of Object.keys(b.evu)) { const v = b.evu[k]; if (okK(k) && v && Number.isFinite(+v.q) && Number.isFinite(+v.l)) x[k] = { q:clamp(Math.round(+v.q), 0, 4), l:clamp(Math.round(+v.l), 1, 999) }; } if (Object.keys(x).length) b.evu = x; else delete b.evu; }
+  if (b.evp) { const x = {}; if (typeof b.evp === 'object' && !Array.isArray(b.evp)) for (const k of Object.keys(b.evp)) { const v = b.evp[k]; if (okK(k) && v && typeof v === 'object') x[k] = { lv:clamp(Math.round(+v.lv) || 1, 1, 99), wx:Math.max(0, Math.round(+v.wx) || 0), pu:Number.isFinite(+v.pu) && v.pu != null ? +v.pu : undefined }; } if (Object.keys(x).length) b.evp = x; else delete b.evp; }
+  for (const k of ['lt', 'lp']) if (Array.isArray(b[k])) b[k] = b[k].filter(d => { if (!d || d.t !== 'w' || !d.e || !okK(wDup(d.e.id))) return true; const e = d.e, key = wDup(e.id);
+    evUnlock(b, key, clamp(Math.round(+e.q) || 1, 0, 4), Math.max(1, Math.round(+e.l) || b.lvl || 1));
+    if ((e.lv || 1) > 1 || e.wx || e.pu != null) { const cur = (b.evp && b.evp[key]) || {}; if (!((cur.lv || 1) >= (e.lv || 1))) b.evp = Object.assign({}, b.evp, { [key]:{ lv:e.lv || 1, wx:e.wx || 0, pu:e.pu } }); }
+    return false; });
+  if (b.sk) for (const a of b.sk) if (okK(wDup(a))) evUnlock(b, a, weQ(b, a), wIl(b, a));
+}
+function prep(b){
+  if (isArc(b) && !b.sk.includes('e_orbe')) b.sk.unshift('e_orbe');
+  if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
+  b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
+  if (b.pending && !Array.isArray(b.pending)) b.pending = null;
+  evMigrate(b);
+  for (const k of ['lt', 'lp']) if (b[k] != null) { b[k] = Array.isArray(b[k]) ? b[k].filter(lootValid).slice(0, LOOTMAX) : []; for (const d of b[k]) if (d.t === 'g') gearClean(d.it); if (!b[k].length) delete b[k]; }
+  if (b.sh != null) { b.sh = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; if (!b.sh) delete b.sh; }
+  if (b.lp) lootPump(b); // un objet en attente entre dès qu'il y a de la place
+  if (b.gf != null && (typeof b.gf !== 'object' || Array.isArray(b.gf))) delete b.gf;
+  // sauvegardes d'avant la refonte : des cartes d'arme, d'équipement ou de statistique en attente sont retirées et retirées au sort (plus de telles cartes pour l'écurie)
+  { const oldCard = o => o.t === 'wq' || o.t === 'st' || o.t === 'st2' || o.t === 'gear' || (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep));
+    if (b.pending && (!b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || o.t === 'gear' || SK[o.id])) || (st.roster.includes(b) && b.pending.some(oldCard)))) { b.pending = levelChoices(b, st.cards); b.sage = null; } }
+  if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
+  if (b.ft != null && (!Number.isFinite(b.ft) || b.ft > Date.now() + regenH(b)*3600e3)) b.ft = Date.now();
+  if (!b.rivals || b.rivals.length < 6 || b.rivals.some(r => !r || !r.sk || r.lvl <= b.lvl - 2)) b.rivals = rivalsFor(b);
+  return b;
+}
+// MIGRATION v1.360 : le potentiel (usages cumulés) devient des blocs (0..3) ; niveau et XP en cours restent. On arrondit TOUJOURS au bloc supérieur : aucune stat n'est perdue (au pire quelques % de bonus).
+// Absent = objet entièrement développé : inchangé. Le niveau d'effet (b.lv) n'est jamais touché : un objet déjà au niveau 3 n'attend plus qu'un bloc, un objet au niveau 1 gardera son niveau 1 jusqu'au prochain palier.
+const blkOld = (id, u) => { if (u == null || !Number.isFinite(+u)) return undefined; const need = isWpn(id) ? 200 : isPet(id) ? 100 : 60; return +u <= 0 ? 0 : Math.min(BK, Math.ceil(3*Math.min(1, +u/need) - 1e-9)); };
+function blkMig(x){
+  if (x.bkv) return x;
+  const map = (o, bad) => { if (!o || typeof o !== 'object' || Array.isArray(o)) return o; const r = {}; for (const k of Object.keys(o)) { const v = blkOld(k, o[k]); if (v !== undefined) r[k] = v; } return r; };
+  const fix = f => { if (!f || typeof f !== 'object') return; let n = 0;
+    for (const k of ['wp', 'wsp']) if (f[k]) { f[k] = map(f[k]); n++; }
+    if (Array.isArray(f.kn)) for (const p of f.kn) if (p && p.pu != null) { const v = blkOld(p.id, p.pu); if (v === undefined) delete p.pu; else p.pu = v; }
+    for (const k of ['lt', 'lp']) if (Array.isArray(f[k])) for (const d of f[k]) if (d && d.t === 'w' && d.e && d.e.pu != null) { const v = blkOld(d.e.id, d.e.pu); if (v === undefined) delete d.e.pu; else d.e.pu = v; }
+    if (f.evp && typeof f.evp === 'object') for (const k of Object.keys(f.evp)) { const e = f.evp[k]; if (e && e.pu != null) { const v = blkOld(k, e.pu); if (v === undefined) delete e.pu; else e.pu = v; } }
+    if (f.inFight && f.inFight.A) fix(f.inFight.A); };
+  for (const f of x.roster || []) fix(f);
+  x.bkv = 1; return x;
+}
+// Réparation d'une sauvegarde incomplète : on garde ce qui est lisible, on complète le reste
+const gearValid = g => { if (!(!!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l))) return false; if (g.g != null) { const o = g.g; if (typeof o !== 'object' || Array.isArray(o) || !Object.keys(o).length || !Object.keys(o).every(k => GST5.includes(k) && Number.isFinite(+o[k]) && o[k] >= 1 && o[k] <= 100)) delete g.g, delete g.np; else g.np = clamp(Math.round(+g.np) || 1, 1, Object.keys(o).length); } return true; }; // pièce v2 : stats écrites dans la pièce (it.g) ; invalides, elles retombent sur l'ancien calcul
+function repair(x){
+  for (const k of ['roster','pantheon','legacy']) if (!Array.isArray(x[k])) x[k] = [];
+  for (const k of ['stats','tips','ach','combos','got']) if (!x[k] || typeof x[k] !== 'object' || Array.isArray(x[k])) x[k] = {};
+  if (x.ren != null && !(Number.isFinite(x.ren) && x.ren >= 0)) x.ren = null;
+  x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
+  for (const b of x.roster) {
+    { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');
+    for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
+    b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
+    if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
+    if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
+    if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
+    for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(isWpn(k) ? 10 : 3, n); }
+    b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); for (const fk of ['wx', 'wsl', 'wsx']) if (b[fk]) { const x2 = {}; for (const k of Object.keys(b[fk])) if (b.sk.includes(k) && Number(b[fk][k]) > 0) x2[k] = Math.round(b[fk][k]); if (Object.keys(x2).length) b[fk] = x2; else delete b[fk]; }
+    if (b.pfu) { const x2 = {}; if (typeof b.pfu === 'object' && !Array.isArray(b.pfu)) for (const k of Object.keys(b.pfu)) if (b.sk.includes(k) && isPet(k) && Array.isArray(b.pfu[k])) { const fu = b.pfu[k].filter(v => petForms(k) && petForms(k)[v]); if (fu.length) x2[k] = fu; } if (Object.keys(x2).length) b.pfu = x2; else delete b.pfu; }
+    if (b.pq) { const x2 = {}; if (typeof b.pq === 'object' && !Array.isArray(b.pq)) for (const k of Object.keys(b.pq)) if (b.sk.includes(k) && isPet(k) && Number.isFinite(+b.pq[k]) && b.pq[k] >= 0 && b.pq[k] <= 4) x2[k] = Math.round(b.pq[k]); if (Object.keys(x2).length) b.pq = x2; else delete b.pq; }
+    if (b.wl) { const x2 = {}; if (typeof b.wl === 'object' && !Array.isArray(b.wl)) for (const k of Object.keys(b.wl)) if (b.sk.includes(k) && isWpn(k) && Number(b.wl[k]) >= 1) x2[k] = Math.min(999, Math.round(b.wl[k])); if (Object.keys(x2).length) b.wl = x2; else delete b.wl; } // niveau d'objet des armes portées : manquant = suit le niveau du cogneur jusqu'à sa prochaine montée de niveau (aucune perte pour les anciennes sauvegardes)
+    for (const fk of ['wp', 'wsp']) if (b[fk]) { const x2 = {}; if (typeof b[fk] === 'object' && !Array.isArray(b[fk])) for (const k of Object.keys(b[fk])) if (b.sk.includes(k) && Number(b[fk][k]) >= 0) x2[k] = Math.min(999, Math.round(b[fk][k])); if (Object.keys(x2).length) b[fk] = x2; else delete b[fk]; }
+    if (b.we) { const w2 = {}; for (const k of Object.keys(b.we)) { const e = b.we[k]; if (b.sk.includes(k) && SK[k] && SK[k].evo && e && Number.isFinite(e.q)) w2[k] = { q:clamp(Math.round(e.q), 0, 4), r:clamp(Number.isFinite(e.r) ? e.r : 0.5, 0, 1) }; } b.we = Object.keys(w2).length ? w2 : undefined; if (!b.we) delete b.we; } b.rk = cleanRk(b.rk, b.sk); b.kn = cleanKn(b.kn, b.sk); if (b.ar != null) { b.ar = hasHands(b) ? cleanAr(b.ar, b.sk).filter(x => okRace(raceOf(b), x.id) || SK[x.id].dun) : []; if (!b.ar.length) delete b.ar; }
+    if (hasHands(b)) for (let g = 0; g < 20 && handsUsed(b) > 2; g++) { const w = weaponsEq(b).sort((x, y) => lvOf(b, x) - lvOf(b, y) || handsOf(x) - handsOf(y))[0]; if (!w) break; wStash(b, w); } // ancienne sauvegarde : trop d'armes pour deux mains, les moins hautes vont au râtelier
+    for (const f of ['imb', 'pimb']) { if (!b[f] || typeof b[f] !== 'object') { delete b[f]; continue; } for (const k of Object.keys(b[f])) { const v = b[f][k]; if (!b.sk.includes(k) || !v || !Object.hasOwn(ELEM, v.e)) delete b[f][k]; else { v.l = clamp(Math.round(v.l) || 1, 1, 3); v.sl = clamp(Math.round(v.sl) || 1, 1, 3); } } }
+    if (b.fus && typeof b.fus !== 'object') delete b.fus;
+    if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
+    for (const k of ['hist','fh','tHist','troC']) if (b[k] != null) b[k] = Array.isArray(b[k]) ? b[k].filter(e => k === 'troC' ? e != null : e && typeof e === 'object') : [];
+    if (b.lives != null && !Array.isArray(b.lives)) delete b.lives;
+    if (b.gear != null) { if (typeof b.gear !== 'object' || Array.isArray(b.gear)) b.gear = {}; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (!GSLOT[k] || !gearValid(g) || gtype(k) !== g.s) delete b.gear[k]; } }
+    if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
+  }
+  x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
+  const wClean = (a, n) => Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, pu:Number.isFinite(+w.pu) ? clamp(Math.round(+w.pu), 0, 999) : undefined, lk:w.lk ? 1 : undefined, u:w.u || '' })).slice(0, n) : [];
+  // MIGRATION v1.351 : UN coffre par cogneur (b.lt, armes ET pièces). Sac (b.lt), coffre d'armes (wch), armes en attente (wpd) fusionnent ; le coffre d'équipement de l'écurie (x.gear), le reliquaire/coffre commun d'armes (x.wpn, x.wpnPend) vont au PREMIER cogneur. Rien n'est perdu : la capacité n'est pas appliquée à la migration.
+  x.wpn = wClean([...(Array.isArray(x.wpn) ? x.wpn : []), ...(Array.isArray(x.wpnPend) ? x.wpnPend : [])], 5000); delete x.wpnPend; delete x.lootAuto;
+  for (const f of x.roster) {
+    const keep = Array.isArray(f.lt) ? f.lt.filter(d => d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && d.e))).map(d => d.t === 'w' ? { t:'w', e:wClean([d.e], 1)[0] } : d).filter(d => d.t === 'g' || d.e) : [];
+    const W = a => wClean(a, 5000).map(e => ({ t:'w', e }));
+    f.lt = [...keep, ...W(f.wch), ...W(f.wpd)]; delete f.wch; delete f.wpd; if (!f.lt.length) delete f.lt;
+  }
+  if (x.roster.length && ((x.gear && x.gear.length) || x.wpn.length)) { const f = x.roster[0]; f.lt = [...(f.lt || []), ...x.wpn.map(e => ({ t:'w', e })), ...x.gear.map(it => ({ t:'g', it:gearClean(it) }))]; x.gear = []; x.wpn = []; }
+  if (x.roster.length) { delete x.gear; delete x.wpn; }
+  x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
+  for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
+  for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
+  x.legacy = []; // héritage supprimé
+  x.tickets = Number.isFinite(x.tickets) ? clamp(Math.floor(x.tickets), 0, MAXT) : 1;
+  if (typeof x.day !== 'string') x.day = today();
+  if (x.cards !== 3) x.cards = 2;
+  blkMig(x);
+  return x;
+}
+let saveFail = false, loadWarn = '';
+const hasBak = () => { try { return !!localStorage.getItem(KEY + '-bak'); } catch (_) { return false; } };
+// Confirmation d'une action définitive : le bouton devient « Annuler », la confirmation apparaît plus bas, inactive ~0,7 s, annulée seule après 5 s
+function askSure(btn, label, run){
+  if (btn._ask) return btn._ask();
+  const t0 = btn.textContent, cf = document.createElement('button'); cf.type = 'button'; cf.className = 'danger sure'; cf.textContent = label; cf.disabled = true;
+  const T1 = setTimeout(() => { cf.disabled = false; }, 700), off = () => { clearTimeout(T1); clearTimeout(T2); cf.remove(); btn.textContent = t0; btn._ask = null; }, T2 = setTimeout(off, 5000);
+  btn._ask = off; cf.addEventListener('click', () => { if (cf.disabled) return; off(); run(); });
+  btn.textContent = 'Annuler'; btn.after(cf);
+}

@@ -1,0 +1,347 @@
+// ================== SIMULATION ==================
+// renfort apporté par un compagnon de soutien : nom du renfort et son effet (null si aucun à ce niveau)
+function petBuffOf(x, p){
+  const beh = PBEH[p.id] || p.id, T = [];
+  let n = '';
+  if (beh === 'biche' && p.lv >= 2) { const st = isArc(x.f) ? 'Magie' : 'Force'; T.push(`+${p.lv === 3 ? 2 : 1} ${st}`); if (p.lv === 3) T.push('+1 Agilité'); n = isArc(x.f) ? 'Souffle de magie' : 'Élan de vigueur'; }
+  if (p.id === 'chat') { if (p.lv === 3) T.push('+1 Agilité'); if (p.lv >= 2) T.push(`soigne ${p.lv === 3 ? 5 : 3} % de ta vie à chaque coup porté`); if (T.length) n = 'Griffes de soutien'; }
+  return T.length ? { n, t:T.join(' · ') } : null;
+}
+// Effets des techniques évoluées (E = outils du moteur en cours : burn, poison, hurt, addCh, base, pets)
+function techApply(E, a, d, id, r, o, te){
+  const af = te.af ? 1 : 0;
+  if (te.f === 'sism' && d.hp > 0) { if (!r.stun && rnd() < 0.25 + 0.15*af) { d.stun = true; r.stun = true; } E.pets(3 + 3*af); }
+  if (te.f === 'fant') a.ghost = 1 + af;
+  if (te.e && d.hp > 0) {
+    const l = 1 + (te.s ? 1 : 0) + (te.ap ? 1 : 0), s = te.s, m2 = 1 + 0.5*(l - 1); r.im = te.e;
+    if (!(o.sureFx || rnd() < Math.min(0.9, IMBP[te.e][l - 1]*(o.burst ? 1.4/o.burst : 1) + 0.15 + (id === 'bond' ? 0.15 : 0) + (te.e === 'eclair' && s === 'b' ? 0.2 : 0)))) return;
+    const bonus = v => { if (d.hp > 0) r.dmg = (r.dmg || 0) + E.hurt(d, v); };
+    if (te.e === 'eclair' && cold(d) && E.react) E.react(a, d, 'eclair', (r.dmg || 0) + E.base()*0.6); // Conduction
+    if (te.e === 'feu') { const was = d.burn > 0; E.burn(a, d, m2*(s === 'a' ? 1.6 : 1)); r.burn = true; if (s === 'b' && was) { bonus(E.base()*0.6); E.pets(3); } }
+    else if (te.e === 'poison') { E.poison(a, d, m2*(s === 'a' ? 1.4 : s === 'b' ? 1.2 : 1)); r.tox = true; if (s === 'a') E.pets(4); if (s === 'b' && d.t != null) d.t += 0.12; }
+    else if (te.e === 'givre') { const was = d.frozen; if (frz(d, a, E.react)) { r.frz = true; if (s === 'a') d.held = Math.max(d.held || 0, 1); } if (s === 'b') bonus(E.base()*(was ? 0.9 : 0.5)); }
+    else { if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } if (s === 'a') { E.pets(5); bonus(E.base()*0.35); } if (s === 'b') E.addCh(a, UCH.crit); }
+  }
+}
+function techApex(E, a, d, id, te, dmg){
+  if (!te || !te.ap || d.hp <= 0) return;
+  if (id === 'bond') { E.pets(7); E.hurt(d, E.base()*0.4); }
+  else if (id === 'ombre') { if (d.hp < d.max*0.2 && (d.burn > 0 || d.tox > 0 || d.frozen || d.stun)) E.hurt(d, d.hp); }
+  else if (id === 'bombe') { E.hurt(d, (dmg || 5)*0.6); E.pets(5); }
+}
+// ---------- Techniques d'arme : le coup de la main concernée, avec son effet (commun aux deux moteurs) ----------
+const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, fm = te.f && T[te.f] ? T[te.f] : null, k = te.af ? 1.5 : 1; return { te, dm:fm && fm.dm ? 1 + (fm.dm - 1)*k : 1, ef:fm && fm.ef ? 1 + (fm.ef - 1)*k : 1 }; };
+const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // une arme de la famille est en main (non volée)
+// Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
+// (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
+const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
+const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
+const wtPick = (a, d, pool) => { const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && wtReady(a, d, s, pool)); return L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; };
+const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
+const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[k]--; };
+// X : outils du moteur en cours { hit, poison, thru, U } ; renvoie [coup, coup d'apex ou null]
+function wtBlow(X, a, d, id, w){
+  const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
+  const blow = cm => {
+    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1); const o = { w2:true, tech:id }; let ex = false;
+    if (T.ef === 'pierce') { o.pierce = true; o.cb = 0.25*fef; a.ig = true; }
+    else if (T.ef === 'sure') { o.sure = true; o.cb = 0.3*fef; }
+    else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
+    else if (T.ef === 'bas') { o.sure = true; if (imm(d) || d.frozen) { m *= 2*fef; ex = true; } }
+    else if (T.ef === 'thru') a.ig = true;
+    const r = X.hit(a, d, m, w, o); a.ig = false; if (ex) r.ex = true;
+    if (r.r === 'hit' && d.hp > 0) {
+      if (T.ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(r.dmg*0.3*fef))); r.tox = r.bleed = true; } }
+      else if (T.ef === 'vuln') { d.vuln = 3; d.vulnV = Math.min(0.6, 0.25*fef); r.vuln = true; }
+      else if (T.ef === 'pois') { if (!immun(d, 'tox')) { X.poison(a, d, 1); d.toxD = Math.max(d.toxD, Math.round(r.dmg*0.3*fef)); r.tox = true; } }
+      else if (T.ef === 'stun') { if (!d.stun && !cold(d) && rnd() < Math.min(0.9, 0.5*fef)) { d.stun = true; r.stun = true; } }
+      else if (T.ef === 'weak') { d.wk2 = Math.max(0.5, 1 - 0.25*fef); d.wk2n = 4; r.wk = true; }
+      else if (T.ef === 'ghost') { a.ghost = Math.min(2, (a.ghost || 0) + Math.round(fef)); r.gh = true; }
+      else if (T.ef === 'thru') { r.al = X.thru(a, d, r.dmg*0.5*fef); r.thr2 = true; }
+      else if (T.ef === 'knock') { d.held = Math.max(d.held, Math.min(2, Math.round(fef))); d.frozen = false; r.held = true; }
+    }
+    return r; };
+  const r1 = blow(1); let r2 = null;
+  if (M.te.ap && d.hp > 0 && a.hp > 0) r2 = blow(0.5);
+  return [r1, r2];
+}
+const frz = (d, a, rx) => { if (d.fimm) return false; if (rx && a) rx(a, d, 'givre'); if (!d.frozen) d.cond = false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi ; sur une cible qui brûle : Choc thermique
+function simulate(A, B){
+  const F = [rAl(A), rAl(B)].map((f,i) => {
+    const s = eff(f);
+    return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
+      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
+      ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0,
+      pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = Math.round(petHp(f, id)*petMod(f, id).h) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id:SK[id].dup || id, uid:id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1))*petMod(f, id).d + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd + petSpdUp(s), lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
+  });
+  const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
+  let pend = [];
+  const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
+  const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
+  const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
+  const addCh = (x, v) => { if (x.ul && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
+  for (const x of F) {
+    if (both(x,'grizzly','colosse')) announce(x,'Force de la nature');
+    if (both(x,'chat','acro')) { for (const p of x.pets) if (p.id === 'chat') p.agi += 8; announce(x,'Agilité féline'); }
+    if (both(x,'chien','panthere')) { for (const p of x.pets) p.dmg *= 1.4; announce(x,'Meute'); }
+    if (all3(x, ['chien','panthere','chat'])) { for (const p of x.pets) p.dmg *= 1.6; announce(x,'Horde'); }
+    for (const p of x.pets) if (PETROLE[p.id] === 'A' && p.lv === 3) p.dmg *= 1.15;
+    for (const p of x.pets) { // soutiens : bonus de statistiques pendant le combat
+      if (p.id === 'chat' && p.lv === 3) x.s.agi += 1;
+      if ((PBEH[p.id] || p.id) === 'biche' && p.lv >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += p.lv === 3 ? 2 : 1; if (p.lv === 3) x.s.agi += 1; }
+    }
+    { const ld = x.pets.reduce((q, p) => Math.max(q, petMod(x.f, p.uid || p.id).lead), 0); if (ld) { x.s[isArc(x.f) ? 'mag' : 'str'] += Math.ceil(ld); x.s.agi += Math.ceil(ld); for (const p of x.pets) if (!petMod(x.f, p.id).lead) p.dmg *= 1 + 0.15*ld; } }
+    for (const id of Object.keys(x.f.qevo || {})) { const q = x.f.sk.includes(id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
+    if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
+  }
+  const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
+  // Second souffle : le soin s'applique au moment où son événement est montré (après le coup qui l'a déclenché)
+  const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
+  const hurt = (d,v,c) => { if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
+    if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
+    return v; };
+  const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
+    if (a === d || d.hp <= 0) return; let k = null, v = 0;
+    if (el === 'givre' && d.burn > 0) { k = 'shock'; v = d.burn*d.burnD*RXK.shock; d.burn = 0; d.burnD = 0; }
+    else if (el === 'feu' && d.tox > 0 && d.pois) { k = 'gas'; d.pois = false; v = d.tox*d.toxD*RXK.gas; d.tox = 0; d.toxD = 0; }
+    else if (el === 'eclair' && cold(d) && !d.cond) { k = 'cond'; d.cond = true; v = (ref || 0)*RXK.cond; }
+    if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
+  };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
+  const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
+  const push = e => {
+    stamp(e); flush();
+    for (let guard = 0; guard < 4; guard++) {
+      const x = F.find(y => y.rise); if (!x) break;
+      x.rise = false; x.reborn = true; x.hp = Math.round(x.max*U(x,'phenix')); x.burn = 0; x.tox = 0; x.frozen = false; x.stun = true; x.net = 0; x.held = 0;
+      const o = { k:'phoenix', a:x.i };
+      if (both(x,'phenix','feu')) { const d = F[1 - x.i]; announce(x,'Renaissance ardente'); o.dmg = hurt(d, 6 + spw(x)); if (d.hp > 0) burn(x, d); o.ardent = true; }
+      stamp(o); flush();
+    }
+  };
+  const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
+  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const heal = (a,v) => {
+    if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
+    let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
+    const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
+  };
+  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
+  function hit(a, d, m, w, o = {}){
+    if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
+    const W = w ? SK[w] : null, k2 = o.w2 && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal (pas les techniques ni les ultimes) frappe W2K fois plus fort
+    if (!o.sure) {
+      const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + gfx(d.f, 'dodge') - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
+      if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
+      if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
+      const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
+      if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
+      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+    }
+    let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
+    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
+    const r = { r:'hit', dmg, crit };
+    if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
+    if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
+    let stc = (w ? wxv(a.f, w, 'stun') : 0) + (w ? mfx(a.f, w, 'stun') : 0);
+    if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
+    if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
+    if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
+    if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3))); r.tox = r.bleed = true; }
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
+      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
+    { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) techApply(tfx(a,d,w), a, d, o.tech, r, o, te); }
+    if (a.bombD > 0 && d.hp > 0) { r.dmg += hurt(d, a.bombD); a.bombD = 0; }
+    r.heal = heal(a, dmg);
+    if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
+    return r;
+  }
+  function hitPet(a, p, w){
+    if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.01, 0.45)) return { r:'dodge' };
+    const crit = rnd() < 0.08 + critAg(a.s.agi) + (w ? wxv(a.f, w, 'crit') : 0) + (w ? bst(a.f, 'wc') : 0);
+    const dmg = Math.max(1, Math.round(base(a, w)*(twoH(a.f, w) ? W2K : 1)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
+    const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
+    const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
+    if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
+    return r;
+  }
+  const ultGo = (a, d) => {
+    const uid = a.ul, id = SK[uid].eng || uid, L = U(a, uid), O = { ult:true, sure:true };
+    a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = 2; push({ k:'ult', a:a.i, id:uid });
+    if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); push({ k:'smash', a:a.i, w, h:o }); }
+    else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < 4 && d.hp > 0; i++) hits.push(hit(a, d, 0.27*L, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55 + d.max*0.24)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
+    else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
+    else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', pid:p.uid || p.id, a:a.i, p:a.pets.indexOf(p), h }); } }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:!!d.frozen, heal:0 }); }
+    else if (id === 'u_fureur') { a.fury = 2; }
+    else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
+  };
+  // soutiens : chaque compagnon qui apporte un bonus annonce son renfort au début du combat (animation avec pause)
+  for (const x of F) x.pets.forEach((p, pi) => { const bf = petBuffOf(x, p); if (bf) stamp({ k:'petbuff', a:x.i, p:pi, id:p.id, n:bf.n, t:bf.t }); });
+  for (let turn = 0; turn < 140; turn++) {
+    let act = null;
+    for (const x of F) { if (!act || x.t < act.t) act = x; for (const p of x.pets) if (p.hp > 0 && p.t < act.t) act = p; }
+    if (!act.f) {
+      // un animal attaque
+      const p = act, d = F[1 - p.side];
+      p.t += 10/(p.spd + 3)*(0.9 + rnd()*0.2);
+      let h;
+      if (rnd() < clamp(0.06 + (d.s.agi - p.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + gfx(d.f, 'dodge'), 0.01, 0.45)) h = { r:'dodge' };
+      else if (rnd() < parry(d)) h = { r:'block' };
+      else h = { r:'hit', dmg:hurt(d, p.dmg*(p.cur && d.hp < d.max*0.25 ? 2 : 1)*pimbM(F[p.side].f, p.uid || p.id)*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak, p), crit:false };
+      const ow = F[p.side];
+      { const pi = (ow.f && ow.f.pimb && ow.f.pimb[p.uid || p.id]) || (p.el ? { e:p.el, l:1 } : null); if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { if (frz(d, ow, react)) h.frz = true; } else { if (cold(d)) react(ow, d, 'eclair', h.dmg); if (!cold(d)) { d.stun = true; h.stun = true; } } } } }
+      if (PETROLE[p.id] === 'A' && p.lv >= 2 && h.r === 'hit' && d.hp > 0) { d.tox = Math.max(d.tox, p.lv === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(p.dmg*0.25))); h.tox = h.bleed = true; }
+      if (h.r === 'hit' && d.hp > 0 && p.stun && !d.stun && rnd() < p.stun) { d.stun = true; h.stun = true; }
+      if (h.r === 'hit' && p.heal && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*p.heal)); if (v > 0) { ow.hp += v; h.pheal = (h.pheal || 0) + v; } }
+      if (PETROLE[p.id] === 'A' && p.bleed && h.r === 'hit' && d.hp > 0) d.tox = Math.max(d.tox, Math.min(5, 4 + p.bleed));
+      if (p.id === 'chat' && p.lv >= 2 && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*(p.lv === 3 ? 0.05 : 0.03))); if (v > 0) { ow.hp += v; h.pheal = v; } }
+      push({ k:'pet', pid:p.uid || p.id, a:p.side, p:F[p.side].pets.indexOf(p), h });
+      if (!F[0].hp || !F[1].hp) break;
+      continue;
+    }
+    const a = act, d = F[1 - a.i];
+    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
+    if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
+    if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
+    { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
+    if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
+    if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
+    if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
+    if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); continue; }
+    a.fimm = false; a.sonne = false;
+    if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
+    if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
+    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
+    if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
+      a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v;
+      push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
+    }
+    wtTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
+    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);
+    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
+    const tm0 = !WTX.old && (!move || SPELL1.includes(move)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
+    if (move === 'feu') {
+      let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
+      if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
+      const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
+      push({ k:'fire', a:a.i, dmg, thermal:th, heal:heal(a,dmg) });
+    } else if (move === 'givre') {
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); if (d.hp > 0) react(a, d, 'givre'); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d, a, react)) fz = false;
+      push({ k:'ice', a:a.i, dmg, freeze:fz, heal:heal(a,dmg) });
+    } else if (move === 'eclair') {
+      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = cold(d) && !d.cond && both(a,'givre','eclair');
+      if (sup) { v *= 2.5; d.frozen = false; d.cond = true; announce(a,'Supraconducteur'); pend.push({ k:'react', by:a.i, t:d.i, rx:'cond', n:'Supraconducteur', el:'eclair', dmg:0 }); } // Supraconducteur = la Conduction renforcée (×2,5, gel consommé)
+      const cd = cold(d), dmg = hurt(d, v); if (cd && d.hp > 0) react(a, d, 'eclair', dmg); if (d.hp > 0 && !cd && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup, heal:heal(a,dmg) });
+    } else if (move === 'poison') {
+      const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a, d, 1 + 0.25*(lvOf(a.f, 'poison') - 1));
+      push({ k:'toxic', a:a.i, dmg, heal:heal(a,dmg) });
+    } else if (move === 'meteore') {
+      let v = (12 + spw(a)*1.4) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
+      if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
+      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); if (apo) d.stun = true; }
+      push({ k:'meteor', a:a.i, dmg, apo, heal:heal(a,dmg) });
+    } else if (move === 'filet') {
+      d.net = Math.max(1, Math.round(U(a,'filet'))); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
+      if (both(a,'filet','fouet')) { d.net++; announce(a,'Dompteur'); }
+      if (all3(a, ['filet','trident','bouclier'])) d.net += 2;
+      push({ k:'net', a:a.i });
+      if (trap && d.hp > 0) { const w = weapon(a), o = hit(a, d, U(a,'bond'), w, { sure:true, crit:true }); push({ k:'smash', a:a.i, w, h:o }); }
+    } else if (move === 'bombe') {
+      const dmg = hurt(d, (9 + spw(a)*1.2) * U(a,'bombe') * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
+      if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
+      { const te = a.f.timb && a.f.timb.bombe; if (te && d.hp > 0) { const x = tfx(a,d); if (te.e) techApply(x, a, d, 'bombe', {}, { sureFx:true }, te); if (te.f === 'retard') a.bombD = dmg*(0.6 + 0.2*(te.af ? 1 : 0)); if (te.f === 'frag') x.pets(5 + 3*(te.af ? 1 : 0)); techApex(x, a, d, 'bombe', te, dmg); } }
+      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8));
+      push({ k:'bomb', a:a.i, dmg, art, heal:heal(a,dmg) });
+    } else if (move === 'ombre') {
+      const to = a.f.timb && a.f.timb.ombre, w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true, tech:'ombre' });
+      if (d.hp > 0 && both(a,'ombre','poison')) { poison(a,d); o.tox = true; announce(a,'Lame empoisonnée'); }
+      push({ k:'shadow', a:a.i, w, h:o });
+      if (to && to.f === 'double' && d.hp > 0 && a.hp > 0) { const o3 = hit(a, d, 0.7 + 0.15*(to.af ? 1 : 0), w, { sure:true, tech:'ombre' }); push({ k:'shadow', a:a.i, w, h:o3 }); }
+      techApex(tfx(a,d,w), a, d, 'ombre', to);
+      if (d.hp > 0 && a.hp > 0 && all3(a, ['ombre','poison','dague'])) { announce(a,'Ombre mortelle'); const o2 = hit(a, d, U(a,'ombre')*1.2, w, { sure:true, crit:true }); push({ k:'shadow', a:a.i, w, h:o2 }); }
+    } else if (move === 'bond') {
+      const w = weapon(a), tb = a.f.timb && a.f.timb.bond, pr = !!(tb && tb.f === 'prec'), o = hit(a, d, U(a,'bond')*(pr ? 1 + 0.15*(tb.af ? 1 : 0) : 1), w, { tech:'bond', crit:pr, sureFx:pr }); techApex(tfx(a,d,w), a, d, 'bond', tb);
+      if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
+      push({ k:'smash', a:a.i, w, h:o });
+    } else if (FUSD[move]) {
+      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
+      let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
+      const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
+      if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
+      let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
+      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
+      if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }
+      if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ k:'shout', a:a.i, v:d.weak }); }
+    } else if (move === 'tornade') {
+      const dmg = hurt(d, (8 + spw(a)*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
+      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
+      let bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { if (frz(d, a, react)) announce(a,'Blizzard'); else bz = false; }
+      push({ k:'tornado', a:a.i, dmg, bz, heal:heal(a,dmg) });
+    } else if (move === 'cri') {
+      d.weak = U(a,'cri');
+      push({ k:'shout', a:a.i, v:d.weak });
+    } else if (move === 'temps') {
+      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false;
+      push({ k:'timestop', a:a.i, n:d.held });
+    } else if (move === 'chaparde') {
+      const pool = wpool(d), sw = d.cur && pool.includes(d.cur) ? d.cur : pick(pool), pc = a.cur;
+      d.lost.add(sw); d.dis = { w:sw, n:1 }; d.cur = null; a.cur = sw; a.tempo = SK[sw].tempo;
+      const o = hit(a, d, CHAPF*U(a,'chaparde'), sw, { sure:true });
+      let t = null; if (d.hp > 0 && a.hp > 0) { t = hit(a, d, CHAPF*U(a,'chaparde'), sw, { sure:true }); }
+      a.cur = pc;
+      push({ k:'steal', a:a.i, w:sw, h:o, t });
+    } else if (move === 'rafale') {
+      const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
+      if (both(a,'rafale','dague')) announce(a,'Mille entailles');
+      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, n2 = tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n, m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : 0.55;
+        for (let i = 0; i < n2 && d.hp > 0; i++) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale', sureFx:!!(tr && tr.f === 'salve' && i === n2 - 1) }));
+        if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
+      push({ k:'melee', a:a.i, w, hits, fast:true });
+    }
+    if ((!move || SPELL1.includes(move) || WT[move]) && d.hp > 0 && a.hp > 0) {
+      const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
+      for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
+        let w = weapon(a, kit[si]), charge = false;
+        if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
+        const W = w ? SK[w] : null, alive = d.pets.filter(p => p.hp > 0); tsum += a.tempo; ns++;
+        let E;
+        if (!charge && tm0 && wfam(w) === WT[tm0].fam) { // technique d'arme : la main de la famille frappe en technique (l'autre main, d'une autre famille, frappe normalement)
+          if (!WTX.old) { wtUsed(a, tm0); addCh(a, UCH.spell); }
+          const rs = wtBlow({ hit, poison, U, thru:(a0, d0, v) => { for (const p of d0.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - Math.round(v)); } }, a, d, tm0, w);
+          E = { k:'wt', a:a.i, w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr) };
+        } else if (!charge && alive.length && rnd() < 0.3) {
+          const p = pick(alive), o = hitPet(a, p, w);
+          E = { k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) };
+        } else {
+          const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
+          const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
+          if (d.hp > 0 && rm > 0) {
+            let go = false;
+            if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
+            if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
+            if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
+            if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
+          }
+          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) };
+        }
+        E.hand = si; if (si) { E.follow = true; if (prev) prev.more = true; }
+        push(E); prev = E;
+      }
+      a.tempo = ns > 1 ? tsum*DUALK : tsum;
+    }
+    a.t += cost*(a.tempo - 1);
+    if (!F[0].hp || !F[1].hp) break;
+  }
+  const win = F[0].hp / F[0].max >= F[1].hp / F[1].max ? 0 : 1;
+  ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1) });
+  return ev;
+}

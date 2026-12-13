@@ -1,0 +1,569 @@
+// ================== MISE EN SCÈNE ==================
+const chest = s => s.y - (s.cy ?? 76)*s.k;
+const handOf = s => ({ x:s.x + s.dir*46*s.k, y:s.y - 92*s.k });
+function impact(D, dir, dmg, crit, color = '#ffffff'){
+  D.flash = 1; tween(D, { flash:0 }, 240);
+  const x0 = D.x; D.sq = 0.12; D.lean = -0.5;
+  tween(D, { x:x0 + dir*(crit ? 22 : 12), sq:0, lean:0 }, 90).then(() => tween(D, { x:x0 }, 200, 'io'));
+  burst(D.x - dir*10, chest(D), crit ? 26 : 14, 'spark', crit ? 8 : 6, 4, { ang:dir > 0 ? 0 : Math.PI, spread:2.2, max:300 });
+  ring(D.x - dir*10, chest(D), crit ? 70 : 44, color, 5, 300);
+  const hurtMe = fs.length > 1 && isOwn(D.isPet ? fs[D.side] : D);
+  text(D.x, chest(D) - 60, String(dmg), crit ? '#ffe66b' : hurtMe ? '#ff8a6a' : '#ffffff', crit ? 34 : 26);
+  if (crit) { text(D.x, chest(D) - 92, 'Critique !', '#ff7a2f', 22, 1000); screenFlash('#ffffff', 0.25); }
+  sfx(crit ? 'crit' : 'hit');
+  shake(crit ? 0.6 : 0.36); stop(crit ? 140 : 75);
+}
+function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x + s.dir*30, chest(s) - 40, '+' + v, '#7dff9a', 22); }
+function setHp(e){
+  fs.forEach((s,i) => {
+    s.hp = e.hp[i]; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
+    if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; }
+    if (e.php) s.pets.forEach((p,j) => {
+      p.hp = e.php[i][j] ?? p.hp;
+      if (p.hp <= 0 && !p.dead) { p.dead = true; sfx('hit'); text(p.x, chest(p) - 40, 'K.O.', '#ff9a8a', 20); burst(p.x, p.y - 10, 14, 'dust', 3, 7, { up:0.6, max:600 }); tween(p, { down:1.3 }, 400, 'in').then(() => tween(p, { alpha:0 }, 700)); }
+    });
+  });
+}
+function petShot(id){ // compagnons qui tirent de loin : drones des robots, esprits élémentaires, esprit des lichens, dalle de pierre
+  const F = droneKind(id), r = petRaceOf(id), role = PETROLE[id];
+  if (F) return F === 'b' || id === 'r_drone2' ? { st:'missile', c:'#ff9a3c', n:2, pk:'smoke', f:'Missiles' } : F === 's' ? { st:'orb', c:'#8fc0ff', pk:'spark', f:'Impulsion' } : F === 't' ? { st:'laser', c:'#ffe14a', n:1 } : { st:'laser', c:'#4be3ff', n:2 };
+  if (r === 'elem') return role === 'D' ? { st:'orb', c:'#5ab4ff', pk:'frost' } : role === 'S' ? { st:'orb', c:'#e8fbff', pk:'spark' } : { st:'orb', c:'#ff8a3c', pk:'fire' };
+  const cf = creatureForm(id); if (cf === 'sprite') return { st:'orb', c:'#9be15d', pk:'tox' }; if (cf === 'slab') return { st:'orb', c:'#a9a59d', pk:'smoke' };
+  return null;
+}
+function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (F ? (F === 't' ? 54 : F === 's' ? 36 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
+async function runTo(s, x, back){
+  if (back) s.dir *= -1;
+  await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
+  if (back) s.dir *= -1;
+}
+let CURW = null; // arme de la frappe en cours (pour les effets propres à l'arme)
+// la main qui tient l'arme w : 0 = droite (devant), 1 = gauche (derrière) ; si elle n'est pas affichée (arme rendue après un vol), elle reprend la main indiquée
+function holdHand(A, w, hint){ if (!w) return 0; if (A.weapon === w) return 0; if (A.weapon2 === w) return 1; const h = hint ? 1 : 0; A[h ? 'weapon2' : 'weapon'] = w; return h; }
+function outcome(A, D, h, e){
+  WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined); const aw = A.isPet ? null : CURW; // aw : l'arme qui frappe (une des deux mains)
+  const dir = A.dir;
+  if (h.r === 'hit') {
+    SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : aw ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
+    D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
+    impact(D, dir, h.dmg, h.crit);
+    if (aw === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
+    if (aw === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
+    if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
+    if (h.tox) { D.tox = 4; burst(D.x, chest(D), 20, 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
+    if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); }
+    if (h.frz) { D.frozen = true; burst(D.x, chest(D), 22, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 100, 'Gelé !', '#7fd3ff', 22, 1000); }
+    if (h.heal) { A.hp = Math.min(A.max, A.hp + h.heal); healFx(A, h.heal); }
+  } else if (h.r === 'dodge') {
+    const x0 = D.x;
+    for (let i = 0; i < 4; i++) burst(D.x, D.y - 10, 2, 'dust', 1.5, 6, { up:0.5, max:500 });
+    text(D.x, chest(D) - 70, 'Esquive', '#9fe3ff', 22); sfx('dodge');
+    tween(D, { x:x0 + dir*38, jump:22, lean:-0.3 }, 140).then(() => tween(D, { jump:0, lean:0 }, 120, 'in')).then(() => tween(D, { x:x0 }, 220, 'io'));
+  } else {
+    ring(D.x - dir*26, chest(D), 54, '#7fd3ff', 6, 320);
+    burst(D.x - dir*26, chest(D), 18, 'spark', 6, 4, { ang:dir > 0 ? Math.PI : 0, spread:2, max:280 });
+    text(D.x, chest(D) - 70, h.guard ? 'Gardé !' : 'Bloqué', '#7fd3ff', 22); sfx('block');
+    shake(0.25); stop(60);
+    const x0 = D.x; tween(D, { x:x0 + dir*8 }, 70).then(() => tween(D, { x:x0 }, 160));
+  }
+}
+// effets d'état communs aux sorts fusionnés (gel, brûlure, poison, étourdissement)
+function fxPost(e, D){
+  if (e.hp[1 - e.a] <= 0) return; let y = 95;
+  const say = (t, c) => { text(D.x, chest(D) - y, t, c, 22, 1100); y += 26; };
+  if (e.fz) { D.frozen = true; burst(D.x, chest(D), 34, 'frost', 5, 3, { max:800 }); burst(D.x, chest(D), 16, 'shard', 7, 5, { g:0.2, max:900 }); ring(D.x, chest(D), 120, '#a8e8ff', 8, 500); say('Gelé !', '#7fd3ff'); }
+  if (e.bn) { D.burn = 3; burst(D.x, chest(D), 36, 'fire', 5, 9, { max:650, up:0.6 }); say('En feu !', '#ff9a3c'); }
+  if (e.tx) { D.tox = 4; burst(D.x, chest(D), 30, 'tox', 3, 7, { max:1100, up:0.3, jx:30, jy:50, drag:0.97 }); say('Empoisonné !', '#9be15d'); }
+  if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
+}
+async function strike(A, D, h, fast, e, wid, hand){
+  const w = wid !== undefined ? wid : e && e.w, hd = hand != null ? hand : holdHand(A, w, e && e.hand), ak = hd ? 'armB' : 'arm', rest = hd ? 0.2 : 0.35; CURW = w || null;
+  const stab = w && (WFAM[w] === 'pierce' || w === 'dague' || (SK[w] && SK[w].evo === 'dague')); // armes d'estoc : on recule le bras puis on pointe droit devant
+  if (stab) {
+    await tween(A, { [ak]:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
+    await tween(A, { [ak]:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
+    CURW = w || null; outcome(A, D, h, e);
+    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
+    return;
+  }
+  await tween(A, { [ak]:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
+  await tween(A, { [ak]:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
+  CURW = w || null; outcome(A, D, h, e);
+  await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
+}
+async function shootArrow(A, D, h, e, fx){
+  sfx('swing'); CURW = e.w;
+  await tween(A, { arm:1.5, lean:-0.08 }, 230); // le bras vise, l'arc se bande
+  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0, fx }; PROJ.push(p); sfx('throw');
+  tween(A, { arm:1.4, lean:0.1 }, 120, 'in');
+  const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
+  p.ang = Math.atan2(ty - p.y, Math.abs(tx - p.x))*0.7;
+  await tween(p, { x:tx, y:ty }, h.r === 'dodge' ? 360 : 260, 'lin');
+  PROJ.splice(PROJ.indexOf(p), 1);
+  outcome(A, D, h, e);
+  if (h.r === 'hit') burst(D.x, chest(D), 8, 'spark', 4, 3, { max:260 });
+  await tween(A, { arm:0.35, lean:0 }, 200);
+}
+async function throwStar(A, D, h, e){
+  if (e.w === 'arc') return shootArrow(A, D, h, e);
+  sfx('throw');
+  const boom = e.w === 'boomerang', hd0 = holdHand(A, e.w, e.hand), wk = hd0 ? 'weapon2' : 'weapon', ak = hd0 ? 'armB' : 'arm', rest = hd0 ? 0.2 : 0.35, held = A[wk], ox = hd0 ? -16*A.k*A.dir : 0; CURW = e.w;
+  await tween(A, { [ak]:-2.2, lean:-0.2 }, 170);
+  await tween(A, { [ak]:1.3, lean:0.2 }, 90, 'in'); // le geste part vers l'avant : le projectile quitte la main
+  const hd = handOf(A), p = { kind:boom ? 'boom' : 'star', x:hd.x + ox + A.dir*30*A.k, y:hd.y + 4*A.k, dir:A.dir }; PROJ.push(p); A[wk] = null; // l'arme n'est plus en main pendant le vol
+  const tx = h.r === 'dodge' ? D.x + A.dir*120 : D.x - A.dir*10;
+  await tween(p, { x:tx, y:chest(D) }, h.r === 'dodge' ? 420 : 300, 'lin');
+  PROJ.splice(PROJ.indexOf(p), 1);
+  CURW = e.w; outcome(A, D, h, e);
+  if (h.r === 'hit') burst(D.x, chest(D), 10, 'spark', 5, 3, { max:300 });
+  if (boom) { PROJ.push(p); const h2 = handOf(A); await tween(p, { x:h2.x + ox + A.dir*30*A.k, y:h2.y + 4*A.k }, 380, 'io'); PROJ.splice(PROJ.indexOf(p), 1); }
+  A[wk] = held;
+  await tween(A, { [ak]:rest, lean:0 }, 200);
+}
+let logHook = () => {};
+function cast(A, name, c){
+  text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), name + ' !', c, name.length > 13 ? 23 : 28, 1200);
+  CIRC.push({ x:A.x, y:A.y + 2, c, r:64*A.k, life:0, max:1000 });
+  burst(A.x, A.y - 4, 16, 'spark', 3, 3, { ang:-Math.PI/2, spread:2.4, max:500, jx:60 });
+}
+function charge(h, kind, ms, big){
+  return anim(ms, u => { for (let i = 0; i < 3; i++) { const a = rnd()*6.28, r = 30 + rnd()*20; part({ x:h.x + Math.cos(a)*r, y:h.y + Math.sin(a)*r, vx:-Math.cos(a)*r/14, vy:-Math.sin(a)*r/14, size:big ? 4 + u*5 : 2 + u*2, max:220, kind, drag:1 }); } });
+}
+function knock(D, dir, px = 16){ D.flash = 1; tween(D, { flash:0 }, 260); const dx = D.x; tween(D, { x:dx + dir*px, lean:-0.4 }, 90).then(() => tween(D, { x:dx, lean:0 }, 220, 'io')); }
+const SFXK = { shout:'cry', second:'heal', fire:'fire', burn:'crack', ice:'ice', bolt:'bolt', tox:0, toxic:'tox', bomb:'bomb', meteor:'meteor', potion:'heal', phoenix:'heal', net:'net', tornado:'wind', timestop:'time' };
+// ---------- Techniques d'arme : mise en scène (un geste et un effet propres à chacune, puis le coup normal du moteur) ----------
+const WTXT = { vuln:'Armure fendue', wk:'Affaibli', gh:'Esquive prête', held:'Repoussé !', thr2:'Traversé' };
+async function playWT(e, A, D){
+  const T = WT[e.tn], id = e.tn, h = e.h, dir = A.dir, home = A.home ?? homeX(e.a), W = SK[e.w], hh = holdHand(A, e.w, e.hand), ranged = !!e.thr;
+  const flags = r => { if (!r || r.r !== 'hit' || D.hp <= 0) return; let y = 116; for (const k of ['vuln', 'wk', 'held', 'thr2']) if (r[k]) { text(D.x, chest(D) - y, WTXT[k], T.c, 19, 1100); y += 24; } if (r.ex) text(D.x, chest(D) - y, id === 'bourreau' ? 'Exécution !' : '×2 : immobilisé !', '#ff6a5a', 23, 1100); };
+  cast(A, T.n, T.c); await wait(ranged ? 420 : 300);
+  if (ranged) { // arc : on reste en place
+    if (id === 'tirvise') { ring(D.x, chest(D), 70, T.c, 3, 520); ring(D.x, chest(D), 38, '#ffffff', 3, 520); text(D.x, chest(D) - 80, 'Visé…', T.c, 18, 700); await wait(380); }
+    else { burst(handOf(A).x, handOf(A).y, 14, 'tox', 2, 4, { max:700, up:0.4 }); await wait(160); }
+    await shootArrow(A, D, h, e, id === 'fleche' ? 'tox' : 'aim'); flags(h);
+    if (e.h2 && D.hp > 0) { await wait(130); text(A.x, chest(A) - 120, 'Seconde flèche !', T.c, 17, 700); await shootArrow(A, D, e.h2, e, id === 'fleche' ? 'tox' : 'aim'); }
+    return;
+  }
+  const W0 = (W && W.reach ? 120 : 74)*(1), gap = id === 'repousse' || id === 'percee' ? 118 : id === 'coupbas' ? 54 : W0, tx = D.x - dir*gap;
+  if (id === 'feinte') { await runTo(A, tx - dir*60); await tween(A, { x:tx - dir*20, lean:0.3 }, 110); text(A.x, chest(A) - 110, 'Feinte !', T.c, 20, 800); await tween(A, { x:tx - dir*70, lean:-0.25 }, 120); for (let i = 0; i < 3; i++) burst(A.x, chest(A), 4, 'spark', 2, 3, { max:260 }); await tween(A, { x:tx, lean:0.2 }, 90, 'in'); }
+  else if (!(e.follow && Math.abs(A.x - tx) < 12)) {
+    if (id === 'coupbas') { A.sq = 0.16; tween(A, { alpha:0.55 }, 160); }
+    await runTo(A, tx);
+    if (id === 'coupbas') { tween(A, { alpha:1, sq:0 }, 120); }
+  }
+  const sx = D.x - dir*30, sy = chest(D);
+  if (id === 'taillade') { SLASH.push({ x:sx, y:sy - 10, dir, c:'#ffb0a0', life:0, max:340, r:54, w:15, rot:-0.5*dir }); await wait(110); SLASH.push({ x:sx, y:sy + 8, dir:-dir, c:'#ffffff', life:0, max:340, r:54, w:11, rot:0.5*dir }); burst(sx, sy, 12, 'spark', 5, 3, { ang:dir > 0 ? 0 : Math.PI, spread:2.4, max:300 }); }
+  else if (id === 'estoc') { for (let i = 0; i < 6; i++) burst(A.x + dir*(30 + i*18), chest(A) - 10, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.12, max:220 }); ring(sx, sy, 56, '#ffffff', 4, 260); }
+  else if (id === 'fendre') { await tween(A, { arm:-2.9, armB:-2.6, lean:-0.3, sq:0.1 }, 190); burst(A.x + dir*20, chest(A) - 90, 10, 'spark', 4, 3, { max:260 }); ring(A.x, A.y, 60, '#ffb070', 5, 300); }
+  else if (id === 'bourreau') { await tween(A, { arm:-2.9, lean:-0.35, sq:0.12 }, 260); screenFlash('#5a0d0d', 0.32); ring(D.x, chest(D), 80, '#d86a5a', 5, 420); await wait(80); }
+  else if (id === 'fracas') { await tween(A, { arm:-2.8, lean:-0.3, jump:18 }, 170); tween(A, { jump:0 }, 120, 'in'); }
+  else if (id === 'briseos') { A.sq = 0.18; await tween(A, { arm:0.6, lean:0.2 }, 120); burst(D.x - dir*18, GY - 6, 8, 'dust', 4, 4, { max:300, up:0.4 }); }
+  else if (id === 'coupbas') { burst(A.x, GY, 6, 'dust', 2, 3, { max:260 }); }
+  else if (id === 'percee') { for (let i = 0; i < 6; i++) burst(A.x + dir*(30 + i*20), chest(A) - 6, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.1, max:240 }); }
+  else if (id === 'repousse') { await tween(A, { arm:-1.0, lean:-0.2 }, 150); }
+  if (id !== 'repousse') await strike(A, D, h, id === 'taillade' || id === 'estoc' || id === 'percee' || id === 'coupbas' || id === 'feinte', e, e.w, hh);
+  else { await tween(A, { arm:1.6, lean:0.35 }, 70, 'in'); CURW = e.w; outcome(A, D, h, e); await tween(A, { arm:0.35, lean:0 }, 160); }
+  // effets d'impact propres à la technique
+  if (h.r === 'hit') {
+    if (id === 'fendre') { shake(0.8); burst(A.x + dir*60, GY, 22, 'dust', 6, 8, { ang:-Math.PI/2, spread:3, max:600, g:0.1 }); ring(D.x, GY + 6, 110, '#ffb070', 7, 420); burst(D.x, chest(D), 12, 'shard', 6, 3, { g:0.2, max:700 }); }
+    else if (id === 'bourreau') { shake(0.9); stop(160); burst(D.x, chest(D), 22, 'blood', 6, 4, { g:0.12, max:700, up:1 }); ring(D.x, chest(D), 100, '#d86a5a', 7, 420); }
+    else if (id === 'fracas') { shake(0.8); ring(D.x, GY + 6, 120, '#ffd070', 7, 420); burst(D.x, GY, 22, 'dust', 6, 8, { ang:-Math.PI/2, spread:3, max:600, g:0.1 }); if (h.stun) for (let i = 0; i < 3; i++) burst(D.x + (i - 1)*22, chest(D) - 62, 3, 'spark', 2, 3, { max:600, up:0.4 }); }
+    else if (id === 'briseos') { burst(D.x, chest(D) + 20, 12, 'dust', 5, 4, { max:500, g:0.1 }); tween(D, { sq:0.22 }, 120).then(() => tween(D, { sq:0 }, 400)); }
+    else if (id === 'taillade' && h.bleed) burst(D.x, chest(D), 16, 'blood', 5, 3, { g:0.12, max:700, up:0.8 });
+    else if (id === 'coupbas' && h.ex) { ring(D.x, chest(D), 90, '#c0a0f0', 6, 380); screenFlash('#c0a0f0', 0.2); }
+    else if (id === 'percee' && h.thr2) { burst(D.x + dir*70, chest(D), 14, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.4, max:400 }); }
+    else if (id === 'repousse') { const x0 = D.x; burst(D.x, GY, 14, 'dust', 5, 6, { max:500, ang:dir > 0 ? 0 : Math.PI, spread:1 }); await tween(D, { x:x0 + dir*70, lean:-0.5 }, 160); await tween(D, { x:x0, lean:0 }, 380, 'io'); }
+    else if (id === 'feinte' && h.gh) { tween(A, { alpha:0.55 }, 120).then(() => tween(A, { alpha:1 }, 500)); }
+  }
+  flags(h);
+  if (e.h2 && D.hp > 0) { await wait(140); text(A.x + dir*10, chest(A) - 128, 'Et un second !', T.c, 17, 700); await strike(A, D, e.h2, true, e, e.w, hh); flags(e.h2); }
+  if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
+}
+async function play(e){
+  logHook(e);
+  if (SFXK[e.k]) sfx(SFXK[e.k]);
+  if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
+  const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
+  if (e.k === 'melee') {
+    const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
+    const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
+    const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
+    if (e.fast) { cast(A, 'Rafale', '#ff8a8a'); await wait(450); }
+    if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
+    else {
+      const gap = (W && W.reach ? 120 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
+      if (!(e.follow && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
+      if (e.follow) { text(A.x + A.dir*10, chest(A) - 128, 'Et de l’autre main !', '#ffd36b', 15, 700); }
+      for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (T.hp <= 0) break; if (e.fast) await wait(40); }
+      if (e.c) { await wait(120); holdHand(D, e.cw, 0); text(D.x, chest(D) - 110, 'Riposte !', '#f2b33d', 20); await strike(D, A, e.c, false, e, e.cw); }
+      if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
+    }
+    if (bare) { A.weapon = bare[0]; A.weapon2 = bare[1]; }
+  } else if (e.k === 'pet') {
+    const Pt = fs[e.a].pets[e.p]; if (!Pt) return;
+    const RG = petShot(Pt.id);
+    if (RG) { // tir à distance : le compagnon reste en place
+      await tween(Pt, { lean:-0.25, bite:1 }, 110);
+      const volley = RG.n || 1, fly1 = async (i) => {
+        const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx('swing');
+        await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : RG.st === 'missile' ? 380 : 300, RG.st === 'missile' ? 'in' : undefined);
+        PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 10, RG.pk === 'fire' ? 'fire' : RG.pk === 'frost' ? 'frost' : RG.pk === 'tox' ? 'tox' : 'spark', 4, 6, { max:380 }); ring(p.x, p.y, RG.st === 'missile' ? 60 : 34, RG.c, 4, 260);
+      };
+      for (let i = 0; i < volley - 1; i++) { fly1(i); await wait(130); }
+      await fly1(volley - 1);
+      outcome(Pt, D, e.h, e);
+      if (e.h.pheal) healFx(fs[e.a], e.h.pheal);
+      await tween(Pt, { lean:0, bite:0 }, 140, 'in'); await wait(120);
+      return;
+    }
+    const back = Pt.hx;
+    await runTo(Pt, D.x - Pt.dir*(BIGP.has(Pt.id) ? 62 : 44));
+    await tween(Pt, { jump:BIGP.has(Pt.id) ? 10 : 26, lean:-0.4, bite:1 }, 130);
+    if (BIGP.has(Pt.id)) { shake(0.4); burst(D.x, GY, 14, 'dust', 4, 8, { ang:-Math.PI/2, spread:2.5, max:600 }); }
+    outcome(Pt, D, e.h, e);
+    if (e.h.pheal) healFx(fs[e.a], e.h.pheal);
+    await tween(Pt, { jump:0, lean:0, bite:0 }, 140, 'in');
+    await wait(120); await runTo(Pt, back, true);
+  } else if (e.k === 'smash') {
+    holdHand(A, e.w, 0); const home = A.home ?? homeX(e.a), x0 = A.x, tx = D.x - A.dir*46;
+    cast(A, 'Bond écrasant', '#ff8a8a'); await wait(350);
+    await tween(A, { sq:0.2, arm:-0.5, armB:-0.5 }, 160);
+    burst(A.x, A.y, 12, 'dust', 3, 7, { up:1, max:500, jx:30 });
+    A.sq = -0.12; A.arm = -2.7; A.armB = -2.7;
+    await anim(560, u => { A.x = x0 + (tx - x0)*EASE.io(u); A.jump = Math.sin(Math.PI*u)*140; });
+    A.jump = 0; A.sq = 0.22; A.arm = 1.6; A.armB = 1.2;
+    ring(tx + A.dir*20, GY + 4, 140, '#ffe2b0', 8, 450); ring(tx + A.dir*20, GY + 4, 90, '#ffffff', 5, 300);
+    burst(tx + A.dir*20, GY, 34, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:700, g:0.12 });
+    shake(0.85); stop(130);
+    const h = e.h;
+    if (h.r === 'hit') { D.hp = e.hp[1 - e.a]; D.net = false; impact(D, A.dir, h.dmg, true, '#ffe2b0'); if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); } if (h.heal) healFx(A, h.heal); }
+    else if (h.r === 'dodge') { text(D.x, chest(D) - 70, 'Esquive', '#9fe3ff', 22); sfx('dodge'); const dx = D.x; tween(D, { x:dx + A.dir*40, jump:26 }, 150).then(() => tween(D, { jump:0 }, 120, 'in')).then(() => tween(D, { x:dx }, 220)); }
+    else { text(D.x, chest(D) - 70, h.guard ? 'Gardé !' : 'Bloqué', '#7fd3ff', 22); sfx('block'); ring(D.x - A.dir*26, chest(D), 54, '#7fd3ff', 6, 320); }
+    await tween(A, { sq:0, arm:0.35, armB:0.2 }, 220);
+    await wait(180);
+    A.dir *= -1; await anim(380, u => { A.x = tx + (home - tx)*u; A.jump = Math.sin(Math.PI*u)*40; }); A.jump = 0; A.dir *= -1;
+  } else if (e.k === 'fire' || e.k === 'ice' || e.k === 'toxic') {
+    const fire = e.k === 'fire', tox = e.k === 'toxic';
+    cast(A, e.fn || (fire ? 'Boule de feu' : tox ? 'Nuage toxique' : 'Souffle de givre'), fire ? '#ff7a2f' : tox ? '#9be15d' : '#7fd3ff');
+    await tween(A, { arm:1.45, armB:1.25, lean:-0.12 }, 180);
+    const h = handOf(A);
+    await charge(h, fire ? 'fire' : tox ? 'heal' : 'frost', 380, fire);
+    const p = { kind:fire ? 'fire' : tox ? 'tox' : 'ice', x:h.x, y:h.y, dir:A.dir }; PROJ.push(p);
+    A.lean = 0.2; tween(A, { lean:0 }, 200);
+    await tween(p, { x:D.x - A.dir*14, y:chest(D) }, fire ? 430 : tox ? 520 : 380, 'in');
+    PROJ.splice(PROJ.indexOf(p), 1);
+    const x = p.x, y = p.y;
+    D.hp = e.hp[1 - e.a]; knock(D, A.dir);
+    if (fire) {
+      screenFlash('#ff9a3c', 0.22); ring(x, y, 80, '#ffb347', 7, 420);
+      burst(x, y, 50, 'fire', 5, 9, { max:650, up:0.6 }); burst(x, y, 22, 'ember', 6, 2, { max:1100, g:0.05, drag:0.97 }); burst(x, y, 12, 'smoke', 1.5, 12, { up:1, max:1200 });
+      D.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
+      if (e.thermal) { D.frozen = false; burst(x, y, 26, 'shard', 7, 5, { g:0.2, max:900 }); ring(x, y, 130, '#ffffff', 9, 500); screenFlash('#ffffff', 0.5); shake(0.4); }
+      text(D.x, chest(D) - 60, String(e.dmg), '#ffb347', e.thermal ? 36 : 28);
+      shake(0.55); stop(90);
+    } else if (tox) {
+      ring(x, y, 90, '#9be15d', 7, 500); screenFlash('#9be15d', 0.15);
+      burst(x, y, 40, 'tox', 3, 7, { max:1300, up:0.3, jx:40, jy:60, drag:0.97 }); burst(x, y, 20, 'heal', 3, 3, { max:500 });
+      D.tox = e.hp[1 - e.a] > 0 ? 4 : 0;
+      text(D.x, chest(D) - 60, String(e.dmg), '#c8ff8a', 26); text(D.x, chest(D) - 95, 'Empoisonné !', '#9be15d', 22, 1100);
+      shake(0.35); stop(70);
+    } else {
+      ring(x, y, 70, '#bfeaff', 6, 400);
+      burst(x, y, 26, 'shard', 6, 4.5, { g:0.22, max:900 }); burst(x, y, 30, 'frost', 4, 3, { max:600 });
+      text(D.x, chest(D) - 60, String(e.dmg), '#bfeaff', 26);
+      if (e.freeze) { D.frozen = true; text(D.x, chest(D) - 95, 'Gelé !', '#7fd3ff', 24, 1100); screenFlash('#bfeaff', 0.25); }
+      shake(0.4); stop(70);
+    }
+    if (e.fn) fxPost(e, D);
+    if (e.heal) healFx(A, e.heal);
+    await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220);
+    await wait(150);
+  } else if (e.k === 'meteor') {
+    cast(A, e.fn || 'Météore', e.fx === 'ice' ? '#9fe3ff' : e.fx === 'bolt' ? '#ffe66b' : '#ff4d2e');
+    await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 220);
+    tween(G, { dark:0.55 }, 400);
+    CIRC.push({ x:D.x, y:D.y + 2, c:'#ff4d2e', r:90*D.k, life:0, max:1700 });
+    await anim(500, () => { if (rnd() < 0.7) part({ x:A.x + (rnd()-0.5)*40, y:A.y - 160*A.k + (rnd()-0.5)*20, vx:(rnd()-0.5)*2, vy:-1 - rnd()*2, size:4 + rnd()*4, max:300, kind:'fire' }); });
+    const sx = D.x - A.dir*300, sy = -OY - 60, ex = D.x, ey = chest(D) + 10;
+    const p = { kind:'meteor', x:sx, y:sy, vx:(ex - sx)/40, vy:(ey - sy)/40, rot:0 }; PROJ.push(p);
+    shake(0.2);
+    await anim(720, u => { const v = EASE.in(u); p.x = sx + (ex - sx)*v; p.y = sy + (ey - sy)*v; p.rot += 0.15; });
+    PROJ.splice(PROJ.indexOf(p), 1);
+    D.hp = e.hp[1 - e.a]; knock(D, A.dir, 34);
+    screenFlash('#ffd9a0', 0.75); shake(1); stop(200);
+    ring(ex, GY, 220, '#ffffff', 10, 600); ring(ex, GY, 160, '#ff9a3c', 9, 700); ring(ex, ey, 110, '#ffe2b0', 7, 500);
+    burst(ex, ey, 90, 'fire', 8, 11, { max:900, up:1 }); burst(ex, ey, 40, 'ember', 9, 2, { max:1500, g:0.08, drag:0.97 });
+    burst(ex, GY, 40, 'dust', 7, 10, { ang:-Math.PI/2, spread:3, max:900, g:0.1 }); burst(ex, ey, 24, 'smoke', 2, 16, { up:1.2, max:1800, jx:60 });
+    D.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
+    if (e.fx === 'ice') { burst(ex, ey, 50, 'shard', 9, 5, { g:0.2, max:1100 }); ring(ex, ey, 200, '#a8e8ff', 9, 700); }
+    if (e.fx === 'bolt') { burst(ex, ey, 50, 'elec', 10, 4, { max:600 }); ring(ex, ey, 200, '#ffe66b', 9, 700); }
+    fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), '#ffb347', e.apo ? 46 : 40, 1200);
+    if (e.apo && e.hp[1 - e.a] > 0) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 22); }
+    if (e.heal) healFx(A, e.heal);
+    await wait(700);
+    tween(G, { dark:0 }, 450); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
+  } else if (e.k === 'net') {
+    cast(A, 'Filet', '#e0b27a');
+    await tween(A, { arm:-2.15, lean:-0.2 }, 200);
+    const h = handOf(A), p = { kind:'net', x:h.x, y:h.y - 40, r:8, rot:0 }; PROJ.push(p);
+    tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
+    const sx = p.x, sy = p.y, ex = D.x, ey = chest(D) - 20;
+    await anim(480, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*70; p.r = 8 + 50*u; p.rot += 0.05; });
+    PROJ.splice(PROJ.indexOf(p), 1);
+    D.net = true; D.sq = 0.1; tween(D, { sq:0 }, 200);
+    burst(D.x, chest(D), 14, 'rope', 3, 3, { max:500 }); shake(0.25);
+    text(D.x, chest(D) - 90, 'Pris au filet !', '#e0b27a', 24, 1100);
+    await tween(A, { arm:0.35, lean:0 }, 200); await wait(200);
+  } else if (e.k === 'tornado') {
+    cast(A, e.fn || 'Tornade', ({ fire:'#ff8a3c', bolt:'#c8b6ff', ice:'#9fe3ff', tox:'#9be15d' })[e.fx] || '#cfe8ef');
+    await tween(A, { arm:-2.15, armB:-2.15, lean:-0.1 }, 200);
+    tween(G, { dark:0.45 }, 300);
+    const grp = [D, ...D.pets.filter(q => !q.dead)], gx0 = Math.min(...grp.map(q => q.x)), gx1 = Math.max(...grp.map(q => q.x)); // une seule tornade, au milieu de l'équipe visée
+    const tors = [{ x:(gx0 + gx1)/2, y:D.y + 6, s:1 + Math.min(0.35, (gx1 - gx0)/400), sp:gx1 - gx0 }];
+    const TP = tors.map(o => { const p = { kind:'tornado', x:o.x, y:o.y, h:0, w:0, a:0, s:o.s, sp:o.sp, tint:e.fx }; PROJ.push(p); return p; });
+    const rise = D.pets.filter(q => !q.dead);
+    await anim(1100, u => {
+      const grow = Math.min(1, u*3.2), fade = u > 0.78 ? (1 - u)/0.22 : 1;
+      for (const p of TP) { p.h = 330*p.s*grow; p.w = (88*p.s + (p.sp || 0)*0.3)*grow; p.a = Math.min(1, u*6)*fade; }
+      for (let i = 0; i < 6; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*30 + i*1.1, r = T.w*(0.2 + 0.9*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3.5, vy:-0.6, size:3 + rnd()*5, max:380, kind:i % 3 ? 'dust' : 'smoke' }); }
+      if (e.fx === 'tox') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:-1, size:5 + rnd()*5, max:500, kind:'tox' }); }
+      if (e.fx === 'ice') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:0.6, size:2.5 + rnd()*3, max:600, kind:'snow' }); }
+      if (e.fx === 'fire') for (let i = 0; i < 3; i++) { const T = TP[i % TP.length], t = rnd(), ang = u*26 + i*2.1, r = T.w*(0.15 + 0.8*t); part({ x:T.x + Math.cos(ang)*r, y:T.y - T.h*t, vx:-Math.sin(ang)*3, vy:-1.6, size:6 + rnd()*6, max:420, kind:'fire' }); }
+      if (e.fx === 'bolt' && rnd() < 0.09) { const T = TP[(rnd()*TP.length) | 0]; BOLTS.push({ x:T.x + (rnd() - 0.5)*T.w*1.2, y:T.y - T.h*0.3, life:0, max:380 }); screenFlash('#e8e0ff', 0.18); }
+      const lift = Math.sin(Math.min(1, u*1.25)*Math.PI)*46; D.jump = lift; for (const q of rise) q.jump = lift*0.8;
+    });
+    D.jump = 0; for (const q of rise) q.jump = 0; for (const p of TP) PROJ.splice(PROJ.indexOf(p), 1);
+    D.hp = e.hp[1 - e.a]; knock(D, A.dir, 22); D.sq = -0.12; tween(D, { sq:0 }, 260);
+    for (const q of D.pets) if (!q.dead) { q.flash = 1; tween(q, { flash:0 }, 300); tween(q, { jump:30 }, 160).then(() => tween(q, { jump:0 }, 200, 'in')); }
+    ring(D.x, chest(D), 120, '#e8f6ff', 7, 450); shake(0.5); stop(90);
+    text(D.x, chest(D) - 60, String(e.dmg), '#e8f6ff', 28);
+    if (e.bz) { D.frozen = true; burst(D.x, chest(D), 30, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 95, 'Gelé !', '#7fd3ff', 24, 1100); }
+    fxPost(e, D);
+    if (e.heal) healFx(A, e.heal);
+    tween(G, { dark:0 }, 350); await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220); await wait(150);
+  } else if (e.k === 'shout') {
+    text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Cri de guerre !', '#ff8a8a', 28, 1200);
+    await tween(A, { arm:-2.15, armB:-2.15, sq:-0.08, lean:-0.15 }, 180);
+    for (let i = 0; i < 3; i++) setTimeout(() => ring(A.x + A.dir*20, chest(A) - 30, 170 + i*40, '#ff8a8a', 6, 520), i*120);
+    shake(0.4); screenFlash('#ff8a8a', 0.15);
+    await tween(D, { lean:0.3 }, 200); text(D.x, chest(D) - 90, `Frappe ${Math.round((1 - e.v)*100)}\u00a0% moins fort`, '#ff8a8a', 18, 1100);
+    await wait(380); tween(D, { lean:0 }, 200); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 220);
+  } else if (e.k === 'second') {
+    text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Second souffle !', '#7dff9a', 26, 1200);
+    A.burn = 0; A.tox = 0;
+    await anim(600, () => { part({ x:A.x + (rnd()-0.5)*60, y:A.y - rnd()*30, vx:(rnd()-0.5)*0.6, vy:-1.2 - rnd()*1.6, size:3 + rnd()*3, max:900, kind:'heal', drag:0.99 }); });
+    A.hp = e.hp[e.a]; ring(A.x, chest(A), 110, '#7dff9a', 7, 500);
+    text(A.x, chest(A) - 60, '+' + e.heal, '#7dff9a', 30); await wait(200);
+  } else if (e.k === 'timestop') {
+    cast(A, 'Arrêt du temps', '#9fb8ff');
+    await tween(A, { arm:-2.9, armB:-2.9, sq:-0.05 }, 220);
+    tween(G, { dark:0.6 }, 350);
+    CIRC.push({ x:D.x, y:D.y + 2, c:'#9fb8ff', r:90*D.k, life:0, max:1800 });
+    ring(D.x, chest(D), 200, '#ffffff', 9, 700); ring(D.x, chest(D), 140, '#9fb8ff', 8, 900); screenFlash('#c9d6ff', 0.45); shake(0.3);
+    burst(D.x, chest(D), 40, 'frost', 3, 3, { max:1200, drag:0.97 });
+    D.flash = 1; tween(D, { flash:0 }, 900, 'lin');
+    text(D.x, chest(D) - 90, `Figé ${e.n} tours !`, '#9fb8ff', 26, 1300);
+    await wait(800); tween(G, { dark:0 }, 450); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
+  } else if (e.k === 'held') {
+    const T = fs[e.t];
+    text(T.x, chest(T) - 90, 'Figé dans le temps', '#9fb8ff', 18, 1000);
+    T.flash = 0.8; tween(T, { flash:0 }, 600, 'lin'); burst(T.x, chest(T), 14, 'frost', 2, 3, { max:600 });
+    await wait(700);
+  } else if (e.k === 'wt') { await playWT(e, A, D);
+  } else if (e.k === 'steal') {
+    const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche|Cognée|Masse|Chaîne)/.test(SK[e.w].n) ? 'e' : '';
+    cast(A, 'Chapardage', '#e0b27a'); await wait(300);
+    await runTo(A, D.x - A.dir*58);
+    if (D.weapon === e.w) D.weapon = null; else if (D.weapon2 === e.w) D.weapon2 = null; A.weapon = e.w; burst(D.x, chest(D), 16, 'dust', 4, 5, { max:500 }); sfx('swing'); // la victime garde son autre arme
+    text(A.x, chest(A) - 110, `${SK[e.w].n} volé${art} !`, '#e0b27a', 22, 1100);
+    D.sq = -0.1; tween(D, { sq:0 }, 200);
+    await tween(A, { arm:-1.2 }, 140); await wait(180);
+    await strike(A, D, e.h, false, e, e.w, 0);
+    if (e.t && D.hp > 0) { // la même arme est lancée : elle vole, frappe, puis disparaît (elle revient à son propriétaire)
+      await wait(120); text(A.x, chest(A) - 140, 'Et on la lui renvoie !', '#ffd36b', 20, 1000); sfx('throw');
+      await tween(A, { arm:-2.2, lean:-0.2 }, 170); await tween(A, { arm:1.3, lean:0.2 }, 90, 'in');
+      const hd = handOf(A), p = { kind:'wpn', w:e.w, x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p); A.weapon = null;
+      await tween(p, { x:D.x - A.dir*10, y:chest(D) }, 300, 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
+      CURW = e.w; outcome(A, D, e.t, e); burst(D.x, chest(D), 14, 'spark', 5, 3, { max:300 }); ring(D.x, chest(D), 60, '#e0b27a', 5, 300);
+      await tween(A, { arm:0.35, lean:0 }, 200);
+      if (D.hp > 0) text(D.x, chest(D) - 130, 'Sans arme un tour !', '#e0b27a', 18, 1100);
+    }
+    A.weapon = mine;
+    await wait(160); await runTo(A, home, true);
+  } else if (e.k === 'netted') {
+    const T = fs[e.t], x0 = T.x;
+    text(T.x, chest(T) - 90, 'Empêtré, passe son tour', '#e0b27a', 18, 1000);
+    for (let i = 0; i < 6; i++) { await tween(T, { x:x0 + (i % 2 ? -5 : 5), lean:i % 2 ? 0.15 : -0.15 }, 70); }
+    T.x = x0; T.lean = 0; T.net = false; burst(T.x, chest(T), 24, 'rope', 4, 3, { max:800, g:0.15 }); await wait(250);
+  } else if (e.k === 'bomb') {
+    cast(A, e.fn || 'Bombe', e.fx === 'gas' ? '#c8e86a' : '#ff8a8a');
+    await tween(A, { arm:-2.15, lean:-0.2 }, 200);
+    const h = handOf(A), p = { kind:'bomb', x:h.x, y:h.y - 40, rot:0 }; PROJ.push(p);
+    tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
+    const sx = p.x, sy = p.y, ex = D.x - A.dir*10, ey = D.y - 14;
+    await anim(620, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*150; p.rot += 0.12*A.dir; });
+    PROJ.splice(PROJ.indexOf(p), 1);
+    D.hp = e.hp[1 - e.a]; knock(D, A.dir, 28);
+    for (const q of D.pets) if (!q.dead) { q.flash = 1; tween(q, { flash:0 }, 300); }
+    screenFlash('#fff2c8', 0.6); shake(0.95); stop(170);
+    ring(ex, ey, 150, '#ffffff', 10, 500); ring(ex, ey, 100, '#ffb347', 8, 600);
+    burst(ex, ey, 60, 'fire', 7, 10, { max:700, up:0.8 }); burst(ex, ey, 30, 'spark', 9, 4, { max:500 }); burst(ex, ey, 20, 'smoke', 2, 16, { up:1.2, max:1600, jx:50 });
+    burst(ex, GY, 26, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:800, g:0.12 });
+    if (e.fx === 'gas') { burst(ex, ey, 56, 'tox', 4, 9, { max:1500, up:0.4, jx:60, jy:70, drag:0.97 }); ring(ex, ey, 180, '#9be15d', 8, 700); screenFlash('#b6e85a', 0.25); }
+    if (e.fx === 'ice') { burst(ex, ey, 50, 'shard', 8, 5, { g:0.2, max:1000 }); ring(ex, ey, 170, '#a8e8ff', 8, 650); screenFlash('#cfeeff', 0.3); }
+    if (e.fx === 'bolt') { burst(ex, ey, 50, 'elec', 9, 4, { max:500 }); ring(ex, ey, 170, '#ffe66b', 8, 650); screenFlash('#fff6b0', 0.3); }
+    fxPost(e, D);
+    if (e.art && e.hp[1 - e.a] > 0) { D.burn = 3; text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
+    text(D.x, chest(D) - 60, String(e.dmg), '#ffd36b', 32);
+    if (e.heal) healFx(A, e.heal);
+    await tween(A, { arm:0.35, lean:0 }, 200); await wait(250);
+  } else if (e.k === 'shadow') {
+    holdHand(A, e.w, 0); const home = A.home ?? homeX(e.a);
+    cast(A, 'Frappe de l’ombre', '#b07dff'); await wait(300);
+    burst(A.x, chest(A), 40, 'shadow', 3, 12, { max:900, up:0.4, jx:30, jy:80 });
+    await tween(A, { alpha:0 }, 160);
+    A.x = D.x + A.dir*64; A.dir *= -1;
+    burst(A.x, chest(A), 40, 'shadow', 3, 12, { max:900, up:0.4, jx:30, jy:80 }); ring(A.x, chest(A), 80, '#b07dff', 6, 400);
+    await tween(A, { alpha:1 }, 120);
+    await strike(A, D, e.h, true, e, e.w);
+    await wait(200);
+    burst(A.x, chest(A), 30, 'shadow', 3, 10, { max:800, up:0.4, jx:30, jy:80 });
+    await tween(A, { alpha:0 }, 140);
+    A.dir *= -1; A.x = home;
+    burst(A.x, chest(A), 30, 'shadow', 3, 10, { max:800, up:0.4, jx:30, jy:80 });
+    await tween(A, { alpha:1 }, 160);
+  } else if (e.k === 'potion') {
+    text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Potion !', '#7dff9a', 28, 1200);
+    await tween(A, { arm:-2.2, lean:-0.25 }, 220);
+    CIRC.push({ x:A.x, y:A.y + 2, c:'#7dff9a', r:70*A.k, life:0, max:1200 });
+    await anim(700, () => { part({ x:A.x + (rnd()-0.5)*70, y:A.y - rnd()*20, vx:0, vy:-1.5 - rnd()*2, size:3 + rnd()*3, max:900, kind:'heal', drag:0.99 }); });
+    A.hp = e.hp[e.a]; ring(A.x, chest(A), 100, '#7dff9a', 7, 500); screenFlash('#7dff9a', 0.18);
+    text(A.x, chest(A) - 60, '+' + e.heal, '#7dff9a', 30);
+    await tween(A, { arm:0.35, lean:0 }, 220); await wait(200);
+  } else if (e.k === 'phoenix') {
+    const T = A, O = D;
+    T.burn = 0; T.tox = 0; T.frozen = false; T.stun = false; T.net = false;
+    await tween(T, { down:1.4 }, 380, 'in'); shake(0.3);
+    await wait(350);
+    banner('Phénix !', '#ffb020'); G.dark = 0; tween(G, { dark:0.45 }, 300);
+    CIRC.push({ x:T.x, y:T.y + 2, c:'#ffb020', r:90*T.k, life:0, max:1800 });
+    await anim(900, u => { for (let i = 0; i < 5; i++) part({ x:T.x + (rnd()-0.5)*90*(1 - u*0.5), y:T.y - rnd()*30, vx:(rnd()-0.5)*0.8, vy:-3 - rnd()*4, size:7 + rnd()*9, max:600, kind:'fire', drag:0.98 }); });
+    screenFlash('#ffd36b', 0.7); shake(0.8); stop(150);
+    T.hp = e.hp[e.a]; ring(T.x, chest(T), 180, '#ffb020', 10, 700); ring(T.x, chest(T), 120, '#ffffff', 7, 500);
+    burst(T.x, chest(T), 70, 'fire', 7, 10, { max:900, up:1 }); burst(T.x, chest(T), 30, 'ember', 7, 2, { max:1500, g:0.05 });
+    // ailes de feu
+    for (const s of [-1, 1]) burst(T.x + s*40, chest(T) - 30, 30, 'fire', 6, 9, { ang:s > 0 ? -0.5 : Math.PI + 0.5, spread:1.1, max:800 });
+    await tween(T, { down:0, jump:50 }, 300); await tween(T, { jump:0 }, 220, 'in');
+    text(T.x, chest(T) - 70, 'Renaît avec ' + e.hp[e.a] + ' PV', '#ffd36b', 22, 1300);
+    if (e.ardent) {
+      await wait(300);
+      burst(O.x, chest(O), 50, 'fire', 5, 9, { max:700, up:0.6 }); ring(O.x, chest(O), 90, '#ffb347', 7, 420);
+      O.hp = e.hp[1 - e.a]; knock(O, T.dir, 20); O.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
+      text(O.x, chest(O) - 60, String(e.dmg), '#ffb347', 28); shake(0.5);
+    }
+    tween(G, { dark:0 }, 500); await wait(500);
+  } else if (e.k === 'bolt') {
+    cast(A, e.fn || 'Éclair', e.fx === 'ice' ? '#a8e8ff' : e.fx === 'tox' ? '#d4f06a' : '#ffe66b'); G.cloudX = D.x;
+    await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 200);
+    tween(G, { dark:0.62 }, 300);
+    CIRC.push({ x:D.x, y:D.y + 2, c:'#7fd3ff', r:70*D.k, life:0, max:1300 });
+    await anim(620, () => { const h = { x:A.x, y:A.y - 160*A.k }; if (rnd() < 0.6) part({ x:h.x + (rnd()-0.5)*30, y:h.y + (rnd()-0.5)*20, vx:(rnd()-0.5)*6, vy:(rnd()-0.5)*6, size:3, max:200, kind:'elec' }); });
+    const strikeOnce = sup => {
+      BOLTS.push({ x:D.x, y:chest(D) - 20, life:0, max:sup ? 700 : 560 });
+      D.zap = 1; tween(D, { zap:0 }, 700, 'lin');
+      burst(D.x, D.y + 4, 14, 'smoke', 1.5, 12, { up:0.8, max:1300, jx:40 });
+      screenFlash('#e8f6ff', sup ? 0.6 : 0.42);
+      burst(D.x, chest(D), 36, 'elec', 8, 4, { max:420 }); burst(D.x, D.y, 16, 'elec', 5, 3, { ang:-Math.PI/2, spread:2.5, max:400 });
+      ring(D.x, D.y + 4, 110, '#9fe3ff', 7, 420);
+      D.flash = 1; tween(D, { flash:0 }, 300); D.sq = 0.15; tween(D, { sq:0 }, 260);
+      shake(sup ? 1 : 0.75); stop(sup ? 160 : 110);
+    };
+    strikeOnce(e.sup);
+    D.hp = e.hp[1 - e.a];
+    if (e.sup) { D.frozen = false; burst(D.x, chest(D), 30, 'shard', 8, 5, { g:0.2, max:1000 }); await wait(160); strikeOnce(true); }
+    fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), e.fx === 'ice' ? '#bdeeff' : e.fx === 'tox' ? '#e0ff9a' : '#ffe66b', e.sup ? 40 : 30);
+    if (e.heal) healFx(A, e.heal);
+    await wait(560);
+    tween(G, { dark:0 }, 380).then(() => { G.cloudX = null; }); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
+  } else if (e.k === 'burn' || e.k === 'tox') {
+    const T = fs[e.t], fire = e.k === 'burn'; if (fire) T.burn = e.left; else T.tox = e.left; T.hp = e.hp[e.t];
+    burst(T.x, chest(T), 26, fire ? 'fire' : 'tox', fire ? 3 : 2, fire ? 9 : 6, { up:fire ? 1.5 : 0.8, max:600, jx:30, jy:50 });
+    T.flash = 0.7; tween(T, { flash:0 }, 220);
+    text(T.x, chest(T) - 60, String(e.dmg), fire ? '#ff9a3c' : '#9be15d', 24); shake(0.18);
+    await wait(520);
+  } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
+    const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';
+    if (e.rx === 'shock') T.burn = 0; if (e.rx === 'gas') T.tox = 0; T.hp = e.hp[e.t];
+    if (e.rx === 'shock') { burst(T.x, chest(T), 20, 'frost', 4, 4, { max:600 }); burst(T.x, chest(T), 16, 'fire', 3, 6, { up:1, max:500 }); }
+    else if (e.rx === 'gas') { burst(T.x, chest(T), 28, 'tox', 5, 6, { max:600 }); burst(T.x, chest(T), 22, 'fire', 5, 8, { up:1, max:500 }); shake(0.4); }
+    else if (e.rx === 'cond') { BOLTS.push({ x:T.x, y:chest(T), life:0, max:380 }); BOLTS.push({ x:T.x + 18, y:chest(T) - 20, life:0, max:300 }); burst(T.x, chest(T), 18, 'spark', 4, 4, { max:500 }); screenFlash('#ffe66b', 0.22); }
+    else burst(T.x, chest(T), 18, 'tox', 3, 5, { up:0.8, max:600 });
+    ring(T.x, chest(T), 110, col, 6, 450); T.flash = 0.8; tween(T, { flash:0 }, 260);
+    text(T.x, chest(T) - 100, `${RXI[e.rx]} ${e.n}`, col, 20, 1300);
+    if (e.dmg) text(T.x, chest(T) - 62, String(e.dmg), col, 26);
+    await wait(e.dmg ? 650 : 420);
+  } else if (e.k === 'frozen') {
+    const T = fs[e.t], x0 = T.x;
+    text(T.x, chest(T) - 90, 'Gelé, passe son tour', '#7fd3ff', 18, 1000);
+    for (let i = 0; i < 4; i++) { await tween(T, { x:x0 + (i % 2 ? -4 : 4) }, 60); }
+    T.x = x0; await wait(250);
+    T.frozen = false; burst(T.x, chest(T), 34, 'shard', 6, 5, { g:0.25, max:900, jx:50, jy:90 }); burst(T.x, chest(T), 20, 'frost', 3, 3, { max:500 });
+    shake(0.3); await wait(300);
+  } else if (e.k === 'stunned') {
+    const T = fs[e.t]; text(T.x, chest(T) - 90, 'Étourdi, passe son tour', '#ffe66b', 18, 1000);
+    await tween(T, { lean:-0.25 }, 250); await wait(450); T.stun = false; await tween(T, { lean:0 }, 200);
+  } else if (e.k === 'ult') {
+    const uc = SK[e.id].c, sc = SIDEC[e.a] || uc; A.uc = 0; A.ucs = 0; sfx('ult');
+    screenFlash(sc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
+    burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, sc, 8, 650); ring(A.x, A.y, 260, uc, 5, 850); ring(A.x, A.y, 120, '#ffffff', 4, 500);
+    const fast = kfastU(), box = pbuffEl();
+    if (!fast) tween(G, { dark:0.55 }, 220);
+    box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'ULTIME')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
+    box.style.setProperty('--pc', sc); box.style.setProperty('--sk', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    tween(A, { jump:20, sq:-0.06 }, 160).then(() => tween(A, { jump:0, sq:0 }, 140, 'in'));
+    await wait(fast ? 800 : 2800); box.hidden = true;
+    if (!fast) await tween(G, { dark:0 }, 200);
+  } else if (e.k === 'petbuff') {
+    const q = A.pets[e.p], v = SK[e.id], col = SIDEC[e.a] || v.c || '#7dff9a', box = pbuffEl();
+    tween(G, { dark:0.5 }, 250);
+    if (q) { q.flash = 1; tween(q, { flash:0 }, 700); tween(q, { jump:34 }, 200).then(() => tween(q, { jump:0 }, 260, 'in')); ring(q.x, q.y - 10, 120, col, 8, 700); ring(q.x, q.y - 10, 70, '#ffffff', 6, 500); burst(q.x, q.y - 30, 30, 'heal', 3, 4, { max:900, up:1 }); }
+    burst(A.x, chest(A), 20, 'spark', 3, 3, { max:700, up:1 }); A.flash = 0.6; tween(A, { flash:0 }, 600);
+    box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'SOUTIEN')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(A.f.name)} · ${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
+    box.style.setProperty('--pc', col); box.style.setProperty('--sk', v.c || '#7dff9a'); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    await wait(2800); box.hidden = true; await tween(G, { dark:0 }, 250);
+  } else if (e.k === 'combo') {
+    const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
+    banner(e.n + ' !', cc); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
+    burst(A.x, A.y - 70, mj ? 60 : 30, 'spark', 7, 4, { max:700 }); ring(A.x, A.y, 160, cc, 8, 600);
+    if (mj) { ring(A.x, A.y, 240, '#ffffff', 6, 800); burst(A.x, A.y - 90, 40, 'spark', 9, 5, { max:900 }); }
+    await wait(mj ? 1400 : 1000);
+  } else if (e.k === 'end') {
+    const Wn = fs[e.win], Ls = fs[1 - e.win];
+    sfx('ko'); setTimeout(() => sfx(e.win === 0 ? 'win' : 'lose'), 650);
+    Ls.burn = 0; Ls.tox = 0; Ls.frozen = false; Ls.stun = false; Ls.net = false; Ls.hp = 0;
+    // Défaite : coup d'arrêt, recul en l'air, chute sur le dos avec rebond, poussière et étoiles
+    const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;
+    stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0;
+    text(Ls.x, chest(Ls) - 120, 'K.O. !', '#ff8a7a', 34, 1500);
+    Ls.arm = -1.5; Ls.armB = -1.1; Ls.lean = 0;
+    await anim(560*kd, u => { Ls.down = 1.62*EASE.in(u); Ls.x = kx0 - Ls.dir*26*Math.sin(Math.PI*Math.min(1, u*1.25)) + Ls.dir*64*EASE.io(u); Ls.jump = Math.sin(Math.PI*Math.min(1, u*1.6))*38*(1 - u*0.6); });
+    Ls.jump = 0; Ls.down = 1.62; sfx('hit');
+    burst(Ls.x - Ls.dir*50, Ls.y, 30, 'dust', 5, 10, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); ring(Ls.x - Ls.dir*40, GY + 4, 120, '#ffe2b0', 6, 420); shake(0.65);
+    await tween(Ls, { down:1.3, jump:16 }, 130*kd);
+    await tween(Ls, { down:1.5, jump:0 }, 170*kd, 'in');
+    burst(Ls.x - Ls.dir*50, Ls.y, 10, 'dust', 3, 6, { ang:-Math.PI/2, spread:3, max:500, g:0.1 });
+    tween(Ls, { arm:0.9, armB:1.3 }, 320*kd);
+    if (!kfast) { burst(Ls.x - Ls.dir*70, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x - Ls.dir*70, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
+    Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);
+    banner('Victoire de ' + Wn.f.name, '#f2b33d');
+    burst(Wn.x, Wn.y - 120, 50, 'conf', 7, 1, { up:3, g:0.15, max:1600, drag:0.97 });
+    const fast = skipNow || speed >= 4;
+    for (let i = 0; i < (fast ? 1 : 2); i++) { await tween(Wn, { jump:26 }, 180); await tween(Wn, { jump:0 }, 160, 'in'); }
+    await wait(fast ? 200 : 500);
+  }
+  if (e.hp) setHp(e);
+}
+
+const kfastU = () => typeof skipNow !== 'undefined' && (skipNow || speed >= 4);

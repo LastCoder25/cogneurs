@@ -1,0 +1,269 @@
+// ================== EN LIGNE : classement partagé et duels (Supabase) ==================
+// La clé « publishable » est publique par conception ; les règles de la base limitent ce qu'elle permet.
+const SB = { url:'https://bgkhrhwjjimfikaythts.supabase.co', key:'sb_publishable_-GPLPVhYwXXgvPpu1yB4sw_41y7CUre' };
+let sbS = null; try { sbS = JSON.parse(localStorage.getItem('cogneurs-sb') || 'null'); } catch (_) {}
+async function sbFetch(path, o = {}, token){
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 10000);
+  try {
+    const r = await fetch(SB.url + path, { ...o, signal:ac.signal, headers:{ apikey:SB.key, 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}), ...(o.headers || {}) } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  } finally { clearTimeout(tm); }
+}
+async function sbSession(){
+  const now = Date.now()/1000, keep = d => { sbS = { at:d.access_token, rt:d.refresh_token, exp:d.expires_at || now + 3000, uid:d.user.id }; try { localStorage.setItem('cogneurs-sb', JSON.stringify(sbS)); } catch (_) {} return sbS; };
+  if (sbS && sbS.exp > now + 60) return sbS;
+  if (sbS && sbS.rt) { try { return keep(await sbFetch('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:JSON.stringify({ refresh_token:sbS.rt }) })); } catch (_) {} }
+  return keep(await sbFetch('/auth/v1/signup', { method:'POST', body:'{}' })); // compte anonyme : aucun e-mail demandé
+}
+const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l });
+// Une ligne de la base vient d'un autre joueur : on ne garde que des valeurs plausibles du bon type.
+function cleanFoe(c){
+  const n = (v, lo, hi, d = lo) => { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+  const L = c.look || {}, D = {}; for (const [k, v] of Object.entries(L.d || {})) if (typeof v === 'boolean') D[k] = v; else if (typeof v === 'number') D[k] = n(v, 0, 9);
+  const lv = {}; for (const [k, v] of Object.entries(c.lv || {})) if (SK[k]) lv[k] = n(v, 1, 3);
+  const cim = o => { const r = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (SK[k] && v && ELEM[v.e]) r[k] = { e:v.e, l:n(v.l, 1, 3), sl:n(v.sl, 1, 3) }; return r; };
+  return { name:String(c.name || '?').slice(0, 24), lvl:n(c.lvl, 1, 200), hp:n(c.hp, 1, 2000), str:n(c.str, 1, 400), agi:n(c.agi, 1, 400), spd:n(c.spd, 1, 400), mag:n(c.mag == null ? c.str : c.mag, 0, 400, 0), sk:(Array.isArray(c.sk) ? c.sk : []).filter(k => SK[k]).slice(0, 40), lv, imb:cim(c.imb), pimb:cim(c.pimb), timb:cleanTimb(c.timb), pevo:cleanPevo(c.pevo), qevo:cleanQevo(c.qevo), rk:cleanRk(c.rk),
+    w:n(c.w, 0, 99999, 0), l:n(c.l, 0, 99999, 0), streak:0, rivals:[],
+    look:Object.assign(RACES[L.race] && RACES[L.race].ready && L.race !== 'humain' ? { race:L.race, rv:n(L.rv, 0, 2, 0) } : {}, { skin:col(L.skin, '#c68650'), hair:col(L.hair, '#442211'), cloth:col(L.cloth, '#2e6fb3'), pants:col(L.pants, '#5b2b2b'), fem:!!L.fem, beard:!!L.beard, style:n(L.style, 0, 9), big:Math.max(0.8, Math.min(1.4, +L.big || 1)), d:D }) };
+}
+const foesOf = c => { const l = [c].concat(Array.isArray(c.team) ? c.team.slice(0, 9) : []), r = []; for (const x of l) { try { const f = cleanFoe(x || {}); if (f.sk.length) r.push(f); } catch (_) {} } return r; };
+const PSEUDO_OK = /^[\p{L}\p{N} _.'-]{2,20}$/u;
+const champOf = () => st.roster.reduce((a, x) => x.lvl > a.lvl ? x : a, st.roster[0]); // le champion publié est le cogneur le plus haut niveau, pas celui qui est affiché
+async function onlinePublish(){
+  const b = champOf(); if (!b || !st.online || !st.online.pseudo) return false;
+  const S = await sbSession();
+  await sbFetch('/rest/v1/ecuries', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify({ user_id:S.uid, pseudo:st.online.pseudo, niveau:tLv(), renommee:Math.round(st.ren || 0), victoires:b.w, defaites:b.l, champion:Object.assign(snapOf(b), { pw:b.pwS && b.pwS.v > 0 ? b.pwS.v : undefined, team:st.roster.filter(x => x !== b).slice(0, 9).map(snapOf) }), updated_at:new Date().toISOString() }) }, S.at);
+  return true;
+}
+let OFL = { per:'all', lv:'all', so:'ren' };
+const OLV = { all:[0, 999, 'Tous'], a:[1, 9, '1-9'], b:[10, 19, '10-19'], c:[20, 29, '20-29'], d:[30, 39, '30-39'], e:[40, 999, '40+'] };
+function olFilters(){
+  const grp = (k, t, L) => `<div class="ofg" role="group" aria-label="${t}"><span class="ofl">${t}</span>${L.map(([v, n]) => `<button type="button" data-of="${k}:${v}" class="${OFL[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  return `<div class="oflt">${grp('per', 'Période', [['all', 'Tout'], ['w', '7 jours']])}${grp('lv', 'Champion', Object.entries(OLV).map(([v, x]) => [v, x[2]]))}${grp('so', 'Tri', [['ren', 'Renommée'], ['lvl', 'Niveau'], ['win', 'Victoires']])}</div>`;
+}
+function olList(rows, li){
+  const wk = Date.now() - 7 * 864e5, [lo, hi] = OLV[OFL.lv] || OLV.all, lv = r => +((r.champion || {}).lvl) || 0;
+  const L = rows.filter(r => (OFL.per !== 'w' || Date.parse(r.updated_at) >= wk) && lv(r) >= lo && lv(r) <= hi);
+  L.sort(OFL.so === 'lvl' ? (a, b) => lv(b) - lv(a) || b.renommee - a.renommee : OFL.so === 'win' ? (a, b) => b.victoires - a.victoires || b.renommee - a.renommee : (a, b) => b.renommee - a.renommee || b.niveau - a.niveau);
+  const T = L.slice(0, 30);
+  return T.length ? `<ol class="oll">${T.map(li).join('')}</ol>` : '<p class="dim">Personne ne correspond à ces filtres.</p>';
+}
+// ---------- Amis : on les ajoute par pseudo, on les attaque avec les 5 meilleurs de chaque écurie, l'historique est gardé ----------
+const frKey = p => String(p).trim().toLowerCase(), top5 = L => L.slice().sort((a, b) => b.lvl - a.lvl || (b.xp || 0) - (a.xp || 0)).slice(0, 5);
+const frHist = p => (st.friendHist && st.friendHist[frKey(p)]) || [];
+async function friendFetch(p){
+  const S = await sbSession(), r = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,champion,updated_at&pseudo=ilike.' + encodeURIComponent(String(p).trim()) + '&limit=10', {}, S.at);
+  const R = (r || []).filter(x => frKey(x.pseudo) === frKey(p) && x.champion && Array.isArray(x.champion.sk) && x.champion.sk.length).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+  if (!R) return null; const T = top5(foesOf(R.champion)); return T.length ? { p:R.pseudo, niveau:+R.niveau || 1, T, at:R.updated_at } : null;
+}
+const FMODE = { solo:['🥊', 'Un contre un', 'Ton meilleur contre son meilleur : un seul combat.', '#c0392b'], relais:['🔗', 'Enchaînés', 'Les combats se suivent un par un : le gagnant reste en piste (avec sa vie, +10 %) jusqu’à sa défaite.', '#2e6fb3'], melee:['⚔️', 'Mêlée', 'Les dix cogneurs dans l’arène en même temps.', '#d9a227'] };
+const fmName = (m, n = 5) => m === 'solo' ? 'Un contre un' : m === 'relais' ? `${n} contre ${n} enchaînés` : `Mêlée ${n} contre ${n}`;
+const frTime = t => t ? new Date(t).toLocaleDateString('fr-FR', { day:'numeric', month:'short' }) + ' ' + new Date(t).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) : '';
+async function duelRows(p){
+  const S = await sbSession(), me = (st.online && st.online.pseudo) || '', q = x => encodeURIComponent('"' + String(x).replace(/"/g, '') + '"');
+  return (await sbFetch(`/rest/v1/duels?select=id,created_at,from_pseudo,to_pseudo,mode,win,sd,sa,sb&or=(and(from_pseudo.eq.${q(me)},to_pseudo.eq.${q(p)}),and(from_pseudo.eq.${q(p)},to_pseudo.eq.${q(me)}))&order=created_at.desc&limit=40`, {}, S.at)) || [];
+}
+function duelMerge(p, remote){ // historique commun : lignes du serveur (les deux sens) + combats locaux pas encore (ou jamais) envoyés
+  const me = frKey((st.online && st.online.pseudo) || ''), R = (remote || []).map(r => { const mine = frKey(r.from_pseudo) === me; return { by:mine ? 'me' : 'him', m:r.mode, w:mine ? !!r.win : !r.win, t:Date.parse(r.created_at) || 0, sd:+r.sd, A:r.sa, B:r.sb }; });
+  const seen = new Set(R.map(x => x.sd)), L = frHist(p).filter(h => !seen.has(h.sd)).map(h => ({ by:'me', m:h.m, w:h.w, t:h.ts || 0, d:h.d, sd:h.sd, A:h.A, B:h.B }));
+  return R.concat(L).sort((a, b) => b.t - a.t);
+}
+async function friendPlayers(){
+  const S = await sbSession(), rows = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,champion,updated_at&order=pseudo.asc&limit=300', {}, S.at), best = new Map();
+  for (const r of rows || []) { if (!r.champion || !Array.isArray(r.champion.sk) || !r.champion.sk.length) continue; const k = frKey(r.pseudo), o = best.get(k); if (!o || (o.user_id !== S.uid && r.user_id === S.uid) || String(r.updated_at) > String(o.updated_at)) best.set(k, r); }
+  return [...best.values()].filter(r => r.user_id !== S.uid && frKey(r.pseudo) !== frKey(st.online && st.online.pseudo || '')).sort((a, b) => String(a.pseudo).localeCompare(String(b.pseudo), 'fr'));
+}
+const frPills = T => T.map(x => `<span class="rzp">${esc(x.name)} <b>${x.lvl}</b></span>`).join('');
+// écran 1 : la liste des amis (on choisit d'abord l'ami)
+function openFriends(back){
+  if (!st.friends) st.friends = []; const q = s => ovc.querySelector(s);
+  const draw = async () => {
+    openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👥 Mes amis</h2><button type="button" id="fxb">← Retour</button></div><div class="ibody">
+      <p class="small dim">Choisis un ami pour le défier (un contre un, 5 contre 5 enchaînés ou mêlée) et retrouver ton historique.</p>
+      <form id="fxf" class="row" style="gap:8px;flex-wrap:wrap"><label for="fxi" style="position:absolute;left:-9999px">Ajouter un joueur du classement</label><select id="fxi" style="flex:1 1 180px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:inherit;font:700 16px Nunito,sans-serif" disabled><option>Chargement du classement…</option></select><button type="submit" class="go" id="fxa" disabled>＋ Ajouter</button></form><p class="small" id="fxe" role="status"></p>
+      <div id="fxl" class="fxl">${st.friends.length ? '<p class="dim small">Chargement…</p>' : '<p class="dim small">Aucun ami pour l’instant : choisis un joueur dans la liste ci-dessus (ou ★ dans le classement).</p>'}</div></div>`, { esc:back });
+    q('#fxb').addEventListener('click', back);
+    friendPlayers().then(P => { const sel = q('#fxi'); if (!sel) return; const free = P.filter(r => !st.friends.some(f => frKey(f) === frKey(r.pseudo)));
+      sel.innerHTML = free.length ? '<option value="">Ajouter un joueur du classement…</option>' + free.map(r => `<option value="${esc(r.pseudo)}">${esc(r.pseudo)} · niv. ${+(r.champion || {}).lvl || +r.niveau || 1}</option>`).join('') : `<option value="">${P.length ? 'Tous les joueurs sont déjà dans ta liste' : 'Aucun autre joueur au classement'}</option>`;
+      sel.disabled = !free.length; q('#fxa').disabled = !free.length; }).catch(() => { const sel = q('#fxi'); if (sel) sel.innerHTML = '<option value="">Classement indisponible</option>'; });
+    q('#fxf').addEventListener('submit', ev => { ev.preventDefault(); const v = q('#fxi').value; if (!v) { q('#fxe').textContent = 'Choisis d’abord un joueur dans la liste.'; return; } if (!st.friends.some(x => frKey(x) === frKey(v))) st.friends.push(v); save(); draw(); });
+    if (!st.friends.length) return;
+    const L = await Promise.all(st.friends.map(p => friendFetch(p).catch(() => undefined))); if (!q('#fxl')) return;
+    q('#fxl').innerHTML = st.friends.map((p, i) => { const F = L[i], H = frHist(p), w = H.filter(h => h.w).length, top = F && F.T.length ? Math.max(...F.T.map(x => x.lvl)) : 0;
+      return `<button type="button" class="frc2" data-fr="${i}"><span class="fra" aria-hidden="true">${esc(String(p).slice(0, 1).toUpperCase())}</span><span class="frn"><b>${esc(F ? F.p : p)}</b><small>${F ? `meilleur cogneur niv. ${top}` : F === null ? 'écurie introuvable' : 'réseau indisponible'}${H.length ? ` · ${w} V / ${H.length - w} D` : ''}</small></span><span class="frg" aria-hidden="true">›</span></button>`; }).join('');
+    ovc.querySelectorAll('[data-fr]').forEach(bt => bt.addEventListener('click', () => openFriend(st.friends[+bt.dataset.fr], back)));
+  };
+  draw();
+}
+// écran 2 : un ami → formats de combat + historique commun
+async function openFriend(p, back){
+  const mine = top5(st.roster), here = () => back();
+  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👤 ${esc(p)}</h2><button type="button" id="fxb">← Classement</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:here });
+  ovc.querySelector('#fxb').addEventListener('click', here);
+  const [F, rem] = await Promise.all([friendFetch(p).catch(() => undefined), duelRows(p).then(r => r, () => null)]); if (!ovc.querySelector('#fxb')) return;
+  if (Array.isArray(rem)) { const sent = new Set(rem.map(r => +r.sd)), miss = frHist(p).filter(h => h.sd && h.A && h.B && !sent.has(h.sd) && h.m); // combats jamais arrivés sur le serveur : on les renvoie
+    if (miss.length) sbSession().then(S => Promise.all(miss.slice(0, 8).map(h => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:p, mode:h.m, win:!!h.w, sd:h.sd, sa:h.A, sb:h.B }) }, S.at)))).catch(() => {}); }
+  const E = duelMerge(p, rem), w = E.filter(h => h.w).length, n = F ? Math.min(mine.length, F.T.length) : 0;
+  const mo = ['solo', 'relais', 'melee'].map(m => { const ok = F && (m === 'solo' || (m === 'relais' ? n >= 2 : n >= 5)), [ic, , ds, ac] = FMODE[m];
+    return `<button type="button" class="fmo" style="--ac:${ac}" data-fm="${m}" ${ok ? '' : 'disabled'}><span class="fmi" aria-hidden="true">${ic}</span><span class="fmt"><b>${fmName(m, Math.max(n, 2))}</b><small>${m === 'melee' && n < 5 ? 'Demande 5 cogneurs de chaque côté.' : ds}</small></span><span class="frg" aria-hidden="true">›</span></button>`; }).join('');
+  const li = (h, j) => `<li class="fhi ${h.w ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">${h.by === 'me' ? '🫵 Toi' : '👤 ' + esc(p)}</span><span class="rzp">${esc(h.m === 'solo' ? '🥊 Un contre un' : h.m === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée')}</span><span class="rzp rzr ${h.w ? 'win' : 'loss'}">${h.w ? 'Victoire' : 'Défaite'}</span></span><span class="fhd">${h.by === 'me' ? 'Lancé par toi' : 'Lancé par ' + esc(p)}${h.t ? ' · ' + esc(frTime(h.t)) : h.d ? ' · ' + esc(h.d) : ''}</span>${h.sd && h.A && h.B ? `<button type="button" class="fhr" data-frrp="${j}">▶ Revoir</button>` : '<span class="small dim">non rejouable</span>'}</li>`;
+  const sc = ovc.querySelector('.ibody');
+  sc.innerHTML = F ? `<div class="fhero"><div class="fhl2"><span class="fhn">Ton équipe</span><div class="stdj">${frPills(mine)}</div></div><div class="fvs">VS</div><div class="fhl2"><span class="fhn">${esc(F.p)}</span><div class="stdj">${frPills(F.T)}</div></div></div>
+    <h3 class="kd">Choisis un format</h3><div class="fmos">${mo}</div><p class="small dim" style="margin:6px 0 0">Amical : ni XP, ni jeton. Tu affrontes l’équipe que ${esc(F.p)} a publiée au classement.</p>
+    <h3 class="kd">📜 Historique <span class="small dim">${E.length ? `${w} V / ${E.length - w} D pour toi` : ''}</span></h3>
+    ${E.length ? `<ul class="fhl">${E.slice(0, 30).map(li).join('')}</ul>` : '<p class="dim small">Aucun combat pour l’instant.</p>'}
+    ${rem === null ? '<p class="small dim">⚠️ L’historique partagé (combats lancés par ton ami) n’est pas activé sur le serveur : seuls tes combats, enregistrés sur cet appareil, apparaissent.</p>' : ''}` : `<p class="dim">${F === null ? 'Écurie introuvable : ce joueur n’a pas (ou plus) publié son écurie au classement.' : 'Réseau indisponible. Réessaie plus tard.'}</p>`;
+  sc.querySelectorAll('[data-fm]').forEach(bt => bt.addEventListener('click', () => friendDuel(bt.dataset.fm, F, back)));
+  sc.querySelectorAll('[data-frrp]').forEach(bt => bt.addEventListener('click', () => { const h = E[+bt.dataset.frrp]; friendDuel(h.m, { p:F ? F.p : p, T:[] }, back, { sd:h.sd, A:h.A, B:h.B, m:h.m, me:h.by === 'me' ? 0 : 1 }); }));
+}
+function frBar(A, B, nm){ // avancement des deux équipes : rond gris = en attente, vert = au combat, rouge = K.O.
+  const host = cv.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  let el = host.querySelector('.frbar'); if (el) el.remove(); el = document.createElement('div'); el.className = 'frbar'; el.setAttribute('aria-label', 'Avancement des équipes');
+  const side = (T, k, name) => `<div class="frs${k}"><b>${esc(name)}</b><span>${T.map((x, i) => `<i data-d="${k}${i}" title="${esc(x.name)}">${i + 1}</i>`).join('')}</span></div>`;
+  el.innerHTML = side(A, 0, nm[0]) + side(B, 1, nm[1]); host.appendChild(el);
+  return { set(ia, ib, da, db) { const mark = (k, cur, dead) => el.querySelectorAll(`[data-d^="${k}"]`).forEach((d, i) => { d.className = dead[i] ? 'ko' : i === cur ? 'on' : ''; d.textContent = dead[i] ? '✕' : i + 1; }); mark(0, ia, da); mark(1, ib, db); }, off() { el.remove(); } };
+}
+async function friendDuel(mode, F, back, rp){
+  if (busy) return; const mine = top5(st.roster), n = rp ? rp.A.length : mode === 'solo' ? 1 : Math.min(mine.length, F.T.length), sd = rp ? rp.sd : fSeed(), me = rp ? rp.me : 0;
+  if (rp) mode = rp.m;
+  const ord = (T, md) => md === 'melee' ? T.slice(0, n).sort((a, b) => maxHp(a) - maxHp(b)) : md === 'solo' ? T.slice(0, 1) : T.slice(0, n).sort((a, b) => a.lvl - b.lvl);
+  const A = rp ? rp.A.map(cleanFoe) : ord(mine, mode).map(x => Object.assign({}, x)), B = rp ? rp.B.map(cleanFoe) : ord(F.T, mode).map(x => Object.assign({}, x)), nm = me === 0 ? ['Ton équipe', F.p] : [F.p, 'Ton équipe'], orig = Math.random, sA = A.map(snapOf), sB = B.map(snapOf);
+  closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed;
+  let winSide = 0, txt = '', bar = null; const col = sd2 => sd2 === me ? '#5fd068' : '#e24b3b';
+  try {
+    if (mode === 'melee') { Math.random = seeded(sd); let evs; try { evs = simulateMelee(A, B); } finally { Math.random = orig; } hint.textContent = `Mêlée : ${nm[0]} contre ${nm[1]}`; await meleeFight(A, B, evs, nm); crowd = null; idle(); winSide = evs.at(-1).win; const hp = evs.at(-1).hpa; txt = `Il restait ${hp.filter((h, i) => (winSide === 0 ? i < n : i >= n) && h > 0).length} combattant(s) debout.`; }
+    else { const ha = A.map(maxHp), hb = B.map(maxHp), ua = A.map(() => 0), ub = B.map(() => 0), kills = [0, 0], da = A.map(() => false), db = B.map(() => false); if (n > 1) bar = frBar(A, B, nm); let ia = 0, ib = 0, kk = 0;
+      while (ia < n && ib < n) { const SA = Object.assign({}, A[ia], { hpNow:ha[ia], ucNow:ua[ia] }), SB = Object.assign({}, B[ib], { hpNow:hb[ib], ucNow:ub[ib] }); Math.random = seeded(hash(sd + ':' + (kk++))); let evs; try { evs = simulate(SA, SB); } finally { Math.random = orig; }
+        hint.textContent = `${A[ia].name} (${nm[0]}) contre ${B[ib].name} (${nm[1]})`; if (bar) bar.set(ia, ib, da, db); await fight(SA, SB, evs, true); const e = evs.at(-1);
+        if (e.win === 0) { kills[0]++; db[ib] = true; ha[ia] = rlKeep(A[ia], e.hp[0]); ua[ia] = ucOf(e, 0); ib++; if (n > 1) banner(ib < n ? `${A[ia].name} reste en piste !` : 'Victoire !', col(0)); } else { kills[1]++; da[ia] = true; hb[ib] = rlKeep(B[ib], e.hp[1]); ub[ib] = ucOf(e, 1); ia++; if (n > 1) banner(ia < n ? `${B[ib].name} reste en piste !` : 'Victoire !', col(1)); }
+        if (bar) bar.set(ia < n ? ia : -1, ib < n ? ib : -1, da, db); await wait(900); }
+      winSide = ib >= n ? 0 : 1; txt = n > 1 ? `K.O. : ${nm[0]} ${kills[0]} · ${nm[1]} ${kills[1]}` : ''; }
+  } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; if (bar) bar.off(); }
+  speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
+  const won = winSide === me; let H = [];
+  if (!rp) { if (!st.friendHist) st.friendHist = {}; const k = frKey(F.p), t = Date.now(); st.friendHist[k] = [{ sd, A:sA, B:sB, ts:t, d:frTime(t), m:mode, w:won, n:txt, o:F.p }].concat(st.friendHist[k] || []).slice(0, 30).map((h, i) => i >= 8 ? { d:h.d, ts:h.ts, m:h.m, w:h.w, n:h.n, sd:h.sd, o:h.o } : h); save();
+    sbSession().then(S => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:F.p, mode, win:won, sd, sa:sA, sb:sB }) }, S.at)).catch(() => {}); }
+  H = frHist(F.p); const wv = H.filter(h => h.w).length;
+  openOv(`<h2 id="ovt" class="res ${won ? 'win' : 'loss'}">${won ? 'Victoire !' : 'Défaite…'}</h2><p>${rp ? '<span class="small dim">Combat revu · </span>' : ''}<b>${esc(nm[winSide])}</b> l’emporte (${fmName(mode, n)}).</p><p class="small dim">${txt}${txt ? '<br>' : ''}Amical : aucun gain, aucune perte.${rp ? '' : `<br>Face à face (tes combats) : <b>${wv} V</b> / ${H.length - wv} D.`}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fxn" data-autofocus>${rp ? 'Revoir encore' : 'Revanche'}</button><button type="button" id="fxq">← ${esc(F.p)}</button></div>`, { esc:() => closeOv() });
+  ovc.querySelector('#fxq').addEventListener('click', () => openFriend(F.p, back));
+  ovc.querySelector('#fxn').addEventListener('click', () => friendDuel(mode, F, back, rp));
+}
+async function openOnline(){
+  if (busy && st.roster.length) return;
+  const back = () => { if (st.roster.length) openHome(); else closeOv(); }, b = me();
+  const frame = body => `<div class="row sp stk" style="gap:8px"><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap"><h2 id="ovt" style="margin:0">🌐 Classement en ligne</h2><button type="button" class="dinfo" id="dinfo" hidden aria-expanded="false" aria-controls="dinfop" aria-label="Infos sur ton écurie publiée" title="Infos sur ton écurie publiée" style="margin-left:0">i</button></div><button type="button" id="oback">← Retour</button></div><div class="ibody onl">${body}</div>`;
+  const show = body => { openOv(frame(body), { esc:back }); ovc.classList.add('wide'); ovc.querySelector('#oback').addEventListener('click', back); };
+  if (!b) { show('<p class="dim">Crée d’abord un cogneur pour entrer au classement.</p>'); return; }
+  if (!st.online || !st.online.pseudo) {
+    show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seront publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Aucun e-mail n’est demandé.</p>`);
+    const f = ovc.querySelector('#opf'), inp = ovc.querySelector('#opi'); inp.focus();
+    f.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (!PSEUDO_OK.test(v)) { ovc.querySelector('#ope').textContent = '2 à 20 caractères : lettres, chiffres, espace, . _ \' -'; return; } st.online = { pseudo:v }; save(); openOnline(); });
+    return;
+  }
+  show('<p class="dim">Connexion au classement…</p>');
+  let rows = null, err = '';
+  try {
+    await onlinePublish();
+    const S = await sbSession();
+    rows = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,renommee,victoires,defaites,champion,updated_at&order=renommee.desc,niveau.desc&limit=120', {}, S.at);
+    // écuries de test laissées par les essais : pseudo « Testeur » / « Moi » avec un bilan de jeu d'essai
+    const FAKE = r => /^(testeur|moi)$/i.test(String(r.pseudo).trim()) && [[412, 188], [20, 10]].some(([v, d]) => +r.victoires === v && +r.defaites === d);
+    rows = rows.filter(r => !FAKE(r) && r.champion && Array.isArray(r.champion.sk) && r.champion.sk.length);
+    { // un même pseudo = une seule écurie : on garde la ligne de ta session, sinon la plus récente (les anciennes sessions restent en base)
+      const best = new Map(); for (const r of rows) { const k = String(r.pseudo).trim().toLowerCase(), o = best.get(k); if (!o || (r.user_id === S.uid && o.user_id !== S.uid) || (o.user_id !== S.uid && String(r.updated_at) > String(o.updated_at))) best.set(k, r); }
+      rows = rows.filter(r => best.get(String(r.pseudo).trim().toLowerCase()) === r).slice(0, 120); } rows._me = S.uid;
+  } catch (e) { err = 'Classement indisponible pour le moment. Vérifie ta connexion et réessaie.'; }
+  if (ovEl.hidden || !ovc.querySelector('.onl')) return; // fenêtre fermée entre-temps
+  if (err) { ovc.querySelector('.onl').innerHTML = `<p role="alert">${err}</p><button type="button" id="onr">Réessayer</button>`; ovc.querySelector('#onr').addEventListener('click', openOnline); return; }
+  const bindFo = () => ovc.querySelectorAll('[data-fo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.fo, openOnline)));
+  const li = (r, k) => { const i = rows.indexOf(r), c = r.champion || {}, mine = r.user_id === rows._me;
+    return `<li class="olr${mine ? ' me' : ''}"><span class="olk">${k + 1}</span><span class="olp"><b>${esc(r.pseudo)}</b><small>${esc(String(c.name || '?').slice(0, 24))}${Array.isArray(c.team) && c.team.length ? ` +${c.team.length}` : ''} · joueur niv. ${+r.niveau || 1} · ${+r.victoires || 0} V / ${+r.defaites || 0} D</small></span><span class="olzw">${+c.pw > 0 ? `<span class="olpw" title="Puissance du champion">⚡ ${Math.round(+c.pw)}</span>` : ''}<span class="olz" title="Renommée">${(+r.renommee || 0).toLocaleString('fr-FR')}</span></span>${mine ? '<span class="olm">toi</span>' : `<button type="button" data-fo="${esc(r.pseudo)}" aria-label="Défier ${esc(r.pseudo)}">⚔ Défier</button>`}</li>`; };
+  ovc.querySelector('.onl').innerHTML = `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🌐</span><div class="small" style="margin:0">Écurie publiée : <b>${esc(champOf().name)}</b> (niv. ${champOf().lvl}, champion)${st.roster.length > 1 ? ` + ${Math.min(9, st.roster.length - 1)} autre${st.roster.length > 2 ? 's' : ''}` : ''} sous le pseudo <b>${esc(st.online.pseudo)}</b>.<br>Elle se met à jour à chaque ouverture. Un duel est amical : ni XP, ni jeton.<br><button type="button" id="opn" class="lk" style="min-height:36px;padding:0">Changer de pseudo</button></div></div><button type="button" id="oin" class="fmo" style="--ac:#2e6fb3;margin:0 0 8px"><span class="fmi" aria-hidden="true">📜</span><span class="fmt"><b>Historique des attaques <span id="oinn"></span></b><small>Celles que tu as lancées et celles que tu as reçues</small></span><span class="frg" aria-hidden="true">›</span></button>${rows.length > 3 ? olFilters() : ''}<div id="oll">${rows.length ? olList(rows, li) : '<p class="dim">Personne au classement pour l’instant.</p>'}</div>`;
+  ovc.querySelectorAll('[data-of]').forEach(bt => bt.addEventListener('click', () => { const [k, v] = bt.dataset.of.split(':'); OFL[k] = v; ovc.querySelector('#oll').innerHTML = olList(rows, li); ovc.querySelectorAll('[data-of^="' + k + ':"]').forEach(x => x.classList.toggle('on', x === bt)); bindFo(); }));
+  bindFo();
+  { const di = ovc.querySelector('#dinfo'); di.hidden = false; di.addEventListener('click', () => { const q = ovc.querySelector('#dinfop'); q.hidden = !q.hidden; di.setAttribute('aria-expanded', String(!q.hidden)); di.classList.toggle('on', !q.hidden); }); }
+  ovc.querySelector('#opn').addEventListener('click', () => { st.online = null; save(); openOnline(); });
+  ovc.querySelector('#oin').addEventListener('click', openInbox);
+  sbSession().then(S => sbFetch(`/rest/v1/duels?select=created_at&to_pseudo=eq.${encodeURIComponent('"' + st.online.pseudo.replace(/"/g, '') + '"')}&created_at=gt.${encodeURIComponent(new Date(+(st.inboxSeen || 0)).toISOString())}&limit=50`, {}, S.at)).then(r => { const n = Array.isArray(r) ? r.length : 0, el = ovc.querySelector('#oinn'); if (el && n) el.innerHTML = `<span class="rzp">${n} nouveau${n > 1 ? 'x' : ''}</span>`; }).catch(() => {});
+  ovc.querySelectorAll('[data-duel]').forEach(bt => bt.addEventListener('click', () => duelPick(rows[+bt.dataset.duel])));
+}
+async function openInbox(){
+  const me0 = (st.online && st.online.pseudo) || '', back = openOnline, kme = frKey(me0), q = '"' + me0.replace(/"/g, '') + '"';
+  openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">📜 Historique des attaques</h2><button type="button" id="ixb">← Classement</button></div><div class="ibody"><p class="dim small">Chargement…</p></div>`, { esc:back });
+  ovc.querySelector('#ixb').addEventListener('click', back);
+  let rem = null; try { const S = await sbSession(); rem = await sbFetch(`/rest/v1/duels?select=id,created_at,from_pseudo,to_pseudo,mode,win,sd,sa,sb&or=(from_pseudo.eq.${encodeURIComponent(q)},to_pseudo.eq.${encodeURIComponent(q)})&order=created_at.desc&limit=100`, {}, S.at) || []; } catch (e) { rem = null; }
+  if (!ovc.querySelector('#ixb')) return; const sc = ovc.querySelector('.ibody'), seen = +(st.inboxSeen || 0);
+  let E = (rem || []).map(r => { const sent = frKey(r.from_pseudo) === kme; return { by:sent ? 'me' : 'him', o:sent ? r.to_pseudo : r.from_pseudo, m:r.mode, w:sent ? !!r.win : !r.win, t:Date.parse(r.created_at) || 0, sd:+r.sd, A:r.sa, B:r.sb }; });
+  const have = new Set(E.map(x => x.sd)); // combats lancés d'ici et pas (encore) sur le serveur
+  for (const k of Object.keys(st.friendHist || {})) for (const h of st.friendHist[k]) if (h.sd && !have.has(h.sd) && h.m) E.push({ by:'me', o:h.o || k, m:h.m, w:h.w, t:h.ts || 0, sd:h.sd, A:h.A, B:h.B });
+  E.sort((a, b) => b.t - a.t);
+  if (rem === null && !E.length) { sc.innerHTML = '<p class="dim">Historique indisponible (réseau, ou table des duels absente du serveur).</p>'; return; }
+  const got = E.filter(x => x.by === 'him'); if (got.length) { st.inboxSeen = Math.max(...got.map(x => x.t)); save(); }
+  const names = [...new Map(E.map(x => [frKey(x.o), x.o])).values()].sort((a, b) => a.localeCompare(b, 'fr'));
+  const draw = () => { const f = sc.querySelector('#ixf').value, L = E.filter(x => f === '*' || frKey(x.o) === f), w = L.filter(x => x.w).length;
+    sc.querySelector('#ixl').innerHTML = (L.length ? `<p class="small dim" style="margin:0 0 6px">${w} V / ${L.length - w} D pour toi (${L.filter(x => x.by === 'me').length} lancée${L.filter(x => x.by === 'me').length > 1 ? 's' : ''}, ${L.filter(x => x.by === 'him').length} reçue${L.filter(x => x.by === 'him').length > 1 ? 's' : ''}). Amical : rien n’est perdu.</p><ul class="fhl">${L.slice(0, 60).map((h, j) => `<li class="fhi ${h.w ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">${h.by === 'me' ? '➡️ Envoyée' : '⬅️ Reçue'}</span><span class="rzp">👤 ${esc(h.o)}</span><span class="rzp">${h.m === 'solo' ? '🥊 Un contre un' : h.m === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée'}</span><span class="rzp rzr ${h.w ? 'win' : 'loss'}">${h.w ? 'Victoire' : 'Défaite'}</span>${h.by === 'him' && h.t > seen ? '<span class="rzp">nouveau</span>' : ''}</span><span class="fhd">${h.by === 'me' ? 'Lancée par toi' : 'Lancée par ' + esc(h.o)}${h.t ? ' · ' + esc(frTime(h.t)) : ''}</span>${h.sd && Array.isArray(h.A) && Array.isArray(h.B) && h.A.length ? `<button type="button" class="fhr" data-ixrp="${E.indexOf(h)}">▶ Revoir</button>` : ''}<button type="button" class="fhr" data-ixfo="${esc(h.o)}">⚔ Défier</button></li>`).join('')}</ul>` : '<p class="dim">Aucune attaque pour l’instant.</p>');
+    sc.querySelectorAll('[data-ixrp]').forEach(bt => bt.addEventListener('click', () => { const r = E[+bt.dataset.ixrp]; friendDuel(r.m, { p:r.o, T:[] }, openInbox, { sd:r.sd, A:r.A, B:r.B, m:r.m, me:r.by === 'me' ? 0 : 1 }); }));
+    sc.querySelectorAll('[data-ixfo]').forEach(bt => bt.addEventListener('click', () => openFriend(bt.dataset.ixfo, openInbox))); };
+  sc.innerHTML = `<label class="small" for="ixf" style="display:block;margin:0 0 4px">Joueur</label><select id="ixf" style="width:100%;min-height:44px;margin:0 0 10px;font:700 16px Nunito,sans-serif"><option value="*">Tous les joueurs (${E.length})</option>${names.map(n => `<option value="${esc(frKey(n))}">${esc(n)}</option>`).join('')}</select><div id="ixl"></div>${rem === null ? '<p class="small dim">⚠️ Serveur indisponible : seules tes attaques enregistrées sur cet appareil sont affichées.</p>' : ''}`;
+  sc.querySelector('#ixf').addEventListener('change', draw); draw();
+}
+function duelPick(row){
+  const foes = foesOf(row.champion || {}); if (!foes.length || !st.roster.length || busy) return;
+  const opt = (l, f) => l.map((x, i) => `<option value="${i}"${f === i ? ' selected' : ''}>${esc(x.name)} · niv. ${x.lvl}</option>`).join('');
+  openOv(`<h2 id="ovt">⚔ Défier ${esc(row.pseudo)}</h2><div class="ibody"><p class="small dim">Choisis qui se bat de chaque côté, ou laisse le hasard décider.</p>
+    <label class="small" for="dmy">Ton cogneur</label><select id="dmy" style="width:100%;min-height:44px;margin:4px 0 10px;font:700 16px Nunito,sans-serif"><option value="r">🎲 Au hasard</option>${opt(st.roster, cur)}</select>
+    <label class="small" for="dfo">Son cogneur</label><select id="dfo" style="width:100%;min-height:44px;margin:4px 0 10px;font:700 16px Nunito,sans-serif"><option value="r">🎲 Au hasard</option>${opt(foes, 0)}</select>
+    <div id="dfp" class="small"></div><div class="row" style="gap:8px"><button type="button" class="go" id="dgo" data-autofocus>Lancer le duel</button><button type="button" id="dno">Retour</button></div></div>`, { esc:openOnline });
+  const prev = () => { const m = ovc.querySelector('#dmy').value, f = ovc.querySelector('#dfo').value, mine = m === 'r' ? null : st.roster[+m], foe = f === 'r' ? null : foes[+f];
+    const box = (t, x, vs) => x ? `<div class="box" style="margin:4px 0"><h3 style="margin:0 0 2px">${t} : ${esc(x.name)} <span class="dim small">niv. ${x.lvl}</span></h3>${statLine(x, vs)}<div class="chips rsk">${[...new Set(x.sk)].filter(id => SK[id]).map(id => chip(id, lvOf(x, id))).join('')}</div></div>` : '';
+    ovc.querySelector('#dfp').innerHTML = box('Adversaire', foe, mine) || '<p class="dim small">Adversaire tiré au hasard : choisis-le pour voir ses stats et ses compétences.</p>'; if (mine) ovc.querySelector('#dfp').innerHTML += box('Toi', mine, null); };
+  ovc.querySelector('#dmy').addEventListener('change', prev); ovc.querySelector('#dfo').addEventListener('change', prev); prev();
+  ovc.querySelector('#dno').addEventListener('click', openOnline);
+  ovc.querySelector('#dgo').addEventListener('click', ev => { ev.currentTarget.disabled = true; const m = ovc.querySelector('#dmy').value, f = ovc.querySelector('#dfo').value;
+    duelOnline(row, m === 'r' ? Math.floor(Math.random() * st.roster.length) : +m, foes[f === 'r' ? Math.floor(Math.random() * foes.length) : +f]); });
+}
+async function duelOnline(row, idx, foe){
+  if (busy || !foe || !st.roster[idx]) return; cur = idx; const b = me();
+  closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false;
+  skipBtn.disabled = false; hint.textContent = `${b.name} contre ${foe.name} (${row.pseudo})`; speed = baseSpeed;
+  const evs = simulate(b, foe);
+  try { await fight(b, foe, evs, true); } catch (e) { console.warn('duel interrompu', e); }
+  speed = baseSpeed; skipBtn.disabled = true; refresh();
+  const win = evs.at(-1).win === 0; hint.textContent = win ? 'Victoire' : 'Défaite';
+  openOv(`<h2 id="ovt" class="res ${win ? 'win' : 'loss'}">${win ? 'Victoire !' : 'Défaite…'}</h2><p>${esc(b.name)} ${win ? 'bat' : 'perd contre'} <b>${esc(foe.name)}</b>, l’écurie de ${esc(row.pseudo)}.</p><p class="small dim">Duel amical : aucun gain, aucune perte.</p><div class="row" style="gap:8px"><button type="button" class="go" id="onb2" data-autofocus>Retour au classement</button><button type="button" id="onx">Fermer</button></div>`, { esc:() => closeOv() });
+  ovc.querySelector('#onb2').addEventListener('click', openOnline); ovc.querySelector('#onx').addEventListener('click', () => closeOv());
+}
+addEventListener('storage', e => { if (e.key !== KEY || staleTab || e.newValue == null) return; staleTab = true; const d = document.createElement('div'); d.setAttribute('role', 'alertdialog'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,12,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-size:17px'; d.innerHTML = '<div>La partie a été modifiée dans un autre onglet.<br>Recharge pour continuer sans perdre ta progression.</div><button style="min-height:48px;padding:0 24px;font-size:17px">Recharger</button>'; d.querySelector('button').onclick = () => location.reload(); document.body.appendChild(d); });
+try { history.replaceState({ cg:0 }, ''); history.pushState({ cg:1 }, ''); } catch (_) {}
+addEventListener('popstate', () => { // le geste « retour » ferme d'abord ce qui est ouvert, au lieu de quitter le jeu en plein combat
+  const open = (!ovEl.hidden && !homeOpen) || busy || foesOpen || special || tab === 'fiche';
+  if (!open) return;
+  try { history.pushState({ cg:1 }, ''); } catch (_) {}
+  if (!busy) document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
+});
+addEventListener('hashchange', () => { if (!DEV()) { st.test = false; st.cards = 3; } syncM(); save(); refresh(); });
+setInterval(() => {
+  document.querySelectorAll('[data-mid]').forEach(el => { el.textContent = dur(midnightMs()); });
+  if (busy) return;
+  if (!st.roster.length) { if (refreshDay() && !bodyEl.querySelector('#nm')) refresh(); return; }
+  const ch = tickFights(), d = refreshDay();
+  if (ch || d) { save(); renderTop(); liveTitle(); if (special !== 'create') renderSide(); if (me() && !fs.length) idle(); else if (me() && me().fights) hint.textContent = 'Choisis un adversaire'; }
+  else document.querySelectorAll('[data-cd]').forEach(el => { const b = st.roster[+el.dataset.cd]; if (b) el.textContent = dur(nextMs(b)); });
+}, 20000);
+
+// ---------- typographie française : espaces insécables (texte uniquement : ni attributs, ni champs, ni codes de sauvegarde) ----------
+const NBSP = '\u00a0';
+const typo = t => t.replace(/ ([:;!?»])/g, NBSP + '$1').replace(/« /g, '«' + NBSP).replace(/(\d) (%|h|min|PV|XP|pts|jetons?|combats?|tours?|niv\.)(?!\p{L})/gu, '$1' + NBSP + '$2').replace(/(\d\u00a0h) (\d)/g, '$1' + NBSP + '$2').replace(/\b(niv\.|Niv\.) (\d)/g, '$1' + NBSP + '$2');
+const TYPO_SKIP = new Set(['TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'CODE', 'PRE', 'OPTION', 'TITLE']);
+function typoNode(n){ const p = n.parentNode; if (!p || TYPO_SKIP.has(p.nodeName)) return; const t = n.nodeValue, u = typo(t); if (u !== t) n.nodeValue = u; }
+function typoTree(r){ if (r.nodeType === 3) return typoNode(r); if (r.nodeType !== 1 || TYPO_SKIP.has(r.nodeName)) return; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) typoNode(n); }
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') typoNode(m.target); else m.addedNodes.forEach(typoTree); } }).observe(document.body, { childList:true, subtree:true, characterData:true });
+typoTree(document.body);
+new ResizeObserver(() => { const v = cv.parentElement; if (Math.abs(v.clientWidth - W) > 1 || Math.abs(v.clientHeight - H) > 1) resize(); }).observe(cv.parentElement);
+// écran à densité différente (fenêtre déplacée, zoom) : la taille CSS ne change pas, le canvas doit être refait
+{ let dq = null; const wd = () => { if (dq) dq.onchange = null; dq = matchMedia(`(resolution: ${devicePixelRatio}dppx)`); dq.onchange = () => { resize(); wd(); }; }; wd(); }
+window.claude?.hot?.snapshot?.(() => st);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+setTimeout(sharedFightOpen, 900);
+setTimeout(() => { if (st.online && st.online.pseudo && st.roster.length) onlinePublish().catch(() => {}); }, 4000);
