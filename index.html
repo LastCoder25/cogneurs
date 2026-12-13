@@ -292,6 +292,7 @@ p.sage.on{display:block;color:var(--gold);font-size:14px;font-weight:700}
 .offer .d{font-weight:600;color:var(--ink);opacity:.85;font-size:15px;line-height:1.4}
 .offer.has-combo{border-color:var(--gold);box-shadow:0 0 0 2px #f2b33d55,0 0 24px #f2b33d44}
 .offer .cb{font-size:13px;font-weight:800;color:#2a1408;background:var(--gold);border-radius:999px;padding:2px 9px}
+.offer .rxp{font-size:12.5px;font-weight:800;line-height:1.25;color:#e9dcff;background:#3a2766;border:1px solid #8b6fe0;border-radius:10px;padding:3px 9px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.offer .rxp em{font-style:normal;font-weight:700;color:#c9b6ff;white-space:nowrap}
 @keyframes deal{from{transform:translateX(40px) rotateY(70deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .log li{padding:5px 10px;border-radius:8px;background:#2a1a10;border-left:4px solid var(--line)}
@@ -1426,7 +1427,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.362</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.363</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2194,6 +2195,57 @@ const isFus = id => !!(SK[id] && SK[id].fus);
 // éléments qui peuvent imprégner une arme ou un animal
 const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'givre', c:'#7fd3ff' }, eclair:{ ic:'⚡', n:'foudre', c:'#ffe66b' }, poison:{ ic:'☠️', n:'poison', c:'#9be15d' } };
 const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
+// ---------- Réactions élémentaires : un élément appliqué sur un état déjà présent le consomme pour un effet ----------
+// Givre ▸ brûlure : Choc thermique · Feu ▸ poison : Explosion de gaz · Foudre ▸ gel : Conduction · Poison ▸ étourdissement : Intoxication
+const RXK = { shock:1.5, gas:1.5, cond:1.6, tox:2 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
+const RXN = { shock:'Choc thermique', gas:'Explosion de gaz', cond:'Conduction', tox:'Intoxication' };
+const RXI = { shock:'🌡️', gas:'💥', cond:'⚡', tox:'☣️' };
+const RXD = { shock:'givre ▸ brûlure : la brûlure s’éteint et ses dégâts restants tombent d’un coup (×1,5)', gas:'feu ▸ poison : le poison s’éteint et ses dégâts restants explosent (×1,5)', cond:'foudre ▸ gel : gros dégâts en plus (+160 % du coup), le gel est consommé et ne s’allonge pas', tox:'poison ▸ cible immobile (étourdie, empêtrée, figée) : le poison est doublé' };
+const RXP = { 'feu|poison':'gas', 'feu|givre':'shock', 'eclair|givre':'cond', 'eclair|poison':'tox' }; // paires qui réagissent
+// « cold » : gelé, ou dégelé qui n'a pas encore repris la main (fenêtre de la Conduction) ; « imm » : immobilisé (étourdi, empêtré, figé), y compris le tour déjà perdu (fenêtre de l'Intoxication)
+const cold = d => !!(d.frozen || d.fimm), imm = d => !!(d.stun || d.net > 0 || d.held > 0 || d.sonne);
+const RXE = { feu:'Feu', givre:'Givre', eclair:'Foudre', poison:'Poison' };
+const ELB = { feu:'feu', givre:'givre', eclair:'eclair', poison:'poison', meteore:'feu', pyro:'feu' };
+const ELC = {};
+// éléments portés par une carte (sort, passif, fusion, évolution de sort)
+function elsOfId(id){
+  if (ELC[id]) return ELC[id];
+  const r = typeof FUSD !== 'undefined' && FUSD[id], S = new Set();
+  if (r) { for (const k of [r.a, r.b, r.evo]) if (k === 'feu' || k === 'givre' || k === 'eclair' || k === 'poison') S.add(k);
+    if (r.bn) S.add('feu'); if (r.tx) S.add('poison'); if (r.fz || r.fzp) S.add('givre'); if (r.sn && (r.ev === 'bolt' || r.fx === 'bolt')) S.add('eclair'); }
+  else if (ELB[id]) S.add(ELB[id]);
+  return ELC[id] = S;
+}
+// éléments qu'un cogneur possède (cartes, imprégnations d'armes et de familiers, techniques)
+function ownEls(b){
+  const S = new Set(); if (!b) return S;
+  for (const k of b.sk || []) for (const e of elsOfId(k)) S.add(e);
+  for (const o of [b.imb, b.pimb]) if (o) for (const k in o) if (o[k] && o[k].e) S.add(o[k].e);
+  if (b.timb) for (const k in b.timb) if (b.timb[k] && b.timb[k].e) S.add(b.timb[k].e);
+  if (b.pevo) for (const k in b.pevo) if (b.pevo[k] && b.pevo[k].e) S.add(b.pevo[k].e);
+  return S;
+}
+// sort qui réagit à l'état de la cible (parmi ceux que le cogneur peut lancer), ou null
+function rxPick(d, acts){
+  const W = []; if (d.burn > 0) W.push('givre'); if (d.tox > 0 && d.pois) W.push('feu'); if (cold(d) && !d.cond) W.push('eclair'); if (imm(d)) W.push('poison');
+  for (const el of W) { const s = acts.find(k => elsOfId(k).has(el)); if (s) return s; }
+  return null;
+}
+// réactions possibles entre les éléments d'une carte et ceux déjà possédés : [{ own:'poison', k:'gas' }] (2 au plus)
+function rxFor(b, els){
+  const own = ownEls(b), out = [];
+  for (const e of els) for (const o of own) if (o !== e) { const k = RXP[e + '|' + o] || RXP[o + '|' + e]; if (k && !out.some(x => x.k === k)) out.push({ own:o, k }); }
+  return out.slice(0, 2);
+}
+// éléments portés par une carte de récompense (o)
+function cardEls(o){
+  if (!o) return [];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 'e' && o.v) return [o.v];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 's' && o.te && o.te.e) return [o.te.e];
+  if ((o.t === 'tev' || o.t === 'pev') && o.step === 's' && o.pe && o.pe.e) return [o.pe.e];
+  if ((o.t === 'sk' || o.t === 'up' || o.t === 'qev') && o.id && SK[o.id] && !isPet(o.id) && !isWpn(o.id)) return [...elsOfId(o.id)];
+  return [];
+}
 const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
 const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
 const PIMEL = { feu:1.6, givre:.6, poison:.7, eclair:.5 }; // mêlée : l'animal imprégné agit par le maître ; chance = IMBP × ce facteur (équilibré à ±3 pts du sort gardé)
@@ -2974,7 +3026,7 @@ const rAl = f => { if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv
 const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
 const COMBOS = [
   { a:'givre', b:'eclair', n:'Supraconducteur', d:'L’éclair inflige ×2,5 à un adversaire gelé.' },
-  { a:'feu', b:'givre', n:'Choc thermique', d:'Le feu sur un adversaire gelé explose : dégâts doublés.' },
+  { a:'feu', b:'givre', n:'Fonte', d:'Le feu sur un adversaire gelé fait fondre la glace : dégâts doublés.' },
   { a:'feu', b:'pyro', n:'Brasier', d:'Tes brûlures font deux fois plus mal.' },
   { a:'vampire', b:'rage', n:'Frénésie', d:'En rage, le vampirisme soigne deux fois plus.' },
   { a:'bouclier', b:'contre', n:'Riposte parfaite', d:'Chaque blocage déclenche une riposte.' },
@@ -3833,10 +3885,11 @@ function techApply(E, a, d, id, r, o, te){
     const l = 1 + (te.s ? 1 : 0) + (te.ap ? 1 : 0), s = te.s, m2 = 1 + 0.5*(l - 1); r.im = te.e;
     if (!(o.sureFx || rnd() < Math.min(0.9, IMBP[te.e][l - 1]*(o.burst ? 1.4/o.burst : 1) + 0.15 + (id === 'bond' ? 0.15 : 0) + (te.e === 'eclair' && s === 'b' ? 0.2 : 0)))) return;
     const bonus = v => { if (d.hp > 0) r.dmg = (r.dmg || 0) + E.hurt(d, v); };
+    if (te.e === 'eclair' && cold(d) && E.react) E.react(a, d, 'eclair', (r.dmg || 0) + E.base()*0.6); // Conduction
     if (te.e === 'feu') { const was = d.burn > 0; E.burn(a, d, m2*(s === 'a' ? 1.6 : 1)); r.burn = true; if (s === 'b' && was) { bonus(E.base()*0.6); E.pets(3); } }
     else if (te.e === 'poison') { E.poison(a, d, m2*(s === 'a' ? 1.4 : s === 'b' ? 1.2 : 1)); r.tox = true; if (s === 'a') E.pets(4); if (s === 'b' && d.t != null) d.t += 0.12; }
-    else if (te.e === 'givre') { const was = d.frozen; if (frz(d)) { r.frz = true; if (s === 'a') d.held = Math.max(d.held || 0, 1); } if (s === 'b') bonus(E.base()*(was ? 0.9 : 0.5)); }
-    else { if (!r.stun) { d.stun = true; r.stun = true; } if (s === 'a') { E.pets(5); bonus(E.base()*0.35); } if (s === 'b') E.addCh(a, UCH.crit); }
+    else if (te.e === 'givre') { const was = d.frozen; if (frz(d, a, E.react)) { r.frz = true; if (s === 'a') d.held = Math.max(d.held || 0, 1); } if (s === 'b') bonus(E.base()*(was ? 0.9 : 0.5)); }
+    else { if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } if (s === 'a') { E.pets(5); bonus(E.base()*0.35); } if (s === 'b') E.addCh(a, UCH.crit); }
   }
 }
 function techApex(E, a, d, id, te, dmg){
@@ -3845,7 +3898,7 @@ function techApex(E, a, d, id, te, dmg){
   else if (id === 'ombre') { if (d.hp < d.max*0.2 && (d.burn > 0 || d.tox > 0 || d.frozen || d.stun)) E.hurt(d, d.hp); }
   else if (id === 'bombe') { E.hurt(d, (dmg || 5)*0.6); E.pets(5); }
 }
-const frz = d => { if (d.fimm) return false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi
+const frz = (d, a, rx) => { if (d.fimm) return false; if (rx && a) rx(a, d, 'givre'); if (!d.frozen) d.cond = false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi ; sur une cible qui brûle : Choc thermique
 function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
@@ -3877,13 +3930,21 @@ function simulate(A, B){
   }
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
   // Second souffle : le soin s'applique au moment où son événement est montré (après le coup qui l'a déclenché)
-  const flush = () => { for (const p of pend) { if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
+  const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const hurt = (d,v,c) => { if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
-  const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
+  const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
+    if (a === d || d.hp <= 0) return; let k = null, v = 0;
+    if (el === 'givre' && d.burn > 0) { k = 'shock'; v = d.burn*d.burnD*RXK.shock; d.burn = 0; d.burnD = 0; }
+    else if (el === 'feu' && d.tox > 0 && d.pois) { k = 'gas'; d.pois = false; v = d.tox*d.toxD*RXK.gas; d.tox = 0; d.toxD = 0; }
+    else if (el === 'eclair' && cold(d) && !d.cond) { k = 'cond'; d.cond = true; v = (ref || 0)*RXK.cond; }
+    if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
+  };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison doublé sur une cible immobile
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; d.pois = true; };
+  const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   const push = e => {
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
@@ -3926,7 +3987,7 @@ function simulate(A, B){
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
     if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3))); r.tox = r.bleed = true; }
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
-      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d)) r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
+      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
     { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) techApply(tfx(a,d,w), a, d, o.tech, r, o, te); }
     if (a.bombD > 0 && d.hp > 0) { r.dmg += hurt(d, a.bombD); a.bombD = 0; }
     r.heal = heal(a, dmg);
@@ -3952,7 +4013,7 @@ function simulate(A, B){
     else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', pid:p.uid || p.id, a:a.i, p:a.pets.indexOf(p), h }); } }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:!!d.frozen, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:!!d.frozen, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
   };
@@ -3970,7 +4031,7 @@ function simulate(A, B){
       else if (rnd() < parry(d)) h = { r:'block' };
       else h = { r:'hit', dmg:hurt(d, p.dmg*(p.cur && d.hp < d.max*0.25 ? 2 : 1)*pimbM(F[p.side].f, p.uid || p.id)*(0.85 + rnd()*0.3)*(has(d,'pierre') ? U(d,'pierre') : 1)*F[p.side].weak, p), crit:false };
       const ow = F[p.side];
-      { const pi = (ow.f && ow.f.pimb && ow.f.pimb[p.uid || p.id]) || (p.el ? { e:p.el, l:1 } : null); if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { if (frz(d)) h.frz = true; } else { d.stun = true; h.stun = true; } } } }
+      { const pi = (ow.f && ow.f.pimb && ow.f.pimb[p.uid || p.id]) || (p.el ? { e:p.el, l:1 } : null); if (pi && h.r === 'hit' && d.hp > 0) { h.im = pi.e; if (rnd() < Math.min(0.8, IMBP[pi.e][pi.l - 1] + 0.1)) { if (pi.e === 'feu') { burn(ow,d); h.burn = true; } else if (pi.e === 'poison') { poison(ow,d); h.tox = true; } else if (pi.e === 'givre') { if (frz(d, ow, react)) h.frz = true; } else { if (cold(d)) react(ow, d, 'eclair', h.dmg); if (!cold(d)) { d.stun = true; h.stun = true; } } } } }
       if (PETROLE[p.id] === 'A' && p.lv >= 2 && h.r === 'hit' && d.hp > 0) { d.tox = Math.max(d.tox, p.lv === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(p.dmg*0.25))); h.tox = h.bleed = true; }
       if (h.r === 'hit' && d.hp > 0 && p.stun && !d.stun && rnd() < p.stun) { d.stun = true; h.stun = true; }
       if (h.r === 'hit' && p.heal && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*p.heal)); if (v > 0) { ow.hp += v; h.pheal = (h.pheal || 0) + v; } }
@@ -3983,13 +4044,13 @@ function simulate(A, B){
     const a = act, d = F[1 - a.i];
     const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
-    if (a.tox > 0) { a.tox--; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
+    if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
-    if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
-    if (a.net > 0) { a.net--; push({ k:'netted', t:a.i }); continue; }
-    if (a.held > 0) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
-    a.fimm = false;
+    if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
+    if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
+    if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); continue; }
+    a.fimm = false; a.sonne = false;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
@@ -3999,19 +4060,19 @@ function simulate(A, B){
     }
     if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0))); acts = shuf(acts);
-    const move = acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
+    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
-      if (th) { v *= 2; d.frozen = false; announce(a,'Choc thermique'); }
+      if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
       const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
       push({ k:'fire', a:a.i, dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d)) fz = false;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); if (d.hp > 0) react(a, d, 'givre'); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d, a, react)) fz = false;
       push({ k:'ice', a:a.i, dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
-      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
-      if (sup) { v *= 2.5; d.frozen = false; announce(a,'Supraconducteur'); }
-      const dmg = hurt(d, v); if (d.hp > 0 && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup, heal:heal(a,dmg) });
+      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = cold(d) && !d.cond && both(a,'givre','eclair');
+      if (sup) { v *= 2.5; d.frozen = false; d.cond = true; announce(a,'Supraconducteur'); pend.push({ k:'react', by:a.i, t:d.i, rx:'cond', n:'Supraconducteur', el:'eclair', dmg:0 }); } // Supraconducteur = la Conduction renforcée (×2,5, gel consommé)
+      const cd = cold(d), dmg = hurt(d, v); if (cd && d.hp > 0) react(a, d, 'eclair', dmg); if (d.hp > 0 && !cd && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup, heal:heal(a,dmg) });
     } else if (move === 'poison') {
       const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a, d, 1 + 0.25*(lvOf(a.f, 'poison') - 1));
       push({ k:'toxic', a:a.i, dmg, heal:heal(a,dmg) });
@@ -4046,7 +4107,7 @@ function simulate(A, B){
     } else if (FUSD[move]) {
       const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
-      if (fz && !frz(d)) fz = false; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
+      const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
@@ -4055,7 +4116,7 @@ function simulate(A, B){
     } else if (move === 'tornade') {
       const dmg = hurt(d, (8 + spw(a)*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
-      let bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { if (frz(d)) announce(a,'Blizzard'); else bz = false; }
+      let bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { if (frz(d, a, react)) announce(a,'Blizzard'); else bz = false; }
       push({ k:'tornado', a:a.i, dmg, bz, heal:heal(a,dmg) });
     } else if (move === 'cri') {
       d.weak = U(a,'cri');
@@ -4152,13 +4213,21 @@ function simulateMelee(TA, TB){
   const stamp = e => { e.hpa = F.map(x => x.hp); e.uca = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxm = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
   const addCh = (x, v) => { if (x.ul && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
-  const flush = () => { for (const p of pend) { if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
+  const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
-  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; const bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; };
-  const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
+  const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
+    if (a === d || d.hp <= 0) return; let k = null, v = 0;
+    if (el === 'givre' && d.burn > 0) { k = 'shock'; v = d.burn*d.burnD*RXK.shock; d.burn = 0; d.burnD = 0; }
+    else if (el === 'feu' && d.tox > 0 && d.pois) { k = 'gas'; d.pois = false; v = d.tox*d.toxD*RXK.gas; d.tox = 0; d.toxD = 0; }
+    else if (el === 'eclair' && cold(d) && !d.cond) { k = 'cond'; d.cond = true; v = (ref || 0)*RXK.cond; }
+    if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
+  };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison doublé sur une cible immobile
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; d.pois = true; };
+  const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.
   // Un combattant de mêlée vise la première ligne dans 75 % des cas tant qu'elle tient ; l'arme à distance, la magie ou une longue arme (lance, fouet) atteignent tout le monde.
@@ -4207,8 +4276,8 @@ function simulateMelee(TA, TB){
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
     if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3))); r.tox = r.bleed = true; }
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
-      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d)) r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
-    { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { if (frz(d)) r.frz = true; } else if (!r.stun) { d.stun = true; r.stun = true; } } } }
+      if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
+    { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', r.dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
     { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) techApply(tfx(a,d,w), a, d, o.tech, r, o, te); }
     if (a.bombD > 0 && d.hp > 0) { r.dmg += hurt(d, a.bombD); a.bombD = 0; }
     r.heal = heal(a, dmg);
@@ -4230,7 +4299,7 @@ function simulateMelee(TA, TB){
     else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { const w = null, hits = []; for (let i = 0; i < 3 && d.hp > 0; i++) hits.push({ r:'hit', dmg:hurt(d, Math.max(a.pl.ad, 3 + a.s.str*0.3)*1.1*L*(0.85 + rnd()*0.3)*a.weak), crit:false }); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:!!d.frozen, heal:0 }); }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:!!d.frozen, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = 2; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, 0.45*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
   };
@@ -4238,13 +4307,13 @@ function simulateMelee(TA, TB){
     let a = null; for (const x of F) if (x.hp > 0 && (!a || x.t < a.t)) a = x;
     const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
-    if (a.tox > 0) { a.tox--; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
+    if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
-    if (a.stun) { a.stun = false; push({ k:'stunned', t:a.i }); continue; }
-    if (a.net > 0) { a.net--; push({ k:'netted', t:a.i }); continue; }
-    if (a.held > 0) { a.held--; push({ k:'held', t:a.i, left:a.held }); continue; }
-    a.fimm = false;
+    if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
+    if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
+    if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); continue; }
+    a.fimm = false; a.sonne = false;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; if (over()) break; if (a.hp <= 0) continue; } }
@@ -4252,20 +4321,20 @@ function simulateMelee(TA, TB){
     const d = target(a); if (!d) break;
     if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0))); acts = shuf(acts);
-    const move = acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
+    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
     const E = { a:a.i, d:d.i };
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
-      if (th) { v *= 2; d.frozen = false; announce(a,'Choc thermique'); }
+      if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
       const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
       push({ ...E, k:'fire', dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d)) fz = false;
+      const dmg = hurt(d, (3 + spw(a)*0.6) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); if (d.hp > 0) react(a, d, 'givre'); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d, a, react)) fz = false;
       push({ ...E, k:'ice', dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
-      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = d.frozen && both(a,'givre','eclair');
-      if (sup) { v *= 2.5; d.frozen = false; announce(a,'Supraconducteur'); }
-      const dmg = hurt(d, v); if (d.hp > 0 && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ ...E, k:'bolt', dmg, sup, heal:heal(a,dmg) });
+      let v = (7 + spw(a)*1.1) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = cold(d) && !d.cond && both(a,'givre','eclair');
+      if (sup) { v *= 2.5; d.frozen = false; d.cond = true; announce(a,'Supraconducteur'); pend.push({ k:'react', by:a.i, t:d.i, rx:'cond', n:'Supraconducteur', el:'eclair', dmg:0 }); } // Supraconducteur = la Conduction renforcée (×2,5, gel consommé)
+      const cd = cold(d), dmg = hurt(d, v); if (cd && d.hp > 0) react(a, d, 'eclair', dmg); if (d.hp > 0 && !cd && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ ...E, k:'bolt', dmg, sup, heal:heal(a,dmg) });
     } else if (move === 'poison') {
       const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a, d, 1 + 0.25*(lvOf(a.f, 'poison') - 1));
       push({ ...E, k:'toxic', dmg, heal:heal(a,dmg) });
@@ -4301,7 +4370,7 @@ function simulateMelee(TA, TB){
     } else if (FUSD[move]) {
       const F0 = FUSD[move], v0 = (F0.c + spw(a)*F0.k) * U(a,move), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
-      if (fz && !frz(d)) fz = false; if (sn) d.stun = true; if (bn) burn(a,d,F0.bm || 1); if (tx) poison(a,d,F0.tm || 1);
+      const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ ...E, k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
@@ -4309,7 +4378,7 @@ function simulateMelee(TA, TB){
       if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ ...E, k:'shout', v:d.weak }); }
     } else if (move === 'tornade') {
       const v0 = (8 + spw(a)*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
-      let bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { if (frz(d)) announce(a,'Blizzard'); else bz = false; }
+      let bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { if (frz(d, a, react)) announce(a,'Blizzard'); else bz = false; }
       const also = splash(a, d, 2, 0.5, v0);
       push({ ...E, k:'tornado', dmg, bz, heal:heal(a,dmg), also });
     } else if (move === 'cri') {
@@ -6983,6 +7052,17 @@ async function play(e){
     T.flash = 0.7; tween(T, { flash:0 }, 220);
     text(T.x, chest(T) - 60, String(e.dmg), fire ? '#ff9a3c' : '#9be15d', 24); shake(0.18);
     await wait(520);
+  } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
+    const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';
+    if (e.rx === 'shock') T.burn = 0; if (e.rx === 'gas') T.tox = 0; T.hp = e.hp[e.t];
+    if (e.rx === 'shock') { burst(T.x, chest(T), 20, 'frost', 4, 4, { max:600 }); burst(T.x, chest(T), 16, 'fire', 3, 6, { up:1, max:500 }); }
+    else if (e.rx === 'gas') { burst(T.x, chest(T), 28, 'tox', 5, 6, { max:600 }); burst(T.x, chest(T), 22, 'fire', 5, 8, { up:1, max:500 }); shake(0.4); }
+    else if (e.rx === 'cond') { BOLTS.push({ x:T.x, y:chest(T), life:0, max:380 }); BOLTS.push({ x:T.x + 18, y:chest(T) - 20, life:0, max:300 }); burst(T.x, chest(T), 18, 'spark', 4, 4, { max:500 }); screenFlash('#ffe66b', 0.22); }
+    else burst(T.x, chest(T), 18, 'tox', 3, 5, { up:0.8, max:600 });
+    ring(T.x, chest(T), 110, col, 6, 450); T.flash = 0.8; tween(T, { flash:0 }, 260);
+    text(T.x, chest(T) - 100, `${RXI[e.rx]} ${e.n}`, col, 20, 1300);
+    if (e.dmg) text(T.x, chest(T) - 62, String(e.dmg), col, 26);
+    await wait(e.dmg ? 650 : 420);
   } else if (e.k === 'frozen') {
     const T = fs[e.t], x0 = T.x;
     text(T.x, chest(T) - 90, 'Gelé, passe son tour', '#7fd3ff', 18, 1000);
@@ -7470,7 +7550,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.362', b:'13/12 18:37' };
+const APP_VER = { v:'v1.363', b:'13/12 18:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7892,7 +7972,7 @@ function describe(e){
       return [t, e.fast ? 'sp-tech' : ''];
     }
     case 'smash': return [`${a} : Bond écrasant sur ${d} : ${res(e.h)}${e.h.stun ? ', étourdi' : ''}`, 'sp-tech'];
-    case 'fire': return [`${a} : ${e.fn || 'Boule de feu'}, ${e.dmg} dégâts${e.thermal ? ' (Choc thermique)' : ''}, ${d} prend feu${e.fn ? fxLog({ ...e, bn:0 }, d) : ''}`, 'sp-fire'];
+    case 'fire': return [`${a} : ${e.fn || 'Boule de feu'}, ${e.dmg} dégâts${e.thermal ? ' (Fonte)' : ''}, ${d} prend feu${e.fn ? fxLog({ ...e, bn:0 }, d) : ''}`, 'sp-fire'];
     case 'ice': return [`${a} : ${e.fn || 'Souffle de givre'}, ${e.dmg} dégâts${e.freeze ? `, ${d} est gelé` : ''}${e.fn ? fxLog(e, d) : ''}`, 'sp-ice'];
     case 'bolt': return [`${a} : ${e.fn || 'Éclair'}, ${e.dmg} dégâts${e.sup ? ' (Supraconducteur)' : ''}${fxLog(e, d)}`, 'sp-bolt'];
     case 'burn': return [`${nm(e.t)} brûle : ${e.dmg}`, 'sp-fire'];
@@ -7913,6 +7993,7 @@ function describe(e){
     case 'phoenix': return [`${a} renaît de ses cendres !${e.ardent ? ` ${d} brûle : ${e.dmg}` : ''}`, 'sp-combo'];
     case 'ult': return [`${a} déchaîne son ultime : ${esc(SK[e.id].n)} !`, 'sp-combo'];
     case 'pet': { const p = fs[e.a] && fs[e.a].pets[e.p]; return [`${p ? petL(p.id, true) : 'Le compagnon'} de ${a} attaque ${d} : ${res(e.h)}`, '']; }
+    case 'react': return [`${RXI[e.rx]} ${esc(e.n)} sur ${nm(e.t)}${e.dmg ? ` : ${e.dmg} dégâts` : e.rx === 'tox' ? ' : poison doublé' : ''}`, { feu:'sp-fire', givre:'sp-ice', eclair:'sp-bolt', poison:'sp-tox' }[e.el] || 'sp-combo'];
     case 'frozen': return [`${nm(e.t)} est gelé et passe son tour`, 'sp-ice'];
     case 'stunned': return [`${nm(e.t)} est étourdi et passe son tour`, ''];
     case 'petbuff': return [`${esc(SK[e.id].n)} de ${a} lance ${esc(e.n)} : ${esc(e.t)}`, 'sp-combo'];
@@ -8143,11 +8224,11 @@ function skCalc(b, id){
     case 'immortel': for (const [k, l] of [['hp','Vie'],['str','Force'],['agi','Agilité'],['spd','Vitesse'],['mag','Magie']]) {
         let before = P[k].base; for (const q of P[k].parts) { if (q.id === id) { const fm = { hp:2.2, str:0.9, agi:0.9, spd:0.7, mag:0.9 }[k], m = before*fm; L.push([l, `${before} × ${fr(fm, 2)} = ${n(m)}${Math.round(m) !== m ? ', arrondi' : ''}`, `${before} → ${before + q.v}`]); } before += q.v; } } break;
     case 'feu': { const x = spell('feu', 5, 0.9); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`], ['Total', 'impact + brûlure', `≈ ${r(x.v) + r(bd)*3}`]);
-      if (has('givre')) L.push(['Choc thermique', 'sur un adversaire gelé : impact ×2', `≈ ${r(x.v*2)}`]); break; }
-    case 'givre': { const x = spell('givre', 3, 0.6); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Gel', 'l’adversaire perd son prochain tour', pc(FRZ[lvl - 1])]); break; }
+      if (has('givre')) L.push(['Fonte', 'sur un adversaire gelé : impact ×2', `≈ ${r(x.v*2)}`]); if (has('poison')) L.push(['Explosion de gaz', 'sur un adversaire empoisonné : son poison restant éclate', '×1,5']); break; }
+    case 'givre': { const x = spell('givre', 3, 0.6); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Gel', 'l’adversaire perd son prochain tour', pc(FRZ[lvl - 1])]); if (has('feu')) L.push(['Choc thermique', 'sur un adversaire qui brûle : la brûlure restante tombe d’un coup (×1,5)', '×1,5']); break; }
     case 'eclair': { const x = spell('eclair', 7, 1.1); L.push(['Impact', x.t, `≈ ${r(x.v)}`]);
-      if (has('givre')) L.push(['Supraconducteur', 'sur un adversaire gelé : ×2,5', `≈ ${r(x.v*2.5)}`]); break; }
-    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + SP*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${SP} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); break; }
+      if (has('givre')) L.push(['Supraconducteur', 'sur un adversaire gelé : ×2,5', `≈ ${r(x.v*2.5)}`]); else L.push(['Conduction', 'sur un adversaire gelé : +160 % de l’impact, sans allonger le gel', `≈ +${r(x.v*1.6)}`]); break; }
+    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + SP*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${SP} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); if (has('eclair')) L.push(['Intoxication', 'sur un adversaire étourdi : poison ×2', '×2']); break; }
     case 'meteore': { const apo = has('feu'), x = spell('meteore', 12, 1.4); L.push(['Impact', `${x.t}${apo ? ', ×1,4 Apocalypse' : ''}`, `≈ ${r(x.v*(apo ? 1.4 : 1))}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`]); if (apo) L.push(['Apocalypse', 'étourdit en plus', '1 tour']); break; }
     case 'bond': L.push(['Coup normal', hitTxt(opts[0]), `≈ ${r(hitD(opts[0]))}`], ['Bond', `coup × ${n(U('bond'))}, ${avgTxt}`, range(v => v*U('bond'))]);
       if (has('marteau')) L.push(['Séisme', 'le bond qui touche étourdit', '1 tour']); break;
@@ -8479,6 +8560,7 @@ function rulesHtml(){
     ${sec('🔗', 'Combos', `${COMBOS.map(c => `<p class="rrw">${st.combos[c.n] ? '✅ ' : ''}<strong style="color:var(--gold)">${esc(c.n)}</strong> = ${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}<br><span class="dim">${esc(c.d)}</span></p>`).join('')}
       <h3 class="kd">Combos majeurs (3 cartes)</h3><p class="small dim">Secrets : un combo majeur se dévoile la première fois qu’un de tes cogneurs le déclenche.</p>
       ${COMBOS3.map(c => st.combos[c.n] ? `<p class="rrw">✨ <strong style="color:#c77dff">${esc(c.n)}</strong> = ${c.s.map(k => esc(SK[k].n)).join(' + ')}<br><span class="dim">${esc(c.d)}</span></p>` : '<p class="dim rrw">❔ ??? (3 cartes)</p>').join('')}`, `déclenchés : ${nc}/${COMBOS.length} · majeurs : ${COMBOS3.filter(c => st.combos[c.n]).length}/${COMBOS3.length}`)}
+    ${sec('⚗️', 'Réactions', `<p class="small">Un élément qui frappe une cible déjà touchée par un autre <b>consomme</b> son état pour un effet bonus.</p>${['shock', 'gas', 'cond', 'tox'].map(k => `<p class="rrw"><strong style="color:#c9b6ff">${RXI[k]} ${esc(RXN[k])}</strong><br><span class="dim">${esc(RXD[k])}</span></p>`).join('')}<p class="small dim">Une carte qui réagit avec un élément que ton cogneur possède déjà porte la pastille ⚗️.</p>`)}
     ${sec('🔔', 'Rappels', `<p class="small">Reçois une notification quand un cogneur a récupéré un jeton, si le jeu reste ouvert en arrière-plan (onglet ou application installée).</p><div class="seg" role="group" aria-label="Rappels de jetons"><button type="button" data-nt="1" aria-pressed="${notifOn()}">Activés</button><button type="button" data-nt="0" aria-pressed="${!notifOn()}">Désactivés</button></div><p class="small dim" id="ntm">${'Notification' in window ? (Notification.permission === 'denied' ? 'Les notifications sont bloquées dans ton navigateur : autorise-les dans ses réglages.' : 'Fermer complètement le jeu arrête les rappels : ce n’est pas une vraie notification push.') : 'Ton navigateur ne gère pas les notifications.'}</p>`, notifOn() ? 'activés' : 'désactivés')}
     ${sec('💾', 'Ta sauvegarde', `<p class="small">Ta partie est gardée dans ce navigateur. <b>Copie ton code de temps en temps</b> : il permet de la retrouver sur un autre appareil ou après un nettoyage (Safari efface les données d’un site non ouvert depuis 7 jours).</p>
       <button type="button" id="exp">Copier mon code de sauvegarde</button>${hasBak() ? '<button type="button" id="expb" style="margin-top:6px">Copier la copie de secours</button>' : ''}<textarea id="expt" readonly hidden aria-label="Code de sauvegarde"></textarea><p class="small dim" id="expm"></p>
@@ -10232,6 +10314,8 @@ function codexPage(){
       return `<h3 class="kd">${r.i} Cartes de race : ${r.n} <span class="small dim">${raceOpen(k) ? `${g}/${L.length}` : `🔒 entraîneur niveau ${r.lvl}`}</span></h3>${raceOpen(k) ? `<div class="cdx">${L.map(tile).join('')}</div>` : ''}`; }).join('')}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
     <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span></li>`).join('')}</ul></details>
+    <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
+    <ul class="cbl">${['shock', 'gas', 'cond', 'tox'].map(k => `<li>${RXI[k]} <b>${esc(RXN[k])}</b> <span class="small dim">${esc(RXD[k])}</span></li>`).join('')}</ul></details>
     <h3 class="kd">Combos majeurs à 3 cartes <span class="small dim">${c3}/${COMBOS3.length} découverts</span></h3>
     ${c3 ? `<ul class="cbl">${COMBOS3.filter(c => st.combos[c.n]).map(c => `<li class="on">✨ <b>${esc(c.n)}</b> <span class="small dim">${c.s.map(k => esc(SK[k].n)).join(' + ')}</span><br><span class="small">${esc(c.d)}</span></li>`).join('')}</ul>` : ''}${c3 < COMBOS3.length ? `<p class="small dim cxm">${COMBOS3.length - c3} secret${COMBOS3.length - c3 > 1 ? 's' : ''} à découvrir</p>` : ''}`;
 }
@@ -10714,11 +10798,11 @@ function upChip(b, o){
   return `<span class="ks"><span class="sr-only">niveau ${from} puis ${o.to}${lvFull(g, o.id) ? ', maximum' : ''}</span><span class="lva" aria-hidden="true">niv. ${from} →</span>${lvB(g, o.id, { q:1 })}</span>`;
 }
 function cardHtml(b, o, i){
-  const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null;
+  const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null, rx = rxFor(b, cardEls(o));
   const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwb wait" id="${id}" title="Effet de la carte sur ta puissance">⚡ …</span>`; })();
   return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
     <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
-    <span class="evw">${cardEffect(b, o)}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails</summary>${(b.lvl || 1) <= 5 ? wCardSheet(b, o, false) : ''}${wNote(b, o)}</details>` : o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up') ? `<details class="wdet"><summary>Détails</summary><span class="wn">${petLine(b, o.id, petLvOf(b, o))}</span></details>` : ''}</div>`;
+    <span class="evw">${cardEffect(b, o)}</span>${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}${rx.map(x => `<span class="rxp" title="${esc(RXN[x.k])} : ${esc(RXD[x.k])}">⚗️ Réagit avec ton ${RXE[x.own]} <em>${esc(RXN[x.k])}</em></span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails</summary>${(b.lvl || 1) <= 5 ? wCardSheet(b, o, false) : ''}${wNote(b, o)}</details>` : o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up') ? `<details class="wdet"><summary>Détails</summary><span class="wn">${petLine(b, o.id, petLvOf(b, o))}</span></details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
 // DPS : dégâts moyens par unité de temps avec cette arme, pour CE cogneur (force, critiques, bonus d'arme, maîtrise). Sans compter les esquives ni les parades de l'adversaire.
