@@ -1512,7 +1512,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.375</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.376</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2122,7 +2122,7 @@ function equipHtml(b){
   // ★ : le coffre du cogneur contient mieux pour cet emplacement (pièce plus forte ; arme de rareté supérieure ou main libre, selon la règle du butin)
   const bin = lootBin(b), bw = hum ? bin.filter(d => d.t === 'w' && lootBetter(b, d)) : [];
   const upW = new Set(bw.filter(d => wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l })).map(d => wRoot(d.e.id))), freeW = bw.some(d => !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }));
-  const gBetter = k => { const cur = b.gear && b.gear[k], t = gtype(k); return bin.some(d => d.t === 'g' && d.it.s === t && gearOk(b, d.it) && (!cur || lootGv(b, d.it) > lootGv(b, cur)*1.04)); };
+  const gBetter = k => false; // l'étoile du mannequin est posée après coup par starScan (⚡ mesuré)
   // une case : key = data-eq ; lbl = nom court de l'emplacement ; nm = nom de la pièce ; art = dessin (SVG) de l'emplacement vide ; fill = contenu d'une pièce équipée
   const cell = (key, lbl, nm, art, o = {}) => { const on = nm != null;
     return `<button type="button" class="eqs mqs${on ? ' on' : ' empty'}${o.tall ? ' tall' : ''}${o.lock ? ' lk' : ''}${o.star ? ' bet' : ''}" data-eq="${key}" style="${on ? `--rc:${o.rc}` : ''}" aria-label="${esc2(lbl)} : ${on ? esc2(nm) : 'vide'}${o.star ? ' · mieux disponible au coffre' : ''}" title="${(on ? esc2(nm) : esc2(lbl)) + (o.star ? ' · ★ mieux au coffre' : '')}">${o.star ? '<span class="mqst" aria-hidden="true">★</span>' : ''}<span class="eql">${esc2(lbl)}</span>${on ? `<span class="eqi" aria-hidden="true">${o.ic}</span>${o.il != null ? `<span class="mqil" aria-hidden="true">${o.il}</span>` : ''}<span class="eqv">${o.bd || ''}</span>` : `${mqSvg(art)}<span class="mqp" aria-hidden="true">＋</span>`}</button>`; };
@@ -2135,7 +2135,7 @@ function equipHtml(b){
     return cell('g:' + k, lab, nm, art, { star:gBetter(k), rc:GRAR[gQ(it)].c, ic:mqSvg(art), il:gearLv(it), lock:!ok, bd:ok ? '' : '🔒 niv. ' + (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2)) }); };
   let L = gcell('arms');
   if (hum) { const two = hi.find(k => handsOf(k) === 2), hs = handSlots(b);
-    const sw = id => id ? (isWpn(id) && upW.has(wRoot(id))) : freeW && handsUsed(b) < 2;
+    const sw = id => false;
     L += two ? wcell('h:0', 'Deux mains', two, 'sword', true, sw(two)) : wcell('h:0', 'Main droite', hs[0], 'sword', false, sw(hs[0])) + wcell('h:1', 'Main gauche', hs[1], 'sword2', false, sw(hs[1])); }
   const C = ['head', 'chest', 'legs', 'feet'].map(gcell).join(''), R = ['neck', 'ring1', 'ring2'].map(gcell).join('');
   let pets = ''; for (let i = 0; i < cap; i++) pets += wcell('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i], 'paw');
@@ -3549,6 +3549,23 @@ function lootWeakW(b, e){ const need = handsOf(e.id), c = weaponsEq(b).filter(w 
 // emplacement encore vide pour cet objet ? (pièce : aucun objet porté de ce type ; arme : une main libre pour un type pas encore porté, niveau suffisant)
 const lootFree = (b, d) => d.t === 'g' ? gearOk(b, d.it) && !(b.gear || {})[lootSlot(b, d.it)] : !!(hasHands(b) && !SK[d.e.id].evo && b.lvl >= wReq(d.e) && !lootOwns(b, d.e.id) && !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }) && handsUsed(b) + handsOf(d.e.id) <= 2);
 // « mieux en tout point » : pièce dont CHAQUE statistique est au moins égale à celle d'une pièce portée du même type (et une plus haute), ou emplacement vide ; arme : rareté supérieure de la même ou main libre
+// ★ = l'objet FAIT MONTER la puissance ⚡ du cogneur s'il l'équipe (mesure par simulation, différée et mise en cache comme le ⚡ des cartes)
+const lootStarKnown = (b, d) => { const c = LPW.get(d); return !!(c && c.k === pwrKey(b) && c.v > 0); };
+const STARC = new WeakMap(); let starTok = 0;
+function lootDelta(b, d){ const c = LPW.get(d); if (c && c.k === pwrKey(b)) return c.v; const v = lootPwD(b, d); LPW.set(d, { k:pwrKey(b), v }); return v; }
+// après l'affichage de la fiche : repère (au plus 8 candidats, les plus prometteurs) les pièces / armes du coffre qui font monter ⚡ et pose l'étoile sur leurs cases et leurs cartes
+function starScan(root, b){
+  const tok = ++starTok, bin = lootBin(b).slice(), cand = [];
+  for (const d of bin) { if (d.t === 'g') { if (!gearOk(b, d.it)) continue; const ks = Object.keys(GSLOT).filter(k => gtype(k) === d.it.s); let best = 0; for (const k of ks) { const cur = (b.gear || {})[k]; best = Math.max(best, cur ? lootGv(b, d.it) - lootGv(b, cur) : 1e3); } if (best > 0) cand.push({ d, sc:best }); }
+    else if (lootBetter(b, d)) cand.push({ d, sc:1e4 + lootRank(d) }); }
+  cand.sort((p, q) => q.sc - p.sc); const todo = cand.slice(0, 8), keys = new Set(), set = (sel, on) => root.querySelectorAll(sel).forEach(el => { const has = el.querySelector(':scope > .mqst, :scope > .lcst'); if (on && !has) { if (el.classList.contains('lcd')) { const t = el.querySelector('.lti'); if (t && !t.querySelector('.lcst')) t.insertAdjacentHTML('beforeend', '<i class="lcst" title="Fait monter ta puissance">★</i>'); } else { el.insertAdjacentHTML('afterbegin', '<span class="mqst" aria-hidden="true">★</span>'); el.classList.add('bet'); } } });
+  const slotsOf = d => { if (d.t === 'g') return Object.keys(GSLOT).filter(k => gtype(k) === d.it.s).map(k => 'g:' + k); const hi = weaponsEq(b), two = hi.find(k => handsOf(k) === 2), hs = handSlots(b), e = d.e, out = [];
+    if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) { if (two && wRoot(two) === wRoot(e.id)) out.push('h:0'); else hs.forEach((k, i) => { if (k && wRoot(k) === wRoot(e.id)) out.push('h:' + i); }); } else { if (two) return out; hs.forEach((k, i) => { if (!k) out.push('h:' + i); }); } return out; };
+  const step = () => { if (tok !== starTok) return; const d0 = todo.shift(); if (!d0) { STARC.set(b, keys); return; } const d = d0.d;
+    try { if (lootDelta(b, d) > 0) { for (const k of slotsOf(d)) { keys.add(k); set(`.mqs[data-eq="${k}"]`, true); } for (const el of root.querySelectorAll('.lcd[data-lc]')) { const x = LCM.get(+el.dataset.lc); if (x && x.d === d) set('.lcd[data-lc="' + el.dataset.lc + '"]', true); } } } catch (_) {}
+    setTimeout(step, 30); };
+  setTimeout(step, 400);
+}
 function lootDom(b, d){
   if (d.t === 'w') return lootBetter(b, d);
   const it = d.it; if (!gearOk(b, it)) return false; const g = gearPts(it, b), ks = Object.keys(GSLOT).filter(k => gtype(k) === it.s);
@@ -3654,7 +3671,7 @@ function lcBody(x, pw){
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
   x.pwOn = !!w.pw;
-  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootDom(b, d) ? '<i class="lcst" title="Mieux en tout point que ce que tu portes">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
+  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
 }
 // la pile : groupée par cogneur quand il y en a plusieurs ; total ≤ 3 : tout ouvert ; sinon seules les 2 meilleures cartes sont ouvertes, le reste en lignes compactes (au-delà de 5 par cogneur : « voir les autres »)
 function lootStackHtml(recs, o = {}){
@@ -7828,7 +7845,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.375', b:'13/12 22:00' };
+const APP_VER = { v:'v1.376', b:'13/12 22:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8917,7 +8934,7 @@ function bindSide(R = bodyEl){
   on('#fprev', () => { if (!busy) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
-  lootBind(R);
+  lootBind(R); { const b0 = me(); if (b0 && R.querySelector('#eqbox')) starScan(R, b0); }
   const rcb = R.querySelector('#rcbtn'); if (rcb) rcb.addEventListener('click', () => { const b = me(); if (b) doReincarnate(b); });
   const apb = R.querySelector('#apo'); if (apb) apb.addEventListener('click', () => {
     if (busy) { apb.textContent = 'Attends la fin du combat'; return; }
@@ -10279,7 +10296,7 @@ function fusePot(b, x){
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
-const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); LPW.set(t[2], { k:pwrKey(t[1]), v:d }); if (bb) bb.outerHTML = lootPwBadge(d, powerShown(t[1])); return pwCmp(powerShown(t[1]), d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] === 4 ? condHtml(t[1], t[2]) : t[3] ? (d => pwBadge(d, powerShown(t[1]), isMult(t[2])))(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); LPW.set(t[2], { k:pwrKey(t[1]), v:d }); { const cd = el.closest && el.closest('.lcd'), ti = cd && cd.querySelector('.lti'); if (d > 0 && ti && !ti.querySelector('.lcst')) ti.insertAdjacentHTML('beforeend', '<i class="lcst" title="Fait monter ta puissance">★</i>'); } if (bb) bb.outerHTML = lootPwBadge(d, powerShown(t[1])); return pwCmp(powerShown(t[1]), d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] === 4 ? condHtml(t[1], t[2]) : t[3] ? (d => pwBadge(d, powerShown(t[1]), isMult(t[2])))(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; };
 // ⚡ de gain : affiché dès ±1 ; |⚡| < PWF = « faible » (pastille discrète) car la mesure par simulation bouge de ±1–2. Pour les capacités qui MULTIPLIENT une stat (hercule, arcane, maîtrises…), le gain est donné en % de la puissance actuelle (indépendant du niveau) puis le ⚡ à l'instant T : « +8 % (+26 ⚡) ».
 const PWF = 4;
@@ -10501,10 +10518,10 @@ function tilesHtml(){
   return order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
-    return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'},${lootNP(b) ? ' butin en attente (coffre plein),' : lootWarn(b) ? ' coffre presque plein,' : ''} ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
+    return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${txt || 'disponible'},${lootNP(b) ? ' butin en attente (coffre plein),' : lootWarn(b) ? ' coffre presque plein,' : ''} ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
       <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}${lootNP(b) || lootWarn(b) ? `<span class="tgl ${lootNP(b) ? 'pend' : lootFull(b) ? 'full' : 'warn'}" aria-hidden="true"><i>${lootNP(b) ? '⏳' : '📦'}</i>${lootNP(b) ? lootNP(b) : lootN(b)}</span>` : ''}</span>
       <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
-      <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span>${pwTile(b, i)}</span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
+      <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span>${pwTile(b, i)}</span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
   }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(Math.min(3, freeSlots())) : '')
     + SLOTL.filter(x => x[0] > tLv() && x[1] > R.length).slice(0, 1).map(x => `<div class="htile lockd" role="img" aria-label="Place verrouillée : niveau d’entraîneur ${x[0]}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${x[0]}</b></span></div>`).join('');
