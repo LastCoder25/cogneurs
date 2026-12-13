@@ -1384,7 +1384,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.359</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.360</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -7294,7 +7294,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.359', b:'13/12 16:52' };
+const APP_VER = { v:'v1.360', b:'13/12 17:37' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8475,8 +8475,7 @@ function pickCandidate(C, pk){
       </button>`; };
     let gone = false; const done = v => { gone = true; closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; ses statistiques montent seules et son matériel vient des victoires.</p>
-      <p class="small dim" style="margin:-4px 0 6px"><b style="color:var(--gold)">⚡</b> = puissance de ton cogneur de niveau 1 avec ce départ (mesurée de la même façon pour chaque choix).</p>
+      <p class="small dim" style="margin:-4px 0 6px">Même départ pour tous : seule la <b>1ʳᵉ compétence</b> change. <b style="color:var(--gold)">⚡</b> = puissance au niveau 1.</p>
       <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
