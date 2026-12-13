@@ -1201,6 +1201,8 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .tch{border-width:1.5px}
 
 /* ===== Butin (🎒) ===== */
+.offer.evo{border-color:#a78bfa;background:linear-gradient(150deg,#2a1b4d,#16222e 70%);box-shadow:0 0 0 2px #a78bfa88,0 0 22px #7c5cff55}.offer.evo::before{content:'🧬 ÉVOLUTION';position:absolute;top:-11px;left:12px;z-index:2;font:800 11px/1 Nunito,sans-serif;letter-spacing:.08em;padding:5px 10px;border-radius:999px;color:#1a0f3a;background:linear-gradient(90deg,#c4b5fd,#67e8f9);box-shadow:0 2px 6px #0006}
+.ltl.ev{position:relative;margin-top:14px;padding-top:12px;border:1px solid #a78bfa;border-left:4px solid #a78bfa;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.12) 70%,rgba(0,0,0,.2));box-shadow:0 0 14px rgba(124,92,255,.35)}.ltl.ev.same{opacity:.8;box-shadow:none}.ltl.ev .evrb{position:absolute;top:-10px;left:10px;font:800 10.5px/1 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;color:#1a0f3a;background:linear-gradient(90deg,#c4b5fd,#67e8f9)}
 .ltl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:6px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-left:4px solid var(--rc);background:rgba(0,0,0,.2);font-size:13.5px;line-height:1.3}
 .ltl .lti{font-size:22px;line-height:1}.ltl .ltt{flex:1;min-width:0}.ltl .ltw{flex-basis:100%;font-size:12px;color:#e0a85f}.ltl .pwc{margin:0 0 0 2px}
 /* carte de butin (bilan de fin de combat / tournoi / donjon) : pile de cartes repliables, boutons Équiper / Au coffre */
@@ -1210,6 +1212,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .lcd{border-radius:12px;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-left:4px solid var(--rc);background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 12%,transparent),rgba(0,0,0,.22));overflow:hidden}
 .lcd.bet{box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent),0 0 12px color-mix(in srgb,var(--rc) 22%,transparent)}.lcd.pend{border-style:dashed;border-left-style:solid}
 .lcd>summary{list-style:none;display:grid;grid-template-columns:40px 1fr 14px;gap:9px;align-items:center;padding:7px 10px 7px 8px;min-height:54px;cursor:pointer}.lcd>summary::-webkit-details-marker{display:none}
+.lcd .lti{position:relative}.lcd .lcst{position:absolute;top:-6px;left:-6px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;font:800 12px/1 Nunito,sans-serif;font-style:normal;color:#1b0f08;background:var(--gold);box-shadow:0 0 8px rgba(242,179,61,.75),0 1px 2px rgba(0,0,0,.6)}
 .lcd .lti{width:40px;height:40px;display:grid;place-items:center;font-size:23px;line-height:1;border-radius:10px;background:color-mix(in srgb,var(--rc) 20%,#1b1410);border:1px solid color-mix(in srgb,var(--rc) 50%,transparent)}
 .lcn{display:flex;flex-direction:column;gap:3px;min-width:0}.lcn>b{font-size:15px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}.lcpb{display:contents}
 .lcv{color:var(--dim);font-size:20px;line-height:1;text-align:center;transition:transform .15s}.lcd[open] .lcv{transform:rotate(90deg)}
@@ -1508,7 +1511,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.372</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.373</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -3542,10 +3545,18 @@ function lootEquipW(b, e){
 // l'arme équipée la plus faible dont le départ libère assez de mains pour la nouvelle
 function lootWeakW(b, e){ const need = handsOf(e.id), c = weaponsEq(b).filter(w => handsUsed(b) - handsOf(w) + need <= 2); return c.sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || null; }
 // enregistre un butin : équipé tout de suite s'il est meilleur (modes automatiques), sinon dans le coffre ; coffre plein : en attente. Jamais jeté, jamais recyclé tout seul.
+// emplacement encore vide pour cet objet ? (pièce : aucun objet porté de ce type ; arme : une main libre pour un type pas encore porté, niveau suffisant)
+const lootFree = (b, d) => d.t === 'g' ? gearOk(b, d.it) && !(b.gear || {})[lootSlot(b, d.it)] : !!(hasHands(b) && !SK[d.e.id].evo && b.lvl >= wReq(d.e) && !lootOwns(b, d.e.id) && !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }) && handsUsed(b) + handsOf(d.e.id) <= 2);
+// « mieux en tout point » : pièce dont CHAQUE statistique est au moins égale à celle d'une pièce portée du même type (et une plus haute), ou emplacement vide ; arme : rareté supérieure de la même ou main libre
+function lootDom(b, d){
+  if (d.t === 'w') return lootBetter(b, d);
+  const it = d.it; if (!gearOk(b, it)) return false; const g = gearPts(it, b), ks = Object.keys(GSLOT).filter(k => gtype(k) === it.s);
+  return ks.some(k => { const cur = (b.gear || {})[k]; if (!cur) return true; const c = gearPts(cur, b), all = new Set([...Object.keys(g), ...Object.keys(c)]); let up = false; for (const q of all) { const x = g[q] || 0, y = c[q] || 0; if (x < y - 1e-9) return false; if (x > y + 1e-9) up = true; } return up; });
+}
 function lootStore(b, d, auto){
   const rec = { d, how:'chest', b };
   if (d.t === 'v') { rec.how = 'ev'; rec.ev = evGain(b, d.e); return rec; } // évolution d'arme : jamais au coffre
-  if (auto && lootBetter(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; return rec; } // l'équipement automatique passe avant le rangement
+  if ((auto ? lootBetter(b, d) : lootFree(b, d)) && lootEquipD(b, d, rec)) { rec.how = 'equip'; return rec; } // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
   rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
@@ -3590,7 +3601,7 @@ function lootRecLine(x, named){
   if (x.how === 'blocked') return `<span class="ltl bad" style="--rc:#e06c5f"><span class="lti" aria-hidden="true">⛔</span><span class="ltt"><b>${nm}Coffre plein</b> : aucun butin ne tombe tant que tu n’as pas fait de la place (${N} / ${LOOTCAP}, file d’attente ${lootNP(x.b)} / ${LOOTQ}). <span class="dim">Rien n’est perdu.</span> ${open}</span></span>`;
   if (x.how === 'ev') { const e = x.d.e, g = x.ev, R = RAR[e.q], nm = wN(e.id, e.q), same = g.how === 'same', cur = evuOf(x.b, e.id);
     const t = g.how === 'new' ? `Évolution débloquée${g.act ? ' et activée' : ''}` : g.how === 'up' ? 'Évolution améliorée' : 'Évolution déjà débloquée à un niveau égal ou supérieur';
-    return `<span class="ltl ev${same ? ' same' : ''}" style="--rc:${same ? '#8a7a6a' : R.c}"><span class="lti" aria-hidden="true">🧬</span><span class="ltt"><b>${nm0(x)}${t}</b> : <span style="color:${R.c}">${esc(nm)} ${R.n.toLowerCase()} niv. ${e.l}</span>${same && cur ? ` <span class="dim">· ta version : ${RAR[cur.q].n.toLowerCase()} niv. ${cur.l} · aucune place prise au coffre</span>` : g.how === 'up' && g.was ? ` <span class="dim">· avant : ${RAR[g.was.q].n.toLowerCase()} niv. ${g.was.l}</span>` : ' <span class="dim">· arbre 🧬 de l’arme</span>'}</span></span>`; }
+    return `<span class="ltl ev${same ? ' same' : ''}" style="--rc:${same ? '#8a7a6a' : R.c}"><span class="evrb">🧬 Évolution</span><span class="lti" aria-hidden="true">🧬</span><span class="ltt"><b>${nm0(x)}${t}</b> : <span style="color:${R.c}">${esc(nm)} ${R.n.toLowerCase()} niv. ${e.l}</span>${same && cur ? ` <span class="dim">· ta version : ${RAR[cur.q].n.toLowerCase()} niv. ${cur.l} · aucune place prise au coffre</span>` : g.how === 'up' && g.was ? ` <span class="dim">· avant : ${RAR[g.was.q].n.toLowerCase()} niv. ${g.was.l}</span>` : ' <span class="dim">· arbre 🧬 de l’arme</span>'}</span></span>`; }
   const how = { equip:'équipé', chest:'dans le coffre', pend:'en attente' }[x.how];
   const warn = x.how === 'pend' ? `<span class="ltw"><b>⏳ Butin en attente : ${esc(lootNm(d))}</b> — coffre plein (${N} / ${LOOTCAP}). ${open}</span>` : lootWarn(x.b) ? `<span class="ltw">📦 Coffre presque plein : ${N} / ${LOOTCAP}. ${open}</span>` : '';
   return `<span class="ltl${x.how === 'pend' ? ' pend' : ''}" style="--rc:${lootCol(d)}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="ltt"><b>${nm}Butin</b> : <span style="color:${lootCol(d)}">${esc(lootTxt(d))}</span> <span class="dim">· ${how}</span>${x.how !== 'equip' && !chEvo(d) ? ' ' + lootPd(x.b, d) : ''}</span>${warn}</span>`;
@@ -3642,16 +3653,16 @@ function lcBody(x, pw){
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
   x.pwOn = !!w.pw;
-  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
+  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootDom(b, d) ? '<i class="lcst" title="Mieux en tout point que ce que tu portes">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
 }
 // la pile : groupée par cogneur quand il y en a plusieurs ; total ≤ 3 : tout ouvert ; sinon seules les 2 meilleures cartes sont ouvertes, le reste en lignes compactes (au-delà de 5 par cogneur : « voir les autres »)
 function lootStackHtml(recs, o = {}){
   recs = (recs || []).filter(Boolean); if (!recs.length) return '';
   const items = recs.filter(x => x.d && x.how !== 'ev' && x.how !== 'blocked'), evs = recs.filter(x => x.how === 'ev'), bl = recs.filter(x => x.how === 'blocked');
   const by = new Map(); for (const x of items) { if (!by.has(x.b)) by.set(x.b, []); by.get(x.b).push(x); }
-  const multi = by.size > 1 || !!o.named, nOpen = o.compact ? 0 : items.length <= 3 ? 3 : 2, opens = new Set(items.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)).slice(0, nOpen));
+  const multi = by.size > 1 || !!o.named, nOpen = o.compact ? 0 : items.length, opens = new Set(items.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)).slice(0, nOpen));
   const blB = new Set(bl.map(x => x.b)), seenB = new Set();
-  const grp = (b, xs) => { const bi = st.roster.indexOf(b), sorted = xs.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)), head = sorted.slice(0, 5), more = sorted.slice(5), card = x => lcCard(x, opens.has(x));
+  const grp = (b, xs) => { const bi = st.roster.indexOf(b), sorted = xs.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)), head = o.compact ? sorted.slice(0, 5) : sorted, more = o.compact ? sorted.slice(5) : [], card = x => lcCard(x, opens.has(x));
     const warn = lootNP(b) ? `<div class="lcw pend"><span>⏳ ${lootNP(b)} en attente · coffre plein</span><button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button></div>` : lootWarn(b) ? `<div class="lcw"><span>📦 Coffre presque plein : ${lootN(b)} / ${LOOTCAP}</span><button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button></div>` : '';
     return `<div class="lcgp">${multi ? `<div class="lcg"><b>${esc(b.name)}</b><span>${xs.length} objet${xs.length > 1 ? 's' : ''} · 📦 ${lootN(b)}/${LOOTCAP}</span></div>` : ''}${head.map(card).join('')}${more.length ? `<details class="lcmore"><summary>Voir les ${more.length} autres</summary>${more.map(card).join('')}</details>` : ''}${warn}</div>`; };
   const g = [...by].map(([b, xs]) => { seenB.add(b); return grp(b, xs); }).join('');
@@ -4071,7 +4082,7 @@ const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, 
 const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // une arme de la famille est en main (non volée)
 // Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
-const WTX = { cd:3, cdM:3, qM:0.85, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
+const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
 const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
 const wtPick = (a, d, pool) => { const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && wtReady(a, d, s, pool)); return L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; };
 const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
@@ -7816,7 +7827,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.372', b:'13/12 21:45' };
+const APP_VER = { v:'v1.373', b:'13/12 21:51' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -11092,7 +11103,7 @@ function cardHtml(b, o, i){
   const pd = (() => { const id = 'pd' + (pdN++); pdQ.push([id, b, o, 1]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwb wait" id="${id}" title="Effet de la carte sur ta puissance">⚡ …</span>`; })();
   const gw = isMult(o) ? `<span class="grw" title="Cette capacité multiplie une statistique : gain d’aujourd’hui en % de ta puissance, puis en ⚡. Il peut changer quand tu montes de niveau. ⚡ est une puissance, pas une chance de victoire.">🌱 Multiplie une stat</span>` : isFlat(o) ? `<span class="grw flat" title="Un bonus fixe : il pèse moins à mesure que tes stats grandissent.">📌 Fixe : pèse moins plus tard</span>` : '';
   const cid = condOf(b, o) ? 'pd' + (pdN++) + 'c' : '', cnd = cid ? (pdQ.push([cid, b, o, 4]), !pdT && (pdT = setTimeout(pdRun, 40)), `<span id="${cid}" hidden></span>`) : '';
-  return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
+  return `<div class="offer ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}${(o.t === 'sk' && SK[o.id] && SK[o.id].evo) || o.t === 'qev' || o.t === 'pev' ? ' evo' : ''}" data-o="${i}"${R ? ` style="--rc:${R.c}"` : ''}>${pd}<button type="button" class="ob">
     <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}${c.sub ? ' · ' + esc(c.sub) : ''}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}</span>${gw}${cnd}${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}${rx.map(x => `<span class="rxp" title="${esc(RXN[x.k])} : ${esc(RXD[x.k])}">⚗️ Réagit avec ton ${RXE[x.own]} <em>${esc(RXN[x.k])}</em></span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails</summary>${(b.lvl || 1) <= 5 ? wCardSheet(b, o, false) : ''}${wNote(b, o)}</details>` : o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up') ? `<details class="wdet"><summary>Détails</summary><span class="wn">${petLine(b, o.id, petLvOf(b, o))}</span></details>` : ''}</div>`;
 }
