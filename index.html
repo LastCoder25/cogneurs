@@ -500,7 +500,7 @@ details.box>summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;
 .wtb{width:100%;aspect-ratio:1;max-width:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:3px solid color-mix(in srgb,var(--rc) 70%,#000);background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 22%,#1b1411),#140f0c);box-shadow:inset 0 0 14px color-mix(in srgb,var(--lc) 25%,transparent)}
 .wtq.on .wtb{border-color:var(--rc);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--lc) 35%,transparent)}
 .wtq.lock .wtb{opacity:.45;filter:grayscale(.6);border-style:dashed}.wtq.lock .wtn2,.wtq.lock .wts{opacity:.55}
-.wtr.root .wtq{max-width:100px}.wtr.root .wtb{max-width:100px;border-width:4px}
+.wtr.n4{gap:5px}.wtr.n4 .wtn2{font-size:11px}.wtr.n4 .wts{font-size:10px;letter-spacing:0;text-transform:none;white-space:nowrap}.wtr.root .wtq{max-width:100px}.wtr.root .wtb{max-width:100px;border-width:4px}
 .wti{font-size:30px;line-height:1}.wtn2{font-size:12px;line-height:1.15;overflow-wrap:anywhere}.wts{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;opacity:.9}
 .wgraft .wbm .small{white-space:normal}.wgraft{border-color:color-mix(in srgb,#5fd068 55%,transparent)}.wbk button:disabled{opacity:.45}.wreq{display:inline-block;align-self:flex-start;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}.wreq.bad{color:#ff8a8a;border-color:#ff8a8a}
 .wevb{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.wbon{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12px;margin:2px 2px 0 0}
@@ -1337,7 +1337,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.346</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.347</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1693,7 +1693,7 @@ function spellSource(b, id, back, sel){
     selBox = `<div class="box wevb" style="--rc:${isOn ? RAR[SK[k].rar].c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n)} <span class="wsr" style="color:${isOn ? RAR[SK[k].rar].c : 'inherit'}">${isOn ? 'activée' : (mine.length ? 'désactivée' : 'verrouillée')}</span></h3><p class="small dim" style="margin:0 0 6px">${esc(FUSD[k].d || '')}</p>
       ${isOn ? lvRow('Cette évolution', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + potRow(potU(b, id), id) + `<button type="button" class="wunb" data-spun="1">⏻ Désactiver</button>` : ''}
       ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}
-      <h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : l’évolution s’obtient par une carte de récompense à la montée de niveau, quand l’arme ou le sort est au niveau max.</p>'}</div>`; }
+      <h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : l’évolution s’obtient par une carte de récompense à la montée de niveau, dès le niveau 5 du cogneur.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(SK[root].n)}</h2></div>
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${RB.c}"><div class="wsx" style="--rc:${RB.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '✨'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${RB.c}">${esc(RB.n)}</span></div></div>${lvRow('Sort de base', sL, sM, sX, xpNeedU(b, root, sL), srcOn)}${potRow(potSrcU(b, id), ev ? root : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque lancer.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
@@ -1748,7 +1748,7 @@ function weaponSource(b, id, back, sel){
     const RE = isOn ? RAR[weQ(b, id)] : null, bons = isOn ? wBon(b, id) : [];
     selBox = `<div class="box wevb" style="--rc:${RE ? RE.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n.replace(' (2)', ''))} ${isOn ? `<span class="wsr" style="color:${RE.c}">${esc(RE.n)} · activée</span>` : `<span class="wsr dim">${mine.length ? 'désactivée' : 'verrouillée'}</span>`}</h3><p class="small dim" style="margin:0 0 6px">${esc(SK[k].d || '')}</p>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}
       ${isOn ? lvRow('Cet exemplaire', eL, eM, eX, xpNeedU(b, id, eL), evoOn) + potRow(potU(b, id), id) + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver</button>` : ''}
-      ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}<h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : l’évolution s’obtient par une carte de récompense à la montée de niveau, quand l’arme ou le sort est au niveau max.</p>'}</div>`; }
+      ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}<h4 class="skg" style="margin:10px 0 2px">${isOn ? 'Autres exemplaires au coffre' : 'Exemplaires au coffre'} <span class="dim">${mine.length}</span></h4>${rows || '<p class="small dim" style="margin:0">Aucun exemplaire : l’évolution s’obtient par une carte de récompense à la montée de niveau, dès le niveau 5 du cogneur.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}${potRow(potSrcU(b, id), ev ? wRoot(id) : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Remplacer par une pièce plus rare écrase l’ancienne. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
@@ -2231,9 +2231,35 @@ const EVOR = [
   { id:'v_orage',     evo:'eclair', n:'Orage',            rar:2, ev:'bolt',  fx:'fire', c:9,   k:1.4,  sn:0.45, pets:[4, 7], col:'#ffe66b', ico:'⛈️', d:'Un orage s’abat : 45 % de chance d’assommer, et les animaux sont touchés.' },
   { id:'v_peste',     evo:'poison', n:'Peste verte',      rar:1, ev:'bomb',  fx:'tox',  c:4.8, k:0.8,  tx:1, tm:2, pets:[3, 6], col:'#8fd14a', ico:'🦠', d:'Un poison deux fois plus virulent, qui gagne aussi les animaux.' },
   { id:'v_venin',     evo:'poison', n:'Venin vampire',    rar:2, ev:'bomb',  fx:'vamp', c:6,   k:1,    tx:1, tm:1.5, lh:0.3, col:'#b06aff', ico:'🧪', d:'Un venin qui nourrit : poison, et tu récupères 30 % des dégâts en vie.' },
+  { id:'v_lave',      evo:'feu',    n:'Coulée de lave',   rar:1, ev:'fire',  fx:'fire', c:7,   k:1.4,  bn:1, bm:1.3, col:'#ff8a3c', ico:'♨️', d:'Une lave en fusion : très gros impact, et une brûlure plus forte qu’à l’ordinaire.' },
+  { id:'v_ames',      evo:'feu',    n:'Brasier des âmes', rar:2, ev:'fire',  fx:'vamp', c:5.5, k:1,    bn:1, bm:1.6, lh:0.3, col:'#ff5a7a', ico:'🕯️', d:'Un feu qui se nourrit : brûlure plus forte, et tu récupères 30 % des dégâts en vie.' },
+  { id:'v_gelure',    evo:'givre',  n:'Gelure profonde',  rar:1, ev:'ice',   fx:'vamp', c:8,   k:1.4,  fzp:0.4, col:'#b8ecff', ico:'🥶', d:'Un froid qui mord : gros dégâts, 40 % de chance de geler.' },
+  { id:'v_hiver',     evo:'givre',  n:'Hiver éternel',    rar:2, ev:'bomb',  fx:'vamp', c:4.5, k:0.9,  fz:1, pets:[4, 8], col:'#d8f4ff', ico:'☃️', d:'Un hiver sans fin : gel garanti, et les animaux gèlent avec lui.' },
+  { id:'v_foudroi',   evo:'eclair', n:'Coup de foudre',  rar:1, ev:'bolt',  fx:'bolt', c:14,  k:2.1,  col:'#fff5b0', ico:'🌩️', d:'Un coup de foudre pur : les plus gros dégâts, sans autre effet.' },
+  { id:'v_courant',   evo:'eclair', n:'Courant vital',    rar:2, ev:'bolt',  fx:'vamp', c:9,   k:1.3,  sn:0.25, lh:0.3, col:'#b6ff9a', ico:'🔋', d:'Une décharge qui t’alimente : 25 % de chance d’assommer, et 30 % des dégâts rendus en vie.' },
+  { id:'v_toxine',    evo:'poison', n:'Toxine éclair',rar:1, ev:'bomb',  fx:'tox',  c:7,   k:1.1,  tx:1, tm:1.5, sn:0.25, col:'#a6e04a', ico:'💉', d:'Un poison qui paralyse : gros dégâts, poison renforcé et 25 % de chance d’assommer.' },
+  { id:'v_fleau',     evo:'poison', n:'Fléau noir',       rar:2, ev:'bomb',  fx:'tox',  c:3.5, k:0.6,  tx:1, tm:3, col:'#5f7a2a', ico:'💀', d:'Un poison trois fois plus virulent : peu d’impact, mais une mort lente.' },
+  { id:'v_asteroide', evo:'meteore',n:'Astéroïde',        rar:1, ev:'meteor',fx:'fire', c:14,  k:1.7,  bn:1, bm:2, once:1, col:'#ff6a3a', ico:'🪨', d:'Un astéroïde incandescent : énormes dégâts et brûlure deux fois plus forte. Une fois par combat.' },
+  { id:'v_titan',     evo:'meteore',n:'Impact titan',rar:2, ev:'meteor',fx:'fire', c:13,  k:1.6,  sn:0.6, once:1, col:'#b08a5a', ico:'🏔️', d:'Un bloc de roche colossal : énormes dégâts et 60 % de chance d’assommer. Une fois par combat.' },
+  { id:'v_etoiles',   evo:'meteore',n:'Pluie d’étoiles',  rar:1, ev:'meteor',fx:'fire', c:12,  k:1.5,  bn:1, bm:1.5, pets:[6, 10], once:1, col:'#ffd27a', ico:'🌠', d:'Une averse d’étoiles filantes : dégâts, brûlure, et les animaux sont écrasés. Une fois par combat.' },
+  { id:'v_noir',      evo:'meteore',n:'Météore noir',     rar:2, ev:'meteor',fx:'tox',  c:13,  k:1.6,  bn:1, bm:1.5, tx:1, tm:1.5, once:1, col:'#7a4aa8', ico:'🌑', d:'Un astre maudit : énormes dégâts, brûlure et poison à la fois. Une fois par combat.' },
+  { id:'v_cyclone',   evo:'tornade',n:'Cyclone',          rar:1, ev:'tornado',fx:'fire',c:10,  k:1.4,  pets:[6, 10], col:'#9fd8e8', ico:'🌀', d:'Un cyclone plus vaste : dégâts en hausse, et les animaux sont balayés.' },
+  { id:'v_ouragan',   evo:'tornade',n:'Ouragan',          rar:2, ev:'tornado',fx:'bolt',c:9,   k:1.3,  sn:0.4, pets:[6, 10], col:'#c8b6ff', ico:'🌬️', d:'Un ouragan qui fracasse : 40 % de chance d’assommer, et les animaux sont balayés.' },
+  { id:'v_trombe',    evo:'tornade',n:'Trombe glacée',    rar:1, ev:'tornado',fx:'ice', c:8,   k:1.2,  fzp:0.5, pets:[6, 10], col:'#9fe3ff', ico:'🌨️', d:'Un tourbillon de glace : 50 % de chance de geler, et les animaux sont balayés.' },
+  { id:'v_sang',      evo:'tornade',n:'Vortex sanglant',rar:2, ev:'tornado',fx:'vamp',c:8, k:1.2,  lh:0.35, pets:[6, 10], col:'#ff6a8a', ico:'🩸', d:'Un tourbillon qui boit : tu récupères 35 % des dégâts en vie, et les animaux souffrent.' },
+  { id:'v_t_faille',  evo:'temps',  n:'Faille temporelle',rar:1, ev:'bolt',  fx:'bolt', c:8,   k:1.1,  hd:2.4, once:1, col:'#a8c0ff', ico:'🕳️', d:'Le temps se fend : dégâts, et l’adversaire passe 2 tours (4 au niveau 3). Une fois par combat.' },
+  { id:'v_t_stase',   evo:'temps',  n:'Stase absolue',    rar:2, ev:'ice',   fx:'ice',  c:3,   k:0.4,  hd:3, once:1, col:'#d0e0ff', ico:'⏳', d:'Le temps s’arrête plus longtemps : 3 tours (5 au niveau 3), et de petits dégâts. Une fois par combat.' },
+  { id:'v_t_boucle',  evo:'temps',  n:'Boucle temporelle',rar:1, ev:'bolt',  fx:'vamp', c:7,   k:1,    hd:2, lh:0.5, once:1, col:'#b8f0d0', ico:'♾️', d:'Le temps se rejoue : l’adversaire passe 2 tours, et tu récupères la moitié des dégâts en vie. Une fois par combat.' },
+  { id:'v_t_entropie',evo:'temps',  n:'Entropie',         rar:2, ev:'bomb',  fx:'tox',  c:6,   k:0.9,  hd:2.2, bn:1, bm:1.5, tx:1, tm:1.5, once:1, col:'#c8a0ff', ico:'🥀', d:'Tout se défait : l’adversaire passe 2 tours, brûle et s’empoisonne. Une fois par combat.' },
+  { id:'v_c_sonique', evo:'cri',    n:'Cri sonique',      rar:1, ev:'bomb',  fx:'bolt', c:6,   k:0.9,  wk:0.7, once:1, col:'#ffb06a', ico:'📢', d:'Un cri qui blesse : dégâts, et l’adversaire frappe 30 % moins fort. Une fois par combat.' },
+  { id:'v_c_terreur', evo:'cri',    n:'Cri de terreur',rar:2, ev:'bomb', fx:'bolt', c:2.5, k:0.3,  wk:0.58, once:1, col:'#d08aff', ico:'😱', d:'Un hurlement glaçant : l’adversaire frappe 42 % moins fort. Une fois par combat.' },
+  { id:'v_c_choc',    evo:'cri',    n:'Onde de choc',     rar:1, ev:'bomb',  fx:'fire', c:5,   k:0.8,  wk:0.78, sn:0.5, pets:[3, 6], once:1, col:'#ffd27a', ico:'🔊', d:'Une onde qui sonne : 50 % de chance d’assommer, 22 % de dégâts adverses en moins, animaux touchés. Une fois par combat.' },
+  { id:'v_c_ralliement',evo:'cri',  n:'Cri de ralliement',rar:2, ev:'bomb', fx:'vamp', c:3,   k:0.5,  wk:0.75, lh:0.6, once:1, col:'#7dff9a', ico:'🚩', d:'Un cri qui ragaillardit : l’adversaire frappe 25 % moins fort, et tu reprends des forces. Une fois par combat.' },
 ];
-const EVOB = ['feu', 'givre', 'eclair', 'poison'], EVOMIN = 5; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
-for (const r of EVOR) { FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:r.d }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
+// recalage après mesure au banc (victoires à 50 % contre rivaux, mêmes graines que les évolutions d'armes) : une évolution de sort doit valoir à peu près une évolution d'arme (+5 à +8 points de victoires), un sort n'étant lancé qu'un tour sur deux
+for (const [pre, m] of [['v_t_', 8], ['v_c_ralli', 8], ['v_c_', 5.5], ['v_gelure', 4.5], ['v_', 3]]) for (const r of EVOR) if (!r.recal && r.id.startsWith(pre)) { r.recal = 1; const f = m*(r.once && pre === 'v_' ? 3.5/3 : 1); r.c = +(r.c*f).toFixed(1); r.k = +(r.k*f).toFixed(2); }
+const EVOB = ['feu', 'givre', 'eclair', 'poison', 'meteore', 'tornade', 'temps', 'cri'], EVOMIN = 5; // sorts qui évoluent ; niveau de cogneur requis pour le premier rang
+for (const r of EVOR) { if (r.once) ONCE.push(r.id); FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:r.evo, rar:r.rar, w:0, c:r.col, d:r.d }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); }
 // Évolutions d'armes (rang 1). Une évolution à deux mains vaut deux fois celle d'une arme à une main.
 const WEVO = [
   { id:'v_w_vive', evo:'epee', n:'Sabre', rar:1, dmg:19, tempo:0.95, crit:0.06, prof:'tranch', ico:'🗡️' },
@@ -3634,6 +3660,8 @@ function simulate(A, B){
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
+      if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }
+      if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ k:'shout', a:a.i, v:d.weak }); }
     } else if (move === 'tornade') {
       const dmg = hurt(d, (8 + spw(a)*1.15) * U(a,'tornade') * (0.9 + rnd()*0.2) * mul(a,d));
       for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(6, 10));
@@ -3877,6 +3905,8 @@ function simulateMelee(TA, TB){
       const also = F0.pets ? splash(a, d, 2, 0.5, v0) : undefined;
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ ...E, k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, dmg, fz, sn, bn, tx, heal:hl, also });
+      if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ ...E, k:'timestop', n:d.held }); }
+      if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ ...E, k:'shout', v:d.weak }); }
     } else if (move === 'tornade') {
       const v0 = (8 + spw(a)*1.15) * U(a,'tornade'), dmg = hurt(d, v0 * (0.9 + rnd()*0.2) * mul(a,d));
       const bz = both(a,'tornade','givre') && d.hp > 0 && rnd() < 0.6; if (bz) { d.frozen = true; announce(a,'Blizzard'); }
@@ -6975,7 +7005,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.346', b:'13/12 02:31' };
+const APP_VER = { v:'v1.347', b:'13/12 03:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7906,6 +7936,7 @@ function rulesHtml(){
       <li>Une carte de passif ou de familier déjà possédée <b>monte de niveau</b> (jusqu’au niveau 3). Les <b>armes</b>, les <b>sorts lancés</b> (boule de feu, givre, éclair, poison…) et le <b>bouclier</b> montent à l’<b>usage</b> : chaque coup porté, sort lancé ou coup paré leur donne 1 XP, jusqu’à un niveau maximum (3 pour un sort ; pour une arme, selon sa rareté : Commune 2, Peu commune 3, Rare 4, Épique 5, Légendaire 5 ; une arme à deux mains a deux fois plus de niveaux). Une arme au râtelier ou au coffre ne progresse pas.</li>
       <li>🥊 <b>Poing américain</b> : arme à deux mains, courte et rapide. Il évolue en Gantelet de fer (lourd), Griffes (vif), Gants de boxe (garde) ou Cestus à lames (tranchant).</li>
       <li>🗡️ <b>Évolution des armes</b> : une arme peut évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
+      <li>✨ <b>Évolution des sorts</b> : Boule de feu, Souffle de givre, Éclair, Nuage toxique, Météore, Tornade, Arrêt du temps et Cri de guerre peuvent évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (rares ou peu communes) : plus de dégâts et un effet en plus (brûlure, gel, poison, étourdissement, vol de vie, animaux touchés, adversaire retardé ou affaibli). La forme remplace le sort, garde son niveau, et monte comme lui ; le niveau d’une évolution s’affiche sur sa carte (MAX au maximum).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, une carte de capacité reste proposée.</li>
       <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Un butin de la même arme en qualité supérieure peut <b>remplacer</b> la tienne (bouton <b>Remplacer</b> du bac 🎒) : l’ancienne disparaît, la nouvelle repart au niveau 0 (l’arbre d’évolution est conservé).</li>
       <li><b>Niveau d’objet</b> : chaque arme ou pièce tombée a pour niveau celui du cogneur, plus ou moins 2 ; ses statistiques grandissent avec lui. Il faut avoir au moins ce niveau moins 2 pour la porter. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
