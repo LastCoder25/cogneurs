@@ -1218,7 +1218,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .lcbt .lceq{color:#c9f3d2;border-color:#3d8a55;background:rgba(43,138,62,.2)}.lcbt .lceq:hover:not(:disabled){border-color:#7dff9a}
 .lcbt .lceq[aria-pressed=true]{color:#fff;background:#2f8f4a;border-color:#7dff9a}
 .lcbt .lcch[aria-pressed=true]{color:#ffe9b0;border-color:var(--gold);background:rgba(242,179,61,.16)}
-.lcbt:has(.lcrc){grid-template-columns:1fr 1fr auto}@media (max-width:420px){.lcbt:has(.lcrc){grid-template-columns:1fr 1fr}.lcbt .lcrc{grid-column:1/-1}}.lcbt .lcrc{color:#e9d8bd;border-color:rgba(233,216,189,.35);background:rgba(0,0,0,.25);padding:0 10px;font-size:13px}.lcbt .lcrc:hover{border-color:var(--gold)}.lcrcd{padding:8px 10px;border:1px dashed rgba(233,216,189,.3);border-radius:10px;text-align:center}
+.lcbt:has(.lcrc){grid-template-columns:1fr 1fr auto}.lcbt.bx{grid-template-columns:1fr 1fr!important}.lcbt.bx .lcrc{grid-column:auto!important}@media (max-width:420px){.lcbt:has(.lcrc){grid-template-columns:1fr 1fr}.lcbt .lcrc{grid-column:1/-1}}.lcbt .lcrc{color:#e9d8bd;border-color:rgba(233,216,189,.35);background:rgba(0,0,0,.25);padding:0 10px;font-size:13px}.lcbt .lcrc:hover{border-color:var(--gold)}.lcrcd{padding:8px 10px;border:1px dashed rgba(233,216,189,.3);border-radius:10px;text-align:center}
 .lcbt button[aria-pressed=true]::before{content:'✓ '}.lcbt button:disabled{opacity:.45}
 .chl.ok{color:#bff0c9;border-color:#3d8a55;background:rgba(43,138,62,.2)}
 .lcmore{margin:0}.lcmore>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:center;font:800 12.5px Nunito,sans-serif;color:var(--dim);border:1px dashed rgba(233,216,189,.3);border-radius:10px;margin-bottom:6px}.lcmore[open]>summary{margin-bottom:6px}.lcmore>.lcd+.lcd{margin-top:6px}
@@ -1490,6 +1490,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 .mqw .eqs.tall .eqi{font-size:44px;bottom:26px}
 .mqw .eqs .eqi .mqa{width:100%;height:100%}
 .mqw .eqs .mqst{position:absolute;top:3px;left:3px;z-index:3;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;font:800 12px/1 Nunito,sans-serif;color:#1b0f08;background:var(--gold);box-shadow:0 0 8px rgba(242,179,61,.75),0 1px 2px rgba(0,0,0,.6);animation:mqst 1.8s ease-in-out infinite}@keyframes mqst{50%{transform:scale(1.15)}}@media(prefers-reduced-motion:reduce){.mqw .eqs .mqst{animation:none}}
+.invx{margin:10px 0 4px;border:1px solid rgba(233,216,189,.22);border-radius:12px;background:rgba(0,0,0,.18)}.invx>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:44px;padding:0 12px;font:800 14px Nunito,sans-serif;color:var(--gold)}.invx>summary::-webkit-details-marker{display:none}.invx>summary::after{content:'›';margin-left:6px;color:var(--dim);transition:transform .15s}.invx[open]>summary::after{transform:rotate(90deg)}.invx>summary{justify-content:flex-start}.invx .invn{margin-left:auto;font:700 12px Nunito,sans-serif;color:var(--dim)}.invx .invb{color:var(--gold)}.invx .lcs{margin:0;padding:0 8px 8px}.invx .invm{margin:2px 0 0;text-align:center}
 .mqw .eqs .mqil{position:absolute;top:3px;right:3px;min-width:18px;padding:0 4px;height:16px;border-radius:8px;display:grid;place-items:center;font:800 10px/1 Nunito,sans-serif;color:#1b0f08;background:var(--rc);box-shadow:0 1px 2px rgba(0,0,0,.6)}
 .mqw .eqs .eqv{position:absolute;left:0;right:0;bottom:2px;z-index:2;display:flex;justify-content:center;font-size:10px;line-height:1.1;color:var(--gold)}
 .mqw .eqs .eqv:empty{display:none}.mqw .eqs .eqv .lvb{margin:0;font-size:10px;padding:0 6px;background:rgba(10,6,4,.8)}
@@ -1507,7 +1508,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.371</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.372</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2104,6 +2105,13 @@ const MQART = { head:'<path d="M13 40C13 20 21 9 32 9s19 11 19 31v10H40V42H24v8H
   paw:'<ellipse cx="32" cy="42" rx="13" ry="11" style="fill:var(--a);stroke:var(--c)" stroke-width="2"/><ellipse cx="16" cy="26" rx="5" ry="7" style="fill:var(--a);stroke:var(--c)" stroke-width="2"/><ellipse cx="28" cy="15" rx="5" ry="7" style="fill:var(--a);stroke:var(--c)" stroke-width="2"/><ellipse cx="40" cy="15" rx="5" ry="7" style="fill:var(--a);stroke:var(--c)" stroke-width="2"/><ellipse cx="52" cy="26" rx="5" ry="7" style="fill:var(--a);stroke:var(--c)" stroke-width="2"/>',
   sword2:'<g transform="rotate(-45 32 32) scale(.92) translate(2.5 2.5)"><path d="M32 1l6 8v30H26V9z" style="fill:var(--a);stroke:var(--c)" stroke-width="2" stroke-linejoin="round"/><path d="M32 6v32" style="stroke:var(--h)" stroke-width="2"/><rect x="17" y="39" width="30" height="6" rx="3" style="fill:var(--b);stroke:var(--c)" stroke-width="2"/><rect x="29" y="45" width="6" height="11" style="fill:var(--c)"/><circle cx="32" cy="59" r="3.5" style="fill:var(--b)"/></g>' };
 const mqSvg = k => `<svg class="mqa" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${MQART[k]}</svg>`;
+// Inventaire de la fiche : les objets NON équipés (le coffre du cogneur), les meilleurs d'abord ; chaque carte s'ouvre pour Équiper / Recycler (mêmes cartes que le bilan de combat)
+const INVN = 12;
+function invHtml(b){
+  const bin = lootBin(b); if (!bin.length) return '';
+  const sc = d => (lootBetter(b, d) ? 1e6 : 0) + lootRank(d), L = bin.slice().sort((p, q) => sc(q) - sc(p)), nb = L.filter(d => lootBetter(b, d)).length;
+  return `<details class="invx" open><summary><span>🎒 Inventaire</span><span class="invn">${bin.length} objet${bin.length > 1 ? 's' : ''}${nb ? ` · <b class="invb">★ ${nb} mieux</b>` : ''}</span></summary><section class="lcs">${L.slice(0, INVN).map(d => lcCard({ b, d, how:'box' }, false)).join('')}${L.length > INVN ? `<p class="small dim invm">+ ${L.length - INVN} autre${L.length - INVN > 1 ? 's' : ''} dans le coffre (filtres, tri, recyclage groupé)</p>` : ''}</section></details>`;
+}
 function equipHtml(b){
   const hum = hasHands(b), hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [], rc = raceOf(b);
   const esc2 = s => esc(String(s));
@@ -2129,7 +2137,7 @@ function equipHtml(b){
   let pets = ''; for (let i = 0; i < cap; i++) pets += wcell('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i], 'paw');
   const sets = gearSets(b).map(g => `<span class="small mqset">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${GST[g.tier] ? ` <span class="dim">· à ${GST[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`).join('');
   const nstore = ar.length + kn.length;
-  return `<div class="eqbox" id="eqbox"><div class="mqw"><div class="mq"><div class="mqc mql">${L}</div><div class="mqc mqm">${C}</div><div class="mqc mqr">${R}</div></div>${pets ? `<div class="mqf">${pets}</div>` : ''}</div>${sets}<p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && handRule(b) ? ` ✋ ${handRule(b)}` : ''}${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${lootBtn(b)}</div>`;
+  return `<div class="eqbox" id="eqbox"><div class="mqw"><div class="mq"><div class="mqc mql">${L}</div><div class="mqc mqm">${C}</div><div class="mqc mqr">${R}</div></div>${pets ? `<div class="mqf">${pets}</div>` : ''}</div>${sets}<p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && handRule(b) ? ` ✋ ${handRule(b)}` : ''}${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${invHtml(b)}${lootBtn(b)}</div>`;
 }
 function gearOpen(b, slot){
   const cur = b.gear && b.gear[slot], pool = lootBin(b).filter(d => d.t === 'g' && d.it.s === gtype(slot)).map(d => d.it).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
@@ -3629,7 +3637,7 @@ function lcBody(x, pw){
   const b = x.b, d = x.d, eq = x.how === 'equip', ei = lootEqInfo(b, d), lock = b.lvl < lootReq(d), nm = esc(lootNm(d)), canBack = eq && d.t === 'g' && x.sw;
   const chips = d.t === 'g' ? gearChips(d.it, eq ? null : (b.gear || {})[lootSlot(b, d.it)], 0, b) : lootStatChips(b, d);
   return `<span class="small dim ltso">${eq ? 'Équipé' + (x.sw && x.sw.old ? ' · l’ancienne est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
-    <div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="${eq}"${eq || ei.can ? '' : ' disabled'}${!ei.can && !eq ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button><button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="${!eq}"${eq && !canBack ? ' disabled' : ''}>${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>${eq || lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`;
+    <div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="${eq}"${eq || ei.can ? '' : ' disabled'}${!ei.can && !eq ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="${!eq}"${eq && !canBack ? ' disabled' : ''}>${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${eq || lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`;
 }
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
@@ -4063,7 +4071,7 @@ const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, 
 const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // une arme de la famille est en main (non volée)
 // Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
-const WTX = { cd:3, cdM:5, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
+const WTX = { cd:3, cdM:3, qM:0.85, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
 const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
 const wtPick = (a, d, pool) => { const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && wtReady(a, d, s, pool)); return L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; };
 const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
@@ -4072,7 +4080,7 @@ const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[
 function wtBlow(X, a, d, id, w){
   const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
   const blow = cm => {
-    let m = X.U(a, id)*M.dm*cm*wtQ(a.f); const o = { w2:true, tech:id }; let ex = false;
+    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1); const o = { w2:true, tech:id }; let ex = false;
     if (T.ef === 'pierce') { o.pierce = true; o.cb = 0.25*fef; a.ig = true; }
     else if (T.ef === 'sure') { o.sure = true; o.cb = 0.3*fef; }
     else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
@@ -4610,7 +4618,7 @@ function simulateMelee(TA, TB){
         const W = w ? SK[w] : null; tsum += a.tempo; ns++;
         if (!charge && tm0 && wfam(w) === WT[tm0].fam) { // technique d'arme : la main de la famille frappe en technique
           if (!WTX.old) wtUsed(a, tm0, WTX.cdM);
-          const rs = wtBlow({ hit, poison, U, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+          const rs = wtBlow({ hit, poison, U, q:WTX.old ? 1 : WTX.qM, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
           push(Ev); prev = Ev; continue; }
         const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
         const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
@@ -7808,7 +7816,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.371', b:'13/12 21:31' };
+const APP_VER = { v:'v1.372', b:'13/12 21:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8475,9 +8483,9 @@ function skCalc(b, id){
     if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id] ? SK[q.id].n : /^g:/.test(q.id) ? (GSLOT[q.id.slice(2)] ? GSLOT[q.id.slice(2)][0] : 'Panoplie') : 'race ' + RACES[q.id].n}`).join('')}`, `= ${P[k].total}`]);
   };
   if (WT[id]) { // technique d'arme : arme requise, coup, puis l'effet propre
-    const T = WT[id], M = wtMod(b, id), fw = ws.filter(w => wfam(w) === T.fam), o2 = fw.length ? fw : [null], u = U(id)*M.dm, pc0 = v => `${Math.round(v*100)}\u00a0%`;
+    const T = WT[id], M = wtMod(b, id), fw = ws.filter(w => wfam(w) === T.fam), o2 = fw.length ? fw : [null], u = U(id)*M.dm*wtQ(b), pc0 = v => `${Math.round(v*100)}\u00a0%`;
     const rg = f => { const v = o2.map(w => r(f(hitD(w)))), lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
-    L.push(['Arme requise', fw.length ? `${WTFN[T.fam]} en main` : `aucune ${WTFS[T.fam]} en main : la technique dort`, fw.length ? '✓' : '✗'], ['Coup normal', hitTxt(o2[0]), `≈ ${r(hitD(o2[0]))}`], ['Technique', `coup × ${n(u)}${T.ef === 'exe' ? `, ×${n(T.xm)} sous ${pc0(T.thr*M.ef)} de vie` : ''}`, rg(v => v*u)]);
+    L.push(['Arme requise', fw.length ? `${WTFN[T.fam]} en main` : `aucune ${WTFS[T.fam]} en main : la technique dort`, fw.length ? '✓' : '✗'], ['Coup normal', hitTxt(o2[0]), `≈ ${r(hitD(o2[0]))}`], ['Cadence', `à la place du coup normal, ${T.once ? 'une fois par combat' : `tous les ${WTX.cd} tours`}`, T.once ? '1×' : `${WTX.cd} t.`], ['Technique', `coup × ${n(u)}${T.ef === 'exe' ? `, ×${n(T.xm)} sous ${pc0(T.thr*M.ef)} de vie` : ''}`, rg(v => v*u)]);
     const E = { bleed:['Saignement', `${pc0(0.3*M.ef)} du coup, 3 tours`, '3 tours'], pierce:['Garde', 'ignore parade, blocage et Peau de pierre', `+${pc0(0.25*M.ef)} crit.`], vuln:['Armure fendue', `+${pc0(Math.min(0.6, 0.25*M.ef))} de dégâts subis`, '2 tours'], exe:['Exécution', `adversaire sous ${pc0((T.thr || 0)*M.ef)} de vie`, `×${n(T.xm || 0)}`], sure:['Visée', 'ni esquive ni parade', `+${pc0(0.3*M.ef)} crit.`], pois:['Poison', `${pc0(0.3*M.ef)} du coup, 4 tours`, '4 tours'], stun:['Étourdissement', 'l’adversaire passe son tour', pc0(Math.min(0.9, 0.5*M.ef))], weak:['Affaiblissement', 'ses coups font moins mal', `−${pc0(Math.min(0.5, 0.25*M.ef))}`], bas:['Coup bas', 'adversaire étourdi, gelé, entravé ou figé', `×${n(2*M.ef)}`], ghost:['Esquive', 'le prochain coup adverse rate', `${Math.min(2, Math.round(M.ef))} coup${M.ef >= 1.5 ? 's' : ''}`], thru:['Traverse', 'animaux adverses (ou 2ᵉ adversaire)', pc0(0.5*M.ef)], knock:['Repousse', 'une fois par combat, l’adversaire perd son tour', `${Math.min(2, Math.round(M.ef))} tour${M.ef >= 1.5 ? 's' : ''}`] }[T.ef];
     if (E) L.push(E);
   }
@@ -8742,6 +8750,7 @@ function rulesHtml(){
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, évolution, maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>armes</b> et les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
       <li>Les <b>sorts</b> (feu, givre, éclair, bombe…) sont <b>lancés en plus du coup normal</b>.</li>
+      <li>Les <b>techniques d’arme</b> ne se disputent plus le tour avec les sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (un sort lancé le même tour part quand même). Une technique « une fois par combat » ne sert qu’une fois.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>
       <li><b>Les ultimes ne tombent plus au niveau supérieur</b> : ils se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif. La barre d’ultime démarre à 70 % et se remplit en frappant, en lançant un sort, en encaissant ou en esquivant : l’ultime part en général dès le deuxième tour de jeu.</li>
@@ -8896,6 +8905,7 @@ function bindSide(R = bodyEl){
   on('#fprev', () => { if (!busy) selectSlot((cur + st.roster.length - 1) % st.roster.length); });
   on('#fnext', () => { if (!busy) selectSlot((cur + 1) % st.roster.length); });
   on('#back', () => { special = null; refresh(); });
+  lootBind(R);
   const rcb = R.querySelector('#rcbtn'); if (rcb) rcb.addEventListener('click', () => { const b = me(); if (b) doReincarnate(b); });
   const apb = R.querySelector('#apo'); if (apb) apb.addEventListener('click', () => {
     if (busy) { apb.textContent = 'Attends la fin du combat'; return; }
