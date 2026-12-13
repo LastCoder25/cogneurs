@@ -1189,8 +1189,41 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .lts i.up{color:#7dff9a;border-color:#3d8a55;background:rgba(43,138,62,.18)}.lts i.dn{color:#ff9a8a;border-color:#b83a2e;background:rgba(184,58,46,.18)}.ltpw{margin-top:2px}
 .lta{grid-column:1/-1;display:flex;gap:8px}.lta button{flex:1;min-height:44px;padding:8px 6px;font-size:13.5px}.lta button:last-child{flex:none;min-width:48px}.lta button:disabled{opacity:.45}
 .htile .tgl{position:absolute;top:4px;left:4px;display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 6px;border-radius:11px;background:rgba(20,12,8,.88);border:1.5px solid #5fb0ff;font:900 12px/1 Nunito,sans-serif;color:#cfe6ff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.htile .tgl i{font-style:normal;font-size:13px}
-.hp.lt .hpi{border-color:#5fb0ff;font-size:15px}.hp.lt .hpi b{color:#cfe6ff;font-size:13px}.ltbtn{width:100%;margin-top:8px;min-height:44px}
+.hp.lt .hpi{border-color:#5fb0ff;font-size:15px;position:relative}.hp.lt .hpi b{color:#cfe6ff;font-size:13px}.ltbtn{width:100%;margin-top:8px;min-height:44px}
 @media (max-width:360px){.ltc{grid-template-columns:40px 1fr;gap:6px 8px;padding:8px}.ltc .lti{width:40px;height:40px;font-size:24px}.lta button{font-size:12.5px;padding:8px 4px}}
+
+/* ===== Coffre du cogneur (📦) : armes et pièces, filtres, verrous, recyclage ===== */
+.chs{margin-bottom:8px;border-color:#6b4a2e}.chs.warn{border-color:#e0a85f;box-shadow:0 0 0 2px #e0a85f33}.chs.full{border-color:#e06c5f;box-shadow:0 0 0 2px #e06c5f33}
+.chsh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.chn{font:900 26px/1 Nunito,sans-serif;color:var(--ink)}.chn small{font-size:15px;font-weight:800;color:var(--dim)}
+.chst{font:800 13px/1 Nunito,sans-serif;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--dim)}.chs.warn .chst{background:#e0a85f22;border-color:#e0a85f;color:#ffd08a}.chs.full .chst{background:#e06c5f22;border-color:#e06c5f;color:#ffb0a4}
+.chbar{position:relative;height:10px;margin:8px 0 2px}.chbar u{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.45);text-decoration:none}
+.chw{margin:8px 0 0;padding:8px 10px;border-radius:12px;font-size:13.5px;line-height:1.35;border:1px solid}.chw.warn{background:#e0a85f1c;border-color:#e0a85f;color:#ffe2b8}.chw.full{background:#e06c5f1f;border-color:#e06c5f;color:#ffd3cb}
+.chfg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,#b57bff22,rgba(0,0,0,.18));border:1px solid #b57bff66}
+.chsd{font:800 15px/1.2 Nunito,sans-serif;color:#e4d0ff}.chsd b{font-size:19px;color:#fff}
+.chnote{margin:6px 0 0;font-size:12.5px;line-height:1.35}.chpend{border-color:#e0a85f;background:linear-gradient(180deg,#e0a85f14,transparent)}
+.chfb{margin-top:8px}.chchips{display:flex;flex-wrap:wrap;gap:6px}
+.chc{min-height:36px;padding:0 10px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--qc) 55%,transparent);background:rgba(0,0,0,.2);color:var(--ink);font:800 13px/1 Nunito,sans-serif}.chc small{opacity:.75;font-weight:700;margin-left:2px}
+.chc.on{background:color-mix(in srgb,var(--qc) 28%,#1b1410);border-color:var(--qc);color:#fff;box-shadow:0 0 0 1px var(--qc) inset}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:10px}
+.chf{display:flex;flex-direction:column;gap:3px;min-width:0}.chf>span:first-child{font:800 11.5px/1 Nunito,sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.chf select,.chf input{width:100%;min-width:0;min-height:44px;padding:0 10px;font:700 15px Nunito,sans-serif;color:var(--ink);background:#190f0a;border:2px solid var(--line);border-radius:10px;flex:none}
+.chf select{appearance:auto}.chf select:focus,.chf input:focus{border-color:var(--gold);outline:none}
+.chlv{grid-column:1/-1}.chlr{display:flex;align-items:center;gap:6px}.chlr i{font-style:normal;color:var(--dim);font-size:13px}.chlr input{flex:1 1 0;width:auto;padding:0 8px;text-align:center}
+.chcount{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--dim)}.chcount b{color:var(--ink)}
+.chlink{min-height:44px;padding:0 6px;border:0;background:none;color:var(--gold);text-decoration:underline;font:800 13px Nunito,sans-serif}
+.chrcb button{border-color:#8a5a8f}.chrcb button:not(:disabled){color:#e9c9ee}.chrcb button:disabled{opacity:.45}
+.chcf{margin-top:8px;border:2px solid #e06c5f;background:linear-gradient(180deg,#e06c5f18,#1b1410)}.chcf b.chsx{color:#e4d0ff}.chwr{color:#ffd08a}.chcf .row button{flex:1;min-height:44px}
+.chbd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.chbd i{display:inline-flex;align-items:center;gap:3px;height:20px;font-style:normal;font:800 11.5px/1 Nunito,sans-serif;padding:0 8px;border-radius:99px;white-space:nowrap}
+.chq{color:var(--qc);border:1px solid color-mix(in srgb,var(--qc) 70%,transparent);background:color-mix(in srgb,var(--qc) 16%,transparent)}.chl{color:#d9c9b4;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}.chl.bad{color:#ffb0a4;border-color:#b83a2e;background:#b83a2e22}.chl.chlkb{color:#ffe2b8;border-color:#e0a85f;background:#e0a85f1c}
+.ltc.chlkd{box-shadow:0 0 0 1px #e0a85f66}.lta{flex-wrap:wrap}.lta .chlk{flex:none;min-width:48px;font-size:17px;padding:0}.lta .chlk.on{border-color:#e0a85f;background:#e0a85f22}.lta .chrc{flex:none;min-width:84px;color:#e9c9ee;border-color:#8a5a8f}.lta .chrc b{color:#fff}
+.chempty{text-align:center;padding:18px 12px}
+.ltl.bad{border-color:#e06c5f;background:#e06c5f18}.ltl.pend{border-color:#e0a85f}.ltl .ltw b{color:#ffd08a}.ltopen{display:inline-flex;align-items:center;min-height:36px;margin-left:4px;padding:0 12px;font:800 13px Nunito,sans-serif;border-radius:99px;border:1.5px solid var(--gold);background:rgba(242,179,61,.14);color:var(--gold)}
+.lpb{display:flex;flex:none;align-items:center;gap:10px;width:100%;height:auto;margin:6px 0;padding:8px 12px;min-height:52px;text-align:left;border-radius:14px;border:2px solid #e0a85f;background:linear-gradient(135deg,#e0a85f26,#1b1410);color:var(--ink)}.lpb.warn{border-color:#5fb0ff88;background:linear-gradient(135deg,#5fb0ff1c,#1b1410)}
+.lpi{font-size:22px;flex:none}.lpt{display:flex;flex-direction:column;min-width:0;flex:1}.lpt b{font:800 14px/1.25 Nunito,sans-serif;overflow-wrap:anywhere}.lpt small{font:700 12px/1.35 Nunito,sans-serif;color:var(--dim)}.lpt small u{color:var(--gold);white-space:nowrap}
+.hp.lt.warn .hpi{border-color:#e0a85f}.hp.lt.full .hpi,.hp.lt.pend .hpi{border-color:#e06c5f;box-shadow:0 0 0 2px #e06c5f44}.hpw{font-style:normal;font-size:12px;font-weight:900;color:#ffd08a}
+.htile .tgl.warn{border-color:#e0a85f}.htile .tgl.pend,.htile .tgl.full{border-color:#e06c5f}
+.chbtn.warn{border-color:#e0a85f!important;color:#ffe2b8!important}.chbtn.pend,.chbtn.full{border-color:#e06c5f!important;color:#ffd3cb!important}.chbtn b{color:inherit}
+@media (max-width:360px){.chn{font-size:23px}.chc{padding:0 8px;font-size:12.5px}.lta .chrc{min-width:74px}.lta button{font-size:12.5px}}
 
 /* ===== Refonte liste des cogneurs ===== */
 .htile{padding:6px 6px 9px;gap:5px;border-radius:16px}
@@ -1344,7 +1377,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.350</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.351</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1641,10 +1674,14 @@ const wxv = (f, w, k) => (SK[w][k] || 0)*evMul(f, w);
 const weQ = (b, id) => (b && b.we && b.we[id] && b.we[id].q != null) ? b.we[id].q : 1, weR = (b, id) => (b && b.we && b.we[id] && b.we[id].r != null) ? b.we[id].r : 0.5;
 const wFlav = id => { const v = SK[id] || {}; return v.stun ? '#ff7a5c' : v.crit ? '#c77dff' : v.parry ? '#4ea8ff' : (v.reach || v.pierce) ? '#5fd068' : '#e8d27a'; };
 const wBon = (b, id) => { const v = SK[id], m = evMul(b, id), pc = x => String(Math.round(x*m*1000)/10).replace('.', ','), o = []; if (v.crit) o.push(`critiques +${pc(v.crit)} %`); if (v.parry) o.push(`parade +${pc(v.parry)} %`); if (v.stun) o.push(`étourdit ${pc(v.stun)} %`); if (v.pierce) o.push('coups imparables'); if (v.reach) o.push('frappe de loin'); if (v.thr) o.push('se lance'); return o; };
-const WCAP = 60; // coffre d'armes de CHAQUE cogneur : jamais de purge automatique ; un butin qui ne rentre pas attend dans b.wpd
-const wch = b => (b.wch ||= []), wpd = b => (b.wpd ||= []);
-function wpnPut(b, it){ const L = wch(b); if (L.length < WCAP) { L.push(it); return true; } const P = wpd(b); it.pend = true; if (P.length < 10) P.push(it); return false; }
-function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part au coffre commun quand un exemplaire la remplace
+// Un SEUL coffre par cogneur (b.lt) pour les armes ET les pièces. wch(b) n'en est qu'une vue « armes » (les écrans d'arme gardent leurs indices) : push/splice écrivent dans le coffre.
+const wch = b => { const L = lootBin(b), A = L.filter(d => d.t === 'w').map(d => d.e);
+  Object.defineProperties(A, {
+    push:{ value:(...xs) => { for (const x of xs) lootPlace(b, { t:'w', e:x }, true); return Array.prototype.push.apply(A, xs); } },
+    splice:{ value:(i, n = 1) => { const ws = L.filter(d => d.t === 'w'), out = []; for (let k = 0; k < n; k++) { const d = ws[i + k]; if (d) { L.splice(L.indexOf(d), 1); out.push(d.e); } } lootPump(b); return out; } } });
+  return A; };
+function wpnPut(b, it){ return lootPlace(b, { t:'w', e:it }, true) === 'chest'; }
+function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part au coffre du cogneur quand un exemplaire la remplace
   if (!st.roster.includes(b) || !b.sk.includes(id)) return;
   const L = wch(b); L.push({ id:wRoot(id), q:wq(b, id), r:0.5, l:wIl(b, id), lv:wSrcLv(b, id), wx:wSrcXp(b, id), pu:potSrcU(b, id), u:Date.now() });
 }
@@ -1664,27 +1701,7 @@ const wReq = e => e && e.l ? Math.max(1, e.l - 2) : 0, // niveau requis = niveau
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
 function wJetBar(r){ return ''; }
 function wJetBarOld(r){ return `<span class="wjet" title="Jet : ${wJet(r)} % — fait varier les dégâts de base de −8 % à +8 %"><i style="width:${wJet(r)}%;background:${wJetCol(r)}"></i></span>`; }
-function chestOpen(b, back){
-  const L = wch(b), P = wpd(b), R = st.wpn || [], full = L.length >= WCAP, bk = () => back ? back() : closeOv();
-  const junk = L.filter(e => e.q === 0 && !(e.lv > 1) && !e.wx).length;
-  const row = (e, btn) => { const RR = RAR[e.q], ev = SK[e.id].evo; return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n.replace(' (2)', ''))}</b><span class="small"><b style="color:${RR.c}">${esc(RR.n)}</b> <span class="dim">· ${ev ? 'évolution' : 'arme'}${e.l ? ' · obj.\u00a0' + e.l : ''}${wReq(e) > 1 ? ' · niv. ' + wReq(e) + ' requis' : ''}${(e.lv || 1) > 1 || e.wx ? ' · niv. ' + (e.lv || 1) + (e.wx ? ' (+XP)' : '') : ''}${e.pu != null && e.pu < PNEED(e.id) ? ' · rodage ' + potPct(e.pu, e.id) + ' %' : ''}</span></span></div>${btn}</div>`; };
-  const order = L.map((e, i) => ({ e, i })).sort((x, y) => (x.e.q - y.e.q) || ((x.e.lv || 1) - (y.e.lv || 1)) || (x.e.wx || 0) - (y.e.wx || 0));
-  openOv(`<div class="row hpg"><button type="button" id="chback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${esc(b.name)}</h2></div>
-    <div class="box"><div class="row" style="justify-content:space-between"><b>${L.length} / ${WCAP}</b><span class="small dim">${full ? 'Plein' : (WCAP - L.length) + ' place' + (WCAP - L.length > 1 ? 's' : '')}</span></div><span class="wjet"><i style="width:${Math.round(L.length/WCAP*100)}%;background:${full ? '#e06c5f' : 'var(--gold)'}"></i></span>
-      <p class="small dim" style="margin:8px 0 0">Chaque cogneur a son propre coffre. Rien n’est jamais jeté tout seul : quand il est plein, un butin attend ici que tu fasses de la place.</p>
-      ${wUpgrades(b).some(u => u.kind === 'dup') ? `<button type="button" id="chdup" class="btn-src" style="width:100%;margin-top:8px;border-color:var(--gold);color:var(--gold)">⬆️ Doublons à nettoyer (${wUpgrades(b).filter(u => u.kind === 'dup').length})</button>` : ''}
-      <button type="button" id="chjunk" class="wunb"${junk ? '' : ' disabled'}>🧹 Jeter les ${junk} armes communes non montées</button></div>
-    ${P.length ? `<div class="box" style="border-color:#e0a85f"><h3 style="margin:0 0 4px">⏳ En attente <span class="dim small">${P.length}</span></h3>${P.map((e, i) => row(e, `<button type="button" data-cget="${i}"${full ? ' disabled' : ''}>Récupérer</button><button type="button" data-cdrop="p${i}" aria-label="Laisser tomber">🗑</button>`)).join('')}${full ? '<p class="small" style="margin:6px 0 0;color:#e0a85f">Libère une place pour les récupérer.</p>' : ''}</div>` : ''}
-    ${R.length ? `<div class="box"><h3 style="margin:0 0 4px">🏛️ Reliquaire de l’écurie <span class="dim small">${R.length}</span></h3><p class="small dim" style="margin:0 0 4px">Anciennes armes du coffre commun et affaires laissées par les cogneurs partis. On peut y piocher, pas y déposer.</p>${R.map((e, i) => row(e, `<button type="button" data-crel="${i}"${full ? ' disabled' : ''}>Prendre</button><button type="button" data-cdrop="r${i}" aria-label="Jeter">🗑</button>`)).join('')}</div>` : ''}
-    <div class="box"><h3 style="margin:0 0 4px">Contenu <span class="dim small">du moins au plus rare</span></h3>${order.map(({ e, i }) => row(e, `<button type="button" data-cdrop="${i}" aria-label="Jeter">🗑</button>`)).join('') || '<p class="small dim" style="margin:0">Le coffre est vide.</p>'}</div>`, { esc:bk });
-  ovc.querySelector('#chback').addEventListener('click', bk);
-  const again = () => { save(); refresh(); chestOpen(b, back); };
-  const cdp = ovc.querySelector('#chdup'); if (cdp) cdp.addEventListener('click', () => upgOpen(b, () => chestOpen(b, back)));
-  const jb = ovc.querySelector('#chjunk'); if (jb) jb.addEventListener('click', () => { if (jb.dataset.ok !== '1') { jb.dataset.ok = '1'; jb.textContent = 'Confirmer : jeter ' + junk + ' armes ?'; return; } b.wch = L.filter(e => !(e.q === 0 && !(e.lv > 1) && !e.wx)); again(); });
-  ovc.querySelectorAll('[data-cdrop]').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.textContent = 'Sûr ?'; return; } const k = bt.dataset.cdrop; if (k[0] === 'p') P.splice(+k.slice(1), 1); else if (k[0] === 'r') R.splice(+k.slice(1), 1); else L.splice(+k, 1); again(); }));
-  ovc.querySelectorAll('[data-cget]').forEach(bt => bt.addEventListener('click', () => { if (L.length >= WCAP) return; const e = P.splice(+bt.dataset.cget, 1)[0]; if (e) { delete e.pend; L.push(e); } again(); }));
-  ovc.querySelectorAll('[data-crel]').forEach(bt => bt.addEventListener('click', () => { if (L.length >= WCAP) return; const e = R.splice(+bt.dataset.crel, 1)[0]; if (e) { delete e.pend; L.push(e); } again(); }));
-}
+
 function spellSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), RB = RAR[rarOf(root)], bank = wch(b).map((e, i) => ({ e, i }));
   const kids = Object.keys(SK).filter(k => SK[k].evo === root && sEv(k));
@@ -1710,10 +1727,10 @@ function spellSource(b, id, back, sel){
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${RB.c}"><div class="wsx" style="--rc:${RB.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '✨'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${RB.c}">${esc(RB.n)}</span></div></div>${lvRow('Sort de base', sL, sM, sX, xpNeedU(b, root, sL), srcOn)}${potRow(potSrcU(b, id), ev ? root : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque lancer.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
     ${selBox}
-    <div class="box"><div class="row" style="justify-content:space-between"><span class="small dim">Coffre de ce cogneur.</span><button type="button" id="wschest" class="btn-src">📦 ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></div></div>`, { esc:() => back() });
+    <div class="box"><div class="row" style="justify-content:space-between"><span class="small dim">Coffre de ce cogneur.</span><button type="button" id="wschest" class="btn-src">📦 ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></div></div>`, { esc:() => back() });
   if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
   ovc.querySelector('#wsback').addEventListener('click', () => back());
-  ovc.querySelector('#wschest').addEventListener('click', () => chestOpen(b, () => spellSource(b, id, back, sel)));
+  ovc.querySelector('#wschest').addEventListener('click', () => lootOpen(b, () => spellSource(b, id, back, sel), { type:'w' }));
   ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => spellSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
   const again = (msg, nid, ns) => { save(); refresh(); spellSource(b, nid || id, back, ns === undefined ? sel : ns); if (msg) toast(msg); };
   const unplug = fid => { const rid = SK[fid].evo; if (!SK[rid]) return null;
@@ -1764,11 +1781,11 @@ function weaponSource(b, id, back, sel){
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
     <div class="box wsbox${sL >= sM ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(SK[root].n)}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts de base</span></div></div>${lvRow('Source', sL, sM, sX, xpNeedU(b, id, sL), srcOn)}${potRow(potSrcU(b, id), ev ? wRoot(id) : id)}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif qui n’est pas au maximum gagne 1 XP à chaque coup porté. Remplacer par une pièce plus rare écrase l’ancienne. Niveau max de la source selon sa rareté : ${WMAXQ.map((m, i) => RAR[i].n + ' ' + m).join(', ')}.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour doré</b> = au coffre · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
-    ${selBox}<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${esc(SK[root].n)}</span></h3><button type="button" id="wschest" class="btn-src">📦 ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></div>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type.</p>`}</div>`, { esc:() => back() });
+    ${selBox}<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${esc(SK[root].n)}</span></h3><button type="button" id="wschest" class="btn-src">📦 ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></div>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type.</p>`}</div>`, { esc:() => back() });
   if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }
   ovc.querySelector('#wsback').addEventListener('click', () => back());
   const again = (msg, nid, ns) => { save(); refresh(); weaponSource(b, nid || id, back, ns === undefined ? sel : ns); if (msg) toast(msg); };
-  ovc.querySelector('#wschest').addEventListener('click', () => chestOpen(b, () => weaponSource(b, id, back, sel)));
+  ovc.querySelector('#wschest').addEventListener('click', () => lootOpen(b, () => weaponSource(b, id, back, sel), { type:'w' }));
   ovc.querySelectorAll('[data-wsel]').forEach(n => { const go = () => weaponSource(b, id, back, n.dataset.wsel === sel ? '' : n.dataset.wsel); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
   ovc.querySelectorAll('[data-wrep]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.wrep, e = wch(b)[i]; if (!e || e.id !== root || b.lvl < wReq(e)) return;
     wch(b).splice(i, 1); const oq0 = wq(b, id); if (e.q <= oq0) wpnBank(b, id); /* une source plus rare écrase l'ancienne */ b.wq = Object.assign({}, b.wq, { [id]:e.q }); wSetIl(b, id, e.l);
@@ -1808,7 +1825,7 @@ function wUpgrades(b){
       if (!SK[e.id].evo && e.id === wRoot(id) && wGr(e.q, e.l != null ? e.l : b.lvl) > wGr(wq(b, id), wIl(b, id)) + 1e-9) out.push({ i, e, id, kind:'src' });
       else if (ev && e.id === wDup(id) && e.q > weQ(b, id)) out.push({ i, e, id, kind:'evo' }); }); }
   const byId = new Map(); L.forEach((e, i) => { if (!byId.has(e.id)) byId.set(e.id, []); byId.get(e.id).push({ e, i }); });
-  for (const arr of byId.values()) { if (arr.length < 2) continue; const hi = arr.reduce((m, x) => x.e.q > m.e.q ? x : m, arr[0]); for (const lo of arr) if (lo.e.q < hi.e.q) out.push({ i:lo.i, hi:hi.i, e:hi.e, lo:lo.e, id:lo.e.id, kind:'dup' }); }
+  for (const arr of byId.values()) { if (arr.length < 2) continue; const hi = arr.reduce((m, x) => x.e.q > m.e.q ? x : m, arr[0]); for (const lo of arr) if (lo.e.q < hi.e.q && !lo.e.lk) out.push({ i:lo.i, hi:hi.i, e:hi.e, lo:lo.e, id:lo.e.id, kind:'dup' }); }
   const best = new Map(); for (const u of out) if (u.kind === 'dup') best.set('dup' + u.i, u); for (const u of out) if (u.kind !== 'dup') { { const k = u.id + u.kind; if (!best.has(k) || u.e.q > best.get(k).e.q) best.set(k, u); } }
   return [...best.values()];
 }
@@ -1855,19 +1872,19 @@ function equipHtml(b){
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
   const gs = Object.keys(GSLOT).map(k => { const it = b.gear && b.gear[k], rc = raceOf(b), lab = gtName(gtype(k), rc) + (/\d$/.test(k) ? ' ' + k.slice(-1) : ''); return `<button type="button" class="eqs${it ? '' : ' empty'}" data-eq="g:${k}" style="${it && !gearOk(b, it) ? 'opacity:.55' : ''}" aria-label="${lab} : ${it ? esc(gearName(it, rc)) : 'vide'}"><span class="eql">${lab}</span><span class="eqi" aria-hidden="true">${it ? GSLOT[k][1] : '＋'}</span><span class="eqn"${it ? ` style="color:${GRAR[gQ(it)].c}"` : ''}>${it ? esc(gearName(it, rc)) : 'vide'}</span>${it ? `<span class="eqv">${gearOk(b, it) ? 'niv. ' + gearLv(it) : '🔒 niv. ' + (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2)) + ' requis'}</span>` : ''}</button>`; }).join('');
   h += gs; for (const g of gearSets(b)) h += `<span class="small" style="flex-basis:100%;color:#3ddc84">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${GST[g.tier] ? ` <span class="dim">· à ${GST[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`;
-  const nstore = ar.length + kn.length + gearStash().length;
-  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p><button type="button" class="btn-src ltbtn" data-loot="1"${lootCnt(b) ? ' style="border-color:#5fb0ff;color:#cfe6ff"' : ''}>🎒 Sac à trier · ${lootCnt(b)}</button></div>`;
+  const nstore = ar.length + kn.length;
+  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${lootBtn(b)}</div>`;
 }
 function gearOpen(b, slot){
-  const cur = b.gear && b.gear[slot], pool = gearStash().filter(x => x.s === gtype(slot)).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
+  const cur = b.gear && b.gear[slot], pool = lootBin(b).filter(d => d.t === 'g' && d.it.s === gtype(slot)).map(d => d.it).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
   const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${gtName(gtype(slot), raceOf(b))}${/\d$/.test(slot) ? ' ' + slot.slice(-1) : ''}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">${gearHtml(cur)}<button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de l’écurie <span class="dim small">${pool.length}</span></h3><p class="small dim" style="margin:0 0 6px">Les pièces sont communes à toute l’écurie et gardées à la réincarnation. Elles tombent des victoires (sac 🎒) et du donjon des équipements. Elles n’apparaissent jamais sur le cogneur.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} ${gearPd(b, slot, x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de ${esc(b.name)} <span class="dim small">${pool.length} pièce${pool.length > 1 ? 's' : ''} de ce type</span></h3><p class="small dim" style="margin:0 0 6px">Chaque cogneur a son propre coffre (${lootN(b)} / ${LOOTCAP}) : les pièces viennent des victoires et du donjon des équipements, et sont perdues à la réincarnation.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} ${gearPd(b, slot, x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
-  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { (st.gear ||= []).push(cur); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
-  ovc.querySelectorAll('[data-geq]').forEach(bt => bt.addEventListener('click', () => { const it = pool[+bt.dataset.geq]; if (!it || !gearOk(b, it)) return; st.gear = st.gear.filter(x => x !== it); if (cur) st.gear.push(cur); (b.gear ||= {})[slot] = it; done(); }));
+  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { lootPlace(b, { t:'g', it:cur }, true); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
+  ovc.querySelectorAll('[data-geq]').forEach(bt => bt.addEventListener('click', () => { const it = pool[+bt.dataset.geq]; if (!it || !gearOk(b, it)) return; const L = lootBin(b), j = L.findIndex(d => d.t === 'g' && d.it === it); if (j < 0) return; L.splice(j, 1); if (cur) lootPlace(b, { t:'g', it:cur }, true); (b.gear ||= {})[slot] = it; lootPump(b); done(); }));
 }
 // Arbre d'évolution d'un familier : le familier, ses deux formes (une seule est choisie, dès le niveau 5 du cogneur), puis les rangs qui s'ajoutent à la forme
 function petTree(b, id, back, sel){
@@ -1921,7 +1938,7 @@ function equipOpen(b, key){
       { ...(hand ? { meta:(handsOf(x.id) > 1 ? '2\u00a0mains · ' : '') + 'obj.\u00a0' + (x.wl != null ? x.wl : b.lvl) } : {}), best:n === 0 && d != null && ref != null && d - ref >= 1, note:ex ? `Remplace <b>${g.map(nmW).join('</b> et <b>')}</b>` : '' }); }).join('');
   const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i, d:SK[e.id].dmg ? wDps(b, e.id, e.q, e.lv || 1, e.l) : null })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d)) : [];
   const bankRef = hand ? mean(hi.map(dpsOf)) : null;
-  const bankBox = `<div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i, d }, n) => { const fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e), tag = wReqTag(b, e);
+  const bankBox = `<div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Armes du coffre <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></h3>${bankList.map(({ e, i, d }, n) => { const fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e), tag = wReqTag(b, e);
     return mk(e.id, lvBs(e), e.q, null, d, bankRef, `<button type="button" class="wl2b" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button>`, { best:n === 0 && d != null && bankRef != null && d - bankRef >= 1, note:tag || (fit ? '' : 'Mains pleines') }); }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau et ses évolutions.</p></div>`;
   const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? ` · ▲ ▼ : écart avec ${hand ? nmW(cur) : esc(petName(cur, b.pevo && b.pevo[cur]))}` : ''}</p>` : '';
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
@@ -1931,7 +1948,7 @@ function equipOpen(b, key){
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const eug = ovc.querySelector('#equpg'); if (eug) eug.addEventListener('click', () => upgOpen(b, () => equipOpen(b, key)));
-  const ech = ovc.querySelector('#eqchest'); if (ech) ech.addEventListener('click', () => chestOpen(b, () => equipOpen(b, key)));
+  const ech = ovc.querySelector('#eqchest'); if (ech) ech.addEventListener('click', () => lootOpen(b, () => equipOpen(b, key), { type:'w' }));
   ovc.querySelectorAll('[data-eqb]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.eqb, e = wch(b)[i]; if (!e || b.lvl < wReq(e)) return;
     const t = e.id, has = k => b.sk.includes(k) || (b.ar || []).some(x => x.id === k), id = !has(t) ? t : !has(t + DUPW) && SK[t + DUPW] ? t + DUPW : null;
     if (!id) { toast('Tu portes déjà deux exemplaires de ce type (mains ou râtelier).'); return; } if (handsUsed(b) + handsOf(id) > 2) { toast('Pas assez de mains libres.'); return; }
@@ -1950,7 +1967,7 @@ function equipOpen(b, key){
     done(); }));
 }
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-eq]'); if (!t || busy) return; const b = me(); if (b) equipOpen(b, t.dataset.eq); });
-document.addEventListener('click', ev => { const t = ev.target.closest('[data-loot]'); if (!t || busy) return; const b = me(); if (b) lootOpen(b, () => { closeOv(); refresh(); }); });
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-loot]'); if (!t || busy) return; const b = (t.dataset.lb != null && st.roster[+t.dataset.lb]) || me(); if (b) lootOpen(b, () => { closeOv(); refresh(); }); });
 // butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
 function beteOffers(b, L, offers){
   beteOffers0(b, L, offers);
@@ -3017,7 +3034,7 @@ function gearStats(it){ const o = {}, B = gearBud(it), F = GFAM[it.f] || GFAM.re
 const gearName = (it, race) => `${gtName(it.s, race || gearRace())} ${it.set ? GSETS[it.set].n : GFAM[it.f].n}`;
 const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(it => it && (it.rv || gearOk(b, it))) : []; // seules les pièces dont le niveau requis est atteint comptent (après une réincarnation, les pièces trop hautes dorment)
 const gearAll = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
-const gearStash = () => { if (st.gear) st.gear.forEach(x => { if (x && x.set && !GSETS[x.set]) { delete x.set; x.q = 4; } }); return st.gear || []; };
+
 const gearOk = (b, it) => (b.lvl || 1) >= (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2));
 const gearLv = it => it.set ? GSETS[it.set].lv : it.l;
 // Bonus de panoplie : 2, 3, 4, puis 6 et 8 pièces de la même panoplie (en pourcentage des statistiques du cogneur)
@@ -3032,7 +3049,7 @@ const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#6fe0a0', arc:'#c28bff' };
 function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty], t = GST.filter(x => n >= x).length;
   const li = q => `<li class="${n >= GST[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${GST[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && n < GST[q] ? `<em class="gsm">encore ${GST[q] - n}</em>` : ''}</span></li>`;
   return `<div class="gset" style="--gc:${c}"><div class="gsh"><b>🛡️ Panoplie ${esc(G.n)}</b><span class="gsy">${GSTYN[G.sty]}</span></div><ul class="gst">${[t - 1, t].filter(q => q >= 0 && q < G.b.length).map(li).join('')}</ul><details class="gsall"><summary>Tous les paliers</summary><ul class="gst">${G.b.map((o, q) => li(q)).join('')}</ul></details></div>`; }
-// butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre commun de l'écurie
+// butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre du cogneur
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
 function gearRoll(L, lvBoost = 0){
@@ -3042,7 +3059,7 @@ function gearRoll(L, lvBoost = 0){
 function gearMake(b, L, q){
   const it = { s:pick(Object.keys(GTYPES)), f:pick(GFAM3), q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36), m:LT.gm }; // m : budget de la pièce (les pièces d'avant la refonte n'en ont pas : ×GEARM)
   if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
-    const have = {}; for (const x of [...gearOf(b), ...(st.gear || []), ...(b.lt || []).filter(y => y.t === 'g').map(y => y.it)]) if (x.set) (have[x.set] ||= new Set()).add(x.s);
+    const have = {}; for (const x of [...gearOf(b), ...(b.lt || []), ...(b.lp || [])].map(y => y.it || y).filter(y => y && y.s)) if (x.set) (have[x.set] ||= new Set()).add(x.s);
     const best = ks.slice().sort((a, c) => ((have[c] || []).size || 0) - ((have[a] || []).size || 0))[0];
     const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
     it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv;
@@ -3056,10 +3073,24 @@ function gsDropMsg(it, b){
 }
 // ---------- BUTIN APRÈS VICTOIRE ----------
 // La montée de niveau donne des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises). Le MATÉRIEL (armes, pièces d'équipement) tombe des victoires :
-// il atterrit dans le « bac de butin » du cogneur (b.lt, 🎒), sans aucune fenêtre ; on le trie quand on veut. Niveau d'objet = niveau du cogneur ± 2 ; niveau requis = niveau d'objet − 2.
-const LOOTCAP = 40, GCAP = 60; // bac de butin d'un cogneur ; coffre d'équipement de l'écurie
+// il atterrit dans le coffre du cogneur (b.lt, 📦), sans aucune fenêtre ; on le trie quand on veut. Niveau d'objet = niveau du cogneur ± 2 ; niveau requis = niveau d'objet − 2.
+// COFFRE UNIQUE par cogneur (b.lt) : armes ET pièces, rien n'est partagé dans l'écurie. 200 objets : une vie de cogneur donne ~11 butins par niveau (mesuré), la capacité couvre ~18 niveaux sans recyclage et reste affichable sur téléphone (liste paginée).
+// Plein : le butin attend dans une file b.lp (LOOTQ = 5 objets, enregistrée) et entre dès qu'une place se libère. File ET coffre pleins : AUCUN butin n'est tiré (donc rien n'est détruit) et le joueur est prévenu.
+const LOOTCAP = 200, LOOTWARN = 0.8, LOOTQ = 5, LOOTMAX = 2000; // LOOTMAX : borne de sécurité au chargement (une migration peut dépasser LOOTCAP : on garde tout)
 const LT = { p:0.35, w:0.2, gm:0.5, grow:0.4, gmin:0, gdiv:14, gr0:0.55, gr1:30, sg:0.12, p0:3, pr:30 }; // réglages mesurés : chance de butin par victoire, budget des pièces neuves (×GEARM pour les anciennes), croissance de stats par niveau
-const lootBin = b => (b.lt ||= []);
+const lootBin = b => (b.lt ||= []), lootPend = b => (b.lp ||= []), lootN = b => (b.lt || []).length, lootNP = b => (b.lp || []).length;
+const lootFull = b => lootN(b) >= LOOTCAP, lootWarn = b => lootN(b) >= Math.ceil(LOOTCAP*LOOTWARN);
+const lootCanTake = b => lootN(b) < LOOTCAP || lootNP(b) < LOOTQ;
+// range un objet : coffre s'il y a de la place, sinon file d'attente (jamais détruit). force = récompense choisie par le joueur (donjon, carte) : la file peut dépasser LOOTQ. Renvoie 'chest' | 'pend' | null
+function lootPlace(b, d, force){ if (lootN(b) < LOOTCAP) { lootBin(b).push(d); return 'chest'; } if (force || lootNP(b) < LOOTQ) { lootPend(b).push(d); return 'pend'; } return null; }
+// les objets en attente entrent dans le coffre dès qu'une place se libère (dans l'ordre d'arrivée)
+function lootPump(b){ let n = 0; while (b.lp && b.lp.length && lootN(b) < LOOTCAP) { lootBin(b).push(b.lp.shift()); n++; } if (b.lp && !b.lp.length) delete b.lp; return n; }
+const lootLocked = d => !!(d.t === 'w' ? d.e.lk : d.it.lk);
+const lootLock = (d, on) => { const o = d.t === 'w' ? d.e : d.it; if (on) o.lk = 1; else delete o.lk; };
+// Éclats de forge : selon la rareté (commune … légendaire, Set) et le niveau d'objet. Compteur par cogneur (b.sh), pas encore dépensable.
+const SHB = [1, 3, 8, 20, 50, 30], lootShards = d => Math.max(1, Math.round(SHB[Math.min(5, lootQ(d))]*(1 + lootLv(d)/20)));
+function lootRecycle(b, ds){ let sh = 0, n = 0; const L = lootBin(b); for (const d of ds) { if (lootLocked(d)) continue; const i = L.indexOf(d); if (i < 0) continue; L.splice(i, 1); sh += lootShards(d); n++; } if (sh) b.sh = (b.sh || 0) + sh; lootPump(b); return { n, sh }; }
+function lootRecyclePend(b, d){ const i = (b.lp || []).indexOf(d); if (i < 0 || lootLocked(d)) return { n:0, sh:0 }; b.lp.splice(i, 1); if (!b.lp.length) delete b.lp; const sh = lootShards(d); b.sh = (b.sh || 0) + sh; lootPump(b); return { n:1, sh }; }
 const lootP = b => LT.p*clamp(((b.lvl || 1) - LT.p0)/LT.pr, 0.1, 1); // chance de butin par victoire : pleine (35 %) dès le niveau ~33 ; les premiers niveaux, où une seule pièce pèse lourd, en reçoivent moins
 const wBump = () => { const x = rnd(); return x < 0.1 ? -2 : x < 0.3 ? -1 : x < 0.7 ? 0 : x < 0.9 ? 1 : 2; }; // niveau d'objet : le plus souvent celui du cogneur, parfois ±1 ou ±2
 const lootRar = L => { const w = rarW(L).slice(); if (L < 6) w[3] = 0; if (L < 12) w[4] = 0; let r = rnd()*w.reduce((a, v) => a + v, 0), q = 0; for (; q < 4; q++) { r -= w[q]; if (r <= 0) break; } return q; }; // même courbe que les cartes
@@ -3093,7 +3124,7 @@ const lootOwns = (b, id) => b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(id)) |
 // vrai si le butin améliore ce que porte le cogneur (pièce plus forte dans l'emplacement visé ; arme plus rare que celle de même type ; arme d'un nouveau type quand une main est libre)
 function lootBetter(b, d){
   if (d.t === 'g') { const it = d.it; if (!gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !cur || lootGv(b, it) > lootGv(b, cur)*1.04; }
-  const e = d.e; if (!hasHands(b) || b.lvl < wReq(e)) return false;
+  const e = d.e; if (SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return false;
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return true;
   return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2;
 }
@@ -3109,63 +3140,52 @@ function lootEquipW(b, e){
 }
 // l'arme équipée la plus faible dont le départ libère assez de mains pour la nouvelle
 function lootWeakW(b, e){ const need = handsOf(e.id), c = weaponsEq(b).filter(w => handsUsed(b) - handsOf(w) + need <= 2); return c.sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || null; }
-function lootGearAway(b, old){ if (!old) return null; if ((st.gear ||= []).length < GCAP) { st.gear.push(old); return null; } return lootBinAdd(b, { t:'g', it:old }); }
-// pose dans le bac ; s'il est plein, la pièce la plus faible (rareté puis niveau) est jetée : on la renvoie pour l'annoncer, jamais en silence
-function lootBinAdd(b, d){ const L = lootBin(b); L.push(d); if (L.length <= LOOTCAP) return null; let wi = 0; L.forEach((x, i) => { if (lootRank(x) < lootRank(L[wi])) wi = i; }); return L.splice(wi, 1)[0]; }
-// au coffre : pièces → coffre d'équipement de l'écurie (60) ; armes → coffre d'armes du cogneur (60). Faux si plein.
-function lootKeep(b, d){ if (d.t === 'g') { if ((st.gear ||= []).length >= GCAP) return false; st.gear.push(d.it); return true; } if (wch(b).length >= WCAP) return false; const e = Object.assign({}, d.e); wch(b).push(e); return true; }
-// enregistre un butin : équipé tout de suite s'il est meilleur (mode automatique), rangé ou jeté s'il est moins bon (case cochée), sinon dans le bac
+// enregistre un butin : équipé tout de suite s'il est meilleur (modes automatiques), sinon dans le coffre ; coffre plein : en attente. Jamais jeté, jamais recyclé tout seul.
 function lootStore(b, d, auto){
-  const rec = { d, how:'bin', b };
-  const better = lootBetter(b, d);
-  if (auto && better) { if (lootEquipD(b, d, rec)) { rec.how = 'equip'; return rec; } }
-  if (!better && st.lootAuto !== false) { // case « ranger automatiquement » : moins bon que ce qu'on porte → coffre ; coffre plein → jeté s'il est banal (annoncé), les épiques et mieux restent dans le bac
-    if (lootKeep(b, d)) { rec.how = 'chest'; return rec; }
-    if (lootQ(d) < 3) { rec.how = 'trash'; return rec; }
-  }
-  const out = lootBinAdd(b, d); if (out) rec.out = out; return rec;
+  const rec = { d, how:'chest', b };
+  if (auto && lootBetter(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; return rec; } // l'équipement automatique passe avant le rangement
+  rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
   if (d.t === 'w') { const was = lootOwns(b, d.e.id); if (!lootEquipW(b, d.e)) return false; if (rec) rec.note = was ? 'remplace l’arme portée' : ''; return true; }
-  const r = lootEquipG(b, d.it); if (!r) return false; if (rec && r.out) rec.out = r.out; return true;
+  return !!lootEquipG(b, d.it);
 }
-function lootEquipG(b, it){ if (!gearOk(b, it)) return null; const k = lootSlot(b, it), old = (b.gear || {})[k]; (b.gear ||= {})[k] = it; return { k, old:old || null, out:lootGearAway(b, old) }; }
-// point d'entrée : tirage + rangement. kind : 'fight' (35 %) ou 'sure' (garanti). Renvoie l'enregistrement du butin, ou null.
+// la pièce remplacée rejoint le coffre (ou la file d'attente s'il est plein) : elle n'est jamais détruite
+function lootEquipG(b, it){ if (!gearOk(b, it)) return null; const k = lootSlot(b, it), old = (b.gear || {})[k]; (b.gear ||= {})[k] = it; if (old) lootPlace(b, { t:'g', it:old }, true); return { k, old:old || null }; }
+// point d'entrée : tirage + rangement. kind : 'fight' (35 %) ou 'sure' (garanti). Renvoie l'enregistrement du butin, ou null. how : 'equip' | 'chest' | 'pend' | 'blocked'
 let LOOTSUM = null; // pendant une série automatique (⚡ jetons, routine) : résumé pour le bilan
 const lootAutoOn = () => apRun || routineOn;
 function lootGive(b, kind){
   if (!st.roster.includes(b)) return null;
-  const d = lootDrop(b, null, true, kind); if (!d) return null;
-  const rec = lootStore(b, d, lootAutoOn());
-  if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, trash:0, bin:0, out:0 }; R.n++; R[rec.how]++; if (rec.out) R.out++; LOOTSUM.set(b, R); }
+  let rec;
+  if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
+  else { const d = lootDrop(b, null, true, kind); if (!d) return null; rec = lootStore(b, d, lootAutoOn()); }
+  if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0 }; if (rec.how !== 'blocked') R.n++; R[rec.how]++; LOOTSUM.set(b, R); }
   return rec;
 }
 // ⚡ d'un butin : écart de puissance si on l'équipe (null si impossible). Mesuré par simulation, comme pour les cartes.
 function lootPwD(b, d){
   const c0 = potClone(b), c1 = potClone(b);
   if (d.t === 'g') { if (!gearOk(b, d.it)) return null; c1.gear = Object.assign({}, b.gear, { [lootSlot(b, d.it)]:d.it }); }
-  else { c1.name = b.name; const e = d.e, w = lootOwns(b, e.id) ? null : (handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null); if (w) wStash(c1, w); if (!lootEquipW(c1, e)) return null; }
+  else { c1.name = b.name; const e = d.e; if (SK[e.id].evo) return null; const w = lootOwns(b, e.id) ? null : (handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null); if (w) wStash(c1, w); if (!lootEquipW(c1, e)) return null; }
   return power(c1) - power(c0);
 }
+const LPW = new WeakMap(); // ⚡ déjà calculé pour un objet (valable tant que le cogneur ne change pas) : évite de refaire des centaines de combats à chaque affichage
 const lootPd = (b, d) => { const id = 'pd' + (pdN++); pdQ.push([id, b, d, 3]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwc wait" id="${id}" title="Effet sur ta puissance : calcul en cours">⚡ …</span>`; };
-// ligne discrète de fin de combat (aucune fenêtre) : « 🎒 Butin : Épée rare niv. 9 · ⚡ +6 »
+const lootPwBadge = d => d == null || Math.abs(d) < 4 ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`; // rien sous 4 : sous cette valeur la mesure est du bruit
+// ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »
 const lootLine = r => r && r.loot ? lootRecLine(r.loot) : '';
 let TOURLOOT = []; // butins gagnés pendant un tournoi, un boss ou la Tour : affichés sur l'écran de fin existant
 const lootChamp = (b, kind = 'sure') => { try { const r = lootGive(b, kind); if (r) TOURLOOT.push(r); return r; } catch (err) { console.error(err); return null; } };
 function lootRecLine(x, named){
-  const d = x.d;
-  const how = { bin:'dans ton sac 🎒', equip:'équipé', chest:'rangé au coffre', trash:'jeté (moins bon, coffre plein)' }[x.how];
-  return `<span class="ltl" style="--rc:${lootCol(d)}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="ltt"><b>${named ? esc(x.b.name) + ' · ' : ''}Butin</b> : <span style="color:${lootCol(d)}">${esc(lootTxt(d))}</span> <span class="dim">· ${how}</span>${x.how === 'bin' || x.how === 'equip' ? ' ' + lootPdNow(x.b, d, x.how === 'equip') : ''}</span>${x.out ? `<span class="ltw">🎒 plein : ${esc(lootTxt(x.out))} jeté</span>` : ''}</span>`;
+  const d = x.d, nm = named ? esc(x.b.name) + ' · ' : '', bi = st.roster.indexOf(x.b), open = `<button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button>`, N = lootN(x.b);
+  if (x.how === 'blocked') return `<span class="ltl bad" style="--rc:#e06c5f"><span class="lti" aria-hidden="true">⛔</span><span class="ltt"><b>${nm}Coffre plein</b> : aucun butin ne tombe tant que tu n’as pas fait de la place (${N} / ${LOOTCAP}, file d’attente ${lootNP(x.b)} / ${LOOTQ}). <span class="dim">Rien n’est perdu.</span> ${open}</span></span>`;
+  const how = { equip:'équipé', chest:'dans le coffre', pend:'en attente' }[x.how];
+  const warn = x.how === 'pend' ? `<span class="ltw"><b>⏳ Butin en attente : ${esc(lootNm(d))}</b> — coffre plein (${N} / ${LOOTCAP}). ${open}</span>` : lootWarn(x.b) ? `<span class="ltw">📦 Coffre presque plein : ${N} / ${LOOTCAP}. ${open}</span>` : '';
+  return `<span class="ltl${x.how === 'pend' ? ' pend' : ''}" style="--rc:${lootCol(d)}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="ltt"><b>${nm}Butin</b> : <span style="color:${lootCol(d)}">${esc(lootTxt(d))}</span> <span class="dim">· ${how}</span>${x.how !== 'equip' && !chEvo(d) ? ' ' + lootPd(x.b, d) : ''}</span>${warn}</span>`;
 }
-const lootPdNow = (b, d, done) => done ? '' : lootPd(b, d);
-const lootToast = rec => { if (!rec) return; toast(`🎒 Butin : ${lootTxt(rec.d)} · ${{ bin:'dans ton sac', equip:'équipé', chest:'rangé au coffre', trash:'jeté (moins bon)' }[rec.how]}${rec.out ? ` · sac plein : ${lootTxt(rec.out)} jeté` : ''}`); };
-// tri automatique à la demande : applique la règle « moins bon que ce que je porte → coffre, ou jeté si le coffre est plein »
-function lootSweep(b){
-  const L = lootBin(b), keep = []; let chest = 0, trash = 0;
-  for (const d of L) { if (!lootBetter(b, d) && lootQ(d) < 3) { if (lootKeep(b, d)) chest++; else trash++; } else keep.push(d); }
-  b.lt = keep; return { chest, trash };
-}
-const lootAutoEq = b => { let n = 0; for (const d of lootBin(b).slice()) if (lootBetter(b, d)) { const i = lootBin(b).indexOf(d); lootBin(b).splice(i, 1); if (lootEquipD(b, d)) n++; else lootBin(b).splice(i, 0, d); } return n; };
+// objets du coffre améliorant ce que porte le cogneur : équipés d'un coup (le remplacé revient au coffre)
+const lootAutoEq = b => { let n = 0; for (const d of lootBin(b).slice()) if (lootBetter(b, d)) { const i = lootBin(b).indexOf(d); if (i < 0) continue; lootBin(b).splice(i, 1); if (lootEquipD(b, d)) n++; else lootBin(b).splice(i, 0, d); } lootPump(b); return n; };
 // ---- croissance automatique : à chaque niveau gagné, les statistiques montent seules (plus de carte de statistique), selon le profil de la race ----
 const growAmt = l => Math.max(LT.gmin, Math.round(l/LT.gdiv))*LT.grow*Math.min(1, LT.gr0 + (1 - LT.gr0)*Math.max(0, l - 10)/LT.gr1); // comme l'ancienne carte « +N » : +2 jusqu'au niveau 34, +4 au 56, +7 au 98
 function lvGrow(b, from){
@@ -3175,56 +3195,122 @@ function lvGrow(b, from){
   for (let l = from + 1; l <= b.lvl; l++) { const pts = growAmt(l);
     for (const k of STATK) { if (!w[k]) continue; b.gf[k] = (b.gf[k] || 0) + pts*w[k]/S*(k === 'hp' ? 6 : 1); const dd = Math.floor(b.gf[k]); if (dd > 0) { b[k] = (b[k] || 0) + dd; b.gf[k] -= dd; } } }
 }
-// ---- écran de tri du butin (🎒) : pour chaque pièce, ⚡ avant/après, puis Équiper / Coffre / Jeter. Aucune fenêtre n'oblige à l'ouvrir. ----
-const lootCnt = b => (b.lt || []).length;
-const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && !!d.e && typeof d.e.id === 'string' && isWpn(d.e.id) && Number.isFinite(+d.e.q) && +d.e.q >= 0 && +d.e.q <= 4));
-// départ du cogneur (retraite) : son bac rejoint les coffres, rien ne se perd
-function lootRetire(b){ for (const d of (b.lt || [])) { if (d.t === 'w') (st.wpn ||= []).push(d.e); else if (d.t === 'g') (st.gear ||= []).push(d.it); } delete b.lt; }
+// ---- coffre du cogneur (📦) : armes ET pièces. Filtres, tri, verrous, recyclage en éclats de forge, butin en attente. Aucune fenêtre n'oblige à l'ouvrir. ----
+const lootCnt = b => lootN(b) + lootNP(b);
+const lootSt = b => lootNP(b) ? 'pend' : lootFull(b) ? 'full' : lootWarn(b) ? 'warn' : '';
+// bouton du coffre sur la fiche : toujours là, coloré quand il approche de la limite ou qu'un butin attend
+const lootBtn = b => `<button type="button" class="btn-src ltbtn chbtn ${lootSt(b)}" data-loot="1" aria-label="Ouvrir le coffre : ${lootN(b)} objets sur ${LOOTCAP}${lootNP(b) ? `, ${lootNP(b)} en attente` : lootWarn(b) ? ', presque plein' : ''}">📦 Coffre · <b>${lootN(b)} / ${LOOTCAP}</b>${lootNP(b) ? ` · ⏳ ${lootNP(b)} en attente` : lootWarn(b) ? ' · presque plein' : ''}</button>`;
+// bandeau non bloquant en haut de l'arène : butin en attente (coffre plein) ou coffre qui approche de sa limite
+const lootBanner = b => { if (!b || !st.roster.includes(b)) return ''; const bi = st.roster.indexOf(b);
+  if (lootNP(b)) return `<button type="button" class="lpb pend" data-loot="1" data-lb="${bi}"><span class="lpi" aria-hidden="true">⏳</span><span class="lpt"><b>Butin en attente : ${esc(lootNm(b.lp[0]))}${lootNP(b) > 1 ? ` (+${lootNP(b) - 1})` : ''}</b><small>${lootNP(b) >= LOOTQ ? 'Coffre et file pleins : plus aucun butin ne tombe. ' : 'Coffre plein. '}Rien n’est perdu. <u>Ouvrir le coffre ›</u></small></span></button>`;
+  if (lootWarn(b)) return `<button type="button" class="lpb warn" data-loot="1" data-lb="${bi}"><span class="lpi" aria-hidden="true">📦</span><span class="lpt"><b>Coffre presque plein : ${lootN(b)} / ${LOOTCAP}</b><small>Recycle ce qui ne te sert plus. <u>Ouvrir le coffre ›</u></small></span></button>`;
+  return ''; };
+const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && !!d.e && typeof d.e.id === 'string' && !!SK[d.e.id] && (SK[d.e.id].dmg || sEv(d.e.id)) && Number.isFinite(+d.e.q) && +d.e.q >= 0 && +d.e.q <= 4));
+// le coffre part avec le cogneur (retraite, apothéose, suppression) : rien n'est partagé dans l'écurie
+function lootRetire(b){ delete b.lt; delete b.lp; }
 function lootStatChips(b, d){
-  if (d.t === 'w') { const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), n = SK[e.id].dmg ? wDps(b, e.id, e.q, 1, e.l) : null, ex = wBon(b, e.id);
+  if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
+    const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), n = wDps(b, e.id, e.q, e.lv || 1, e.l), ex = wBon(b, e.id);
     const out = cw || (!lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null), o = out && SK[out].dmg ? wDps(b, out, wq(b, out), lvOf(b, out)) : null; // même écart ▲ / ▼ que le râtelier : ce qu'elle remplace
-    return `<span class="lts">${n != null ? `<i class="dpsc">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}` : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
+    return `<span class="lts"><i class="dpsc">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
   const k = lootSlot(b, d.it), cur = (b.gear || {})[k], a = cur ? gearStats(cur) : {}, c = gearStats(d.it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])];
   return `<span class="lts">${ks.map(q => { const x = (c[q] || 0) - (a[q] || 0); return `<i class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${x} ${GKEY[q]}</i>`; }).join('')}</span>`;
 }
-function lootCard(b, d, i, withPw){
-  const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = lootBetter(b, d), g = d.t === 'g';
-  let sub, acts; const pw = withPw && !lock ? lootPd(b, d) : '', pid = (pw.match(/id="(pd\d+)"/) || [])[1]; // « ▲ mieux » seulement avec son écart de ⚡ chiffré (sinon rien)
-  if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
-    acts = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${i}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
-  else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
-    sub = up ? `Remplace l’arme portée (${esc(SK[up].n.replace(' (2)', ''))}, ${RAR[wq(b, up)].n.toLowerCase()}) : l’ancienne est supprimée, la nouvelle repart au niveau 1` : has ? (b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(e.id)) ? 'Tu portes déjà une arme de ce type, au moins aussi bonne (rareté et niveau d’objet) : garde celle-ci au coffre' : 'Une arme de ce type est déjà au râtelier : équipe-la d’abord, ou range celle-ci au coffre') : w ? `Mains pleines : prend la place de ${esc(SK[w].n)} (qui va au râtelier)` : fits ? 'Une main est libre' : 'Mains pleines';
-    const can = !lock && hasHands(b) && (up || (!has && (fits || w)));
-    acts = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${i}"${can ? '' : ' disabled'}>${up ? 'Remplacer' : w ? 'Prendre sa place' : 'Équiper'}</button>`; }
-  const keep = `<button type="button" data-lq="keep:${i}" aria-label="Garder au coffre">📦 Coffre</button>`, junk = `<button type="button" data-lq="junk:${i}" aria-label="Jeter" title="Jeter">🗑</button>`;
-  return `<div class="ltc${better ? ' bet' : ''}" style="--rc:${col}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
-    <div class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="small"><b style="color:${col}">${esc(lootRn(d))}</b> <span class="dim">· niv. ${lootLv(d)}</span>${req > 1 && req >= b.lvl ? ` <span class="wreq${lock ? ' bad' : ''}">${lock ? '🔒 ' : ''}niv. ${req} requis</span>` : ''}${better && pid ? ` <span class="ltb" id="${pid}b" hidden></span>` : ''}</span>
-    <span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
-    <div class="lta">${acts}${keep}${junk}</div></div>`;
+// ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
+const CHS = { q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', n:20, cf:null };
+const CHT = [['all', 'Tous les types'], ['w', '🗡️ Armes'], ['e', '🧬 Évolutions'], ['g', '🛡️ Pièces (toutes)'], ...Object.keys(GTYPES).map(k => ['g:' + k, GTYPES[k][1] + ' ' + GTYPES[k][0]])];
+const CHSO = [['pw', '⚡ Puissance (estimée)'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet']];
+const chEvo = d => d.t === 'w' && !!SK[d.e.id].evo;
+const lootRN = d => d.t === 'w' ? RAR[d.e.q].n : GRAR[gQ(d.it)].n;
+function chMatch(d){
+  if (CHS.q >= 0 && lootQ(d) !== CHS.q) return false;
+  const t = CHS.t; if (t === 'w' && !(d.t === 'w' && !chEvo(d))) return false; if (t === 'e' && !chEvo(d)) return false; if (t === 'g' && d.t !== 'g') return false; if (t.startsWith('g:') && !(d.t === 'g' && d.it.s === t.slice(2))) return false;
+  if (CHS.lk === 'on' && !lootLocked(d)) return false; if (CHS.lk === 'off' && lootLocked(d)) return false;
+  const L = lootLv(d); if (CHS.lo !== '' && L < +CHS.lo) return false; if (CHS.hi !== '' && L > +CHS.hi) return false; return true;
 }
-function lootOpen(b, back){
-  const L = lootBin(b), bk = () => back ? back() : closeOv(), auto = st.lootAuto !== false, G = (st.gear || []).length, W = wch(b).length;
-  const idx = L.map((d, i) => ({ d, i, bt:lootBetter(b, d) })).sort((x, y) => (y.bt - x.bt) || (lootRank(y.d) - lootRank(x.d)));
-  const nb = idx.filter(x => x.bt).length, nw = idx.length - nb;
-  openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">🎒 Sac de ${esc(b.name)}</h2></div>
-    <div class="box ltsum"><div class="row" style="justify-content:space-between"><b>${L.length} / ${LOOTCAP}</b><span class="small dim">${L.length >= LOOTCAP ? 'Sac plein : le plus faible est jeté à chaque nouveau butin' : (LOOTCAP - L.length) + ' place' + (LOOTCAP - L.length > 1 ? 's' : '')}</span></div><span class="wjet"><i style="width:${Math.round(L.length/LOOTCAP*100)}%;background:${L.length >= LOOTCAP ? '#e06c5f' : 'var(--gold)'}"></i></span>
-      <label class="ltau"><input type="checkbox" id="ltauto"${auto ? ' checked' : ''}><span>Ranger automatiquement ce qui est moins bon que ce que je porte</span></label>
-      <p class="small dim" style="margin:0">Ranger = mettre au coffre (équipement ${G}/${GCAP} · armes ${W}/${WCAP}). Coffre plein : la pièce est jetée, sauf épique ou mieux.</p>
-      ${L.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nb ? '' : ' disabled'}>⚡ Équiper les meilleurs${nb ? ' (' + nb + ')' : ''}</button><button type="button" id="ltsw"${nw ? '' : ' disabled'}>🧹 Ranger le reste${nw ? ' (' + nw + ')' : ''}</button></div>` : ''}</div>
-    ${L.length ? idx.map(({ d, i }, n) => lootCard(b, d, i, n < 8)).join('') + (idx.length > 8 ? '<p class="small dim" style="text-align:center">⚡ affiché pour les 8 premières pièces.</p>' : '') : '<div class="box"><p class="small dim" style="margin:0">Le sac est vide. Les victoires contre des adversaires de ton niveau laissent parfois une arme ou une pièce d’équipement : elle arrive ici.</p></div>'}`, { esc:bk });
+const chActive = () => CHS.q >= 0 || CHS.t !== 'all' || CHS.lk !== 'all' || CHS.lo !== '' || CHS.hi !== '';
+// gain estimé SANS simulation (sert au tri) : écart relatif de valeur de la pièce, ou de DPS de l'arme, avec ce qu'elle remplacerait ; -9 = inutilisable pour l'instant. Le vrai ⚡ (simulé) s'affiche sur les cartes.
+function lootEst(b, d){
+  try {
+    if (d.t === 'g') { if (!gearOk(b, d.it)) return -9; const cur = (b.gear || {})[lootSlot(b, d.it)], v = lootGv(b, d.it), c = cur ? lootGv(b, cur) : 0; return (v - c)/Math.max(1, c || v); }
+    const e = d.e, W = SK[e.id]; if (W.evo || !W.dmg || !hasHands(b) || b.lvl < wReq(e)) return -9;
+    const n = wDps(b, e.id, e.q, e.lv || 1, e.l), cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), out = cw || (!lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null), o = out && SK[out].dmg ? wDps(b, out, wq(b, out), lvOf(b, out)) : 0;
+    return o ? (n - o)/o : (lootOwns(b, e.id) ? -0.5 : 0.3);
+  } catch (_) { return -9; }
+}
+function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en attente)
+  const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = mode === 'c' && lootBetter(b, d), g = d.t === 'g', lk = lootLocked(d), evo = chEvo(d), sh = lootShards(d), N = lootN(b);
+  const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
+  if (withPw && !lock && !evo) { if (ca) { pw = pwCmp(powerShown(b), ca.v); badge = lootPwBadge(ca.v); } else { pw = lootPd(b, d); const pid = (pw.match(/id="(pd\d+)"/) || [])[1]; badge = pid ? `<span class="ltb" id="${pid}b" hidden></span>` : ''; } }
+  let sub, eqb = '';
+  if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
+    if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
+  else if (evo) { sub = SK[d.e.id].dmg ? 'Évolution d’arme : se place depuis l’arbre de l’arme (🧬 Source & évolutions)' : 'Évolution de sort : sert de source pour évoluer un sort (🧬 Forge)'; }
+  else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
+    sub = up ? `Remplace l’arme portée (${esc(SK[up].n.replace(' (2)', ''))}, ${RAR[wq(b, up)].n.toLowerCase()}) : l’ancienne est supprimée, la nouvelle repart au niveau 1` : has ? (b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(e.id)) ? 'Tu portes déjà une arme de ce type, au moins aussi bonne : garde celle-ci au coffre' : 'Une arme de ce type est au râtelier : équipe-la d’abord, ou garde celle-ci') : w ? `Mains pleines : prend la place de ${esc(SK[w].n)} (qui va au râtelier)` : fits ? 'Une main est libre' : 'Mains pleines';
+    const can = !lock && hasHands(b) && (up || (!has && (fits || w)));
+    if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${can ? '' : ' disabled'}>${up ? 'Remplacer' : w ? 'Prendre sa place' : 'Équiper'}</button>`; }
+  const rc = `<button type="button" class="chrc" data-lq="${mode === 'c' ? 'rc' : 'pr'}:${key}"${lk ? ' disabled title="Verrouillé : jamais recyclé"' : ''} aria-label="Recycler ${esc(lootNm(d))} : ${sh} éclats de forge"><span aria-hidden="true">♻️</span> <b>+${sh}</b> ✨</button>`;
+  const lkb = `<button type="button" class="chlk${lk ? ' on' : ''}" data-lq="lk:${mode === 'c' ? key : 'p' + key}" aria-pressed="${lk}" aria-label="${lk ? 'Déverrouiller' : 'Verrouiller'} ${esc(lootNm(d))}" title="${lk ? 'Verrouillé : jamais recyclé. Toucher pour déverrouiller' : 'Verrouiller : ne sera jamais recyclé'}">${lk ? '🔒' : '🔓'}</button>`;
+  const get = mode === 'p' ? `<button type="button" class="go" data-lq="pg:${key}"${N >= LOOTCAP ? ' disabled title="Libère une place"' : ''}>Récupérer</button>` : '';
+  return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
+    <div class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}${badge}</span>
+    <span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
+    <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
+}
+function lootOpen(b, back, o = {}){
+  if (!o.keep) { Object.assign(CHS, { q:-1, t:o.type || 'all', lk:'all', lo:'', hi:'', n:20, cf:null }); }
+  lootPump(b);
+  const L = lootBin(b), P = b.lp || [], bk = () => back ? back() : closeOv(), N = L.length, full = N >= LOOTCAP, warn = lootWarn(b), nm = esc(b.name);
+  const est = new Map(); if (CHS.so === 'pw') for (const d of L) est.set(d, lootEst(b, d));
+  const cmp = { pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
+  const view = L.map((d, i) => ({ d, i })).filter(x => chMatch(x.d)).sort((x, y) => cmp(x.d, y.d)), act = chActive();
+  const nBet = L.filter(d => lootBetter(b, d)).length, nAll = L.filter(d => !lootLocked(d)).length, nFil = view.filter(x => !lootLocked(x.d)).length, nLk = L.filter(lootLocked).length;
+  const cnt = [0, 0, 0, 0, 0, 0]; for (const d of L) cnt[Math.min(5, lootQ(d))]++;
+  const up = wUpgrades(b).length;
+  const cfDs = CHS.cf ? (CHS.cf === 'all' ? L : view.map(x => x.d)).filter(d => !lootLocked(d)) : [], cfSh = cfDs.reduce((a, d) => a + lootShards(d), 0), cfHi = cfDs.filter(d => lootQ(d) >= 3 && lootQ(d) !== 5).length + cfDs.filter(d => lootQ(d) === 5).length, cfEv = cfDs.filter(chEvo).length, cfLk = (CHS.cf === 'all' ? L : view.map(x => x.d)).filter(lootLocked).length;
+  const cf = CHS.cf ? `<div class="box chcf" role="alertdialog" aria-labelledby="chcft"><h3 id="chcft" style="margin:0 0 4px">♻️ ${CHS.cf === 'all' ? 'Tout recycler' : 'Recycler le filtre'}</h3>${cfDs.length ? `<p style="margin:0 0 6px"><b>${cfDs.length} objet${cfDs.length > 1 ? 's' : ''}</b> seront détruits. Tu gagnes <b class="chsx">✨ ${cfSh} éclat${cfSh > 1 ? 's' : ''} de forge</b>.</p>${cfHi || cfEv ? `<p class="small chwr" style="margin:0 0 6px">⚠️ ${[cfHi ? `dont ${cfHi} épique${cfHi > 1 ? 's' : ''}, légendaire${cfHi > 1 ? 's' : ''} ou de panoplie` : '', cfEv ? `${cfEv} évolution${cfEv > 1 ? 's' : ''} (utile${cfEv > 1 ? 's' : ''} pour évoluer)` : ''].filter(Boolean).join(' · ')}. Verrouille 🔒 ceux que tu veux garder.</p>` : ''}` : `<p style="margin:0 0 6px">Rien à recycler : ${cfLk ? 'tout est verrouillé' : 'aucun objet'}.</p>`}${cfLk ? `<p class="small dim" style="margin:0 0 6px">🔒 ${cfLk} objet${cfLk > 1 ? 's' : ''} verrouillé${cfLk > 1 ? 's' : ''} : gardé${cfLk > 1 ? 's' : ''}.</p>` : ''}<div class="row" style="gap:8px"><button type="button" id="chcfno">Annuler</button>${cfDs.length ? `<button type="button" id="chcfgo" class="danger">♻️ Recycler ${cfDs.length} · +${cfSh} ✨</button>` : ''}</div></div>` : '';
+  const banner = full ? `<p class="chw full" role="alert"><b>⛔ Coffre plein.</b> Les nouveaux butins attendent en file (${P.length} / ${LOOTQ}) ; file pleine, plus rien ne tombe. Recycle pour faire de la place : rien n’est jamais jeté tout seul.</p>` : warn ? `<p class="chw warn" role="status"><b>⚠️ Coffre presque plein</b> (${N} / ${LOOTCAP}). À ${LOOTCAP}, le butin attend dans une file de ${LOOTQ}, puis s’arrête.</p>` : '';
+  const pend = P.length ? `<div class="box chpend"><h3 style="margin:0 0 4px">⏳ Butin en attente <span class="dim small">${P.length} / ${LOOTQ}</span></h3><p class="small dim" style="margin:0 0 4px">${full ? 'Libère une place (recycle) : le premier entre tout seul. Tu peux aussi le recycler directement.' : 'Une place est libre : il entre dans le coffre.'}</p>${P.map((d, i) => chCard(b, d, i, 'p', false)).join('')}</div>` : '';
+  const chips = [-1, 0, 1, 2, 3, 4, 5].map(q => `<button type="button" class="chc${CHS.q === q ? ' on' : ''}" data-chq="${q}" aria-pressed="${CHS.q === q}" style="--qc:${q < 0 ? 'var(--gold)' : GRAR[q].c}">${q < 0 ? 'Toutes' : GRAR[q].n}${q >= 0 ? ` <small>${cnt[q]}</small>` : ''}</button>`).join('');
+  const sel = (id, lab, opts, v) => `<label class="chf"><span>${lab}</span><select id="${id}">${opts.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const page = view.slice(0, CHS.n);
+  openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
+    <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
+      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><span class="small dim">Bientôt utilisables.</span></div>
+      <p class="small dim chnote">Recycler donne des éclats selon la rareté et le niveau. Ils restent à ${nm} d’une vie à l’autre ; le coffre est vidé à la réincarnation. Chaque cogneur a le sien.</p></div>
+    ${pend}
+    <div class="box chfb"><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
+      <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
+        ${sel('chso', 'Trier par', CHSO, CHS.so)}<label class="chf chlv"><span>Niveau d’objet</span><span class="chlr"><input id="chlo" type="number" inputmode="numeric" min="1" max="999" placeholder="min" value="${CHS.lo}" aria-label="Niveau d’objet minimum"><i aria-hidden="true">à</i><input id="chhi" type="number" inputmode="numeric" min="1" max="999" placeholder="max" value="${CHS.hi}" aria-label="Niveau d’objet maximum"></span></label></div>
+      <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></div>
+    ${N || P.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nBet ? '' : ' disabled'}>⚡ Équiper les meilleurs${nBet ? ' (' + nBet + ')' : ''}</button>${up ? `<button type="button" id="chup">⬆️ Meilleures armes (${up})</button>` : ''}</div>
+      <div class="row ltbt chrcb"><button type="button" id="chrcf"${act && nFil ? '' : ' disabled'}>♻️ Recycler le filtre${act ? ' (' + nFil + ')' : ''}</button><button type="button" id="chrca"${nAll ? '' : ' disabled'}>♻️ Tout recycler (${nAll})</button></div>` : ''}
+    ${cf}
+    ${page.length ? page.map(({ d, i }, n) => chCard(b, d, i, 'c', n < 10)).join('') + (view.length > page.length ? `<button type="button" class="ltbtn" id="chmore">Afficher ${Math.min(20, view.length - page.length)} de plus <span class="dim">(${view.length - page.length} restants)</span></button>` : '') + (page.length > 10 ? '<p class="small dim" style="text-align:center">⚡ exact calculé pour les 10 premiers objets affichés.</p>' : '') : `<div class="box chempty"><p style="margin:0 0 4px"><b>${N ? 'Aucun objet ne correspond aux filtres.' : 'Le coffre est vide.'}</b></p><p class="small dim" style="margin:0">${N ? 'Efface les filtres pour tout revoir.' : 'Les victoires contre des adversaires de ton niveau laissent parfois une arme ou une pièce d’équipement : elle arrive ici.'}</p></div>`}`, { esc:bk });
   ovc.querySelector('#ltback').addEventListener('click', bk);
-  const again = (msg) => { save(); refresh(); const y = ovEl.scrollTop; lootOpen(b, back); ovEl.scrollTop = y; if (msg) toast(msg); };
-  ovc.querySelector('#ltauto').addEventListener('change', e => { st.lootAuto = e.target.checked; save(); });
-  const sw = ovc.querySelector('#ltsw'); if (sw) sw.addEventListener('click', () => { const r = lootSweep(b); again(`🧹 ${r.chest} rangé${r.chest > 1 ? 's' : ''} au coffre${r.trash ? `, ${r.trash} jeté${r.trash > 1 ? 's' : ''} (coffre plein)` : ''}`); });
-  const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); again(n ? `⚡ ${n} pièce${n > 1 ? 's' : ''} équipée${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
-  ovc.querySelectorAll('[data-lq]').forEach(bt => bt.addEventListener('click', () => { const [a, k] = bt.dataset.lq.split(':'), i = +k, d = L[i]; if (!d) return;
-    if (a === 'junk') { if (lootQ(d) >= 3 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.textContent = 'Sûr ?'; return; } L.splice(i, 1); again(`🗑 ${lootTxt(d)} jeté`); return; }
-    if (a === 'keep') { if (!lootKeep(b, d)) { toast(d.t === 'g' ? `Coffre d’équipement plein (${GCAP}) : fais de la place, ou jette.` : `Coffre d’armes plein (${WCAP}) : fais de la place, ou jette.`); return; } L.splice(i, 1); again(`📦 ${lootNm(d)} rangé au coffre`); return; }
-    if (a === 'eq') { L.splice(i, 1); let ok = false, out = null;
-      if (d.t === 'g') { const r = lootEquipG(b, d.it); ok = !!r; out = r && r.out; }
+  const again = (msg) => { save(); refresh(); const y = ovEl.scrollTop; lootOpen(b, back, { keep:true }); ovEl.scrollTop = y; if (msg) toast(msg); };
+  ovc.querySelectorAll('[data-chq]').forEach(bt => bt.addEventListener('click', () => { CHS.q = +bt.dataset.chq; CHS.n = 20; CHS.cf = null; again(); }));
+  for (const [id, k] of [['cht', 't'], ['chlk', 'lk'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
+  const rs = ovc.querySelector('#chreset'); if (rs) rs.addEventListener('click', () => { Object.assign(CHS, { q:-1, t:'all', lk:'all', lo:'', hi:'', n:20, cf:null }); again(); });
+  const mo = ovc.querySelector('#chmore'); if (mo) mo.addEventListener('click', () => { CHS.n += 20; again(); });
+  const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
+  const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));
+  const f1 = ovc.querySelector('#chrcf'); if (f1) f1.addEventListener('click', () => { CHS.cf = 'filter'; again(); });
+  const f2 = ovc.querySelector('#chrca'); if (f2) f2.addEventListener('click', () => { CHS.cf = 'all'; again(); });
+  const no = ovc.querySelector('#chcfno'); if (no) no.addEventListener('click', () => { CHS.cf = null; again(); });
+  const go = ovc.querySelector('#chcfgo'); if (go) go.addEventListener('click', () => { const r = lootRecycle(b, cfDs); CHS.cf = null; again(`♻️ ${r.n} objet${r.n > 1 ? 's' : ''} recyclé${r.n > 1 ? 's' : ''} · +${r.sh} ✨ éclats de forge`); });
+  ovc.querySelectorAll('[data-lq]').forEach(bt => bt.addEventListener('click', () => { const [a, k] = bt.dataset.lq.split(':');
+    if (a === 'lk') { const d = k[0] === 'p' ? P[+k.slice(1)] : L[+k]; if (!d) return; lootLock(d, !lootLocked(d)); again(lootLocked(d) ? '🔒 Verrouillé : jamais recyclé' : '🔓 Déverrouillé'); return; }
+    if (a === 'pg') { const d = P[+k]; if (!d || lootN(b) >= LOOTCAP) return; P.splice(+k, 1); lootBin(b).push(d); lootPump(b); again(`📦 ${lootNm(d)} entre dans le coffre`); return; }
+    if (a === 'pr') { const d = P[+k]; if (!d) return; if (lootQ(d) >= 2 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer · +${lootShards(d)} ✨`; setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = `<span aria-hidden="true">♻️</span> <b>+${lootShards(d)}</b> ✨`; } }, 4000); return; } const r = lootRecyclePend(b, d); again(`♻️ ${lootNm(d)} recyclé · +${r.sh} ✨`); return; }
+    const i = +k, d = L[i]; if (!d) return;
+    if (a === 'rc') { if (lootLocked(d)) return; if (lootQ(d) >= 2 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer · +${lootShards(d)} ✨`; setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = `<span aria-hidden="true">♻️</span> <b>+${lootShards(d)}</b> ✨`; } }, 4000); return; } const r = lootRecycle(b, [d]); again(`♻️ ${lootNm(d)} recyclé · +${r.sh} ✨`); return; }
+    if (a === 'eq') { L.splice(i, 1); let ok = false;
+      if (d.t === 'g') ok = !!lootEquipG(b, d.it);
       else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2) { const w = lootWeakW(b, e); if (w) wStash(b, w); } ok = lootEquipW(b, e); }
       if (!ok) { L.splice(i, 0, d); toast('Impossible de l’équiper pour le moment.'); return; }
-      checkAch({ b }); again(`✅ ${lootTxt(d)} équipé${out ? ` · sac plein : ${lootTxt(out)} jeté` : ''}`); } }));
+      lootPump(b); checkAch({ b }); again(`✅ ${lootTxt(d)} équipé`); } }));
 }
 // sauvegardes anciennes : une panoplie qui n'existe plus devient une pièce légendaire ordinaire
 function gearClean(x){ if (x && x.set && !GSETS[x.set]) { delete x.set; x.q = 4; } return x; }
@@ -3357,7 +3443,7 @@ function levelChoices(b, n = 2, dep = 0){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
-  if (o.t === 'gear') { (st.gear ||= []).push(o.it); if (st.gear.length > 60) { const i = st.gear.findIndex(x => gQ(x) === Math.min(...st.gear.map(y => gQ(y)))); st.gear.splice(i, 1); } return; }
+  if (o.t === 'gear') { lootPlace(b, { t:'g', it:o.it }, true); return; } // jamais détruit : coffre, ou file d'attente si plein
   if (o.store && isWpn(o.id)) { b.ar = (b.ar || []).filter(x => x.id !== o.id); const e = { id:o.id }; if (o.q) e.wq = o.q; if (o.r != null) e.wr = o.r; b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); return; } // arme rangée directement au râtelier
   if (o.rep && isWpn(o.rep) && !(SK[o.id] && SK[o.id].evo === o.rep)) wStash(b, o.rep); // l'arme remplacée part au râtelier
   if (o.rep && b.wr && b.wr[o.rep] != null) { b.wr = Object.assign({}, b.wr); if (SK[o.id] && SK[o.id].evo === o.rep) b.wr[o.id] = b.wr[o.rep]; delete b.wr[o.rep]; }
@@ -3383,7 +3469,7 @@ function apply(b, o){
   else b[o.s] += o.v;
 }
 function cardInfo(o){
-  if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it) + ' · rejoint le coffre de l’écurie', c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
+  if (o.t === 'gear') return { k:'Équipement', n:gearName(o.it), d:gearTxt(o.it) + ' · rejoint ton coffre', c:GRAR[gQ(o.it)].c, r:Math.min(4, gQ(o.it)) };
   if (o.t === 'sk') { const v = SK[o.id]; return { k:(o.rep ? `Remplace ${SK[o.rep].n} · ` : '') + (isPet(o.id) ? `${v.k} · ${ROLEN[PETROLE[o.id]]}` : v.k), n:v.n, d:isWpn(o.id) ? (v.evo ? `Évolution de ${SK[v.evo].n}${WPN[v.prof] ? ' · style ' + WPN[v.prof] : ''}.` : v.d) : v.lv0 || o.lv ? `${isPet(o.id) ? v.d.replace(/\((\d+) PV\)/, '(base : $1 PV)') : v.d}${o.lv && !(v.ult && o.lv < 2) ? ` Puissance ${o.lv}/3 : ${lvText(o.id, o.lv)}.` : ''}` : v.d, c:v.c, r:v.ult ? rarOf(o.id) : isPet(o.id) ? (o.q != null ? o.q : rarOf(o.id)) : o.lv ? o.lv + 1 : Math.max(rarOf(o.id), o.q || 0) }; }
   if (o.t === 'pq') { const v = SK[o.id]; return { k:'Familier', n:v.n, d:`Ton ${v.n.toLowerCase()}${o.kn ? ' du Chenil' : ''} gagne en rareté : ${RAR[Math.max(1, o.from)].n} → ${RAR[o.q].n} (stats ×${String(PQP[o.q]).replace('.', ',')}).${o.kn ? '' : ' Trois choix : l’améliorer (il garde son niveau), le prendre en plus s’il reste une place, ou le remplacer (l’ancien part au Chenil).'}`, c:v.c, r:o.q }; }
   if (o.t === 'wq') { const v = SK[o.id]; return { k:'Arme', n:v.n, d:`Un ${v.n.toLowerCase()} ${RAR[o.q].n.toLowerCase()} (niveau 1) remplace ton arme équipée : l’ancienne est supprimée et la nouvelle repart du niveau 1 (l’évolution et ses rangs sont conservés). Dégâts de base ${wLine(o.id, o.q)}.`, c:v.c, r:o.q, up:true }; }
@@ -5795,7 +5881,7 @@ function renderHeroPills(){
     : ['ok', `⚔ <b>${b.fights}/${mf}</b> <small>jetons</small>`, `Jetons : ${b.fights} sur ${mf}${cd ? `, prochain dans ${cd}` : ''}`, cd ? `Prochain jeton dans ${cd}` : 'Jetons au complet'];
   const todo = !b.pending && tourQueueAll().some(q => q[1] === cur), did = !b.pending && !todo && okL(b, 'jour') && tjDone(b);
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
-    + (lootCnt(b) ? `<button type="button" class="hp lt" data-hp="loot" aria-label="Sac à trier : ${lootCnt(b)} pièce${lootCnt(b) > 1 ? 's' : ''}"><span class="hpi">🎒<b>${lootCnt(b)}</b></span></button>` : '')
+    + (lootCnt(b) ? `<button type="button" class="hp lt${lootNP(b) ? ' pend' : lootFull(b) ? ' full' : lootWarn(b) ? ' warn' : ''}" data-hp="loot" aria-label="Coffre : ${lootN(b)} objet${lootN(b) > 1 ? 's' : ''} sur ${LOOTCAP}${lootNP(b) ? `. Butin en attente : ${esc(lootNm(b.lp[0]))}. Ouvrir le coffre` : lootWarn(b) ? ' (presque plein)' : ''}"><span class="hpi">📦<b>${lootN(b)}</b>${lootNP(b) ? '<i class="hpw" aria-hidden="true">⏳</i>' : lootWarn(b) ? '<i class="hpw" aria-hidden="true">!</i>' : ''}</span></button>` : '')
     + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi du jour : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
   hpills.hidden = false;
 }
@@ -6958,7 +7044,9 @@ function prep(b){
   if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && !Array.isArray(b.pending)) b.pending = null;
-  if (b.lt != null) { b.lt = Array.isArray(b.lt) ? b.lt.filter(lootValid).slice(0, LOOTCAP) : []; for (const d of b.lt) if (d.t === 'g') gearClean(d.it); if (!b.lt.length) delete b.lt; }
+  for (const k of ['lt', 'lp']) if (b[k] != null) { b[k] = Array.isArray(b[k]) ? b[k].filter(lootValid).slice(0, LOOTMAX) : []; for (const d of b[k]) if (d.t === 'g') gearClean(d.it); if (!b[k].length) delete b[k]; }
+  if (b.sh != null) { b.sh = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; if (!b.sh) delete b.sh; }
+  if (b.lp) lootPump(b); // un objet en attente entre dès qu'il y a de la place
   if (b.gf != null && (typeof b.gf !== 'object' || Array.isArray(b.gf))) delete b.gf;
   // sauvegardes d'avant la refonte : des cartes d'arme, d'équipement ou de statistique en attente sont retirées et retirées au sort (plus de telles cartes pour l'écurie)
   { const oldCard = o => o.t === 'wq' || o.t === 'st' || o.t === 'st2' || o.t === 'gear' || (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep));
@@ -6999,10 +7087,16 @@ function repair(x){
     if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
   }
   x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
-  const wClean = (a, n) => Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, pu:Number.isFinite(+w.pu) ? clamp(Math.round(+w.pu), 0, 999) : undefined, u:w.u || '' })).slice(0, n) : [];
-  x.wpn = wClean([...(Array.isArray(x.wpn) ? x.wpn : []), ...(Array.isArray(x.wpnPend) ? x.wpnPend : [])], 200); delete x.wpnPend; // l'ancien coffre commun devient le reliquaire de l'écurie
-  if (x.lootAuto != null) x.lootAuto = !!x.lootAuto;
-  for (const f of x.roster) { f.wch = wClean(f.wch, 60); f.wpd = wClean(f.wpd, 10); if (!f.wch.length) delete f.wch; if (!f.wpd.length) delete f.wpd; }
+  const wClean = (a, n) => Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, pu:Number.isFinite(+w.pu) ? clamp(Math.round(+w.pu), 0, 999) : undefined, lk:w.lk ? 1 : undefined, u:w.u || '' })).slice(0, n) : [];
+  // MIGRATION v1.351 : UN coffre par cogneur (b.lt, armes ET pièces). Sac (b.lt), coffre d'armes (wch), armes en attente (wpd) fusionnent ; le coffre d'équipement de l'écurie (x.gear), le reliquaire/coffre commun d'armes (x.wpn, x.wpnPend) vont au PREMIER cogneur. Rien n'est perdu : la capacité n'est pas appliquée à la migration.
+  x.wpn = wClean([...(Array.isArray(x.wpn) ? x.wpn : []), ...(Array.isArray(x.wpnPend) ? x.wpnPend : [])], 5000); delete x.wpnPend; delete x.lootAuto;
+  for (const f of x.roster) {
+    const keep = Array.isArray(f.lt) ? f.lt.filter(d => d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && d.e))).map(d => d.t === 'w' ? { t:'w', e:wClean([d.e], 1)[0] } : d).filter(d => d.t === 'g' || d.e) : [];
+    const W = a => wClean(a, 5000).map(e => ({ t:'w', e }));
+    f.lt = [...keep, ...W(f.wch), ...W(f.wpd)]; delete f.wch; delete f.wpd; if (!f.lt.length) delete f.lt;
+  }
+  if (x.roster.length && ((x.gear && x.gear.length) || x.wpn.length)) { const f = x.roster[0]; f.lt = [...(f.lt || []), ...x.wpn.map(e => ({ t:'w', e })), ...x.gear.map(it => ({ t:'g', it:gearClean(it) }))]; x.gear = []; x.wpn = []; }
+  if (x.roster.length) { delete x.gear; delete x.wpn; }
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
   for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
@@ -7023,7 +7117,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.350', b:'13/12 08:06' };
+const APP_VER = { v:'v1.351', b:'13/12 08:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7060,8 +7154,11 @@ function openVersion(){
 { const v = document.getElementById('ver'); if (v) { v.textContent = verTxt(APP_VER); v.addEventListener('click', openVersion); } }
 function showSW(msg){ const el = document.getElementById('sw'); if (!msg) { el.hidden = true; return; } el.innerHTML = `${esc(msg)}<button type="button" aria-label="Fermer">×</button>`; el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; }; }
 let staleTab = false;
+function lootAdopt(){ if (!st || !st.roster || !st.roster.length) return; if (!(st.gear && st.gear.length) && !(st.wpn && st.wpn.length)) { delete st.gear; delete st.wpn; return; } const f = st.roster[0]; // reliquats d'un ancien coffre commun : au premier cogneur, sans perte
+  f.lt = [...(f.lt || []), ...(st.wpn || []).map(e => ({ t:'w', e })), ...(st.gear || []).map(it => ({ t:'g', it:gearClean(it) }))]; delete st.gear; delete st.wpn; }
 function save(){
   if (staleTab) return;
+  try { lootAdopt(); } catch (_) {}
   st.cur = cur;
   try { (st.roster || []).forEach(petSync); } catch (_) {}
   try {
@@ -7573,7 +7670,7 @@ function combatHtml(){
   const b = me(), dbl = b.bonus !== today(), can = !busy && b.fights > 0 && !b.pending;
   const rrM = unl('rr2') ? 2 : 1, rrL = st.test ? 9 : b.rrDay !== today() ? rrM : Math.max(0, rrM - (b.rrN || 1)), rr = rrL > 0, nx = !b.fights && !b.pending ? nextFree(b) : -1;
   const fiche = retZ(b) && b.streak >= 1 && !(b.streak === RETN - 1) ? `<div class="rkrow">${riskPill(b)}</div>` : '';
-  const mid = `    ${b.streak === RETN - 1 && retZ(b) ? `<div class="warn">Encore une défaite et <strong>${esc(b.name)}</strong> part à la retraite. Choisis bien ton adversaire.</div>` : ''}
+  const mid = `    ${lootBanner(b)}${b.streak === RETN - 1 && retZ(b) ? `<div class="warn">Encore une défaite et <strong>${esc(b.name)}</strong> part à la retraite. Choisis bien ton adversaire.</div>` : ''}
     ${b.pending ? `<button class="go" type="button" id="lvl">Niveau ${b.lvl} : choisir ma carte</button>` : lastHtml(b)}
     ${nx >= 0 && (busy || st.test) ? `<button class="go" type="button" id="playnext" data-nx="${nx}">Jouer avec ${esc(st.roster[nx].name)} (⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])}) →</button>` : ''}`;
   const apOn = can && unl('auto5') && !tutoOn() && b.fights > 1 && !apBlocked(b), apmN = (st.apMode || 'xp') === 'safe' ? 'Prudent' : 'Rentable';
@@ -7936,7 +8033,7 @@ function rulesHtml(){
       ${unl('auto5') ? `<li><b>⚡ Jouer les jetons</b> enchaîne les combats, <b>un après l’autre</b>, dans l’arène. ${unl('skip') ? '<b>Passer</b> accélère le combat en cours, ' : ''}<b>⏹ Arrêter</b> stoppe la série. Elle s’arrête à chaque niveau gagné.</li>` : unl('skip') ? '<li><b>Passer</b> accélère le combat en cours.</li>' : ''}
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, puissances, résultat.</li></ul>`)}
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
-      <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, évolution, maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>armes</b> et les <b>pièces d’équipement</b> tombent des <b>victoires</b> (🎒 butin).</li>
+      <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, évolution, maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>armes</b> et les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
       <li>Les <b>sorts</b> (feu, givre, éclair, bombe…) sont <b>lancés en plus du coup normal</b>.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>
@@ -7956,14 +8053,17 @@ function rulesHtml(){
       <li>🗡️ <b>Évolution des armes</b> : une arme peut évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (les armes de race en ont 2). Chaque forme a ses propres dégâts, vitesse et effets, et un <b>style</b> (tranchant, garde, lourd, distance, vif) qui décide de ses maîtrises : critiques, parade, précision, étourdissement, saignement, riposte, coups imparables, coup parfait.</li>
       <li>✨ <b>Évolution des sorts</b> : Boule de feu, Souffle de givre, Éclair, Nuage toxique, Météore, Tornade, Arrêt du temps et Cri de guerre peuvent évoluer, à partir du niveau 5 du cogneur, en l’une de <b>4 formes</b> (rares ou peu communes) : plus de dégâts et un effet en plus (brûlure, gel, poison, étourdissement, vol de vie, animaux touchés, adversaire retardé ou affaibli). La forme remplace le sort, garde son niveau, et monte comme lui ; le niveau d’une évolution s’affiche sur sa carte (MAX au maximum).</li>
       <li>✦ Une fois au niveau maximum, une carte du cogneur humain peut gagner jusqu’à <b>5 rangs de maîtrise</b> (évolutions comprises), aux niveaux de cogneur <b>10, 30, 50, 70 et 90</b>. Chaque rang est un choix entre deux options ; l’offre remplace les cartes habituelles de ce passage de niveau, une carte de capacité reste proposée.</li>
-      <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Un butin de la même arme en qualité supérieure peut <b>remplacer</b> la tienne (bouton <b>Remplacer</b> du sac 🎒) : l’ancienne disparaît, la nouvelle repart au niveau 0 (l’arbre d’évolution est conservé).</li>
+      <li><b>Qualité des armes</b> : une même arme se trouve en commune, peu commune, rare, épique ou légendaire (dégâts de base ×1 à ×1,9). Un butin de la même arme en qualité supérieure peut <b>remplacer</b> la tienne (bouton <b>Remplacer</b> du coffre 📦) : l’ancienne disparaît, la nouvelle repart au niveau 0 (l’arbre d’évolution est conservé).</li>
       <li><b>Niveau d’objet</b> : chaque arme ou pièce tombée a pour niveau celui du cogneur, plus ou moins 2. Il fait grandir les statistiques : une pièce d’équipement ou une arme de niveau d’objet élevé frappe plus fort qu’une de niveau bas, à rareté égale (la rareté compte aussi : une arme rare est meilleure qu’une commune de même niveau). Une arme garde son niveau d’objet quand tu la portes : plus le cogneur monte, plus il faut en trouver de plus hautes. Il faut avoir au moins ce niveau moins 2 pour la porter. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
       <li><b>Potentiel</b> : une arme, une évolution ou un sort tout neuf ne donne que <b>70 %</b> de ses stats. Chaque usage (coup porté, sort lancé) le rapproche de <b>100 %</b> : environ 200 coups pour une arme, 60 lancers pour un sort. Un objet retiré garde son potentiel. Le <b>coffre de chaque cogneur</b> garde les armes que tu ne portes pas. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son potentiel, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; chaque arme du coffre demande un <b>niveau minimum</b> pour être utilisée (son niveau d’objet moins 2).</li>
       <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
-      <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> (sac 🎒) et du donjon des équipements ; le coffre de l’écurie garde 60 pièces. Équipe-les depuis le sac ou depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait</b> : il repart de zéro.</li>
+      <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> et du donjon des équipements, et vont dans le <b>coffre du cogneur</b> (📦, 200 objets, armes comprises). Équipe-les depuis le coffre ou depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait et tout son coffre</b> : il repart de zéro (seuls ses éclats de forge restent).</li>
       </ul>`)}
     ${sec('🎒', 'Butin', `<ul class="rul2">
-      <li>🎒 <b>Butin</b> : environ <b>une victoire sur trois</b> (de moins aux tout premiers niveaux) laisse une pièce d’équipement (huit emplacements) ou, une fois sur cinq environ, une arme de type tiré au hasard parmi toutes celles de ta race ; un tournoi gagné, un boss ou un boss d’étage en laisse toujours une. Aucune fenêtre ne s’ouvre : la pièce va dans le <b>sac</b> du cogneur (🎒 sur sa tuile et dans l’arène, ou <b>Sac à trier</b> sur sa fiche). Pour chaque pièce, l’écran de tri affiche le ⚡ avant et après, et propose <b>Équiper</b>, <b>Coffre</b> ou <b>Jeter</b>. La case <b>Ranger automatiquement</b> envoie au coffre ce qui est moins bon que ce que tu portes (jeté si le coffre est plein, sauf les pièces épiques ou mieux). Le sac garde 40 pièces : s’il est plein, la plus faible est jetée, et on te le dit. Les modes automatiques (⚡ jetons, Routine) équipent ce qui est meilleur.</li>
+      <li>📦 <b>Butin</b> : environ <b>une victoire sur trois</b> (de moins aux tout premiers niveaux) laisse une pièce d’équipement (huit emplacements) ou, une fois sur cinq environ, une arme de type tiré au hasard parmi toutes celles de ta race ; un tournoi gagné, un boss ou un boss d’étage en laisse toujours une. Aucune fenêtre ne s’ouvre : l’objet va dans le <b>coffre</b> du cogneur qui l’a gagné (📦 en haut de l’arène, sur sa tuile et sur sa fiche). <b>Chaque cogneur a son propre coffre</b> : armes et pièces ensemble, <b>200 objets</b>, aucun échange entre cogneurs. Les modes automatiques (⚡ jetons, Routine) <b>équipent d’abord</b> ce qui est meilleur que ce qui est porté, puis rangent le reste.</li>
+      <li>🔎 <b>Écran du coffre</b> : filtres (rareté, niveau d’objet, type d’arme ou de pièce, verrouillés), tri (⚡ puissance estimée, rareté, niveau), niveau et rareté de chaque objet et <b>▲ ⚡ +N</b> quand il améliorerait la puissance (rien sous 4 : c’est du bruit de mesure). <b>Équiper</b> ou échanger depuis le coffre ; l’arme garde son évolution et ses maîtrises. <b>🔒 Verrou</b> : un objet verrouillé n’est jamais recyclé, ni seul, ni par un filtre, ni par « Tout recycler ».</li>
+      <li>⚠️ <b>Coffre plein</b> : un avertissement apparaît à <b>80 %</b> (160 objets) puis à 200. Plein, <b>rien n’est jamais recyclé ni jeté tout seul</b> : le nouvel objet <b>attend</b> (⏳, file de 5, mémorisée dans la sauvegarde) et entre dès qu’une place se libère ; tu peux aussi le recycler toi-même. Le combat n’est jamais bloqué. Si le coffre <b>et</b> la file sont pleins, plus aucun butin ne tombe tant que tu n’as pas fait de la place (tu en es prévenu), et rien n’est perdu.</li>
+      <li>✨ <b>Éclats de forge</b> : <b>♻️ Recycler</b> un objet (ou « Recycler le filtre », « Tout recycler » hors verrouillés, avec confirmation du nombre d’objets et des éclats) donne des éclats selon sa rareté et son niveau. Ils sont comptés <b>par cogneur</b>, affichés dans son coffre, et <b>gardés à la réincarnation</b> (ils appartiennent à sa lignée) ; ils ne se dépensent pas encore : <b>bientôt utilisables</b>. Le coffre, lui, est <b>vidé à la réincarnation</b>.</li>
       </ul>`)}
     ${sec('🌐', 'Classement en ligne', `<ul class="rul2">
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
@@ -7990,7 +8090,8 @@ function rulesHtml(){
       <li><b>Précision</b> : rend les coups plus difficiles à esquiver. <b>Coup parfait</b> : un critique garanti à intervalle régulier (indiqué sur la carte). <b>Passif</b> : bonus permanent. <b>Booster</b> : bonus de statistique.</li>
       <li><b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter ; une arme plus courte la rend plus facile à contrer.</li>
       <li><b>Prise</b> : une ou deux mains. <b>Association</b> : bonus automatique de deux armes à une main de même style, ou d’une arme et d’un bouclier.</li>
-      <li><b>✦ Réincarnation</b> : un cogneur repart au niveau 1 avec un bonus permanent. Le nombre de vies est affiché ✦.</li>
+      <li><b>✦ Réincarnation</b> : un cogneur repart au niveau 1 avec un bonus permanent. Le nombre de vies est affiché ✦. Son coffre est vidé ; ses éclats de forge restent.</li>
+      <li><b>📦 Coffre</b> : le rangement d’un cogneur (200 objets, armes et pièces). <b>🔒 Verrou</b> : l’objet n’est jamais recyclé. <b>♻️ Recycler</b> : détruire un objet pour des <b>✨ éclats de forge</b> (compteur par cogneur, <b>bientôt utilisables</b>). <b>⏳ En attente</b> : butin qui patiente parce que le coffre est plein.</li>
     </ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li><b>Gratuits</b> : un tournoi ne coûte pas de jeton et ne compte pas de défaite.</li>
@@ -9055,14 +9156,14 @@ function curBox(b, rep){
 }
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
-// Donjon des équipements : le coffre propose deux pièces (rareté selon le niveau du donjon, niveau du cogneur) ; on en garde une, qui rejoint le coffre de l'écurie
+// Donjon des équipements : le coffre propose deux pièces (rareté selon le niveau du donjon, niveau du cogneur) ; on en garde une, qui rejoint le coffre du cogneur
 function gearChest(b, dk, L){
   const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
   const mk = () => gearMake(b, Math.max(1, b.lvl), rnd() < 0.05 + 0.03*L ? GSET : Math.min(4, wr(DUNT[L - 1]) + (rnd() < 0.25 ? 1 : 0)));
   const offers = [mk(), mk()];
   return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux pièces, ou aucune. Elle rejoint le coffre de l’écurie (équipe-la depuis la fiche).</p><div class="lvx">${offers.map((it, i) => `<div class="box" style="margin:8px 0">${gearHtml(it)}<div style="margin-top:6px"><button type="button" data-gc="${i}">Prendre</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="gcnone">Ne rien prendre</button></div>`, {});
-    ovc.querySelectorAll('[data-gc]').forEach(el => el.addEventListener('click', () => { const it = offers[+el.dataset.gc]; (st.gear ||= []).push(it); fhAdd(b, { k:'t', t:'Coffre : ' + gearName(it), l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res({ t:'gear', it }); }));
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : <strong>${esc(b.name)}</strong> garde <b>une</b> de ces deux pièces, ou aucune. Elle rejoint le coffre de ${esc(b.name)} (équipe-la depuis la fiche ou le coffre).</p><div class="lvx">${offers.map((it, i) => `<div class="box" style="margin:8px 0">${gearHtml(it)}<div style="margin-top:6px"><button type="button" data-gc="${i}">Prendre</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="gcnone">Ne rien prendre</button></div>`, {});
+    ovc.querySelectorAll('[data-gc]').forEach(el => el.addEventListener('click', () => { const it = offers[+el.dataset.gc]; lootPlace(b, { t:'g', it }, true); fhAdd(b, { k:'t', t:'Coffre : ' + gearName(it), l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res({ t:'gear', it }); }));
     ovc.querySelector('#gcnone').addEventListener('click', () => { save(); closeOv(); res(null); });
   });
 }
@@ -9427,7 +9528,7 @@ function fusePot(b, x){
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
-const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); if (bb) bb.outerHTML = d == null || Math.abs(d) < 4 ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`; return pwCmp(powerShown(t[1]), d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] ? pwBadge(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); LPW.set(t[2], { k:pwrKey(t[1]), v:d }); if (bb) bb.outerHTML = lootPwBadge(d); return pwCmp(powerShown(t[1]), d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] ? pwBadge(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; };
 const pwHtml = d => d == null ? '' : Math.abs(d) < 4 ? `<span class="pdl" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">＝ ⚡ Puissance inchangée</span>` : `<span class="pdl ${d > 0 ? 'up' : 'down'}" title="Variation de la puissance du cogneur (mesurée par simulation, à quelques points près)">${d > 0 ? '▲' : '▼'} ⚡ <span class="pwn">Puissance </span>${d > 0 ? '+' : ''}${d}</span>`;
 const pwBadge = d => d == null || Math.abs(d) < 4 ? '' : `<span class="pwb ${d > 0 ? 'up' : 'down'}" title="Effet sur la puissance (mesuré par simulation, à quelques points près)">⚡ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
@@ -9484,7 +9585,7 @@ function toursHtml(){
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
     const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = (rA.length ? wr(rA) : '') + (rB.length ? (rA.length ? `<details class="fdet"><summary>Déjà joués ou verrouillés (${rB.length})</summary>${wr(rB)}</details>` : wr(rB)) : '');
     h += `<div class="tcard solo"><h3>🏆 Tournois individuels <span class="tday">${(() => { const sp = tourSplit(), pd = st.roster.filter(x => x.pending).length; return `${sp.n ? `${sp.n} à jouer${sp.man ? ` · +${sp.man} à lancer à la main` : ''}` : sp.man ? `${sp.man} à lancer à la main` : 'tout est fait'}${pd ? ` · 🎁 ${pd} récompense${pd > 1 ? 's' : ''} à choisir` : ''}`; })()}</span></h3>
-      <p class="trule"><span>Règle du jour</span><b>${R.n}</b></p><div class="tgain" role="note"><span class="tg1"><b>🏆 Du jour</b><i>✨ jusqu’à 3 × niv.</i><i>🥇 +35 % XP</i><i>🎒 butin</i></span>${cupOn && E.size ? `<span class="tg1"><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b><i>✨ par tour gagné</i><i>🥇 +${E.size >= 32 ? 80 : 60} % XP</i><i>🎒 butin</i></span>` : ''}<small>✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) et 🎒 butin : au vainqueur.</small></div>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
+      <p class="trule"><span>Règle du jour</span><b>${R.n}</b></p><div class="tgain" role="note"><span class="tg1"><b>🏆 Du jour</b><i>✨ jusqu’à 3 × niv.</i><i>🥇 +35 % XP</i><i>📦 butin</i></span>${cupOn && E.size ? `<span class="tg1"><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b><i>✨ par tour gagné</i><i>🥇 +${E.size >= 32 ? 80 : 60} % XP</i><i>📦 butin</i></span>` : ''}<small>✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) et 🎒 butin : au vainqueur.</small></div>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
       ${(() => { const q = tourQueueAll();
         return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}
       ${rows}</div>`; }
@@ -9637,8 +9738,8 @@ function tilesHtml(){
   return order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
-    return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'},${lootCnt(b) ? ' ' + lootCnt(b) + ' pièce' + (lootCnt(b) > 1 ? 's' : '') + ' de butin à trier,' : ''} ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
-      <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}${lootCnt(b) ? `<span class="tgl" aria-hidden="true"><i>🎒</i>${lootCnt(b)}</span>` : ''}</span>
+    return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${n(b) ? Math.round(100*pct(b)) + ' % de victoires' : 'aucun combat'}, ${txt || 'disponible'},${lootNP(b) ? ' butin en attente (coffre plein),' : lootWarn(b) ? ' coffre presque plein,' : ''} ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
+      <span class="tpt"><canvas data-home="${i}" width="240" height="240"></canvas><span class="tlvb">niv. ${b.lvl}</span>${b.pending ? '<span class="tgf" aria-hidden="true">🎁</span>' : ''}${lootNP(b) || lootWarn(b) ? `<span class="tgl ${lootNP(b) ? 'pend' : lootFull(b) ? 'full' : 'warn'}" aria-hidden="true"><i>${lootNP(b) ? '⏳' : '📦'}</i>${lootNP(b) ? lootNP(b) : lootN(b)}</span>` : ''}</span>
       <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
       <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span><span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span>${pwTile(b, i)}</span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}<span class="tw" title="${n(b) ? `${b.w} victoires sur ${n(b)} combats` : ''}">${n(b) ? `<b class="num">${Math.round(100*pct(b))} %</b><span class="twl"> de victoires</span><span class="tws"> vict.</span>` : 'Débutant'}<span class="tpo" title="Potentiel : part de victoires attendue contre des adversaires de référence de son niveau">Potentiel <b style="color:${potCol(potential(b))}">${potential(b)}</b></span></span>
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
@@ -9779,7 +9880,7 @@ const WELC_ALL = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
   ['⚔️', 'Choisis tes adversaires', 'À chaque combat, tu choisis ton adversaire. Son étiquette ⚡ donne sa <b>puissance</b> face à la tienne : <b>vert</b> plus faible, <b>bleu</b> proche, <b>orange</b> plus fort.'],
   ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
-  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : sort, technique, passif, animal ou évolution (tes statistiques montent toutes seules). La pastille <b>⚡ +N</b> d’une carte dit de combien elle ferait monter la puissance de ton cogneur. Les <b>armes et pièces d’équipement</b> tombent des victoires : elles arrivent dans le <b>sac 🎒</b>, sans fenêtre, à trier quand tu veux. Le reste (raretés, évolutions, maîtrises, DPS) se lit dans 📜 Règles.'],
+  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> : sort, technique, passif, animal ou évolution (tes statistiques montent toutes seules). La pastille <b>⚡ +N</b> d’une carte dit de combien elle ferait monter la puissance de ton cogneur. Les <b>armes et pièces d’équipement</b> tombent des victoires : elles arrivent dans le <b>coffre 📦</b> du cogneur, sans fenêtre : tu les équipes, verrouilles ou recycles (✨ éclats de forge) quand tu veux. Le reste (raretés, évolutions, maîtrises, DPS) se lit dans 📜 Règles.'],
   ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur. Tu as <b>1 cogneur</b> au départ, puis plus en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
   !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. Tu peux arrêter la série quand tu veux.'],
   ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
@@ -10001,8 +10102,8 @@ function apBilan(){
     + [...apPicked.keys()].filter(b => !rec.has(b) && st.roster.includes(b)).map(b => li(b, `<b>${esc(b.name)}</b> : niv. ${b.lvl}`, '')).join('');
   const pend = st.roster.map((x, i) => [x, i]).filter(([x]) => x.pending), more = st.roster.filter(x => x.fights > 0 && !x.pending && !apBlocked(x));
   const done = !more.length && !pend.length && !bl.length;
-  const ltR = LOOTSUM ? [...LOOTSUM.values()].reduce((a, R) => { for (const q in R) a[q] = (a[q] || 0) + R[q]; return a; }, {}) : {}, ltB = st.roster.map((x, i) => [x, i]).filter(([x]) => lootCnt(x) > 0);
-  const ltH = (ltR.n || ltB.length) ? `<div class="box ltbil"><p class="small" style="margin:0 0 ${ltB.length ? 6 : 0}px"><b>🎒 Butin</b>${ltR.n ? ` : ${ltR.n} pièce${ltR.n > 1 ? 's' : ''}${ltR.equip ? ` · ${ltR.equip} équipée${ltR.equip > 1 ? 's' : ''} (meilleures)` : ''}${ltR.chest ? ` · ${ltR.chest} rangée${ltR.chest > 1 ? 's' : ''} au coffre` : ''}${ltR.trash ? ` · ${ltR.trash} jetée${ltR.trash > 1 ? 's' : ''} (moins bonnes, coffre plein)` : ''}${ltR.out ? ` · ${ltR.out} jetée${ltR.out > 1 ? 's' : ''} (sac plein)` : ''}` : ' en attente'}</p>${ltB.length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${ltB.map(([x, i]) => `<button type="button" data-aplt="${i}">🎒 Trier ${esc(x.name)} (${lootCnt(x)})</button>`).join('')}</div>` : ''}</div>` : '';
+  const ltR = LOOTSUM ? [...LOOTSUM.values()].reduce((a, R) => { for (const q in R) a[q] = (a[q] || 0) + R[q]; return a; }, {}) : {}, ltB = st.roster.map((x, i) => [x, i]).filter(([x]) => lootNP(x) > 0 || lootWarn(x));
+  const ltH = (ltR.n || ltR.blocked || ltB.length) ? `<div class="box ltbil"><p class="small" style="margin:0 0 ${ltB.length ? 6 : 0}px"><b>📦 Butin</b>${ltR.n ? ` : ${ltR.n} objet${ltR.n > 1 ? 's' : ''}${ltR.equip ? ` · ${ltR.equip} équipé${ltR.equip > 1 ? 's' : ''} (meilleurs)` : ''}${ltR.chest ? ` · ${ltR.chest} au coffre` : ''}${ltR.pend ? ` · ⏳ ${ltR.pend} en attente (coffre plein)` : ''}` : ''}${ltR.blocked ? `${ltR.n ? ' ·' : ' :'} ⛔ ${ltR.blocked} victoire${ltR.blocked > 1 ? 's' : ''} sans butin : coffre et file pleins` : ''}${!ltR.n && !ltR.blocked ? ' en attente' : ''}</p>${ltB.length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${ltB.map(([x, i]) => `<button type="button" data-aplt="${i}">📦 Coffre de ${esc(x.name)} (${lootN(x)}/${LOOTCAP})${lootNP(x) ? ' · ⏳ ' + lootNP(x) : ''}</button>`).join('')}</div>` : ''}</div>` : '';
   openOv(`<h2 id="ovt">${k ? `⚡ Bilan : ${k} combat${k > 1 ? 's' : ''}` : pend.length ? '🎁 Récompenses à choisir' : rtStat ? '🏆 Routine terminée' : '⚡ Rien à jouer automatiquement'}</h2>${rtStat && rtStat.n ? `<p class="small">🏆 Tournois : ${rtStat.n} joué${rtStat.n > 1 ? 's' : ''}, ${rtStat.w} victoire${rtStat.w > 1 ? 's' : ''}</p>` : ''}${rows ? `<ul class="fsum apr">${rows}</ul>` : ''}${ltH}${achHtml()}
     ${bl.length ? `<div class="warn"><p class="small"><b>⛔ À toi de choisir le combat</b> : ${bl.length > 1 ? 'ces cogneurs ont' : 'ce cogneur a'} ${RETN - 1} défaites d’affilée. Une de plus et c’est la retraite : choisis toi-même un adversaire Facile.</p><div class="row" style="flex-wrap:wrap;gap:6px">${bl.map(([x, i]) => `<button type="button" data-apsel="${i}">${esc(x.name)} → choisir son combat</button>`).join('')}</div></div>` : ''}
     ${pend.length ? `<p class="small">🎁 Récompenses à choisir :</p><div class="row" style="flex-wrap:wrap;gap:6px">${pend.map(([x, i]) => `<button type="button" class="go" data-aplv="${i}">🎁 Choisir pour ${esc(x.name)}</button>`).join('')}</div>` : ''}
@@ -10118,7 +10219,7 @@ function reincarnate(b, keep){
   }
   if (pet && !nb.sk.includes(pet)) { nb.sk.push(pet); if (old.lv[pet] > 1) nb.lv[pet] = old.lv[pet]; if (old.pevo[pet]) nb.pevo[pet] = old.pevo[pet]; if (old.pimb[pet]) nb.pimb[pet] = old.pimb[pet]; }
   if (!Object.keys(nb.lv).length) delete nb.lv; if (!Object.keys(nb.imb).length) delete nb.imb;
-  delete nb.lt; // le sac part avec le reste de l'équipement du cogneur (le coffre de l'écurie, lui, reste intact) : sinon des pièces de haut niveau, inutilisables, évincent le butin neuf
+  delete nb.lt; delete nb.lp; // décision D2 : le coffre (armes et pièces, verrouillés compris) et la file d'attente repartent à zéro avec le reste de l'équipement ; les éclats de forge (nb.sh) sont gardés : ils appartiennent à la lignée
   st.roster[i] = prep(nb); cur = i; special = null; tab = 'fiche'; save();
   return nb;
 }
@@ -10129,18 +10230,19 @@ function reincPanel(b){
     let card = S >= 1 && cards.length ? cards[0] : null, pet = S >= 4 && pets.length ? pets[0] : null;
     const d = document.createElement('div'); d.className = 'rcx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', `Réincarnation de ${b.name}`);
     const draw = () => {
-      const nG = Object.values(b.gear || {}).filter(g => g && typeof g === 'object').length + lootCnt(b), tot = (b.rbon || 0) + B;
+      const nG = Object.values(b.gear || {}).filter(g => g && typeof g === 'object').length, nC = lootCnt(b), tot = (b.rbon || 0) + B;
       d.innerHTML = `<div class="rcb"><h2 style="margin:0">✦ Réincarnation</h2>
         <p class="rcsub"><b>${esc(b.name)}</b> · niveau <b>${b.lvl}</b> <span aria-hidden="true">→</span> <b>1</b> · vie n°${(b.rc || 0) + 2}</p>
         <div class="rck"><h3>✔ Tu gardes</h3><ul>
           <li><b>+${B}</b> à chaque statistique et <b>+${B*3} PV</b>, pour toujours${b.rbon ? ` (total <b>+${tot}</b>)` : ''}</li>
           <li>Nom, apparence, victoires et trophées</li>
-          <li>Le coffre de l’écurie (pièces et armes rangées)</li>
+          <li>✨ Ses <b>éclats de forge</b>${b.sh ? ` (<b>${b.sh}</b>)` : ''} : ils appartiennent à sa lignée, d’une vie à l’autre</li>
           ${S >= 1 ? `<li>🏰 Sanctuaire : <b>${S >= 2 ? 'une carte au choix' : 'ta meilleure carte'}</b>${S >= 4 ? ' et un familier' : ''}${S >= 3 ? ', avec ses évolutions' : ''}</li>` : ''}
           ${S >= 5 ? '<li>🏰 Sanctuaire : <b>+50 % d’XP</b> jusqu’au niveau 20</li>' : ''}</ul></div>
         <div class="rcl"><h3>✖ Tu perds</h3><ul>
           <li>Cartes, armes et évolutions${S ? ' (sauf ce que garde le Sanctuaire)' : ''}</li>
-          <li><b>${nG ? nG + ' pièce' + (nG > 1 ? 's' : '') + ' d’équipement (portées ou dans le sac)' : 'Ses pièces d’équipement (portées ou dans le sac)'}</b></li>
+          <li><b>${nG ? nG + ' pièce' + (nG > 1 ? 's' : '') + ' d’équipement portée' + (nG > 1 ? 's' : '') : 'Ses pièces d’équipement portées'}</b></li>
+          <li><b>${nC ? 'Tout son coffre : ' + nC + ' objet' + (nC > 1 ? 's' : '') + ' (armes et pièces, même verrouillés)' : 'Son coffre (vide pour l’instant)'}</b>${lootNP(b) ? ' et le butin en attente' : ''}</li>
           <li>Familiers (ils rejoignent le Chenil)</li></ul>
           ${S ? '' : '<p class="small dim" style="margin:4px 0 0">Un <b>Sanctuaire</b> (Domaine) permet de garder une carte.</p>'}</div>
         <p class="small rcn">${b.lvl >= 50 ? 'Au-delà du niveau 50-60, <b>se réincarner est la voie normale</b> pour progresser.' : ''} ${rcWhy(b) ? '' : `Prochaine possible dans ${RDELAY/864e5} jours.`}</p>
@@ -10183,8 +10285,8 @@ const PAR = [
 ];
 const parPts = b => 3 + 2*(b.rc || 0), parLeft = () => (st.par && st.par.pts) || 0;
 const parBuy = id => { const d = PAR.find(x => x.id === id), r = parRk(id); if (!d || r >= d.max || parLeft() < d.cost[r]) return false; st.par.pts -= d.cost[r]; st.par.buy = Object.assign({}, st.par.buy, { [id]:r + 1 }); save(); return true; };
-// les pièces portées retournent au coffre de l'écurie quand un cogneur part (apothéose, départ ou suppression)
-function gearBack(b){ if (!b || !b.gear) return; st.gear = Array.isArray(st.gear) ? st.gear : []; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (g && typeof g === 'object') st.gear.push(g); } b.gear = {}; }
+// il n'y a plus de coffre d'écurie : les pièces portées et le coffre d'un cogneur qui part (apothéose, départ, suppression) partent avec lui
+function gearBack(b){ if (b) lootRetire(b); }
 function apotheose(b){
   const i = st.roster.indexOf(b); if (i < 0 || b.lvl < LVMAX) return;
   const pts = parPts(b); st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts += pts; st.par.n++;
@@ -10203,7 +10305,7 @@ function deleteFighter(b){
 }
 function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
-  const ri = st.roster.indexOf(b); if (ri >= 0) { (st.wpn ||= []).push(...(b.wch || []), ...(b.wpd || [])); delete b.wch; delete b.wpd; lootRetire(b); gearBack(b); st.roster.splice(ri, 1); } cur = 0; legSel = -1; legPicks = [];
+  const ri = st.roster.indexOf(b); if (ri >= 0) { lootRetire(b); st.roster.splice(ri, 1); } cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
   addRen((b.best || b.lvl)*5, `départ de ${b.name}`);
 }
@@ -10443,7 +10545,7 @@ async function showToast(r){
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
   const main = retired ? (st.roster.length ? 'Retour à l’écurie' : canCreate() ? 'Créer un nouveau cogneur' : 'Voir le Panthéon') : b.fights ? 'Adversaire suivant' : 'Continuer';
-  openOv(`${head()}<div class="row vbtns"><button class="go" type="button" id="tnext">${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
+  openOv(`${head()}<div class="row vbtns"><button class="go" type="button" id="tnext" data-autofocus>${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
   ovc.querySelector('#tnext').addEventListener('click', () => {
     closeOv(); tab = 'combat'; special = null;
     if (retired) { if (st.roster.length) { idle(); refresh(); openHome(); } else { if (canCreate()) special = 'create'; refresh(); demoLoop(); if (!canCreate()) openInfo('pan'); } }
