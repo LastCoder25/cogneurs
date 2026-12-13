@@ -1378,7 +1378,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.355</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.356</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1462,19 +1462,19 @@ const SK = {
   epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
   dague:   { n:'Dague', k:'Arme', rg:1, w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
   baton:   { n:'Bâton', k:'Arme', w:65, c:'#d8dde6', dmg:4, tempo:0.9, parry:0.12, d:'En main, +12 % de chance de parer les coups.' },
-  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter.' },
+  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter. Deux mains : un seul coup, mais bien plus fort (×1,8).' },
   gourdin: { n:'Gourdin', k:'Arme', w:20, c:'#d8dde6', dmg:10, tempo:1.05, stun:0.08, d:'Un gros bout de bois noueux : 8 % de chance d’étourdir.' },
   fleau:   { n:'Fléau', k:'Arme', w:15, c:'#d8dde6', dmg:10, tempo:1.05, pierce:true, d:'La boule hérissée passe par-dessus les boucliers : ses coups ne peuvent pas être bloqués.' },
   boomerang:{ n:'Boomerang', k:'Arme', w:12, c:'#d8dde6', dmg:7, tempo:0.9, thr:true, d:'Se lance à distance et revient : pas de riposte possible.' },
-  trident: { n:'Trident', k:'Arme', two:true, w:12, c:'#d8dde6', dmg:6, tempo:1, reach:true, acc:0.1, d:'Frappe de loin, et ses coups sont plus durs à esquiver (−10 %).' },
+  trident: { n:'Trident', k:'Arme', two:true, w:12, c:'#d8dde6', dmg:6, tempo:1, reach:true, acc:0.1, d:'Frappe de loin, et ses coups sont plus durs à esquiver (−10 %). Deux mains : un seul coup, ×1,8 plus fort.' },
   shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:5, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
   marteau: { n:'Marteau', k:'Arme', w:6, c:'#d8dde6', dmg:10, tempo:1.1, stun:0.15, d:'15 % de chance d’étourdir.' },
-  hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups.' },
-  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, avec les deux mains. +4 % de critiques.' },
+  hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups : à deux mains, un seul coup mais ×1,8 plus fort.' },
+  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, avec les deux mains (un seul coup, ×1,8 plus fort). +4 % de critiques.' },
   fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:7, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
-  hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs.' },
-  espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : gros dégâts et +5 % de critiques. Occupe les deux mains.' },
-  arc:     { n:'Arc', k:'Arme', two:true, w:22, c:'#d8dde6', dmg:7, tempo:1.05, thr:true, crit:0.06, d:'Tire de loin : pas de riposte possible, +6 % de critiques. Occupe les deux mains.' },
+  hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs : à deux mains, un seul coup mais ×1,8 plus fort.' },
+  espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : un seul coup, mais ×1,8 plus fort, et +5 % de critiques. Occupe les deux mains.' },
+  arc:     { n:'Arc', k:'Arme', two:true, w:22, c:'#d8dde6', dmg:7, tempo:1.05, thr:true, crit:0.06, d:'Tire de loin : pas de riposte possible, +6 % de critiques. Occupe les deux mains : un seul tir, ×1,8 plus fort.' },
   poele:   { n:'Cloche de vache', k:'Arme', w:0.5, c:'#e8c35a', dmg:5, tempo:1.1, stun:0.3, d:'30 % de chance d’étourdir. DONG.' },
   poireau: { n:'Poulet en caoutchouc', k:'Arme', w:0.5, c:'#ffd84a', dmg:2, tempo:0.8, crit:0.4, d:'+40 % de critiques. COUIC !' },
   // Animaux
@@ -1567,6 +1567,7 @@ function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.k
 function petSync(b){ if (!b || !st.roster || !st.roster.includes(b)) return; const cap = petCap(b), ps = petsOf(b); while (ps.length > cap) petStash(b, ps.pop()); } // trop de familiers (Chenil réduit, ancienne sauvegarde) : les derniers arrivés passent au Chenil
 // Râtelier : les armes d'un humain mises de côté (par un remplacement ou à la main) gardent niveau, qualité et imprégnation ; on les rééquipe depuis les Compétences
 const WARF = ['lv', 'wq', 'wl', 'wr', 'we', 'wx', 'wsl', 'wsx', 'wp', 'wsp', 'imb', 'timb', 'qevo', 'rk', 'pevo'], weaponsEq = b => b.sk.filter(k => handsOf(k) > 0); // armes et bouclier : tout ce qui occupe une main
+const handSlots = b => { const hi = weaponsEq(b), ws = hi.filter(k => k !== 'bouclier'); return [ws[0] || null, ws[1] || (hi.includes('bouclier') ? 'bouclier' : null)]; }; // [main droite (frappe en premier), main gauche (2e arme ou bouclier)]
 function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || !hasHands(b)) return; const e = { id };
   for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
@@ -1603,7 +1604,7 @@ function weaponPanel(b){
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
     ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
-    <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
+    <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains (un seul coup, ×${W2KT} plus fort), ou deux armes à une main qui frappent toutes les deux (le bouclier compte pour une main et ne frappe pas). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
 }
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
 const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] && n++ < 5) id = SK[id].evo; return SK[id] && SK[id].dup || id; };
@@ -1884,12 +1885,12 @@ function equipHtml(b){
   const sq = (key, lbl, id, wide) => `<button type="button" class="eqs${id ? '' : ' empty'}${wide ? ' wide' : ''}" data-eq="${key}" aria-label="${esc(lbl)} : ${id ? esc(SK[id].n) : 'vide'}"><span class="eql">${esc(lbl)}</span><span class="eqi" aria-hidden="true">${id ? (ICO[id] || '•') : '＋'}</span><span class="eqn">${id ? esc(SK[id].n) : 'vide'}</span>${id && hasLv(id) ? `<span class="eqv">${lvB(b, id)}</span>` : ''}</button>`;
   let h = '';
   if (hum) { const two = hi.find(k => handsOf(k) === 2);
-    h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
+    const hs = handSlots(b); h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main droite', hs[0]) + sq('h:1', 'Main gauche', hs[1]); }
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
   const gs = Object.keys(GSLOT).map(k => { const it = b.gear && b.gear[k], rc = raceOf(b), lab = gtName(gtype(k), rc) + (/\d$/.test(k) ? ' ' + k.slice(-1) : ''); return `<button type="button" class="eqs${it ? '' : ' empty'}" data-eq="g:${k}" style="${it && !gearOk(b, it) ? 'opacity:.55' : ''}" aria-label="${lab} : ${it ? esc(gearName(it, rc)) : 'vide'}"><span class="eql">${lab}</span><span class="eqi" aria-hidden="true">${it ? GSLOT[k][1] : '＋'}</span><span class="eqn"${it ? ` style="color:${GRAR[gQ(it)].c}"` : ''}>${it ? esc(gearName(it, rc)) : 'vide'}</span>${it ? `<span class="eqv">${gearOk(b, it) ? 'niv. ' + gearLv(it) : '🔒 niv. ' + (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2)) + ' requis'}</span>` : ''}</button>`; }).join('');
   h += gs; for (const g of gearSets(b)) h += `<span class="small" style="flex-basis:100%;color:#3ddc84">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${GST[g.tier] ? ` <span class="dim">· à ${GST[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`;
   const nstore = ar.length + kn.length;
-  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${lootBtn(b)}</div>`;
+  return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && handRule(b) ? ` ✋ ${handRule(b)}` : ''}${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${lootBtn(b)}</div>`;
 }
 function gearOpen(b, slot){
   const cur = b.gear && b.gear[slot], pool = lootBin(b).filter(d => d.t === 'g' && d.it.s === gtype(slot)).map(d => d.it).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
@@ -1936,27 +1937,29 @@ function wlRow(o){ const d = o.ref != null && o.dps != null ? o.dps - o.ref : nu
 function equipOpen(b, key){
   if (key.startsWith('g:')) return gearOpen(b, key.slice(2));
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
-  const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
-  const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
+  const cur = hand ? handSlots(b)[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
+  const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main gauche' : 'Main droite') : 'Familier';
   // lignes compactes : nom, rareté en couleur, DPS en gras, écart avec ce que l'objet remplace (▲ / ▼), bouton ; triées par DPS
   const dpsOf = id => hand ? (SK[id].dmg ? wDps(b, id, wq(b, id), lvOf(b, id)) : null) : petDpsOf(b, id);
   const dpsX = x => hand ? (SK[x.id].dmg ? wDpsX(b, x) : null) : petDpsOf(b, x.id, x, cur);
   const mean = a => { const v = a.filter(n => n != null && isFinite(n)); return v.length ? v.reduce((t, n) => t + n, 0)/v.length : null; };
   const repl = x => { const rest = hi.filter(w => w !== cur), need = handsOf(x.id); let used = rest.reduce((t, w) => t + handsOf(w), 0); const ex = []; for (const w of rest) if (used + need > 2) { ex.push(w); used -= handsOf(w); } return (cur ? [cur] : []).concat(ex); };
-  const refFor = x => { if (!hand) return cur ? dpsOf(cur) : null; const g = repl(x); return mean((g.length ? g : hi).map(dpsOf)); };
+  // ▲ ▼ : écart de DPS de TOUTES tes armes (les deux mains comptent) si tu prends cette arme à la place de celle de la main touchée
+  const kdOf = x => { try { return kitDps(kitWith(b, x, cur)) - kitDps(b); } catch (_) { return null; } };
+  const refFor = (x, d) => { if (!hand) return cur ? dpsOf(cur) : null; const k = d == null ? null : kdOf(x); return k == null ? null : d - k; };
   const mk = (id, lvHtml, q, pevo, dps, ref, act, extra) => { const R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0];
     return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? SK[id].n.replace(' (2)', '') : petName(id, pevo), col:R.c, rn:R.n, lv:lvHtml,
       meta:hand ? (handsOf(id) > 1 ? '2\u00a0mains · ' : '') + 'obj.\u00a0' + wIl(b, id) : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
   const nmW = w => esc(SK[w].n.replace(' (2)', ''));
   const lstRows = lst.map((x, j) => ({ x, j, d:dpsX(x) })).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d));
-  const listHtml = lstRows.map(({ x, j, d }, n) => { const g = hand ? repl(x) : [], ref = refFor(x), ex = g.length > (cur ? 1 : 0);
+  const listHtml = lstRows.map(({ x, j, d }, n) => { const g = hand ? repl(x) : [], ref = refFor(x, d), ex = g.length > (cur ? 1 : 0);
     return mk(x.id, lvBs(x), hand ? x.wq || 0 : (x.pq != null ? x.pq : -1), x.pevo, d, ref, `<button type="button" class="wl2b" data-eqs="${j}">Équiper</button>`,
       { ...(hand ? { meta:(handsOf(x.id) > 1 ? '2\u00a0mains · ' : '') + 'obj.\u00a0' + (x.wl != null ? x.wl : b.lvl) } : {}), best:n === 0 && d != null && ref != null && d - ref >= 1, note:ex ? `Remplace <b>${g.map(nmW).join('</b> et <b>')}</b>` : '' }); }).join('');
   const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i, d:SK[e.id].dmg ? wDps(b, e.id, e.q, e.lv || 1, e.l) : null })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d)) : [];
-  const bankRef = hand ? mean(hi.map(dpsOf)) : null;
   const bankBox = `<div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Armes du coffre <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></h3>${bankList.map(({ e, i, d }, n) => { const fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e), tag = wReqTag(b, e);
-    return mk(e.id, lvBs(e), e.q, null, d, bankRef, `<button type="button" class="wl2b" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button>`, { best:n === 0 && d != null && bankRef != null && d - bankRef >= 1, note:tag || (fit ? '' : 'Mains pleines') }); }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau et ses évolutions.</p></div>`;
-  const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? ` · ▲ ▼ : écart avec ${hand ? nmW(cur) : esc(petName(cur, b.pevo && b.pevo[cur]))}` : ''}</p>` : '';
+    const bref = d != null && fit ? refFor({ id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, d) : null;
+    return mk(e.id, lvBs(e), e.q, null, d, bref, `<button type="button" class="wl2b" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button>`, { best:n === 0 && d != null && bref != null && d - bref >= 1, note:tag || (fit ? '' : 'Mains pleines') }); }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau et ses évolutions.</p></div>`;
+  const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? (hand ? ` · ▲ ▼ : écart de DPS de toutes tes armes (les deux mains) si tu la prends à la place de ${nmW(cur)}` : ` · ▲ ▼ : écart avec ${esc(petName(cur, b.pevo && b.pevo[cur]))}`) : (hand && hi.some(w => SK[w].dmg) ? ' · ▲ ▼ : écart de DPS de toutes tes armes' : '')}</p>` : '';
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     <div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? mk(cur, lvB(b, cur), hand ? wq(b, cur) : pqOf(b, cur), b.pevo && b.pevo[cur], dpsOf(cur), null, '<button type="button" class="wl2b" id="equn">Ranger</button>') + ((hand && SK[cur].dmg) || (!hand && petForms(cur)) ? `<div class="wl2x">${hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''}${!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''}</div>` : '') : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
@@ -2039,14 +2042,14 @@ const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'no
 // Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
 const rgOf = w => !w || !SK[w] ? 1 : SK[w].rg || (SK[w].thr ? 4 : SK[w].reach ? 3 : 2), RGN = ['', 'courte', 'normale', 'longue', 'distance'];
 const rgMul = (wa, wd) => { const d = rgOf(wa) - rgOf(wd); return d >= 2 ? 0 : d === 1 ? 0.4 : d === 0 ? 1 : d === -1 ? 1.3 : 1.6; };
-// Associations d'armes (humain, une main chacune) : deux armes à une main attaquent 6 % plus vite (et frappent 6 % plus fort si elles ont le même style) ; une arme à une main + le bouclier gagnent 6 % de parade.
+// Associations d'armes (humain, une main chacune) : deux armes à une main frappent toutes les deux (+6 % de dégâts si elles ont le même style) ; une arme à une main + le bouclier gagnent 8 % de parade.
 const ASSOC_M = new WeakMap();
 function assoc(f){
   if (!f || !f.sk || !hasHands(f)) return null;
   const m = ASSOC_M.get(f.sk); if (m && m.n === f.sk.length && m.k === f.sk.join()) return m.v;
   const ws = f.sk.filter(k => isWpn(k) && !SK[k].two), sh = f.sk.includes('bouclier'); let spd = 0, parry = 0, dm = 0, txt = [];
-  if (ws.length >= 2) { spd = 0.06; txt.push('deux armes : attaque 6 % plus vite'); const p = SK[ws[0]].prof; if (p && ws.every(k => SK[k].prof === p)) { dm = 0.06; txt.push(`même style (${WPN[p]}) : +6 % de dégâts`); } }
-  else if (ws.length === 1 && sh) { parry = 0.06; txt.push('arme + bouclier : +6 % de parade'); }
+  if (ws.length >= 2) { const p = SK[ws[0]].prof; if (p && ws.every(k => SK[k].prof === p)) { dm = 0.06; txt.push(`même style (${WPN[p]}) : +6 % de dégâts`); } }
+  else if (ws.length === 1 && sh) { parry = 0.08; txt.push('arme + bouclier : +8 % de parade'); }
   const v = spd || parry || dm ? { spd, parry, dm, txt } : null; ASSOC_M.set(f.sk, { n:f.sk.length, k:f.sk.join(), v }); return v;
 }
 const wLine = (id, q = 0) => `+${String(+(SK[id].dmg*([1, 1.2, 1.4, 1.65, 1.9][q] || 1)).toFixed(1)).replace('.', ',')} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
@@ -2121,6 +2124,24 @@ const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.
 const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
+// Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
+// chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
+const W2K = 1.8, DUALK = 0.6;
+const W2KT = String(W2K).replace('.', ',');
+// la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
+function handRule(b){
+  if (!hasHands(b)) return ''; const ws = weaponsOf(b).filter(k => SK[k].dmg), sh = b.sk.includes('bouclier'); if (!ws.length) return '';
+  if (ws.some(k => SK[k].two)) return `<b>Deux mains</b> : une seule arme, donc un seul coup par attaque, mais <b>×${W2KT}</b> plus fort.`;
+  if (ws.length >= 2) return `<b>Deux armes</b> : elles frappent toutes les deux, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets.`;
+  if (sh) return `<b>Arme + bouclier</b> : seule l’arme frappe (un seul coup) ; le bouclier pare.`;
+  return `<b>Une arme</b> : un seul coup par attaque. Une 2<sup>e</sup> arme, ou un bouclier, irait dans l’autre main.`;
+}
+const twoH = (f, w) => !!w && !!SK[w] && !!SK[w].two && hasHands(f);
+// armes qui frappent pendant une attaque normale (ordre = main droite, main gauche), parmi les armes disponibles `pool` ; une race sans mains garde le tirage d'avant
+const strikeKit = (f, pool) => { if (!pool.length) return [null]; if (!hasHands(f)) return [pick(pool)]; const t = pool.find(w => SK[w] && SK[w].two); if (t) return [t]; return pool.slice(0, 2); };
+// armes affichées sur le cogneur : [main droite, main gauche]
+const setKit = (s, f) => { const k = handKit(f || s.f); s.weapon = k[0]; s.weapon2 = k[1]; }; // arme(s) visible(s) du sprite : [main droite, main gauche]
+const handKit = f => { const ws = weaponsOf(f); if (!ws.length) return [null, null]; if (!hasHands(f)) return [bestW(f), null]; const t = ws.find(w => SK[w].two); return t ? [t, null] : [ws[0], ws[1] || null]; };
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 // Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
 const QEVO = {
@@ -3252,11 +3273,12 @@ const lootBanner = b => { if (!b || !st.roster.includes(b)) return ''; const bi 
 const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && !!d.e && typeof d.e.id === 'string' && !!SK[d.e.id] && ((SK[d.e.id].dmg && !SK[d.e.id].evo) || sEv(d.e.id)) && Number.isFinite(+d.e.q) && +d.e.q >= 0 && +d.e.q <= 4));
 // le coffre part avec le cogneur (retraite, apothéose, suppression) : rien n'est partagé dans l'écurie
 function lootRetire(b){ delete b.lt; delete b.lp; }
+// DPS de toutes les armes tenues, avant / après avoir équipé ce butin (la paire compte : une arme à deux mains, deux armes à une main, arme + bouclier)
+function lootKit(b, d){ const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)); try { return { n:kitDps(kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw)), o:kitDps(b) }; } catch (_) { return { n:wDps(b, e.id, e.q, e.lv || 1, e.l), o:null }; } }
 function lootStatChips(b, d){
   if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
-    const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), n = wDps(b, e.id, e.q, e.lv || 1, e.l), ex = wBon(b, e.id);
-    const out = cw || (!lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null), o = out && SK[out].dmg ? wDps(b, out, wq(b, out), lvOf(b, out)) : null; // même écart ▲ / ▼ que le râtelier : ce qu'elle remplace
-    return `<span class="lts"><i class="dpsc">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
+    const kk = lootKit(b, d), n = kk.n, o = kk.o, ex = wBon(b, e.id); // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
+    return `<span class="lts"><i class="dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
   const k = lootSlot(b, d.it), cur = (b.gear || {})[k], a = cur ? gearStats(cur) : {}, c = gearStats(d.it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])];
   return `<span class="lts">${ks.map(q => { const x = (c[q] || 0) - (a[q] || 0); return `<i class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${x} ${GKEY[q]}</i>`; }).join('')}</span>`;
 }
@@ -3278,7 +3300,7 @@ function lootEst(b, d){
   try {
     if (d.t === 'g') { if (!gearOk(b, d.it)) return -9; const cur = (b.gear || {})[lootSlot(b, d.it)], v = lootGv(b, d.it), c = cur ? lootGv(b, cur) : 0; return (v - c)/Math.max(1, c || v); }
     const e = d.e, W = SK[e.id]; if (W.evo || !W.dmg || !hasHands(b) || b.lvl < wReq(e)) return -9;
-    const n = wDps(b, e.id, e.q, e.lv || 1, e.l), cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), out = cw || (!lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null), o = out && SK[out].dmg ? wDps(b, out, wq(b, out), lvOf(b, out)) : 0;
+    const kk = lootKit(b, d), n = kk.n, o = kk.o || 0;
     return o ? (n - o)/o : (lootOwns(b, e.id) ? -0.5 : 0.3);
   } catch (_) { return -9; }
 }
@@ -3664,8 +3686,8 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
-  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -3675,18 +3697,18 @@ function simulate(A, B){
   const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
-    const W = w ? SK[w] : null;
+    const W = w ? SK[w] : null, k2 = o.w2 && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal (pas les techniques ni les ultimes) frappe W2K fois plus fort
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + gfx(d.f, 'dodge') - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
       if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
-      if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
+      if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
+    const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
@@ -3706,7 +3728,7 @@ function simulate(A, B){
   function hitPet(a, p, w){
     if (rnd() < clamp(0.06 + (p.agi - a.s.agi)*0.025, 0.01, 0.45)) return { r:'dodge' };
     const crit = rnd() < 0.08 + critAg(a.s.agi) + (w ? wxv(a.f, w, 'crit') : 0) + (w ? bst(a.f, 'wc') : 0);
-    const dmg = Math.max(1, Math.round(base(a, w)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
+    const dmg = Math.max(1, Math.round(base(a, w)*(twoH(a.f, w) ? W2K : 1)*(0.85 + rnd()*0.3)*(crit ? 1.8 : 1)));
     const real = Math.min(dmg, p.hp); p.hp = Math.max(0, p.hp - dmg);
     const r = { r:'hit', dmg, crit }; r.heal = heal(a, real); // le vol de vie marche aussi sur les animaux
     if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
@@ -3848,24 +3870,31 @@ function simulate(A, B){
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
-      let w = weapon(a), charge = false;
-      if (!a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
-      const W = w ? SK[w] : null, alive = d.pets.filter(p => p.hp > 0);
-      if (!charge && alive.length && rnd() < 0.3) {
-        const p = pick(alive), o = hitPet(a, p, w);
-        push({ k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) });
-      } else {
-        const o = hit(a, d, 1, w, charge ? { crit:true } : {}); let c = null, cw = null;
-        const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
-if (d.hp > 0 && rm > 0) {
-          let go = false;
-          if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
-          if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
-          if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
-          if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw); }
+      const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
+      for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
+        let w = weapon(a, kit[si]), charge = false;
+        if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
+        const W = w ? SK[w] : null, alive = d.pets.filter(p => p.hp > 0); tsum += a.tempo; ns++;
+        let E;
+        if (!charge && alive.length && rnd() < 0.3) {
+          const p = pick(alive), o = hitPet(a, p, w);
+          E = { k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) };
+        } else {
+          const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
+          const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
+          if (d.hp > 0 && rm > 0) {
+            let go = false;
+            if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
+            if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
+            if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
+            if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
+          }
+          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) };
         }
-        push({ k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) });
+        E.hand = si; if (si) { E.follow = true; if (prev) prev.more = true; }
+        push(E); prev = E;
       }
+      a.tempo = ns > 1 ? tsum*DUALK : tsum;
     }
     a.t += cost*(a.tempo - 1);
     if (!F[0].hp || !F[1].hp) break;
@@ -3938,8 +3967,8 @@ function simulateMelee(TA, TB){
       stamp(o); flush();
     }
   };
-  const weapon = x => { const ws = wpool(x); const w = !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
-  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (d.cur ? wxv(d.f, d.cur, 'parry') + mfx(d.f, d.cur, 'parry') + ((assoc(d.f) || {}).parry || 0) : 0) + (d.cur === 'baton' && both(d,'baton','bouclier') ? 0.1 : 0);
+  const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
@@ -3949,7 +3978,7 @@ function simulateMelee(TA, TB){
   const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
-    const W = w ? SK[w] : null;
+    const W = w ? SK[w] : null, k2 = o.w2 && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal (pas les techniques ni les ultimes) frappe W2K fois plus fort
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + gfx(d.f, 'dodge') - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
@@ -3959,7 +3988,7 @@ function simulateMelee(TA, TB){
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
-    const dmg = hurt(d, base(a, w)*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
+    const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
@@ -4093,18 +4122,23 @@ function simulateMelee(TA, TB){
       push({ ...E, k:'melee', w, hits, fast:true });
     }
     if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
-      let w = weapon(a), charge = false;
-      if (!a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
-      const W = w ? SK[w] : null, o = hit(a, d, 1, w, charge ? { crit:true } : {}); let c = null, cw = null;
-      const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
-if (d.hp > 0 && rm > 0) {
-        let go = false;
-        if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
-        if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
-        if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
-        if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw); }
+      const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
+      for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
+        let w = weapon(a, kit[si]), charge = false;
+        if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
+        const W = w ? SK[w] : null, o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null; tsum += a.tempo; ns++;
+        const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
+        if (d.hp > 0 && rm > 0) {
+          let go = false;
+          if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
+          if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
+          if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
+          if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
+        }
+        const Ev = { ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr), hand:si }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+        push(Ev); prev = Ev;
       }
-      push({ ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr) });
+      a.tempo = ns > 1 ? tsum*DUALK : tsum;
     }
     a.t += cost*(a.tempo - 1);
   }
@@ -5324,7 +5358,8 @@ function drawFighter(s, now){
   };
   const arm = (x, a, front) => {
     g.save(); g.translate(x, -92); g.rotate(-a); ARMA = a;
-    if (front && s.weapon) { g.save(); g.translate(0, 3); drawWeapon(s.weapon, col); g.restore(); }
+    const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
+    if (wp) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); }
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
@@ -5332,7 +5367,7 @@ function drawFighter(s, now){
     if (fx.pierre > 1) stone(-aw*0.3, 8, 3 + fx.pierre, col(front ? '#9a9387' : '#77716a'));
     if (D.wr) { rr(-aw - 1,18,aw*2 + 2,10,3); g.fillStyle = col(front ? '#6b4423' : '#4a2e17'); g.fill(); g.stroke(); g.fillStyle = col('#f2c14e'); for (const dx of [-aw*0.45, aw*0.45]) { ell(dx,23,1.5,1.5); g.fill(); } }
     else { rr(-aw - 0.5,20,aw*2 + 1,7,3); g.fillStyle = front ? cloth : clothD; g.fill(); g.stroke(); }
-    const fr = (front && !s.weapon ? 13 : 11) + (L.fem ? -1.5 : 1) + hb*0.6;
+    const fr = (front && !wp ? 13 : 11) + (L.fem ? -1.5 : 1) + hb*0.6;
     if (fx.pyro && front) { g.save(); g.translate(0, 32); g.rotate(a); for (const [dx, h, p] of [[-fr*0.6,14,0],[0,20,1.3],[fr*0.6,14,2.6]]) flame(dx, -fr*0.3, fr*0.42, h + 4*fx.pyro, now*0.014 + s.ph + p); g.restore(); }
     ell(0, 32, fr, fr); g.fillStyle = fx.poings ? col(front ? '#a8b0ba' : '#7d858f') : front ? skin : skinD; g.fill(); g.stroke();
     if (front) { g.lineWidth = 1.8; g.strokeStyle = fx.poings ? INK : 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(fr*0.25, 32, fr*0.62, -1.1, 1.1); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
@@ -5346,7 +5381,8 @@ function drawFighter(s, now){
   fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  arm(L.fem ? -15 : -10, (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB) - sway, false); // arme à deux mains : la main libre suit le manche
+  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB - (s.weapon2 ? 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0)) - sway;
+  arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
   leg(9, -wk, false);
   // torse
   g.save(); g.translate(0, br*0.8);
@@ -5880,7 +5916,7 @@ function stateFor(f, i){
   const m = maxHp(f), h0 = f.hpNow != null ? Math.max(1, Math.min(m, Math.round(f.hpNow))) : m;
   const fx = skillFx(f);
   return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1), zap:0, ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
-    weapon:bestW(f), hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
+    weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }
 function setFighters(A, B){
@@ -5953,7 +5989,7 @@ hpills.addEventListener('click', ev => {
 function layout(){
   if (crowd) { layoutCrowd(); return; }
   if (fs.length === 1 && isOwn(fs[0])) { const s = fs[0];
-    s.weapon = bestW(s.f); s.pets.forEach(p => { p.y = GY; p.sq = 0; p.sleep = false; }); }
+    setKit(s); s.pets.forEach(p => { p.y = GY; p.sq = 0; p.sleep = false; }); }
   fs.forEach((s,i) => {
     s.x = fs.length === 1 ? Math.max(LW*0.5, 14 + Math.min(LW*0.5, Math.min(230, LW*0.38)*1.4) + 70) : (i ? LW*0.73 : LW*0.27); s.px = s.x;
     let off = 58; for (const p of s.pets) { off += BIGP.has(p.id) ? 14 : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32; }
@@ -6330,15 +6366,18 @@ async function runTo(s, x, back){
   await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
   if (back) s.dir *= -1;
 }
+let CURW = null; // arme de la frappe en cours (pour les effets propres à l'arme)
+// la main qui tient l'arme w : 0 = droite (devant), 1 = gauche (derrière) ; si elle n'est pas affichée (arme rendue après un vol), elle reprend la main indiquée
+function holdHand(A, w, hint){ if (!w) return 0; if (A.weapon === w) return 0; if (A.weapon2 === w) return 1; const h = hint ? 1 : 0; A[h ? 'weapon2' : 'weapon'] = w; return h; }
 function outcome(A, D, h, e){
-  WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined);
+  WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined); const aw = A.isPet ? null : CURW; // aw : l'arme qui frappe (une des deux mains)
   const dir = A.dir;
   if (h.r === 'hit') {
-    SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : A.weapon ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
+    SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : aw ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
     D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
     impact(D, dir, h.dmg, h.crit);
-    if (A.weapon === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
-    if (A.weapon === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
+    if (aw === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
+    if (aw === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
     if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
     if (h.tox) { D.tox = 4; burst(D.x, chest(D), 20, 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
     if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); }
@@ -6366,22 +6405,23 @@ function fxPost(e, D){
   if (e.tx) { D.tox = 4; burst(D.x, chest(D), 30, 'tox', 3, 7, { max:1100, up:0.3, jx:30, jy:50, drag:0.97 }); say('Empoisonné !', '#9be15d'); }
   if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
 }
-async function strike(A, D, h, fast, e){
-  const w = A.weapon, stab = w && (WFAM[w] === 'pierce' || w === 'dague' || (SK[w] && SK[w].evo === 'dague')); // armes d'estoc : on recule le bras puis on pointe droit devant
+async function strike(A, D, h, fast, e, wid, hand){
+  const w = wid !== undefined ? wid : e && e.w, hd = hand != null ? hand : holdHand(A, w, e && e.hand), ak = hd ? 'armB' : 'arm', rest = hd ? 0.2 : 0.35; CURW = w || null;
+  const stab = w && (WFAM[w] === 'pierce' || w === 'dague' || (SK[w] && SK[w].evo === 'dague')); // armes d'estoc : on recule le bras puis on pointe droit devant
   if (stab) {
-    await tween(A, { arm:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
-    await tween(A, { arm:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
-    outcome(A, D, h, e);
-    await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
+    await tween(A, { [ak]:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
+    await tween(A, { [ak]:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
+    CURW = w || null; outcome(A, D, h, e);
+    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
     return;
   }
-  await tween(A, { arm:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
-  await tween(A, { arm:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
-  outcome(A, D, h, e);
-  await tween(A, { arm:0.35, lean:0, sq:0 }, fast ? 90 : 180);
+  await tween(A, { [ak]:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
+  await tween(A, { [ak]:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
+  CURW = w || null; outcome(A, D, h, e);
+  await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
 }
 async function shootArrow(A, D, h, e){
-  sfx('swing');
+  sfx('swing'); CURW = e.w;
   await tween(A, { arm:1.5, lean:-0.08 }, 230); // le bras vise, l'arc se bande
   const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw');
   tween(A, { arm:1.4, lean:0.1 }, 120, 'in');
@@ -6396,18 +6436,18 @@ async function shootArrow(A, D, h, e){
 async function throwStar(A, D, h, e){
   if (e.w === 'arc') return shootArrow(A, D, h, e);
   sfx('throw');
-  const boom = e.w === 'boomerang', held = A.weapon;
-  await tween(A, { arm:-2.2, lean:-0.2 }, 170);
-  await tween(A, { arm:1.3, lean:0.2 }, 90, 'in'); // le geste part vers l'avant : le projectile quitte la main
-  const hd = handOf(A), p = { kind:boom ? 'boom' : 'star', x:hd.x + A.dir*30*A.k, y:hd.y + 4*A.k, dir:A.dir }; PROJ.push(p); A.weapon = null; // l'arme n'est plus en main pendant le vol
+  const boom = e.w === 'boomerang', hd0 = holdHand(A, e.w, e.hand), wk = hd0 ? 'weapon2' : 'weapon', ak = hd0 ? 'armB' : 'arm', rest = hd0 ? 0.2 : 0.35, held = A[wk], ox = hd0 ? -16*A.k*A.dir : 0; CURW = e.w;
+  await tween(A, { [ak]:-2.2, lean:-0.2 }, 170);
+  await tween(A, { [ak]:1.3, lean:0.2 }, 90, 'in'); // le geste part vers l'avant : le projectile quitte la main
+  const hd = handOf(A), p = { kind:boom ? 'boom' : 'star', x:hd.x + ox + A.dir*30*A.k, y:hd.y + 4*A.k, dir:A.dir }; PROJ.push(p); A[wk] = null; // l'arme n'est plus en main pendant le vol
   const tx = h.r === 'dodge' ? D.x + A.dir*120 : D.x - A.dir*10;
   await tween(p, { x:tx, y:chest(D) }, h.r === 'dodge' ? 420 : 300, 'lin');
   PROJ.splice(PROJ.indexOf(p), 1);
-  outcome(A, D, h, e);
+  CURW = e.w; outcome(A, D, h, e);
   if (h.r === 'hit') burst(D.x, chest(D), 10, 'spark', 5, 3, { max:300 });
-  if (boom) { PROJ.push(p); const h2 = handOf(A); await tween(p, { x:h2.x + A.dir*30*A.k, y:h2.y + 4*A.k }, 380, 'io'); PROJ.splice(PROJ.indexOf(p), 1); }
-  A.weapon = held;
-  await tween(A, { arm:0.35, lean:0 }, 200);
+  if (boom) { PROJ.push(p); const h2 = handOf(A); await tween(p, { x:h2.x + ox + A.dir*30*A.k, y:h2.y + 4*A.k }, 380, 'io'); PROJ.splice(PROJ.indexOf(p), 1); }
+  A[wk] = held;
+  await tween(A, { [ak]:rest, lean:0 }, 200);
 }
 let logHook = () => {};
 function cast(A, name, c){
@@ -6426,17 +6466,20 @@ async function play(e){
   if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
   if (e.k === 'melee') {
-    A.weapon = e.w; const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null;
+    const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
+    const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, 'Rafale', '#ff8a8a'); await wait(450); }
-    if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(160); }
+    if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
     else {
       const gap = (W && W.reach ? 120 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
-      await runTo(A, T.x - A.dir*gap);
-      for (const h of e.hits) { await strike(A, T, h, e.fast, e); if (T.hp <= 0) break; if (e.fast) await wait(40); }
-      if (e.c) { await wait(120); D.weapon = e.cw; text(D.x, chest(D) - 110, 'Riposte !', '#f2b33d', 20); await strike(D, A, e.c, false, e); }
-      await wait(160); await runTo(A, home, true);
+      if (!(e.follow && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
+      if (e.follow) { text(A.x + A.dir*10, chest(A) - 128, 'Et de l’autre main !', '#ffd36b', 15, 700); }
+      for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (T.hp <= 0) break; if (e.fast) await wait(40); }
+      if (e.c) { await wait(120); holdHand(D, e.cw, 0); text(D.x, chest(D) - 110, 'Riposte !', '#f2b33d', 20); await strike(D, A, e.c, false, e, e.cw); }
+      if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
     }
+    if (bare) { A.weapon = bare[0]; A.weapon2 = bare[1]; }
   } else if (e.k === 'pet') {
     const Pt = fs[e.a].pets[e.p]; if (!Pt) return;
     const RG = petShot(Pt.id);
@@ -6463,7 +6506,7 @@ async function play(e){
     await tween(Pt, { jump:0, lean:0, bite:0 }, 140, 'in');
     await wait(120); await runTo(Pt, back, true);
   } else if (e.k === 'smash') {
-    A.weapon = e.w; const home = A.home ?? homeX(e.a), x0 = A.x, tx = D.x - A.dir*46;
+    holdHand(A, e.w, 0); const home = A.home ?? homeX(e.a), x0 = A.x, tx = D.x - A.dir*46;
     cast(A, 'Bond écrasant', '#ff8a8a'); await wait(350);
     await tween(A, { sq:0.2, arm:-0.5, armB:-0.5 }, 160);
     burst(A.x, A.y, 12, 'dust', 3, 7, { up:1, max:500, jx:30 });
@@ -6612,17 +6655,17 @@ async function play(e){
     const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche)/.test(SK[e.w].n) ? 'e' : '';
     cast(A, 'Chapardage', '#e0b27a'); await wait(300);
     await runTo(A, D.x - A.dir*58);
-    D.weapon = null; A.weapon = e.w; burst(D.x, chest(D), 16, 'dust', 4, 5, { max:500 }); sfx('swing');
+    if (D.weapon === e.w) D.weapon = null; else if (D.weapon2 === e.w) D.weapon2 = null; A.weapon = e.w; burst(D.x, chest(D), 16, 'dust', 4, 5, { max:500 }); sfx('swing'); // la victime garde son autre arme
     text(A.x, chest(A) - 110, `${SK[e.w].n} volé${art} !`, '#e0b27a', 22, 1100);
     D.sq = -0.1; tween(D, { sq:0 }, 200);
     await tween(A, { arm:-1.2 }, 140); await wait(180);
-    await strike(A, D, e.h, false, e);
+    await strike(A, D, e.h, false, e, e.w, 0);
     if (e.t && D.hp > 0) { // la même arme est lancée : elle vole, frappe, puis disparaît (elle revient à son propriétaire)
       await wait(120); text(A.x, chest(A) - 140, 'Et on la lui renvoie !', '#ffd36b', 20, 1000); sfx('throw');
       await tween(A, { arm:-2.2, lean:-0.2 }, 170); await tween(A, { arm:1.3, lean:0.2 }, 90, 'in');
       const hd = handOf(A), p = { kind:'wpn', w:e.w, x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p); A.weapon = null;
       await tween(p, { x:D.x - A.dir*10, y:chest(D) }, 300, 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
-      outcome(A, D, e.t, e); burst(D.x, chest(D), 14, 'spark', 5, 3, { max:300 }); ring(D.x, chest(D), 60, '#e0b27a', 5, 300);
+      CURW = e.w; outcome(A, D, e.t, e); burst(D.x, chest(D), 14, 'spark', 5, 3, { max:300 }); ring(D.x, chest(D), 60, '#e0b27a', 5, 300);
       await tween(A, { arm:0.35, lean:0 }, 200);
       if (D.hp > 0) text(D.x, chest(D) - 130, 'Sans arme un tour !', '#e0b27a', 18, 1100);
     }
@@ -6656,14 +6699,14 @@ async function play(e){
     if (e.heal) healFx(A, e.heal);
     await tween(A, { arm:0.35, lean:0 }, 200); await wait(250);
   } else if (e.k === 'shadow') {
-    A.weapon = e.w; const home = A.home ?? homeX(e.a);
+    holdHand(A, e.w, 0); const home = A.home ?? homeX(e.a);
     cast(A, 'Frappe de l’ombre', '#b07dff'); await wait(300);
     burst(A.x, chest(A), 40, 'shadow', 3, 12, { max:900, up:0.4, jx:30, jy:80 });
     await tween(A, { alpha:0 }, 160);
     A.x = D.x + A.dir*64; A.dir *= -1;
     burst(A.x, chest(A), 40, 'shadow', 3, 12, { max:900, up:0.4, jx:30, jy:80 }); ring(A.x, chest(A), 80, '#b07dff', 6, 400);
     await tween(A, { alpha:1 }, 120);
-    await strike(A, D, e.h, true, e);
+    await strike(A, D, e.h, true, e, e.w);
     await wait(200);
     burst(A.x, chest(A), 30, 'shadow', 3, 10, { max:800, up:0.4, jx:30, jy:80 });
     await tween(A, { alpha:0 }, 140);
@@ -7201,7 +7244,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.355', b:'13/12 14:24' };
+const APP_VER = { v:'v1.356', b:'13/12 15:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7540,16 +7583,16 @@ async function playMelee(e){
   if (e.fxm) C.forEach((x, i) => { x.awall = e.fxm[i][0]; x.afury = e.fxm[i][1]; });
   if (e.uca) C.forEach((x, i) => { if (e.uca[i] >= 0 && !(A && x === A && e.k === 'ult')) x.uc = e.uca[i]; });
   const move = A && D && MOVERS.has(e.k) && !(e.k === 'melee' && e.thr);
-  if (move) tween(A, { y:D.y + 1 }, 260, 'io');
+  if (move && !e.follow) tween(A, { y:D.y + 1 }, 260, 'io');
   await play(e2);
-  if (move) tween(A, { y:A.homeY }, 260, 'io');
+  if (move && !e.more) tween(A, { y:A.homeY }, 260, 'io');
   if (e.also && A) for (const [i, dmg] of e.also) { const V = C[i]; V.hp = e.hpa[i]; knock(V, A.dir, 12); impact(V, A.dir, dmg, false, '#ffb347'); await wait(110); }
   await crowdSync(e.hpa);
 }
 async function crowdSync(hpa, quick){
   for (const [i, s] of crowd.entries()) {
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
-    if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = null;
+    if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
       if (!quick) { text(s.x, s.y - 150*s.k, 'K.O.', '#ff9a8a', 22, 1100); burst(s.x, s.y - 10, 16, 'dust', 3, 7, { up:0.6, max:600 }); sfx('hit'); }
       tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); }
     else if (s.hp > 0 && s.ko) { s.ko = false; tween(s, { down:0, alpha:1 }, 400); }
@@ -7573,7 +7616,7 @@ async function meleeFight(TA, TB, evs, names){
     await wait(skipNow ? 400 : 1300);
     for (const s of W) { s.cheer = false; s.arm = 0.35; }
   } catch (err) { console.warn('mêlée interrompue', err); }
-  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) q.weapon = bestW(q.f); } // jamais l’arme volée ou lancée pendant le combat
+  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 // journal d'une action passée (« Passer ») : on ne garde que le texte
@@ -7595,7 +7638,7 @@ async function fight(A, B, tok, auto){
       await play(e); await wait(170);
     }
   } catch (err) { console.warn('combat interrompu', err); }
-  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) q.weapon = bestW(q.f); } // jamais l’arme volée ou lancée pendant le combat
+  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 async function demoLoop(){
@@ -7618,7 +7661,7 @@ function describe(e){
   switch (e.k) {
     case 'melee': {
       const tg = e.tp != null && fs[1 - e.a] && fs[1 - e.a].pets[e.tp] ? `${petL(fs[1 - e.a].pets[e.tp].id)} de ${d}` : d;
-      let t = e.fast ? `${a} : Rafale sur ${d} (${e.hits.map(res).join(', ')})` : e.thr ? `${a} ${e.w === 'arc' ? 'tire une flèche' : 'lance ' + (e.w === 'boomerang' ? 'un boomerang' : 'un shuriken')} sur ${tg} : ${res(e.hits[0])}` : `${a} frappe ${tg}${e.w ? ` (${esc(SK[e.w].n.toLowerCase())})` : ' (mains nues)'} : ${res(e.hits[0])}`;
+      let t = e.fast ? `${a} : Rafale sur ${d} (${e.hits.map(res).join(', ')})` : e.thr ? `${a} ${e.w === 'arc' ? 'tire une flèche' : 'lance ' + (e.w === 'boomerang' ? 'un boomerang' : 'un shuriken')} sur ${tg} : ${res(e.hits[0])}` : `${a} ${e.follow ? 'enchaîne de l’autre main sur' : 'frappe'} ${tg}${e.w ? ` (${esc(SK[e.w].n.toLowerCase())})` : ' (mains nues)'} : ${res(e.hits[0])}`;
       if (e.c) t += ` · riposte de ${d} : ${res(e.c)}`;
       return [t, e.fast ? 'sp-tech' : ''];
     }
@@ -7673,7 +7716,7 @@ function portrait(c, b, k){
 function bigPortrait(c, b){
   const pg = c.getContext('2d'), s = stateFor(b, 0), k = Math.min(c.height/230, (c.height - 16)/(186*s.k));
   pg.setTransform(1,0,0,1,0,0); pg.clearRect(0, 0, c.width, c.height);
-  s.x = 0; s.y = 0; s.weapon = bestW(b);
+  s.x = 0; s.y = 0; setKit(s, b);
   pg.setTransform(k, 0, 0, k, c.width*(s.pets.length ? 0.6 : 0.5), c.height - 10);
   g = pg;
   let off = 60; for (const q of s.pets) { off += BIGP.has(q.id) ? 14 : 0; q.x = -off; q.y = 0; off += BIGP.has(q.id) ? 50 : q.id === 'chat' ? 26 : 32; drawPet(q, 0); }
@@ -8007,7 +8050,7 @@ function ficheHtml(){
 `}
     ${`
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} cartes sur ${IDS.filter(id => okRace(raceOf(b), id)).length} possibles${(() => { const n = activeCombos(b).length; return n ? ` · ✦ ${n} combo${n > 1 ? 's' : ''} actif${n > 1 ? 's' : ''}` : ''; })()}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
-    <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">À chaque attaque, ton cogneur prend une de ses armes au hasard.${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
+    <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">${hasHands(b) ? '✋ ' + handRule(b) : 'À chaque attaque, ton cogneur prend une de ses armes au hasard.'}${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
     <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}${b.lvl >= LVMAX ? `<button type="button" id="apo" class="small go">🌟 Apothéose · +${parPts(b)} Paragon</button>` : ''}<button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
@@ -8141,7 +8184,7 @@ function rulesHtml(){
       <li><b>Niveau d’objet</b> : chaque arme ou pièce tombée a pour niveau celui du cogneur, plus ou moins 2. Il fait grandir les statistiques : une pièce d’équipement ou une arme de niveau d’objet élevé frappe plus fort qu’une de niveau bas, à rareté égale (la rareté compte aussi : une arme rare est meilleure qu’une commune de même niveau). Une arme garde son niveau d’objet quand tu la portes : plus le cogneur monte, plus il faut en trouver de plus hautes. Une arme périmée perd environ 5 % de dégâts par niveau d’objet sous celui du cogneur (au-delà de 2) : 20 niveaux d’écart coûtent près de 10 points de victoires en duel. Pour l’équipement, chaque palier de rareté ajoute au moins +1 à la caractéristique principale ; la 2e caractéristique vaut au moins +1 (rare), +2 (épique), +3 (légendaire), donc un légendaire n’est jamais égal à un commun. Il faut avoir au moins ce niveau moins 2 pour la porter. Le niveau et l’XP de l’arme restent avec l’exemplaire ; l’évolution et les maîtrises restent avec l’emplacement, donc remplacer la source ne les fait pas perdre.</li>
       <li><b>Évolutions d’armes</b> : elles ne sont plus des cartes de niveau. Elles <b>tombent du butin</b> après une victoire (rareté et niveau d’objet comme le reste), tirées parmi les évolutions de tes armes. Une évolution ne prend <b>aucune place au coffre</b> : elle se <b>déverrouille</b> dans l’arbre 🧬 de l’arme (et s’active toute seule si elle dérive de l’arme que tu portes). Si tu la retrouves avec une rareté <b>ou</b> un niveau d’objet supérieur, ta version est <b>améliorée</b> ; sinon le butin t’indique « déjà débloquée à un niveau égal ou supérieur ». Les statistiques suivent le niveau d’objet et la rareté : l’arme n’est jamais « maxée », son plafond suit ton niveau. Les évolutions de <b>sorts</b> restent des cartes de montée de niveau. À la <b>réincarnation</b>, les arbres sont vidés.</li>
       <li><b>Potentiel</b> : une arme, une évolution ou un sort tout neuf ne donne que <b>70 %</b> de ses stats. Chaque usage (coup porté, sort lancé) le rapproche de <b>100 %</b> : environ 200 coups pour une arme, 60 lancers pour un sort. Un objet retiré garde son potentiel. Le <b>coffre de chaque cogneur</b> garde les armes que tu ne portes pas. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son potentiel, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; chaque arme du coffre demande un <b>niveau minimum</b> pour être utilisée (son niveau d’objet moins 2).</li>
-      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. À chaque attaque, ils en prennent une au hasard. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
+      <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. <b>Deux armes à une main frappent toutes les deux</b>, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; avec <b>une seule arme</b>, avec ou sans bouclier, il n’y a qu’un coup (le bouclier ne frappe pas, il pare) ; une <b>arme à deux mains</b> ne frappe qu’une fois, mais <b>×${W2KT}</b> plus fort. Chaque arme gagne son XP quand elle frappe. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
       <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> et du donjon des équipements, et vont dans le <b>coffre du cogneur</b> (📦, 200 objets, armes comprises). Équipe-les depuis le coffre ou depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait et tout son coffre</b> : il repart de zéro (seuls ses éclats de forge restent).</li>
       </ul>`)}
     ${sec('🎒', 'Butin', `<ul class="rul2">
@@ -8175,7 +8218,7 @@ function rulesHtml(){
       <li><b>Parade</b> : chance d’arrêter un coup. <b>Riposte</b> : contre-attaque après un coup reçu. <b>Imparable</b> : un coup que ni la parade ni le bouclier n’arrêtent.</li>
       <li><b>Précision</b> : rend les coups plus difficiles à esquiver. <b>Coup parfait</b> : un critique garanti à intervalle régulier (indiqué sur la carte). <b>Passif</b> : bonus permanent. <b>Booster</b> : bonus de statistique.</li>
       <li><b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter ; une arme plus courte la rend plus facile à contrer.</li>
-      <li><b>Prise</b> : une ou deux mains. <b>Association</b> : bonus automatique de deux armes à une main de même style, ou d’une arme et d’un bouclier.</li>
+      <li><b>Prise</b> : une ou deux mains (deux mains : un seul coup, ×${W2KT} plus fort ; deux armes à une main : elles frappent toutes les deux). <b>Association</b> : bonus automatique de deux armes à une main de même style (+6 % de dégâts), ou d’une arme et d’un bouclier (+8 % de parade).</li>
       <li><b>✦ Réincarnation</b> : un cogneur repart au niveau 1 avec un bonus permanent. Le nombre de vies est affiché ✦. Son coffre est vidé ; ses éclats de forge restent.</li>
       <li><b>📦 Coffre</b> : le rangement d’un cogneur (200 objets, armes et pièces). <b>🔒 Verrou</b> : l’objet n’est jamais recyclé. <b>♻️ Recycler</b> : détruire un objet pour des <b>✨ éclats de forge</b> (compteur par cogneur, <b>bientôt utilisables</b>). <b>⏳ En attente</b> : butin qui patiente parce que le coffre est plein.</li>
     </ul>`)}
@@ -10093,7 +10136,7 @@ async function reveal(b, inh){
   const k = topSk(b), rk = rarOf(k); banner(SK[k].n, rk >= 1 ? RAR[rk].c : SK[k].c);
   burst(s.x, s.y - 80, 40, 'spark', 7, 4, { max:700 });
   if (rk >= 2) { text(s.x, s.y - 200, RAR[rk].n + ' !', RAR[rk].c, 26, 1600); screenFlash(RAR[rk].c, 0.35); ring(s.x, GY, 200, RAR[rk].c, 9, 800); }
-  s.weapon = bestW(b); s.cheer = true;
+  setKit(s, b); s.cheer = true;
   await tween(s, { arm:-2.8 }, 220); await wait(900);
   if (inh) { banner('Héritage : ' + SK[inh].n, '#f2b33d'); screenFlash('#f2b33d', 0.25); ring(s.x, GY, 150, '#f2b33d', 8, 600); burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); await wait(1000); }
   await tween(s, { arm:0.35 }, 260); s.cheer = false; if (!busy) hint.textContent = 'Choisis un adversaire';
@@ -10254,7 +10297,7 @@ function resolveFight(b){
   const sum = fightSummary(evs, b, foe), mx0 = eff(snapA).hp;
   if (retired && xpGain(b, foe, false) > 0) addRen(fightRen(lvl0, false), 'combat');
   checkAch({ fight:true, b, win, foe, tier, lvl0, streak0, points:end.hp[0] > 0 && end.hp[1] > 0, clean:win && end.hp[0] >= mx0, edge:win && end.hp[0] > 0 && end.hp[0] < mx0*0.05 });
-  if (!retired) questProgress({ fight:true, b, win, tier, points:end.hp[0] > 0 && end.hp[1] > 0, short:evs.filter(e => e.k === 'melee' || SFXK[e.k] || e.k === 'smash' || e.k === 'shadow').length <= 8,
+  if (!retired) questProgress({ fight:true, b, win, tier, points:end.hp[0] > 0 && end.hp[1] > 0, short:evs.filter(e => (e.k === 'melee' && !e.follow) || SFXK[e.k] || e.k === 'smash' || e.k === 'shadow').length <= 8,
     combo:evs.some(e => e.k === 'combo' && e.a === 0), crits:evs.reduce((n, e) => n + (e.k === 'melee' && (e.a ?? 0) === 0 && e.hits ? e.hits.filter(h => h.crit).length : 0), 0) });
   fhAdd(b, { k:auto ? 'a' : 'c', l:lvl0, o:foe.lvl, n:foe.name, w:win ? 1 : 0, p:pE == null ? null : Math.round(100*pE), x:gain });
   let gift = false;
@@ -10406,7 +10449,7 @@ async function farewell(){
 }
 function wNote(b, o){
   if (hasHands(b)) { const hs = handsUsed(b), n = o && o.rep ? (SK[o.id] && SK[o.id].evo === o.rep ? `<b>Évolution de ${esc(SK[o.rep].n)}</b> : elle en garde le niveau, la qualité et l’imprégnation.` : `<b>Remplace ${esc(SK[o.rep].n)}</b> (niv. ${lvOf(b, o.rep)}) : elle part au râtelier (fiche, Compétences) et garde son niveau, sa qualité et son imprégnation (tu peux aussi ranger la nouvelle à sa place).${weaponsOf(b).filter(k => k !== o.rep).length ? ' Tu gardes : ' + weaponsOf(b).filter(k => k !== o.rep).map(k => esc(SK[k].n)).join(', ') + '.' : ''}`) : `Occupe ${handsOf(o.id) > 1 ? 'les deux mains' : 'une main'}.`;
-    return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
+    return `<span class="wn">${n} Tes mains : ${hs}/2 utilisées. ${handsOf(o.id) > 1 ? `Arme à deux mains : un seul coup, mais ×${W2KT} plus fort` : 'Deux armes à une main frappent toutes les deux, l’une après l’autre'}. Une arme à deux mains demande 6 niveaux avant d’évoluer (3 pour une main), mais ses bonus valent le double.</span>`; }
   const ws = weaponsOf(b);
   if (!ws.length) return `<span class="wn">Ta première arme : elle remplace les mains nues.</span>`;
   return `<span class="wn">S’ajoute à tes armes, rien n’est remplacé. À chaque attaque, ton cogneur en prend une au hasard. Bonus Arsenal : +1 dégât sur tous tes coups.</span>
@@ -10428,20 +10471,39 @@ function cardHtml(b, o, i){
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
 // DPS : dégâts moyens par unité de temps avec cette arme, pour CE cogneur (force, critiques, bonus d'arme, maîtrise). Sans compter les esquives ni les parades de l'adversaire.
-function wDps(b, w, q, lv, il){
-  const c = Object.assign({}, b, { sk:b.sk.includes(w) ? b.sk : b.sk.concat(w), wq:Object.assign({}, b.wq, { [w]:q }), lv:Object.assign({}, b.lv, { [w]:lv }) }), E = eff(c), v = SK[w]; if (il != null) c.wl = Object.assign({}, b.wl, { [w]:il });
-  const hit = 3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1);
+function wStrikeAvg(c, w){ // un coup moyen de l'arme w pour le cogneur c (critiques comprises, sans esquive ni parade) et son tempo
+  const E = eff(c), v = SK[w], hit = (3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1))*(twoH(c, w) ? W2K : 1);
   const crit = Math.min(1, 0.08 + critAg(E.agi) + wxv(c, w, 'crit') + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
-  return hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm'))/(v.tempo*(1 - bst(c, 'wt')));
+  return { h:hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm') + ((assoc(c) || {}).dm || 0)), t:v.tempo*(1 - bst(c, 'wt')) };
+}
+// DPS : dégâts moyens par unité de temps avec cette arme SEULE, pour CE cogneur (force, critiques, bonus d'arme, maîtrise ; une arme à deux mains frappe W2K fois plus fort). Sans compter les esquives ni les parades de l'adversaire.
+function wDps(b, w, q, lv, il){
+  const c = Object.assign({}, b, { sk:b.sk.includes(w) ? b.sk : b.sk.concat(w), wq:Object.assign({}, b.wq, { [w]:q }), lv:Object.assign({}, b.lv, { [w]:lv }) }); if (il != null) c.wl = Object.assign({}, b.wl, { [w]:il });
+  const r = wStrikeAvg(c, w); return r.h/r.t;
+}
+// DPS d'un ensemble d'armes TENUES (c.sk) : une arme à deux mains, ou une arme à une main, frappe seule ; deux armes à une main frappent l'une après l'autre (les deux coups prennent DUALK × la somme des tempos)
+function kitDps(c){
+  const ws = strikeKit(c, weaponsOf(c).filter(k => SK[k].dmg)); if (!ws.length || ws[0] == null) return 0; let h = 0, t = 0; for (const w of ws) { const r = wStrikeAvg(c, w); h += r.h; t += r.t; }
+  return h/(t*(ws.length > 1 ? DUALK : 1));
+}
+// le même cogneur après avoir pris l'arme x ({ id, wq, lv, wl… } ; rep : arme remplacée, sinon la plus faible qui libère assez de mains) : renvoie le clone, pour comparer le DPS de TOUTES ses armes
+function kitWith(b, x, rep){
+  const c = Object.assign({}, b, { sk:b.sk.slice() });
+  for (const f of WARF) if (x[f] !== undefined) c[f] = Object.assign({}, b[f], { [x.id]:x[f] });
+  if (x.wq !== undefined) c.wq = Object.assign({}, b.wq, { [x.id]:x.wq }); if (x.lv !== undefined) c.lv = Object.assign({}, b.lv, { [x.id]:x.lv }); if (x.wl !== undefined) c.wl = Object.assign({}, b.wl, { [x.id]:x.wl });
+  if (rep && c.sk.includes(rep)) c.sk = c.sk.filter(k => k !== rep);
+  if (!c.sk.includes(x.id)) { const need = handsOf(x.id); const hu = () => c.sk.reduce((n, k) => n + handsOf(k), 0); while (hasHands(c) && hu() + need > 2) { const wk = c.sk.filter(k => handsOf(k) > 0 && SK[k].dmg).sort((p, q) => wDm(p, wq(c, p), 0.5)*(SK[p].two ? 1.6 : 1) - wDm(q, wq(c, q), 0.5)*(SK[q].two ? 1.6 : 1))[0]; if (!wk) break; c.sk = c.sk.filter(k => k !== wk); } if (hasHands(c) && hu() + need > 2) return Object.assign({}, b, { sk:b.sk.slice() }); c.sk.push(x.id); }
+  return c;
 }
 function wSheet(b, id, q, lv, ref, rq, rlv, lite){
   const g = (w, qq) => { const v = SK[w]; return { dmg:+(v.dmg*(WQM[qq] || 1)).toFixed(1), spd:+(1/v.tempo).toFixed(2), crit:Math.round((v.crit || 0)*100), parry:Math.round((v.parry || 0)*100), acc:Math.round((v.acc || 0)*100), rg:rgOf(w), hands:v.two ? 2 : 1 }; };
   const a = g(id, q), r = ref ? g(ref, rq) : null, dp = wDps(b, id, q, lv), rdp = ref ? wDps(b, ref, rq, rlv) : null, f1 = x => String(x).replace('.', ','), sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + f1(Math.abs(+n.toFixed(2)));
   const dl = (k, u = '') => r && a[k] !== r[k] ? ` <small class="${a[k] > r[k] ? 'up' : 'down'}">(${sg(a[k] - r[k])}${u})</small>` : '';
-  const rows = [['💥', 'DPS', `<span title="Dégâts moyens par unité de temps, avec tes statistiques (sans les esquives de l’adversaire)">${f1(dp.toFixed(1))}</span>` + (rdp != null && Math.abs(dp - rdp) >= 0.05 ? ` <small class="${dp > rdp ? 'up' : 'down'}">(${sg(+(dp - rdp).toFixed(1))})</small>` : '')], ['⚔️', 'Dégâts', f1(a.dmg) + dl('dmg')], ['⚡', 'Vitesse', `×${f1(a.spd.toFixed(2))} · ${tempoW(SK[id].tempo)}` + dl('spd')]];
+  let kd = dp, k0 = rdp; if (SK[id].dmg) { try { kd = kitDps(kitWith(b, { id, wq:q, lv }, ref)); k0 = kitDps(b); } catch (_) {} } // le DPS compte TOUTES les armes tenues (deux mains)
+  const rows = [['💥', 'DPS', `<span title="Dégâts moyens par unité de temps de toutes tes armes (les deux mains) si tu la prends, avec tes statistiques (sans les esquives de l’adversaire)">${f1(kd.toFixed(1))}</span>` + (k0 != null && Math.abs(kd - k0) >= 0.05 ? ` <small class="${kd > k0 ? 'up' : 'down'}">(${sg(+(kd - k0).toFixed(1))})</small>` : '')], ['⚔️', 'Dégâts', f1(a.dmg) + dl('dmg')], ['⚡', 'Vitesse', `×${f1(a.spd.toFixed(2))} · ${tempoW(SK[id].tempo)}` + dl('spd')]];
   if (lite) return `<span class="wst">${rows.slice(1).map(x => `<span class="wr"><span class="wi" aria-hidden="true">${x[0]}</span><span class="wl">${x[1]}</span><b>${x[2]}</b></span>`).join('')}</span>`;
   for (const [k, ic, n] of [['crit', '🎯', 'Critiques'], ['parry', '🛡️', 'Parade'], ['acc', '👁️', 'Précision']]) if (a[k] || (r && r[k])) rows.push([ic, n, `${a[k] ? '+' : ''}${a[k]} %` + dl(k, ' %')]);
-  rows.push(['📏', 'Portée', RGN[a.rg] + (r && a.rg !== r.rg ? ` <small class="${a.rg > r.rg ? 'up' : 'down'}">(${a.rg > r.rg ? 'plus longue' : 'plus courte'})</small>` : '')], ['✋', 'Prise', a.hands === 2 ? '2 mains' : '1 main']);
+  rows.push(['📏', 'Portée', RGN[a.rg] + (r && a.rg !== r.rg ? ` <small class="${a.rg > r.rg ? 'up' : 'down'}">(${a.rg > r.rg ? 'plus longue' : 'plus courte'})</small>` : '')], ['✋', 'Prise', a.hands === 2 ? `2 mains · un seul coup, <b>×${String(W2K).replace('.', ',')}</b> plus fort` : '1 main · avec une 2e arme, les deux frappent']);
   const v = SK[id], sp = []; if (v.stun) sp.push(`étourdit ${Math.round(v.stun*100)} %`); if (v.pierce) sp.push('coups imparables');
   if (sp.length) rows.push(['✨', 'Effet', sp.join(', ')]);
   return `<span class="wst">${rows.map(x => `<span class="wr"><span class="wi" aria-hidden="true">${x[0]}</span><span class="wl">${x[1]}</span><b>${x[2]}</b></span>`).join('')}</span>`;
@@ -10453,7 +10515,7 @@ function cardEffect(b, o){
   if (o.t === 'up' && isWpn(o.id) && SK[o.id]) { // amélioration d'arme : DPS et bonus de dégâts avant → après
     const sto = o.st ? stoOf(b, o.id) : null, q = o.q || 0, l0 = o.from || (sto ? sto.lv || 1 : lvOf(b, o.id)), f1 = x => String(+x.toFixed(1)).replace('.', ',');
     const c0 = Object.assign({}, b, { sk:b.sk.includes(o.id) ? b.sk : b.sk.concat(o.id), wq:Object.assign({}, b.wq, { [o.id]:q }), lv:Object.assign({}, b.lv, { [o.id]:l0 }) }), c1 = Object.assign({}, c0, { lv:Object.assign({}, c0.lv, { [o.id]:o.to }) });
-    const d0 = wDps(b, o.id, q, l0), d1 = wDps(b, o.id, q, o.to), g0 = wDmg(c0, o.id), g1 = wDmg(c1, o.id), row = (ic, n, a, z) => `<span class="wr"><span class="wi" aria-hidden="true">${ic}</span><span class="wl">${n}</span><b>${f1(a)} → <span class="${z > a ? 'up' : 'down'}">${f1(z)}</span></b></span>`;
+    const kd = lv => { if (b.sk.includes(o.id)) { try { return kitDps(kitWith(b, { id:o.id, wq:q, lv })); } catch (_) {} } return wDps(b, o.id, q, lv); }, d0 = kd(l0), d1 = kd(o.to), g0 = wDmg(c0, o.id), g1 = wDmg(c1, o.id), row = (ic, n, a, z) => `<span class="wr"><span class="wi" aria-hidden="true">${ic}</span><span class="wl">${n}</span><b>${f1(a)} → <span class="${z > a ? 'up' : 'down'}">${f1(z)}</span></b></span>`;
     return `<span class="wst">${row('💥', 'DPS', d0, d1)}${row('⚔️', 'Bonus de dégâts', g0, g1)}</span>`;
   }
   if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wCardSheet(b, o, (b.lvl || 1) <= 5); }
@@ -10710,7 +10772,7 @@ async function chooseOffer(i){
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
   special = null; tab = 'combat'; idle(); refresh();
-  const s2 = fs[0]; s2.weapon = bestW(b);
+  const s2 = fs[0]; setKit(s2, b);
   const cb = o.t === 'sk' ? comboFor(b, o.id) : [];
   const ci = cardInfo(o);
   banner(cb.length ? cb[0].n + ' !' : ci.n, cb.length ? '#f2b33d' : ci.r >= 1 ? RAR[ci.r].c : '#fff1d6');
