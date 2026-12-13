@@ -1285,6 +1285,38 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .fbadge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff1d6;color:#7a2a0a;font-size:13px;font-weight:900;line-height:1.4;text-align:center;vertical-align:1px}.fbl b{color:var(--gold)}
 .cbf+.lvic{justify-content:center}.lvic .cgp,.lvic .cgp:first-child{justify-content:center;padding:5px 7px;border-left:0;border-radius:14px;background:rgba(0,0,0,.2)}
 @media (pointer:coarse){.badge::after{content:"";position:absolute;inset:-6px}.tic{position:relative}.tic::after{content:"";position:absolute;inset:-4px}.fhx,.rcm,.rcm,.seg button,.rsrt button,.go.tgo{min-height:44px!important}.rcm{min-width:56px}}
+
+/* ===== Lots 2-3 : lignes compactes râtelier / Chenil, bande d'en-tête de la fiche, stats sobres ===== */
+.wl2{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;min-height:56px;margin:6px 0;padding:6px 8px 6px 9px;border:1px solid color-mix(in srgb,var(--rc) 40%,transparent);border-left:4px solid var(--rc);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,transparent),rgba(0,0,0,.2))}
+.wl2.best{box-shadow:0 0 0 1px #3d8a55,0 0 10px rgba(61,220,132,.18)}
+.wl2i{font-size:24px;line-height:1;text-align:center}
+.wl2m{min-width:0;display:flex;flex-direction:column;gap:1px}.wl2n{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}.wl2n b{font-size:15px;line-height:1.2;overflow-wrap:break-word}
+.wl2s{font-size:12px;color:var(--dim);line-height:1.3}.wl2s b{font-weight:900}
+.wl2t{font-size:12px;line-height:1.3;color:#e0b46a}.wl2t b{color:var(--ink)}.wl2t .wreq{font-size:12px}
+.wl2d{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:46px;line-height:1.1}
+.wl2v{display:inline-flex;align-items:baseline;gap:3px}.wl2v b{font:900 19px/1 Nunito,sans-serif;color:#fff3d6;font-variant-numeric:tabular-nums}.wl2v small{font:800 10px/1 Nunito,sans-serif;color:var(--dim);letter-spacing:.05em}
+.wdl{font-style:normal;font:900 12px/1.3 Nunito,sans-serif;margin-top:2px;padding:0 6px;border-radius:99px;white-space:nowrap}.wdl.up{color:#7dff9a;background:rgba(43,138,62,.2)}.wdl.dn{color:#ff9a8a;background:rgba(184,58,46,.2)}.wdl.eq{color:var(--dim)}
+.wl2a{display:flex;align-items:center}.wl2b{min-height:40px;min-width:64px;padding:0 10px;font-size:13.5px;font-weight:800;border-radius:10px}
+.wl2x{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}.wl2x .btn-src{flex:1 1 auto}
+.ov:has(.wlb){padding:4px}.ovc:has(.wlb){padding:12px 8px}.sdet summary::after{content:'▾';margin-left:6px;font-size:12px}.sdet[open] summary::after{content:'▴'}.gsall summary::after{content:'▾';margin-left:6px;font-size:11px}.gsall[open] summary::after{content:'▴'}.wl2lg{margin:0 0 2px}.box.wlb{padding:10px 8px}.box.wlb>h3,.box.wlb>.wl2lg,.box.wlb>p{padding:0 4px}.wl2{margin:6px 0}
+@media(max-width:360px){.wl2{grid-template-columns:26px minmax(0,1fr) auto auto;gap:2px 6px;padding:6px 6px 6px 7px}.wl2i{font-size:21px}.wl2n b{font-size:14px}.wl2v b{font-size:17px}.wl2b{min-width:58px;padding:0 7px;font-size:13px}}
+
+.fband{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:linear-gradient(110deg,rgba(242,179,61,.16),rgba(0,0,0,.22) 70%)}
+.fbp{display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid var(--line)}.fbi{font-size:28px;line-height:1;filter:drop-shadow(0 0 8px rgba(242,179,61,.5))}
+.fbt{display:flex;flex-direction:column;line-height:1}.fbt b{font:400 38px/1 "Luckiest Guy",Impact,sans-serif;color:#ffd978;letter-spacing:.01em;text-shadow:0 2px 0 #5a3a08}.fbt small{font:800 10.5px/1.2 Nunito,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.fbr{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:13.5px}.fbl{font-weight:800;color:var(--gold)}.fbs{line-height:1.35}.fbr .ffl{margin-top:2px}
+.fband .fovr{grid-column:1 / -1}
+.sxg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sxt{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px 5px;border-radius:12px;border:1px solid var(--line);border-top:3px solid var(--sc);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 10%,transparent),rgba(0,0,0,.2))}
+.sxn{font:800 11px/1.2 Nunito,sans-serif;color:var(--dim);white-space:nowrap}.sxv{font:900 24px/1.1 Nunito,sans-serif;color:#fff3d6;font-variant-numeric:tabular-nums}.sxb{font:800 11.5px/1.2 Nunito,sans-serif;color:var(--dim);min-height:14px}.sxb.up{color:#7dff9a}.sxb.dn{color:#ff9a8a}
+.sdet{margin:6px 0 0}.sdet summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:800;font-size:13.5px;color:var(--dim)}.sdr{display:flex;flex-direction:column;gap:0;padding:5px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
+.fdef{margin:8px 0}.fdef .ghost{width:100%}
+.gst li.nx{opacity:.85}.gst li.nx .gsn{border-style:dashed}.gsm{font-style:normal;font-size:11.5px;font-weight:800;color:var(--gold);align-self:center;margin-left:2px}
+.gsall{margin-top:4px}.gsall summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12.5px;font-weight:800;color:var(--dim)}.gsall .gst{padding:2px 0 4px}
+.p3role{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:1px 10px;border-radius:99px;font:900 11.5px/1.5 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 16%,#0008);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+@media(max-width:360px){.fbt b{font-size:34px}.fbp{padding-right:9px;gap:6px}.fband{gap:4px 9px;padding:9px 10px}.sxv{font-size:21px}.sxn{font-size:10.5px}.sxn span{display:none}}
+@media(max-width:899px) and (orientation:portrait){body.fich .stage{height:clamp(190px,44vw,29svh)}body.fich .pwrb{display:none}}
+.lts i.dpsc b{font-weight:900;color:#fff3d6}.lts i.wdl{margin-top:0;border:0}
 </style>
 </head>
 <body>
@@ -1292,7 +1324,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.343</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.344</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1797,7 +1829,7 @@ function equipHtml(b){
     h += two ? sq('h:0', 'Deux mains', two, true) : sq('h:0', 'Main gauche', hi[0]) + sq('h:1', 'Main droite', hi[1]); }
   for (let i = 0; i < cap; i++) h += sq('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i]);
   const gs = Object.keys(GSLOT).map(k => { const it = b.gear && b.gear[k], rc = raceOf(b), lab = gtName(gtype(k), rc) + (/\d$/.test(k) ? ' ' + k.slice(-1) : ''); return `<button type="button" class="eqs${it ? '' : ' empty'}" data-eq="g:${k}" style="${it && !gearOk(b, it) ? 'opacity:.55' : ''}" aria-label="${lab} : ${it ? esc(gearName(it, rc)) : 'vide'}"><span class="eql">${lab}</span><span class="eqi" aria-hidden="true">${it ? GSLOT[k][1] : '＋'}</span><span class="eqn"${it ? ` style="color:${GRAR[gQ(it)].c}"` : ''}>${it ? esc(gearName(it, rc)) : 'vide'}</span>${it ? `<span class="eqv">${gearOk(b, it) ? 'niv. ' + gearLv(it) : '🔒 niv. ' + (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2)) + ' requis'}</span>` : ''}</button>`; }).join('');
-  h += gs; for (const g of gearSets(b)) h += `<span class="small" style="flex-basis:100%;color:#3ddc84">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}</span>`;
+  h += gs; for (const g of gearSets(b)) h += `<span class="small" style="flex-basis:100%;color:#3ddc84">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${GST[g.tier] ? ` <span class="dim">· à ${GST[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`;
   const nstore = ar.length + kn.length + gearStash().length;
   return `<div class="eqbox" id="eqbox"><div class="eqrow">${h}</div><p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p><button type="button" class="btn-src ltbtn" data-loot="1"${lootCnt(b) ? ' style="border-color:#5fb0ff;color:#cfe6ff"' : ''}>🎒 Butin à trier · ${lootCnt(b)}</button></div>`;
 }
@@ -1831,19 +1863,46 @@ function petTree(b, id, back, sel){
   ovc.querySelector('#ptback').addEventListener('click', () => back ? back() : closeOv());
   ovc.querySelectorAll('[data-ptsel]').forEach(el => { const go = () => petTree(b, id, back, el.dataset.ptsel); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
 }
+// DPS d'une arme rangée (entrée du râtelier) pour ce cogneur : niveau, évolution et jet compris
+function wDpsX(b, x){ const c = Object.assign({}, b); for (const f of WARF) if (x[f] !== undefined) c[f] = Object.assign({}, b[f], { [x.id]:x[f] }); return wDps(c, x.id, x.wq || 0, x.lv || 1); }
+// DPS d'un familier (actif, ou rangé au Chenil : x) pour ce cogneur
+function petDpsOf(b, id, x, out){ let c = b, L = lvOf(b, id);
+  if (x) { L = x.lv || 1; c = Object.assign({}, b, { sk:b.sk.filter(k => k !== out).concat(id) }); for (const [f, v] of [['lv', x.lv], ['pevo', x.pevo], ['pimb', x.pimb], ['pq', x.pq], ['wp', x.pu], ['pfu', x.pfu]]) if (v !== undefined) c[f] = Object.assign({}, b[f], { [id]:v }); }
+  const q = petStats(c, id, L); return q.dmg/(10/(q.spd + 3)); }
+// ligne compacte d'un objet (~56 px) : icône, nom + pastille de niveau, rareté en couleur, DPS en gras, écart (▲ / ▼) avec ce qu'il remplace, bouton
+const dlt = d => Math.abs(d) < 0.5 ? '<i class="wdl eq">＝</i>' : `<i class="wdl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${Math.round(Math.abs(d))}</i>`;
+function wlRow(o){ const d = o.ref != null && o.dps != null ? o.dps - o.ref : null;
+  return `<div class="wl2${o.best ? ' best' : ''}" style="--rc:${o.col}"><span class="wl2i" aria-hidden="true">${o.ic}</span>
+    <div class="wl2m"><span class="wl2n"><b>${esc(o.n)}</b>${o.lv || ''}</span><span class="wl2s"><b style="color:${o.col}">${esc(o.rn)}</b>${o.meta ? ` · ${o.meta}` : ''}</span>${o.note ? `<span class="wl2t">${o.note}</span>` : ''}</div>
+    <div class="wl2d">${o.dps != null ? `<span class="wl2v"><b>${Math.round(o.dps)}</b><small>DPS</small></span>` : ''}${d != null ? dlt(d) : ''}</div><div class="wl2a">${o.act || ''}</div></div>`; }
 function equipOpen(b, key){
   if (key.startsWith('g:')) return gearOpen(b, key.slice(2));
   const [k, n] = key.split(':'), i = +n, hand = k === 'h', hi = weaponsEq(b), ps = petsOf(b);
   const cur = hand ? hi[i] : ps[i], lst = hand ? (b.ar || []) : (b.kn || []);
   const title = hand ? (hi.some(x => handsOf(x) === 2) ? 'Deux mains' : i ? 'Main droite' : 'Main gauche') : 'Familier';
-  const row = (id, lv, q, act, jr) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '•'}</span><b>${esc(SK[id].n)}</b>${lv}<span class="dim small">${!hand && q >= 0 ? ' · ' + RAR[q].n + ' · ×' + String(PQM[q]).replace('.', ',') : ''}${hand ? ' · ' + esc((RAR[q || 0] || RAR[0]).n) + '' + ' · ' + (handsOf(id) > 1 ? '2 mains' : '1 main') + ' · 💥 ' + String(Math.round(wDps(b, id, q || 0, lv))) + ' DPS' : ''}</span>${act}</div>`;
-  const note = x => { if (!hand) return ''; const need = handsOf(x.id), rest = hi.filter(w => w !== cur), left = rest.reduce((a, w) => a + handsOf(w), 0); return need + left > 2 ? ` <span class="small dim">(${rest.map(w => esc(SK[w].n)).join(', ')} part aussi au râtelier)</span>` : ''; };
-  const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => wDm(q.e.id, q.e.q, q.e.r) - wDm(p.e.id, p.e.q, p.e.r)) : [];
-  const bankBox = `<div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i }) => { const RR = RAR[e.q], fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e); return `<div class="wbk" style="--rc:${RR.c}"><span class="wbi" aria-hidden="true">${ICO[e.id] || '🗡️'}</span><div class="wbm"><b>${esc(SK[e.id].n)}</b><span class="dim small">${lvBs(e)} <b style="color:${RR.c};white-space:nowrap">${esc(RR.n)}</b> · ${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</span>${wJetBar(e.r)}${wReqTag(b, e)}</div><button type="button" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button></div>`; }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau, son jet et ses évolutions.</p></div>`;
+  // lignes compactes : nom, rareté en couleur, DPS en gras, écart avec ce que l'objet remplace (▲ / ▼), bouton ; triées par DPS
+  const dpsOf = id => hand ? (SK[id].dmg ? wDps(b, id, wq(b, id), lvOf(b, id)) : null) : petDpsOf(b, id);
+  const dpsX = x => hand ? (SK[x.id].dmg ? wDpsX(b, x) : null) : petDpsOf(b, x.id, x, cur);
+  const mean = a => { const v = a.filter(n => n != null && isFinite(n)); return v.length ? v.reduce((t, n) => t + n, 0)/v.length : null; };
+  const repl = x => { const rest = hi.filter(w => w !== cur), need = handsOf(x.id); let used = rest.reduce((t, w) => t + handsOf(w), 0); const ex = []; for (const w of rest) if (used + need > 2) { ex.push(w); used -= handsOf(w); } return (cur ? [cur] : []).concat(ex); };
+  const refFor = x => { if (!hand) return cur ? dpsOf(cur) : null; const g = repl(x); return mean((g.length ? g : hi).map(dpsOf)); };
+  const mk = (id, lvHtml, q, pevo, dps, ref, act, extra) => { const R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0];
+    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? SK[id].n.replace(' (2)', '') : petName(id, pevo), col:R.c, rn:R.n, lv:lvHtml,
+      meta:hand ? (handsOf(id) > 1 ? '2 mains' : '') : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQM[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
+  const nmW = w => esc(SK[w].n.replace(' (2)', ''));
+  const lstRows = lst.map((x, j) => ({ x, j, d:dpsX(x) })).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d));
+  const listHtml = lstRows.map(({ x, j, d }, n) => { const g = hand ? repl(x) : [], ref = refFor(x), ex = g.length > (cur ? 1 : 0);
+    return mk(x.id, lvBs(x), hand ? x.wq || 0 : (x.pq != null ? x.pq : -1), x.pevo, d, ref, `<button type="button" class="wl2b" data-eqs="${j}">Équiper</button>`,
+      { best:n === 0 && d != null && ref != null && d - ref >= 1, note:ex ? `Remplace <b>${g.map(nmW).join('</b> et <b>')}</b>` : '' }); }).join('');
+  const bankList = hand && !cur ? wch(b).map((e, i) => ({ e, i, d:SK[e.id].dmg ? wDps(b, e.id, e.q, e.lv || 1) : null })).filter(x => !SK[x.e.id].evo && okRace(raceOf(b), x.e.id)).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d)) : [];
+  const bankRef = hand ? mean(hi.map(dpsOf)) : null;
+  const bankBox = `<div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre d’armes <span class="dim small">${bankList.length}</span> <button type="button" id="eqchest" class="btn-src" style="float:right">📦 Gérer ${wch(b).length}/${WCAP}${wpd(b).length ? ' ⏳' + wpd(b).length : ''}</button></h3>${bankList.map(({ e, i, d }, n) => { const fit = handsUsed(b) + handsOf(e.id) <= 2 && b.lvl >= wReq(e), tag = wReqTag(b, e);
+    return mk(e.id, lvBs(e), e.q, null, d, bankRef, `<button type="button" class="wl2b" data-eqb="${i}"${fit ? '' : ' disabled title="Mains pleines ou niveau insuffisant"'}>Équiper</button>`, { best:n === 0 && d != null && bankRef != null && d - bankRef >= 1, note:tag || (fit ? '' : 'Mains pleines') }); }).join('') || '<p class="small dim" style="margin:0">Aucune arme au coffre.</p>'}<p class="small dim" style="margin:6px 0 0">Tu peux porter deux armes du même type : la seconde est un exemplaire à part, avec son niveau et ses évolutions.</p></div>`;
+  const legend = lst.length && lstRows.some(r => r.d != null) ? `<p class="small dim wl2lg">Triées par DPS${cur ? ` · ▲ ▼ : écart avec ${hand ? nmW(cur) : esc(petName(cur, b.pevo && b.pevo[cur]))}` : ''}</p>` : '';
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${hand ? '🗡️' : '🐾'} ${esc(title)}</h2></div>
     ${hand && wUpgrades(b).length ? `<button type="button" id="equpg" class="btn-src" style="width:100%;margin-top:10px;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? row(cur, lvB(b, cur), hand ? wq(b, cur) : pqOf(b, cur), '<button type="button" id="equn">Ranger (laisser vide)</button>' + (hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : '') + (!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''), hand ? wrOf(b, cur) : null) : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${lst.map((x, j) => row(x.id, lvBs(x), hand ? x.wq : (x.pq != null ? x.pq : -1), `<button type="button" data-eqs="${j}">${cur ? 'Échanger' : 'Équiper'}</button>`, hand ? (Number.isFinite(x.wr) ? x.wr : 0.5) : null) + note(x)).join('') || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
+    <div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? mk(cur, lvB(b, cur), hand ? wq(b, cur) : pqOf(b, cur), b.pevo && b.pevo[cur], dpsOf(cur), null, '<button type="button" class="wl2b" id="equn">Ranger</button>') + ((hand && SK[cur].dmg) || (!hand && petForms(cur)) ? `<div class="wl2x">${hand && SK[cur].dmg ? '<button type="button" id="eqsrc" class="btn-src">🧬 Source & évolutions</button>' : ''}${!hand && petForms(cur) ? '<button type="button" id="eqpt" class="btn-src">🧬 Arbre d’évolution</button>' : ''}</div>` : '') : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box wlb" style="margin-top:10px"><h3 style="margin:0 0 4px">${hand ? 'Au râtelier' : 'Au Chenil'} <span class="dim small">${lst.length}</span></h3>${legend}${listHtml || `<p class="small dim" style="margin:0">${hand ? 'Rien en réserve. Une arme remplacée par une récompense arrive ici.' : 'Aucun familier en réserve.'}</p>`}</div>${hand && !cur ? bankBox : ''}`, { esc:() => closeOv() });
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const eug = ovc.querySelector('#equpg'); if (eug) eug.addEventListener('click', () => upgOpen(b, () => equipOpen(b, key)));
@@ -2913,8 +2972,9 @@ const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= GS
 const gearTxt = it => { const g = gearStats(it); return Object.keys(g).map(k => `+${g[k]} ${GKEY[k]}`).join(', '); };
 const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
 const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#5aa9ff', arc:'#c28bff' };
-function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty];
-  return `<div class="gset" style="--gc:${c}"><div class="gsh"><b>🛡️ Panoplie ${esc(G.n)}</b><span class="gsy">${GSTYN[G.sty]}</span></div><ul class="gst">${G.b.map((o, q) => `<li class="${n >= GST[q] ? 'on' : ''}"><span class="gsn">${GST[q]}</span><span class="gsx">${gsTxt(o).split(', ').map(t => `<i>${t}</i>`).join('')}</span></li>`).join('')}</ul></div>`; }
+function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty], t = GST.filter(x => n >= x).length;
+  const li = q => `<li class="${n >= GST[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${GST[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && n < GST[q] ? `<em class="gsm">encore ${GST[q] - n}</em>` : ''}</span></li>`;
+  return `<div class="gset" style="--gc:${c}"><div class="gsh"><b>🛡️ Panoplie ${esc(G.n)}</b><span class="gsy">${GSTYN[G.sty]}</span></div><ul class="gst">${[t - 1, t].filter(q => q >= 0 && q < G.b.length).map(li).join('')}</ul><details class="gsall"><summary>Tous les paliers</summary><ul class="gst">${G.b.map((o, q) => li(q)).join('')}</ul></details></div>`; }
 // butin : une pièce de temps en temps après une victoire, niveau de l'adversaire, rareté qui monte avec le niveau ; elle rejoint le coffre commun de l'écurie
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
@@ -3067,8 +3127,9 @@ const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' 
 // départ du cogneur (retraite) : son bac rejoint les coffres, rien ne se perd
 function lootRetire(b){ for (const d of (b.lt || [])) { if (d.t === 'w') (st.wpn ||= []).push(d.e); else if (d.t === 'g') (st.gear ||= []).push(d.it); } delete b.lt; }
 function lootStatChips(b, d){
-  if (d.t === 'w') { const e = d.e, v = SK[e.id], cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), n = wDps(b, e.id, e.q, 1), o = cw ? wDps(b, cw, wq(b, cw), lvOf(b, cw)) : null, ex = wBon(b, e.id);
-    return `<span class="lts"><i class="${o == null ? '' : n > o ? 'up' : n < o ? 'dn' : ''}">💥 ${o == null ? '' : Math.round(o) + ' → '}${Math.round(n)} DPS</i><i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
+  if (d.t === 'w') { const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)), n = SK[e.id].dmg ? wDps(b, e.id, e.q, 1) : null, ex = wBon(b, e.id);
+    const out = cw || (!lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null), o = out && SK[out].dmg ? wDps(b, out, wq(b, out), lvOf(b, out)) : null; // même écart ▲ / ▼ que le râtelier : ce qu'elle remplace
+    return `<span class="lts">${n != null ? `<i class="dpsc">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}` : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
   const k = lootSlot(b, d.it), cur = (b.gear || {})[k], a = cur ? gearStats(cur) : {}, c = gearStats(d.it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])];
   return `<span class="lts">${ks.map(q => { const x = (c[q] || 0) - (a[q] || 0); return `<i class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${x} ${GKEY[q]}</i>`; }).join('')}</span>`;
 }
@@ -6901,7 +6962,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.343', b:'12/12 23:57' };
+const APP_VER = { v:'v1.344', b:'13/12 00:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7454,8 +7515,8 @@ function combatHtml(){
   const mid = `    ${b.streak === RETN - 1 && retZ(b) ? `<div class="warn">Encore une défaite et <strong>${esc(b.name)}</strong> part à la retraite. Choisis bien ton adversaire.</div>` : ''}
     ${b.pending ? `<button class="go" type="button" id="lvl">Niveau ${b.lvl} : choisir ma carte</button>` : lastHtml(b)}
     ${nx >= 0 && (busy || st.test) ? `<button class="go" type="button" id="playnext" data-nx="${nx}">Jouer avec ${esc(st.roster[nx].name)} (⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])}) →</button>` : ''}`;
-  const apOn = can && unl('auto5') && !tutoOn() && b.fights > 1 && !apBlocked(b), apmN = (st.apMode || 'xp') === 'safe' ? 'Prudent' : 'Rentable', QP = qParts();
-  const ctlH = `<div class="arow">${apOn ? `<button type="button" class="ghost" id="apgo" aria-label="Jouer les ${b.fights} jetons">⚡ ${b.fights} jetons</button>` : ''}${QP.btn}</div>${apOn ? `<button type="button" class="modeln" id="apmode" aria-expanded="${modeOpen}" aria-controls="apmodes">Mode : ${apmN} <span aria-hidden="true">›</span></button><span class="seg apm" id="apmodes" role="group" aria-label="Choix des adversaires"${modeOpen ? '' : ' hidden'}>${[['safe', 'Prudent', 'Toujours le combat le plus facile', 'le plus facile'], ['xp', 'Rentable', 'Le meilleur gain d’XP, sans prendre de combat trop risqué', 'plus d’XP']].map(([k, n, t, u]) => `<button type="button" data-apm="${k}" aria-pressed="${(st.apMode || 'xp') === k}" title="${t}">${n}<small>${u}</small></button>`).join('')}</span>` : ''}${QP.body}`;
+  const apOn = can && unl('auto5') && !tutoOn() && b.fights > 1 && !apBlocked(b), apmN = (st.apMode || 'xp') === 'safe' ? 'Prudent' : 'Rentable';
+  const ctlH = `${apOn ? `<div class="arow"><button type="button" class="ghost" id="apgo" aria-label="Jouer les ${b.fights} jetons">⚡ ${b.fights} jetons</button></div>` : ''}${apOn ? `<button type="button" class="modeln" id="apmode" aria-expanded="${modeOpen}" aria-controls="apmodes">Mode : ${apmN} <span aria-hidden="true">›</span></button><span class="seg apm" id="apmodes" role="group" aria-label="Choix des adversaires"${modeOpen ? '' : ' hidden'}>${[['safe', 'Prudent', 'Toujours le combat le plus facile', 'le plus facile'], ['xp', 'Rentable', 'Le meilleur gain d’XP, sans prendre de combat trop risqué', 'plus d’XP']].map(([k, n, t, u]) => `<button type="button" data-apm="${k}" aria-pressed="${(st.apMode || 'xp') === k}" title="${t}">${n}<small>${u}</small></button>`).join('')}</span>` : ''}`;
   const sheet = true;
   const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">1ʳᵉ victoire : XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
@@ -7482,17 +7543,17 @@ function combatHtml(){
   const coach = coachHtml('combat');
   return `${tourBox()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}${ficheHtml()}`;
 }
-const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b', mag:'#b57bff' }, SMAX = { hp:160, str:20, agi:20, spd:20, mag:20 };
-function statRows(b, detail){
-  const P = statParts(b);
-  return ['hp','str','agi','spd','mag'].map(k => {
-    const x = P[k], bonus = x.total - x.base, m = SMAX[k];
-    const wb = clamp(Math.min(x.base, x.total)/m*100, 3, 100), wx = bonus > 0 ? clamp(bonus/m*100, 0, 100 - wb) : 0;
-    const bar = `<div class="meter"><i style="width:${wb}%;background:${SCOL[k]};display:inline-block"></i>${wx ? `<i class="bon" style="width:${wx}%;background:${SCOL[k]};display:inline-block"></i>` : ''}</div>`;
-    const num = `<span class="num">${x.total}${bonus && detail !== 'lite' ? ` <span class="sb ${bonus > 0 ? 'up' : 'down'}">${x.base}${bonus > 0 ? '+' : '−'}${Math.abs(bonus)}</span>` : ''}</span>`;
-    const note = '';
-    return `<span>${STATN[k]}</span>${bar}${num}${note}`;
-  }).join('');
+const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b', mag:'#b57bff' }, SICO = { hp:'❤️', str:'💪', agi:'🎯', spd:'👟', mag:'✨' };
+// Statistiques : la valeur en grand (+ le bonus), et le détail replié (base + chaque source de bonus), au lieu de jauges toutes pleines
+const statSrc = id => id === 'g:set' ? 'Panoplies' : String(id).startsWith('g:') ? 'Équipement' : RACES[id] ? 'Race ' + RACES[id].n.toLowerCase() : SK[id] ? SK[id].n : String(id);
+function statTiles(b, detail){
+  const P = statParts(b), K = ['hp', 'str', 'agi', 'spd', 'mag'];
+  const tiles = K.map(k => { const x = P[k], bn = x.total - x.base;
+    return `<div class="sxt" style="--sc:${SCOL[k]}" role="listitem"><span class="sxn"><span aria-hidden="true">${SICO[k]}</span> ${STATN[k]}</span><b class="sxv">${x.total}</b><small class="sxb ${bn > 0 ? 'up' : bn < 0 ? 'dn' : ''}">${bn ? `${bn > 0 ? '+' : '−'}${Math.abs(bn)}` : '&nbsp;'}</small></div>`; }).join('');
+  const rows = K.map(k => { const x = P[k], by = {}; for (const q of x.parts) by[statSrc(q.id)] = (by[statSrc(q.id)] || 0) + q.v;
+    const src = Object.keys(by).filter(n => by[n]).sort((m, n) => Math.abs(by[n]) - Math.abs(by[m]));
+    return `<div class="sdr"><b style="color:${SCOL[k]}">${STATN[k]} ${x.total}</b><span class="dim">base ${x.base}${src.length ? ' · ' + src.map(n => `${esc(n)} <span class="${by[n] > 0 ? 'win' : 'loss'}">${by[n] > 0 ? '+' : '−'}${Math.abs(by[n])}</span>`).join(' · ') : ''}</span></div>`; }).join('');
+  return `<div class="sxg" role="list" aria-label="Statistiques">${tiles}</div>${detail ? `<details class="sdet"><summary>Détail des statistiques</summary>${rows}</details>` : ''}`;
 }
 // Effets en combat qui ne passent pas par les statistiques
 function combatHtml2(b){
@@ -7675,7 +7736,11 @@ function formDots(b){
   return `<span class="ffrm" role="img" aria-label="${r.length ? `Derniers combats : ${w} victoire${w > 1 ? 's' : ''} sur les ${r.length} derniers combats` : 'Pas encore de forme'}">${sl.map(c => `<i class="${c === 'V' ? 'w' : c ? 'l' : 'e'}"></i>`).join('')}</span>`;
 }
 function statusHtml(b){
-  return `<div class="fst">${b.rc ? `<div class="small" style="margin-bottom:4px">${rcTag(b)} Vie n°${b.rc + 1} · réincarné${gx(b, '', 'e')} ${b.rc} fois</div>` : ''}<div class="fpwr"><span class="fpot" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires.">⚡ Puissance <b>${powerShown(b)}</b></span><span class="ffl">Derniers combats ${formDots(b)}</span></div>${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
+  const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `<b class="win">${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée</b>` : b.streak ? `<b class="loss">${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée</b>` : '', rc = raceOf(b);
+  const l1 = [b.rc ? `${rcTag(b)} Vie n°${b.rc + 1}` : '', b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : '', troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''].filter(Boolean).join(' · ');
+  return `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b>${powerShown(b)}</b><small>Puissance</small></span></div>
+    <div class="fbr">${l1 ? `<span class="fbl">${l1}</span>` : ''}<span class="fbs">${n ? `<b class="win">${b.w}</b> V · <b class="loss">${b.l}</b> D · <b>${pct} %</b>` : 'Pas encore de combat'}</span><span class="fbs dim">${rc !== 'humain' ? RACES[rc].i + ' ' + RACES[rc].n + ' · ' : ''}${styleOf(b)}${ser || b.bws ? ' · ' + [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : ''}</span><span class="ffl">${formDots(b)}</span></div>
+    ${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
 function recordCompact(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
@@ -7692,12 +7757,10 @@ function ficheHtml(){
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
     ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
-    ${b.heir || troTxt(b) ? `<p class="small dim">${b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : ''}${b.heir && troTxt(b) ? ' · ' : ''}${troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''}</p>` : ''}
     ${`
     ${statusHtml(b)}
-    ${(() => { const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée` : b.streak ? `${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée` : '';
-      return `<p class="small dim fl1">${n ? `${b.w} V · ${b.l} D · ${pct} %` : 'Pas encore de combat'} · ${raceOf(b) !== 'humain' ? RACES[raceOf(b)].i + ' ' + RACES[raceOf(b)].n + ' · ' : ''}${styleOf(b)}</p>${n && (ser || b.bws) ? `<p class="small dim fl1">${[ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ')}</p>` : ''}`; })()}
-    <div class="stats">${statRows(b, 'lite')}</div>
+    ${statTiles(b, true)}
+    ${(() => { const QP = qParts(); return `<div class="fdef">${QP.btn}</div>${QP.body}`; })()}
     ${equipHtml(b)}
 `}
     ${`
@@ -7905,7 +7968,7 @@ function bindSide(R = bodyEl){
   R.querySelectorAll('[data-tuto]').forEach(btn => btn.addEventListener('click', () => { if (btn.dataset.tuto === 'skip') st.tuto = 'done'; else tutoStep(3, 4); save(); renderSide(); }));
   R.querySelectorAll('[data-apm]').forEach(btn => btn.addEventListener('click', () => { st.apMode = btn.dataset.apm; modeOpen = false; save(); renderSide(); const m = document.getElementById('apmode'); if (m) m.focus({ preventScroll:true }); }));
   on('#apmode', () => { modeOpen = !modeOpen; renderSide(); const m = document.getElementById('apmode'); if (m) m.focus({ preventScroll:true }); });
-  on('#qtog', () => { qOpen = !qOpen; renderSide(); const m = document.getElementById('qtog'); if (m) m.focus({ preventScroll:true }); });
+  on('#qtog', () => { qOpen = !qOpen; const y = bodyEl.scrollTop; renderSide(); bodyEl.scrollTop = y; const m = document.getElementById('qtog'); if (m) m.focus({ preventScroll:true }); });
   { const ap = R.querySelector('#apgo'); if (ap) ap.addEventListener('click', () => { foesOpen = false; document.body.classList.remove('foes'); playAll([me()]); }); }
   R.querySelectorAll('[data-restplay]').forEach(btn => btn.addEventListener('click', () => { selectSlot(+btn.dataset.restplay); if (me() && me().pending) openLevel(); }));
   R.querySelectorAll('.evban').forEach(btn => btn.addEventListener('click', () => openHome('tours')));
@@ -8034,17 +8097,24 @@ function styleOf(b){
   if (sc[0][1] < 0.5 || sc[0][1] - sc[4][1] < 1) return 'Équilibré';
   return sc[0][1] - sc[1][1] < 0.5 ? `${sc[0][0]} et ${sc[1][0].toLowerCase()}` : sc[0][0];
 }
+// rôle d'une compétence de départ : attaque, défense ou sort (pour choisir en connaissance de cause)
+const DEFRX = /(bloque|bloc\b|esquiv|parade|dégâts (subis|reçus)|−\d+ ?% de dégâts|vie\b|soign|régén|renaît|protège|barrière|armure|riposte|renvoie)/i, BOOSTR = { arcane:2, hercule:0, felin:0, vif:0, colosse:1 };
+function startRole(k){ const v = SK[k], R = [['⚔️', 'Attaque', '#ff8a6a'], ['🛡️', 'Défense', '#7fb0d8'], ['✨', 'Sort', '#c28bff']];
+  if (isWpn(k) && k !== 'bouclier') return R[0]; if (k === 'bouclier') return R[1];
+  if (v.k === 'Sort' || v.k === 'Technique' || isPet(k)) return R[2];
+  if (BOOSTR[k] != null) return R[BOOSTR[k]]; return DEFRX.test(v.d || '') ? R[1] : R[0]; }
 function pickCandidate(C, pk){
   return new Promise(res => {
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
     const card = ({ b, pot }, i) => { const k = topSk(b), rk = rarOf(k), e = eff(b);
+      const ro = startRole(k);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
-        <span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
+        <span class="p3role" style="--c:${ro[2]}"><span aria-hidden="true">${ro[0]}</span> ${ro[1]}</span><span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
         ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     const done = v => { closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; les statistiques viendront ensuite et son matériel viendront des victoires.</p>
+      <p class="small dim" style="margin:-4px 0 6px">Même apparence, même départ : seule la <b>première compétence</b> change. Choisis celle qui te donne envie de construire ton cogneur ; ses statistiques montent seules et son matériel vient des victoires.</p>
       <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
@@ -10115,7 +10185,7 @@ function cardEffect(b, o){
 function lvFiche(b){
   const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${P[k].total}</b>`).join(' · ');
   return `<details class="lvf"><summary><span>Fiche de ${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
-    <div class="lvfb"><div class="stats">${statRows(b, true)}</div>
+    <div class="lvfb">${statTiles(b)}
     <div class="chips">${b.sk.map(id => chip(id, lvOf(b, id), b)).join('')}</div>
     ${activeCombos(b).length ? `<div class="chips">${activeCombos(b).map(x => `<span class="chip combo">Combo : ${esc(x.n)}</span>`).join('')}</div>` : ''}</div></details>`;
 }
