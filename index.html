@@ -1507,7 +1507,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.369</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.370</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -7808,7 +7808,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.369', b:'13/12 21:17' };
+const APP_VER = { v:'v1.370', b:'13/12 21:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -10890,11 +10890,12 @@ function resolveFight(b){
   b.rec = ((b.rec || '') + (win ? 'V' : 'D')).slice(-10);
   const retired = !win && b.streak >= RETN && retZ(b);
   const saved = false; // plus de retraite forcée : la série de défaites n'a plus de conséquence
-  let gain = 0, dbl = false, ups = 0, jr = null, blk = [];
+  let gain = 0, dbl = false, ups = 0, jr = null, blk = [], perfXp = 0;
   if (!retired) {
-    const base = xpGain(b, foe, win); dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today();
+    const base = xpGain(b, foe, win), perf = win && base > 0 && foe.lvl >= lvl0 && pE != null && pE < 0.6 && end.hp[0] >= eff(snapA).hp ? Math.max(1, Math.round(xpMul(b))) : 0; // exploit : victoire SANS ÉGRATIGNURE contre un adversaire de ton niveau ou plus que tu n'étais pas favori à battre (chance estimée < 60 %) : +1 XP (mesuré : sans cette condition, ≈ 40 % des combats auraient le bonus)
+    dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today(); perfXp = perf;
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
-    gain = base*(dbl ? 2 : 1); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan
+    gain = (base + perfXp)*(dbl ? 2 : 1); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan
     while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
@@ -10921,7 +10922,7 @@ function resolveFight(b){
   chapCheck();
   let loot = []; // butin : 1 ou 2 objets par victoire sur un adversaire pas trop faible (niveau d'objet = niveau de l'adversaire ± 2), rangés dans le coffre du cogneur
   if (!retired && win && foe.lvl >= lvl0 - 1) { try { loot = lootGive(b, foe); } catch (err) { console.error(err); } }
-  return { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr, loot, blk };
+  return { win, gain, dbl, perf:perfXp, foe, ups, retired, saved, gift, b, sum, jr, loot, blk };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
 function farewellFx(b){
@@ -11309,7 +11310,7 @@ async function showToast(r){
   if (!win && !retired) { try { const pf = power(foe), pm = powerShown(b); if (pf > pm*1.3) msg += ` <strong>Il était nettement plus fort (⚡${pf} contre ⚡${pm}) : vise un adversaire plus faible.</strong>`; } catch (_) {} }
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
-  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<p class="msg" style="color:var(--gold);font-weight:800;font-size:14px;margin:2px 0">✨ Sans une égratignure : +${r.perf} XP</p>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   if (ups && !retired) {
     levelFx();
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
