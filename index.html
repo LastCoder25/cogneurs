@@ -216,6 +216,7 @@ body.creating .mkrow,.mkrow{flex-direction:row;align-items:stretch;gap:12px;marg
 .sktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
 .sktile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 4px 6px;min-height:0;border-radius:12px;border:2px solid var(--rc);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 18%,#190f0a),#190f0a);font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
 .sktile:hover{transform:translateY(-2px)}
+.sktile.dorm{opacity:.55;filter:grayscale(.55);border-style:dashed}
 .sktile .ski{font-size:26px;line-height:1.1}
 .sktile .skl{font-size:12px;letter-spacing:1px;color:var(--gold);line-height:1}
 .lvb{display:inline-flex;align-items:center;gap:0;flex:none;vertical-align:middle;font:800 11px/1.25 Nunito,sans-serif;white-space:nowrap;color:#e9d8bd;background:rgba(255,255,255,.08);border:1px solid rgba(233,216,189,.35);border-radius:999px;padding:0 7px;letter-spacing:.01em}
@@ -1427,7 +1428,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.365</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.366</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1555,11 +1556,50 @@ const SK = {
   grizzly: { n:'Ours', k:'Animal', w:0.4, c:'#6b4a32', pet:{ hp:80, dmg:12, agi:2, spd:3 }, d:'Un ours énorme : il encaisse tout et frappe comme un mur (80 PV).' },
 };
 Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont pas des compétences
+// ---------- Techniques d'arme (humain) : une famille de techniques par type d'arme ----------
+// Proposées au niveau seulement si le cogneur porte (équipée) une arme de la famille ; actives en combat seulement tant qu'une telle arme est en main (non volée).
+// Même modèle que bond / ombre : rangs 1 à 3 (UPG), blocs de +10 % (DMGSP), XP d'usage (USE_IDS), évolutions (TECHEV : forme 10, affinage 30, élément 50, signature 70, apex 90).
+// ef : effet principal (bleed saignement · pierce ignore la garde · vuln armure fendue · exe exécution · sure imparable · pois poison · stun étourdissement · weak affaiblit · bas coup bas · ghost esquive · thru traverse · knock repousse)
+// fa / fb : les deux formes du rang 1 (dm = dégâts du coup, ef = force de l'effet principal) ; ap : apex (un second coup à moitié de puissance).
+const WTFAM = { epee:'epee', espadon:'epee', d_geolier:'epee', d_lame:'epee', hache:'hache', hallebarde:'hache', d_hache:'hache', arc:'arc', marteau:'marteau', gourdin:'marteau', d_masse:'marteau', dague:'dague', d_jumelles:'dague', lance:'lance', trident:'lance', d_pique:'lance' };
+const WTGEN = { 'Glaive':'epee', 'Poignard':'dague', 'Épieu':'lance', 'Harpon':'lance', 'Masse':'marteau', 'Cognée':'hache' }; // armes générées de l'humain (butin, donjons) : rattachées à leur type d'après leur nom
+const WTFN = { epee:'une épée', hache:'une hache', arc:'un arc', marteau:'un marteau', dague:'une dague', lance:'une lance' }, WTFS = { epee:'épée', hache:'hache', arc:'arc', marteau:'marteau', dague:'dague', lance:'lance' };
+const WTAP = 'Un second coup suit, à moitié de puissance, avec le même effet.';
+const WT = {
+  taillade:{ fam:'epee', n:'Taillade', ico:'🔪', c:'#f0a0a0', w:34, rar:1, u:[1.1, 1.3, 1.5], ef:'bleed', d:'Large entaille : le coup fait saigner l’adversaire pendant 3 tours.', lv:'saignement',
+    fa:{ n:'profonde', t:'Le saignement est 70 % plus fort.', ef:1.7 }, fb:{ n:'éclair', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Entaille jumelle' },
+  estoc:{ fam:'epee', n:'Estoc', ico:'🤺', c:'#c8d4e8', w:15, rar:2, u:[1.15, 1.35, 1.55], ef:'pierce', d:'Pointe tendue : le coup ignore parade, blocage et Peau de pierre, et crit bien plus souvent (+25 %).', lv:'ignore la garde',
+    fa:{ n:'perforant', t:'Critiques bien plus fréquents (+40 %).', ef:1.6 }, fb:{ n:'fulgurant', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Estoc jumeau' },
+  fendre:{ fam:'hache', n:'Fendre', ico:'🪓', c:'#ffb070', w:34, rar:1, u:[1.9, 2.2, 2.5], ef:'vuln', d:'Coup brutal : l’armure de l’adversaire se fend, il subit +25 % de dégâts pendant 2 tours.', lv:'armure fendue',
+    fa:{ n:'écrasant', t:'Armure fendue : +40 % de dégâts subis.', ef:1.6 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Fente jumelle' },
+  bourreau:{ fam:'hache', n:'Bourreau', ico:'⚰️', c:'#d86a5a', w:15, rar:2, u:[1.5, 1.75, 2], ef:'exe', thr:0.6, xm:2.2, d:'Coup d’exécution : dégâts ×2,2 sur un adversaire sous 60 % de vie.', lv:'×2,2 sous 60 % de vie',
+    fa:{ n:'implacable', t:'Dégâts du coup +25 %.', dm:1.25 }, fb:{ n:'précoce', t:'Frappe dès 75 % de vie adverse.', ef:1.25 }, ap:'Second verdict' },
+  tirvise:{ fam:'arc', n:'Tir visé', ico:'🎯', c:'#9fe0a8', w:34, rar:1, u:[1.4, 1.65, 1.9], ef:'sure', d:'Flèche visée : impossible à esquiver ou parer, et +30 % de chance de critique.', lv:'imparable',
+    fa:{ n:'précis', t:'Critiques bien plus fréquents (+45 %).', ef:1.5 }, fb:{ n:'puissant', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Seconde flèche' },
+  fleche:{ fam:'arc', n:'Flèche empoisonnée', ico:'🐍', c:'#9be15d', w:15, rar:2, u:[1.2, 1.4, 1.6], ef:'pois', d:'Flèche enduite : le coup empoisonne l’adversaire pendant 4 tours.', lv:'poison',
+    fa:{ n:'virulente', t:'Poison 60 % plus fort.', ef:1.6 }, fb:{ n:'lourde', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Flèche jumelle' },
+  fracas:{ fam:'marteau', n:'Fracas', ico:'🔨', c:'#ffd070', w:34, rar:1, u:[1.35, 1.6, 1.85], ef:'stun', d:'Coup fracassant : 50 % de chance d’étourdir l’adversaire.', lv:'50 % d’étourdir',
+    fa:{ n:'assommant', t:'Étourdit 70 % du temps.', ef:1.4 }, fb:{ n:'monumental', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Fracas en écho' },
+  briseos:{ fam:'marteau', n:'Brise-os', ico:'🦴', c:'#e8e0c0', w:15, rar:2, u:[1.15, 1.35, 1.55], ef:'weak', d:'Coup sur les membres : l’adversaire frappe 25 % moins fort pendant 3 tours.', lv:'frappe moins fort',
+    fa:{ n:'cruel', t:'L’adversaire frappe 40 % moins fort.', ef:1.6 }, fb:{ n:'brutal', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Second os brisé' },
+  coupbas:{ fam:'dague', n:'Coup bas', ico:'🥷', c:'#c0a0f0', w:34, rar:1, u:[1.5, 1.75, 2], ef:'bas', d:'Coup en traître : imparable, et ×2 sur un adversaire étourdi, gelé, entravé ou figé.', lv:'×2 si immobilisé',
+    fa:{ n:'vicieux', t:'×2,6 sur un adversaire immobilisé.', ef:1.3 }, fb:{ n:'vif', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Coup bas jumeau' },
+  feinte:{ fam:'dague', n:'Feinte', ico:'🎭', c:'#a0d0f0', w:15, rar:2, u:[0.4, 0.55, 0.7], ef:'ghost', d:'Fausse ouverture : le coup porte, et le prochain coup adverse est esquivé.', lv:'esquive le coup suivant',
+    fa:{ n:'double', t:'Esquive les deux prochains coups.', ef:2 }, fb:{ n:'vive', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Feinte jumelle' },
+  percee:{ fam:'lance', n:'Percée', ico:'🔱', c:'#a8e0d0', w:34, rar:1, u:[1.85, 2.1, 2.35], ef:'thru', d:'La lance traverse la cible : ignore la Peau de pierre et blesse aussi ses animaux (ou un 2ᵉ adversaire en mêlée).', lv:'traverse',
+    fa:{ n:'profonde', t:'Ce qui est derrière subit presque tout le coup.', ef:1.6 }, fb:{ n:'lourde', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Percée jumelle' },
+  repousse:{ fam:'lance', n:'Repousse', ico:'🦶', c:'#f0d890', w:15, rar:2, u:[1, 1.2, 1.4], ef:'knock', once:1, d:'Une fois par combat : un coup de lance repousse l’adversaire, qui perd son prochain tour.', lv:'perd un tour',
+    fa:{ n:'violente', t:'L’adversaire perd 2 tours.', ef:2 }, fb:{ n:'cinglante', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Repousse jumelle' },
+};
+for (const id in WT) { const T = WT[id]; SK[id] = { n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }; }
+const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
+const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wfam(k) === WT[id].fam); // le cogneur porte-t-il une arme de la famille ?
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
+for (const id in WT) ICO[id] = WT[id].ico;
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);
 // Chance d'une rareté à chaque tirage (puis, dans la rareté, selon le poids de chaque objet)
 const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
@@ -1699,7 +1739,7 @@ const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'me
 function usageOf(evs, b, side = 0, own = false){ // {id: nombre d'usages} d'après le déroulé du combat
   const u = {}, add = (id, n = 1) => { if (id) u[id] = (u[id] || 0) + n; };
   for (const e of evs) {
-    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
+    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'wt') { add(e.w); add(e.tn); } else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
     else if (!own && e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
     if (!own && e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
   }
@@ -1712,7 +1752,7 @@ const xpMax = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
 // Les armes de rareté haute ont ensuite quelques niveaux d'arme de plus (+2 dégâts chacun) : de simples paliers après le bloc 3.
 // b.wp[id] = blocs acquis 0..3 (absent = 3 : objet entièrement développé, anciennes sauvegardes) ; b.wsp[id] = idem pour la source d'une lignée ; b.lv[id] = niveau d'effet (1..M) ; b.wx[id] = XP du palier en cours.
 const BK = 3, BKP = 0.1;
-const DMGSP = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre']);
+const DMGSP = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', ...Object.keys(WT)]); // les techniques d'arme ont des blocs comme la Frappe de l'ombre
 const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || isPet(id);
 const blkN = u => u == null ? BK : Math.max(0, Math.min(BK, Math.round(+u) || 0)); // nombre de blocs acquis (absent = 3)
 const potF = (u, id) => u == null ? 1 : 0.7 + BKP*blkN(u);
@@ -1751,7 +1791,7 @@ function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du
 }
 // mêlée d'équipe (tournoi de l'écurie, pas les duels du classement ni entre amis) : chaque membre fait progresser ses armes et ses sorts selon ce qu'il a joué
 function useXpTeam(team, evs){ try { team.forEach((x, i) => { if (!x || !st.roster.includes(x)) return; const wu = gainUse(x, usageOf(evs, x, i, true)); if (wu.length) { TOURBLK.push({ who:x.name, evs:wu }); if (TOURBLK.length > 60) TOURBLK.shift(); } }); save(); } catch (_) {} }
-const blkWord = (id, n = 2) => { const w = isWpn(id) ? (id === 'bouclier' ? 'parade' : 'coup') : isPet(id) ? 'attaque' : 'lancer'; return w + (n > 1 ? 's' : ''); };
+const blkWord = (id, n = 2) => { const w = isWpn(id) ? (id === 'bouclier' ? 'parade' : 'coup') : WT[id] ? 'usage' : isPet(id) ? 'attaque' : 'lancer'; return w + (n > 1 ? 's' : ''); };
 // niveau affiché : blocs acquis (0 à 3), puis niveaux d'arme au-delà ; max = 3 ou plafond d'arme
 const blkLv = s => s.bk + Math.max(0, s.L - 3), blkLvMax = s => Math.max(3, s.M), itLv = (lv, pu) => blkN(pu) + Math.max(0, (lv || 1) - 3); // itLv : niveau affiché d'un objet rangé
 // fiche d'objet : 3 carrés (80 / 90 / 100 %), niveaux d'arme éventuels, palier suivant
@@ -1777,7 +1817,7 @@ function blkStripHtml(groups){
     const root = c.src && wRoot(c.id) !== c.id ? wRoot(c.id) : c.id, nm = SK[root].n.replace(' (2)', ''), pct = 70 + 10*c.bk, col = k => c.bk > k ? (k === c.bk - 1 && c.n ? '#ffe28a' : '#f2b33d') : 'rgba(255,255,255,.14)';
     return `<div class="bkcd">${many && c.who ? `<span class="bkw0">${esc(c.who)}</span>` : ''}<span class="bkring${c.n ? ' pop' : ''}" style="--c1:${col(0)};--c2:${col(1)};--c3:${col(2)}" aria-hidden="true"><span>${ICO[root] || ICO[c.id] || '✨'}</span></span><b class="bkn1" title="${esc(SK[root].n)}">${esc(nm)}</b>${c.n ? `<span class="bkp">+${10*c.n} %</span>` : ''}${c.lup ? `<span class="bkl">niveau ${c.L}</span>` : ''}<span class="bks2">${pct} % des stats</span></div>`; }).join('')}</div></div>`;
 }
-const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier']);
+const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier', ...Object.keys(WT)]);
 const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.94, 1, 1.07, 1.15, 1.25];
@@ -2162,6 +2202,7 @@ const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', gri
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
 Object.assign(UPG, { hercule:[1.5, 1.65, 1.8], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.3, 1.4, 1.5], immortel:[2.2, 2.5, 2.8], maitre:[1.3, 1.5, 1.7], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+for (const id in WT) UPG[id] = WT[id].u; // techniques d'arme : puissance du coup aux rangs 1 à 3
 // ---------- Forge des sorts : des cartes fusionnent, cogneur par cogneur ----------
 // Sort + sort : une nouvelle carte (ajoutée au catalogue après le calcul des tirages : jamais proposée comme récompense).
 // Arme + sort élémentaire : l'arme garde son nom et gagne un effet (b.imb). Animal + sort élémentaire : idem (b.pimb).
@@ -2211,7 +2252,7 @@ const RXP = { 'feu|poison':'gas', 'feu|givre':'shock', 'eclair|givre':'cond', 'e
 // « cold » : gelé, ou dégelé qui n'a pas encore repris la main (fenêtre de la Conduction) ; « imm » : immobilisé (étourdi, empêtré, figé), y compris le tour déjà perdu (fenêtre de l'Intoxication)
 const cold = d => !!(d.frozen || d.fimm), imm = d => !!(d.stun || d.net > 0 || d.held > 0 || d.sonne);
 const RXE = { feu:'Feu', givre:'Givre', eclair:'Foudre', poison:'Poison' };
-const ELB = { feu:'feu', givre:'givre', eclair:'eclair', poison:'poison', meteore:'feu', pyro:'feu' };
+const ELB = { feu:'feu', givre:'givre', eclair:'eclair', poison:'poison', meteore:'feu', pyro:'feu', fleche:'poison' };
 const ELC = {};
 // éléments portés par une carte (sort, passif, fusion, évolution de sort)
 function elsOfId(id){
@@ -2389,6 +2430,7 @@ function lvText0(id, L){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
   if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
+  if (WT[id]) return `coup ×${fr(u, 2)}, ${WT[id].lv}`;
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
   if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
   if (PETROLE[id]) {
@@ -2432,9 +2474,9 @@ function lvText0(id, L){
   }
   return '';
 }
-const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal
+const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal (les techniques d'arme passent par la boucle des armes : la main de la famille frappe en technique, l'autre en coup normal)
 const CHAPF = 0.38; // Chapardage : coefficient de chacun des deux coups = CHAPF × niveau de puissance (×0,6 / ×0,7 / ×0,8 de base, avant rareté)
-const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri'], ONCE = ['meteore','temps','chaparde','cri'];
+const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri', ...Object.keys(WT)], ONCE = ['meteore','temps','chaparde','cri', ...Object.keys(WT).filter(k => WT[k].once)];
 for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 // ---------- Évolutions de sorts (humain) : un sort niveau 3 peut évoluer en l'une de deux branches ----------
 // L'évolution remplace la carte de base (elle repart au niveau 1) et peut elle-même monter. Mêmes mécanismes que les fusions (FUSD).
@@ -2580,6 +2622,7 @@ const TSIG = {
   eclair:{ a:['Chaîne', 'L’éclair rebondit sur les animaux et la cible.'], b:['Surcharge', 'Étourdit plus souvent et recharge l’ultime.'] },
   poison:{ a:['Contagion', 'Poison bien plus virulent, qui gagne les animaux.'], b:['Toxine', 'Poison qui ralentit la cible.'] } };
 const TAPEX = { bond:['Onde de choc', 'Chaque bond frappe aussi tout le camp adverse.'], rafale:['Écho', 'La rafale compte un coup de plus, gratuit.'], ombre:['Coup de grâce', 'Achève une cible sous 20 % de vie qui subit un état.'], bombe:['Double explosion', 'La bombe explose une seconde fois, en zone.'] };
+for (const id in WT) { const T = WT[id]; TECHEV.push(id); TFORM[id] = { fa:[T.fa.n, T.fa.t], fb:[T.fb.n, T.fb.t] }; TAPEX[id] = [T.ap, WTAP]; } // techniques d'arme : mêmes 5 rangs que bond / ombre
 const tsteps = id => ({ f:'forme', af:'affinage', e:'élément', s:'signature', ap:'apex' });
 const techName = (id, te) => { if (!te) return SK[id].n; const E = te.e && ELEM[te.e]; return `${SK[id].n}${te.f ? ' ' + TFORM[id][te.f][0].toLowerCase() : ''}${E ? ' ' + E.ic : ''}${te.s ? ' ' + TSIG[te.e][te.s][0] : ''}${te.ap ? ' ✦' : ''}`; };
 const cleanTimb = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of TECHEV) { const v = o[id]; if (!v || typeof v !== 'object' || (sk && !sk.includes(id))) continue; const t = {};
@@ -2587,7 +2630,7 @@ const cleanTimb = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') re
 const techOffer = b => {
   if (b.lvl < EVOMIN) return null;
   for (const id of TECHEV) {
-    if (!b.sk.includes(id)) continue;
+    if (!b.sk.includes(id) || (WT[id] && !wtHas(b, id))) continue; // technique d'arme : son arme doit être en main pour la faire évoluer
     const te = (b.timb && b.timb[id]) || {};
     const step = TSTEP.find(([k, lv]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s));
     if (!step || b.lvl < step[1]) continue;
@@ -3134,6 +3177,7 @@ function blocked(b, id){
   if (!okRace(raceOf(b), id)) return true;
   if (isPet(id) && !DUNOK && MKC) return true; // pas de familier de départ pour tes cogneurs (ils viennent des récompenses de niveau)
   if (v.syn) return true; // cartes de meute : jamais proposées pour l'instant
+  if (WT[id] && !wtHas(b, id)) return true; // technique d'arme : seulement si le cogneur porte une arme de la famille (l'humain d'abord : les autres races ne les tirent pas)
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (v.alias && b.sk.some(k => SK[k] && SK[k].alias === v.alias)) return true; // deux passifs au même effet (même nom) ne se cumulent pas : une seule carte, la rareté suit le butin
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
@@ -3836,6 +3880,7 @@ function cardInfo(o){
 }
 // la rareté d'un sort, d'un booster, d'un passif ou d'une technique renforce (ou affaiblit) son effet : on l'écrit sur la carte
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && !isPet(o.id) && !isWpn(o.id) && !SK[o.id].ult) { const id = o.id, sc = DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort') || PASSK[id] || ['hercule', 'arcane', 'felin', 'vif', 'colosse'].includes(id), m = rarM(id); if (sc && m !== 1) r.d += ` Rareté ${RAR[Math.min(4, rarOf(id))].n.toLowerCase()} : effet ×${String(m).replace('.', ',')}.`; } return r; }; }
+{ const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && WT[o.id]) r.k = (o.rep ? r.k.split(' · ')[0] + ' · ' : '') + `Technique · ${WTFS[WT[o.id].fam]}`; return r; }; } // technique d'arme : la carte dit à quelle arme elle sert
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
 function makeRival(lvl, race, prc){
@@ -3906,6 +3951,35 @@ function techApex(E, a, d, id, te, dmg){
   else if (id === 'ombre') { if (d.hp < d.max*0.2 && (d.burn > 0 || d.tox > 0 || d.frozen || d.stun)) E.hurt(d, d.hp); }
   else if (id === 'bombe') { E.hurt(d, (dmg || 5)*0.6); E.pets(5); }
 }
+// ---------- Techniques d'arme : le coup de la main concernée, avec son effet (commun aux deux moteurs) ----------
+const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, fm = te.f && T[te.f] ? T[te.f] : null, k = te.af ? 1.5 : 1; return { te, dm:fm && fm.dm ? 1 + (fm.dm - 1)*k : 1, ef:fm && fm.ef ? 1 + (fm.ef - 1)*k : 1 }; };
+const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // une arme de la famille est en main (non volée)
+// X : outils du moteur en cours { hit, poison, thru, U } ; renvoie [coup, coup d'apex ou null]
+function wtBlow(X, a, d, id, w){
+  const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
+  const blow = cm => {
+    let m = X.U(a, id)*M.dm*cm; const o = { w2:true, tech:id }; let ex = false;
+    if (T.ef === 'pierce') { o.pierce = true; o.cb = 0.25*fef; a.ig = true; }
+    else if (T.ef === 'sure') { o.sure = true; o.cb = 0.3*fef; }
+    else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
+    else if (T.ef === 'bas') { o.sure = true; if (imm(d) || d.frozen) { m *= 2*fef; ex = true; } }
+    else if (T.ef === 'thru') a.ig = true;
+    const r = X.hit(a, d, m, w, o); a.ig = false; if (ex) r.ex = true;
+    if (r.r === 'hit' && d.hp > 0) {
+      if (T.ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(r.dmg*0.3*fef))); r.tox = r.bleed = true; } }
+      else if (T.ef === 'vuln') { d.vuln = 3; d.vulnV = Math.min(0.6, 0.25*fef); r.vuln = true; }
+      else if (T.ef === 'pois') { if (!immun(d, 'tox')) { X.poison(a, d, 1); d.toxD = Math.max(d.toxD, Math.round(r.dmg*0.3*fef)); r.tox = true; } }
+      else if (T.ef === 'stun') { if (!d.stun && !cold(d) && rnd() < Math.min(0.9, 0.5*fef)) { d.stun = true; r.stun = true; } }
+      else if (T.ef === 'weak') { d.wk2 = Math.max(0.5, 1 - 0.25*fef); d.wk2n = 4; r.wk = true; }
+      else if (T.ef === 'ghost') { a.ghost = Math.min(2, (a.ghost || 0) + Math.round(fef)); r.gh = true; }
+      else if (T.ef === 'thru') { r.al = X.thru(a, d, r.dmg*0.5*fef); r.thr2 = true; }
+      else if (T.ef === 'knock') { d.held = Math.max(d.held, Math.min(2, Math.round(fef))); d.frozen = false; r.held = true; }
+    }
+    return r; };
+  const r1 = blow(1); let r2 = null;
+  if (M.te.ap && d.hp > 0 && a.hp > 0) r2 = blow(0.5);
+  return [r1, r2];
+}
 const frz = (d, a, rx) => { if (d.fimm) return false; if (rx && a) rx(a, d, 'givre'); if (!d.frozen) d.cond = false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi ; sur une cible qui brûle : Choc thermique
 function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
@@ -3965,7 +4039,7 @@ function simulate(A, B){
   };
   const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -3981,10 +4055,10 @@ function simulate(A, B){
       if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
       if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -4050,7 +4124,7 @@ function simulate(A, B){
       continue;
     }
     const a = act, d = F[1 - a.i];
-    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
+    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
     if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
@@ -4067,7 +4141,7 @@ function simulate(A, B){
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
     }
     if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
-    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0))); acts = shuf(acts);
+    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && !wtReady(a, d, s, wpool(a)))); acts = shuf(acts);
     const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
@@ -4147,14 +4221,17 @@ function simulate(A, B){
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }
-    if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
+    if ((!move || SPELL1.includes(move) || WT[move]) && d.hp > 0 && a.hp > 0) {
       const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
       for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
         let w = weapon(a, kit[si]), charge = false;
         if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
         const W = w ? SK[w] : null, alive = d.pets.filter(p => p.hp > 0); tsum += a.tempo; ns++;
         let E;
-        if (!charge && alive.length && rnd() < 0.3) {
+        if (!charge && WT[move] && wfam(w) === WT[move].fam) { // technique d'arme : la main de la famille frappe en technique (l'autre main, d'une autre famille, frappe normalement)
+          const rs = wtBlow({ hit, poison, U, thru:(a0, d0, v) => { for (const p of d0.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - Math.round(v)); } }, a, d, move, w);
+          E = { k:'wt', a:a.i, w, tn:move, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr) };
+        } else if (!charge && alive.length && rnd() < 0.3) {
           const p = pick(alive), o = hitPet(a, p, w);
           E = { k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) };
         } else {
@@ -4255,7 +4332,7 @@ function simulateMelee(TA, TB){
   };
   const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise')) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + 0.35*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -4270,10 +4347,10 @@ function simulateMelee(TA, TB){
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
       if (rnd() < dodge) { addCh(d, UCH.avoid); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       if (d.pl.D >= 2 && rnd() < (d.pl.D === 3 ? 0.2 : 0.14)) { addCh(d, UCH.avoid); return { r:'block', guard:true }; }
-      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
+      if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
     const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -4313,7 +4390,7 @@ function simulateMelee(TA, TB){
   };
   for (let turn = 0; turn < 600 && !over(); turn++) {
     let a = null; for (const x of F) if (x.hp > 0 && (!a || x.t < a.t)) a = x;
-    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1;
+    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
     if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
@@ -4328,7 +4405,7 @@ function simulateMelee(TA, TB){
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; push({ k:'potion', a:a.i, heal:v }); }
     const d = target(a); if (!d) break;
     if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
-    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0))); acts = shuf(acts);
+    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && !wtReady(a, d, s, wpool(a)))); acts = shuf(acts);
     const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
     const E = { a:a.i, d:d.i };
     if (move === 'feu') {
@@ -4408,12 +4485,16 @@ function simulateMelee(TA, TB){
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ ...E, k:'melee', w, hits, fast:true });
     }
-    if ((!move || SPELL1.includes(move)) && d.hp > 0 && a.hp > 0) {
+    if ((!move || SPELL1.includes(move) || WT[move]) && d.hp > 0 && a.hp > 0) {
       const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
       for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
         let w = weapon(a, kit[si]), charge = false;
         if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
-        const W = w ? SK[w] : null, o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null; tsum += a.tempo; ns++;
+        const W = w ? SK[w] : null; tsum += a.tempo; ns++;
+        if (!charge && WT[move] && wfam(w) === WT[move].fam) { // technique d'arme : la main de la famille frappe en technique
+          const rs = wtBlow({ hit, poison, U, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, move, w), Ev = { ...E, k:'wt', w, tn:move, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+          push(Ev); prev = Ev; continue; }
+        const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
         const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
         if (d.hp > 0 && rm > 0) {
           let go = false;
@@ -4749,6 +4830,7 @@ function step(dt){
     else if (p.kind === 'tox') { for (let i = 0; i < 2; i++) part({ x:p.x + (rnd()-0.5)*18, y:p.y + (rnd()-0.5)*18, vx:-p.dir*(0.4 + rnd()), vy:-0.3 - rnd()*0.5, size:3 + rnd()*4, max:600, kind:'tox' }); }
     else if (p.kind === 'meteor') { for (let i = 0; i < 6; i++) part({ x:p.x + (rnd()-0.5)*26, y:p.y + (rnd()-0.5)*26, vx:-p.vx*0.12 + (rnd()-0.5), vy:-p.vy*0.12 + (rnd()-0.5), size:8 + rnd()*10, max:420, kind:'fire' }); if (rnd() < 0.5) part({ x:p.x, y:p.y, vx:(rnd()-0.5), vy:(rnd()-0.5), size:10 + rnd()*8, max:1200, kind:'smoke' }); if (rnd() < 0.5) part({ x:p.x, y:p.y, vx:(rnd()-0.5)*4, vy:(rnd()-0.5)*4, max:900, kind:'ember', drag:0.98 }); }
     else if (p.kind === 'shot') { if (p.pk && rnd() < 0.9) part({ x:p.x - p.dir*6 + (rnd()-0.5)*6, y:p.y + (rnd()-0.5)*6, vx:-p.dir*(0.5 + rnd()), vy:(rnd()-0.5)*0.8, size:p.st === 'missile' ? 5 : 4, max:p.pk === 'smoke' ? 520 : 320, kind:p.pk }); }
+    else if (p.kind === 'arrow' && p.fx) { for (let i = 0; i < 2; i++) part({ x:p.x - p.dir*10 + (rnd()-0.5)*6, y:p.y + (rnd()-0.5)*6, vx:-p.dir*(0.4 + rnd()), vy:(rnd()-0.5)*0.6, size:p.fx === 'tox' ? 3 + rnd()*3 : 2.4, max:p.fx === 'tox' ? 520 : 260, kind:p.fx === 'tox' ? 'tox' : 'spark' }); }
     else if (p.kind === 'bomb') { if (rnd() < 0.8) part({ x:p.x + 7, y:p.y - 13, vx:(rnd()-0.5)*3, vy:-rnd()*3, size:3, max:220, kind:'spark' }); }
   }
 }
@@ -4781,6 +4863,7 @@ function drawParticles(add){
       g.globalAlpha = a*0.6; g.fillStyle = '#5a4a52'; ell(p.x + r*0.35*Math.cos(p.rot), p.y - r*0.3, r*0.6, r*0.55); g.fill(); }
     else if (p.kind === 'snow') { g.globalAlpha = Math.min(1, u*5)*(1 - u)*0.9; g.fillStyle = '#f4fbff'; ell(p.x, p.y, p.size, p.size); g.fill(); }
     else if (p.kind === 'drip') { g.fillStyle = '#7fcf3a'; g.strokeStyle = '#d6ff9e'; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x, p.y - p.size*2.4); g.quadraticCurveTo(p.x + p.size*1.2, p.y, p.x, p.y + p.size); g.quadraticCurveTo(p.x - p.size*1.2, p.y, p.x, p.y - p.size*2.4); g.fill(); g.stroke(); }
+    else if (p.kind === 'blood') { g.globalAlpha = 0.9*(1 - u); g.fillStyle = '#b3202a'; ell(p.x, p.y, p.size*0.55, p.size*0.8); g.fill(); }
     else if (p.kind === 'dust') { g.globalAlpha = 0.55*(1 - u); g.fillStyle = '#e2bd8a'; ell(p.x, p.y, p.size*(1 + u), p.size*(0.7 + u*0.7)); g.fill(); }
     else if (p.kind === 'shard') {
       g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = '#c9f0ff'; g.strokeStyle = '#ffffff'; g.lineWidth = 1;
@@ -6552,10 +6635,10 @@ function render(now){
   drawParticles(true);
   for (const r of RINGS) { const u = r.life/r.max; ctx.globalAlpha = 1 - u; ctx.strokeStyle = r.color; ctx.lineWidth = r.w*(1 - u) + 0.5; ell(r.x, r.y, r.r1*EASE.out(u), r.r1*EASE.out(u)*0.55); ctx.stroke(); }
   for (const s of SLASH) {
-    const u = s.life/s.max; ctx.globalAlpha = 1 - u;
-    ctx.strokeStyle = s.c; ctx.lineWidth = 12*(1 - u);
-    ctx.beginPath(); ctx.arc(s.x, s.y, 38, s.dir > 0 ? -1.9 : Math.PI + 1.9 - 3.4*EASE.out(Math.min(1,u*3)), s.dir > 0 ? -1.9 + 3.4*EASE.out(Math.min(1,u*3)) : Math.PI + 1.9, s.dir < 0); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4*(1 - u); ctx.stroke();
+    const u = s.life/s.max; ctx.globalAlpha = 1 - u; ctx.save(); if (s.rot) { ctx.translate(s.x, s.y); ctx.rotate(s.rot); ctx.translate(-s.x, -s.y); }
+    ctx.strokeStyle = s.c; ctx.lineWidth = (s.w || 12)*(1 - u);
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r || 38, s.dir > 0 ? -1.9 : Math.PI + 1.9 - 3.4*EASE.out(Math.min(1,u*3)), s.dir > 0 ? -1.9 + 3.4*EASE.out(Math.min(1,u*3)) : Math.PI + 1.9, s.dir < 0); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4*(1 - u); ctx.stroke(); ctx.restore();
   }
   for (const b of BOLTS) {
     const u = b.life/b.max; if (rnd() < 0.18 && u > 0.3) continue;
@@ -6707,10 +6790,10 @@ async function strike(A, D, h, fast, e, wid, hand){
   CURW = w || null; outcome(A, D, h, e);
   await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
 }
-async function shootArrow(A, D, h, e){
+async function shootArrow(A, D, h, e, fx){
   sfx('swing'); CURW = e.w;
   await tween(A, { arm:1.5, lean:-0.08 }, 230); // le bras vise, l'arc se bande
-  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw');
+  const hd = handOf(A), p = { kind:'arrow', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0, fx }; PROJ.push(p); sfx('throw');
   tween(A, { arm:1.4, lean:0.1 }, 120, 'in');
   const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
   p.ang = Math.atan2(ty - p.y, Math.abs(tx - p.x))*0.7;
@@ -6747,6 +6830,54 @@ function charge(h, kind, ms, big){
 }
 function knock(D, dir, px = 16){ D.flash = 1; tween(D, { flash:0 }, 260); const dx = D.x; tween(D, { x:dx + dir*px, lean:-0.4 }, 90).then(() => tween(D, { x:dx, lean:0 }, 220, 'io')); }
 const SFXK = { shout:'cry', second:'heal', fire:'fire', burn:'crack', ice:'ice', bolt:'bolt', tox:0, toxic:'tox', bomb:'bomb', meteor:'meteor', potion:'heal', phoenix:'heal', net:'net', tornado:'wind', timestop:'time' };
+// ---------- Techniques d'arme : mise en scène (un geste et un effet propres à chacune, puis le coup normal du moteur) ----------
+const WTXT = { vuln:'Armure fendue', wk:'Affaibli', gh:'Esquive prête', held:'Repoussé !', thr2:'Traversé' };
+async function playWT(e, A, D){
+  const T = WT[e.tn], id = e.tn, h = e.h, dir = A.dir, home = A.home ?? homeX(e.a), W = SK[e.w], hh = holdHand(A, e.w, e.hand), ranged = !!e.thr;
+  const flags = r => { if (!r || r.r !== 'hit' || D.hp <= 0) return; let y = 116; for (const k of ['vuln', 'wk', 'held', 'thr2']) if (r[k]) { text(D.x, chest(D) - y, WTXT[k], T.c, 19, 1100); y += 24; } if (r.ex) text(D.x, chest(D) - y, id === 'bourreau' ? 'Exécution !' : '×2 : immobilisé !', '#ff6a5a', 23, 1100); };
+  cast(A, T.n, T.c); await wait(ranged ? 420 : 300);
+  if (ranged) { // arc : on reste en place
+    if (id === 'tirvise') { ring(D.x, chest(D), 70, T.c, 3, 520); ring(D.x, chest(D), 38, '#ffffff', 3, 520); text(D.x, chest(D) - 80, 'Visé…', T.c, 18, 700); await wait(380); }
+    else { burst(handOf(A).x, handOf(A).y, 14, 'tox', 2, 4, { max:700, up:0.4 }); await wait(160); }
+    await shootArrow(A, D, h, e, id === 'fleche' ? 'tox' : 'aim'); flags(h);
+    if (e.h2 && D.hp > 0) { await wait(130); text(A.x, chest(A) - 120, 'Seconde flèche !', T.c, 17, 700); await shootArrow(A, D, e.h2, e, id === 'fleche' ? 'tox' : 'aim'); }
+    return;
+  }
+  const W0 = (W && W.reach ? 120 : 74)*(1), gap = id === 'repousse' || id === 'percee' ? 118 : id === 'coupbas' ? 54 : W0, tx = D.x - dir*gap;
+  if (id === 'feinte') { await runTo(A, tx - dir*60); await tween(A, { x:tx - dir*20, lean:0.3 }, 110); text(A.x, chest(A) - 110, 'Feinte !', T.c, 20, 800); await tween(A, { x:tx - dir*70, lean:-0.25 }, 120); for (let i = 0; i < 3; i++) burst(A.x, chest(A), 4, 'spark', 2, 3, { max:260 }); await tween(A, { x:tx, lean:0.2 }, 90, 'in'); }
+  else if (!(e.follow && Math.abs(A.x - tx) < 12)) {
+    if (id === 'coupbas') { A.sq = 0.16; tween(A, { alpha:0.55 }, 160); }
+    await runTo(A, tx);
+    if (id === 'coupbas') { tween(A, { alpha:1, sq:0 }, 120); }
+  }
+  const sx = D.x - dir*30, sy = chest(D);
+  if (id === 'taillade') { SLASH.push({ x:sx, y:sy - 10, dir, c:'#ffb0a0', life:0, max:340, r:54, w:15, rot:-0.5*dir }); await wait(110); SLASH.push({ x:sx, y:sy + 8, dir:-dir, c:'#ffffff', life:0, max:340, r:54, w:11, rot:0.5*dir }); burst(sx, sy, 12, 'spark', 5, 3, { ang:dir > 0 ? 0 : Math.PI, spread:2.4, max:300 }); }
+  else if (id === 'estoc') { for (let i = 0; i < 6; i++) burst(A.x + dir*(30 + i*18), chest(A) - 10, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.12, max:220 }); ring(sx, sy, 56, '#ffffff', 4, 260); }
+  else if (id === 'fendre') { await tween(A, { arm:-2.9, armB:-2.6, lean:-0.3, sq:0.1 }, 190); burst(A.x + dir*20, chest(A) - 90, 10, 'spark', 4, 3, { max:260 }); ring(A.x, A.y, 60, '#ffb070', 5, 300); }
+  else if (id === 'bourreau') { await tween(A, { arm:-2.9, lean:-0.35, sq:0.12 }, 260); screenFlash('#5a0d0d', 0.32); ring(D.x, chest(D), 80, '#d86a5a', 5, 420); await wait(80); }
+  else if (id === 'fracas') { await tween(A, { arm:-2.8, lean:-0.3, jump:18 }, 170); tween(A, { jump:0 }, 120, 'in'); }
+  else if (id === 'briseos') { A.sq = 0.18; await tween(A, { arm:0.6, lean:0.2 }, 120); burst(D.x - dir*18, GY - 6, 8, 'dust', 4, 4, { max:300, up:0.4 }); }
+  else if (id === 'coupbas') { burst(A.x, GY, 6, 'dust', 2, 3, { max:260 }); }
+  else if (id === 'percee') { for (let i = 0; i < 6; i++) burst(A.x + dir*(30 + i*20), chest(A) - 6, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.1, max:240 }); }
+  else if (id === 'repousse') { await tween(A, { arm:-1.0, lean:-0.2 }, 150); }
+  if (id !== 'repousse') await strike(A, D, h, id === 'taillade' || id === 'estoc' || id === 'percee' || id === 'coupbas' || id === 'feinte', e, e.w, hh);
+  else { await tween(A, { arm:1.6, lean:0.35 }, 70, 'in'); CURW = e.w; outcome(A, D, h, e); await tween(A, { arm:0.35, lean:0 }, 160); }
+  // effets d'impact propres à la technique
+  if (h.r === 'hit') {
+    if (id === 'fendre') { shake(0.8); burst(A.x + dir*60, GY, 22, 'dust', 6, 8, { ang:-Math.PI/2, spread:3, max:600, g:0.1 }); ring(D.x, GY + 6, 110, '#ffb070', 7, 420); burst(D.x, chest(D), 12, 'shard', 6, 3, { g:0.2, max:700 }); }
+    else if (id === 'bourreau') { shake(0.9); stop(160); burst(D.x, chest(D), 22, 'blood', 6, 4, { g:0.12, max:700, up:1 }); ring(D.x, chest(D), 100, '#d86a5a', 7, 420); }
+    else if (id === 'fracas') { shake(0.8); ring(D.x, GY + 6, 120, '#ffd070', 7, 420); burst(D.x, GY, 22, 'dust', 6, 8, { ang:-Math.PI/2, spread:3, max:600, g:0.1 }); if (h.stun) for (let i = 0; i < 3; i++) burst(D.x + (i - 1)*22, chest(D) - 62, 3, 'spark', 2, 3, { max:600, up:0.4 }); }
+    else if (id === 'briseos') { burst(D.x, chest(D) + 20, 12, 'dust', 5, 4, { max:500, g:0.1 }); tween(D, { sq:0.22 }, 120).then(() => tween(D, { sq:0 }, 400)); }
+    else if (id === 'taillade' && h.bleed) burst(D.x, chest(D), 16, 'blood', 5, 3, { g:0.12, max:700, up:0.8 });
+    else if (id === 'coupbas' && h.ex) { ring(D.x, chest(D), 90, '#c0a0f0', 6, 380); screenFlash('#c0a0f0', 0.2); }
+    else if (id === 'percee' && h.thr2) { burst(D.x + dir*70, chest(D), 14, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.4, max:400 }); }
+    else if (id === 'repousse') { const x0 = D.x; burst(D.x, GY, 14, 'dust', 5, 6, { max:500, ang:dir > 0 ? 0 : Math.PI, spread:1 }); await tween(D, { x:x0 + dir*70, lean:-0.5 }, 160); await tween(D, { x:x0, lean:0 }, 380, 'io'); }
+    else if (id === 'feinte' && h.gh) { tween(A, { alpha:0.55 }, 120).then(() => tween(A, { alpha:1 }, 500)); }
+  }
+  flags(h);
+  if (e.h2 && D.hp > 0) { await wait(140); text(A.x + dir*10, chest(A) - 128, 'Et un second !', T.c, 17, 700); await strike(A, D, e.h2, true, e, e.w, hh); flags(e.h2); }
+  if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
+}
 async function play(e){
   logHook(e);
   if (SFXK[e.k]) sfx(SFXK[e.k]);
@@ -6938,6 +7069,7 @@ async function play(e){
     text(T.x, chest(T) - 90, 'Figé dans le temps', '#9fb8ff', 18, 1000);
     T.flash = 0.8; tween(T, { flash:0 }, 600, 'lin'); burst(T.x, chest(T), 14, 'frost', 2, 3, { max:600 });
     await wait(700);
+  } else if (e.k === 'wt') { await playWT(e, A, D);
   } else if (e.k === 'steal') {
     const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche|Cognée|Masse|Chaîne)/.test(SK[e.w].n) ? 'e' : '';
     cast(A, 'Chapardage', '#e0b27a'); await wait(300);
@@ -7558,7 +7690,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.365', b:'13/12 19:30' };
+const APP_VER = { v:'v1.366', b:'13/12 20:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -7887,7 +8019,7 @@ function crowdSnd(kind, t){
 }
 // Joue un combat. tok : identifiant de la démo (le combat s'arrête dès qu'elle est annulée).
 // « Passer » saute directement au résultat.
-const MOVERS = new Set(['melee','smash','shadow','steal']);
+const MOVERS = new Set(['melee','smash','shadow','steal','wt']);
 async function playMelee(e){
   const C = crowd, foeOf = x => C.find(y => y.side !== x.side && !y.ko) || C.find(y => y.side !== x.side);
   let A = null, D = null, e2;
@@ -7896,7 +8028,7 @@ async function playMelee(e){
   e2.hp = fs.map(x => e.hpa[C.indexOf(x)]);
   if (e.fxm) C.forEach((x, i) => { x.awall = e.fxm[i][0]; x.afury = e.fxm[i][1]; });
   if (e.uca) C.forEach((x, i) => { if (e.uca[i] >= 0 && !(A && x === A && e.k === 'ult')) x.uc = e.uca[i]; });
-  const move = A && D && MOVERS.has(e.k) && !(e.k === 'melee' && e.thr);
+  const move = A && D && MOVERS.has(e.k) && !(e.thr && (e.k === 'melee' || e.k === 'wt'));
   if (move && !e.follow) tween(A, { y:D.y + 1 }, 260, 'io');
   await play(e2);
   if (move && !e.more) tween(A, { y:A.homeY }, 260, 'io');
@@ -7980,6 +8112,7 @@ function describe(e){
       return [t, e.fast ? 'sp-tech' : ''];
     }
     case 'smash': return [`${a} : Bond écrasant sur ${d} : ${res(e.h)}${e.h.stun ? ', étourdi' : ''}`, 'sp-tech'];
+    case 'wt': { const T = WT[e.tn], fx = r => !r || r.r !== 'hit' ? '' : [r.bleed ? 'saigne' : '', r.vuln ? 'armure fendue' : '', r.wk ? 'affaibli' : '', r.held ? 'perd son tour' : '', r.gh ? 'esquive le prochain coup' : '', r.stun ? 'étourdi' : '', r.tox && !r.bleed ? 'empoisonné' : '', r.thr2 ? 'traversé' : '', r.ex ? (e.tn === 'bourreau' ? 'exécution' : 'immobilisé ×2') : ''].filter(Boolean).join(', '); return [`${a} : ${T.n} sur ${d} : ${res(e.h)}${fx(e.h) ? ' (' + fx(e.h) + ')' : ''}${e.h2 ? ` puis ${res(e.h2)}` : ''}`, 'sp-tech']; }
     case 'fire': return [`${a} : ${e.fn || 'Boule de feu'}, ${e.dmg} dégâts${e.thermal ? ' (Fonte)' : ''}, ${d} prend feu${e.fn ? fxLog({ ...e, bn:0 }, d) : ''}`, 'sp-fire'];
     case 'ice': return [`${a} : ${e.fn || 'Souffle de givre'}, ${e.dmg} dégâts${e.freeze ? `, ${d} est gelé` : ''}${e.fn ? fxLog(e, d) : ''}`, 'sp-ice'];
     case 'bolt': return [`${a} : ${e.fn || 'Éclair'}, ${e.dmg} dégâts${e.sup ? ' (Supraconducteur)' : ''}${fxLog(e, d)}`, 'sp-bolt'];
@@ -8223,6 +8356,13 @@ function skCalc(b, id){
     L.push([label, `${before} × ${n(f)} = ${n(m)}${before + min > rd ? `, mais au moins +${min}` : rd !== m ? ', arrondi au-dessus' : ''}`, `${before} → ${mn}`], ['Bonus', '', `+${mn - before}`]);
     if (P[k].parts.length > 1) L.push([`${label} finale`, `${P[k].base} de base${P[k].parts.map(q => ` ${q.v > 0 ? '+' : '−'} ${Math.abs(q.v)} ${SK[q.id] ? SK[q.id].n : /^g:/.test(q.id) ? (GSLOT[q.id.slice(2)] ? GSLOT[q.id.slice(2)][0] : 'Panoplie') : 'race ' + RACES[q.id].n}`).join('')}`, `= ${P[k].total}`]);
   };
+  if (WT[id]) { // technique d'arme : arme requise, coup, puis l'effet propre
+    const T = WT[id], M = wtMod(b, id), fw = ws.filter(w => wfam(w) === T.fam), o2 = fw.length ? fw : [null], u = U(id)*M.dm, pc0 = v => `${Math.round(v*100)}\u00a0%`;
+    const rg = f => { const v = o2.map(w => r(f(hitD(w)))), lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
+    L.push(['Arme requise', fw.length ? `${WTFN[T.fam]} en main` : `aucune ${WTFS[T.fam]} en main : la technique dort`, fw.length ? '✓' : '✗'], ['Coup normal', hitTxt(o2[0]), `≈ ${r(hitD(o2[0]))}`], ['Technique', `coup × ${n(u)}${T.ef === 'exe' ? `, ×${n(T.xm)} sous ${pc0(T.thr*M.ef)} de vie` : ''}`, rg(v => v*u)]);
+    const E = { bleed:['Saignement', `${pc0(0.3*M.ef)} du coup, 3 tours`, '3 tours'], pierce:['Garde', 'ignore parade, blocage et Peau de pierre', `+${pc0(0.25*M.ef)} crit.`], vuln:['Armure fendue', `+${pc0(Math.min(0.6, 0.25*M.ef))} de dégâts subis`, '2 tours'], exe:['Exécution', `adversaire sous ${pc0((T.thr || 0)*M.ef)} de vie`, `×${n(T.xm || 0)}`], sure:['Visée', 'ni esquive ni parade', `+${pc0(0.3*M.ef)} crit.`], pois:['Poison', `${pc0(0.3*M.ef)} du coup, 4 tours`, '4 tours'], stun:['Étourdissement', 'l’adversaire passe son tour', pc0(Math.min(0.9, 0.5*M.ef))], weak:['Affaiblissement', 'ses coups font moins mal', `−${pc0(Math.min(0.5, 0.25*M.ef))}`], bas:['Coup bas', 'adversaire étourdi, gelé, entravé ou figé', `×${n(2*M.ef)}`], ghost:['Esquive', 'le prochain coup adverse rate', `${Math.min(2, Math.round(M.ef))} coup${M.ef >= 1.5 ? 's' : ''}`], thru:['Traverse', 'animaux adverses (ou 2ᵉ adversaire)', pc0(0.5*M.ef)], knock:['Repousse', 'une fois par combat, l’adversaire perd son tour', `${Math.min(2, Math.round(M.ef))} tour${M.ef >= 1.5 ? 's' : ''}`] }[T.ef];
+    if (E) L.push(E);
+  }
   switch (id) {
     case 'hercule': up('str', 'Force', 2); break;
     case 'arcane': up('mag', 'Magie', 2); break;
@@ -8310,7 +8450,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rarOf(id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])); return `<button type="button" class="sktile${cb ? ' cbm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rarOf(id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])), dorm = WT[id] && bb && !wtHas(bb, id); return `<button type="button" class="sktile${cb ? ' cbm' : ''}${dorm ? ' dorm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${dorm ? ` · endormie : il faut ${WTFN[WT[id].fam]} en main` : ''}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -8805,6 +8945,7 @@ function fightSummary(evs, A, B){
     switch (e.k) {
       case 'melee': if (e.tp != null) break; for (const h of e.hits) res(a, h, e.fast ? 'Rafale' : wn(e.w, a)); if (e.c) res(1 - a, e.c, 'Riposte'); break;
       case 'smash': res(a, e.h, 'Bond écrasant'); break;
+      case 'wt': res(a, e.h, WT[e.tn].n); if (e.h2) res(a, e.h2, WT[e.tn].n); break;
       case 'shadow': res(a, e.h, 'Frappe de l’ombre'); break;
       case 'fire': add(a, e.fn || 'Boule de feu', e.dmg); break;
       case 'ice': add(a, e.fn || 'Souffle de givre', e.dmg); break;
@@ -10644,7 +10785,7 @@ function resolveFight(b){
   const sum = fightSummary(evs, b, foe), mx0 = eff(snapA).hp;
   if (retired && xpGain(b, foe, false) > 0) addRen(fightRen(lvl0, false), 'combat');
   checkAch({ fight:true, b, win, foe, tier, lvl0, streak0, points:end.hp[0] > 0 && end.hp[1] > 0, clean:win && end.hp[0] >= mx0, edge:win && end.hp[0] > 0 && end.hp[0] < mx0*0.05 });
-  if (!retired) questProgress({ fight:true, b, win, tier, points:end.hp[0] > 0 && end.hp[1] > 0, short:evs.filter(e => (e.k === 'melee' && !e.follow) || SFXK[e.k] || e.k === 'smash' || e.k === 'shadow').length <= 8,
+  if (!retired) questProgress({ fight:true, b, win, tier, points:end.hp[0] > 0 && end.hp[1] > 0, short:evs.filter(e => ((e.k === 'melee' || e.k === 'wt') && !e.follow) || SFXK[e.k] || e.k === 'smash' || e.k === 'shadow').length <= 8,
     combo:evs.some(e => e.k === 'combo' && e.a === 0), crits:evs.reduce((n, e) => n + (e.k === 'melee' && (e.a ?? 0) === 0 && e.hits ? e.hits.filter(h => h.crit).length : 0), 0) });
   fhAdd(b, { k:auto ? 'a' : 'c', l:lvl0, o:foe.lvl, n:foe.name, w:win ? 1 : 0, p:pE == null ? null : Math.round(100*pE), x:gain });
   let gift = false;
