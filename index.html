@@ -1421,6 +1421,58 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 @media(max-width:420px){.domc .dhd{flex-wrap:wrap;row-gap:6px}.domc .dhd .dtx{flex:1 1 calc(100% - 58px)}.domc .dhd .dlv{margin-left:58px}}
 @media(max-width:380px){.rsel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(pointer:coarse){.hpg #pclose,.hpg #hback,.hpg #iback,.hpg #tmx,.hpg #ltback,.hpg #dlclose{min-height:44px!important}.cbf button{min-height:44px!important;padding:3px 12px}.sexsel button,.lkd,.sdet summary{min-height:44px}.dunall select,.dunall label.small:has(select){min-height:44px}.dunall label.small:has(select){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dunall select{padding:0 8px;flex:1 1 170px;min-width:0}.dinfo{min-width:44px;min-height:44px}.offer .wdet summary{min-height:44px}body.creating .sexsel button,body.creating .lkd{min-height:44px}}
+/* ===== pliables et formats atypiques (point 17) ===== */
+/* 1. .ver : le ::after tactile (inset -6px) débordait de 6 px à droite (all:unset écrasait position:relative) → défilement horizontal */
+@media(pointer:coarse){.brandw .ver{position:relative}}
+/* 2. écrans larges mais bas ou presque carrés (Fold déplié, 600–899 px, ratio ≥ 3/4, paysage compris) : arène à gauche, panneau à droite
+   (avant : pile verticale, panneau réduit à ~160–240 px → liste des adversaires tronquée) */
+@media(min-width:600px) and (max-width:899px) and (min-aspect-ratio:3/4){
+  .main{grid-template-columns:minmax(0,1fr) clamp(340px,50vw,440px);grid-template-rows:minmax(0,1fr)}
+  .stage,body.nob .stage,body.fighting .stage{height:auto}
+  body.creating .main{grid-template-columns:minmax(0,1fr)}
+}
+/* 3. liste des adversaires en feuille plein écran aussi en paysage (≤ 899 px) ; 2 colonnes quand la largeur le permet */
+@media(max-width:899px) and (orientation:landscape){
+  .fsopen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:62px;margin:8px 0;font-size:21px;line-height:1.15}.fsopen small{font:700 13px/1.2 Nunito,system-ui,sans-serif;opacity:.85}
+  .foesheet{display:none}
+  body.foes .foesheet{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left,0px));background:#1a0f0a;-webkit-overflow-scrolling:touch}
+  body.foes .fsbar{position:sticky;top:-10px;z-index:2;margin:-10px -12px 6px;padding:10px 12px;background:#1a0f0a;border-bottom:2px solid var(--line);gap:8px}
+  body.foes .fsx{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:0;font-size:20px}
+  body.foes .fsbar h2{flex:1}
+}
+@media(max-width:899px) and (min-width:600px){
+  body.foes .foesheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;grid-auto-rows:max-content}
+  body.foes .foesheet>*{grid-column:1/-1}
+  body.foes .foesheet>.rival{grid-column:auto}
+}
+body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
+/* 4. étiquettes des emplacements (« MAIN GAUCHE » passait sur deux lignes à 326 px) */
+.eqs .eql{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.eqs .eql{font-size:10px;letter-spacing:.01em}.eqs{padding-left:2px;padding-right:2px}}
+/* 5. coffre : filtres sur 2 colonnes même sur écran étroit ; pastilles de rareté tactiles */
+.chgrid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+@media(max-width:420px){.chf select{font-size:13px;padding:0 4px}}
+@media(pointer:coarse){.chc{min-height:44px}}
+/* 6. cibles tactiles : zone de toucher étendue (sans changer l'aspect) */
+@media(pointer:coarse){.rival .ri{min-height:44px}.dinfo::after{inset:-8px}.tic::after,.onb::after{content:"";position:absolute;inset:-6px}.onb{position:relative}.badge::after{inset:-11px -3px}.hhome{position:relative}.hhome::after{content:"";position:absolute;inset:-10px -4px}}
+/* 7. écran étroit ET court (Flip mode Flex, fenêtre divisée, clavier ouvert : ≈ 420 px de haut) : arène réduite pour laisser de la place au panneau */
+@media(max-width:599px) and (max-height:560px) and (orientation:portrait){
+  .stage{height:clamp(128px,31svh,190px)}
+  body.nob .stage{height:clamp(128px,31svh,190px)}
+  body.fighting .stage{height:min(46svh,200px)}
+  .app{gap:6px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  .brandw .ver{display:none}
+  .bnav{padding:4px;gap:4px}.bnav button{min-height:46px}.bnav button .bi{font-size:18px}
+}
+/* 8. barre du haut : elle dépassait de 12 à 14 px dans la marge droite (412 et 344 px) : zone vide masquée, maison réduite puis retirée sous 350 px */
+.stable:empty{display:none}
+@media(max-width:430px){.hhome{gap:3px}.hhome::before{font-size:.7em}}
+@media(max-width:350px){.hhome::before{display:none}}
+/* 9. téléphone en paysage (≈ 360 px de haut) : barre du bas compacte (icône à côté du texte), version masquée → plus de place pour l'arène et le panneau */
+@media(max-width:899px) and (orientation:landscape) and (max-height:480px){
+  .brandw .ver{display:none}
+  .bnav{padding:3px 6px;gap:4px}.bnav button{min-height:44px;flex-direction:row;gap:6px}.bnav button .bi{font-size:18px}.bnav .bc{top:-1px;left:calc(50% + 34px)}
+}
 </style>
 </head>
 <body>
@@ -1428,7 +1480,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.366</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.367</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -2244,10 +2296,10 @@ const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'
 const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
 // ---------- Réactions élémentaires : un élément appliqué sur un état déjà présent le consomme pour un effet ----------
 // Givre ▸ brûlure : Choc thermique · Feu ▸ poison : Explosion de gaz · Foudre ▸ gel : Conduction · Poison ▸ étourdissement : Intoxication
-const RXK = { shock:1.5, gas:1.5, cond:1.6, tox:2 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
+const RXK = { shock:1.5, gas:1.3, cond:1.6, tox:2, toxT:0 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
 const RXN = { shock:'Choc thermique', gas:'Explosion de gaz', cond:'Conduction', tox:'Intoxication' };
 const RXI = { shock:'🌡️', gas:'💥', cond:'⚡', tox:'☣️' };
-const RXD = { shock:'givre ▸ brûlure : la brûlure s’éteint et ses dégâts restants tombent d’un coup (×1,5)', gas:'feu ▸ poison : le poison s’éteint et ses dégâts restants explosent (×1,5)', cond:'foudre ▸ gel : gros dégâts en plus (+160 % du coup), le gel est consommé et ne s’allonge pas', tox:'poison ▸ cible immobile (étourdie, empêtrée, figée) : le poison est doublé' };
+const RXD = { shock:'givre ▸ brûlure : la brûlure s’éteint et ses dégâts restants tombent d’un coup (×1,5)', gas:'feu ▸ poison : le poison s’éteint et ses dégâts restants explosent (×1,3)', cond:'foudre ▸ gel : gros dégâts en plus (+160 % du coup), le gel est consommé et ne s’allonge pas', tox:'poison ▸ cible immobile (étourdie, empêtrée, figée) : le poison est doublé' };
 const RXP = { 'feu|poison':'gas', 'feu|givre':'shock', 'eclair|givre':'cond', 'eclair|poison':'tox' }; // paires qui réagissent
 // « cold » : gelé, ou dégelé qui n'a pas encore repris la main (fenêtre de la Conduction) ; « imm » : immobilisé (étourdi, empêtré, figé), y compris le tour déjà perdu (fenêtre de l'Intoxication)
 const cold = d => !!(d.frozen || d.fimm), imm = d => !!(d.stun || d.net > 0 || d.held > 0 || d.sonne);
@@ -3011,7 +3063,7 @@ const RLEP = {
   squelette:['de tibia', 'de sépulcre', 'de spectre', 'de liche', 'de l’abîme'], orc:['de bois', 'de fer noir', 'de sang', 'd’écrasecrâne', 'du fléau'],
   golem:['de terre', 'de basalte', 'd’obsidienne', 'd’émeraude', 'd’adamantium'], elem:['de souffle', 'de rosée', 'd’étincelle', 'de lune', 'd’infini']
 };
-const RGEN = [];
+const RGEN = [], HSS = [0.52, 0.58, 0.58, 0.64, 0.7]; // humain : échelle des dégâts de sort par rareté (mesuré : commun ≈ sort de base +3 pts, peu commun +12, rare +22…) ; autres races inchangées
 for (const race in DUNRC) {
   const R = DUNRC[race], ep = RLEP[race], hm = race === 'humain', nm = (n, t) => hm ? n : `${n} ${ep[t]}`; // humain : nom seul, la rareté est dans la pastille (point 19)
   for (let t = 0; t < 5; t++) {
@@ -3023,7 +3075,7 @@ for (const race in DUNRC) {
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'; RGEN.push(r); }
       { let al = DUNPA[t][(i + 2) % 3]; if ((R.noVamp && al === 'vampire') || (R.noFist && (al === 'poings' || al === 'maitre'))) al = ['bouclier', 'acro', 'pierre', 'premier', 'contre'].find(x => !DUNPA[t].includes(x) && !RGEN.some(q => q.kind === 'c' && q.race === undefined && q.id.startsWith(`x_${race}_c${t}`) && q.alias === x)) || 'pierre';
         const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:hm ? SK[al].n : `${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
-      { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:nm(nn, t), w, ev, c:Math.round(11 + 2*t + (met ? 8 : 0)), k:+(1.9 + 0.3*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
+      { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:nm(nn, t), w, ev, c:Math.round((11 + 2*t + (met ? 8 : 0))*(hm ? HSS[t] : 1)), k:+((1.9 + 0.3*t + (met ? 0.9 : 0))*(hm ? HSS[t] : 1)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
         if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.03*t).toFixed(2)) : fl[q]; if (met) r.once = 1; if (r.fz && t < 4) { r.fzp = [0.3, 0.4, 0.6, 0.8][t]; delete r.fz; } 
         if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
         r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; RGEN.push(r); }
@@ -4024,8 +4076,8 @@ function simulate(A, B){
     if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
   };
   const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison doublé sur une cible immobile
-    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; d.pois = true; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   const push = e => {
     stamp(e); flush();
@@ -4310,8 +4362,8 @@ function simulateMelee(TA, TB){
     if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
   };
   const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison doublé sur une cible immobile
-    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4; d.pois = true; };
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.
@@ -7690,7 +7742,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.366', b:'13/12 20:12' };
+const APP_VER = { v:'v1.367', b:'13/12 20:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8372,7 +8424,7 @@ function skCalc(b, id){
     case 'immortel': for (const [k, l] of [['hp','Vie'],['str','Force'],['agi','Agilité'],['spd','Vitesse'],['mag','Magie']]) {
         let before = P[k].base; for (const q of P[k].parts) { if (q.id === id) { const fm = { hp:2.2, str:0.9, agi:0.9, spd:0.7, mag:0.9 }[k], m = before*fm; L.push([l, `${before} × ${fr(fm, 2)} = ${n(m)}${Math.round(m) !== m ? ', arrondi' : ''}`, `${before} → ${before + q.v}`]); } before += q.v; } } break;
     case 'feu': { const x = spell('feu', 5, 0.9); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`], ['Total', 'impact + brûlure', `≈ ${r(x.v) + r(bd)*3}`]);
-      if (has('givre')) L.push(['Fonte', 'sur un adversaire gelé : impact ×2', `≈ ${r(x.v*2)}`]); if (has('poison')) L.push(['Explosion de gaz', 'sur un adversaire empoisonné : son poison restant éclate', '×1,5']); break; }
+      if (has('givre')) L.push(['Fonte', 'sur un adversaire gelé : impact ×2', `≈ ${r(x.v*2)}`]); if (has('poison')) L.push(['Explosion de gaz', 'sur un adversaire empoisonné : son poison restant éclate', '×1,3']); break; }
     case 'givre': { const x = spell('givre', 3, 0.6); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Gel', 'l’adversaire perd son prochain tour', pc(FRZ[lvl - 1])]); if (has('feu')) L.push(['Choc thermique', 'sur un adversaire qui brûle : la brûlure restante tombe d’un coup (×1,5)', '×1,5']); break; }
     case 'eclair': { const x = spell('eclair', 7, 1.1); L.push(['Impact', x.t, `≈ ${r(x.v)}`]);
       if (has('givre')) L.push(['Supraconducteur', 'sur un adversaire gelé : ×2,5', `≈ ${r(x.v*2.5)}`]); else L.push(['Conduction', 'sur un adversaire gelé : +160 % de l’impact, sans allonger le gel', `≈ +${r(x.v*1.6)}`]); break; }
