@@ -45,7 +45,7 @@ const SK = {
   pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire une fois sur quatre.' },
   sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+12 % de chance de coup critique, et chaque critique te soigne de 15 % de ta vie. Récompense de maître.' },
   second:  { n:'Second souffle', k:'Passif', w:3.5, c:'#7dff9a', d:'Une fois par combat, sous 30 % de vie, reprend son souffle : +20 % de vie, et brûlure et poison s’arrêtent. Récompense de maître.' },
-  brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 12 % de dégâts en plus. Récompense de maître.' },
+  brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 5 % de dégâts en plus. Récompense de maître.' },
   phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 30 % de vie, mais étourdi un tour.' },
   // Boosters (très courants, mais on en cumule difficilement plusieurs)
   hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,5 (au moins +2).' },
@@ -770,7 +770,7 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.4, 0.55, 0.7], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
   vampire:[0.3, 0.4, 0.5], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
-  cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.12, 1.2, 1.28] };
+  cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.05, 1.1, 1.15] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];

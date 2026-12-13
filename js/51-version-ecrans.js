@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.380', b:'13/12 22:19' };
+const APP_VER = { v:'v1.381', b:'13/12 22:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -965,6 +965,7 @@ function rulesHtml(){
       <li>📦 <b>Butin</b> : chaque <b>adversaire vaincu</b> laisse <b>1 objet</b>, et <b>2</b> une fois sur quatre. Son <b>niveau d’objet</b> est celui de l’adversaire, <b>± 2</b>. Une pièce d’équipement (8 emplacements) ou, une fois sur cinq, une arme au hasard parmi celles de ta race. <b>Donjon</b> : un tirage par salle. <b>Tournoi</b> : un par adversaire battu. <b>Équipe</b> (relais, mêlée) : un par adversaire battu <b>et par cogneur</b>, chacun dans son coffre. Une <b>carte de butin</b> s’affiche après la victoire : <b>Équiper</b> (l’ancienne pièce va au coffre) ou <b>Au coffre</b> (par défaut) ; ignore-la si tu veux, rien ne bloque. L’objet est dans le <b>coffre</b> du cogneur qui l’a gagné (📦 sur sa tuile et sa fiche) : <b>200 objets</b>, armes et pièces ensemble, aucun échange entre cogneurs. Les modes automatiques (⚡ jetons, Routine) <b>équipent d’abord</b> ce qui est meilleur, puis rangent le reste.</li>
       <li>🔎 <b>Écran du coffre</b> : filtres (rareté, niveau d’objet, type d’arme ou de pièce, verrouillés), tri (⚡ puissance estimée, rareté, niveau), niveau et rareté de chaque objet et <b>▲ ⚡ +N</b> quand il améliorerait la puissance (rien sous 4 : c’est du bruit de mesure). <b>Équiper</b> ou échanger depuis le coffre ; l’arme garde son évolution et ses maîtrises. <b>🔒 Verrou</b> : un objet verrouillé n’est jamais recyclé, ni seul, ni par un filtre, ni par « Tout recycler ».</li>
       <li>⚠️ <b>Coffre plein</b> : un avertissement apparaît à <b>80 %</b> (160 objets) puis à 200. Plein, <b>rien n’est jamais recyclé ni jeté tout seul</b> : le nouvel objet <b>attend</b> (⏳, file de 5, mémorisée dans la sauvegarde) et entre dès qu’une place se libère ; tu peux aussi le recycler toi-même. Le combat n’est jamais bloqué. Si le coffre <b>et</b> la file sont pleins, plus aucun butin ne tombe tant que tu n’as pas fait de la place (tu en es prévenu), et rien n’est perdu.</li>
+      <li>♻️ <b>Communs automatiques</b> : une option, dans l’écran du coffre (jamais activée d’office), recycle tout de suite les objets <b>communs</b> gagnés. Utile : le coffre de 200 se remplit vers le niveau 25.</li>
       <li>✨ <b>Éclats de forge</b> : <b>♻️ Recycler</b> un objet (ou « Recycler le filtre », « Tout recycler » hors verrouillés, avec confirmation du nombre d’objets et des éclats) donne des éclats selon sa rareté et son niveau. Ils sont comptés <b>par cogneur</b>, affichés dans son coffre, et <b>gardés à la réincarnation</b> (ils appartiennent à sa lignée) ; ils ne se dépensent pas encore : <b>bientôt utilisables</b>. Le coffre, lui, est <b>vidé à la réincarnation</b>.</li>
       </ul>`)}
     ${sec('🌐', 'Classement en ligne', `<ul class="rul2">
@@ -1239,7 +1240,7 @@ function bindLegacy(){
 const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Facile'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
 function estimate(b, r){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
+  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
   if (EST.has(key)) return EST.get(key);
   if (EST.size > 400) EST.clear();
   const orig = Math.random; let w = 0;

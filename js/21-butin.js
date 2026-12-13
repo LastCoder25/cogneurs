@@ -130,7 +130,8 @@ function lootGive(b, foe, n){
   for (let i = 0, N = n || lootCount(); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
-    else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn()); }
+    else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn());
+      if (st.arc && rec.how === 'chest' && d.t !== 'v' && lootQ(d) === 0 && !lootLocked(d)) { lootRecycle(b, [d]); continue; } } // option du joueur (jamais par défaut) : les objets COMMUNS qui iraient au coffre sont recyclés tout de suite (éclats)
     if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; if (rec.how === 'ev') R[rec.ev.how === 'new' ? 'evn' : rec.ev.how === 'up' ? 'evu' : 'evs']++; else { if (rec.how !== 'blocked') R.n++; R[rec.how]++; } LOOTSUM.set(b, R); }
     out.push(rec); if (rec.how === 'blocked') break;
   }
@@ -342,6 +343,7 @@ function lootOpen(b, back, o = {}){
       <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></div>
     ${N || P.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nBet ? '' : ' disabled'}>⚡ Équiper les meilleurs${nBet ? ' (' + nBet + ')' : ''}</button>${up ? `<button type="button" id="chup">⬆️ Meilleures armes (${up})</button>` : ''}</div>
       <div class="row ltbt chrcb"><button type="button" id="chrcf"${act && nFil ? '' : ' disabled'}>♻️ Recycler le filtre${act ? ' (' + nFil + ')' : ''}</button><button type="button" id="chrca"${nAll ? '' : ' disabled'}>♻️ Tout recycler (${nAll})</button></div>` : ''}
+    <div class="row ltbt"><button type="button" id="charc" aria-pressed="${!!st.arc}" title="Les objets communs gagnés sont recyclés tout de suite en éclats (jamais les autres raretés)">${st.arc ? '✅' : '⬜'} Recycler les communs automatiquement</button></div>
     ${cf}
     ${page.length ? page.map(({ d, i }, n) => chCard(b, d, i, 'c', n < 10)).join('') + (view.length > page.length ? `<button type="button" class="ltbtn" id="chmore">Afficher ${Math.min(20, view.length - page.length)} de plus <span class="dim">(${view.length - page.length} restants)</span></button>` : '') + (page.length > 10 ? '<p class="small dim" style="text-align:center">⚡ exact calculé pour les 10 premiers objets affichés.</p>' : '') : `<div class="box chempty"><p style="margin:0 0 4px"><b>${N ? 'Aucun objet ne correspond aux filtres.' : 'Le coffre est vide.'}</b></p><p class="small dim" style="margin:0">${N ? 'Efface les filtres pour tout revoir.' : 'Chaque adversaire vaincu laisse 1 ou 2 objets : ils arrivent ici.'}</p></div>`}`, { esc:bk });
   ovc.querySelector('#ltback').addEventListener('click', bk);
@@ -352,6 +354,7 @@ function lootOpen(b, back, o = {}){
   const mo = ovc.querySelector('#chmore'); if (mo) mo.addEventListener('click', () => { CHS.n += 20; again(); });
   const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
   const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));
+  { const ac = ovc.querySelector('#charc'); if (ac) ac.addEventListener('click', () => { st.arc = st.arc ? 0 : 1; again(st.arc ? 'Les communs seront recyclés automatiquement' : 'Recyclage automatique coupé'); }); }
   const f1 = ovc.querySelector('#chrcf'); if (f1) f1.addEventListener('click', () => { CHS.cf = 'filter'; again(); });
   const f2 = ovc.querySelector('#chrca'); if (f2) f2.addEventListener('click', () => { CHS.cf = 'all'; again(); });
   const no = ovc.querySelector('#chcfno'); if (no) no.addEventListener('click', () => { CHS.cf = null; again(); });

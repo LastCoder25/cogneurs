@@ -93,7 +93,7 @@ const GSETS = {};
  [90, [['tit', 'du Titan', 'bru'], ['imm', 'de l’Immortel', 'rem'], ['cos', 'du Cosmos', 'arc']]]].forEach(([lv, L], ti) => L.forEach(([k, n, y]) => {
   const m = 1 + 0.12*ti, ST = ['hp', 'str', 'agi', 'spd', 'mag'];
   GSETS[k] = { n, f:GSTY[y].f, lv, sty:y, b:GSTY[y].b.map(o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, ST.includes(q) ? Math.round(v*65*m)/100 : Math.round(v*100*m)/100]))) };
-  { const t4 = GSETS[k].b[2], sc = f => Object.fromEntries(Object.entries(t4).map(([q, v]) => [q, Math.round(v*f*100)/100])); GSETS[k].b.push(sc(1.6), sc(2.2)); } // 6 pièces : ×1,6 le palier à 4 ; 8 pièces : ×2,2
+  { const t4 = GSETS[k].b[2], sc = f => Object.fromEntries(Object.entries(t4).map(([q, v]) => [q, Math.round(v*f*100)/100])); GSETS[k].b.push(sc(1.3), sc(1.6)); } // 6 pièces : ×1,3 le palier à 4 ; 8 pièces : ×1,6 (recalé 13/12, banc : équipement trop lourd à haut niveau)
 }));
 // Bonus d'effets de panoplie lus par le moteur (0 si aucun) : bst() pour w, wc, wt, s, sd, p ; esquive et parade directement
 const gfx = (f, k) => { if (!f || !f.gear) return 0; let v = 0; for (const g of gearSets(f)) v += GSETS[g.k].b[g.tier - 1][k] || 0; return v*(1 + gMulS(f)); };
@@ -121,7 +121,7 @@ function gearStatsOld(it){ const o = {}, B = gearBudOld(it), F = GFAM[it.f] || G
 // Les stats de base (hors cartes) ne montent pas avec les cartes multiplicatives : l'équipement ne s'emballe pas avec hercule, colosse, immortel…
 const GST5 = ['hp', 'str', 'agi', 'spd', 'mag'], GSTR = [[1, 0], [1, 1], [1, 2], [2, 2], [3, 2]];
 const GEQ = { P:[[2, 4], [3, 6], [4, 7], [5, 9], [6, 10]], S:[null, [1, 3], [2, 4], [3, 5], [4, 6]], k:1, rv:1 }; // P / S : fourchettes en % à la référence du niveau 90 (S = 1) ; k : échelle globale ; rv : échelle des pièces de rivaux
-const GEQS = [[1, 1], [20, 1.2], [40, 1.5], [60, 1.9], [80, 2.4], [90, 2.8], [120, 4]]; // courbe de niveau d'objet S(L), interpolée
+const GEQS = [[1, 1], [20, 1.2], [40, 1.5], [60, 1.9], [70, 1.95], [80, 2.1], [90, 2.3], [120, 3.2]]; // courbe de niveau d'objet S(L), interpolée
 const gearScale = L => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQS.length - 1 && GEQS[i][0] < L) i++; const a = GEQS[i - 1], c = GEQS[i]; return (a[1] + (c[1] - a[1])*(L - a[0])/(c[0] - a[0]))/2.8; };
 const gearQi = it => gQ(it) === GSET ? 3 : Math.min(4, gQ(it));
 // pourcentage d'une stat : u (0 à 1) = position dans la fourchette

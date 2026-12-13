@@ -180,6 +180,7 @@ function reincarnate(b, keep){
   }
   if (pet && !nb.sk.includes(pet)) { nb.sk.push(pet); if (old.lv[pet] > 1) nb.lv[pet] = old.lv[pet]; if (b.wp && b.wp[pet] != null) nb.wp[pet] = b.wp[pet]; if (b.wx && b.wx[pet]) nb.wx = { [pet]:b.wx[pet] }; if (old.pevo[pet]) nb.pevo[pet] = old.pevo[pet]; if (old.pimb[pet]) nb.pimb[pet] = old.pimb[pet]; }
   if (!Object.keys(nb.lv).length) delete nb.lv; if (!Object.keys(nb.imb).length) delete nb.imb;
+  delete nb.rj; delete nb.rivals; // le rival juré d'une vie précédente ne suit pas (audit C6 : « niveau 53 » à 15)
   delete nb.lt; delete nb.lp; // décision D2 : le coffre (armes et pièces, verrouillés compris) et la file d'attente repartent à zéro avec le reste de l'équipement ; les éclats de forge (nb.sh) sont gardés : ils appartiennent à la lignée
   st.roster[i] = prep(nb); cur = i; special = null; tab = 'fiche'; save();
   return nb;
