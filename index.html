@@ -1507,7 +1507,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.370</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.371</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -4063,10 +4063,10 @@ const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, 
 const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // une arme de la famille est en main (non volée)
 // Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
-const WTX = { cd:3, old:0, a:1, b:0 };
-const wtQ = f => WTX.old ? 1 : Math.max(0.3, WTX.a + WTX.b*((f.lvl || 1) - 1));
+const WTX = { cd:3, cdM:5, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
+const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
 const wtPick = (a, d, pool) => { const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && wtReady(a, d, s, pool)); return L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; };
-const wtUsed = (a, id) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = WTX.cd; };
+const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
 const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[k]--; };
 // X : outils du moteur en cours { hit, poison, thru, U } ; renvoie [coup, coup d'apex ou null]
 function wtBlow(X, a, d, id, w){
@@ -4609,7 +4609,7 @@ function simulateMelee(TA, TB){
         if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
         const W = w ? SK[w] : null; tsum += a.tempo; ns++;
         if (!charge && tm0 && wfam(w) === WT[tm0].fam) { // technique d'arme : la main de la famille frappe en technique
-          if (!WTX.old) wtUsed(a, tm0);
+          if (!WTX.old) wtUsed(a, tm0, WTX.cdM);
           const rs = wtBlow({ hit, poison, U, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
           push(Ev); prev = Ev; continue; }
         const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
@@ -7808,7 +7808,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.370', b:'13/12 21:21' };
+const APP_VER = { v:'v1.371', b:'13/12 21:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -10384,7 +10384,7 @@ const POT = new Map();
 const REF = new Map();
 function refRival(i, lvl){
   const k = i + ':' + lvl;
-  if (!REF.has(k)) { const orig = Math.random; Math.random = seeded(hash('reference' + i)); try { REF.set(k, makeRival(lvl)); } finally { Math.random = orig; } }
+  if (!REF.has(k)) { const orig = Math.random; Math.random = seeded(hash('reference' + i)); try { const r = makeRival(lvl); r.sk = r.sk.filter(x => !WT[x]); REF.set(k, r); } finally { Math.random = orig; } } // références SANS technique d'arme : l'échelle de ⚡ ne dépend pas de la cadence des techniques (le gain d'une technique se mesure contre ces mêmes références)
   return REF.get(k);
 }
 // Puissance : « niveau de référence équivalent » × 10. On cherche à quel niveau un adversaire de référence (les mêmes que pour le Potentiel)
@@ -10892,10 +10892,10 @@ function resolveFight(b){
   const saved = false; // plus de retraite forcée : la série de défaites n'a plus de conséquence
   let gain = 0, dbl = false, ups = 0, jr = null, blk = [], perfXp = 0;
   if (!retired) {
-    const base = xpGain(b, foe, win), perf = win && base > 0 && foe.lvl >= lvl0 && pE != null && pE < 0.6 && end.hp[0] >= eff(snapA).hp ? Math.max(1, Math.round(xpMul(b))) : 0; // exploit : victoire SANS ÉGRATIGNURE contre un adversaire de ton niveau ou plus que tu n'étais pas favori à battre (chance estimée < 60 %) : +1 XP (mesuré : sans cette condition, ≈ 40 % des combats auraient le bonus)
+    const base = xpGain(b, foe, win), perf = win && base > 0 && foe.lvl >= lvl0 && end.hp[0] >= eff(snapA).hp ? base : 0; // exploit : victoire SANS ÉGRATIGNURE contre un adversaire de ton niveau ou plus = XP DOUBLÉE (un cogneur qui ne perd pas un PV n'est pas à sa place : il monte plus vite) ; s'ajoute à la 1re victoire du jour (×3 au total, pas ×4)
     dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today(); perfXp = perf;
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
-    gain = (base + perfXp)*(dbl ? 2 : 1); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan
+    gain = base + perfXp + (dbl ? base : 0); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan
     while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
@@ -11310,7 +11310,7 @@ async function showToast(r){
   if (!win && !retired) { try { const pf = power(foe), pm = powerShown(b); if (pf > pm*1.3) msg += ` <strong>Il était nettement plus fort (⚡${pf} contre ⚡${pm}) : vise un adversaire plus faible.</strong>`; } catch (_) {} }
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
-  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<p class="msg" style="color:var(--gold);font-weight:800;font-size:14px;margin:2px 0">✨ Sans une égratignure : +${r.perf} XP</p>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+  const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<p class="msg" style="color:var(--gold);font-weight:800;font-size:14px;margin:2px 0">✨ Sans une égratignure : XP doublée (+${r.perf})</p>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   if (ups && !retired) {
     levelFx();
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
