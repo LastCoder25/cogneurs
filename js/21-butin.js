@@ -22,7 +22,8 @@ const wBump = () => { const x = rnd(); return x < 0.1 ? -2 : x < 0.3 ? -1 : x < 
 const lootRar = L => { const w = rarW(L).slice(); if (L < 6) w[3] = 0; if (L < 12) w[4] = 0; let r = rnd()*w.reduce((a, v) => a + v, 0), q = 0; for (; q < 4; q++) { r -= w[q]; if (r <= 0) break; } return q; }; // même courbe que les cartes
 function weaponLoot(b, L){ // type d'arme UNIFORME parmi toutes les armes jouables par la race (le joueur range tout pour changer de build) ; aucun filtre « doublon » : une arme déjà portée ne bloque pas le butin
   if (!hasHands(b)) return null;
-  const rc = raceOf(b), roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
+  const rc = raceOf(b); let roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
+  if (!roots.length) roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && SK[id].race === rc && !id.startsWith('x_') && !SK[id].dun && handsOf(id) > 0); // races sans arme humaine : leurs propres armes (13/12, rapport P1-1)
   if (!roots.length) return null;
   return { id:roots[Math.floor(rnd()*roots.length)], q:lootRar(L), r:0.5, l:L, pu:0, u:Date.now() };
 }
@@ -47,7 +48,7 @@ function lootDrop(b, foe, win){
   const L = Math.max(1, Math.round((foe && foe.lvl) || b.lvl || 1) + wBump());
   const x = rnd();
   if (x < LT.w && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
-  else if (x < LT.w + LT.v*Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1)))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
+  else if (x < LT.w + LT.v*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
   return { t:'g', it:gearLoot(b, L) };
 }
 const lootQ = d => d.t === 'w' ? d.e.q : gQ(d.it), lootLv = d => d.t === 'w' ? (d.e.l || 1) : gearLv(d.it);
