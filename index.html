@@ -1188,6 +1188,12 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .ltb{display:inline-block;padding:0 7px;border-radius:99px;font:800 11px/18px Nunito,sans-serif;color:#2a1a08;background:#7fe08a}.ltb.dn{background:#ff9a8a}.ltb[hidden]{display:none}
 .ltso{font-size:12.5px}.lts{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.lts i{font-style:normal;font:800 12px/1.5 Nunito,sans-serif;padding:0 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#d9c9b4}
 .lts i.up{color:#7dff9a;border-color:#3d8a55;background:rgba(43,138,62,.18)}.lts i.dn{color:#ff9a8a;border-color:#b83a2e;background:rgba(184,58,46,.18)}.ltpw{margin-top:2px}
+.lts.gcs{gap:4px 5px;align-items:center}.lts.gcs i{display:inline-flex;align-items:baseline;gap:3px;padding:1px 7px 3px;white-space:nowrap;font-size:12px;position:relative}.lts.gcs i.gq::after{content:'';position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:linear-gradient(90deg,currentColor var(--q),rgba(255,255,255,.14) 0);opacity:.7}.lts.gcs i b{font-weight:900}
+.lts.gcs i.gp{color:#fff3d6;border-color:color-mix(in srgb,var(--gold) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 26%,transparent),color-mix(in srgb,var(--gold) 10%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.lts.gcs i.g2{color:#cdbfae;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);font-weight:700}.lts.gcs i.g2 b{font-weight:800}
+.lts.gcs i small{font:700 10.5px/1 Nunito,sans-serif;opacity:.62;margin:0}.lts.gcs i s{text-decoration:none;font:900 11.5px/1 Nunito,sans-serif;margin-left:1px}.lts.gcs i s.up{color:#7dff9a}.lts.gcs i s.dn{color:#ff9a8a}.lts.gcs i.lost{border-style:dashed;opacity:.8}
+.gpc{display:flex;flex-direction:column;gap:3px;min-width:0}.gpc .lts{margin-top:2px}
+.chlg{margin:8px 0 0;font-size:12px}.chlg .up{color:#7dff9a;font-weight:900}.chlg .dnx{color:#ff9a8a;font-weight:900}.chlg i{font-style:normal;font-weight:800;padding:0 7px;border-radius:99px;border:1px solid}.chlg i.gp{color:#fff3d6;border-color:color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 18%,transparent)}.chlg i.g2{color:#cdbfae;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
 .lta{grid-column:1/-1;display:flex;gap:8px}.lta button{flex:1;min-height:44px;padding:8px 6px;font-size:13.5px}.lta button:last-child{flex:none;min-width:48px}.lta button:disabled{opacity:.45}
 .htile .tgl{position:absolute;top:4px;left:4px;display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 6px;border-radius:11px;background:rgba(20,12,8,.88);border:1.5px solid #5fb0ff;font:900 12px/1 Nunito,sans-serif;color:#cfe6ff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.htile .tgl i{font-style:normal;font-size:13px}
 .hp.lt .hpi{border-color:#5fb0ff;font-size:15px;position:relative}.hp.lt .hpi b{color:#cfe6ff;font-size:13px}.ltbtn{width:100%;margin-top:8px;min-height:44px}
@@ -1209,7 +1215,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 .chf{display:flex;flex-direction:column;gap:3px;min-width:0}.chf>span:first-child{font:800 11.5px/1 Nunito,sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .chf select,.chf input{width:100%;min-width:0;min-height:44px;padding:0 10px;font:700 15px Nunito,sans-serif;color:var(--ink);background:#190f0a;border:2px solid var(--line);border-radius:10px;flex:none}
 .chf select{appearance:auto}.chf select:focus,.chf input:focus{border-color:var(--gold);outline:none}
-.chlv{grid-column:1/-1}.chlr{display:flex;align-items:center;gap:6px}.chlr i{font-style:normal;color:var(--dim);font-size:13px}.chlr input{flex:1 1 0;width:auto;padding:0 8px;text-align:center}
+.chlv,.chw2{grid-column:1/-1}.chlr{display:flex;align-items:center;gap:6px}.chlr i{font-style:normal;color:var(--dim);font-size:13px}.chlr input{flex:1 1 0;width:auto;padding:0 8px;text-align:center}
 .chcount{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--dim)}.chcount b{color:var(--ink)}
 .chlink{min-height:44px;padding:0 6px;border:0;background:none;color:var(--gold);text-decoration:underline;font:800 13px Nunito,sans-serif}
 .chrcb button{border-color:#8a5a8f}.chrcb button:not(:disabled){color:#e9c9ee}.chrcb button:disabled{opacity:.45}
@@ -1378,7 +1384,7 @@ body.calm .gearb,body.fich .gearb{z-index:4}
 <div class="sw upd" id="upd" role="status" hidden></div>
 <div class="app">
   <header class="top">
-    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.357</button></div>
+    <div class="brandw"><h1><button type="button" class="hhome" id="ecu" aria-label="Les Cogneurs : retour à l’accueil" title="Accueil">Les Cogneurs</button></h1><button type="button" class="ver" id="ver" title="Version de l’application : toucher pour chercher une mise à jour">v1.358</button></div>
     <div class="stable" id="stable"></div>
     <div class="tk" id="tk"></div>
   </header>
@@ -1896,8 +1902,8 @@ function gearOpen(b, slot){
   const cur = b.gear && b.gear[slot], pool = lootBin(b).filter(d => d.t === 'g' && d.it.s === gtype(slot)).map(d => d.it).sort((a, c) => (c.q - a.q) || (c.l - a.l)), sum = it => { const g = it ? gearStats(it) : {}; return g; };
   const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${gtName(gtype(slot), raceOf(b))}${/\d$/.test(slot) ? ' ' + slot.slice(-1) : ''}</h2></div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">${gearHtml(cur)}<button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de ${esc(b.name)} <span class="dim small">${pool.length} pièce${pool.length > 1 ? 's' : ''} de ce type</span></h3><p class="small dim" style="margin:0 0 6px">Chaque cogneur a son propre coffre (${lootN(b)} / ${LOOTCAP}) : les pièces viennent des victoires et du donjon des équipements, et sont perdues à la réincarnation.</p>${pool.map((x, j) => `<div style="margin:6px 0">${gearHtml(x)}<br>${gearOk(b, x) ? `${cmp(x)} ${gearPd(b, slot, x)} <button type="button" data-geq="${j}" style="margin-left:6px">${cur ? 'Échanger' : 'Équiper'}</button>` : `<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Équipé</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><div class="gpc">${gearHead(cur)}${gearChips(cur, null, 1, b)}</div><button type="button" id="equn">Ranger au coffre</button></div>` : '<p class="small dim" style="margin:0">Emplacement vide.</p>'}</div>
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de ${esc(b.name)} <span class="dim small">${pool.length} pièce${pool.length > 1 ? 's' : ''} de ce type</span></h3><p class="small dim" style="margin:0 0 6px">Chaque cogneur a son propre coffre (${lootN(b)} / ${LOOTCAP}) : les pièces viennent des victoires et du donjon des équipements, et sont perdues à la réincarnation.</p>${pool.map((x, j) => `<div class="gpc" style="margin:8px 0">${gearHead(x)}${gearOk(b, x) ? `${gearChips(x, cur, 1, b)}<div class="row" style="gap:8px;align-items:center;margin-top:4px">${gearPd(b, slot, x)} <button type="button" data-geq="${j}">${cur ? 'Échanger' : 'Équiper'}</button></div>` : `${gearChips(x, null, 1, b)}<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type en réserve.</p>'}</div>`);
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { lootPlace(b, { t:'g', it:cur }, true); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });
@@ -3024,7 +3030,7 @@ function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6
   do id = wpick(0, rc); while (blocked(b, id)); return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
 // ---------- Équipement de protection : casque, armure, jambières, bottes (jamais dessinés à l'écran) ----------
-// Une pièce a un emplacement, une famille (rempart = défense, brute = attaque, fuyard = agilité), une rareté (0 à 4) et un niveau.
+// Une pièce a un emplacement, une rareté (0 à 4), un niveau d'objet et 1 à 5 stats tirées au hasard (équipement v2 ; les anciennes pièces gardent leur « famille » rempart / brute / fuyard).
 // Elle n'ajoute que des caractéristiques : le moteur de combat n'a donc rien à savoir de l'équipement.
 // 8 emplacements : casque, armure, jambières, bottes, brassards, pendentif et deux bagues. Une pièce a un TYPE (it.s) ; les bagues vont dans l'un ou l'autre emplacement de bague.
 const GTYPES = { head:['Casque', '⛑️'], chest:['Armure', '🦺'], legs:['Jambières', '👖'], feet:['Bottes', '🥾'], arms:['Brassards', '🧤'], neck:['Pendentif', '📿'], ring:['Bague', '💍'] };
@@ -3036,7 +3042,7 @@ const GRN = { robot:{ head:'Processeur', chest:'Châssis', legs:'Vérins', feet:
   elem:{ head:'Couronne', chest:'Tunique éthérée', legs:'Voiles', feet:'Sandales de brume', arms:'Manchettes', neck:'Orbe', ring:'Sceau' } };
 const gtName = (t, race) => (race && GRN[race] && GRN[race][t]) || GTYPES[t][0];
 const gearRace = () => { try { return st.roster && st.roster[cur] ? raceOf(st.roster[cur]) : 'humain'; } catch (_) { return 'humain'; } };
-const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } } };
+const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } }, vit:{ n:'de coursier', t:'vitesse', s:{ spd:1 } } };
 const GFAM3 = ['rem', 'bru', 'fuy'];
 // Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
 const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
@@ -3068,14 +3074,42 @@ function gsAff(b){ const a = { bru:0, rem:0, arc:0 }; for (const id of b.sk || [
 const gQ = it => it.q || 0;
 const GSLW = { head:1, chest:1.4, legs:1.1, feet:0.9, arms:1, neck:0.8, ring:0.7 }, GKEY = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
 const GEARM = 2; // les cartes de statistiques pures ont disparu : les pièces des cogneurs de l'écurie (pas celles des adversaires) donnent plus
-const gearBud = it => (it.rv ? 1 : it.m != null ? it.m : GEARM)*(0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
+const gearBudOld = it => (it.rv ? 1 : it.m != null ? it.m : GEARM)*(0.8 + 0.04*(it.l || 1))*(1 + 0.3*(gQ(it) === GSET ? 3 : gQ(it)))*(GSLW[it.s] || 1);
+const gearBud = it => gearWorth(it); // valeur d'une pièce (sert au rangement) : somme des valeurs, PV comptés en unités de 6
 const GSEC = [0, 0, 1, 2, 3]; // 1re statistique secondaire selon la rareté : aucune avant « rare », puis rare 1, épique 2, légendaire 3 (une panoplie compte comme épique) ; les autres secondaires (familles à 3 stats ou plus, panoplies) restent proportionnelles au budget
-function gearStats(it){ const o = {}, B = gearBud(it), F = GFAM[it.f] || GFAM.rem, ks = Object.keys(F.s).sort((a, c) => F.s[c] - F.s[a]), top = ks[0];
+function gearStatsOld(it){ const o = {}, B = gearBudOld(it), F = GFAM[it.f] || GFAM.rem, ks = Object.keys(F.s).sort((a, c) => F.s[c] - F.s[a]), top = ks[0];
   if (it.m == null) { for (const k in F.s) { let v = Math.round(B*F.s[k]); if (k === top) v = Math.max(1, v); /* pièces d'avant la refonte : plancher de 1 sur toutes les caractéristiques */ v = Math.max(1, v); if (v > 0) o[k] = v*(k === 'hp' ? 6 : 1); } return o; }
   // pièces neuves : chaque palier de rareté ajoute au moins +1 à la caractéristique principale (à bas niveau, les arrondis donnaient les mêmes chiffres du commun au légendaire) ; la 1re secondaire a un plancher selon la rareté
-  const lk = (0.8 + 0.075*(it.l || 1))/(0.8 + 0.04*(it.l || 1)), /* la courbe de niveau est plus raide que le budget de base : à haut niveau, le niveau d'objet se voit encore au-dessus des planchers de rareté */ qe = gQ(it) === GSET ? 3 : Math.min(4, gQ(it)), nat = q => Math.round(gearBud(Object.assign({}, it, { q }))*lk*F.s[top]);
+  const lk = (0.8 + 0.075*(it.l || 1))/(0.8 + 0.04*(it.l || 1)), /* la courbe de niveau est plus raide que le budget de base : à haut niveau, le niveau d'objet se voit encore au-dessus des planchers de rareté */ qe = gQ(it) === GSET ? 3 : Math.min(4, gQ(it)), nat = q => Math.round(gearBudOld(Object.assign({}, it, { q }))*lk*F.s[top]);
   let P = Math.max(1, nat(0)); for (let q = 1; q <= qe; q++) P = Math.max(nat(q), P + 1);
   for (const k of ks) { let v = k === top ? P : k === ks[1] ? GSEC[qe] : Math.round(B*lk*F.s[k]); if (v > 0) o[k] = v*(k === 'hp' ? 6 : 1); } return o; }
+// ---------- Équipement v2 (13/12) : stats principales / secondaires tirées au hasard, valeur qui monte avec la rareté ET le niveau d'objet ----------
+// Rareté : commun 1 principale ; peu commun 1P+1S ; rare 1P+2S ; épique 2P+2S ; légendaire 3P+2S (une pièce de panoplie compte comme épique). Stats distinctes parmi PV, Force, Agilité, Vitesse, Magie.
+// Valeur d'une stat = un POURCENTAGE de la stat de base du porteur (PV compris : plus d'unité ×6), tiré dans une fourchette qui monte avec la rareté (principale > secondaire) et avec le niveau d'objet (courbe S(L) : 1 au niveau 1, 2,8 au 90).
+// Les pourcentages sont écrits dans la pièce (it.g, it.np) : elle ne se recalcule jamais. Ils s'ajoutent pour TOUT l'équipement puis le total est arrondi une seule fois (statParts) : arrondir pièce par pièce, avec un plancher de 1 par stat,
+// donnait +1 partout sur des statistiques de base de 4 à 26 (équipement 2 à 3 fois trop lourd entre les niveaux 30 et 70). Garantie de bas niveau : toute stat présente sur une pièce portée rapporte au moins +1 au total.
+// Les stats de base (hors cartes) ne montent pas avec les cartes multiplicatives : l'équipement ne s'emballe pas avec hercule, colosse, immortel…
+const GST5 = ['hp', 'str', 'agi', 'spd', 'mag'], GSTR = [[1, 0], [1, 1], [1, 2], [2, 2], [3, 2]];
+const GEQ = { P:[[2, 4], [3, 6], [4, 7], [5, 9], [6, 10]], S:[null, [1, 3], [2, 4], [3, 5], [4, 6]], k:1, rv:1 }; // P / S : fourchettes en % à la référence du niveau 90 (S = 1) ; k : échelle globale ; rv : échelle des pièces de rivaux
+const GEQS = [[1, 1], [20, 1.2], [40, 1.5], [60, 1.9], [80, 2.4], [90, 2.8], [120, 4]]; // courbe de niveau d'objet S(L), interpolée
+const gearScale = L => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQS.length - 1 && GEQS[i][0] < L) i++; const a = GEQS[i - 1], c = GEQS[i]; return (a[1] + (c[1] - a[1])*(L - a[0])/(c[0] - a[0]))/2.8; };
+const gearQi = it => gQ(it) === GSET ? 3 : Math.min(4, gQ(it));
+// pourcentage d'une stat : u (0 à 1) = position dans la fourchette
+const gearVal = (s, prin, q, L, u, rv) => { const r = (prin ? GEQ.P : GEQ.S)[q] || GEQ.S[1], x = (r[0] + (r[1] - r[0])*u)*gearScale(L)*(GSLW[s] || 1)*GEQ.k*(rv ? GEQ.rv : 1); return Math.max(1, Math.round(x)); };
+const GFOF = { hp:'rem', str:'bru', agi:'fuy', spd:'vit', mag:'arc' };
+function gearFill(it, b, rv){ // tire les stats d'une pièce neuve (b : porteur ; une race sans Force n'en reçoit pas)
+  const q = gearQi(it), L = it.l || 1, no = (RACES[raceOf(b)] || {}).no || [], pool = GST5.filter(k => !no.includes(k)), fam = it.set ? GFAM[GSETS[it.set].f].s : null, n = Math.min(GSTR[q][0] + GSTR[q][1], pool.length), g = {};
+  for (let i = 0; i < n; i++) { const w = pool.map(k => fam && fam[k] ? 3 : 1); let r = rnd()*w.reduce((a, v) => a + v, 0), j = 0; for (; j < pool.length - 1; j++) { r -= w[j]; if (r <= 0) break; } const k = pool.splice(j, 1)[0]; g[k] = gearVal(it.s, i < GSTR[q][0], q, L, rnd(), rv); }
+  it.g = g; it.np = Math.min(GSTR[q][0], n); if (!it.set) it.f = GFOF[Object.keys(g)[0]] || 'rem'; return it;
+}
+// stat de base d'un porteur (PV et Force…, hors cartes) et points réels d'une pièce pour lui : pièce v2 = % de sa base ; ancienne pièce = points fixes
+const gearBase = (b, k) => (k === 'mag' && b.mag == null ? b.str : b[k]) || 0;
+const gearPts = (it, b) => { const g = gearStats(it), o = {}; for (const k in g) o[k] = it.g ? g[k]/100*gearBase(b, k) : g[k]; return o; };
+const gearWorth = it => { const g = gearStats(it); let v = 0; for (const k in g) v += it.g ? g[k]/(k === 'hp' ? 6 : 10) : g[k]/(k === 'hp' ? 6 : 1); return v; }; // ordre de grandeur indépendant du porteur (rangement)
+// lignes d'affichage : principales d'abord ; fourchette possible [min, max] en % pour une pièce v2 (anciennes pièces : la plus forte compte comme principale, pas de fourchette)
+function gearRows(it){ const g = gearStats(it), ks = Object.keys(g), np = it.g ? (it.np || 1) : 1, q = gearQi(it), L = it.l || 1;
+  return ks.map((k, i) => ({ k, v:g[k], p:i < np, pc:!!it.g, r:it.g ? [gearVal(it.s, i < np, q, L, 0, it.rv), gearVal(it.s, i < np, q, L, 1, it.rv)] : null })); }
+function gearStats(it){ return it.g || gearStatsOld(it); }
 const gearName = (it, race) => `${gtName(it.s, race || gearRace())} ${it.set ? GSETS[it.set].n : GFAM[it.f].n}`;
 const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(it => it && (it.rv || gearOk(b, it))) : []; // seules les pièces dont le niveau requis est atteint comptent (après une réincarnation, les pièces trop hautes dorment)
 const gearAll = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
@@ -3088,8 +3122,16 @@ const gsTxt = (o) => Object.keys(o).map(k => `+${Math.round(o[k]*100)} % ${GBK[k
 const GST = [2, 3, 4, 6, 8]; // paliers de panoplie : 2, 3 et 4 pièces, puis deux gros paliers à 6 et 8
 function gearSets(b){ const c = {}; for (const it of gearOf(b)) if (it.set) c[it.set] = (c[it.set] || 0) + 1; return Object.keys(c).map(k => ({ k, n:c[k], tier:GST.filter(t => c[k] >= t).length })).filter(x => x.tier > 0); }
 const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= GST[i] ? '#7dff9a' : 'inherit'};opacity:${n >= GST[i] ? 1 : .75}">(${GST[i]}) ${gsTxt(o)}</span>`).join(' · ');
-const gearTxt = it => { const g = gearStats(it); return Object.keys(g).map(k => `+${g[k]} ${GKEY[k]}`).join(', '); };
+const fp = v => { v = Math.round(v*10)/10; return String(Math.abs(v) >= 10 ? Math.round(v) : v).replace('.', ','); }; // nombre court : un chiffre après la virgule sous 10
+const gearTxt = it => { const r = gearRows(it), t = x => x.pc ? `+${x.v} % ${GKEY[x.k]}` : `+${x.v} ${GKEY[x.k]}`, p = r.filter(x => x.p).map(t), q = r.filter(x => !x.p).map(t); return p.join(', ') + (q.length ? ' · ' + q.join(', ') : ''); }; // texte brut : principales, puis secondaires après « · »
+// puces de stats d'une pièce : principales (dorées, en avant) puis secondaires (grises) ; une pièce v2 s'écrit en % de la stat de base (« +7 % Force »), rng = ajoute les points réels pour ce porteur ; b = porteur ; cmp = pièce équipée du même emplacement : ▲ / ▼ par stat, en points réels (les stats qu'elle a en plus apparaissent en « perdues »)
+function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x ? gearStats(x) : null, a = pt(cmp), c = pt(it), U = k => k === 'hp' ? 'PV' : GKEY[k];
+  const dl = d => Math.abs(d) < 0.05 ? '' : `<s class="${d > 0 ? 'up' : 'dn'}" aria-label="${d > 0 ? 'plus' : 'moins'} ${fp(Math.abs(d))}">${d > 0 ? '▲' : '▼'}${fp(Math.abs(d))}</s>`;
+  let h = gearRows(it).map(r => `<i class="${r.p ? 'gp' : 'g2'}${r.r ? ' gq' : ''}" style="--q:${r.r && r.r[1] > r.r[0] ? Math.round(100*clamp((r.v - r.r[0])/(r.r[1] - r.r[0]), 0, 1)) : 100}%" title="${r.p ? 'Stat principale' : 'Stat secondaire'}${r.r ? ' · fourchette ' + r.r[0] + ' à ' + r.r[1] + ' %' : ''}${r.pc && b ? ' · ≈ +' + fp(c[r.k]) + ' ' + U(r.k) + ' pour ' + b.name : ''}"><b>+${r.v}${r.pc ? ' %' : ''}</b> ${U(r.k)}${rng && r.pc && b ? `<small>≈ +${fp(c[r.k])}</small>` : ''}${a ? dl(c[r.k] - (a[r.k] || 0)) : ''}</i>`).join('');
+  if (a) for (const k in a) if (!(k in c)) h += `<i class="g2 lost" title="Stat que tu perds"><b>${U(k)}</b> <s class="dn">▼${fp(a[k])}</s></i>`;
+  return `<span class="lts gcs">${h}</span>`; }
 const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
+const gearHead = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)}</span>${it.set ? gsBlock(it) : ''}`;
 const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#6fe0a0', arc:'#c28bff' };
 function gsBlock(it){ const G = GSETS[it.set], n = (st.roster[cur] ? gearOf(st.roster[cur]) : []).filter(x => x.set === it.set).length, c = GSYC[G.sty], t = GST.filter(x => n >= x).length;
   const li = q => `<li class="${n >= GST[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${GST[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && n < GST[q] ? `<em class="gsm">encore ${GST[q] - n}</em>` : ''}</span></li>`;
@@ -3102,14 +3144,14 @@ function gearRoll(L, lvBoost = 0){
   for (; q < W.length - 1; q++) { r -= W[q]; if (r <= 0) break; } return q;
 }
 function gearMake(b, L, q){
-  const it = { s:pick(Object.keys(GTYPES)), f:pick(GFAM3), q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36), m:LT.gm }; // m : budget de la pièce (les pièces d'avant la refonte n'en ont pas : ×GEARM)
+  const it = { s:pick(Object.keys(GTYPES)), f:'rem', q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36) }; // stats tirées par gearFill (équipement v2) ; les pièces d'avant n'ont pas de it.g et gardent leurs anciennes stats
   if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
     const have = {}; for (const x of [...gearOf(b), ...(b.lt || []), ...(b.lp || [])].map(y => y.it || y).filter(y => y && y.s)) if (x.set) (have[x.set] ||= new Set()).add(x.s);
     const best = ks.slice().sort((a, c) => ((have[c] || []).size || 0) - ((have[a] || []).size || 0))[0];
     const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
     it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; it.l = GSETS[it.set].lv;
     const miss = Object.keys(GTYPES).filter(k => !(have[it.set] && have[it.set].has(k))); if (miss.length && rnd() < 0.75) it.s = pick(miss); } }
-  return it;
+  return gearFill(it, b);
 }
 // message d'un butin de panoplie : style, effets des paliers 2/3/4 pièces, et adéquation avec le cogneur
 function gsDropMsg(it, b){
@@ -3122,7 +3164,7 @@ function gsDropMsg(it, b){
 // COFFRE UNIQUE par cogneur (b.lt) : armes ET pièces, rien n'est partagé dans l'écurie. 200 objets : une vie de cogneur donne ~11 butins par niveau (mesuré), la capacité couvre ~18 niveaux sans recyclage et reste affichable sur téléphone (liste paginée).
 // Plein : le butin attend dans une file b.lp (LOOTQ = 5 objets, enregistrée) et entre dès qu'une place se libère. File ET coffre pleins : AUCUN butin n'est tiré (donc rien n'est détruit) et le joueur est prévenu.
 const LOOTCAP = 200, LOOTWARN = 0.8, LOOTQ = 5, LOOTMAX = 2000; // LOOTMAX : borne de sécurité au chargement (une migration peut dépasser LOOTCAP : on garde tout)
-const LT = { p:0.35, w:0.2, v:0.04, vn:32, gm:0.5, grow:0.4, gmin:0, gdiv:14, gr0:0.55, gr1:30, sg:0.12, p0:3, pr:30 }; // réglages mesurés : chance de butin par victoire, budget des pièces neuves (×GEARM pour les anciennes), croissance de stats par niveau
+const LT = { p:0.35, w:0.2, v:0.04, vn:32, gm:0.5, grow:0.4, gmin:0, gdiv:14, gr0:0.55, gr1:30, sg:0.12, sb:1.5, p0:3, pr:30 }; // réglages mesurés : chance de butin par victoire, budget des pièces neuves (×GEARM pour les anciennes), croissance de stats par niveau
 const lootBin = b => (b.lt ||= []), lootPend = b => (b.lp ||= []), lootN = b => (b.lt || []).length, lootNP = b => (b.lp || []).length;
 const lootFull = b => lootN(b) >= LOOTCAP, lootWarn = b => lootN(b) >= Math.ceil(LOOTCAP*LOOTWARN);
 const lootCanTake = b => lootN(b) < LOOTCAP || lootNP(b) < LOOTQ;
@@ -3178,7 +3220,7 @@ const lootCol = d => d.t === 'w' ? RAR[d.e.q].c : GRAR[gQ(d.it)].c;
 const lootIc = d => d.t === 'w' ? (ICO[d.e.id] || '🗡️') : GTYPES[d.it.s][1];
 const lootTxt = d => `${lootNm(d)} ${lootRn(d)} niv. ${lootLv(d)}`;
 // valeur approchée d'une pièce pour CE cogneur (sans simulation : sert au tri automatique ; l'écran de tri affiche la vraie puissance ⚡)
-function lootGv(b, it){ const sp = (RACES[raceOf(b)] || {}).sp === 'str', mg = sp ? 0.2 : (b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isPet(k))) ? 1 : 0.4), w = { hp:1/6, str:1, agi:1, spd:1, mag:mg }, g = gearStats(it); let v = 0; for (const k in g) v += g[k]*(w[k] || 0); return v*(it.set ? 1.25 + LT.sg*Math.min(5, gearOf(b).filter(x => x.set === it.set).length) : 1); }
+function lootGv(b, it){ const sp = (RACES[raceOf(b)] || {}).sp === 'str', mg = sp ? 0.2 : (b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isPet(k))) ? 1 : 0.4), w = { hp:1/6, str:1, agi:1, spd:1, mag:mg }, g = gearPts(it, b); let v = 0; for (const k in g) v += g[k]*(w[k] || 0); return v*(it.set ? LT.sb + LT.sg*Math.min(5, gearOf(b).filter(x => x.set === it.set).length) : 1); }
 function lootSlot(b, it){ const ks = Object.keys(GSLOT).filter(k => gtype(k) === it.s), g = b.gear || {}; return ks.find(k => !g[k]) || ks.slice().sort((x, y) => lootGv(b, g[x]) - lootGv(b, g[y]))[0]; }
 const lootOwns = (b, id) => b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(id)) || (b.ar || []).some(x => wRoot(x.id) === wRoot(id));
 // vrai si le butin améliore ce que porte le cogneur (pièce plus forte dans l'emplacement visé ; arme plus rare que celle de même type ; arme d'un nouveau type quand une main est libre)
@@ -3279,22 +3321,23 @@ function lootStatChips(b, d){
   if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
     const kk = lootKit(b, d), n = kk.n, o = kk.o, ex = wBon(b, e.id); // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
     return `<span class="lts"><i class="dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
-  const k = lootSlot(b, d.it), cur = (b.gear || {})[k], a = cur ? gearStats(cur) : {}, c = gearStats(d.it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])];
-  return `<span class="lts">${ks.map(q => { const x = (c[q] || 0) - (a[q] || 0); return `<i class="${x > 0 ? 'up' : x < 0 ? 'dn' : ''}">${x > 0 ? '+' : ''}${x} ${GKEY[q]}</i>`; }).join('')}</span>`;
+  return gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
 }
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
-const CHS = { q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', n:20, cf:null };
+const CHS = { q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };
 const CHT = [['all', 'Tous les types'], ['w', '🗡️ Armes'], ['e', '🧬 Évolutions'], ['g', '🛡️ Pièces (toutes)'], ...Object.keys(GTYPES).map(k => ['g:' + k, GTYPES[k][1] + ' ' + GTYPES[k][0]])];
-const CHSO = [['pw', '⚡ Puissance (estimée)'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet']];
+const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
+const CHSF = [['', 'Toutes les stats'], ...GST5.map(k => [k, 'a ' + GKEY[k]]), ...GST5.map(k => [k + '!', GKEY[k] + ' en principale'])]; // filtre par stat : présente (a Force) ou principale (Force en principale)
 const chEvo = d => d.t === 'w' && !!SK[d.e.id].evo;
 const lootRN = d => d.t === 'w' ? RAR[d.e.q].n : GRAR[gQ(d.it)].n;
 function chMatch(d){
   if (CHS.q >= 0 && lootQ(d) !== CHS.q) return false;
   const t = CHS.t; if (t === 'w' && !(d.t === 'w' && !chEvo(d))) return false; if (t === 'e' && !chEvo(d)) return false; if (t === 'g' && d.t !== 'g') return false; if (t.startsWith('g:') && !(d.t === 'g' && d.it.s === t.slice(2))) return false;
   if (CHS.lk === 'on' && !lootLocked(d)) return false; if (CHS.lk === 'off' && lootLocked(d)) return false;
+  if (CHS.st) { if (d.t !== 'g') return false; const k = CHS.st.replace('!', ''), r = gearRows(d.it).find(x => x.k === k); if (!r || (CHS.st.endsWith('!') && !r.p)) return false; }
   const L = lootLv(d); if (CHS.lo !== '' && L < +CHS.lo) return false; if (CHS.hi !== '' && L > +CHS.hi) return false; return true;
 }
-const chActive = () => CHS.q >= 0 || CHS.t !== 'all' || CHS.lk !== 'all' || CHS.lo !== '' || CHS.hi !== '';
+const chActive = () => CHS.q >= 0 || CHS.t !== 'all' || CHS.lk !== 'all' || CHS.st !== '' || CHS.lo !== '' || CHS.hi !== '';
 // gain estimé SANS simulation (sert au tri) : écart relatif de valeur de la pièce, ou de DPS de l'arme, avec ce qu'elle remplacerait ; -9 = inutilisable pour l'instant. Le vrai ⚡ (simulé) s'affiche sur les cartes.
 function lootEst(b, d){
   try {
@@ -3325,11 +3368,12 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
     <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
 }
 function lootOpen(b, back, o = {}){
-  if (!o.keep) { Object.assign(CHS, { q:-1, t:o.type || 'all', lk:'all', lo:'', hi:'', n:20, cf:null }); }
+  if (!o.keep) { Object.assign(CHS, { q:-1, t:o.type || 'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); }
   lootPump(b);
   const L = lootBin(b), P = b.lp || [], bk = () => back ? back() : closeOv(), N = L.length, full = N >= LOOTCAP, warn = lootWarn(b), nm = esc(b.name);
   const est = new Map(); if (CHS.so === 'pw') for (const d of L) est.set(d, lootEst(b, d));
-  const cmp = { pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
+  const sv = CHS.so.startsWith('st:') ? CHS.so.slice(3) : null, svo = d => d.t === 'g' ? (gearPts(d.it, b)[sv] || 0) : -1; // tri par la valeur d'une stat : les pièces qui ne l'ont pas, puis les armes, à la fin
+  const cmp = sv ? (x, y) => (svo(y) - svo(x)) || (lootRank(y) - lootRank(x)) : { pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
   const view = L.map((d, i) => ({ d, i })).filter(x => chMatch(x.d)).sort((x, y) => cmp(x.d, y.d)), act = chActive();
   const nBet = L.filter(d => lootBetter(b, d)).length, nAll = L.filter(d => !lootLocked(d)).length, nFil = view.filter(x => !lootLocked(x.d)).length, nLk = L.filter(lootLocked).length;
   const cnt = [0, 0, 0, 0, 0, 0]; for (const d of L) cnt[Math.min(5, lootQ(d))]++;
@@ -3339,7 +3383,7 @@ function lootOpen(b, back, o = {}){
   const banner = full ? `<p class="chw full" role="alert"><b>⛔ Coffre plein.</b> Les nouveaux butins attendent en file (${P.length} / ${LOOTQ}) ; file pleine, plus rien ne tombe. Recycle pour faire de la place : rien n’est jamais jeté tout seul.</p>` : warn ? `<p class="chw warn" role="status"><b>⚠️ Coffre presque plein</b> (${N} / ${LOOTCAP}). À ${LOOTCAP}, le butin attend dans une file de ${LOOTQ}, puis s’arrête.</p>` : '';
   const pend = P.length ? `<div class="box chpend"><h3 style="margin:0 0 4px">⏳ Butin en attente <span class="dim small">${P.length} / ${LOOTQ}</span></h3><p class="small dim" style="margin:0 0 4px">${full ? 'Libère une place (recycle) : le premier entre tout seul. Tu peux aussi le recycler directement.' : 'Une place est libre : il entre dans le coffre.'}</p>${P.map((d, i) => chCard(b, d, i, 'p', false)).join('')}</div>` : '';
   const chips = [-1, 0, 1, 2, 3, 4, 5].map(q => `<button type="button" class="chc${CHS.q === q ? ' on' : ''}" data-chq="${q}" aria-pressed="${CHS.q === q}" style="--qc:${q < 0 ? 'var(--gold)' : GRAR[q].c}">${q < 0 ? 'Toutes' : GRAR[q].n}${q >= 0 ? ` <small>${cnt[q]}</small>` : ''}</button>`).join('');
-  const sel = (id, lab, opts, v) => `<label class="chf"><span>${lab}</span><select id="${id}">${opts.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const sel = (id, lab, opts, v, wide) => `<label class="chf${wide ? ' chw2' : ''}"><span>${lab}</span><select id="${id}">${opts.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
   const page = view.slice(0, CHS.n);
   openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
     <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
@@ -3348,7 +3392,8 @@ function lootOpen(b, back, o = {}){
     ${pend}
     <div class="box chfb"><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
       <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
-        ${sel('chso', 'Trier par', CHSO, CHS.so)}<label class="chf chlv"><span>Niveau d’objet</span><span class="chlr"><input id="chlo" type="number" inputmode="numeric" min="1" max="999" placeholder="min" value="${CHS.lo}" aria-label="Niveau d’objet minimum"><i aria-hidden="true">à</i><input id="chhi" type="number" inputmode="numeric" min="1" max="999" placeholder="max" value="${CHS.hi}" aria-label="Niveau d’objet maximum"></span></label></div>
+        ${sel('chst', 'Stat', CHSF, CHS.st, 1)}${sel('chso', 'Trier par', CHSO, CHS.so, 1)}<label class="chf chlv"><span>Niveau d’objet</span><span class="chlr"><input id="chlo" type="number" inputmode="numeric" min="1" max="999" placeholder="min" value="${CHS.lo}" aria-label="Niveau d’objet minimum"><i aria-hidden="true">à</i><input id="chhi" type="number" inputmode="numeric" min="1" max="999" placeholder="max" value="${CHS.hi}" aria-label="Niveau d’objet maximum"></span></label></div>
+      <p class="chlg dim"><i class="gp">principale</i> <i class="g2">secondaire</i> · <span class="up">▲</span>/<span class="dnx">▼</span> : écart avec la pièce équipée</p>
       <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></div>
     ${N || P.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nBet ? '' : ' disabled'}>⚡ Équiper les meilleurs${nBet ? ' (' + nBet + ')' : ''}</button>${up ? `<button type="button" id="chup">⬆️ Meilleures armes (${up})</button>` : ''}</div>
       <div class="row ltbt chrcb"><button type="button" id="chrcf"${act && nFil ? '' : ' disabled'}>♻️ Recycler le filtre${act ? ' (' + nFil + ')' : ''}</button><button type="button" id="chrca"${nAll ? '' : ' disabled'}>♻️ Tout recycler (${nAll})</button></div>` : ''}
@@ -3357,8 +3402,8 @@ function lootOpen(b, back, o = {}){
   ovc.querySelector('#ltback').addEventListener('click', bk);
   const again = (msg) => { save(); refresh(); const y = ovEl.scrollTop; lootOpen(b, back, { keep:true }); ovEl.scrollTop = y; if (msg) toast(msg); };
   ovc.querySelectorAll('[data-chq]').forEach(bt => bt.addEventListener('click', () => { CHS.q = +bt.dataset.chq; CHS.n = 20; CHS.cf = null; again(); }));
-  for (const [id, k] of [['cht', 't'], ['chlk', 'lk'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
-  const rs = ovc.querySelector('#chreset'); if (rs) rs.addEventListener('click', () => { Object.assign(CHS, { q:-1, t:'all', lk:'all', lo:'', hi:'', n:20, cf:null }); again(); });
+  for (const [id, k] of [['cht', 't'], ['chst', 'st'], ['chlk', 'lk'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
+  const rs = ovc.querySelector('#chreset'); if (rs) rs.addEventListener('click', () => { Object.assign(CHS, { q:-1, t:'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); again(); });
   const mo = ovc.querySelector('#chmore'); if (mo) mo.addEventListener('click', () => { CHS.n += 20; again(); });
   const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
   const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));
@@ -3399,7 +3444,9 @@ function statParts(b){
   }
   for (const id of b.sk) { const v = SK[id]; if (v && v.bon) { const m = (1 + 0.5*(bl(id) - 1))*DUNSB; for (const k in v.bon) add(k, id, Math.round(v.bon[k]*m)); } } // cartes de donjon : bonus de caractéristiques
   if (b.rk) for (const id of b.sk) { const c = gCat(id), pk = c && gPicks(b, id); if (!pk) continue; if (c === 'w' && SK[id].prof) { for (let i = 0; i < pk.length; i++) { const e = wmEff(id, i, pk[i]); if (e && e.st) for (const k in e.st) add(k, id, Math.max(1, Math.round(e.st[k]*mastSc(b)))); } continue; } const sc = mastSc(b), q1 = Math.max(1, Math.round(sc)); for (const ch of pk) { if (ch === 'a') { if (c === 'p' || c === 'u') add('hp', id, Math.round(12*sc)); } else if (c === 's') { add('mag', id, q1); add('spd', id, q1); } else if (c === 'p') { add('str', id, q1); add('agi', id, q1); } else if (c === 'u') { add('str', id, q1); add('mag', id, q1); } else { add('str', id, q1); add('spd', id, q1); } } }
-  for (const it of gearOf(b)) { gearClean(it); const g = gearStats(it); for (const k in g) add(k, 'g:' + it.s, Math.round(g[k]*(1 + gMulE(b)))); }
+  { const cum = {}, prv = {}, T = 1 + gMulE(b); // équipement : anciennes pièces = points fixes ; pièces v2 = % de la stat de base du cogneur, cumulés sur tout l'équipement et arrondis sur la somme (jamais pièce par pièce), au moins +1 par stat présente
+    for (const it of gearOf(b)) { gearClean(it); const g = gearStats(it);
+      for (const k in g) { if (!P[k]) continue; if (!it.g) { add(k, 'g:' + it.s, Math.round(g[k]*T)); continue; } cum[k] = (cum[k] || 0) + g[k]/100*P[k].base*T; const r = Math.max(cum[k] > 0 ? 1 : 0, Math.round(cum[k])); add(k, 'g:' + it.s, r - (prv[k] || 0)); prv[k] = r; } } }
   for (const g of gearSets(b)) { const o = GSETS[g.k].b[g.tier - 1]; for (const k in o) if (P[k]) add(k, 'g:set', Math.max(1, Math.round(P[k].total*o[k]*(1 + gMulS(b))))); }
   return P;
 }
@@ -3587,7 +3634,7 @@ function makeRival(lvl, race, prc){
 function rivalGear(b){
   const L = b.lvl, n = L < 8 ? 0 : L < 30 ? 3 : L < 60 ? 5 : 6; if (!n) return; // un peu plus de pièces et de rareté qu'avant : les paliers de rareté valent au moins +1, l'équipement du joueur pèse plus
   const q0 = L < 20 ? 1 : L < 40 ? 2 : L < 70 ? 3 : 3, sl = shuf(Object.keys(GSLOT)).slice(0, n), fam = GFAM3; b.gear = {};
-  for (const s of sl) b.gear[s] = { s:gtype(s), f:pick(fam), q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s, rv:1 };
+  for (const s of sl) b.gear[s] = gearFill({ s:gtype(s), f:'rem', q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s, rv:1 }, b, true); // équipement v2 : mêmes règles que les pièces du joueur (échelle GEQ.rv)
 }
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
@@ -7184,7 +7231,7 @@ function prep(b){
   return b;
 }
 // Réparation d'une sauvegarde incomplète : on garde ce qui est lisible, on complète le reste
-const gearValid = g => !!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l);
+const gearValid = g => { if (!(!!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l))) return false; if (g.g != null) { const o = g.g; if (typeof o !== 'object' || Array.isArray(o) || !Object.keys(o).length || !Object.keys(o).every(k => GST5.includes(k) && Number.isFinite(+o[k]) && o[k] >= 1 && o[k] <= 100)) delete g.g, delete g.np; else g.np = clamp(Math.round(+g.np) || 1, 1, Object.keys(o).length); } return true; }; // pièce v2 : stats écrites dans la pièce (it.g) ; invalides, elles retombent sur l'ancien calcul
 function repair(x){
   for (const k of ['roster','pantheon','legacy']) if (!Array.isArray(x[k])) x[k] = [];
   for (const k of ['stats','tips','ach','combos','got']) if (!x[k] || typeof x[k] !== 'object' || Array.isArray(x[k])) x[k] = {};
@@ -7244,7 +7291,7 @@ function askSure(btn, label, run){
   btn.textContent = 'Annuler'; btn.after(cf);
 }
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.357', b:'13/12 15:35' };
+const APP_VER = { v:'v1.358', b:'13/12 16:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -8185,7 +8232,7 @@ function rulesHtml(){
       <li><b>Évolutions d’armes</b> : elles ne sont plus des cartes de niveau. Elles <b>tombent du butin</b> après une victoire (rareté et niveau d’objet comme le reste), tirées parmi les évolutions de tes armes. Une évolution ne prend <b>aucune place au coffre</b> : elle se <b>déverrouille</b> dans l’arbre 🧬 de l’arme (et s’active toute seule si elle dérive de l’arme que tu portes). Si tu la retrouves avec une rareté <b>ou</b> un niveau d’objet supérieur, ta version est <b>améliorée</b> ; sinon le butin t’indique « déjà débloquée à un niveau égal ou supérieur ». Les statistiques suivent le niveau d’objet et la rareté : l’arme n’est jamais « maxée », son plafond suit ton niveau. Les évolutions de <b>sorts</b> restent des cartes de montée de niveau. À la <b>réincarnation</b>, les arbres sont vidés.</li>
       <li><b>Potentiel</b> : une arme, une évolution ou un sort tout neuf ne donne que <b>70 %</b> de ses stats. Chaque usage (coup porté, sort lancé) le rapproche de <b>100 %</b> : environ 200 coups pour une arme, 60 lancers pour un sort. Un objet retiré garde son potentiel. Le <b>coffre de chaque cogneur</b> garde les armes que tu ne portes pas. Une main libre peut recevoir une arme du coffre, <b>même d’un type déjà porté</b> : deux épées, deux dagues… sont deux exemplaires distincts, chacun avec son niveau, son potentiel, ses évolutions et ses maîtrises. Depuis l’écran d’un emplacement de main, <b>🧬 Source</b> montre l’arbre d’évolutions et permet de <b>remplacer la source</b> par un exemplaire du même type (épée par épée…) : l’ancienne part au coffre, évolutions et maîtrises sont conservées. Chaque <b>évolution</b> a elle aussi sa rareté et son jet, qui font varier ses bonus (critiques, parade, étourdissement) ; chaque arme du coffre demande un <b>niveau minimum</b> pour être utilisée (son niveau d’objet moins 2).</li>
       <li><b>Armes</b> : tous les cogneurs ont <b>deux mains</b> (sauf l’Esprit, qui n’a pas de corps à corps) : une arme à une main par main, ou une seule arme à deux mains. <b>Deux armes à une main frappent toutes les deux</b>, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; avec <b>une seule arme</b>, avec ou sans bouclier, il n’y a qu’un coup (le bouclier ne frappe pas, il pare) ; une <b>arme à deux mains</b> ne frappe qu’une fois, mais <b>×${W2KT}</b> plus fort. Chaque arme gagne son XP quand elle frappe. Une arme remplacée, ou rangée depuis les emplacements de la fiche, part au <b>râtelier</b> et garde son niveau. L’Esprit cumule ses armes d’énergie et gagne un bonus <b>Arsenal</b> (+1 dégât par arme en plus). Sorts et bombe partent en plus du coup normal. <b>Portée</b> : une arme plus longue que celle de l’adversaire l’empêche de riposter. <b>Associations</b> : deux armes à une main de même style gagnent un peu de vitesse et de dégâts, une arme à une main avec un bouclier gagne un peu de parade (affiché sur la fiche).</li>
-      <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> et du donjon des équipements, et vont dans le <b>coffre du cogneur</b> (📦, 200 objets, armes comprises). Équipe-les depuis le coffre ou depuis la fiche ; l’écran compare avant et après. 5 raretés, 3 familles : <b>rempart</b> (PV), <b>brute</b> (Force et Magie), <b>fuyard</b> (Agilité et Vitesse). La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait et tout son coffre</b> : il repart de zéro (seuls ses éclats de forge restent).</li>
+      <li><b>🛡️ Équipement</b> : <b>8 emplacements</b> (tête, torse, jambes, pieds, bras, cou, 2 anneaux). Les pièces tombent des <b>victoires</b> et du donjon des équipements, et vont dans le <b>coffre du cogneur</b> (📦, 200 objets, armes comprises). Équipe-les depuis le coffre ou depuis la fiche ; l’écran compare avant et après. 5 raretés : plus elle est haute, plus la pièce a de stats (commun <b>1 principale</b> ; peu commun 1 principale + 1 secondaire ; rare 1+2 ; épique 2+2 ; légendaire 3+2), tirées au hasard parmi PV, Force, Agilité, Vitesse et Magie : deux pièces du même type diffèrent, fouille ton coffre avec le <b>filtre « Stat »</b> et le <b>tri par valeur d’une stat</b>. La valeur monte avec la rareté <b>et le niveau d’objet</b>. La rareté <b>Set</b> forme des <b>panoplies</b> avec des bonus à <b>2, 3, 4, 6 et 8 pièces</b>, une par style : <b>Brute</b>, <b>Défense</b>, <b>Arcane</b>, par palier de niveau (20, 40, 60, 80, 90). Les pièces des adversaires ne comptent jamais pour ta puissance. À la réincarnation, un cogneur <b>perd les pièces qu’il portait et tout son coffre</b> : il repart de zéro (seuls ses éclats de forge restent).</li>
       </ul>`)}
     ${sec('🎒', 'Butin', `<ul class="rul2">
       <li>📦 <b>Butin</b> : environ <b>une victoire sur trois</b> (de moins aux tout premiers niveaux) laisse une pièce d’équipement (huit emplacements) ou, une fois sur cinq environ, une arme de type tiré au hasard parmi toutes celles de ta race ; un tournoi gagné, un boss ou un boss d’étage en laisse toujours une. Aucune fenêtre ne s’ouvre : l’objet va dans le <b>coffre</b> du cogneur qui l’a gagné (📦 en haut de l’arène, sur sa tuile et sur sa fiche). <b>Chaque cogneur a son propre coffre</b> : armes et pièces ensemble, <b>200 objets</b>, aucun échange entre cogneurs. Les modes automatiques (⚡ jetons, Routine) <b>équipent d’abord</b> ce qui est meilleur que ce qui est porté, puis rangent le reste.</li>
@@ -8402,11 +8449,18 @@ function styleOf(b){
   return sc[0][1] - sc[1][1] < 0.5 ? `${sc[0][0]} et ${sc[1][0].toLowerCase()}` : sc[0][0];
 }
 // rôle d'une compétence de départ : attaque, défense ou sort (pour choisir en connaissance de cause)
-const DEFRX = /(bloque|bloc\b|esquiv|parade|dégâts (subis|reçus)|−\d+ ?% de dégâts|vie\b|soign|régén|renaît|protège|barrière|armure|riposte|renvoie)/i, BOOSTR = { arcane:2, hercule:0, felin:0, vif:0, colosse:1 };
-function startRole(k){ const v = SK[k], R = [['⚔️', 'Attaque', '#ff8a6a'], ['🛡️', 'Défense', '#7fb0d8'], ['✨', 'Sort', '#c28bff']];
-  if (isWpn(k) && k !== 'bouclier') return R[0]; if (k === 'bouclier') return R[1];
-  if (v.k === 'Sort' || v.k === 'Technique' || isPet(k)) return R[2];
-  if (BOOSTR[k] != null) return R[BOOSTR[k]]; return DEFRX.test(v.d || '') ? R[1] : R[0]; }
+const DEFRX = /(bloque|bloc\b|esquiv|parade|dégâts (subis|reçus)|subis|dégâts en moins|−\d+ ?% de dégâts|vie\b|soign|régén|renaît|protège|barrière|armure|riposte|renvoie)/i, BOOSTR = { arcane:2, hercule:0, felin:0, vif:0, colosse:1 };
+function startRole(k0){ const v0 = SK[k0], k = (v0 && v0.alias) || k0, v = SK[k] || v0;
+  const A = '#ff8a6a', D = '#7fb0d8', S = '#c28bff', G = '#e8c46a', F = '#8fd694';
+  if (k === 'bouclier') return ['🛡️', 'Défense', D];
+  if (isWpn(k)) return ['⚔️', 'Arme', A];
+  if (isPet(k) || /^(Animal|Compagnon|Drone)$/.test(v.k)) return ['🐾', 'Familier', F];
+  if (v.k === 'Sort') return ['✨', 'Sort', S];
+  if (v.k === 'Technique') return ['🥋', 'Technique', A];
+  if (v.k === 'Ultime') return ['💥', 'Ultime', '#ff6aa8'];
+  const P = { pierre:['🛡️', 'Défense', D], acro:['💨', 'Esquive', D], bouclier:['🛡️', 'Défense', D], contre:['↩️', 'Riposte', D], second:['❤️', 'Survie', D], phenix:['🔥', 'Survie', D], vampire:['🩸', 'Vol de vie', A], sang:['🩸', 'Critique', A], rage:['😡', 'Rage', A], brise:['🔨', 'Percée', A], pyro:['🔥', 'Feu', S], maitre:['⚔️', 'Armes', A], premier:['⚡', 'Initiative', A], regen:['🎟️', 'Jetons', G],
+    hercule:['💪', 'Force', G], arcane:['🔮', 'Magie', G], felin:['🐱', 'Agilité', G], vif:['💨', 'Vitesse', G], colosse:['❤️', 'Vie', G], immortel:['❤️', 'Vie', G] };
+  return P[k] || (DEFRX.test(v.d || '') ? ['🛡️', 'Défense', D] : ['✨', 'Passif', G]); }
 function pickCandidate(C, pk){
   return new Promise(res => {
     const row = (l, v, hi) => `<span class="pcs${hi ? ' hi' : ''}"><span>${l}</span><b>${v}</b></span>`;
