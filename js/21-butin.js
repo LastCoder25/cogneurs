@@ -305,7 +305,7 @@ function lootStatChips(b, d){
   return gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
 }
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
-const CHS = { fo:0, q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };
+const CHS = { op:new Set(), fo:0, q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };
 const CHT = [['all', 'Tous les types'], ['w', '🗡️ Armes'], ['e', '🧬 Évolutions'], ['g', '🛡️ Pièces (toutes)'], ...Object.keys(GTYPES).map(k => ['g:' + k, GTYPES[k][1] + ' ' + GTYPES[k][0]])];
 const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
 const CHSF = [['', 'Toutes les stats'], ...GST5.map(k => [k, 'a ' + GKEY[k]]), ...GST5.map(k => [k + '!', GKEY[k] + ' en principale'])]; // filtre par stat : présente (a Force) ou principale (Force en principale)
@@ -328,6 +328,7 @@ function lootEst(b, d){
     return o ? (n - o)/o : (lootOwns(b, e.id) ? -0.5 : 0.3);
   } catch (_) { return -9; }
 }
+const chCompact = () => st.chv !== 'c'; // lot 4 : liste compacte par défaut ; st.chv = 'c' → cartes complètes (bascule mémorisée)
 function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en attente)
   const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = mode === 'c' && lootBetter(b, d), g = d.t === 'g', lk = lootLocked(d), evo = chEvo(d), sh = lootShards(d), N = lootN(b);
   const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
@@ -343,13 +344,18 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   const rc = `<button type="button" class="chrc" data-lq="${mode === 'c' ? 'rc' : 'pr'}:${key}"${lk ? ' disabled title="Verrouillé : jamais recyclé"' : ''} aria-label="Recycler ${esc(lootNm(d))} : ${sh} éclats de forge"><span aria-hidden="true">♻️</span> <b>+${sh}</b> ✨</button>`;
   const lkb = `<button type="button" class="chlk${lk ? ' on' : ''}" data-lq="lk:${mode === 'c' ? key : 'p' + key}" aria-pressed="${lk}" aria-label="${lk ? 'Déverrouiller' : 'Verrouiller'} ${esc(lootNm(d))}" title="${lk ? 'Verrouillé : jamais recyclé. Toucher pour déverrouiller' : 'Verrouiller : ne sera jamais recyclé'}">${lk ? '🔒' : '🔓'}</button>`;
   const get = mode === 'p' ? `<button type="button" class="go" data-lq="pg:${key}"${N >= LOOTCAP ? ' disabled title="Libère une place"' : ''}>Récupérer</button>` : '';
+  if (mode === 'c' && chCompact()) { /* lot 4 : mode liste compacte (une ligne par objet ; le détail se déplie au toucher). Mêmes boutons data-lq que la carte, jamais en double. */
+    const can = !!eqb && !/ disabled/.test(eqb), main = (can ? eqb : rc).replace('>Prendre sa place<', '>Échanger<').replace(/^<button /, '<button title="Action rapide" '), rest = can ? lkb + rc : lkb + eqb;
+    return `<details class="ltc ltk${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}" data-k="${key}"${CHS.op.has(d) ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}</span>
+      <span class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="ltk2"><i class="chq" style="--qc:${col}">${esc(lootRN(d))} · niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">requis ${req}</i>` : ''}${lk ? '<i class="chl chlkb">🔒</i>' : ''}${badge}</span></span><span class="ltkm">${main}</span><u class="ltkc" aria-hidden="true">›</u></summary>
+      <div class="ltkb"><span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}<div class="lta">${rest}</div></div></details>`; }
   return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
     <div class="ltm">${badge}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}</span>
     <span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
     <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
 }
 function lootOpen(b, back, o = {}){
-  if (!o.keep) { Object.assign(CHS, { q:-1, t:o.type || 'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); }
+  if (!o.keep) { Object.assign(CHS, { op:new Set(), q:-1, t:o.type || 'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); }
   lootPump(b);
   const L = lootBin(b), P = b.lp || [], bk = () => back ? back() : closeOv(), N = L.length, full = N >= LOOTCAP, warn = lootWarn(b), nm = esc(b.name);
   const est = new Map(); if (CHS.so === 'pw') for (const d of L) est.set(d, lootEst(b, d));
@@ -368,8 +374,8 @@ function lootOpen(b, back, o = {}){
   const page = view.slice(0, CHS.n);
   openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
     <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
-      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><span class="small dim">Bientôt utilisables.</span></div>
-      <p class="small dim chnote">Recycler donne des éclats selon la rareté et le niveau. Ils restent à ${nm} d’une vie à l’autre ; le coffre est vidé à la réincarnation. Chaque cogneur a le sien.</p></div>
+      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><button type="button" class="chhb" id="chhelp" aria-expanded="false" aria-controls="chnote" aria-label="Aide sur les éclats de forge">?</button></div>
+      <p class="small dim chnote" id="chnote" hidden>Bientôt utilisables. Recycler donne des éclats selon la rareté et le niveau. Ils restent à ${nm} d’une vie à l’autre ; le coffre est vidé à la réincarnation. Chaque cogneur a le sien.</p></div>
     ${pend}
     <details class="box chfb"${CHS.fo || act ? ' open' : ''}><summary><b>🔎 Filtres et tri</b><span class="dim small">${view.length} objet${view.length > 1 ? 's' : ''}${act ? ' · filtres actifs' : ''}</span></summary><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
       <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
@@ -378,14 +384,18 @@ function lootOpen(b, back, o = {}){
       <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></details>
     ${N || P.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nBet ? '' : ' disabled'}>⚡ Équiper les meilleurs${nBet ? ' (' + nBet + ')' : ''}</button>${up ? `<button type="button" id="chup">⬆️ Meilleures armes (${up})</button>` : ''}</div>
       <div class="row ltbt chrcb"><button type="button" id="chrcf"${act && nFil ? '' : ' disabled'}>♻️ Recycler le filtre${act ? ' (' + nFil + ')' : ''}</button><button type="button" id="chrca"${nAll ? '' : ' disabled'}>♻️ Tout recycler (${nAll})</button></div>` : ''}
-    <div class="row ltbt"><button type="button" id="charc" aria-pressed="${!!st.arc}" title="Les objets communs gagnés sont recyclés tout de suite en éclats (jamais les autres raretés)">${st.arc ? '✅' : '⬜'} Recycler les communs automatiquement</button></div>
+    <div class="row ltbt"><button type="button" id="charc" aria-pressed="${!!st.arc}" title="Les objets communs gagnés sont recyclés tout de suite en éclats (jamais les autres raretés)">${st.arc ? '✅' : '⬜'} Recyclage auto des communs</button></div>
     ${cf}
+    ${page.length ? `<div class="chvw"><span class="small dim">Affichage</span><span class="chvs" role="group" aria-label="Affichage du coffre"><button type="button" data-chv="l" aria-pressed="${chCompact()}">☰ Liste</button><button type="button" data-chv="c" aria-pressed="${!chCompact()}">▦ Cartes</button></span></div>` : ''}
     ${page.length ? page.map(({ d, i }, n) => chCard(b, d, i, 'c', n < 10)).join('') + (view.length > page.length ? `<button type="button" class="ltbtn" id="chmore">Afficher ${Math.min(20, view.length - page.length)} de plus <span class="dim">(${view.length - page.length} restants)</span></button>` : '') + (page.length > 10 ? '<p class="small dim" style="text-align:center">⚡ exact calculé pour les 10 premiers objets affichés.</p>' : '') : `<div class="box chempty"><p style="margin:0 0 4px"><b>${N ? 'Aucun objet ne correspond aux filtres.' : 'Le coffre est vide.'}</b></p><p class="small dim" style="margin:0">${N ? 'Efface les filtres pour tout revoir.' : 'Chaque adversaire vaincu laisse 1 ou 2 objets : ils arrivent ici.'}</p></div>`}`, { esc:bk });
   ovc.querySelector('#ltback').addEventListener('click', bk);
   const again = (msg) => { save(); refresh(); const y = ovEl.scrollTop; lootOpen(b, back, { keep:true }); ovEl.scrollTop = y; if (msg) toast(msg); };
   ovc.querySelectorAll('[data-chq]').forEach(bt => bt.addEventListener('click', () => { CHS.q = +bt.dataset.chq; CHS.n = 20; CHS.cf = null; again(); }));
   for (const [id, k] of [['cht', 't'], ['chst', 'st'], ['chlk', 'lk'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
   const rs = ovc.querySelector('#chreset'); if (rs) rs.addEventListener('click', () => { Object.assign(CHS, { q:-1, t:'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); again(); });
+  ovc.querySelectorAll('[data-chv]').forEach(bt => bt.addEventListener('click', () => { st.chv = bt.dataset.chv === 'c' ? 'c' : 'l'; again(); }));
+  { const hb = ovc.querySelector('#chhelp'), hn = ovc.querySelector('#chnote'); if (hb && hn) hb.addEventListener('click', () => { hn.hidden = !hn.hidden; hb.setAttribute('aria-expanded', String(!hn.hidden)); }); }
+  ovc.querySelectorAll('details.ltk').forEach(el => { el.addEventListener('toggle', () => { const d = L[+el.dataset.k]; if (d) el.open ? CHS.op.add(d) : CHS.op.delete(d); }); const sm = el.firstElementChild; sm.querySelectorAll('button').forEach(bt => bt.addEventListener('click', e => e.preventDefault())); });
   const mo = ovc.querySelector('#chmore'); if (mo) mo.addEventListener('click', () => { CHS.n += 20; again(); });
   const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
   const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));

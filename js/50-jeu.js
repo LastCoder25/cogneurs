@@ -294,6 +294,9 @@ function foeKind(r){
   const w = r.sk.filter(isWpn).length, p = r.sk.filter(isPet).length, m = r.sk.filter(id => SK[id] && SK[id].k === 'Sort').length;
   return p >= 2 && p >= w && p >= m ? '🐾 Dresseur' : m >= 2 && m >= w ? '🔮 Mage' : w >= 2 ? '⚔️ Guerrier' : '🥊 Bagarreur';
 }
+// « Bagarreur » = ni 2 armes, ni 2 sorts, ni 2 familiers : une info-bulle l'explique là où l'étiquette apparaît
+{ let q = 0; const BAGR = 'Bagarreur : moins de 2 armes, sorts ou familiers. Il compte surtout sur ses statistiques.';
+  new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; document.querySelectorAll('.sty:not([data-k])').forEach(e => { e.dataset.k = 1; if (e.textContent.includes('Bagarreur')) { e.title = BAGR; e.classList.add('bagr'); } }); }); }).observe(document.body, { childList:true, subtree:true }); }
 // stats d'un adversaire d'un coup d'œil : rouge = plus fort que ton cogneur, vert = plus faible
 function statLine(r, b){
   const E = eff(r), M = b ? eff(b) : null;

@@ -105,6 +105,14 @@ const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutie
   { id:'g_cerf',   race:'golem', n:'Cerf de mousse',    role:'S', w:6,  c:'#6a8a4a', pet:{ hp:16, dmg:2, agi:7, spd:5 }, k:0.5, t:'deer', cl:'#6a8a4a', ico:'🦌', d:'Un cerf couvert de mousse qui te donne de la force (16 PV).' },
   { id:'g_mur',    race:'golem', n:'Mur de roche',      role:'D', w:0.5, c:'#76766f', pet:{ hp:70, dmg:9, agi:1, spd:2 }, k:0.9, t:'bear', cl:'#76766f', big:true, ico:'⛰️', d:'Une masse de roche qui encaisse tout (70 PV).' },
 ];
+// noms propres des formes évoluées des compagnons de race (Attaque : chass / harc · Défense : remp / belier · Soutien : soign / meneur), comme PFNAME des animaux ; sans effet sur l'équilibre
+Object.assign(PFNAME, {
+  r_drone:['Drone traqueur', 'Drone essaim'], r_drone2:['Drone cuirassé', 'Drone faucheur'], r_bouclier:['Drone rempart', 'Drone bélier'], r_leurre:['Drone médic', 'Drone chef d’escadre'],
+  s_chien:['Molosse d’os', 'Lévrier d’os'], s_chien2:['Loup des tombes', 'Loup hurlant'], s_garde:['Sanglier d’os blindé', 'Sanglier broyeur'], s_chat:['Chat veilleur', 'Chat maudit'],
+  o_loup:['Loup chasseur', 'Loup des steppes'], o_sanglier:['Sanglier cuirassé', 'Sanglier charognard'], o_squig:['Squig soigneur', 'Squig enragé'], o_ogre:['Ogre rempart', 'Ogre briseur'],
+  e_feufollet:['Feu follet ardent', 'Feu follet vif'], e_foudre:['Loup d’orage', 'Loup d’éclairs'], e_ondine:['Ondine de brume', 'Ondine du torrent'], e_sylphe:['Sylphe guérisseur', 'Sylphe des vents'],
+  g_pierre:['Éclat rageur', 'Éclat vif'], g_lave:['Chien de braise', 'Chien volcanique'], g_cerf:['Cerf guérisseur', 'Cerf meneur'], g_mur:['Muraille de roche', 'Mur éboulé']
+});
 const PBEH = { r_leurre:'biche', s_chat:'biche', o_squig:'biche', g_cerf:'biche', e_sylphe:'biche' }; // soutien qui se comporte comme la biche (bonus de force)
 for (const r of RPETS) { SK[r.id] = { n:r.n, k:r.race === 'robot' ? 'Drone' : 'Compagnon', w:r.w, c:r.c, pet:r.pet, race:r.race, d:r.d }; PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); UPG[r.id] = [1, 2, 3]; ICO[r.id] = r.ico; }
 for (const r of RSP) {

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.450', b:'14/12 14:17' };
+const APP_VER = { v:'v1.451', b:'14/12 14:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -870,7 +870,8 @@ function colName(hex){
   const t = h < 15 || h >= 345 ? 'Rouge' : h < 40 ? (l < 0.4 ? 'Brun' : 'Orange') : h < 70 ? (l < 0.4 ? 'Brun' : 'Jaune') : h < 160 ? 'Vert' : h < 200 ? 'Turquoise' : h < 260 ? 'Bleu' : h < 300 ? 'Violet' : 'Rose';
   return (l > 0.75 && d < 0.5 ? 'Clair ' : l < 0.22 ? 'Sombre ' : '') + t;
 }
-function custBody(L){ /* contrôles d'apparence (création et fiche) : steppers, pastilles, bascules */
+let lkOpen = { t:1, c:1 }; /* lot 4 (A-7/D-2) : sections repliables de la retouche 🎨 */
+function custBody(L, fold){ /* contrôles d'apparence (création et fiche) : steppers, pastilles, bascules ; fold = sections repliables (retouche) */
   const D = L.d, fem = L.fem;
     const open = custPal, DV = k => hexCol(L[k], null) || ({ eye:'#24121c', brow:'#24121c', boots:fem ? '#4a2c1a' : '#3a2418', belt:'#5b3a1a' })[k] || L.cloth;
     const cur = ck => `<button type="button" class="cu-pb${open === ck ? ' on' : ''}" data-cp="${ck}" style="--c:${esc(DV(ck.split(':')[1]))}" aria-label="Couleur : ${esc(ck.split(':')[2])}" aria-expanded="${open === ck}"><i></i></button>`;
@@ -880,8 +881,8 @@ function custBody(L){ /* contrôles d'apparence (création et fiche) : steppers,
     const tg = (key, name, on) => `<div class="cu-r"><span class="cu-l">${name}</span><button type="button" class="cu-t${on ? ' on' : ''}" data-cu="${key}:1" aria-pressed="${on}">${on ? 'Oui' : 'Non'}</button></div>`;
 
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
-  return `<div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style, null, 'c:hair:Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT, 'c:hair:Barbe')}${step('d.head', 'Visage · peau', 5, D.head, null, 'c:skin:Peau')}${step('d.eye', 'Yeux', 5, D.eye, null, 'c:eye:Yeux')}${step('d.brow', 'Sourcils', 4, D.brow, null, 'c:brow:Sourcils')}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC, D.acc === 1 ? 'c:band:Bandeau' : null)}</div>
-      <div class="cu-g"><h4>Corps</h4>${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut · tenue', fem ? 3 : 4, D.top, null, 'c:cloth:Tenue')}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('c:pants:Pantalon', 'Pantalon')}${sw('c:boots:Chaussures', 'Chaussures')}${sw('c:belt:Ceinture', 'Ceinture')}</div>`;
+  const gp = (id, ti, h) => fold ? `<details class="cu-g cu-f" data-g="${id}"${lkOpen[id] ? ' open' : ''}><summary><h4>${ti}</h4></summary>${h}</details>` : `<div class="cu-g"><h4>${ti}</h4>${h}</div>`;
+  return gp('t', 'Tête', `${step('style', 'Coiffure', fem ? 6 : 8, L.style, null, 'c:hair:Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT, 'c:hair:Barbe')}${step('d.head', 'Visage · peau', 5, D.head, null, 'c:skin:Peau')}${step('d.eye', 'Yeux', 5, D.eye, null, 'c:eye:Yeux')}${step('d.brow', 'Sourcils', 4, D.brow, null, 'c:brow:Sourcils')}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC, D.acc === 1 ? 'c:band:Bandeau' : null)}`) + gp('c', 'Corps', `${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut · tenue', fem ? 3 : 4, D.top, null, 'c:cloth:Tenue')}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('c:pants:Pantalon', 'Pantalon')}${sw('c:boots:Chaussures', 'Chaussures')}${sw('c:belt:Ceinture', 'Ceinture')}`);
 }
 function scrollerOf(el){ for (let e = el; e && e !== document.documentElement; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; } return null; }
 function keepScrollEl(el, fn){ /* refait un bloc sans que la page saute (le contenu disparaît un instant) */
@@ -899,12 +900,14 @@ function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche
   if (!lookEditable(b)) return;
   const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null; const raceOnly = !!W.race;
   const back = () => closeOv();
-  openOv(`<div class="row sp" style="gap:8px"><h2 id="ovt" style="margin:0;font-size:20px">🎨 Apparence de ${esc(b.name)}</h2><button type="button" id="lkx">✕</button></div>
-    <div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><div id="lkbody" class="mkcust lkbody"></div>
+  lkOpen = { t:1, c:innerHeight >= 760 ? 1 : 0 };
+  openOv(`<div class="lkh"><div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><h2 id="ovt">🎨 Apparence <small>de ${esc(b.name)}</small></h2><button type="button" id="lkx" aria-label="Fermer sans enregistrer">✕</button></div>
+    <div id="lkbody" class="mkcust lkbody"></div>
     <div class="row lkbar"><button type="button" id="lkok" class="primary">✔ Enregistrer</button><button type="button" id="lkno">Annuler</button></div>`, { esc:() => back() });
   const cv = ovc.querySelector('#lkcv'), body = ovc.querySelector('#lkbody');
   const draw = () => bigPortrait(cv, { look:W, sk:[], hp:60, str:2, agi:2, spd:2 });
-  const paint2 = () => { keepScrollEl(body, () => { body.innerHTML = raceOnly ? tintRow(W.tint || 0) : custBody(W); }); draw();
+  const paint2 = () => { keepScrollEl(body, () => { body.innerHTML = raceOnly ? tintRow(W.tint || 0) : custBody(W, true); }); draw();
+    body.querySelectorAll('details.cu-f').forEach(d => d.addEventListener('toggle', () => { lkOpen[d.dataset.g] = d.open ? 1 : 0; }));
     body.querySelectorAll('[data-tint]').forEach(btn => btn.addEventListener('click', () => { const h = +btn.dataset.tint; if (h) W.tint = h; else delete W.tint; paint2(); }));
     body.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => { const [k, dd] = btn.dataset.cu.split(':'); custMut(W, k, +dd); mixC.delete(W); paint2(); }));
     body.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; paint2(); }));
@@ -1492,7 +1495,7 @@ function renHtml(){
   const tot = renLog.reduce((a, x) => a + x[0], 0), up = renUps.at(-1);
   let h = tot || up ? `<p class="achn ren">🎖️ ${tot ? `+${fr(tot)} Renommée` : ''}${tot && up ? ' · ' : ''}${up ? `<b>Entraîneur niveau ${up} !</b>` : ''}</p>` : '';
   const u = UNL.filter(x => renUps.includes(x[0])), tl = renUps.filter(n => TITLES.some(t => t[0] === n && n > 1)).at(-1);
-  if (u.length || tl) h += `<p class="achn renup">${u.length ? 'Débloqué : ' + u.slice(0, 2).map(x => `<b>${esc(x[2])}</b>`).join(' · ') + (u.length > 2 ? ` et ${u.length - 2} autre${u.length > 3 ? 's' : ''}` : '') : ''}${tl ? `${u.length ? ' ' : ''}Ton écurie devient : <b>${esc(ecuTitle(tl))}</b>.` : ''}</p>`;
+  if (u.length || tl) h += `<p class="achn renup">${u.length ? 'Débloqué : ' + u.slice(0, 2).map(x => `<b>${esc(x[2])}</b>`).join(' · ') + (u.length > 2 ? ` et ${u.length - 2} autre${u.length > 3 ? 's' : ''}` : '') : ''}${tl ? `${u.length ? '. ' : ''}Ton écurie devient : <b>${esc(ecuTitle(tl))}</b>.` : ''}</p>`;
   renLog = []; renUps = []; return h;
 }
 // Codex : tout ce que l'écurie a obtenu, tous cogneurs confondus

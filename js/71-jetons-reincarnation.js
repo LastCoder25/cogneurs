@@ -60,13 +60,15 @@ function apBilan(){
     + [...apPicked.keys()].filter(b => !rec.has(b) && st.roster.includes(b)).map(b => li(b, `<b>${esc(b.name)}</b> : niv. ${b.lvl}`, '')).join('');
   const pend = st.roster.map((x, i) => [x, i]).filter(([x]) => x.pending), more = st.roster.filter(x => x.fights > 0 && !x.pending && !apBlocked(x));
   const done = !more.length && !pend.length && !bl.length;
+  const left = st.roster.reduce((n, x) => n + Math.max(0, x.fights | 0), 0); // jetons encore en poche (y compris ceux des cogneurs qui attendent leur carte)
   const ltR = LOOTSUM ? [...LOOTSUM.values()].reduce((a, R) => { for (const q in R) a[q] = (a[q] || 0) + R[q]; return a; }, {}) : {}, ltB = st.roster.map((x, i) => [x, i]).filter(([x]) => lootNP(x) > 0 || lootWarn(x));
   const fullB = st.roster.filter(x => !lootCanTake(x)), fullH = fullB.length ? `<p class="small lfullb" role="status">⛔ <b>Coffre plein</b> (${fullB.map(x => esc(x.name)).join(', ')}) : les prochains butins ne tombent plus.</p>` : '';
   const ltH = (ltR.n || ltR.blocked || ltR.evn || ltR.evu || ltB.length) ? `<div class="box ltbil"><p class="small" style="margin:0 0 ${ltB.length ? 6 : 0}px"><b>📦 Butin</b>${ltR.n ? ` : ${ltR.n} objet${ltR.n > 1 ? 's' : ''}${ltR.equip ? ` · ${ltR.equip} équipé${ltR.equip > 1 ? 's' : ''} (meilleurs)` : ''}${ltR.chest ? ` · ${ltR.chest} au coffre` : ''}${ltR.pend ? ` · ⏳ ${ltR.pend} en attente (coffre plein)` : ''}` : ''}${ltR.evn || ltR.evu ? `${ltR.n ? ' ·' : ' :'} 🧬 ${(ltR.evn || 0) + (ltR.evu || 0)} évolution${(ltR.evn || 0) + (ltR.evu || 0) > 1 ? 's' : ''} d’arme (${ltR.evn || 0} débloquée${ltR.evn > 1 ? 's' : ''}, ${ltR.evu || 0} améliorée${ltR.evu > 1 ? 's' : ''})` : ''}${ltR.blocked ? `${ltR.n ? ' ·' : ' :'} ⛔ ${ltR.blocked} victoire${ltR.blocked > 1 ? 's' : ''} sans butin : coffre et file pleins` : ''}${!ltR.n && !ltR.blocked && !ltR.evn && !ltR.evu ? ' en attente' : ''}</p>${ltB.length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${ltB.map(([x, i]) => `<button type="button" data-aplt="${i}">📦 Coffre de ${esc(x.name)} (${lootN(x)}/${LOOTCAP})${lootNP(x) ? ' · ⏳ ' + lootNP(x) : ''}</button>`).join('')}</div>` : ''}</div>` : '';
-  openOv(`<h2 id="ovt">${k ? `⚡ Bilan : ${k} combat${k > 1 ? 's' : ''}` : pend.length ? '🎁 Récompenses à choisir' : rtStat ? '🏆 Routine terminée' : '⚡ Rien à jouer automatiquement'}</h2>${fullH}${rtStat && rtStat.n ? `<p class="small">🏆 Tournois : ${rtStat.n} joué${rtStat.n > 1 ? 's' : ''}, ${rtStat.w} victoire${rtStat.w > 1 ? 's' : ''}</p>` : ''}${rows ? `<ul class="fsum apr">${rows}</ul>` : ''}${blkStripHtml([...rec.values()].filter(R => R.blk && R.blk.length).map(R => ({ who:R.b.name, evs:R.blk })))}${ltH}${achHtml()}
+  openOv(`<h2 id="ovt">${k ? `⚡ Bilan : ${k} combat${k > 1 ? 's' : ''}` : pend.length ? '🎁 Récompenses à choisir' : rtStat ? '🏆 Routine terminée' : '⚡ Rien à jouer automatiquement'}</h2>
+    ${pend.length ? `${left ? `<p class="apst" role="status">⏳ ${left} jeton${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} · choisis ta carte pour continuer<small>La série s’arrête à chaque niveau gagné : ${pend.length > 1 ? `${pend.length} cogneurs attendent` : 'un cogneur attend'} sa carte.</small></p>` : '<p class="small">🎁 Récompenses à choisir :</p>'}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="go" id="apchain" data-autofocus>🎁 ${pend.length > 1 ? 'Tout choisir' : 'Choisir ma carte'}, puis ${more.length || pend.some(([x]) => x.fights > 0) ? `continuer${left ? ` (${left} jeton${left > 1 ? 's' : ''})` : ''}` : 'terminer'}</button>${pend.length > 1 ? pend.map(([x, i]) => `<button type="button" data-aplv="${i}">🎁 Choisir pour ${esc(x.name)}</button>`).join('') : ''}</div>` : ''}
+    ${fullH}${rtStat && rtStat.n ? `<p class="small">🏆 Tournois : ${rtStat.n} joué${rtStat.n > 1 ? 's' : ''}, ${rtStat.w} victoire${rtStat.w > 1 ? 's' : ''}</p>` : ''}${rows ? `<ul class="fsum apr">${rows}</ul>` : ''}${blkStripHtml([...rec.values()].filter(R => R.blk && R.blk.length).map(R => ({ who:R.b.name, evs:R.blk })))}${ltH}${(q => q.ren + q.ach)(resEnd())}
     ${bl.length ? `<div class="warn"><p class="small"><b>⛔ À toi de choisir le combat</b> : ${bl.length > 1 ? 'ces cogneurs ont' : 'ce cogneur a'} ${RETN - 1} défaites d’affilée. Une de plus et c’est la retraite : choisis toi-même un adversaire Facile.</p><div class="row" style="flex-wrap:wrap;gap:6px">${bl.map(([x, i]) => `<button type="button" data-apsel="${i}">${esc(x.name)} → choisir son combat</button>`).join('')}</div></div>` : ''}
-    ${pend.length ? `<p class="small">🎁 Récompenses à choisir :</p><div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="go" id="apchain">🎁 Tout choisir, puis ${more.length || pend.some(([x]) => x.fights > 0) ? 'continuer les combats' : 'terminer'}</button>${pend.map(([x, i]) => `<button type="button" class="go" data-aplv="${i}">🎁 Choisir pour ${esc(x.name)}</button>`).join('')}</div>` : ''}
-    ${done ? tomorrowHtml() : ''}${autoCardsBtn()}<div class="row stkb" style="flex-wrap:wrap;gap:6px">${more.length ? `<button type="button" id="apmore">⚡ Continuer (${more.reduce((n, x) => n + x.fights, 0)} jetons)</button>` : ''}<button type="button" ${pend.length || bl.length || more.length ? '' : 'class="go"'} id="apok" data-autofocus>Fermer</button></div>`, { esc:() => { closeOv(); apBack = null; idle(); refresh(); } });
+    ${done ? tomorrowHtml() : ''}${autoCardsBtn()}<div class="row stkb" style="flex-wrap:wrap;gap:6px">${more.length ? `<button type="button" id="apmore">⚡ Continuer (${more.reduce((n, x) => n + x.fights, 0)} jetons)</button>` : ''}<button type="button" ${pend.length || bl.length || more.length ? '' : 'class="go"'} id="apok"${pend.length ? '' : ' data-autofocus'}>Fermer</button></div>`, { esc:() => { closeOv(); apBack = null; idle(); refresh(); } });
   ovc.querySelectorAll('[data-aplv]').forEach(bt => bt.addEventListener('click', () => { closeOv(); apBack = () => { const left = st.roster.some(x => x.pending), more = st.roster.some(x => x.fights > 0 && !x.pending && !apBlocked(x)); if (!left && more) playAll(st.roster.slice(), true); else apBilan(); }; selectSlot(+bt.dataset.aplv); openLevel(); }));
   { const ch = ovc.querySelector('#apchain'); if (ch) ch.addEventListener('click', () => { // enchaîne les cartes de tous les cogneurs en attente, puis relance les jetons restants
     const next = () => { const i = st.roster.findIndex(x => x.pending); if (i < 0) { const more = st.roster.some(x => x.fights > 0 && !x.pending && !apBlocked(x)); if (more) playAll(st.roster.slice(), true); else apBilan(); return; } apBack = next; selectSlot(i); };
@@ -553,6 +555,12 @@ function hubLootSum(H){
   const p = []; if (c('equip')) p.push(`${c('equip')} équipé${c('equip') > 1 ? 's' : ''}`); if (c('chest')) p.push(`${c('chest')} au coffre`); if (c('pend')) p.push(`${c('pend')} en attente`); if (c('rec')) p.push(`${c('rec')} recyclé${c('rec') > 1 ? 's' : ''}`); if (ev) p.push(`${ev} évolution${ev > 1 ? 's' : ''}`);
   return p.join(' · ') || 'Vu';
 }
+/* fin de combat : renommée (bandeau compact) et vrais succès/défis séparés ; la renommée seule n'ouvre plus de page « Succès » */
+function resEnd(){
+  const rU = renUps.length, ren = renHtml(), ach = achHtml();
+  if (rU && !ach) setTimeout(() => sfx('rare'), 300);
+  return { ren:ren ? `<div class="rnb">${ren}</div>` : '', ach:ach ? `<div class="achb">${ach}</div>` : '' };
+}
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
   hubFix(H); const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
@@ -571,7 +579,7 @@ function hubShow(){
     lootBind(ovc); };
   const openLt = () => { if (b.pending || !H.loot) return; openLootScreen(b, H.loot, () => { H.lootDone = true; hubShow(); }, { label:'Valider ›', back:true }); };
   const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
-  openOv(`${H.top}<div class="rtiles">${lvT}${lootT}</div>${rest.length ? `<p class="small dim rrest">Il te reste : <b>${rest.join('</b> · <b>')}</b></p>` : ''}${H.bkH}${H.achH}${btns}`, { esc:go });
+  openOv(`${H.top}<div class="rtiles">${lvT}${lootT}</div>${rest.length ? `<p class="small dim rrest">Il te reste : <b>${rest.join('</b> · <b>')}</b></p>` : ''}${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
   const q = id => ovc.querySelector(id);
   if (q('#tlv') && !q('#tlv').disabled) q('#tlv').addEventListener('click', openLv);
   if (q('#tlt') && !q('#tlt').disabled) q('#tlt').addEventListener('click', openLt);
@@ -603,15 +611,16 @@ async function showToast(r){
   const lootR = !retired && lootStackHtml(r.loot, {}) ? r.loot : null;
   if (!retired && (ups || lootR || lootDueG)) {
     if (ups) levelFx();
-    hubS = { b, ups, top, bkH, achH:achHtml(), loot:lootR, due:!!lootDueG, lootDone:false, cards:[], r };
+    const re = resEnd();
+    hubS = { b, ups, top, bkH, renH:re.ren, achH:re.ach, loot:lootR, due:!!lootDueG, lootDone:false, cards:[], r };
     hubShow();
     return;
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
   const main = retired ? (st.roster.length ? 'Retour à l’écurie' : canCreate() ? 'Créer un nouveau cogneur' : 'Voir le Panthéon') : b.fights ? 'Adversaire suivant' : 'Continuer';
-  const lootH = lootStackHtml(r.loot), achH = achHtml();
-  /* écrans successifs : résultat → butin → succès ; les boutons d'action sont sur le dernier */
-  const pages = [top + bkH + lootH]; if (achH) pages.push(`<h2 class="pgh" id="ovt">🏅 Succès</h2>${achH}`);
+  const lootH = lootStackHtml(r.loot), re = resEnd();
+  /* un seul écran : résultat, renommée (bandeau), butin, succès/défis éventuels ; les boutons d'action y sont toujours */
+  const pages = [top + re.ren + bkH + lootH + re.ach];
   const endBtns = `<div class="row vbtns pnav"><button class="go" type="button" id="tnext" data-autofocus>${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
   const bindEnd = () => {
     ovc.querySelector('#tnext').addEventListener('click', () => {
