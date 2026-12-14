@@ -43,7 +43,7 @@ function evoLoot(b, L){
   return { id, q:Math.min(lootRar(L), par.get(SK[id].evo)), l:L };
 }
 function evGain(b, e){ const was = evuOf(b, e.id), r = evUnlock(b, e.id, e.q, e.l); let act = false;
-  if (r === 'new') { const par = SK[e.id].evo, rid = b.sk.includes(par) ? par : b.sk.includes(par + DUPW) ? par + DUPW : null; if (rid && b.lvl >= EVOMIN) act = !!evPlace(b, e.id, rid); } // une évolution toute neuve remplace la forme portée dont elle dérive (le niveau, l'XP et les maîtrises suivent)
+  if (r === 'new') { const par = SK[e.id].evo, rid = b.sk.includes(par) ? par : b.sk.includes(par + DUPW) ? par + DUPW : null; if (rid && b.lvl >= EVOMIN && !evWhy(b, e.id, rid)) act = !!evPlace(b, e.id, rid); } // une évolution toute neuve remplace la forme portée dont elle dérive (le niveau, l'XP et les maîtrises suivent)
   return { how:r, act, was }; }
 const gearLoot = (b, L) => { const q = gearRoll(L); return gearMake(b, q === GSET ? Math.max(1, b.lvl || 1) : L, q); };
 // UN objet tombé d'un adversaire vaincu : niveau d'objet = niveau de l'ADVERSAIRE ± 2 (plus de lien avec le niveau du cogneur) ; ≈ 20 % arme (LT.w), le reste en pièces d'équipement (même tirage de rareté que les cartes).

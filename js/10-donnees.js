@@ -251,6 +251,9 @@ function evUnlock(b, id, q, l){ // 'new' | 'up' (rareté OU niveau d'objet supé
   const n = { q:Math.max(q, cur ? cur.q : 0), l:Math.max(l, cur ? cur.l : 1) }; b.evu = Object.assign({}, b.evu, { [k]:n });
   for (const a of b.sk) if (SK[a] && SK[a].evo && SK[a].dmg && wDup(a) === k) { b.we = Object.assign({}, b.we, { [a]:Object.assign({}, b.we && b.we[a], { q:n.q }) }); wSetIl(b, a, Math.max(n.l, wIl(b, a))); } // la branche déjà portée monte avec elle
   return cur ? 'up' : 'new'; }
+/* Activation d'une évolution sur l'arme `id` (base, ou forme évoluée portée) : l'arme de base doit être entièrement développée et d'une rareté au moins égale à celle de l'évolution. Renvoie '' si possible, sinon la raison. */
+function evWhy(b, k, id){ const U = evuOf(b, k); if (!U) return 'Non débloquée'; const ev = !!(SK[id] && SK[id].evo), base = ev ? wSrcFull(b, id) : blkFull(b, id), q = wq(b, id);
+  if (!base) return 'Arme à maxer'; if (q < U.q) return 'Arme moins rare'; return ''; }
 function evPlace(b, k, rid){ // active l'évolution k à la place de la forme portée rid (niveau, XP et rodage retrouvés si elle avait été désactivée) ; renvoie l'id porté
   const U = evuOf(b, k), pk = (b.evp && b.evp[wDup(k)]) || {}; if (!U || !SK[k] || !rid) return null;
   const fid = rid.endsWith(DUPW) ? k + DUPW : k; if (!SK[fid]) return null;
@@ -464,7 +467,7 @@ function weaponSource(b, id, back, sel){
   let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une évolution de l’arbre pour la voir, l’activer ou la désactiver.</p></div>`;
   if (sel && SK[sel] && SK[sel].evo === par0) { const k = sel, isOn = ev && wDup(id) === k, U = evuOf(b, k), pk = (b.evp && b.evp[k]) || {};
     const RU = U ? RAR[U.q] : null, bo = U ? bonOf(k, { q:U.q }) : [], dd = U && !isOn ? Math.round(((EVQM[U.q] || 1) - (EVQM[ev ? weQ(b, id) : 1] || 1))/(EVQM[ev ? weQ(b, id) : 1] || 1)*100) : null;
-    const row = U && !isOn ? `<div class="wbk" style="--rc:${RU.c}"><span class="wbi" aria-hidden="true">${ICO[k] || '🗡️'}</span><div class="wbm"><b style="color:${RU.c}">${esc(RU.n)}</b><span class="dim small">obj. ${U.l} · niv. ${itLv(pk.lv, pk.pu)}/${Math.max(3, WMAXQ[Math.min(4, U.q)]*(SK[k].two ? 2 : 1))}${pk.wx ? ' (+XP)' : ''}${dd == null || !ev ? '' : ` · <span style="color:${dd > 0 ? '#7dff9a' : dd < 0 ? '#ff8a7a' : 'inherit'}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span>`}</span></div><button type="button" data-wgr="${esc(k)}"${b.lvl < EVOMIN ? ' disabled' : ''}>${ev ? 'Remplacer' : 'Activer'}</button></div>` : '';
+    const row = U && !isOn ? `<div class="wbk" style="--rc:${RU.c}"><span class="wbi" aria-hidden="true">${ICO[k] || '🗡️'}</span><div class="wbm"><b style="color:${RU.c}">${esc(RU.n)}</b><span class="dim small">obj. ${U.l} · niv. ${itLv(pk.lv, pk.pu)}/${Math.max(3, WMAXQ[Math.min(4, U.q)]*(SK[k].two ? 2 : 1))}${pk.wx ? ' (+XP)' : ''}${dd == null || !ev ? '' : ` · <span style="color:${dd > 0 ? '#7dff9a' : dd < 0 ? '#ff8a7a' : 'inherit'}">${dd > 0 ? '▲ +' : dd < 0 ? '▼ ' : '= '}${dd} %</span>`}</span></div><button type="button" data-wgr="${esc(k)}"${b.lvl < EVOMIN || evWhy(b, k, id) ? ' disabled' : ''}>${evWhy(b, k, id) || (ev ? 'Remplacer' : 'Activer')}</button></div>` : '';
     const RE = isOn ? RAR[weQ(b, id)] : null, bons = isOn ? wBon(b, id) : [];
     selBox = `<div class="box wevb" style="--rc:${RE ? RE.c : RU ? RU.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${ICO[k] || ''} ${esc(SK[k].n.replace(' (2)', ''))} ${isOn ? `<span class="wsr" style="color:${RE.c}">${esc(RE.n)} · activée</span>` : `<span class="wsr" style="color:${RU ? RU.c : 'inherit'}">${U ? 'débloquée' : 'verrouillée'}</span>`}</h3><p class="small dim" style="margin:0 0 6px">${esc(SK[k].d || '')}</p>${bons.length ? `<p class="small" style="margin:0 0 6px">${bons.map(x => `<span class="wbon">${esc(x)}</span>`).join(' ')}</p>` : ''}
       ${U ? `<p class="small" style="margin:0 0 6px">Meilleure version débloquée : <b style="color:${RU.c}">${esc(RU.n)}</b>, niveau d’objet <b>${U.l}</b>. Elle s’améliore quand une évolution plus rare ou de niveau d’objet plus haut tombe du butin.</p>` : ''}
@@ -493,7 +496,7 @@ function weaponSource(b, id, back, sel){
     b.wq = Object.assign({}, b.wq, { [rid]:q0 }); if (wl0 != null) wSetIl(b, rid, wl0); b.lv = Object.assign({}, b.lv); if (sl > 1) b.lv[rid] = sl; else delete b.lv[rid]; b.wx = Object.assign({}, b.wx, { [rid]:sx }); if (sp != null) b.wp = Object.assign({}, b.wp, { [rid]:sp });
     if (rk0) b.rk = Object.assign({}, b.rk, { [rid]:rk0 }); if (im0) b.imb = Object.assign({}, b.imb, { [rid]:im0 });
     return rid; };
-  ovc.querySelectorAll('[data-wgr]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.wgr; if (!evuOf(b, k) || b.lvl < EVOMIN) return;
+  ovc.querySelectorAll('[data-wgr]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.wgr; if (!evuOf(b, k) || b.lvl < EVOMIN || evWhy(b, k, id)) return;
     let rid = id; if (ev) { rid = unplug(id); if (!rid) return; }
     const fid = evPlace(b, k, rid); if (!fid) return;
     again(`🌱 ${SK[fid].n} activée (${RAR[weQ(b, fid)].n})`, fid, k); }));
