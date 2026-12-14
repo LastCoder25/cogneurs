@@ -380,7 +380,7 @@ function blkMig(x){
   x.bkv = 1; return x;
 }
 // Réparation d'une sauvegarde incomplète : on garde ce qui est lisible, on complète le reste
-const gearValid = g => { if (!(!!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l))) return false; if (g.g != null) { const o = g.g; if (typeof o !== 'object' || Array.isArray(o) || !Object.keys(o).length || !Object.keys(o).every(k => GST5.includes(k) && Number.isFinite(+o[k]) && o[k] >= 1 && o[k] <= 100)) delete g.g, delete g.np; else g.np = clamp(Math.round(+g.np) || 1, 1, Object.keys(o).length); } return true; }; // pièce v2 : stats écrites dans la pièce (it.g) ; invalides, elles retombent sur l'ancien calcul
+const gearValid = g => { if (!(!!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l))) return false; if (g.g != null) { const o = g.g; if (typeof o !== 'object' || Array.isArray(o) || !Object.keys(o).length || !Object.keys(o).every(k => GST5.includes(k) && Number.isFinite(+o[k]) && o[k] >= 1 && o[k] <= (g.fx ? 5000 : 100))) delete g.g, delete g.np, delete g.fx; else g.np = clamp(Math.round(+g.np) || 1, 1, Object.keys(o).length); } return true; }; // pièce v2 : stats écrites dans la pièce (it.g) ; invalides, elles retombent sur l'ancien calcul
 function repair(x){
   for (const k of ['roster','pantheon','legacy']) if (!Array.isArray(x[k])) x[k] = [];
   for (const k of ['stats','tips','ach','combos','got']) if (!x[k] || typeof x[k] !== 'object' || Array.isArray(x[k])) x[k] = {};
