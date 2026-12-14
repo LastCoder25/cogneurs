@@ -264,10 +264,10 @@ function drawFighter(s, now){
     if (fx.pierre) stone(x - 2, -95, 4 + fx.pierre, col(front ? '#9a9387' : '#77716a'));
     if (front) { g.fillStyle = 'rgba(255,255,255,.22)'; ell(x + 2, -96, 5, 3.5); g.fill(); }
   };
-  const SHA = 1.7*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; fxBack(s, fx, now, col);
+  const SHA = 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? 1.25*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
+  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? (s.arm - s.armB)*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
   let bkHand = null; /* poing de la main de derrière sur le manche (arme à deux mains) : redessiné par-dessus l'arme, sinon la hampe passe devant et la main semble ne rien tenir */
   const tgOff = twoGrip ? 0.5*clamp(1 - Math.abs(s.arm - 0.35)/1.2, 0, 1) : 0; /* deux mains : les bras sont tendus vers l'avant, l'arme est tenue devant le corps */
   if (twoGrip) { /* le bras de derrière reste derrière le torse (un bras de chaque côté du corps) et vient chercher le manche */

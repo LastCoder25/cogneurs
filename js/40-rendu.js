@@ -905,16 +905,16 @@ function fxBack(s, fx, now, col){
   if (fx.feu) for (const [x, h, p] of [[-40,20,0],[-27,26,1.7],[27,24,3.1],[40,19,4.4]]) flame(x, -3, 6 + fx.feu, h + 7*fx.feu, t + p);
 }
 /* bouclier tendu devant soi, vu presque de profil : un disque aplati, bord métallique et ombon sur la face tournée vers l'adversaire */
-function drawShieldSide(g){ g.save(); g.translate(12, 9); ell(0,0,8,25); g.fillStyle = '#8a5a2b'; g.fill(); g.lineWidth = 3; g.stroke();
-  g.strokeStyle = '#b8bec6'; g.lineWidth = 3; ell(1.5,0,5.2,20); g.stroke(); g.strokeStyle = INK;
-  ell(4.5,0,3.2,6.5); g.fillStyle = '#b8bec6'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3; g.restore(); }
+function drawShieldSide(g){ g.save(); g.translate(13, -5); ell(0,0,7.5,18); g.fillStyle = '#8a5a2b'; g.fill(); g.lineWidth = 3; g.stroke();
+  g.strokeStyle = '#b8bec6'; g.lineWidth = 3; ell(1.5,0,4.8,14.5); g.stroke(); g.strokeStyle = INK;
+  ell(4.2,0,3,5); g.fillStyle = '#b8bec6'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3; g.restore(); }
 function drawShield(g, x, y, r){ ell(x,y,r,r); g.fillStyle = '#8a5a2b'; g.fill(); g.lineWidth = 3; g.stroke();
   g.strokeStyle = '#b8bec6'; g.lineWidth = 3.5; ell(x,y,r*0.78,r*0.78); g.stroke(); g.strokeStyle = INK;
   ell(x,y,r*0.28,r*0.28); g.fillStyle = '#b8bec6'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3; }
 // devant le corps : givre au sol, éclairs, bulles toxiques, météore en orbite
 function fxFront(s, fx, now, calm){
   const t = now*0.012 + s.ph;
-  if (s.w2Drawn && s.w2M && s.weapon2) { g.save(); g.setTransform(s.w2M); g.rotate(-2.3); drawWeapon(s.weapon2, c => c); g.restore(); }
+  if (s.w2Drawn && s.w2M && s.weapon2) { g.save(); g.setTransform(s.w2M); drawWeapon(s.weapon2, c => c); g.restore(); }
   if (fx.bouclier) { if (s.shDrawn && s.shM) { g.save(); g.setTransform(s.shM); drawShieldSide(g); g.restore(); } else drawShield(g, -24, -66, 18); } // repli : si le personnage n'a pas de bras dessiné, le bouclier est tenu devant (sinon il est à la main arrière, voir arm())
   if (fx.givre) {
     for (const [x, h, w] of [[-30,16,6],[-20,10,4.5],[26,18,6],[36,11,4.5]]) { g.beginPath(); g.moveTo(x - w, 2); g.lineTo(x, 2 - h - 4*fx.givre); g.lineTo(x + w, 2); g.closePath(); g.fillStyle = '#bfeaff'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - w*0.2, 0); g.lineTo(x, 2 - h - 4*fx.givre + 4); g.lineTo(x + w*0.35, 0); g.closePath(); g.fill(); }

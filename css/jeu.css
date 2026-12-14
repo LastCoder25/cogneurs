@@ -1805,3 +1805,5 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .hpg{margin-bottom:0}.hpg+.apl,.apl{margin:0}.rtb{margin:0}
 /* inventaire : les cartes ne se compressent jamais (overflow:hidden + flex = lignes écrasées) */
 .lcd,.lcgp,.lcs>*{flex-shrink:0}.invx{flex:none}
+
+.gdl{display:block;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.16)}.gdl em{display:block;font:800 11px/1.3 Nunito,sans-serif;font-style:normal;color:#cdbfae;opacity:.8;margin-bottom:3px}.lts.gcs.gdl i b,.gdl .lts.gcs i b{font-weight:900}
