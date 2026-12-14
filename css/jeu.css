@@ -1659,3 +1659,6 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .glp{display:flex;gap:3px;justify-content:center;margin-top:2px}.glp i{width:9px;height:9px;border-radius:50%;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:transparent}.glp i.on{background:var(--pc);border-color:var(--pc)}
 .gld{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--rc,#5b4330);border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#c9a227) 12%,#190f0a),#190f0a)}
 #glmore{display:block;width:100%;min-height:44px;margin:10px 0}
+.lcbt:has(.back){grid-template-columns:1fr}.lcbt .back{color:#ffe9b0;border-color:var(--gold);background:rgba(242,179,61,.16)}.lcbt .back::before{content:none!important}
+.lfull{color:#ff9a8a;font-weight:800}.lfullb{margin:6px 0;padding:6px 8px;border:1px solid #e06c5f;border-radius:8px;background:rgba(224,108,95,.14)}
+.lcs:has(~ .tsticky){padding-bottom:60px}

@@ -35,6 +35,16 @@ function blocked(b, id){
   return false;
 }
 // Allure tirée du nom (toujours la même pour un même nom) ; sex : 'f', 'm' ou rien (au hasard)
+/* couleur sûre : #rgb ou #rrggbb (normalisée en #rrggbb), sinon valeur par défaut d */
+const hexCol = (v, d) => { if (typeof v !== 'string') return d; const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v); if (!m) return d; const h = m[1].toLowerCase(); return '#' + (h.length === 3 ? h.replace(/./g, c => c + c) : h); };
+const LOOKCOLS = ['skin', 'hair', 'cloth', 'pants'], LOOKCOLS2 = ['eye', 'brow', 'boots', 'belt', 'band'];
+/* valide les couleurs d'un look (sauvegarde importée) : base invalide = look régénéré, optionnelle invalide = retirée */
+function cleanLookCols(L, name){
+  if (!L || typeof L !== 'object' || Array.isArray(L) || LOOKCOLS.some(k => !hexCol(L[k], null))) return lookFor(name);
+  for (const k of LOOKCOLS) L[k] = hexCol(L[k]);
+  for (const k of LOOKCOLS2) if (L[k] != null) { const c = hexCol(L[k], null); if (c) L[k] = c; else delete L[k]; }
+  return L;
+}
 function lookFor(name, sex, seed, race){
   const key = seed || name; // l'apparence peut venir d'une graine propre, indépendante du nom
   const r = seeded(hash(key.toLowerCase()) % 2147483646 + 1), p = a => a[Math.floor(r()*a.length)];

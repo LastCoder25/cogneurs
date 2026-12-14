@@ -162,7 +162,7 @@ const lootBeat = (xs, res) => { for (const f of (res && res.beat) || []) for (co
 function lootRecLine(x, named){
   const nm0 = y => named ? esc(y.b.name) + ' · ' : '';
   const d = x.d, nm = named ? esc(x.b.name) + ' · ' : '', bi = st.roster.indexOf(x.b), open = `<button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button>`, N = lootN(x.b);
-  if (x.how === 'blocked') return `<span class="ltl bad" style="--rc:#e06c5f"><span class="lti" aria-hidden="true">⛔</span><span class="ltt"><b>${nm}Coffre plein</b> : aucun butin ne tombe tant que tu n’as pas fait de la place (${N} / ${LOOTCAP}, file d’attente ${lootNP(x.b)} / ${LOOTQ}). <span class="dim">Rien n’est perdu.</span> ${open}</span></span>`;
+  if (x.how === 'blocked') return `<span class="ltl bad" style="--rc:#e06c5f"><span class="lti" aria-hidden="true">⛔</span><span class="ltt"><b>${nm}Coffre plein</b> : fais de la place pour reprendre du butin (${N} / ${LOOTCAP}, file d’attente ${lootNP(x.b)} / ${LOOTQ}). <span class="dim">Les prochains butins ne tombent plus.</span> ${open}</span></span>`;
   if (x.how === 'ev') { const e = x.d.e, g = x.ev, R = RAR[e.q], nm = wN(e.id, e.q), same = g.how === 'same', cur = evuOf(x.b, e.id);
     const t = g.how === 'new' ? `Évolution débloquée${g.act ? ' et activée' : ''}` : g.how === 'up' ? 'Évolution améliorée' : 'Évolution déjà débloquée à un niveau égal ou supérieur';
     return `<span class="ltl ev${same ? ' same' : ''}" style="--rc:${same ? '#8a7a6a' : R.c}"><span class="evrb">🧬 Évolution</span><span class="lti" aria-hidden="true">🧬</span><span class="ltt"><b>${nm0(x)}${t}</b> : <span style="color:${R.c}">${esc(nm)} ${R.n.toLowerCase()} niv. ${e.l}</span>${same && cur ? ` <span class="dim">· ta version : ${RAR[cur.q].n.toLowerCase()} niv. ${cur.l} · aucune place prise au coffre</span>` : g.how === 'up' && g.was ? ` <span class="dim">· avant : ${RAR[g.was.q].n.toLowerCase()} niv. ${g.was.l}</span>` : ' <span class="dim">· arbre 🧬 de l’arme</span>'}</span></span>`; }
@@ -211,8 +211,8 @@ function lcPw(x){
 function lcBody(x, pw){
   const b = x.b, d = x.d, eq = x.how === 'equip', ei = lootEqInfo(b, d), lock = b.lvl < lootReq(d), nm = esc(lootNm(d)), canBack = eq && d.t === 'g' && x.sw;
   const chips = d.t === 'g' ? gearChips(d.it, eq ? null : (b.gear || {})[lootSlot(b, d.it)], 0, b) : lootStatChips(b, d);
-  return `<span class="small dim ltso">${eq ? 'Équipé' + (x.sw && x.sw.old ? ' · l’ancienne est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
-    <div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="${eq}"${eq || ei.can ? '' : ' disabled'}${!ei.can && !eq ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="${!eq}"${eq && !canBack ? ' disabled' : ''}>${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${eq || lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`;
+  return `<span class="small dim ltso">${eq ? (x.sw && x.sw.old ? 'L’ancienne pièce est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
+    ${eq ? (canBack ? `<div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lcch back" data-lca="ch:${x.lc}">↩ Remettre au coffre</button></div>` : '') : `<div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="false"${ei.can ? '' : ' disabled'}${!ei.can ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="true">${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`}</div>`;
 }
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
@@ -231,8 +231,8 @@ function lootStackHtml(recs, o = {}){
     return `<div class="lcgp">${multi ? `<div class="lcg"><b>${esc(b.name)}</b><span>${xs.length} objet${xs.length > 1 ? 's' : ''} · 📦 ${lootN(b)}/${LOOTCAP}</span></div>` : ''}${head.map(card).join('')}${more.length ? `<details class="lcmore"><summary>Voir les ${more.length} autres</summary>${more.map(card).join('')}</details>` : ''}${warn}</div>`; };
   const g = [...by].map(([b, xs]) => { seenB.add(b); return grp(b, xs); }).join('');
   const bk = bl.filter((x, i) => bl.findIndex(y => y.b === x.b) === i).map(x => lootRecLine(x, multi)).join('');
-  const n = items.length;
-  return `<section class="lcs" aria-label="Butin">${n ? `<div class="lch"><b>🎁 Butin</b><span>${n} objet${n > 1 ? 's' : ''}${o.compact ? '' : ' · au coffre'}</span></div>` : ''}${g}${evs.map(x => lootRecLine(x, multi)).join('')}${bk}</section>`;
+  const n = items.length, nEq = items.filter(x => x.how === 'equip').length;
+  return `<section class="lcs" aria-label="Butin">${n ? `<div class="lch"><b>🎁 Butin</b><span>${n} objet${n > 1 ? 's' : ''}${o.compact ? '' : nEq === n ? (n > 1 ? ' · tous équipés' : ' · équipé') : nEq ? ` · ${nEq} équipé${nEq > 1 ? 's' : ''}` : ' · au coffre'}</span></div>` : ''}${g}${evs.map(x => lootRecLine(x, multi)).join('')}${bk}</section>`;
 }
 // boutons des cartes : « Équiper » (l'ancienne pièce va au coffre) / « Au coffre » ; ⚡ calculé à l'ouverture d'une carte repliée
 function lootBind(root){
@@ -243,7 +243,7 @@ function lootBind(root){
     if (a === 'eq' && x.how !== 'equip') { const was = x.how; if (!lootEquipBin(b, d, x)) { toast('Impossible de l’équiper pour le moment.'); return; } x.how = 'equip'; checkAch({ b }); toast(`✅ ${lootNm(d)} équipé`); }
     else if (a === 'ch' && x.how === 'equip') { if (!lootUnequip(b, d, x)) { toast('Impossible : l’ancienne pièce a bougé.'); return; } }
     else return;
-    save(); refresh(); const tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, true); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); const fb = nw.querySelector(a === 'eq' ? '.lceq' : '.lcch'); if (fb) fb.focus({ preventScroll:true }); }));
+    save(); refresh(); const tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, true); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); const fb = nw.querySelector(a === 'eq' ? '.lcch' : '.lceq') || nw.querySelector('.lcch,.lceq'); if (fb) fb.focus({ preventScroll:true }); }));
 }
 // objets du coffre améliorant ce que porte le cogneur : équipés d'un coup (le remplacé revient au coffre)
 const lootAutoEq = b => { let n = 0; for (const d of lootBin(b).slice()) if (lootBetter(b, d)) { const i = lootBin(b).indexOf(d); if (i < 0) continue; lootBin(b).splice(i, 1); if (lootEquipD(b, d)) n++; else lootBin(b).splice(i, 0, d); } lootPump(b); return n; };
@@ -260,10 +260,10 @@ function lvGrow(b, from){
 const lootCnt = b => lootN(b) + lootNP(b);
 const lootSt = b => lootNP(b) ? 'pend' : lootFull(b) ? 'full' : lootWarn(b) ? 'warn' : '';
 // bouton du coffre sur la fiche : toujours là, coloré quand il approche de la limite ou qu'un butin attend
-const lootBtn = b => `<button type="button" class="btn-src ltbtn chbtn ${lootSt(b)}" data-loot="1" aria-label="Ouvrir le coffre : ${lootN(b)} objets sur ${LOOTCAP}${lootNP(b) ? `, ${lootNP(b)} en attente` : lootWarn(b) ? ', presque plein' : ''}">📦 Coffre · <b>${lootN(b)} / ${LOOTCAP}</b>${lootNP(b) ? ` · ⏳ ${lootNP(b)} en attente` : lootWarn(b) ? ' · presque plein' : ''}</button>`;
+const lootBtn = b => `<button type="button" class="btn-src ltbtn chbtn ${lootSt(b)}" data-loot="1" aria-label="Ouvrir le coffre : ${lootN(b)} objets sur ${LOOTCAP}${!lootCanTake(b) ? ', coffre plein : les prochains butins ne tombent plus' : lootNP(b) ? `, ${lootNP(b)} en attente` : lootWarn(b) ? ', presque plein' : ''}">📦 Coffre · <b>${lootN(b)} / ${LOOTCAP}</b>${!lootCanTake(b) ? ' · <span class="lfull">⛔ plein</span>' : lootNP(b) ? ` · ⏳ ${lootNP(b)} en attente` : lootWarn(b) ? ' · presque plein' : ''}</button>`;
 // bandeau non bloquant en haut de l'arène : butin en attente (coffre plein) ou coffre qui approche de sa limite
 const lootBanner = b => { if (!b || !st.roster.includes(b)) return ''; const bi = st.roster.indexOf(b);
-  if (lootNP(b)) return `<button type="button" class="lpb pend" data-loot="1" data-lb="${bi}"><span class="lpi" aria-hidden="true">⏳</span><span class="lpt"><b>Butin en attente : ${esc(lootNm(b.lp[0]))}${lootNP(b) > 1 ? ` (+${lootNP(b) - 1})` : ''}</b><small>${lootNP(b) >= LOOTQ ? 'Coffre et file pleins : plus aucun butin ne tombe. ' : 'Coffre plein. '}Rien n’est perdu. <u>Ouvrir le coffre ›</u></small></span></button>`;
+  if (lootNP(b)) return `<button type="button" class="lpb pend" data-loot="1" data-lb="${bi}"><span class="lpi" aria-hidden="true">⏳</span><span class="lpt"><b>Butin en attente : ${esc(lootNm(b.lp[0]))}${lootNP(b) > 1 ? ` (+${lootNP(b) - 1})` : ''}</b><small>${lootNP(b) >= LOOTQ ? '⛔ Coffre et file pleins : les prochains butins ne tombent plus. ' : 'Coffre plein. '}<u>Ouvrir le coffre ›</u></small></span></button>`;
   if (lootWarn(b)) return `<button type="button" class="lpb warn" data-loot="1" data-lb="${bi}"><span class="lpi" aria-hidden="true">📦</span><span class="lpt"><b>Coffre presque plein : ${lootN(b)} / ${LOOTCAP}</b><small>Recycle ce qui ne te sert plus. <u>Ouvrir le coffre ›</u></small></span></button>`;
   return ''; };
 const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' && !!d.e && typeof d.e.id === 'string' && !!SK[d.e.id] && ((SK[d.e.id].dmg && !SK[d.e.id].evo) || sEv(d.e.id)) && Number.isFinite(+d.e.q) && +d.e.q >= 0 && +d.e.q <= 4));

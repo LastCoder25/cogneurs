@@ -131,14 +131,14 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (5 points).'],
   [35, 'legende', 'Écurie de légende vivante', 'Un titre à part.'],
 ];
-for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ place humaine`, `Tu peux avoir ${n} cogneurs humains en même temps (5 places au maximum par race).`]);
+for (const [L, n] of SLOTL.slice(1)) UNL.push([L, 'place' + n, `${n}ᵉ emplacement de cogneur`, `Tu peux avoir ${n} cogneurs humains en même temps (5 au maximum par race).`]);
 for (const [k, r] of Object.entries(RACES)) if (k !== 'humain' && r.ready) UNL.push([r.lvl, 'race_' + k, `Race : ${r.n}`, `${r.i} Nouvelle race : ${r.d.replace(/\.?$/, '.')} Cartes et sorts propres.`]);
 UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
   { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
-  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:['+1 jeton maximum (7 au lieu de 6) : +1 combat par jour si tu ne passes qu’une fois par jour.', '+2 jetons maximum (8) : +2 combats par jour pour une visite quotidienne.', '+3 jetons maximum (9) : +3 combats par jour pour une visite quotidienne.', '+4 jetons maximum (10) : +4 combats par jour pour une visite quotidienne.', '+5 jetons maximum (11) : +5 combats par jour pour une visite quotidienne. Sans effet si tu joues toutes les 12 h.'] },
+  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:[1, 2, 3, 4, 5].map(n => `+${n} jeton${n > 1 ? 's' : ''} maximum (${FIGHTS + n} au lieu de ${FIGHTS}) : tu peux stocker plus de combats entre deux visites.`) },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent avec leur 1ᵉʳ bloc acquis (80 % de leurs stats).', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },
@@ -372,9 +372,8 @@ function repair(x){
     { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
-    if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
+    b.look = cleanLookCols(b.look, b.name);
     if (b.look.tint != null && !(Number.isFinite(+b.look.tint) && +b.look.tint > 0 && +b.look.tint < 360 && b.look.race)) delete b.look.tint; else if (b.look.tint != null) b.look.tint = Math.round(+b.look.tint);
-    for (const ck of ['eye', 'brow', 'boots', 'belt', 'band']) if (b.look[ck] != null && !/^#[0-9a-f]{6}$/i.test(String(b.look[ck]))) delete b.look[ck];
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(isWpn(k) ? 10 : 3, n); }
@@ -394,6 +393,7 @@ function repair(x){
     if (b.lives != null && !Array.isArray(b.lives)) delete b.lives;
     if (b.gear != null) { if (typeof b.gear !== 'object' || Array.isArray(b.gear)) b.gear = {}; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (!GSLOT[k] || !gearValid(g) || gtype(k) !== g.s) delete b.gear[k]; } }
     if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
+    if (b.rivals) for (const r of b.rivals) r.look = cleanLookCols(r.look, String(r.name || 'x'));
   }
   x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
   const wClean = (a, n) => Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, pu:Number.isFinite(+w.pu) ? clamp(Math.round(+w.pu), 0, 999) : undefined, lk:w.lk ? 1 : undefined, u:w.u || '' })).slice(0, n) : [];
@@ -407,7 +407,7 @@ function repair(x){
   if (x.roster.length && ((x.gear && x.gear.length) || x.wpn.length)) { const f = x.roster[0]; f.lt = [...(f.lt || []), ...x.wpn.map(e => ({ t:'w', e })), ...x.gear.map(it => ({ t:'g', it:gearClean(it) }))]; x.gear = []; x.wpn = []; }
   if (x.roster.length) { delete x.gear; delete x.wpn; }
   x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
-  for (const h of x.pantheon) if (!h.look || typeof h.look !== 'object' || typeof h.look.skin !== 'string' || typeof h.look.hair !== 'string') h.look = lookFor(h.name);
+  for (const h of x.pantheon) h.look = cleanLookCols(h.look, h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
   x.legacy = []; // héritage supprimé
   x.tickets = Number.isFinite(x.tickets) ? clamp(Math.floor(x.tickets), 0, MAXT) : 1;
