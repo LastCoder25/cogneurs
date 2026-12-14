@@ -503,7 +503,7 @@ function levelChoices(b, n = 2, dep = 0){
   }
   if (rc === 'humain') { /* rareté par exemplaire des sorts et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
     for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = wRoll(0);
-    const own = b.sk.filter(k => SQS.has(k) && sqOf(b, k) < 4);
+    const own = b.sk.filter(k => (SQS.has(k) || (sEv(k) && blkFull(b, k))) && sqOf(b, k) < 4); /* une évolution de sort ne monte en rareté qu'une fois entièrement développée */
     if (own.length && rnd() < 0.14) { const id = pick(own), q = wRoll(sqOf(b, id) + 1), i = out.findIndex(o => isSt(o)); if (q > sqOf(b, id) && i >= 0) out[i] = { t:'sq', id, q, from:sqOf(b, id) }; } }
   if (rnd() < 0.12) { /* passif possédé : le même passif dans une rareté supérieure le remplace (niveau, maîtrises et évolution gardés) */
     const own = b.sk.filter(k => SK[k] && SK[k].k === 'Passif' && !SK[k].dun), ps = pick(own.length ? own : [null]);
