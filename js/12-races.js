@@ -267,7 +267,7 @@ const DUNX = [
 const DUNW = [[40, 34, 30], [18, 14, 11], [8, 5, 3.5], [2.5, 1.6, 1.1], [0.8, 0.5, 0.3]]; // poids : la rareté est lue sur le poids
 const DUNRC = {
   humain:    { ep:['de recrue', 'de vétéran', 'de capitaine', 'de champion', 'de légende'], col:'#c79a63',
-    W:[['Glaive', 5, 1, { crit:.05, parry:.05 }], ['Poignard', 2.5, .75, { crit:.08 }], ['Bâton ferré', 3, .9, { parry:.12 }], ['Épieu', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Cognée', 9, 1.15, { crit:.04 }], ['Martinet', 4, 1, { reach:true, crit:.08 }], ['Chaîne lestée', 6, 1.05, { pierce:true }], ['Harpon', 6, 1, { reach:true, acc:.1 }]],
+    W:[['Glaive', 5, 1, { crit:.05, parry:.05 }], ['Poignard', 2.5, .75, { crit:.08 }], ['Bâton ferré', 3, .9, { parry:.12 }], ['Épieu', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Cognée', 9, 1.15, { crit:.04 }], ['Martinet', 4, 1, { reach:true, crit:.08, two:true }], ['Chaîne lestée', 6, 1.05, { pierce:true }], ['Harpon', 6, 1, { reach:true, acc:.1 }]],
     S:[['Boule ardente', 'fire', 'fire', { bn:1 }], ['Éclat de givre', 'ice', 'ice', { fz:1 }], ['Nuage nocif', 'bomb', 'tox', { tx:1, pets:[4, 8] }], ['Foudre', 'bolt', 'bolt', { sn:.3 }], ['Tourbillon', 'tornado', 'bolt', { pets:[6, 10], sn:.25 }], ['Brasier', 'fire', 'fire', { bn:1, sn:.15 }]],
     P:{ A:[['Mâtin', 'dog'], ['Loup gris', 'wolf']], D:[['Bélier', 'goat'], ['Verrat', 'boar']], S:[['Matou', 'cat'], ['Faon', 'deer']] }, ic:{ A:'🐕', D:'🐗', S:'🐈' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'str', 'spd'] },
   robot:     { ep:['de série', 'd’atelier', 'de combat', 'd’élite', 'du prototype'], col:'#7fe3ff',
@@ -306,7 +306,7 @@ function dunGen(){
       for (let i = 0; i < need('arme'); i++) {
         const [n, d0, tp, fl] = R.W[(t*3 + i + (race === 'humain' ? 2 : 0)) % R.W.length], r = { dk:'arme', kind:'w', dr:race, id:`g_${race}_w${t}${i}`, n:nm(n), w:DUNW[t][i], col:R.col, dmg:Math.round(d0*(1 + 0.22*t)), tempo:tp, bon:bon(race, R.bw, t, i), ico:'🗡️' }, ds = [];
         for (const q in fl) { const v = fl[q]; if (v === true) r[q] = true; else r[q] = Math.min(0.45, +(v*(1 + 0.2*t)).toFixed(2)); }
-        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
+        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.two) ds.push('deux mains'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = { '1.3': '🔨' }[tp] || (fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'); out.push(r);
       }
       // passifs
@@ -363,7 +363,7 @@ const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0
 for (const r of DUNX) {
   const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
   if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.ef || r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }
-  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
+  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc', 'two']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); r.c = Math.round(r.c*DUNSS); r.k = +(r.k*DUNSS).toFixed(2); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
   else { SK[r.id] = Object.assign(base, { k:'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
@@ -383,7 +383,7 @@ for (const race in DUNRC) {
       const w = DUNW[t][i], id = `x_${race}_`;
       { const [n, d0, tp, fl] = R.W[(t*3 + i + 4) % R.W.length], r = { kind:'w', id:`${id}w${t}${i}`, n:nm(n, t), w, dmg:Math.round(d0*(1 + 0.1*t)), tempo:tp }, ds = [];
         for (const q in fl) r[q] = fl[q] === true ? true : Math.min(0.4, +(fl[q]*(1 + 0.12*t)).toFixed(2));
-        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
+        if (r.crit) ds.push(`+${pcs(r.crit)} de critiques`); if (r.parry) ds.push(`+${pcs(r.parry)} de parade`); if (r.stun) ds.push(`${pcs(r.stun)} d’étourdir`); if (r.pierce) ds.push('coups imparables'); if (r.reach) ds.push('frappe de loin'); if (r.two) ds.push('deux mains'); if (r.acc) ds.push(`adversaire ${pcs(r.acc)} moins à l’aise pour esquiver`);
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'; RGEN.push(r); }
       { let al = DUNPA[t][(i + 2) % 3]; if ((R.noVamp && al === 'vampire') || (R.noFist && (al === 'poings' || al === 'maitre'))) al = ['bouclier', 'acro', 'pierre', 'premier', 'contre'].find(x => !DUNPA[t].includes(x) && !RGEN.some(q => q.kind === 'c' && q.race === undefined && q.id.startsWith(`x_${race}_c${t}`) && q.alias === x)) || 'pierre';
         const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:hm ? SK[al].n : `${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
@@ -400,7 +400,7 @@ for (const race in DUNRC) {
 }
 for (const r of RGEN) {
   const base = { n:r.n, w:r.w, c:r.col || '#f2b33d', race:r.race, d:r.d };
-  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc']) if (r[q]) SK[r.id][q] = r[q]; }
+  if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc', 'two']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
   else if (r.kind === 's') { SK[r.id] = Object.assign(base, { k:'Sort' }); if (r.once) ONCE.push(r.id); FUSD[r.id] = r; UPG[r.id] = SPM; ACT.push(r.id); SPELL1.push(r.id); }
   else { SK[r.id] = Object.assign(base, { k:r.race === 'robot' ? 'Drone' : r.race === 'humain' ? 'Animal' : 'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
