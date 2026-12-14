@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.411', b:'14/12 09:30' };
+const APP_VER = { v:'v1.412', b:'14/12 09:37' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -736,7 +736,7 @@ function skLvHtml(b, id, lv){
   return `<div class="lvrow">${Array.from({ length:mxl(b, id) }, (_, k) => k + 1).map(k => `<span class="${k === lv ? 'on' : k < lv ? 'done' : ''}"><b>Niv. ${k}</b> ${lvText(id, k)}</span>`).join('')}</div>${lv < mxl(b, id) ? `<p class="kfoot">${USE_IDS.has(id) ? `Elle monte à l’usage : ${id === 'bouclier' ? 'chaque coup paré' : 'chaque lancer'} lui donne 1 XP (${wxOf(b, id)} / ${xpNeedU(b, id)}).` : 'Si un passage de niveau tire à nouveau cette compétence, elle peut monter d’un niveau.'}</p>` : '<p class="kfoot">Niveau maximum atteint.</p>'}`;
 }
 function skTipHtml(b, id){
-  const v = SK[id], R = RAR[rdOf(b, id)], L = skCalc(b, id);
+  const v = SK[id], R = RAR[wDyn(id) && b ? wq(b, id) : rdOf(b, id)], L = skCalc(b, id);
   const avg = L.some(x => /≈/.test(x[2]));
   const lv = lvOf(b, id), up = canUp(id);
   return `<button type="button" class="kx" aria-label="Fermer">×</button><strong style="color:${v.c}">${ICO[id] || ''} ${esc(v.n)}${up ? ` <span class="lvs">niv. ${hasPot(id) ? blkLv(blkState(b, id, false)) : lv}</span>` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span>
@@ -766,7 +766,7 @@ function skillsAll(b){
   if (!b) return; const ORD = [...KORD, 'Ultime'], cb = comboIds(b);
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => ORD.indexOf(SK[x].k) - ORD.indexOf(SK[y].k) || rarOf(y) - rarOf(x));
   let last = '', out = '';
-  for (const id of L) { const v = SK[id], R = RAR[rdOf(b, id)];
+  for (const id of L) { const v = SK[id], R = RAR[wDyn(id) && b ? wq(b, id) : rdOf(b, id)];
     if (v.k !== last) { last = v.k; out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => SK[x].k === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
