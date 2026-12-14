@@ -136,9 +136,10 @@ const QEVO = {
   pyro:{ incendiaire:{ n:'Incendiaire', d:'Enflamme plus souvent (+10 %).', v:(v, af) => v + (af ? 0.13 : 0.1) }, braise:{ n:'Braise', d:'Enflamme un peu moins souvent, mais la brûlure est 50 % plus forte.', v:(v, af) => v - 0.05, bm:1.5 } } };
 const qe = (f, id) => { const q = f.qevo && f.qevo[id]; return q && QEVO[id] && QEVO[id][q.f] ? QEVO[id][q.f] : null; };
 const qaf = (f, id) => (f.qevo && f.qevo[id] && f.qevo[id].af) ? 1.5 : 1;
-const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !sk.includes(id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
+const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(QEVO)) { const v = o[id]; if (!v || (sk && !hasQ(sk, id)) || !QEVO[id][v.f]) continue; r[id] = v.af ? { f:v.f, af:1 } : { f:v.f }; } return r; };
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
-const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!b.sk.includes(id)) continue; const q = b.qevo && b.qevo[id];
+const hasQ = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].alias === id); // un passif de race (alias) porte l'évolution de son passif d'origine (parité des races)
+const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!hasQ(b.sk, id)) continue; const q = b.qevo && b.qevo[id];
   if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
 // Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 90.
 // Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).

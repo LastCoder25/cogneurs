@@ -27,7 +27,7 @@ function simulateMelee(TA, TB){
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
     for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, (SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, id).d)*(1 + bstP(x.f, 'm'))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
-    for (const id of Object.keys(x.f.qevo || {})) { const q = x.f.sk.includes(id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
+    for (const id of Object.keys(x.f.qevo || {})) { const q = hasQ(x.f.sk, id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
   const ev = []; let pend = [];
