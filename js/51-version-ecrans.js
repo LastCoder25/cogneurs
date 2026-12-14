@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.418', b:'14/12 10:10' };
+const APP_VER = { v:'v1.419', b:'14/12 10:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -254,7 +254,7 @@ for (const id of Object.keys(SK)) { const v = SK[id], al = id + DUPW; if (!v.pet
 RWDRAW.poingam = col => { g.lineWidth = 2.5; rr(-12,30,24,10,4); g.fillStyle = col('#8a929c'); g.fill(); g.stroke(); g.fillStyle = col('#c9d0d8'); for (const x of [-8,-2.7,2.7,8]) { ell(x,40,2.6,2.6); g.fill(); g.stroke(); } };
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
 let BOWIDLE = 0.3;
-RWDRAW.arc = col => { g.translate(0, 29); { const t = clamp((ARMA - 0.35)/1.2, 0, 1); g.rotate(Math.PI/2*t + (1 - t)*(ARMA + BOWIDLE)); } g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12);
+RWDRAW.arc = col => { g.translate(0, 17); g.rotate(Math.PI/2); /* toujours perpendiculaire au bras */ g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12);
   const aim = clamp((ARMA - 0.9)/0.5, 0, 1); if (aim > 0) { /* flèche encochée, corde tirée */ g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(-13*aim, 44); g.lineTo(0, 88); g.stroke(); g.lineWidth = 2.4; g.strokeStyle = INK; g.beginPath(); g.moveTo(-13*aim, 44); g.lineTo(34, 44); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = col('#e8d6a8'); g.stroke(); g.fillStyle = '#c9d3dc'; g.beginPath(); g.moveTo(38, 44); g.lineTo(30, 40); g.lineTo(30, 48); g.closePath(); g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); } };
 function sfx(k, w){
   if (!st || st.snd === false || quiet || skipNow) return;
