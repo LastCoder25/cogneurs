@@ -1519,3 +1519,6 @@ div.offer .ob{padding-left:18px}
 .offer .opill .oi{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(0,0,0,.45));border:3px solid var(--rc,var(--cc,var(--line)));box-shadow:0 3px 0 rgba(0,0,0,.35);position:relative;z-index:1}
 .offer .opill .ot{flex:1 1 auto;margin-left:-16px;padding:7px 14px 7px 24px;min-height:46px;justify-content:center;border:2px solid var(--rc,var(--line));border-radius:999px;background:rgba(0,0,0,.28)}
 .offer .opill .k{justify-content:flex-start}
+/* trait de la pilule : meurt sur la bulle (côté gauche ouvert, bulle opaque au-dessus) */
+.offer .opill .oi{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(0,0,0,.35)),#2b1d15}
+.offer .opill .ot{border-left:0;border-radius:0 999px 999px 0;margin-left:-20px;padding-left:30px}
