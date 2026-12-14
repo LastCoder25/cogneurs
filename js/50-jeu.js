@@ -6,7 +6,7 @@ const FIGHTS = 10, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
 // REMISE À ZÉRO À DISTANCE : pour faire repartir tous les joueurs de zéro, augmente RESET_EPOCH de 1 puis publie. À sa prochaine ouverture sur cette version, chaque appareil dont la sauvegarde porte un numéro plus bas la met de côté (clé « -avant-reset ») et démarre une partie neuve ; les anciens codes de sauvegarde sont refusés. 0 = aucune remise à zéro.
 const RESET_EPOCH = 0;
 // Recharge des combats : un combat revient toutes les 2 heures (1 h 30 avec Régénération), jusqu'au maximum.
-const regenH = b => b.sk.includes('regen') ? UPG.regen[lvOf(b, 'regen') - 1] : 2;
+const regenH = b => (b.sk.includes('regen') ? UPG.regen[lvOf(b, 'regen') - 1] : 2)*(1 - 0.05*domLv('dor')); /* Dortoir : −5 % de délai par niveau */
 function tickFights(now = Date.now()){
   let ch = false;
   for (const b of st.roster) {
@@ -22,7 +22,7 @@ function tickFights(now = Date.now()){
 }
 const nextMs = b => b.ft && b.fights < maxF(b) ? Math.max(0, b.ft + regenH(b)*3600e3 - Date.now()) : 0;
 function dur(ms){ const m = Math.ceil(ms/60000), h = Math.floor(m/60); return h ? `${h}\u00a0h\u00a0${String(m % 60).padStart(2, '0')}` : `${m}\u00a0min`; }
-// temps avant que tous les jetons de l'écurie soient pleins (le plafond reste FIGHTS + Régénération + Dortoir)
+// temps avant que tous les jetons de l'écurie soient pleins (le plafond reste FIGHTS + Régénération)
 function fullMs(){ let m = 0; for (const b of st.roster) { const mx = maxF(b); if (b.fights < mx) m = Math.max(m, nextMs(b) + (mx - b.fights - 1)*regenH(b)*3600e3); } return m; }
 function seasonLine(){
   if (!st.season) return ''; seasonRoll(); const SE = st.season, nxt = seat().find(t => SE.pts < t[0]), cur = seat().filter(t => SE.pts >= t[0]).pop(), endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
@@ -58,7 +58,7 @@ const nextSlot = () => { const L = tLv(); let best = null; for (const k of Objec
 const canCreate = () => freeSlots() > 0;
 const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} places)` : `${st.roster.length}/${slots()}`;
-const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0) + domLv('dor');
+const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
 let st = fresh(), cur = 0, busy = false, demo = 0, baseSpeed = 2.5, tab = 'combat', special = null, LOG = [], tourOn = false;
@@ -141,7 +141,7 @@ const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
   { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
-  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:[1, 2, 3, 4, 5].map(n => `+${n} jeton${n > 1 ? 's' : ''} maximum (${FIGHTS + n} au lieu de ${FIGHTS}) : tu peux stocker plus de combats entre deux visites.`) },
+  { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:[1, 2, 3, 4, 5].map(n => `Les jetons reviennent ${5*n} % plus vite (${dur(2*3600e3*(1 - 0.05*n))} au lieu de 2 h) : plus de combats pour tous tes cogneurs.`) },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
   { k:'che', ac:'#5fd068', i:'🐾', n:'Chenil', d:['Un 2e familier actif ; les familiers mis de côté gardent leurs évolutions.', 'Les nouveaux familiers arrivent avec leur 1ᵉʳ bloc acquis (80 % de leurs stats).', 'Un 3e familier actif.', 'Tes familiers ont +10 % de PV et de dégâts.', 'Tes familiers ont +20 % de PV et de dégâts.'] },

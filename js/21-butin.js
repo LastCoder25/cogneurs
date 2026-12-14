@@ -518,7 +518,13 @@ function statPick(b, not){
 }
 function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, Math.max(2, Math.round(((b && b.lvl) || 1)/14))) }; } // la carte de statistique grandit avec le niveau (+2 jusqu'au niveau 34, +4 au 56, +7 au 98)
 function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
+/* variété : on retient les cartes proposées aux 3 derniers niveaux (b.rcent) et le tirage évite de les reproposer quand il a une autre option */
 function levelChoices(b, n = 2, dep = 0){
+  const o = levelChoices0(b, n, dep);
+  if (!dep && b && st.roster.includes(b) && Array.isArray(o)) b.rcent = o.filter(x => x && x.t === 'sk' && SK[x.id]).map(x => x.id).concat(b.rcent || []).slice(0, 9);
+  return o;
+}
+function levelChoices0(b, n = 2, dep = 0){
   const offFx = id => (SK[id] && SK[id].alias) || id, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
   let tries = 0;
   const wBan = id => RS && isWpn(id) && ((b.ar || []).some(x => x.id === id) || rc !== 'humain' || rnd() > 0.5 || (b.lvl || 1) < 2); /* armes en cartes pour l'écurie (humain) : ~10 % des cartes ; jamais pour les races à armes propres */
@@ -532,7 +538,7 @@ function levelChoices(b, n = 2, dep = 0){
     if (!RS && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont ni carte de statistique ni carte d'équipement : leurs stats montent seules (lvGrow), leur matériel vient du butin
     if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
     let id = wpick(0, rc);
-    for (let k = 0; k < 8 && (seen.has(offFx(id)) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || wBan(id)); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
+    for (let k = 0; k < 8 && (seen.has(offFx(id)) || (RS && (b.rcent || []).includes(id)) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || wBan(id)); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = []; // les armes montent par l'XP gagnée en combat, plus par cartes
     if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups), sto = b.sk.includes(q) ? null : stoOf(b, q), wql = sto ? (sto.wq || 0) : wq(b, q); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wql)) { seen.add(q); out.push(sto ? { t:'up', id:q, from:sto.lv || 1, to:(sto.lv || 1) + 1, st:1 } : { t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement

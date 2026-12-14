@@ -399,7 +399,7 @@ function hubHtml(){
 function domHtml(){
   const pts = domPts(), tot = domTot();
   return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🏰</span><p class="small" style="margin:0">1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé.<br>Passer un bâtiment au niveau N coûte N points. <b>Tu peux tout reprendre, gratuitement, une fois toutes les 24 h.</b></p></div>
-    ${domFirst() ? '<p class="domtip" role="note"><b>Pour tes premiers points :</b> la <b>🏋️ Salle d’entraînement</b> (plus d’XP à chaque victoire, donc des niveaux plus vite) puis le <b>🐾 Chenil</b> (un 2ᵉ familier actif). Le 🛏️ Dortoir ne sert qu’à ceux qui laissent leurs jetons se remplir : inutile si tu joues régulièrement. Les bonus valent pour tous tes cogneurs.</p>' : ''}
+    ${domFirst() ? '<p class="domtip" role="note"><b>Pour tes premiers points :</b> la <b>🏋️ Salle d’entraînement</b> (plus d’XP à chaque victoire, donc des niveaux plus vite) puis le <b>🐾 Chenil</b> (un 2ᵉ familier actif). Le 🛏️ Dortoir réduit le délai des jetons.</p>' : ''}
     <div class="dompts"><span class="dpn">${pts}</span><span class="dpl">point${pts > 1 ? 's' : ''} de Domaine<small>${tot - pts} dépensé${tot - pts > 1 ? 's' : ''} sur ${tot}</small></span></div>
     <div class="domg">${DOM.map(d => { const L = (st.dom && st.dom[d.k]) || 0, c = L < domMaxOf(d) ? domCost(L + 1) : 0;
       const mx = domMaxOf(d), full = L >= mx;
