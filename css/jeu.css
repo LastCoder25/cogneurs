@@ -1620,3 +1620,7 @@ div.offer .ob{padding-left:18px}
 .mkcust[open]>summary{padding:8px 14px;box-shadow:0 6px 12px #0006;border-bottom:1px solid var(--line)}
 .mkcust[open]>summary #mkmini{width:92px;height:101px;border-radius:14px;border:2px solid var(--line)}
 .mkcust[open]>summary .cu-ti{font-size:14px}
+
+/* pastille de rareté sur le cadre extérieur, entre le type et la puissance */
+.offer>.rb.rbc{position:absolute;top:-11px;left:calc(50% + 14px);transform:translateX(-50%);right:auto;bottom:auto;margin:0;z-index:2;padding:2px 10px;border:2px solid #1f140e;font-size:12px;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
+.lvx .offer>.rb.rbc{top:-10px;font-size:10.5px;padding:1px 8px}

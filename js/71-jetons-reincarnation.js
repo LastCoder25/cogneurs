@@ -312,8 +312,8 @@ function cardHtml(b, o, i){
   const gw = isMult(o) ? `<span class="grw" title="Cette capacité multiplie une statistique : gain d’aujourd’hui en % de ta puissance, puis en ⚡. Il peut changer quand tu montes de niveau. ⚡ est une puissance, pas une chance de victoire.">🌱 Multiplie une stat</span>` : isFlat(o) ? `<span class="grw flat" title="Un bonus fixe : il pèse moins à mesure que tes stats grandissent.">📌 Fixe : pèse moins plus tard</span>` : '';
   const cid = condOf(b, o) ? 'pd' + (pdN++) + 'c' : '', cnd = cid ? (pdQ.push([cid, b, o, 4]), !pdT && (pdT = setTimeout(pdRun, 40)), `<span id="${cid}" hidden></span>`) : '';
   const oc = OCAT[ocatOf(o)] || OCAT.stat, ock = ocatOf(o);
-  return `<div class="offer ocat-${ock} ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}${(o.t === 'sk' && SK[o.id] && SK[o.id].evo) || o.t === 'qev' || o.t === 'pev' ? ' evo' : ''}" data-o="${i}" style="--cc:${oc[2]}${R ? `;--rc:${R.c}` : ''}"><span class="ocat" aria-hidden="true"><i>${oc[0]}</i>${oc[1]}</span>${pd}<button type="button" class="ob">
-    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}${c.n.length > 11 ? `;font-size:${c.n.length > 34 ? 11 : c.n.length > 28 ? 12 : c.n.length > 22 ? 13 : c.n.length > 17 ? 15 : 18}px` : ''}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}${c.sub ? ' · ' + esc(c.sub) : ''}</span>${R ? `<span class="rb">${R.n}</span>` : ''}${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
+  return `<div class="offer ocat-${ock} ${R ? 'rar' + c.r : 'stat'} ${cb.length ? 'has-combo' : ''}${(o.t === 'sk' && SK[o.id] && SK[o.id].evo) || o.t === 'qev' || o.t === 'pev' ? ' evo' : ''}" data-o="${i}" style="--cc:${oc[2]}${R ? `;--rc:${R.c}` : ''}"><span class="ocat" aria-hidden="true"><i>${oc[0]}</i>${oc[1]}</span>${R ? `<span class="rb rbc">${R.n}</span>` : ''}${pd}<button type="button" class="ob">
+    <span class="opill"><span class="oi" aria-hidden="true">${(() => { const si = { str:'💪', agi:'🐟', spd:'👟', hp:'❤️', mag:'🔮' }; return o.t === 'gear' ? '🛡️' : o.id ? (ICO[o.id] || '✨') : o.t === 'st2' ? o.s.map(q => si[q]).join('') : si[o.s] || '📊'; })()}</span><span class="ot"><b class="n" style="color:${c.c}${c.n.length > 11 ? `;font-size:${c.n.length > 34 ? 11 : c.n.length > 28 ? 12 : c.n.length > 22 ? 13 : c.n.length > 17 ? 15 : 18}px` : ''}">${esc(c.n)}</b><span class="k"><span class="kt">${esc(c.k)}${c.sub ? ' · ' + esc(c.sub) : ''}</span>${o.t === 'up' ? upChip(b, o) : ''}</span></span></span>${c.d ? `<span class="d">${esc(c.d)}</span>` : ''}
     <span class="evw">${cardEffect(b, o)}</span>${petFull ? `<span class="plim">🐾 Limite de familiers atteinte : tu choisiras lequel part au Chenil, ou si celui-ci y va directement.</span>` : ''}${gw}${cnd}${hintsHtml(o.rep && b.sk.includes(o.rep) ? Object.assign({}, b, { sk:b.sk.filter(x => x !== o.rep) }) : b, o)}${cb.map(x => `<span class="cb">Combo : ${esc(x.n)}</span>`).join('')}${rx.map(x => `<span class="rxp" title="${esc(RXN[x.k])} : ${esc(RXD[x.k])}">⚗️ Réagit avec ton ${RXE[x.own]} <em>${esc(RXN[x.k])}</em></span>`).join('')}</button>${o.t === 'sk' && isWpn(o.id) ? `<details class="wdet"><summary>Détails</summary>${(b.lvl || 1) <= 5 ? wCardSheet(b, o, false) : ''}${wNote(b, o)}</details>` : o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up') ? `<details class="wdet"><summary>Détails</summary><span class="wn">${petLine(b, o.id, petLvOf(b, o))}</span></details>` : ''}</div>`;
 }
 // fiche chiffrée d'une arme (dégâts, vitesse, critiques, parade, précision, portée, mains), comparée à l'arme remplacée quand il y en a une
@@ -545,22 +545,21 @@ async function showToast(r){
   if (ups && !retired) {
     levelFx();
     lootAfter = lootStackHtml(r.loot, {}) ? r.loot : null; lootAfterB = lootAfter ? b : null; const lootHint = lootAfter ? '<p class="small dim lvlm">🎁 Ton butin t’attend juste après ce choix.</p>' : '';
-    const detail = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
     const cards = () => {
       openOv(`<h2 class="lvh" id="ovt">${ups > 1 ? `+${ups} niveaux <small>${ups} cartes à choisir</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
         ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootHint}`);
       lootBind(ovc);
     };
     /* écran 1 : résultat du combat ; écran 2 : choix de la carte (puis butin sur son propre écran) */
-    openOv(`${top}${bkH}${achHtml()}${detail}<p class="small dim lvlm">🎉 ${ups > 1 ? `${ups} niveaux gagnés` : `Niveau ${b.lvl} atteint`} : une récompense t’attend.</p><div class="row vbtns"><button class="go" type="button" id="pnext" data-autofocus>Choisir ma récompense ›</button><button type="button" id="treplay">🔁 Revoir le combat</button></div>`, { esc:() => ovc.querySelector('#pnext').click() });
+    openOv(`${top}${bkH}${achHtml()}<p class="small dim lvlm">🎉 ${ups > 1 ? `${ups} niveaux gagnés` : `Niveau ${b.lvl} atteint`} : une récompense t’attend.</p><div class="row vbtns"><button class="go" type="button" id="pnext" data-autofocus>Choisir ma récompense ›</button><button type="button" id="treplay">🔁 Revoir le combat</button></div>`, { esc:() => ovc.querySelector('#pnext').click() });
     lootBind(ovc); ovc.querySelector('#treplay').addEventListener('click', replayFight); ovc.querySelector('#pnext').addEventListener('click', cards);
     return;
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
   const main = retired ? (st.roster.length ? 'Retour à l’écurie' : canCreate() ? 'Créer un nouveau cogneur' : 'Voir le Panthéon') : b.fights ? 'Adversaire suivant' : 'Continuer';
-  const lootH = lootStackHtml(r.loot), achH = achHtml(), detail = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+  const lootH = lootStackHtml(r.loot), achH = achHtml();
   /* écrans successifs : résultat → butin → succès ; les boutons d'action sont sur le dernier */
-  const pages = [top + bkH + detail]; if (lootH) pages.push(lootH); if (achH) pages.push(`<h2 class="pgh" id="ovt">🏅 Succès</h2>${achH}`);
+  const pages = [top + bkH + lootH]; if (achH) pages.push(`<h2 class="pgh" id="ovt">🏅 Succès</h2>${achH}`);
   const endBtns = `<div class="row vbtns pnav"><button class="go" type="button" id="tnext" data-autofocus>${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
   const bindEnd = () => {
     ovc.querySelector('#tnext').addEventListener('click', () => {
