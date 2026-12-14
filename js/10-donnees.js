@@ -274,6 +274,7 @@ const wSrcFull = (b, id) => !stepNext(hasPot(id) ? blkN(potSrcU(b, id)) : BK, wS
 const wMax = (b, id) => { if (!isWpn(id)) return maxLv(id); return wEv(id) ? wEvoMax(b, id) : Math.max(wSrcMax(b, id), lvOf(b, id)); };
 const wFull = (b, id) => wEv(id) ? (wSrcFull(b, id) && !stepNext(hasPot(id) ? blkN(potU(b, id)) : BK, lvOf(b, id), wEvoMax(b, id))) : !stepNext(hasPot(id) ? blkN(potU(b, id)) : BK, lvOf(b, id), wMax(b, id));
 const blkFull = (b, id) => (isWpn(id) || wEv(id)) ? wFull(b, id) : !stepNext(hasPot(id) ? blkN(potU(b, id)) : BK, lvOf(b, id), maxLv(id)); // objet entièrement développé (blocs et niveaux)
+const blkEvo = (b, id) => hasPot(id) && !isWpn(id) && !wEv(id) ? blkN(potU(b, id)) >= 2 : blkFull(b, id); /* éligibilité d'un SORT à l'évolution : 2 blocs acquis suffisent (le sort continue ensuite de monter) ; armes, sorts sans blocs (temps, cri) et le reste : blkFull inchangé */
 const wTot = (b, id) => wEv(id) ? (wSrcLv(b, id) - 1) + lvOf(b, id) : lvOf(b, id); // niveaux cumulés de la source et de l'évolution
 const mxl = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
 const wxOf = (b, id) => (b && b.wx && b.wx[id]) || 0, wxNeed = (b, id) => (SK[id].two ? 28 : 40)*lvOf(b, id);

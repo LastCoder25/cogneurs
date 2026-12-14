@@ -184,11 +184,11 @@ async function playDungeon(dk){
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
     lootFoe(b, f);
-    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += lvXp(b, 0.04*dd); b.inDun.xp = xp; b.inDun.r = k + 1; save(); /* progression sauvegardée salle par salle : butin et XP déjà gagnés survivent à une page fermée */
+    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += Math.max(b.lvl < 15 ? 1 : 0, xpBase(b.lvl)*0.04*dd); /* XP cumulée en décimal (arrondie une fois en fin de donjon : plus de plancher à 1 par salle au-delà du niv. 15) */ b.inDun.xp = xp; b.inDun.r = k + 1; save(); /* progression sauvegardée salle par salle : butin et XP déjà gagnés survivent à une page fermée */
     await wait(700);
   }
   delete b.inDun; const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
-  if (!won) xp = Math.round(xp*0.5);
+  xp = Math.round(xp); if (!won) xp = Math.round(xp*0.5);
   if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
   else if (dk.ult) dunPenalty(b); // seul l'abîme des ultimes gèle les jetons après une défaite

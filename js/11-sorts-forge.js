@@ -415,7 +415,7 @@ Object.assign(ICO, { espadon:'⚔️', arc:'🏹' });
 const hasS = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].evo === id); // une évolution compte comme son sort d'origine pour les combos
 const evoOffer = b => { // les deux branches du premier sort de base arrivé au niveau 3 (null si aucun)
   if (b.lvl < EVOMIN) return null;
-  const bases = EVOB.filter(k => b.sk.includes(k) && blkFull(b, k)); /* évolutions proposées seulement quand le sort est entièrement développé (3 blocs, niveau max) */ // les évolutions d'ARMES ne sont plus des cartes : elles tombent du butin (🧬 déverrouillage dans l'arbre)
+  const bases = EVOB.filter(k => b.sk.includes(k) && blkEvo(b, k)); /* évolutions proposées dès que le sort a ses 2 premiers blocs (blkEvo) ; sans blocs (temps, cri) : entièrement développé */ // les évolutions d'ARMES ne sont plus des cartes : elles tombent du butin (🧬 déverrouillage dans l'arbre)
   const out = []; for (const base of bases) for (const r of EVOR) if (r.evo === base) out.push({ t:'sk', id:r.id, rep:base }); return out.length ? out : null; // plus de niveau max exigé : chaque évolution est une carte comme une autre
 };
 // Techniques (bond, rafale, ombre, bombe) : 5 rangs. 1 forme (2 branches) · 2 affinage · 3 élément · 4 signature de l'élément (2 par élément) · 5 apex.
