@@ -545,23 +545,36 @@ async function showToast(r){
   if (ups && !retired) {
     levelFx();
     lootAfter = lootStackHtml(r.loot, {}) ? r.loot : null; lootAfterB = lootAfter ? b : null; const lootHint = lootAfter ? '<p class="small dim lvlm">🎁 Ton butin t’attend juste après ce choix.</p>' : '';
-    const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
-    openOv(`${top}${bkH}<h2 class="lvh">${ups > 1 ? `+${ups} niveaux <small>${ups} cartes à choisir</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
-      ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootHint}${after}${achHtml()}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="treplay">🔁 Revoir le combat</button></div>`);
-    lootBind(ovc); ovc.querySelector('#treplay').addEventListener('click', replayFight);
+    const detail = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+    const cards = () => {
+      openOv(`<h2 class="lvh" id="ovt">${ups > 1 ? `+${ups} niveaux <small>${ups} cartes à choisir</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
+        ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootHint}`);
+      lootBind(ovc);
+    };
+    /* écran 1 : résultat du combat ; écran 2 : choix de la carte (puis butin sur son propre écran) */
+    openOv(`${top}${bkH}${achHtml()}${detail}<p class="small dim lvlm">🎉 ${ups > 1 ? `${ups} niveaux gagnés` : `Niveau ${b.lvl} atteint`} : une récompense t’attend.</p><div class="row vbtns"><button class="go" type="button" id="pnext" data-autofocus>Choisir ma récompense ›</button><button type="button" id="treplay">🔁 Revoir le combat</button></div>`, { esc:() => ovc.querySelector('#pnext').click() });
+    lootBind(ovc); ovc.querySelector('#treplay').addEventListener('click', replayFight); ovc.querySelector('#pnext').addEventListener('click', cards);
     return;
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
   const main = retired ? (st.roster.length ? 'Retour à l’écurie' : canCreate() ? 'Créer un nouveau cogneur' : 'Voir le Panthéon') : b.fights ? 'Adversaire suivant' : 'Continuer';
-  openOv(`${head()}<div class="row vbtns"><button class="go" type="button" id="tnext" data-autofocus>${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`, { esc:() => ovc.querySelector('#tnext').click() });
-  lootBind(ovc);
-  ovc.querySelector('#tnext').addEventListener('click', () => {
-    closeOv(); tab = 'combat'; special = null;
-    if (retired) { if (st.roster.length) { idle(); refresh(); openHome(); } else { if (canCreate()) special = 'create'; refresh(); demoLoop(); if (!canCreate()) openInfo('pan'); } }
-    else { idle(); foesOpen = !!b.fights && !b.pending; refresh(); const r = bodyEl.querySelector('.rival'); if (r && matchMedia('(max-width:899px)').matches) r.scrollIntoView({ behavior:'smooth', block:'center' }); }
-  });
-  const tp = ovc.querySelector('#tplay'); if (tp) tp.addEventListener('click', () => selectSlot(nx));
-  const rp = ovc.querySelector('#treplay'); if (rp) rp.addEventListener('click', replayFight); const rsh = ovc.querySelector('#tshare'); if (rsh) rsh.addEventListener('click', shareFight);
+  const lootH = lootStackHtml(r.loot), achH = achHtml(), detail = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
+  /* écrans successifs : résultat → butin → succès ; les boutons d'action sont sur le dernier */
+  const pages = [top + bkH + detail]; if (lootH) pages.push(lootH); if (achH) pages.push(`<h2 class="pgh" id="ovt">🏅 Succès</h2>${achH}`);
+  const endBtns = `<div class="row vbtns pnav"><button class="go" type="button" id="tnext" data-autofocus>${main}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
+  const bindEnd = () => {
+    ovc.querySelector('#tnext').addEventListener('click', () => {
+      closeOv(); tab = 'combat'; special = null;
+      if (retired) { if (st.roster.length) { idle(); refresh(); openHome(); } else { if (canCreate()) special = 'create'; refresh(); demoLoop(); if (!canCreate()) openInfo('pan'); } }
+      else { idle(); foesOpen = !!b.fights && !b.pending; refresh(); const r = bodyEl.querySelector('.rival'); if (r && matchMedia('(max-width:899px)').matches) r.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    });
+    const tp = ovc.querySelector('#tplay'); if (tp) tp.addEventListener('click', () => selectSlot(nx));
+    const rp = ovc.querySelector('#treplay'); if (rp) rp.addEventListener('click', replayFight); const rsh = ovc.querySelector('#tshare'); if (rsh) rsh.addEventListener('click', shareFight);
+  };
+  let pi = 0; const showPg = () => { const last = pi === pages.length - 1, dots = pages.length > 1 ? `<div class="pdots" aria-label="Écran ${pi + 1} sur ${pages.length}">${pages.map((_, k) => `<i${k === pi ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
+    openOv(`${pages[pi]}${dots}${last ? endBtns : '<div class="row vbtns pnav"><button class="go" type="button" id="pnext" data-autofocus>Suivant ›</button></div>'}`, { esc:() => ovc.querySelector(last ? '#tnext' : '#pnext').click() });
+    lootBind(ovc); if (last) bindEnd(); else ovc.querySelector('#pnext').addEventListener('click', () => { pi++; showPg(); }); };
+  showPg();
 }
 function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');

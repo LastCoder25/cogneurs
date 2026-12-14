@@ -1582,3 +1582,10 @@ div.offer .ob{padding-left:18px}
  .lvx .offer .wst{grid-template-columns:1.25fr 1fr;gap:2px 12px}
 }
 @media(max-width:899px){.lvx .offer .ob>.rxp{display:block!important;border-radius:12px}}
+
+/* écrans successifs de fin de combat (résultat → butin → succès) */
+.pdots{display:flex;justify-content:center;gap:7px;margin:12px 0 2px}
+.pdots i{width:9px;height:9px;border-radius:50%;background:#ffffff30;border:1px solid #ffffff22}
+.pdots i.on{background:var(--gold,#f2b33d);border-color:#0006;box-shadow:0 0 0 2px #f2b33d44}
+.pgh{margin:0 0 8px}
+.pnav{position:sticky;bottom:-4px;z-index:3;padding:10px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c14) 28%)}
