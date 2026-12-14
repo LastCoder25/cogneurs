@@ -185,6 +185,7 @@ async function play(e){
   if (SFXK[e.k]) sfx(SFXK[e.k]);
   if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
+  if (e.thr && e.follow && (e.k === 'melee' || e.k === 'wt')) { /* arme à distance après un coup de mêlée : on se remet en position avant de lancer */ const hm = A.home ?? homeX(e.a ?? 0); if (Math.abs(A.x - hm) > 12) { if (A.homeY != null) tween(A, { y:A.homeY }, 260, 'io'); await runTo(A, hm, true); } }
   if (e.k === 'melee') {
     const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
     const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
