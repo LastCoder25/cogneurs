@@ -449,7 +449,7 @@ const condOf = (b, o) => { if (!o || o.t !== 'sk' || !SK[o.id] || SK[o.id].k !==
 const condHtml = (b, o) => { const e = condOf(b, o); if (!e) return ''; const c = potClone(b); c.sk.push(e); const d = power((() => { const x = potClone(c); apply(x, o); return x; })()) - power(c); return `<span class="rxp cnd" title="Gain de puissance si ${esc(b.name)} avait aussi ce sort (mesuré par simulation)">${ELEM[e].ic} Avec un sort de ${ELEM[e].n} : ${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} ⚡</span>`; };
 function potDelta(b, o){
   const c = potClone(b);
-  if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); return potential(c) - potential(b);
+  if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); const d = potential(c) - potential(b); return o.t === 'up' || o.t === 'st' || o.t === 'st2' ? Math.max(0, d) : d; /* une amélioration ne peut pas faire baisser la puissance : un petit écart négatif n'est que le bruit des 500 combats simulés */
 }
 // Choix automatique : la carte qui fait le plus monter le potentiel (égalité : la première)
 function autoPick(b){
@@ -565,7 +565,8 @@ function resEnd(){
 }
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
-  hubFix(H); const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
+  hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
+  const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
   const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;
   const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : ''].filter(Boolean);
   const nx = !b.fights && !b.pending && !rest.length ? nextFree(b) : -1, main = b.fights ? 'Adversaire suivant' : 'Continuer';
@@ -668,7 +669,7 @@ function lastHtml(b){
 }
 let choosing = false, lootAfter = null, lootAfterB = null, lootDueG = null; // butin d'un niveau gagné : affiché sur un 2e écran APRÈS le choix de la carte
 function openLootScreen(b, loot, cb, o = {}){
-  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, {})}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
+  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
   lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
 }
 // arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle

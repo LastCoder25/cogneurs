@@ -144,7 +144,7 @@ for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, 
 const ULTPM = [0.6, 0.8, 1, 1.1, 1.3]; // puissance par rareté (les ultimes d'origine restent à ×1)
 const RULT2 = [
   // humain
-  { id:'u_h_poing',   race:'humain', rar:0, n:'Coup de poing franc',  ico:'👊', eng:'u_titan',    c:'#d8b88a', d:'Un direct du droit : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_h_poing',   race:'humain', rar:0, n:'Coup franc',  ico:'💥', eng:'u_titan',    c:'#d8b88a', d:'Un grand coup de ton arme (ou de tes poings sans arme) : jamais esquivé ni paré, toujours critique.' },
   { id:'u_h_rafale',  race:'humain', rar:0, n:'Rafale de coups',      ico:'🥊', eng:'u_tempete',  c:'#c9d6e0', d:'4 coups enchaînés à toute vitesse.' },
   { id:'u_h_foudre',  race:'humain', rar:1, n:'Décharge d’énergie',   ico:'⚡', eng:'u_jugement', c:'#ffe98a', d:'Une décharge qui étourdit l’adversaire.' },
   { id:'u_h_braise',  race:'humain', rar:1, n:'Boule incandescente',  ico:'🔥', eng:'u_pluie',    c:'#ff9a5a', d:'Une masse de feu s’abat sur l’adversaire : dégâts et brûlure.' },

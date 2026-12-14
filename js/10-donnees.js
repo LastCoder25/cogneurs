@@ -711,7 +711,7 @@ function beteOffers(b, L, offers){
 function beteOffers0(b, L, offers){
   const rc = raceOf(b), owned = new Set([...b.sk, ...(b.kn || []).map(x => x.id)]); let pool;
   DUNOK = true; try { pool = Object.keys(SK).filter(id => isPet(id) && !owned.has(id) && (SK[id].dun ? dunOk(id) && SK[id].dunR === rc : okRace(rc, id))); } finally { DUNOK = false; }
-  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[L - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
+  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[clamp(L, 1, DUNT.length) - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
   const draw = ex => { const P = pool.filter(id => !ex.has(id)); for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = P.filter(id => rarOf(id) === u); if (C.length) { let q = rnd()*C.reduce((a, k) => a + (SK[k].w || 1), 0); for (const k of C) { q -= SK[k].w || 1; if (q <= 0) return k; } return C[0]; } } return P[0] || null; };
   const ex = new Set(), a = draw(ex); if (a) { ex.add(a); offers[0] = { t:'sk', id:a, lv:petStart(b) }; }
   { const n = petsOf(b).length; // cartes de meute : seulement avec 2 puis 3 familiers actifs, une seule fois chacune

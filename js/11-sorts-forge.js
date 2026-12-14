@@ -96,7 +96,7 @@ const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; r
 const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.25 + 0.1*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));
 for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
-const UCH = { hit:40, crit:55, spell:45, taken:30, avoid:15, full:100, start:40 }; /* v1.350 : les combats 1 contre 1 finissent en 3-4 actions ; avec l'ancien rythme (22/32/26/15/9, départ 30) l'ultime partait 0,06 à 0,2 fois par combat et rapportait ~+1 point ; mesuré : 0,5 fois par combat, +5 points */ // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
+const UCH = { hit:40, crit:55, spell:45, taken:30, avoid:15, full:100, start:0 }; /* v1.350 : les combats 1 contre 1 finissent en 3-4 actions ; avec l'ancien rythme (22/32/26/15/9, départ 30) l'ultime partait 0,06 à 0,2 fois par combat et rapportait ~+1 point ; mesuré : 0,5 fois par combat, +5 points */ // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer

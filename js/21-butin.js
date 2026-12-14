@@ -243,9 +243,9 @@ function lootStackHtml(recs, o = {}){
   const by = new Map(); for (const x of items) { if (!by.has(x.b)) by.set(x.b, []); by.get(x.b).push(x); }
   const multi = by.size > 1 || !!o.named, nOpen = o.compact ? 0 : items.length, opens = new Set(items.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)).slice(0, nOpen));
   const blB = new Set(bl.map(x => x.b)), seenB = new Set();
-  const grp = (b, xs) => { const bi = st.roster.indexOf(b), sorted = xs.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)), head = o.compact ? sorted.slice(0, 5) : sorted, more = o.compact ? sorted.slice(5) : [], card = x => lcCard(x, opens.has(x));
+  const grp = (b, xs) => { const bi = st.roster.indexOf(b), sorted = xs.slice().sort((p, q) => lootRank(q.d) - lootRank(p.d)), nb = x => o.fold && x.how === 'chest' && x.d && !lootBetter(b, x.d) && !lootLocked(x.d), head = o.compact ? sorted.slice(0, 5) : o.fold && sorted.some(x => !nb(x)) ? sorted.filter(x => !nb(x)) : sorted, more = o.compact ? sorted.slice(5) : o.fold && sorted.some(x => !nb(x)) ? sorted.filter(nb) : [], card = x => lcCard(x, opens.has(x));
     const warn = lootNP(b) ? `<div class="lcw pend"><span>⏳ ${lootNP(b)} en attente · coffre plein</span><button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button></div>` : lootWarn(b) ? `<div class="lcw"><span>📦 Coffre presque plein : ${lootN(b)} / ${LOOTCAP}</span><button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button></div>` : '';
-    return `<div class="lcgp">${multi ? `<div class="lcg"><b>${esc(b.name)}</b><span>${xs.length} objet${xs.length > 1 ? 's' : ''} · 📦 ${lootN(b)}/${LOOTCAP}</span></div>` : ''}${head.map(card).join('')}${more.length ? `<details class="lcmore"><summary>Voir les ${more.length} autres</summary>${more.map(card).join('')}</details>` : ''}${warn}</div>`; };
+    return `<div class="lcgp">${multi ? `<div class="lcg"><b>${esc(b.name)}</b><span>${xs.length} objet${xs.length > 1 ? 's' : ''} · 📦 ${lootN(b)}/${LOOTCAP}</span></div>` : ''}${head.map(card).join('')}${more.length ? `<details class="lcmore"><summary>${o.fold ? `${more.length} autre${more.length > 1 ? 's' : ''} : pas mieux pour ${esc(b.name)} (au coffre)` : `Voir les ${more.length} autres`}</summary>${more.map(card).join('')}</details>` : ''}${warn}</div>`; };
   const g = [...by].map(([b, xs]) => { seenB.add(b); return grp(b, xs); }).join('');
   const bk = bl.filter((x, i) => bl.findIndex(y => y.b === x.b) === i).map(x => lootRecLine(x, multi)).join('');
   const n = items.length, nEq = items.filter(x => x.how === 'equip').length;
@@ -488,7 +488,8 @@ const RCXM = [1, 1.5, 2, 2.5, 3];
 const lifeBest = b => b && b.lives && b.lives.length ? Math.max(...b.lives.map(l => l.lvl || 0)) : 0;
 const rcXm = b => { const rc = (b && b.rc) || 0; return rc > 0 && b.lvl < 100 && b.lvl < lifeBest(b) ? RCXM[Math.min(rc, RCXM.length - 1)] : 1; };
 const xpMul = b => rcXm(b)*((b && b.xb && b.lvl <= 20) ? 1.5 : 1); // + Sanctuaire niv. 5 : +50 % jusqu'au niveau 20
-const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)*(b && b.lvl >= 20 ? 1.5 : 1)); // 14/12 : XP de combat ×1,5 dès le niveau 20 (coût des niveaux aplati ×3 → ×1,5) // XP affichée et gagnée en combat classé
+const xpScaleC = l => Math.max(1, xpNeed(l)/54); /* 14/12 : l'XP de combat suit le coût du niveau (≈ 16-18 victoires par niveau dès le niveau 30 au lieu de 70-110 vers 80-100) ; la Salle d'entraînement (+1 de base) grossit avec */
+const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)*(b && b.lvl >= 20 ? 1.5 : 1)*(b ? xpScaleC(b.lvl) : 1)); // 14/12 : XP de combat ×1,5 dès le niveau 20 (coût des niveaux aplati ×3 → ×1,5) // XP affichée et gagnée en combat classé
 function xpGain0(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;

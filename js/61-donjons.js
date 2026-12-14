@@ -1,7 +1,7 @@
-// ================== DONJONS : 5 donjons, une clé par jour et par donjon, 5 niveaux, coffre de 2 cartes ==================
-const DUNLV = [5, 10, 15, 20, 30, 40, 50, 60], DUNLU = [10, 20, 30, 40, 50, 60]; // niveau de cogneur requis pour chaque niveau de donjon
-const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8],[0,6,30,45,19],[0,2,20,50,28],[0,0,10,50,40]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75],[0,10,90]];
-const DUNN = dk => dk.ult ? 6 : 8, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // niveaux de donjon (8, 6 pour l’Abîme) ; 7 salles au maximum
+// ================== DONJONS : 6 donjons, une clé par jour et par donjon, 10 niveaux de donjon (cogneurs niv. 5 à 100), coffre de 2 cartes ==================
+const DUNLV = [5, 10, 15, 20, 30, 40, 50, 60, 75, 90], DUNLU = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]; // niveau de cogneur requis pour chaque niveau de donjon
+const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8],[0,6,30,45,19],[0,2,20,50,28],[0,0,10,50,40],[0,0,5,45,50],[0,0,0,40,60]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75],[0,10,90],[0,5,95],[0,0,100],[0,0,100],[0,0,100]];
+const DUNN = dk => 10, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // 10 niveaux de donjon (couvrent les niveaux de cogneur 1 à 100) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
 const DUN = [
   { k:'arme', ac:'#e07a5f', sh:'Passifs qui renforcent les armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : uniquement des passifs qui renforcent toutes tes armes (dégâts, critiques, cadence de frappe). Les armes viennent des victoires (butin) ; leurs niveaux, de l’usage.', f:id => SK[id].dun === 'arme' },
@@ -12,12 +12,13 @@ const DUN = [
   { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable. Il peut aussi faire monter ton ultime d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
 const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
-const dunMax = (dk, b) => Math.min(DUNN(dk), ((b && b.dunP && b.dunP[dk.k]) || 0) + 1); // plus haut niveau ouvert : la progression est propre à chaque cogneur
+const dunTop = (dk, b) => { let t = 0; for (let L = 1; L <= DUNN(dk); L++) if (b && b.lvl >= dunReq(dk, L)) t = L; return t; }; // plus haut niveau de donjon dont l'exigence de niveau est atteinte
+const dunMax = (dk, b) => Math.min(DUNN(dk), Math.max(Math.max(0, Math.floor(+(b && b.dunP && b.dunP[dk.k]) || 0)) + 1, dunTop(dk, b))); // plus haut niveau ouvert : la progression (niveau gagné + 1, propre à chaque cogneur) OU le niveau du cogneur (le niveau d'un donjon dont il remplit l'exigence est ouvert d'emblée)
 const dunOkL = (dk, b, L) => L <= dunMax(dk, b) && (st.test || b.lvl >= dunReq(dk, L));
 const dunLvl = (dk, b) => { // niveau choisi (sinon le plus haut accessible)
   const sel = b && b.dunSel && b.dunSel[dk.k]; if (sel && dunOkL(dk, b, sel)) return sel;
   for (let L = dunMax(dk, b); L >= 1; L--) if (dunOkL(dk, b, L)) return L;
-  return dunMax(dk, b);
+  return 1; // rien n'est jouable (niveau du cogneur trop bas) : on affiche le premier niveau et son exigence
 };
 const dunReq = (dk, L) => (dk.ult ? DUNLU : DUNLV)[L - 1];
 // pourquoi un cogneur ne peut pas entrer aujourd'hui ('' = il peut)
@@ -49,7 +50,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3], reg:.3, sm:[.65, .8, .72, .62, .65, .63, .67, .66], su:[.93, .95, .88, .8, .77, .8], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.65, .8, .72, .62, .65, .63, .67, .66, .48, .4], su:[.93, .95, .88, .8, .77, .8, .45, .43, .4, .4], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -138,7 +139,7 @@ function dunChest(b, dk, L){
 }
 // « Tous les donjons » : enchaîne chaque donjon disponible pour chaque cogneur, au plus haut niveau permis par le niveau maximum choisi et la chance de réussite minimale
 let dunChain = null;
-const dunAllCfg = () => Object.assign({ max:8, pw:125 }, st.dunAll);
+const dunAllCfg = () => Object.assign({ max:10, pw:125 }, st.dunAll);
 function dunAllPlan(cfg, exact){
   const plan = [], pwOk = (dk, x, L) => { if (!cfg.pw) return true; const k = dpKey(dk, x, L), v = DPW.has(k) ? DPW.get(k) : exact ? dunPowV(dk, x, L) : null; return v == null || v <= powerShown(x)*cfg.pw/100; }; // à l'affichage on n'utilise que les puissances déjà calculées ; au lancement on les calcule
   for (const dk of DUN) st.roster.forEach((x, i) => { if (dunInfo(dk, x).why) return;
@@ -150,7 +151,7 @@ function dunAllHtml(){
   if (!unl('donjons') || !DUNALL_ON) return '';
   const c = dunAllCfg(), n = dunAllPlan(c).length, opt = (arr, v, f) => arr.map(a => `<option value="${a}"${a === v ? ' selected' : ''}>${f(a)}</option>`).join('');
   return `<div class="box dunall"><b>⚡ Tous les donjons</b><p class="small dim" style="margin:2px 0 6px">Joue d’un coup les donjons disponibles de tous tes cogneurs, chacun au plus haut niveau qui respecte tes réglages. Tu gardes le choix des cartes de chaque coffre.</p>
-    <div class="row"><label class="small">Niveau de donjon max <select id="dalmax">${opt([1, 2, 3, 4, 5, 6, 7, 8], c.max, v => v === 8 ? '8 (le plus haut)' : v)}</select></label>
+    <div class="row"><label class="small">Niveau de donjon max <select id="dalmax">${opt([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Math.min(10, c.max), v => v === 10 ? '10 (le plus haut)' : v)}</select></label>
     </div>
     <label class="small">Puissance du gardien max <select id="dalpw">${opt([100, 125, 150, 0], c.pw, v => v ? '≤ ' + v + ' % de la tienne' : 'sans limite')}</select></label>
     <button type="button" class="go" id="dalgo"${n ? '' : ' disabled'}>${n ? `Enchaîner ${n} donjon${n > 1 ? 's' : ''}` : 'Aucun donjon ne correspond'}</button></div>`;
@@ -184,11 +185,11 @@ async function playDungeon(dk){
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
     lootFoe(b, f);
-    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += Math.max(b.lvl < 15 ? 1 : 0, xpBase(b.lvl)*0.04*dd); /* XP cumulée en décimal (arrondie une fois en fin de donjon : plus de plancher à 1 par salle au-delà du niv. 15) */ b.inDun.xp = xp; b.inDun.r = k + 1; save(); /* progression sauvegardée salle par salle : butin et XP déjà gagnés survivent à une page fermée */
+    uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += dunXpRoom(b, f, k === n - 1); /* XP cumulée en décimal (arrondie une fois en fin de donjon) : elle suit le niveau de l'adversaire tué (plus celui du cogneur) ; le gardien compte double */ b.inDun.xp = xp; b.inDun.r = k + 1; save(); /* progression sauvegardée salle par salle : butin et XP déjà gagnés survivent à une page fermée */
     await wait(700);
   }
   delete b.inDun; const won = k >= n; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
-  xp = Math.round(xp); if (!won) xp = Math.round(xp*0.5);
+  if (won) xp = Math.max(xp, b.lvl >= 20 ? 3 : 2); /* jamais moins qu'une victoire de combat à niveau égal */ xp = Math.round(xp); if (!won) xp = Math.round(xp*0.5);
   if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
   else if (dk.ult) dunPenalty(b); // seul l'abîme des ultimes gèle les jetons après une défaite
@@ -203,6 +204,8 @@ async function playDungeon(dk){
     tourEnd(b, `${dk.i} ${dk.n} · niveau ${L}`, '', { champ:won, tone:won ? 'win' : 'loss', title:won ? 'Donjon réussi !' : 'Donjon perdu', log:[], dun:{ rooms, chips, who:b.name } }, false); }
 }
 // sanction d'une défaite : plus aucun jeton récupéré pendant 6 h (la minuterie en cours est gelée)
+// XP d'un donjon : par salle gagnée, xpBase(niveau de l'adversaire) × DUNXC (gardien ×2) ; plancher de 1 par salle sous le niveau 15
+const DUNXC = 0.02, dunXpRoom = (b, f, boss) => Math.max((b.lvl || 1) < 15 ? 1 : 0, xpBase(f.lvl)*DUNXC*(boss ? 2 : 1));
 const DUNPEN = 6*3600e3;
 function dunPenalty(b){
   const now = Date.now(), ms = regenH(b)*3600e3, actif = b.noRg > now;
