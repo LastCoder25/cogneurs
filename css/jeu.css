@@ -1485,3 +1485,10 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 .mqset{display:block;margin-top:6px;color:#3ddc84}
 @media(max-width:380px){.mq,.mqf{--g:6px}.mq{padding:10px 4px}.mqw .eqs .eql{font-size:8.5px;letter-spacing:0}}
 @media(min-width:600px){.mqw{max-width:520px}.mq,.mqf{--g:10px;--s:min(104px,calc((100cqw - 2*var(--g))/3))}.mq{padding:16px 12px}.mqw .eqs .eqi{font-size:42px}.mqw .eqs.tall .eqi{font-size:54px}.mqw .eqs .eql{font-size:10.5px}}
+/* coffre : bloc de filtres repliable (v1.387) */
+details.chfb>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-size:15px}
+details.chfb>summary::-webkit-details-marker{display:none}
+details.chfb>summary::after{content:"▾";color:var(--gold);font-size:18px;transition:transform .15s}
+details.chfb[open]>summary::after{transform:rotate(180deg)}
+details.chfb>summary>.dim{margin-left:auto}
+details.chfb[open]>summary{margin-bottom:8px}
