@@ -40,7 +40,7 @@ const SK = {
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'22 % de chance de bloquer un coup.' },
   vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
   maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
-  regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 8 jetons au lieu de 6, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
+  regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 12 jetons au lieu de 10, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
   premier: { n:'Coup d’avance', k:'Passif', w:7, c:'#f2b33d', d:'Ouvre toujours le combat : son premier coup part avant celui de l’adversaire.' },
   pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire une fois sur quatre.' },
   sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+12 % de chance de coup critique, et chaque critique te soigne de 15 % de ta vie. Récompense de maître.' },

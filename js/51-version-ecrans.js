@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.382', b:'14/12 05:56' };
+const APP_VER = { v:'v1.383', b:'14/12 06:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -921,7 +921,7 @@ function rulesHtml(){
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
-      <li><b>${FIGHTS} jetons</b> par cogneur ; un jeton revient toutes les <b>2 h</b>. <span class="dim">Avec Régénération : 8 jetons, 1 h 30.</span></li>
+      <li><b>${FIGHTS} jetons</b> par cogneur ; un jeton revient toutes les <b>2 h</b>. <span class="dim">Avec Régénération : 12 jetons, 1 h 30.</span></li>
       <li>Chaque adversaire affiche sa <b>puissance</b> et l’écart avec la tienne. Elle tient compte des statistiques, des cartes, des armes et des animaux.
         <span class="rchips"><span class="est e2">Vert · plus faible de 18 % ou plus</span><span class="est e1">Bleu · proche</span><span class="est e0">Orange · plus fort de 8 % ou plus</span></span></li>
       <li>Un combat rapporte de l’XP, sauf une victoire contre un adversaire inférieur d’au moins 2 niveaux, ou une défaite contre un adversaire de niveau inférieur au tien. Plus l’adversaire est fort, plus il rapporte :</li></ul>

@@ -2,7 +2,7 @@
 const $ = q => document.querySelector(q);
 const ovEl = $('#ov'), ovc = $('#ovc');
 const hint = $('#hint'), skipBtn = $('#skip'), apStopB = $('#apstop'), apAllB = $('#apall'), stableEl = $('#stable'), tkEl = $('#tk'), tabsEl = $('#tabs'), bodyEl = $('#tabbody'), toastEl = $('#toast');
-const FIGHTS = 6, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
+const FIGHTS = 10, MAXT = 2, KEY = 'cogneurs-v2', SLOTS = 10;
 // REMISE À ZÉRO À DISTANCE : pour faire repartir tous les joueurs de zéro, augmente RESET_EPOCH de 1 puis publie. À sa prochaine ouverture sur cette version, chaque appareil dont la sauvegarde porte un numéro plus bas la met de côté (clé « -avant-reset ») et démarre une partie neuve ; les anciens codes de sauvegarde sont refusés. 0 = aucune remise à zéro.
 const RESET_EPOCH = 0;
 // Recharge des combats : un combat revient toutes les 2 heures (1 h 30 avec Régénération), jusqu'au maximum.

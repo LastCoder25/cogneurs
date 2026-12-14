@@ -405,8 +405,8 @@ const spw = a => spwOf(a.f, a.s);
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
 const xpBase = l => l <= 50 ? l + 2 : l + 2 + Math.round((l - 50)*(l + 2)/40);
-// au-dessus du niveau 20, chaque niveau coûte de plus en plus cher (jusqu'à ×3 vers le niveau 49) : le niveau 50 se mérite en plusieurs semaines
-const xpNeed = l => Math.round(xpBase(l)*(l <= 20 ? 1 : 1 + Math.min(2, (l - 20)*0.07)));
+// au-dessus du niveau 20, chaque niveau coûte de plus en plus cher (jusqu’à ×1,5 vers le niveau 27) ; compensé par ×1,5 d’XP de combat dès le niveau 20
+const xpNeed = l => Math.round(xpBase(l)*(l <= 20 ? 1 : 1 + Math.min(0.5, (l - 20)*0.07)));
 // XP selon l'écart de niveau : battre plus fort rapporte plus, taper sur plus faible ne rapporte presque rien
 // Adversaires calibrés sur une courbe fixe par niveau : ils sont ajustés contre trois cogneurs de référence du même niveau,
 // et non contre le cogneur du joueur. Un cogneur au-dessus de la moyenne gagne donc davantage, y compris contre les niveaux supérieurs.
@@ -442,7 +442,7 @@ const RCXM = [1, 1.5, 2, 2.5, 3];
 const lifeBest = b => b && b.lives && b.lives.length ? Math.max(...b.lives.map(l => l.lvl || 0)) : 0;
 const rcXm = b => { const rc = (b && b.rc) || 0; return rc > 0 && b.lvl < 100 && b.lvl < lifeBest(b) ? RCXM[Math.min(rc, RCXM.length - 1)] : 1; };
 const xpMul = b => rcXm(b)*((b && b.xb && b.lvl <= 20) ? 1.5 : 1); // + Sanctuaire niv. 5 : +50 % jusqu'au niveau 20
-const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)); // XP affichée et gagnée en combat classé
+const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)*(b && b.lvl >= 20 ? 1.5 : 1)); // 14/12 : XP de combat ×1,5 dès le niveau 20 (coût des niveaux aplati ×3 → ×1,5) // XP affichée et gagnée en combat classé
 function xpGain0(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
   if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
