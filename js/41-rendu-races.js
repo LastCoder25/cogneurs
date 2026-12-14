@@ -799,7 +799,7 @@ function crowdHud(){
 function stateFor(f, i){
   const m = maxHp(f), h0 = f.hpNow != null ? Math.max(1, Math.min(m, Math.round(f.hpNow))) : m;
   const fx = skillFx(f);
-  return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1), zap:0, ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
+  return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1), zap:0, ul:ultOwn(f), uc:ultOwn(f) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
     weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }

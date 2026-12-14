@@ -20,7 +20,7 @@ function simulateMelee(TA, TB){
     F.push({ f, s, side, lane, i:F.length, hp:s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(),
       cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
-      ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0 }); }));
+      ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0 }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {

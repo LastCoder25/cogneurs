@@ -71,7 +71,7 @@ function simulate(A, B){
     const s = eff(f);
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd+3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(), cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
-      ul:f.sk.find(k => SK[k] && SK[k].ult) || null, uc:f.sk.some(k => SK[k] && SK[k].ult) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0,
+      ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0,
       pets:f.sk.filter(isPet).map(id => { const p = SK[id].pet, pbH = 1 + bstP(f, 'h'), pb = 1 + bstP(f, 'm'), ps = petShare(f, s, id), h0 = Math.round(petHp(f, id)*petMod(f, id).h) + ps.h, h = pbH > 1 ? Math.max(h0 + 1, Math.round(h0*pbH)) : h0; return { id:SK[id].dup || id, uid:id, side:i, hp:h, max:h, dmg:(p.dmg*(1 + 0.012*((f.lvl || 1) - 1))*petMod(f, id).d + ps.d)*pb, agi:p.agi, spd:p.spd + petMod(f, id).spd + petSpdUp(s), lv:lvOf(f, id), t:rnd()*2/(p.spd+3), gb:petMod(f, id).gb, stun:petMod(f, id).stun, heal:petMod(f, id).heal, bleed:petMod(f, id).bleed, el:petMod(f, id).el, cur:petMod(f, id).cur, rep:petMod(f, id).rep }; }) };
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
