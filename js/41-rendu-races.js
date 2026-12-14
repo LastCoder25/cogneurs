@@ -212,7 +212,7 @@ function drawFighter(s, now){
   fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB - (s.weapon2 ? 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0)) - sway;
+  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? 1.25*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0)) - sway;
   arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
   leg(9, -wk, false);
   // torse
