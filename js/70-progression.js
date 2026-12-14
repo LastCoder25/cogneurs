@@ -95,7 +95,7 @@ const GL = { fam:'all', st:'all', rar:-1, race:'', q:'', n:120, sel:null };
 const GLFAM = [['all', 'Tout'], ['arme', '🗡️ Armes'], ['evo', '🧬 Évolutions'], ['sort', '✨ Sorts'], ['tech', '⚔️ Techniques'], ['passif', '🛡️ Passifs'], ['pet', '🐾 Familiers'], ['ult', '🌟 Ultimes'], ['boost', '💪 Boosters'], ['race', '🧬 Cartes de race'], ['don', '🕳️ Donjons'], ['fus', '🔥 Fusions'], ['set', '🧥 Panoplies']];
 function glFam(id){
   const v = SK[id]; if (DUNIDS.includes(id)) return 'don'; if (id.startsWith('f_')) return 'fus'; if (v.race) return 'race';
-  if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id) || id === 'bouclier') return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
+  if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id) || id === 'bouclier' || v.alias === 'bouclier') return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
   return { Sort:'sort', Technique:'tech', Passif:'passif', Booster:'boost', Ultime:'ult' }[v.k] || 'passif';
 }
 const glVar = id => { const f = glFam(id); return (f === 'arme' && id !== 'bouclier') || f === 'evo' || f === 'pet' || SQS.has(id); }; /* cartes qui existent en plusieurs raretés : 5 pastilles */

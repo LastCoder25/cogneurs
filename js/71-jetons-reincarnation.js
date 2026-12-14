@@ -307,7 +307,7 @@ function ocatOf(o){
   if (o.t === 'gear') return 'gear'; if (o.t === 'st' || o.t === 'st2') return 'stat'; if (o.t === 'grk') return 'mast';
   if (o.t === 'qev' || o.t === 'pev' || o.t === 'tev' || o.t === 'wev') return 'evo'; if (o.t === 'wq' || o.t === 'sq' || o.t === 'pq' || o.t === 'pa' || o.t === 'up') return 'up';
   if (o.t === 'ult') return 'ult'; const v = o.id && SK[o.id]; if (!v) return 'stat';
-  if (v.evo) return 'evo'; if (isPet(o.id)) return 'pet'; if (isWpn(o.id) || o.id === 'bouclier') return 'arme'; if (v.ult) return 'ult';
+  if (v.evo) return 'evo'; if (isPet(o.id)) return 'pet'; if (isWpn(o.id) || o.id === 'bouclier' || v.alias === 'bouclier') return 'arme'; if (v.ult) return 'ult';
   return v.k === 'Sort' ? 'sort' : v.k === 'Technique' ? 'tech' : v.k === 'Passif' ? 'passif' : v.k === 'Booster' ? 'boost' : v.k === 'Animal' ? 'pet' : 'stat'; }
 /* gain RÉEL d'une carte de statistique pour CE cogneur : total après − total avant (multiplicateurs de passifs, d'équipement et de panoplies compris), comme dans « Force 7 → 10 » ; v = gain de base de la carte */
 function statGains(b, o){

@@ -751,7 +751,7 @@ function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
   return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : 'de ton coup de base'})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
 }
-const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg), kindShown = id => id === 'bouclier' ? 'Arme' : SK[id].k; /* affichage seulement : le bouclier est une arme (il occupe une main, pare, donne un coup de bouclier) mais SK.bouclier.k reste « Passif » pour la mécanique */
+const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg), kindShown = id => id === 'bouclier' || (SK[id] && SK[id].alias === 'bouclier') ? 'Arme' : SK[id].k; /* affichage seulement : le bouclier est une arme (il occupe une main, pare, donne un coup de bouclier) mais SK.bouclier.k reste « Passif » pour la mécanique */
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
 // Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
 const rgOf = w => !w || !SK[w] ? 1 : SK[w].rg || (SK[w].thr ? 4 : SK[w].reach ? 3 : 2), RGN = ['', 'courte', 'normale', 'longue', 'distance'];
