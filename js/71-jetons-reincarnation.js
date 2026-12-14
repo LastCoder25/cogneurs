@@ -314,6 +314,8 @@ function statGains(b, o){
   const ks = o.t === 'st' ? [o.s] : o.s, vs = o.t === 'st' ? [o.v] : o.v, c = Object.assign({}, b, { sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), gear:Object.assign({}, b.gear), ar:(b.ar || []).slice(), kn:(b.kn || []).slice() }), P0 = statParts(b); apply(c, o); const P1 = statParts(c);
   return ks.map((k, i) => ({ k, base:vs[i], real:P1[k].total - P0[k].total }));
 }
+/* nom d'un choix pour le journal : pour une carte de stat, le gain RÉEL (comme sur la carte) ; à appeler AVANT apply(b, o) */
+function pickName(b, o){ try { if (o && (o.t === 'st' || o.t === 'st2')) return statGains(b, o).map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); } catch (e) {} return cardInfo(o).n; }
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null, rx = rxFor(b, cardEls(o));
   if (o.t === 'st' || o.t === 'st2') { const g = statGains(b, o), dif = g.filter(x => x.real !== x.base); c.n = g.map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); c.d = dif.map(x => `${g.length > 1 ? STATN[x.k] + ' : ' : ''}+${x.base} de base${x.base > 0 && x.real > 0 ? ' ×' + String(+(x.real/x.base).toFixed(1)).replace('.', ',') : ''}`).join(' · '); } /* le chiffre annoncé est le gain réel ; l'écart avec la base vient des multiplicateurs */
@@ -455,7 +457,7 @@ function autoPick(b){
     let bi = 0, bd = -1e9; b.pending.forEach((o, i) => { const d = petFullFor(b, o) ? -1e8 : potDelta(b, o); if (d > bd) { bd = d; bi = i; } });
     const o = b.pending[bi], lvq = b.lvq || 0;
     const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) };
-    apply(b, o); if (o.t === 'sk' && isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b)) petStash(b, o.id); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
+    const pn = pickName(b, o); apply(b, o); if (o.t === 'sk' && isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b)) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
     if (!apPicked.has(b)) apPicked.set(b, []); apPicked.get(b).push(b.last.n);
     if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); }
     checkAch({ b });
@@ -711,7 +713,7 @@ async function chooseOffer(i){
     if (w) { extra = w; toast(`🗃️ ${SK[w].n} passe au râtelier (mains pleines).`); } }
   if (extra) wStash(b, extra);
   const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
-  apply(b, o); if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
+  const pn = pickName(b, o); apply(b, o); if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
   special = null; tab = 'combat'; idle(); refresh();

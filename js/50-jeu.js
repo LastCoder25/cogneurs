@@ -290,13 +290,10 @@ function jureFor(b){
   return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
 }
 // « Qui envoyer ? » : le style de l'adversaire et ce qui change par rapport à ton cogneur
-function foeKind(r){
-  const w = r.sk.filter(isWpn).length, p = r.sk.filter(isPet).length, m = r.sk.filter(id => SK[id] && SK[id].k === 'Sort').length;
-  return p >= 2 && p >= w && p >= m ? '🐾 Dresseur' : m >= 2 && m >= w ? '🔮 Mage' : w >= 2 ? '⚔️ Guerrier' : '🥊 Bagarreur';
+function foeKind(r){ /* style = ce qui fait sa force : la statistique dominante (le nombre de cartes ne départage plus à haut niveau : tous ont 2 armes, 3 familiers et des sorts en nombre) */
+  const E = eff(r), t = [['⚔️ Guerrier', E.str || 0], ['🔮 Mage', E.mag || 0], ['🗡️ Vif', ((E.agi || 0) + (E.spd || 0))/2]].sort((x, y) => y[1] - x[1]);
+  return t[0][0];
 }
-// « Bagarreur » = ni 2 armes, ni 2 sorts, ni 2 familiers : une info-bulle l'explique là où l'étiquette apparaît
-{ let q = 0; const BAGR = 'Bagarreur : moins de 2 armes, sorts ou familiers. Il compte surtout sur ses statistiques.';
-  new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; document.querySelectorAll('.sty:not([data-k])').forEach(e => { e.dataset.k = 1; if (e.textContent.includes('Bagarreur')) { e.title = BAGR; e.classList.add('bagr'); } }); }); }).observe(document.body, { childList:true, subtree:true }); }
 // stats d'un adversaire d'un coup d'œil : rouge = plus fort que ton cogneur, vert = plus faible
 function statLine(r, b){
   const E = eff(r), M = b ? eff(b) : null;
@@ -306,7 +303,9 @@ function matchNote(b, r){
   const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'plus de Force', 'moins de Force'], ['mag', 'plus de Magie', 'moins de Magie'], ['hp', 'plus résistant', 'plus fragile']];
   let best = null, bd = 0;
   for (const [k, up, dn] of T) { const d = (B[k] - A[k])/Math.max(1, A[k]); if (Math.abs(d) > Math.abs(bd)) { bd = d; best = d > 0 ? up : dn; } }
-  return Math.abs(bd) < 0.12 ? 'à ta mesure' : best + ' que toi';
+  if (Math.abs(bd) >= 0.12) return best + ' que toi';
+  const pr = powerCached(r), t = pr == null ? 1 : pwTier(powerShown(b), pr); /* même seuil que la pastille de risque : pas de « à ta mesure » à côté de « Risqué » ou de « Sûr » */
+  return t === 0 ? 'un peu plus fort que toi' : t === 2 ? 'un peu plus faible que toi' : 'à ta mesure';
 }
 // couleur du niveau d'un adversaire selon l'écart avec le cogneur : vert = plus faible, or = égal, orange puis rouge = plus fort
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';

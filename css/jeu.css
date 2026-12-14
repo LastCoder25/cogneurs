@@ -1758,7 +1758,6 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .ghostb small,.routine small{display:block}.apl .ghostb small{font:600 12px/1.25 Nunito,system-ui,sans-serif;opacity:.78;margin-top:1px}
 .apst{margin:6px 0 8px;padding:8px 12px;border-radius:12px;border:1.5px solid rgba(242,179,61,.5);background:rgba(242,179,61,.1);font-weight:800;line-height:1.35}
 .apst small{display:block;font-weight:600;opacity:.8;margin-top:2px}
-.bagr{cursor:help}
 @media(max-width:400px){.rival button.atk{flex-direction:column;gap:0;min-width:58px;min-height:52px;padding:0 6px;line-height:1.05}.rival button.atk .at{display:block;font-size:10.5px;letter-spacing:.01em}.rival button.atk .ai{font-size:19px}}
 /* D-1 : fiche sur écran court. Mesuré : 326×640 → arène 190 px, zone défilante 279 px (44 %). Ici l'arène suit la hauteur (svh), la version et le libellé de « Fermer » s'effacent, les pastilles jetons/🏆 montent sur la barre « Fermer ». ≥ 800 px de haut : inchangé. */
 @media (max-width:899px) and (orientation:portrait) and (max-height:800px){
