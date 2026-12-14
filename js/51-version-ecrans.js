@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.479', b:'14/12 21:27' };
+const APP_VER = { v:'v1.480', b:'14/12 21:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -817,20 +817,24 @@ function histOverlay(b){
   openOv(`<div class="row hpg"><button type="button" id="hclose">← Retour</button><h2 id="ovt" style="margin:0">🕘 Historique ${de(b.name)}${esc(b.name)}</h2></div>${fightLogHtml(b)}${histHtml(b)}`, { esc:() => closeOv() });
   ovc.classList.add('wide'); ovc.querySelector('#hclose').addEventListener('click', () => closeOv());
 }
+let fTab = 'stats'; /* onglet de la fiche : statistiques / équipement (évite de défiler) */
+document.addEventListener('click', e => { const t = e.target.closest('[data-ftab]'); if (!t || t.dataset.ftab === fTab) return; fTab = t.dataset.ftab; refresh(); const f = bodyEl.querySelector('#fichebody'); if (f) f.scrollIntoView({ block:'start' }); });
 function ficheHtml(){
   const b = me(), combos = activeCombos(b), E = eff(b);
   const near = COMBOS.filter(c => hasS(b.sk, c.a) !== hasS(b.sk, c.b)).map(c => ({ c, need:hasS(b.sk, c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
-    ${lookEditable(b) ? '<div class="cstm"><button type="button" class="small" data-lookedit="1">🎨 Apparence</button></div>' : ''}
-    ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
-    ${`
+    <!-- apparence figée à la création : plus de retouche depuis la fiche -->
+    ${fTab !== 'equip' ? '' : (() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
+    <div class="ftabs" role="tablist" aria-label="Sections de la fiche"><button type="button" role="tab" class="ftb${fTab === 'stats' ? ' on' : ''}" data-ftab="stats" aria-selected="${fTab === 'stats'}">📊 Statistiques</button><button type="button" role="tab" class="ftb${fTab === 'equip' ? ' on' : ''}" data-ftab="equip" aria-selected="${fTab === 'equip'}">🎒 Équipement</button></div>
+    ${fTab === 'equip' ? `
+    ${equipHtml(b)}
+` : `
     ${statusHtml(b)}
     ${statTiles(b, true)}
     ${(() => { const QP = qParts(); return `<div class="fdef">${QP.btn}</div>${QP.body}`; })()}
-    ${equipHtml(b)}
 `}
-    ${`
+    ${fTab === 'equip' ? '' : `
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} cartes sur ${IDS.filter(id => okRace(raceOf(b), id)).length} possibles${(() => { const n = activeCombos(b).length; return n ? ` · ✦ ${n} combo${n > 1 ? 's' : ''} actif${n > 1 ? 's' : ''}` : ''; })()}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">${hasHands(b) ? '✋ ' + handRule(b) : 'À chaque attaque, ton cogneur prend une de ses armes au hasard.'}${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
@@ -898,7 +902,7 @@ function custMut(L, key, d){ /* applique un clic de stepper directement sur une 
   else if (key === 'big') { const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0); L.big = CUSTSZ[cyc(bi, 5)]; }
   else { const f = key.slice(2), N = { head:5, eye:5, brow:4, nose:6, mouth:4, ear:3, acc:6, top:fem ? 3 : 4 }[f]; D[f] = N ? cyc(D[f] || 0, N) : !D[f]; }
 }
-function lookEditable(b){ return !!b && !b.look.cs && (b.look.race ? !!RDRAW[b.look.race] : !!b.look.d); }
+function lookEditable(b){ return false && !!b && !b.look.cs && (b.look.race ? !!RDRAW[b.look.race] : !!b.look.d); }
 function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche (gratuit) */
   if (!lookEditable(b)) return;
   const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null; const raceOnly = !!W.race;
