@@ -323,6 +323,7 @@ function simulate(A, B){
           E = { k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) };
         } else {
           const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
+          if (o.r === 'hit' && d.hp > 0 && w && !(SK[w] && SK[w].thr) && has(a,'bouclier') && rnd() < BSHB.p) { /* coup de bouclier (14/12) : le bouclier frappe aussi, un peu de dégâts et une chance d'étourdir */ const bd = hurt(d, Math.max(1, base(a, w)*BSHB.dm*(0.85 + rnd()*0.3))); o.dmg += bd; o.bash = true; announce(a,'Coup de bouclier'); if (d.hp > 0 && !d.stun && !cold(d) && rnd() < BSHB.st + BSHB.su*U(a,'bouclier')) { d.stun = true; o.stun = true; } }
           const rm = rgMul(w, d.cur !== undefined ? d.cur : wpool(d)[0] || null);
           if (d.hp > 0 && rm > 0) {
             let go = false;

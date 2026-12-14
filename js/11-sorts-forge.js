@@ -107,7 +107,7 @@ const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // 
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 // Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
 // chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
-const W2K = 1.8, DUALK = 0.6;
+const W2K = 1.8, DUALK = 0.6, BSHB = { p:0.30, dm:0.18, st:0.12, su:0.3 }; /* coup de bouclier : 30 % des attaques d’un cogneur à bouclier, 18 % des dégâts de l’arme en plus, étourdissement 12 % + 30 % du blocage */
 const W2KT = String(W2K).replace('.', ',');
 // la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
 function handRule(b){
