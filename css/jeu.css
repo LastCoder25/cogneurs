@@ -1617,3 +1617,6 @@ div.offer .ob{padding-left:18px}
 .cu-ti{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.15}
 .cu-l{min-width:0}
 @media(max-width:360px){.cu-s{gap:2px}.cu-s b{min-width:60px;font-size:12px}.cu-s button{min-width:40px}}
+.mkcust[open]>summary{padding:8px 14px;box-shadow:0 6px 12px #0006;border-bottom:1px solid var(--line)}
+.mkcust[open]>summary #mkmini{width:92px;height:101px;border-radius:14px;border:2px solid var(--line)}
+.mkcust[open]>summary .cu-ti{font-size:14px}

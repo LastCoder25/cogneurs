@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.416', b:'14/12 10:02' };
+const APP_VER = { v:'v1.417', b:'14/12 10:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1147,7 +1147,7 @@ function bindSide(R = bodyEl){
   if (nmEl) { if (!nmEl.value) nmEl.value = randName(sexOf(), mkRace); nmEl.addEventListener('focus', () => nmEl.select()); }
   const preview = () => {
     if (!pv) return; const mini = R.querySelector('#mkmini'); bigPortrait(pv, { look:(() => { const L = mkApply(lookFor('Cogneur', sexOf(), mkSeed, mkRace)); if (mkCs) costumeNew(L, mkRace, mkCs); return L; })(), sk:[], hp:60, str:2, agi:2, spd:2 });
-    if (mini) { const g = mini.getContext('2d'); g.clearRect(0, 0, 200, 220); g.drawImage(pv, 0, 0); }
+    if (mini) { const g = mini.getContext('2d'); g.clearRect(0, 0, 200, 220); g.drawImage(pv, 28, 20, 144, 158, 0, 0, 200, 220); }
   };
   const custRender = () => {
     const slot = R.querySelector('#custslot'); if (!slot) return;
