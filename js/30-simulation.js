@@ -223,7 +223,7 @@ function simulate(A, B){
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
-      a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; a.wall = Math.max(a.wall || 0, SPLP.pw);
+      a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
     }
     wtTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
@@ -248,7 +248,7 @@ function simulate(A, B){
     } else if (move === 'meteore') {
       let v = (12 + spw(a)*SPLP.mk) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
       if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
-      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); if (apo) d.stun = true; }
+      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); if (spHi(a, 'meteore')) { d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); } if (apo) d.stun = true; }
       push({ k:'meteor', a:a.i, dmg, apo, heal:heal(a,dmg) });
     } else if (move === 'filet') {
       d.net = Math.max(1, Math.round(U(a,'filet'))); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
@@ -291,7 +291,7 @@ function simulate(A, B){
       d.weak = U(a,'cri');
       push({ k:'shout', a:a.i, v:d.weak });
     } else if (move === 'temps') {
-      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false; d.td = d.held; d.tdD = Math.max(1, Math.round(d.max*SPLP.td));
+      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false; if (spHi(a, 'temps')) { d.td = d.held; d.tdD = Math.max(1, Math.round(d.max*SPLP.td)); }
       push({ k:'timestop', a:a.i, n:d.held });
     } else if (move === 'chaparde') {
       const pool = wpool(d), sw = d.cur && pool.includes(d.cur) ? d.cur : pick(pool), pc = a.cur;

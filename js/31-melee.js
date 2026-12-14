@@ -143,7 +143,7 @@ function simulateMelee(TA, TB){
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; if (over()) break; if (a.hp <= 0) continue; } }
-    if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
+    if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
     const d = target(a); if (!d) break;
     wtTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);
@@ -168,7 +168,7 @@ function simulateMelee(TA, TB){
     } else if (move === 'meteore') {
       const v0 = (12 + spw(a)*SPLP.mk) * U(a,'meteore'); let v = v0 * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
       if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
-      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); if (apo) d.stun = true; }
+      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); if (spHi(a, 'meteore')) { d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); } if (apo) d.stun = true; }
       const also = splash(a, d, 1, 0.4, v0);
       push({ ...E, k:'meteor', dmg, apo, heal:heal(a,dmg), also });
     } else if (move === 'filet') {
@@ -211,7 +211,7 @@ function simulateMelee(TA, TB){
     } else if (move === 'cri') {
       d.weak = U(a,'cri'); push({ ...E, k:'shout', v:d.weak });
     } else if (move === 'temps') {
-      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false; d.td = d.held; d.tdD = Math.max(1, Math.round(d.max*SPLP.td)); push({ ...E, k:'timestop', n:d.held });
+      d.held = Math.max(1, Math.round(U(a,'temps'))); d.frozen = false; if (spHi(a, 'temps')) { d.td = d.held; d.tdD = Math.max(1, Math.round(d.max*SPLP.td)); } push({ ...E, k:'timestop', n:d.held });
     } else if (move === 'chaparde') {
       const pool = wpool(d), sw = d.cur && pool.includes(d.cur) ? d.cur : pick(pool), pc = a.cur;
       d.lost.add(sw); d.dis = { w:sw, n:1 }; d.cur = null; a.cur = sw; a.tempo = SK[sw].tempo;

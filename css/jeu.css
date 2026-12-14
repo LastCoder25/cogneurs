@@ -1817,3 +1817,5 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 @media(max-width:360px) and (orientation:portrait){.hpills{right:6px}.hpills .hp small{display:none}.hpills .hp b{font-size:15px}.pwrb{padding:3px 9px 3px 7px}.pwrb small{display:none}}
 /* audit D-4 : en-tête du coffre plus compact (l'éclat de forge devient une ligne simple, sans encadré) */
 .chs .chfg{margin-top:4px;padding:0;border:0;background:none}.chs .chfg .chhb{width:32px;height:32px;min-height:32px;min-width:32px}.chs{padding-bottom:8px}
+/* choix d'adversaire : XP du cogneur (barre + n / N) pour juger ce que rapporte chaque adversaire */
+.mypw .mpx{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-top:2px}.mypw .mpxb{flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden;border:1px solid rgba(255,255,255,.14)}.mypw .mpxb i{display:block;height:100%;background:linear-gradient(90deg,#4fb06a,#8fe08a);border-radius:99px}.mypw .mpxt{font-size:13px;font-weight:700;color:var(--dim,#cdbb9b);white-space:nowrap}.mypw .mpxt b{color:#fff1d6;font-size:14px}
