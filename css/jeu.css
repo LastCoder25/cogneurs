@@ -1527,3 +1527,9 @@ div.offer .ob{padding-left:18px}
 .offer .opill .kt{display:none}
 .offer .opill .k{position:static;display:block;min-height:0}
 .offer .opill .rb{position:absolute;right:16px;bottom:-11px;margin:0;padding:2px 10px;border:2px solid #1f140e;font-size:12px;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+/* pilule centrée verticalement sur la bulle, nom centré dedans */
+.offer .opill{align-items:center}
+.offer .opill .ot{margin-bottom:0;align-items:stretch}
+.offer .opill .n{text-align:center}
+.offer .opill .ot{flex:1 1 0}
+.offer .opill .ot{padding:7px 10px 7px 26px}
