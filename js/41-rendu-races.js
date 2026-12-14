@@ -234,8 +234,9 @@ function drawFighter(s, now){
   };
   const isBowW = w => !!w && (w === 'arc' || (typeof wfam === 'function' && wfam(w) === 'arc'));
   const isFistW = w => !!w && /^(poingam|v_w_poing)/.test(w); /* armes de poing : posées sur le poing, dans le sens du bras */
-  const twoGrip = !!(s.weapon && SK[s.weapon] && SK[s.weapon].two && hasHands(f) && !isBowW(s.weapon) && !isFistW(s.weapon)); /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
-  const wl = twoGrip ? s.weapon : '', fam2 = wl ? wfam(wl) : null, polearm = twoGrip && (fam2 === 'lance' || /^(hallebarde|v_w_halle|lance|v_w_lguerre|v_w_pique|trident|v_w_trid|baton|v_w_bo|v_w_guerre|s_faux|e_baton)/.test(wl)), midgrip = twoGrip && !polearm && (fam2 === 'marteau' && !/^(gourdin|v_w_massue)/.test(wl) || fam2 === 'hache'), sepT = polearm ? 34 : midgrip ? 20 : 12;
+  const lanceArt = w => !!w && !!SK[w] && typeof artOf === 'function' && artOf(w) === 'lance' && !/poing|cestus|arbal/i.test(SK[w].n || ''); /* arme dessinée en lance (Martinet, Épieu, Foreuse…) */
+  const twoGrip = !!(s.weapon && SK[s.weapon] && hasHands(f) && !isBowW(s.weapon) && !isFistW(s.weapon) && (SK[s.weapon].two || (lanceArt(s.weapon) && !s.weapon2 && !fx.bouclier))); /* une arme à une main dessinée en lance se tient aussi à deux mains quand l'autre main est libre (ni seconde arme ni bouclier) */ /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
+  const wl = twoGrip ? s.weapon : '', fam2 = wl ? wfam(wl) : null, polearm = twoGrip && (fam2 === 'lance' || lanceArt(wl) || /^(hallebarde|v_w_halle|lance|v_w_lguerre|v_w_pique|trident|v_w_trid|baton|v_w_bo|v_w_guerre|s_faux|e_baton)/.test(wl)), midgrip = twoGrip && !polearm && (fam2 === 'marteau' && !/^(gourdin|v_w_massue)/.test(wl) || fam2 === 'hache'), sepT = polearm ? 34 : midgrip ? 20 : 12;
   /* long manche : mains très écartées ; manche moyen (marteau, hache) : écart moyen ; épées et massues : mains rapprochées */
    /* hampe longue (lance, hallebarde, bâton…) : les mains sont plus écartées, celle de devant (côté caméra) tient plus bas */
   const arm = (x, a, front, st = 1) => {

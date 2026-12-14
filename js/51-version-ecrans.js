@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.447', b:'14/12 13:20' };
+const APP_VER = { v:'v1.448', b:'14/12 13:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -567,7 +567,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b></div>`; })()}
+    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau de ${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span></div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
@@ -1219,7 +1219,7 @@ function bindSide(R = bodyEl){
     slot.innerHTML = `<details class="mkcust"${mkCustOpen ? ' open' : ''}><summary><canvas id="mkmini" width="200" height="220" aria-hidden="true"></canvas><span class="cu-ti">Personnaliser l’apparence${mkLk ? ' <small>modifiée</small>' : ''}</span></summary>
       ${custBody(L)}
       <button type="button" class="cu-reset" data-cu="reset:0"${mkLk ? '' : ' disabled'}>↺ Revenir au tirage de départ</button></details>`;
-    const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; if (!dt.open) { const pv0 = R.querySelector('#mkpv'); if (pv0 && pv0.getBoundingClientRect().top < 0) pv0.scrollIntoView({ block:'center' }); } });
+    const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; preview(); if (!dt.open) { const pv0 = R.querySelector('#mkpv'); if (pv0 && pv0.getBoundingClientRect().top < 0) pv0.scrollIntoView({ block:'center' }); } });
     if (sc0) sc0.scrollTop = y0; slot.style.minHeight = '';
     slot.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => {
       const [key, dd] = btn.dataset.cu.split(':'), d = +dd; if (key === 'reset') { mkLk = null; custRender(); preview(); return; }
@@ -1230,7 +1230,7 @@ function bindSide(R = bodyEl){
       else { const f = key.slice(2), N = { head:5, eye:5, brow:4, nose:6, mouth:4, ear:3, acc:6, top:fem ? 3 : 4 }[f]; mkLk.d[f] = N ? cyc(D[f] || 0, N) : !D[f]; }
       mkCustOpen = true; custRender(); preview();
     }));
-    slot.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; mkCustOpen = true; custRender(); }));
+    slot.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; mkCustOpen = true; custRender(); preview(); }));
     slot.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); mkLk = mkLk || {}; mkLk[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mkCustOpen = true; custRender(); preview(); }));
   };
   const lk = R.querySelector('#lkdice'); if (lk) lk.addEventListener('click', () => { mkSeed = newSeed(); mkLk = null; custRender(); preview(); });
