@@ -27,7 +27,7 @@ const SK = {
   bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6.' },
   rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides.' },
   filet:   { n:'Filet', k:'Technique', w:8, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
-  potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous la moitié de sa vie, boit une potion qui rend 40 % de vie (jusqu’à 70 % au niveau 3), sans perdre son tour.' },
+  potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous la moitié de sa vie, boit une potion qui rend 50 % de vie (jusqu’à 80 % au niveau 3), sans perdre son tour.' },
   bombe:   { n:'Bombe', k:'Technique', w:7, c:'#ff8a8a', d:'Lance une bombe : dégâts impossibles à bloquer, qui touchent aussi les animaux.' },
   cri:     { n:'Cri de guerre', k:'Technique', w:12, c:'#ff8a8a', d:'Une fois par combat, pousse un cri terrible : l’adversaire et ses animaux frappent 30 % moins fort jusqu’à la fin du combat. Récompense de maître.' },
   chaparde:{ n:'Chapardage', k:'Technique', w:4, c:'#e0b27a', d:'Une fois par combat, arrache l’arme de l’adversaire, l’en frappe, puis la lui jette dessus : deux coups imparables. Il combat sans arme jusqu’à son prochain tour, puis la récupère ; le voleur ne la garde pas.' },
@@ -775,7 +775,7 @@ const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
-  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.4, 0.55, 0.7], ombre:[1.2, 1.5, 1.8],
+  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1.2, 1.5, 1.8],
   pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
   vampire:[0.3, 0.4, 0.5], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
   cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.05, 1.1, 1.15] };

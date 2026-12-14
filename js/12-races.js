@@ -26,6 +26,9 @@ const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_missile', race:'robot', n:'Salve de missiles', ev:'bomb', fx:'fire', c:17, k:2.15, bn:1, pets:[4, 8], col:'#ffb04a', w:3, ico:'🚀', d:'Une salve de missiles : dégâts, brûlure, et ses animaux sont malmenés.' },
 ];
 RSP.push(
+  { id:'h_trounoir',  race:'humain', n:'Trou noir',          ev:'meteor', fx:'bolt', c:26, k:3.6, sn:0.5, once:1, col:'#7a5cff', w:0.6, ico:'🕳️', d:'Un vide avale le champ de bataille : dégâts colossaux, 50 % de chance d’assommer. Une fois par combat.' },
+  { id:'h_aurore',     race:'humain', n:'Lame de l’aurore',   ev:'bolt', fx:'fire', c:22, k:3.3, lh:0.5, col:'#ffe28a', w:0.8, ico:'🌅', d:'Un éclair d’aube : gros dégâts, et la moitié te revient en vie.' },
+  { id:'h_chaine',     race:'humain', n:'Chaîne de glace',    ev:'ice', fx:'ice', c:14, k:2.4, fz:1, col:'#9fe3ff', w:1.6, ico:'⛓️', d:'Des chaînes de givre : dégâts, et l’adversaire est gelé.' },
   { id:'s_spectre',    race:'squelette', n:'Éclat spectral',     ev:'ice',  fx:'vamp', c:15, k:2.3, sn:0.25, col:'#c8b8ff', w:9, ico:'👻', d:'Un éclat de l’au-delà : dégâts, et 25 % de chance d’assommer.' },
   { id:'s_malediction',race:'squelette', n:'Malédiction',        ev:'bomb', fx:'tox',  c:10, k:1.7, tx:1, pets:[4, 8], col:'#9be15d', w:6, ico:'🪦', d:'Une malédiction empoisonne l’adversaire, et ses animaux souffrent.' },
   { id:'s_hurlement',  race:'squelette', n:'Hurlement des morts',ev:'bomb', fx:'ice',  c:10, k:1.6, fz:1, once:1, col:'#9fe3ff', w:3, ico:'😱', d:'Un hurlement d’effroi : l’adversaire est gelé. Une fois par combat.' },
