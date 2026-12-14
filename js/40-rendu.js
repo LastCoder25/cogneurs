@@ -385,9 +385,9 @@ const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^
 const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
 function drawWeapon(id, col){ /* haches : lame vers le bas (le dessin d'origine la met côté +x, qui devient « en haut » une fois le manche à l'horizontale) */
   if (WDEPTH > 0) { drawWeaponB(id, col); return; } /* un dessin de variante qui rappelle le dessin de base : la retouche (retournement, taille) n'est appliquée qu'une fois */
-  WDEPTH++; try { drawWeaponA(id, col); } finally { WDEPTH--; }
+  WTWO = !!(SK[id] && SK[id].two); WDEPTH++; try { drawWeaponA(id, col); } finally { WDEPTH--; WTWO = false; }
 }
-let WDEPTH = 0;
+let WDEPTH = 0, WTWO = false; /* WTWO : l'arme dessinée (ou la variante qui l'appelle) est à deux mains */
 function drawWeaponA(id, col){
   const fam = typeof wfam === 'function' && SK[id] ? wfam(id) : null, halle = /^(v_w_halle|hallebarde)/.test(id);
   const big = fam === 'hache' && !halle ? 1.35 : fam === 'epee' && SK[id] && SK[id].two ? 1.3 : 1; /* haches et épées à deux mains : dessin agrandi, tenu au même endroit */
@@ -406,16 +406,17 @@ function drawWeapon0(id, col){
   if (RWDRAW[id]) { RWDRAW[id](col); return; }
   if (id === 'dague') { rr(-2.5,10,5,30,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); ell(0,10,3.6,3.6); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); rr(-7,39,14,4,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-3.5,43); g.lineTo(0,78); g.lineTo(3.5,43); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); }
   else if (id === 'epee') {
-    rr(-2.5,10,5,32,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); ell(0,10,4.2,4.2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); /* manche + pommeau, le poing en recouvre le milieu */
-    g.fillStyle = 'rgba(0,0,0,.25)'; for (const y of [18, 24, 30]) g.fillRect(-2.5, y, 5, 1.6);
-    rr(-10,41,20,5,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(-4,46); g.lineTo(-4,86); g.lineTo(0,95); g.lineTo(4,86); g.lineTo(4,46); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1.5,49); g.lineTo(-1.5,84); g.stroke(); g.strokeStyle = INK;
+    const top = WTWO ? 24 : 10, bw = WTWO ? 7.5 : 4; /* à deux mains : manche plus court, lame plus large */
+    rr(-2.5,top,5,42 - top,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); ell(0,top,4.2,4.2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); /* manche + pommeau, le poing en recouvre le milieu */
+    g.fillStyle = 'rgba(0,0,0,.25)'; for (const y of [top + 8, top + 14, top + 20]) if (y < 40) g.fillRect(-2.5, y, 5, 1.6);
+    rr(-10 - (WTWO ? 3 : 0),41,20 + (WTWO ? 6 : 0),5,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-bw,46); g.lineTo(-bw,86); g.lineTo(0,95); g.lineTo(bw,86); g.lineTo(bw,46); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-bw*0.38,49); g.lineTo(-bw*0.38,84); g.stroke(); g.strokeStyle = INK;
   } else if (id === 'hache') {
     rr(-2.5,18,5,52,2); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(2,50); g.quadraticCurveTo(26,42,24,60); g.quadraticCurveTo(26,78,2,70); g.closePath(); g.fillStyle = col('#c9ced8'); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(21,50); g.quadraticCurveTo(23,60,21,70); g.stroke(); g.strokeStyle = INK;
-  } else if (id === 'baton') { rr(-3,-8,6,96,3); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.fillStyle = col('#c58a4a'); g.fillRect(-3,-3,6,5); g.fillRect(-3,76,6,5); }
+  } else if (id === 'baton') { const ext = WTWO ? 50 : 0; /* à deux mains : bâton plus long */ rr(-3,-8,6,96 + ext,3); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.fillStyle = col('#c58a4a'); g.fillRect(-3,-3,6,5); g.fillRect(-3,76 + ext,6,5); if (ext) g.fillRect(-3,38,6,4); }
   else if (id === 'lance') {
     rr(-2.5,-14,5,102,2); g.fillStyle = col('#9a6a3a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-7,86); g.lineTo(0,114); g.lineTo(7,86); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
@@ -425,10 +426,13 @@ function drawWeapon0(id, col){
     rr(-13,82,26,6,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
     for (const x of [-11, 0, 11]) { g.beginPath(); g.moveTo(x - 2.5, 88); g.lineTo(x - 2.5, x ? 100 : 104); g.lineTo(x, x ? 108 : 113); g.lineTo(x + 2.5, x ? 100 : 104); g.lineTo(x + 2.5, 88); g.closePath(); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); }
   } else if (id === 'shuriken') { g.save(); g.translate(0,40); g.rotate(0.4); shuriken(11, col); g.restore(); }
-  else if (id === 'fouet') {
-    rr(-3,20,6,18,3); g.fillStyle = col('#5b3a1a'); g.fill(); g.stroke();
-    g.strokeStyle = col('#7a4a22'); g.lineWidth = 3.5; g.beginPath(); g.moveTo(0,38); g.bezierCurveTo(16,58,-14,76,8,98); g.stroke();
-    g.lineWidth = 1.5; g.beginPath(); g.moveTo(8,98); g.lineTo(2,108); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+  else if (id === 'fouet') { /* manche + lanière de cuir souple : elle pend au bout du manche (la gravité est donnée par l'angle du bras) */
+    rr(-3,12,6,54,3); g.fillStyle = col('#5b3a1a'); g.fill(); g.stroke(); g.fillStyle = col('#c58a4a'); g.fillRect(-3,62,6,3);
+    const gx = -Math.cos(ARMA), gy = -Math.sin(ARMA), x0 = 0, y0 = 66, L = 62, pts = [];
+    for (let i = 0; i <= 12; i++) { const u = i/12, w = u*u*(3 - 2*u); pts.push([x0 + (0*(1 - w) + gx*w)*L*u*0.9 + (1 - w)*0, y0 + ((1)*(1 - w) + gy*w)*L*u*0.9]); }
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke();
+    g.strokeStyle = col('#8a5a2c'); g.lineWidth = 3.4; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke();
+    const e = pts[pts.length - 1]; g.fillStyle = col('#5b3a1a'); ell(e[0], e[1], 3, 3); g.fill(); g.stroke(); g.lineCap = 'butt'; g.lineJoin = 'miter';
   } else if (id === 'hallebarde') {
     rr(-2.5,-18,5,124,2); g.fillStyle = col('#7a5a3a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(2,76); g.quadraticCurveTo(30,70,28,88); g.quadraticCurveTo(26,100,2,98); g.closePath(); g.fillStyle = col('#c9ced8'); g.fill(); g.stroke();
@@ -458,12 +462,14 @@ function drawWeapon0(id, col){
     g.beginPath(); g.moveTo(-4,38); g.quadraticCurveTo(-13,64,-9,84); g.quadraticCurveTo(0,94,9,84); g.quadraticCurveTo(13,64,4,38); g.closePath(); g.fillStyle = col('#a8743f'); g.fill(); g.stroke();
     g.fillStyle = col('#6b4424'); ell(-4,62,2.6,3.4); g.fill(); ell(4,74,2.8,3.6); g.fill(); ell(1,52,2,2.4); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6,46); g.quadraticCurveTo(-10,66,-6,80); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
-  } else if (id === 'fleau') {
-    rr(-2.5,16,5,32,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); rr(-4.5,44,9,6,2); g.fillStyle = col('#7d8590'); g.fill(); g.stroke();
-    g.lineWidth = 2; for (let i = 0; i < 4; i++) { ell(1 + i*2, 54 + i*6, 2.4, 3.4); g.strokeStyle = col('#8a929c'); g.stroke(); }
-    g.strokeStyle = INK; g.lineWidth = 2.5; g.fillStyle = col('#7d8590');
-    for (let i = 0; i < 8; i++) { const a = i*Math.PI/4; g.beginPath(); g.moveTo(9 + Math.cos(a - 0.3)*9, 86 + Math.sin(a - 0.3)*9); g.lineTo(9 + Math.cos(a)*16, 86 + Math.sin(a)*16); g.lineTo(9 + Math.cos(a + 0.3)*9, 86 + Math.sin(a + 0.3)*9); g.closePath(); g.fill(); g.stroke(); }
-    ell(9,86,10,10); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.3)'; ell(6,82,3.5,3); g.fill();
+  } else if (id === 'fleau') { /* manche + chaîne souple + boule à piques : la chaîne relie juste la boule au manche, la boule tombe sous la gravité */
+    rr(-2.5,12,5,54,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); rr(-4.5,62,9,6,2); g.fillStyle = col('#7d8590'); g.fill(); g.stroke();
+    const gx = -Math.cos(ARMA), gy = -Math.sin(ARMA), CL = 38, ch = [];
+    for (let i = 0; i <= 6; i++) { const u = i/6, w = u*u*(3 - 2*u); ch.push([(0*(1 - w) + gx*w)*CL*u, 68 + ((1)*(1 - w) + gy*w)*CL*u]); }
+    g.lineWidth = 2; g.strokeStyle = col('#8a929c'); for (let i = 1; i < ch.length; i++) { const m = [(ch[i][0] + ch[i-1][0])/2, (ch[i][1] + ch[i-1][1])/2]; ell(m[0], m[1], 2.4, 3.4); g.stroke(); }
+    const b = ch[ch.length - 1], bx = b[0] + gx*9, by = b[1] + gy*9; g.strokeStyle = INK; g.lineWidth = 2.5; g.fillStyle = col('#7d8590');
+    for (let i = 0; i < 8; i++) { const a = i*Math.PI/4; g.beginPath(); g.moveTo(bx + Math.cos(a - 0.3)*9, by + Math.sin(a - 0.3)*9); g.lineTo(bx + Math.cos(a)*16, by + Math.sin(a)*16); g.lineTo(bx + Math.cos(a + 0.3)*9, by + Math.sin(a + 0.3)*9); g.closePath(); g.fill(); g.stroke(); }
+    ell(bx,by,10,10); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.3)'; ell(bx - 3,by - 4,3.5,3); g.fill();
   } else if (id === 'boomerang') { g.save(); g.translate(0,42); g.rotate(0.5); boomerang(col); g.restore(); }
   else if (id === 'marteau') { rr(-2.5,18,5,48,2); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); rr(-15,58,30,18,3); g.fillStyle = col('#7d8590'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-13,60,26,4); }
 }

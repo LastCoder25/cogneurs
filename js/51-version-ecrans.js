@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.426', b:'14/12 10:34' };
+const APP_VER = { v:'v1.427', b:'14/12 10:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -251,7 +251,7 @@ const DUPW = '#2';
 /* Familiers jumeaux : un 2e familier du même type est un exemplaire à part (id + '#2') : sa propre rareté, son niveau, son rodage, ses évolutions */
 for (const id of Object.keys(SK)) { const v = SK[id], al = id + DUPW; if (!v.pet || v.dun || v.dup || SK[al]) continue;
   SK[al] = Object.assign({}, v, { n:v.n + ' (2)', dup:id, w:0, rar:rarOf(id) }); if (PETROLE[id]) PETROLE[al] = PETROLE[id]; PBEH[al] = PBEH[id] || id; if (BIGP.has(id)) BIGP.add(al); if (ICO[id]) ICO[al] = ICO[id]; if (UPG[id]) UPG[al] = UPG[id]; }
-RWDRAW.poingam = col => { g.lineWidth = 2.5; rr(-12,30,24,10,4); g.fillStyle = col('#8a929c'); g.fill(); g.stroke(); g.fillStyle = col('#c9d0d8'); for (const x of [-8,-2.7,2.7,8]) { ell(x,40,2.6,2.6); g.fill(); g.stroke(); } };
+RWDRAW.poingam = col => { g.lineWidth = 2.5; rr(-13,33,26,11,4); g.fillStyle = col('#8a929c'); g.fill(); g.stroke(); g.fillStyle = col('#c9d0d8'); for (const x of [-8.5,-2.8,2.8,8.5]) { ell(x,44,3,3); g.fill(); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-10,35,20,2); }; /* posé sur le poing, dépasse un peu dans le sens du bras */
 RWDRAW.espadon = col => { g.save(); g.scale(1.25, 1.25); drawWeapon('epee', col); g.restore(); };
 let BOWIDLE = 0.3;
 RWDRAW.arc = col => { g.translate(0, 17); g.rotate(Math.PI/2); /* toujours perpendiculaire au bras */ g.translate(0, -44); /* la main tient la poignée ; arc à la verticale quand le bras vise */ g.lineWidth = 4.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(34, 44, 0, 88); g.stroke(); g.lineWidth = 2.8; g.strokeStyle = col('#9a6a3a'); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 88); g.stroke(); g.fillStyle = col('#7a4a22'); g.fillRect(-2.5, 38, 5, 12); g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(-2.5, 38, 5, 12);

@@ -188,15 +188,16 @@ function drawFighter(s, now){
     g.restore();
   };
   const isBowW = w => !!w && (w === 'arc' || (typeof wfam === 'function' && wfam(w) === 'arc'));
-  const twoGrip = !!(s.weapon && SK[s.weapon] && SK[s.weapon].two && hasHands(f) && !isBowW(s.weapon)); /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
+  const isFistW = w => !!w && /^(poingam|v_w_poing)/.test(w); /* armes de poing : posées sur le poing, dans le sens du bras */
+  const twoGrip = !!(s.weapon && SK[s.weapon] && SK[s.weapon].two && hasHands(f) && !isBowW(s.weapon) && !isFistW(s.weapon)); /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
   const wl = twoGrip ? s.weapon : '', fam2 = wl ? wfam(wl) : null, polearm = twoGrip && (fam2 === 'lance' || /^(hallebarde|v_w_halle|lance|v_w_lguerre|v_w_pique|trident|v_w_trid|baton|v_w_bo|v_w_guerre|s_faux|e_baton)/.test(wl)), midgrip = twoGrip && !polearm && (fam2 === 'marteau' && !/^(gourdin|v_w_massue)/.test(wl) || fam2 === 'hache'), sepT = polearm ? 34 : midgrip ? 20 : 12;
   /* long manche : mains très écartées ; manche moyen (marteau, hache) : écart moyen ; épées et massues : mains rapprochées */
    /* hampe longue (lance, hallebarde, bâton…) : les mains sont plus écartées, celle de devant (côté caméra) tient plus bas */
   const arm = (x, a, front, st = 1) => {
     g.save(); g.translate(x, -92); g.rotate(-a); if (st !== 1) g.scale(1, st); ARMA = a;
     const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
-    if (wp) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); }
-    if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
+    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); }
+    if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); if (wp && isFistW(wp)) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); } g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
     if (hb) { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2; g.beginPath(); g.arc(-aw*0.15, 12, aw*0.7, -0.5, 1.1); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3; }
@@ -208,6 +209,7 @@ function drawFighter(s, now){
     ell(0, 32, fr, fr); g.fillStyle = fx.poings ? col(front ? '#a8b0ba' : '#7d858f') : front ? skin : skinD; g.fill(); g.stroke();
     if (front) { g.lineWidth = 1.8; g.strokeStyle = fx.poings ? INK : 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(fr*0.25, 32, fr*0.62, -1.1, 1.1); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
       if (fx.poings) { g.fillStyle = '#e8ecf0'; for (const da of [-0.6, 0, 0.6]) { ell(fr*0.25 + Math.cos(da)*fr*0.62, 32 + Math.sin(da)*fr*0.62, 1.6, 1.6); g.fill(); } } }
+    if (wp && isFistW(wp)) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); } /* arme de poing : dessinée par-dessus le poing */
     g.restore();
     const sr = (L.fem ? 9.5 : front ? 13 : 11) + hb*0.8;
     ell(x, -92, sr, sr); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
