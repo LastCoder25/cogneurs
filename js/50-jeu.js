@@ -126,6 +126,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [12, 'rr2', 'Plus d’adversaires', '« Autres adversaires » utilisable 2 fois par jour.'],
   [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],
   [15, 'champ', 'Championnat du mois', 'Le dernier jour du mois : 64 cogneurs, un titre de champion.'],
+  [18, 'forge', 'Forge des sorts', 'Le bâtiment du Domaine qui permet les fusions de sorts (dès le niveau 60 d’un cogneur) et les imprégnations.'],
   [20, 'boss', 'Défi du vieux maître', 'Le premier vendredi du mois, affronte le vieux maître en personne.'],
   [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (4 points).'],
   [30, 'dom5', 'Domaine : bâtiments niveau 5', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 5 (5 points).'],
