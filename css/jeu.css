@@ -1597,3 +1597,23 @@ div.offer .ob{padding-left:18px}
 .wtr.n4 .wts>span{display:block}
 .wbk{flex-wrap:wrap}.wbk .wbm{flex:1 1 90px;min-width:0}.wbk button[data-wgr]{flex:1 1 100%;min-height:44px}
 .wbk button[data-wgr]:disabled{opacity:.75;border-style:dashed;white-space:normal}
+
+/* création : personnalisation physique */
+.mkcust{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel2,rgba(0,0,0,.2))}
+.mkcust>summary{list-style:none;cursor:pointer;padding:12px 14px;font:800 15px Nunito,sans-serif;display:flex;align-items:center;gap:8px;min-height:44px}
+.mkcust>summary::-webkit-details-marker{display:none}.mkcust>summary::after{content:'›';margin-left:auto;font-size:20px;opacity:.7;transition:transform .2s}.mkcust[open]>summary::after{transform:rotate(90deg)}
+.mkcust>summary small{background:var(--gold,#f2b33d);color:#2a1408;border-radius:999px;padding:1px 8px;font-size:11px}
+.cu-g{padding:0 14px 6px}.cu-g h4{margin:8px 0 2px;font:400 15px "Luckiest Guy",Impact,sans-serif;letter-spacing:.03em;color:var(--gold,#f2b33d)}
+.cu-r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border-top:1px solid #ffffff12}
+.cu-l{font:700 14px Nunito,sans-serif;opacity:.9}
+.cu-s{display:inline-flex;align-items:center;gap:4px}.cu-s b{min-width:70px;white-space:nowrap;text-align:center;font:800 13px Nunito,sans-serif}
+.cu-s button,.cu-t{min-width:44px;min-height:44px;border-radius:12px;font:800 18px Nunito,sans-serif}.cu-t{font-size:13px;min-width:64px}.cu-t.on{background:var(--gold,#f2b33d);color:#2a1408}
+.cu-c{flex-direction:column;align-items:flex-start;padding:6px 0}.cu-w{display:flex;flex-wrap:wrap;gap:8px}
+.cu-sw{width:36px;height:36px;min-width:36px;min-height:36px!important;border-radius:50%;border:3px solid #0006;padding:0}.cu-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold,#f2b33d)}
+.cu-reset{margin:8px 14px 12px;min-height:44px}
+
+.mkcust>summary{position:sticky;top:0;z-index:3;background:var(--panel,#3a2518);border-radius:14px}
+.mkcust>summary #mkmini{width:44px;height:48px;flex:none;border-radius:10px;background:#0003;object-fit:contain}
+.cu-ti{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.15}
+.cu-l{min-width:0}
+@media(max-width:360px){.cu-s{gap:2px}.cu-s b{min-width:60px;font-size:12px}.cu-s button{min-width:40px}}
