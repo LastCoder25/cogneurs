@@ -124,15 +124,15 @@ for (const r of RSP) {
 const RULT = [
   { id:'u_surcharge', race:'robot',     n:'Surcharge du réacteur', ico:'⚛️', eng:'u_jugement', c:'#7fe3ff', w:2, d:'Le réacteur explose en un arc électrique : gros dégâts et l’adversaire est étourdi.' },
   { id:'u_macabre',   race:'squelette', n:'Danse macabre',         ico:'☠️', eng:'u_sang',     c:'#c8b8ff', w:2, d:'Les os frappent à l’unisson : un coup immense qui te rend toute la vie qu’il inflige.' },
-  { id:'u_waaagh',    race:'orc',       n:'WAAAGH !',              ico:'👹', eng:'u_fureur',   c:'#ff7a3c', w:2, d:'Le cri de guerre : 2 tours de dégâts +35 % et de vol de vie.' },
-  { id:'u_seisme',    race:'golem',     n:'Séisme',                ico:'🌋', eng:'u_titan',    c:'#b08a5a', w:2, d:'Le sol se fend sous le poing du colosse : un coup colossal, jamais esquivé ni paré, toujours critique.' },
+  { id:'u_waaagh',    race:'orc',       n:'WAAAGH !',              ico:'👹', eng:'u_fureur',   c:'#ff7a3c', w:2, d:'Le cri de guerre : 6 tours de dégâts +60 % et de vol de vie.' },
+  { id:'u_seisme',    race:'golem',     n:'Séisme',                ico:'🌋', eng:'u_titan',    c:'#b08a5a', w:2, d:'Le sol se fend sous le poing du colosse : un coup colossal, jamais esquivé ni paré, toujours critique, étourdit souvent.' },
   { id:'u_supernova', race:'elem',      n:'Supernova',             ico:'💫', eng:'u_pluie',    c:'#ffd0ff', w:2, d:'L’esprit se consume en lumière : gros dégâts de magie et brûlure.' },
   { id:'u_blindage',  race:'robot',     n:'Blindage intégral',     ico:'🛡️', eng:'u_mur',      c:'#9fb4c8', w:2, d:'Les plaques se verrouillent : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
   { id:'u_orbitale',  race:'robot',     n:'Salve orbitale',        ico:'🛰️', eng:'u_tempete',  c:'#7fd0ff', w:1.5, d:'Le satellite ouvre le feu : 4 tirs enchaînés à toute vitesse.' },
   { id:'u_linceul',   race:'squelette', n:'Linceul glacé',         ico:'🥶', eng:'u_zero',     c:'#a8e8ff', w:2, d:'Un froid de tombeau : dégâts de givre et l’adversaire est gelé.' },
-  { id:'u_legion',    race:'squelette', n:'Légion d’os',           ico:'🦴', eng:'u_tempete',  c:'#e8e0c8', w:1.5, d:'Une armée d’os surgit du sol : 4 coups enchaînés à toute vitesse.' },
-  { id:'u_charge',    race:'orc',       n:'Charge dévastatrice',   ico:'🐗', eng:'u_titan',    c:'#d9733c', w:2, d:'L’orc fonce tête baissée : un coup colossal, jamais esquivé ni paré, toujours critique.' },
-  { id:'u_tourbillon',race:'orc',       n:'Hache tourbillon',      ico:'🪓', eng:'u_tempete',  c:'#c9c4b8', w:1.5, d:'Il tourne sur lui-même : 4 coups enchaînés à toute vitesse.' },
+  { id:'u_legion',    race:'squelette', n:'Légion d’os',           ico:'🦴', eng:'u_tempete',  c:'#e8e0c8', w:1.5, d:'Une armée d’os surgit du sol : 5 coups enchaînés à toute vitesse.' },
+  { id:'u_charge',    race:'orc',       n:'Charge dévastatrice',   ico:'🐗', eng:'u_titan',    c:'#d9733c', w:2, d:'L’orc fonce tête baissée : un coup colossal, jamais esquivé ni paré, toujours critique, étourdit souvent.' },
+  { id:'u_tourbillon',race:'orc',       n:'Hache tourbillon',      ico:'🪓', eng:'u_tempete',  c:'#c9c4b8', w:1.5, d:'Il tourne sur lui-même : 5 coups enchaînés à toute vitesse.' },
   { id:'u_granit',    race:'golem',     n:'Peau de granit',        ico:'🪨', eng:'u_mur',      c:'#9a9a96', w:2, d:'La pierre se durcit : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
   { id:'u_eruption',  race:'golem',     n:'Éruption',              ico:'🌋', eng:'u_pluie',    c:'#ff8a3a', w:1.5, d:'Le magma jaillit du sol : gros dégâts et brûlure.' },
   { id:'u_ether',     race:'elem',      n:'Tempête d’éther',       ico:'🌩️', eng:'u_jugement', c:'#d0b8ff', w:2, d:'Un éclair pur : gros dégâts de magie et l’adversaire est étourdi.' },
@@ -144,41 +144,41 @@ for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, 
 const ULTPM = [0.6, 0.8, 1, 1.1, 1.3]; // puissance par rareté (les ultimes d'origine restent à ×1)
 const RULT2 = [
   // humain
-  { id:'u_h_poing',   race:'humain', rar:0, n:'Coup franc',  ico:'💥', eng:'u_titan',    c:'#d8b88a', d:'Un grand coup de ton arme (ou de tes poings sans arme) : jamais esquivé ni paré, toujours critique.' },
-  { id:'u_h_rafale',  race:'humain', rar:0, n:'Rafale de coups',      ico:'🥊', eng:'u_tempete',  c:'#c9d6e0', d:'4 coups enchaînés à toute vitesse.' },
+  { id:'u_h_poing',   race:'humain', rar:0, n:'Coup franc',  ico:'💥', eng:'u_titan',    c:'#d8b88a', d:'Un grand coup de ton arme (ou de tes poings sans arme) : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
+  { id:'u_h_rafale',  race:'humain', rar:0, n:'Rafale de coups',      ico:'🥊', eng:'u_tempete',  c:'#c9d6e0', d:'5 coups enchaînés à toute vitesse.' },
   { id:'u_h_foudre',  race:'humain', rar:1, n:'Décharge d’énergie',   ico:'⚡', eng:'u_jugement', c:'#ffe98a', d:'Une décharge qui étourdit l’adversaire.' },
   { id:'u_h_braise',  race:'humain', rar:1, n:'Boule incandescente',  ico:'🔥', eng:'u_pluie',    c:'#ff9a5a', d:'Une masse de feu s’abat sur l’adversaire : dégâts et brûlure.' },
   { id:'u_h_apoc',    race:'humain', rar:4, n:'Apocalypse',           ico:'☄️', eng:'u_pluie',    c:'#ff5a2a', d:'Le ciel entier s’embrase : dégâts énormes et brûlure.' },
   // robot
   { id:'u_r_calib',   race:'robot', rar:0, n:'Tir de calibrage',      ico:'🔫', eng:'u_tempete',  c:'#b8c8d8', d:'4 tirs enchaînés à toute vitesse.' },
-  { id:'u_r_sonde',   race:'robot', rar:0, n:'Choc de sonde',         ico:'🔩', eng:'u_titan',    c:'#a8b4c0', d:'Un impact mécanique : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_r_sonde',   race:'robot', rar:0, n:'Choc de sonde',         ico:'🔩', eng:'u_titan',    c:'#a8b4c0', d:'Un impact mécanique : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
   { id:'u_r_statique',race:'robot', rar:1, n:'Décharge statique',     ico:'🔌', eng:'u_jugement', c:'#9fe8ff', d:'Une décharge électrique qui étourdit l’adversaire.' },
   { id:'u_r_cryo',    race:'robot', rar:1, n:'Jet cryogénique',       ico:'🧊', eng:'u_zero',     c:'#9fdcff', d:'Un jet d’azote : dégâts de givre et l’adversaire est gelé.' },
-  { id:'u_r_marteau', race:'robot', rar:2, n:'Marteau hydraulique',   ico:'🔨', eng:'u_titan',    c:'#8fa8c0', d:'Un coup écrasant : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_r_marteau', race:'robot', rar:2, n:'Marteau hydraulique',   ico:'🔨', eng:'u_titan',    c:'#8fa8c0', d:'Un coup écrasant : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
   { id:'u_r_missile', race:'robot', rar:2, n:'Missiles à tête chercheuse', ico:'🚀', eng:'u_pluie', c:'#ff9a6a', d:'Une volée de missiles : dégâts et brûlure.' },
   { id:'u_r_armag',   race:'robot', rar:4, n:'Protocole Armageddon',  ico:'☢️', eng:'u_pluie',    c:'#ff5a3a', d:'Tous les systèmes d’armes tirent : dégâts énormes et brûlure.' },
   { id:'u_r_fusion',  race:'robot', rar:4, n:'Cœur de fusion',        ico:'🔆', eng:'u_phenix',   c:'#ffd27a', d:'Le réacteur te régénère largement et embrase l’adversaire.' },
   // squelette
-  { id:'u_s_os',      race:'squelette', rar:0, n:'Coup d’os',         ico:'🦴', eng:'u_titan',    c:'#e8e0c8', d:'Un coup sec de tibia : jamais esquivé ni paré, toujours critique.' },
-  { id:'u_s_cliquet', race:'squelette', rar:0, n:'Cliquetis furieux', ico:'💀', eng:'u_tempete',  c:'#d8d0b8', d:'4 coups d’os enchaînés à toute vitesse.' },
+  { id:'u_s_os',      race:'squelette', rar:0, n:'Coup d’os',         ico:'🦴', eng:'u_titan',    c:'#e8e0c8', d:'Un coup sec de tibia : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
+  { id:'u_s_cliquet', race:'squelette', rar:0, n:'Cliquetis furieux', ico:'💀', eng:'u_tempete',  c:'#d8d0b8', d:'5 coups d’os enchaînés à toute vitesse.' },
   { id:'u_s_froid',   race:'squelette', rar:1, n:'Froid d’outre-tombe', ico:'🥶', eng:'u_zero',   c:'#a8e0ff', d:'Un souffle glacé : dégâts de givre et l’adversaire est gelé.' },
   { id:'u_s_follet',  race:'squelette', rar:1, n:'Feu follet',        ico:'👻', eng:'u_pluie',    c:'#9fffd0', d:'Des flammes spectrales : dégâts et brûlure.' },
-  { id:'u_s_faux',    race:'squelette', rar:2, n:'Faux du trépas',    ico:'⚰️', eng:'u_titan',    c:'#c8b8ff', d:'Un fauchage mortel : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_s_faux',    race:'squelette', rar:2, n:'Faux du trépas',    ico:'⚰️', eng:'u_titan',    c:'#c8b8ff', d:'Un fauchage mortel : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
   { id:'u_s_etreinte',race:'squelette', rar:2, n:'Étreinte spectrale',ico:'🫂', eng:'u_sang',     c:'#b8a0ff', d:'Un coup qui te rend toute la vie qu’il inflige.' },
-  { id:'u_s_damnes',  race:'squelette', rar:4, n:'Appel des damnés',  ico:'👹', eng:'u_tempete',  c:'#b070ff', d:'Les damnés surgissent : 4 coups enchaînés d’une violence rare.' },
+  { id:'u_s_damnes',  race:'squelette', rar:4, n:'Appel des damnés',  ico:'👹', eng:'u_tempete',  c:'#b070ff', d:'Les damnés surgissent : 5 coups enchaînés d’une violence rare.' },
   { id:'u_s_resu',    race:'squelette', rar:4, n:'Résurrection impie',ico:'🕯️', eng:'u_phenix',   c:'#d8b0ff', d:'Les os se ressoudent : tu te soignes largement et tu embrases l’adversaire.' },
   // orc
-  { id:'u_o_gourdin', race:'orc', rar:0, n:'Coup de gourdin',         ico:'🏏', eng:'u_titan',    c:'#c89a5a', d:'Un énorme coup de gourdin : jamais esquivé ni paré, toujours critique.' },
+  { id:'u_o_gourdin', race:'orc', rar:0, n:'Coup de gourdin',         ico:'🏏', eng:'u_titan',    c:'#c89a5a', d:'Un énorme coup de gourdin : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
   { id:'u_o_jet',     race:'orc', rar:0, n:'Jets de haches',          ico:'🪓', eng:'u_tempete',  c:'#c0c0b0', d:'4 haches lancées à toute vitesse.' },
-  { id:'u_o_bagarre', race:'orc', rar:1, n:'Bagarre de taverne',      ico:'🍺', eng:'u_tempete',  c:'#e0a050', d:'Tout le monde cogne : 4 coups enchaînés.' },
+  { id:'u_o_bagarre', race:'orc', rar:1, n:'Bagarre de taverne',      ico:'🍺', eng:'u_tempete',  c:'#e0a050', d:'Tout le monde cogne : 5 coups enchaînés.' },
   { id:'u_o_totem',   race:'orc', rar:1, n:'Totem de braise',         ico:'🗿', eng:'u_pluie',    c:'#ff8a3a', d:'Le totem crache le feu : dégâts et brûlure.' },
-  { id:'u_o_berserk', race:'orc', rar:2, n:'Berserk',                 ico:'😡', eng:'u_fureur',   c:'#ff4a3a', d:'2 tours : dégâts +35 % et vol de vie.' },
+  { id:'u_o_berserk', race:'orc', rar:2, n:'Berserk',                 ico:'😡', eng:'u_fureur',   c:'#ff4a3a', d:'6 tours : dégâts +60 % et vol de vie.' },
   { id:'u_o_boucliers',race:'orc',rar:2, n:'Mur de boucliers',        ico:'🛡️', eng:'u_mur',      c:'#b89a6a', d:'Le clan fait bloc : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
-  { id:'u_o_seigneur',race:'orc', rar:4, n:'Seigneur de guerre',      ico:'👑', eng:'u_titan',    c:'#ff7a3c', d:'Le coup du chef : jamais esquivé ni paré, toujours critique, et d’une puissance terrible.' },
-  { id:'u_o_haches',  race:'orc', rar:4, n:'Tempête de haches',       ico:'⚔️', eng:'u_tempete',  c:'#ffb060', d:'Un ouragan de haches : 4 coups enchaînés, plus puissants.' },
+  { id:'u_o_seigneur',race:'orc', rar:4, n:'Seigneur de guerre',      ico:'👑', eng:'u_titan',    c:'#ff7a3c', d:'Le coup du chef : jamais esquivé ni paré, toujours critique, étourdit souvent, et d’une puissance terrible.' },
+  { id:'u_o_haches',  race:'orc', rar:4, n:'Tempête de haches',       ico:'⚔️', eng:'u_tempete',  c:'#ffb060', d:'Un ouragan de haches : 5 coups enchaînés, plus puissants.' },
   // golem
-  { id:'u_g_poing',   race:'golem', rar:0, n:'Poing de pierre',       ico:'🪨', eng:'u_titan',    c:'#a89a8a', d:'Un coup de roc : jamais esquivé ni paré, toujours critique.' },
-  { id:'u_g_eboulis', race:'golem', rar:0, n:'Éboulis',               ico:'⛰️', eng:'u_tempete',  c:'#9a948a', d:'Une pluie de cailloux : 4 coups enchaînés.' },
+  { id:'u_g_poing',   race:'golem', rar:0, n:'Poing de pierre',       ico:'🪨', eng:'u_titan',    c:'#a89a8a', d:'Un coup de roc : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
+  { id:'u_g_eboulis', race:'golem', rar:0, n:'Éboulis',               ico:'⛰️', eng:'u_tempete',  c:'#9a948a', d:'Une pluie de cailloux : 5 coups enchaînés.' },
   { id:'u_g_lave',    race:'golem', rar:1, n:'Coulée de lave',        ico:'🌋', eng:'u_pluie',    c:'#ff8a4a', d:'La lave jaillit : dégâts et brûlure.' },
   { id:'u_g_gel',     race:'golem', rar:1, n:'Gel de roche',          ico:'🧊', eng:'u_zero',     c:'#a8d0e0', d:'La pierre givre : dégâts de froid et l’adversaire est gelé.' },
   { id:'u_g_cristal', race:'golem', rar:2, n:'Carapace de cristal',   ico:'💎', eng:'u_mur',      c:'#9fe0ff', d:'Une carapace de cristal : pendant 2 tours, tu subis 40 % de dégâts en moins.' },
@@ -195,7 +195,7 @@ const RULT2 = [
   { id:'u_e_bigbang', race:'elem', rar:4, n:'Big bang',               ico:'💥', eng:'u_pluie',    c:'#ffe0ff', d:'Tout commence par une explosion : dégâts énormes et brûlure.' },
   { id:'u_e_trou',    race:'elem', rar:4, n:'Trou noir',              ico:'🕳️', eng:'u_sang',     c:'#8a60d0', d:'Un coup qui aspire tout et te rend toute la vie qu’il inflige.' }
 ];
-const ENGD = { u_titan:'jamais esquivé ni paré, toujours critique.', u_tempete:'4 coups enchaînés à toute vitesse.', u_jugement:'l’adversaire est étourdi.', u_pluie:'dégâts et brûlure.', u_zero:'dégâts de givre et l’adversaire est gelé.', u_phenix:'tu te soignes et tu embrases l’adversaire.', u_sang:'te rend toute la vie qu’il inflige.', u_mur:'pendant 2 tours, tu subis 40 % de dégâts en moins.', u_fureur:'2 tours : dégâts +35 % et vol de vie.' };
+const ENGD = { u_titan:'jamais esquivé ni paré, toujours critique, étourdit souvent.', u_tempete:'5 coups enchaînés à toute vitesse.', u_jugement:'l’adversaire est étourdi.', u_pluie:'dégâts et brûlure.', u_zero:'dégâts de givre et l’adversaire est gelé.', u_phenix:'tu te soignes et tu embrases l’adversaire.', u_sang:'te rend toute la vie qu’il inflige.', u_mur:'pendant 2 tours, tu subis 40 % de dégâts en moins.', u_fureur:'6 tours : dégâts +60 % et vol de vie.' };
 // [id, classe, rareté, nom, icône, mécanique, couleur, phrase d'ambiance]
 const RULT3 = [
   ['u_h_uppercut','humain',0,'Uppercut','🤜','u_titan','#d8b88a','Un crochet venu du sol'], ['u_h_jab','humain',0,'Jabs éclairs','👊','u_tempete','#c9d6e0','Une grêle de petits coups secs'],
@@ -339,6 +339,7 @@ const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de d
   equip:{ humain:['Forge du maître', 'Ajustage', 'Panoplie sur mesure'], robot:['Alliage renforcé', 'Soudure fine', 'Châssis modulaire'], squelette:['Os polis', 'Ossuaire parfait', 'Reliques assorties'], orc:['Forge de guerre', 'Rivets de fer noir', 'Butin de clan'], golem:['Pierre taillée', 'Veine de cristal', 'Assemblage de roc'], elem:['Tissage d’éther', 'Trame astrale', 'Harmonie des pièces'] },
   bete:{ humain:['Dressage', 'Collier clouté', 'Écuelle royale'], robot:['Batterie de secours', 'Blindage de drone', 'Laisse magnétique'], squelette:['Os à ronger', 'Meute d’outre-tombe', 'Sifflet d’ossuaire'], orc:['Ration de viande', 'Fouet de dompteur', 'Hurlement de meute'], golem:['Mousse nourrissante', 'Pierre de lien', 'Ancrage'], elem:['Souffle vital', 'Lien astral', 'Brume protectrice'] } };
 let DUNSB = 0, DUNSS = 0.4; // DUNSB : bonus de caractéristiques ; DUNSS : puissance des sorts de donjon // échelle des bonus de caractéristiques des cartes de donjon (équilibrage : ils faisaient trop gagner en combat normal)
+const DUNKM = { s:2.5, p:2.5, ge:2.5, w:1, bw:1 }; /* 14/12 : passifs de sorts, d’animaux et d’équipement ×2,5 (ils valaient ~+2 au niveau légendaire contre +6 pour une compétence commune) */
 const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 'bw'], sort:['🔮', 's', 'bs'], bete:['🐾', 'p', 'bp'], equip:['🛡️', 'ge', 'bw'] };
 (function dunBst(){
   const bnA = [1, 2, 2, 3, 4];
@@ -346,12 +347,12 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
     for (const dk in DUNBI) { const [ic, bt, pk] = DUNBI[dk];
       for (let t = 0; t < 5; t++) for (let i = 0; i < 3; i++) {
         const pool = R[pk], a = pool[(t + i) % pool.length], b2 = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1, bon = {}; bon[a] = bnA[t]*m(a); if (t >= 2) bon[b2] = (bon[b2] || 0) + [0, 0, 1, 2, 2][t]*m(b2);
-        let v = +(DUNBV[t]*(1 + 0.08*i)).toFixed(2), bh, bm, d, ef = bt;
-        if (bt === 's' && i === 1) { ef = 'sd'; v = +(DUNBV[t]*2).toFixed(2); } if (bt === 's' && i === 2) { ef = 'sf'; v = +(DUNBV[t]*1.6).toFixed(2); } // sorts : dégâts / brûlures et poisons / gel
-        if (bt === 'ge' && i === 1) { ef = 'gs'; v = +(DUNBV[t]*2).toFixed(2); } if (bt === 'ge' && i === 2) { ef = 'gb'; v = +(DUNBV[t]*0.7).toFixed(2); } // équipement : pièces / bonus de panoplie / un peu des deux
-        if (bt === 'w' && i === 1) { ef = 'wc'; v = +DUNBV[t].toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +DUNBV[t].toFixed(2); } // armes : dégâts / critiques / cadence
+        const DUNK = new Proxy(DUNKM, { get: (o, k) => o[k] == null ? 1 : o[k] }); let v = +((DUNBV[t]*DUNK[bt])*(1 + 0.08*i)).toFixed(2), bh, bm, d, ef = bt;
+        if (bt === 's' && i === 1) { ef = 'sd'; v = +((DUNBV[t]*DUNK[bt])*2).toFixed(2); } if (bt === 's' && i === 2) { ef = 'sf'; v = +((DUNBV[t]*DUNK[bt])*1.6).toFixed(2); } // sorts : dégâts / brûlures et poisons / gel
+        if (bt === 'ge' && i === 1) { ef = 'gs'; v = +((DUNBV[t]*DUNK[bt])*2).toFixed(2); } if (bt === 'ge' && i === 2) { ef = 'gb'; v = +((DUNBV[t]*DUNK[bt])*0.7).toFixed(2); } // équipement : pièces / bonus de panoplie / un peu des deux
+        if (bt === 'w' && i === 1) { ef = 'wc'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
-          v = +DUNBV[t].toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
+          v = +(DUNBV[t]*DUNK[bt]).toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
           d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`; d += ' Grandit de 1/60 par niveau après le niveau 30.';
         } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.`, ge:`Toutes ses pièces d’équipement donnent ${pcs(v*2)} de stats en plus.`, gs:`Les bonus de panoplie (pièces d’un même set) sont ${pcs(v)} plus forts.`, gb:`+${pcs(v*1.4)} de stats sur toutes ses pièces d’équipement, et +${pcs(v*0.7)} sur ses bonus de panoplie.` }[ef] + ' Grandit de 1/60 par niveau après le niveau 30.';
         DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:race === 'humain' ? DUNBN[dk][race][i] : `${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
