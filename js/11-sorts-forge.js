@@ -195,6 +195,8 @@ const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'pl
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
 const SQS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', 'temps', 'cri', 'bond', 'chaparde']);
 const sqOf = (b, id) => { const q = b && b.sq && b.sq[id]; return q != null ? q : rarOf(id); };
+/* Rareté du sort D'ORIGINE d'une évolution (conservée en mémoire quand le sort évolue : b.ssrc[sortOrigine]) : une évolution ne peut pas dépasser cette rareté. Absent (anciennes sauvegardes) = rareté actuelle de l'évolution. */
+const srcQ = (b, id) => { const e = SK[id] && SK[id].evo; return b && b.ssrc && e && b.ssrc[e] != null ? b.ssrc[e] : sqOf(b, id); };
 const rdOf = (b, id) => b && (SQS.has(id) || sEv(id)) ? sqOf(b, id) : rarOf(id); /* rareté à afficher */
 const rarMq = (b, id) => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, sqOf(b, id)))];
 const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id || (SK[k] && SK[k].alias === id)) if (best == null || sqOf(b, k) > sqOf(b, best)) best = k; return rarMq(b, best || id); };
