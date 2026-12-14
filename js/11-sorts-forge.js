@@ -102,7 +102,7 @@ const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
 // bonus de critiques de l'Agilité : linéaire jusqu'à 30 %, puis moitié moins vite (évite de saturer à 100 % vers 77 d'Agilité)
 const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
-const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
+const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*mqM(f, w)*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
 const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 // Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
@@ -148,6 +148,9 @@ const GRM = { s:{ a:['Puissance', 'Dégâts +12 %.'], b:['Concentration', '+1 Ma
   p:{ a:['Robustesse', '+12 PV (plus avec le niveau du cogneur).'], b:['Aplomb', '+1 Force et +1 Agilité (plus avec le niveau du cogneur).'] },
   w:{ a:['Maîtrise', 'L’arme gagne un tiers de niveau de puissance (un peu plus pour une arme à deux mains).'], b:['Prise ferme', '+1 Force et +1 Vitesse (plus avec le niveau du cogneur).'] },
   u:{ a:['Endurance', '+12 PV (plus avec le niveau du cogneur).'], b:['Fureur', '+1 Force et +1 Magie (plus avec le niveau du cogneur).'] } };
+/* Maîtrises : leur valeur suit la rareté de l'objet qui les porte (courbe douce, ×1 au commun : personne ne perd rien) */
+const MQM = [1, 1.06, 1.12, 1.2, 1.3];
+const mqM = (b, id) => MQM[Math.min(4, Math.max(0, isWpn(id) ? (SK[id].evo ? weQ(b, id) : wq(b, id)) : rdOf(b, id)))];
 const mastSc = b => 1 + Math.max(0, ((b && b.lvl) || 1) - 30)/30; // les bonus fixes de maîtrise grandissent après le niveau 30 : ×2 au niveau 60, ×3,3 au 100
 const gCat = id => { const v = SK[id]; if (!v || v.pet || v.syn || !(UPG[id] || isWpn(id)) || TECHEV.includes(id) || PETROLE[id]) return null; if (v.ult) return UPG[id] ? 'u' : null; if (isWpn(id)) return 'w'; if (v.k === 'Sort' || v.k === 'Technique') return 's'; if (v.k === 'Passif' || v.k === 'Booster') return 'p'; return null; };
 const gOff = (b, id) => { if (EVOB.includes(id) || WEVO.some(r => r.evo === id) && !SK[id].evo) return null; if (QEVO[id]) return b.qevo && b.qevo[id] && b.qevo[id].af ? 2 : null; return SK[id].evo ? 1 : 0; };
@@ -195,7 +198,7 @@ const sqOf = (b, id) => { const q = b && b.sq && b.sq[id]; return q != null ? q 
 const rdOf = (b, id) => b && (SQS.has(id) || sEv(id)) ? sqOf(b, id) : rarOf(id); /* rareté à afficher */
 const rarMq = (b, id) => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, sqOf(b, id)))];
 const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id || (SK[k] && SK[k].alias === id)) if (best == null || sqOf(b, k) > sqOf(b, best)) best = k; return rarMq(b, best || id); };
-const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarMb(b, id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id) || rSp(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarMq(b, id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
+const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarMb(b, id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*mqM(b, id)*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id) || rSp(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarMq(b, id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
 const gMulE = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'ge') v += q.bst.v*2; else if (q.bst.t === 'gb') v += q.bst.v*1.4; } } return v*bstSc(f); }, gMulS = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst) { if (q.bst.t === 'gs') v += q.bst.v; else if (q.bst.t === 'gb') v += q.bst.v*0.7; } } return v*bstSc(f); }; // passifs du donjon des équipements : pièces / panoplies
 const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donjon gagnent 1/60 par niveau au-delà de 30 (×2 au niveau 90)
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v*bstSc(f) + gfx(f, t); };
