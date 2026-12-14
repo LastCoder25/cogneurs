@@ -187,7 +187,7 @@ const petMod0 = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, sp
 const pfUnl = (b, id) => { const pe = b.pevo && b.pevo[id], F = petForms(id) || {}; return [...new Set([pe && pe.f, ...((b.pfu && b.pfu[id]) || [])])].filter(k => k && F[k]); }; // formes débloquées : on peut basculer de l'une à l'autre
 const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) { if (!isPet(id) || !petForms(id)) continue; const pe = (b.pevo && b.pevo[id]) || null;
   if (pe && pe.f) { const oth = Object.keys(petForms(id)).filter(v => !pfUnl(b, id).includes(v)); if (oth.length && rnd() < 0.35) return [{ t:'pev', id, step:'f', v:oth[0], alt:1 }]; }
-  if (!pe) return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
+  if (!pe) { if (!blkFull(b, id)) continue; /* première forme : familier entièrement développé */ return Object.keys(petForms(id)).map(v => ({ t:'pev', id, step:'f', v })); } const step = PSTEP.find(([k]) => !pe[k] && (k !== 's' || pe.e) && (k !== 'ap' || pe.s)); if (!step || b.lvl < step[1]) continue; const k = step[0], T = Object.assign({}, pe);
   if (k === 'af') return [{ t:'pev', id, step:k, v:1, pe:T }];
   if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return shuf(pool).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
   if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
@@ -365,7 +365,9 @@ const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe',
 const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id) && !rSp(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.94, 1, 1.07, 1.15, 1.25];
-const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*potOf(f, id) : 1; };
+/* Évolution portée : plafonnée par le développement de la copie de base (une copie plus rare, moins avancée, fait baisser l'évolution jusqu'à 70 %) */
+const evCap = (f, id) => { if (!wEv(id) || wSrcFull(f, id)) return 1; const lf = Math.min(1, wSrcLv(f, id)/Math.max(1, wSrcMax(f, id))), bf = hasPot(id) && potSrcU(f, id) != null ? blkN(potSrcU(f, id))/BK : lf; return 0.7 + 0.3*(lf + bf)/2; };
+const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*potOf(f, id)*evCap(f, id) : 1; };
 const wxv = (f, w, k) => (SK[w][k] || 0)*evMul(f, w);
 const weQ = (b, id) => (b && b.we && b.we[id] && b.we[id].q != null) ? b.we[id].q : 1, weR = (b, id) => (b && b.we && b.we[id] && b.we[id].r != null) ? b.we[id].r : 0.5;
 const wFlav = id => { const v = SK[id] || {}; return v.stun ? '#ff7a5c' : v.crit ? '#c77dff' : v.parry ? '#4ea8ff' : (v.reach || v.pierce) ? '#5fd068' : '#e8d27a'; };

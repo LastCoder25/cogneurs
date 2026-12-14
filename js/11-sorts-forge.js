@@ -140,7 +140,7 @@ const cleanQevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') re
 const qName = (id, q) => q && QEVO[id] && QEVO[id][q.f] ? `${QEVO[id][q.f].n}${q.af ? ' II' : ''}` : SK[id].n;
 const hasQ = (sk, id) => sk.includes(id) || sk.some(k => SK[k] && SK[k].alias === id); // un passif de race (alias) porte l'évolution de son passif d'origine (parité des races)
 const qOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of Object.keys(QEVO)) { if (!hasQ(b.sk, id)) continue; const q = b.qevo && b.qevo[id];
-  if (!q) return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
+  if (!q) { const cid = b.sk.includes(id) ? id : b.sk.find(k => SK[k] && SK[k].alias === id); if (cid && !blkFull(b, cid)) continue; /* première évolution : passif au niveau max */ return Object.keys(QEVO[id]).map(v => ({ t:'qev', id, step:'f', v })); } if (!q.af && b.lvl >= 30) return [{ t:'qev', id, step:'af', v:1, q }]; } return null; };
 // Rangs de maîtrise : tous les sorts, techniques, passifs, boosters et armes continuent de progresser jusqu'au niveau 90.
 // Rang n au palier GRT[n-1] ; les évolutions spécialisées comptent comme les premiers rangs. b.rk[id] = 'ab…' (un choix par rang).
 const GRT = [10, 30, 50, 70, 90]; // paliers ronds, espacés comme la progression : plus longs à atteindre à mesure qu'on monte
@@ -433,6 +433,7 @@ const techOffer = b => {
     const step = TSTEP.find(([k, lv]) => !te[k] && (k !== 's' || te.e) && (k !== 'ap' || te.s));
     if (!step || b.lvl < step[1]) continue;
     const k = step[0], T = Object.assign({}, te);
+    if (k === 'f' && !blkFull(b, id)) continue; /* première forme : technique au niveau max */
     if (k === 'f') return Object.keys(TFORM[id]).map(v => ({ t:'tev', id, step:k, v, te:T }));
     if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return shuf(pool).slice(0, 2).map(v => ({ t:'tev', id, step:k, v, te:T })); }
     if (k === 's') return ['a', 'b'].map(v => ({ t:'tev', id, step:k, v, te:T }));

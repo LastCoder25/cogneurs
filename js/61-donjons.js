@@ -408,7 +408,7 @@ function domHtml(){
 const FUSON = true, FUSLV = 50; // fusion de sorts : à partir du niveau 50 du cogneur, avec deux sorts au niveau maximum et déjà évolués ; le sort fusionné a son propre arbre de rangs
 // le sort réellement possédé pour une base : la base elle-même, ou son évolution ; une base qui peut évoluer doit l'avoir fait pour fusionner
 const fusSrc = (b, base) => { const ev = b.sk.find(k => SK[k] && SK[k].evo === base && !isWpn(k)); if (ev) return ev; return b.sk.includes(base) && !EVOB.includes(base) ? base : null; };
-const fusReady = (b, base) => { const id = fusSrc(b, base); return !!id && lvOf(b, id) >= maxLv(id) && !dunBonus(b).has(id) && !dunBonus(b).has(base); };
+const fusReady = (b, base) => { const id = fusSrc(b, base); return !!id && lvOf(b, id) >= maxLv(id) && blkFull(b, id) && !dunBonus(b).has(id) && !dunBonus(b).has(base); };
 const fusWhy = (b, r) => !fusSrc(b, r.a) || !fusSrc(b, r.b) ? 'il manque un des deux sorts (ou il doit d’abord évoluer)' : !fusReady(b, r.a) || !fusReady(b, r.b) ? 'les deux sorts doivent être au niveau maximum' : '';
 function fuseDo(b, r){
   if (!FUSON || (b.lvl || 1) < FUSLV || b.sk.includes(r.id) || fusWhy(b, r)) return false;
