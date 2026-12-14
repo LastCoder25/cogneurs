@@ -119,7 +119,7 @@ function lootDom(b, d){
 function lootStore(b, d, auto){
   const rec = { d, how:'chest', b };
   if (d.t === 'v') { rec.how = 'ev'; rec.ev = evGain(b, d.e); return rec; } // évolution d'arme : jamais au coffre
-  if ((auto ? lootBetter(b, d) : lootFree(b, d)) && lootEquipD(b, d, rec)) { rec.how = 'equip'; return rec; } // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
+  if ((auto ? lootBetter(b, d) : lootFree(b, d)) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.bt = !!auto; return rec; } // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
   rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
@@ -239,9 +239,16 @@ function lcBody(x, pw){
   return `<span class="small dim ltso">${eq ? (x.sw && x.sw.old ? 'L’ancienne pièce est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
     ${eq ? (canBack ? `<div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lcch back" data-lca="ch:${x.lc}">↩ Remettre au coffre</button>${x.sw.old && !lootLocked({ t:'g', it:x.sw.old }) ? `<button type="button" class="lcrc" data-lca="ro:${x.lc}" title="Recycler l’ancienne pièce en éclats de forge" aria-label="Recycler l’ancienne pièce : +${lootShards({ t:'g', it:x.sw.old })} éclats">♻️ Recycler l’ancienne · +${lootShards({ t:'g', it:x.sw.old })} ✨</button>` : ''}</div>` : '') : `<div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="false"${ei.can ? '' : ' disabled'}${!ei.can ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="true">${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`}`;
 }
+/* verdict d'une pièce DÉJÀ équipée : face à l'ancienne pièce (⚡ connu si mesuré à l'équipement ; équipement automatique = forcément mieux) */
+function lcEqVd(x){
+  if (x.d.t !== 'g' || !x.sw) return '';
+  if (!x.sw.old) return '<span class="lcvd nw">✚ Nouvel emplacement</span>';
+  const dl = x.dl; if (dl != null) { const c = Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn'; return `<span class="lcvd ${c}">${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}${c === 'eq' ? '' : ` <small>⚡ ${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>`}</span>`; }
+  return x.bt ? '<span class="lcvd up">▲ Mieux</span>' : '';
+}
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
-  x.pwOn = !!w.pw; const vd = eq || lock ? '' : `<span class="lcpb">${w.badge || lootVerdict(b, d, null)}</span>`;
+  x.pwOn = !!w.pw; const vd = eq ? lcEqVd(x) : lock ? '' : `<span class="lcpb">${w.badge || lootVerdict(b, d, null)}</span>`;
   return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn">${vd}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lootHd(d) ? `<i class="chl">✋ ${lootHd(d)}</i>` : ''}${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}</span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
 }
 // la pile : groupée par cogneur quand il y en a plusieurs ; total ≤ 3 : tout ouvert ; sinon seules les 2 meilleures cartes sont ouvertes, le reste en lignes compactes (au-delà de 5 par cogneur : « voir les autres »)
@@ -277,7 +284,7 @@ function lootBind(root){
       const r = x.how === 'pend' ? lootRecyclePend(b, d) : lootRecycle(b, [d]); if (!r.n) { toast('Impossible : l’objet a bougé.'); return; } x.how = 'rec'; const sc = scrollerOf(el), y = sc ? sc.scrollTop : 0; save(); refresh(); el.remove(); if (sc) sc.scrollTop = y; return; }
     if (a === 'ro' && x.how === 'equip' && x.sw && x.sw.old) { const L = lootBin(b).find(y => y.t === 'g' && y.it === x.sw.old), Pq = (b.lp || []).find(y => y.t === 'g' && y.it === x.sw.old), dd = L || Pq; if (!dd || lootLocked(dd)) { toast('Impossible : l’ancienne pièce a bougé.'); return; }
       const r = L ? lootRecycle(b, [dd]) : lootRecyclePend(b, dd); if (!r.n) { toast('Impossible : l’ancienne pièce a bougé.'); return; } x.sw = null; save(); refresh(); toast(`♻️ Ancienne pièce recyclée · +${r.sh} ✨`); }
-    else if (a === 'eq' && x.how !== 'equip') { const was = x.how; if (!lootEquipBin(b, d, x)) { toast('Impossible de l’équiper pour le moment.'); return; } x.how = 'equip'; checkAch({ b }); toast(`✅ ${lootNm(d)} équipé`); }
+    else if (a === 'eq' && x.how !== 'equip') { const was = x.how; const c0 = LPW.get(d); x.dl = c0 && c0.k === pwrKey(b) ? c0.v : null; if (!lootEquipBin(b, d, x)) { toast('Impossible de l’équiper pour le moment.'); return; } x.how = 'equip'; checkAch({ b }); toast(`✅ ${lootNm(d)} équipé`); }
     else if (a === 'ch' && x.how === 'equip') { if (!lootUnequip(b, d, x)) { toast('Impossible : l’ancienne pièce a bougé.'); return; } }
     else return;
     save(); refresh(); const tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, true); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); lcSync(b, x); const fb = nw.querySelector(a === 'eq' ? '.lcch' : '.lceq') || nw.querySelector('.lcch,.lceq'); if (fb) fb.focus({ preventScroll:true }); }));
