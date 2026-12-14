@@ -107,7 +107,6 @@ function renLv(t = st.ren || 0){ let n = 1; while (n < 99 && t >= RNEED(n)) { t 
 const tLv = () => renLv().n;
 const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [2, 'titre', 'Titre d’écurie', 'Ton écurie porte un titre, qui grandit avec ton niveau.'],
-  [3, 'cand4', '4ᵉ candidat', 'À la création, 4 tirages au choix au lieu de 3.'],
   [4, 'nuit', 'Arène de nuit', 'Un décor de plus pour l’arène.'],
   [3, 'spd3', 'Vitesse ×3', 'Le bouton de vitesse passe à ×3.'],
   [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],

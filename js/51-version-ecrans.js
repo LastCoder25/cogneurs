@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.435', b:'14/12 11:10' };
+const APP_VER = { v:'v1.436', b:'14/12 11:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1247,7 +1247,7 @@ function bindSide(R = bodyEl){
     const sx = sexOf();
     await settle();
     // choix parmi 3 : même nom, même allure ; stats et première compétence différentes. Plancher de potentiel à 25.
-    const leg = legSel >= 0 ? st.legacy[legSel] : null, pks = leg ? legPicks.filter(k => legSk(leg).includes(k)).slice(0, legMax()) : [], pk = pks[0] || null, nC = unl('cand4') ? 4 : 3;
+    const leg = legSel >= 0 ? st.legacy[legSel] : null, pks = leg ? legPicks.filter(k => legSk(leg).includes(k)).slice(0, legMax()) : [], pk = pks[0] || null, nC = 3; /* toujours 3 candidats */
     const C = [], orig = Math.random;
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+') + ':' + n + ':' + mkRace));
