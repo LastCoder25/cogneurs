@@ -373,6 +373,7 @@ function repair(x){
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);
     if (!b.look || typeof b.look !== 'object' || ['skin','hair','cloth','pants'].some(k => typeof b.look[k] !== 'string')) b.look = lookFor(b.name);
+    if (b.look.tint != null && !(Number.isFinite(+b.look.tint) && +b.look.tint > 0 && +b.look.tint < 360 && b.look.race)) delete b.look.tint; else if (b.look.tint != null) b.look.tint = Math.round(+b.look.tint);
     for (const ck of ['eye', 'brow', 'boots', 'belt', 'band']) if (b.look[ck] != null && !/^#[0-9a-f]{6}$/i.test(String(b.look[ck]))) delete b.look[ck];
     if (b.look.race && !(RACES[b.look.race] && RACES[b.look.race].ready)) { delete b.look.race; delete b.look.rv; } else if (b.look.race) b.look.rv = clamp(Math.round(+b.look.rv || 0), 0, 2);
     if (!b.lv || typeof b.lv !== 'object' || Array.isArray(b.lv)) b.lv = {};

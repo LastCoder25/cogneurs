@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.434', b:'14/12 11:07' };
+const APP_VER = { v:'v1.435', b:'14/12 11:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -880,25 +880,31 @@ function custMut(L, key, d){ /* applique un clic de stepper directement sur une 
   else if (key === 'big') { const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0); L.big = CUSTSZ[cyc(bi, 5)]; }
   else { const f = key.slice(2), N = { head:5, eye:5, brow:4, nose:6, mouth:4, ear:3, acc:6, top:fem ? 3 : 4 }[f]; D[f] = N ? cyc(D[f] || 0, N) : !D[f]; }
 }
-function lookEditable(b){ return !!b && !b.look.race && !b.look.cs && !!b.look.d; }
+function lookEditable(b){ return !!b && !b.look.cs && (b.look.race ? !!RDRAW[b.look.race] : !!b.look.d); }
 function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche (gratuit) */
   if (!lookEditable(b)) return;
-  const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null;
+  const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null; const raceOnly = !!W.race;
   const back = () => closeOv();
   openOv(`<div class="row sp" style="gap:8px"><h2 id="ovt" style="margin:0;font-size:20px">🎨 Apparence de ${esc(b.name)}</h2><button type="button" id="lkx">✕</button></div>
     <div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><div id="lkbody" class="mkcust lkbody"></div>
     <div class="row lkbar"><button type="button" id="lkok" class="primary">✔ Enregistrer</button><button type="button" id="lkno">Annuler</button></div>`, { esc:() => back() });
   const cv = ovc.querySelector('#lkcv'), body = ovc.querySelector('#lkbody');
   const draw = () => bigPortrait(cv, { look:W, sk:[], hp:60, str:2, agi:2, spd:2 });
-  const paint2 = () => { keepScrollEl(body, () => { body.innerHTML = custBody(W); }); draw();
+  const paint2 = () => { keepScrollEl(body, () => { body.innerHTML = raceOnly ? tintRow(W.tint || 0) : custBody(W); }); draw();
+    body.querySelectorAll('[data-tint]').forEach(btn => btn.addEventListener('click', () => { const h = +btn.dataset.tint; if (h) W.tint = h; else delete W.tint; paint2(); }));
     body.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => { const [k, dd] = btn.dataset.cu.split(':'); custMut(W, k, +dd); mixC.delete(W); paint2(); }));
     body.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; paint2(); }));
     body.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); W[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mixC.delete(W); paint2(); })); };
   paint2();
   ovc.querySelector('#lkx').addEventListener('click', back); ovc.querySelector('#lkno').addEventListener('click', back);
-  ovc.querySelector('#lkok').addEventListener('click', () => { if (!lookEditable(b)) return back(); for (const k of ['skin', 'hair', 'cloth', 'pants', 'style', 'beard', 'big']) b.look[k] = W[k]; for (const k of ['eye', 'brow', 'boots', 'belt', 'band']) { if (W[k]) b.look[k] = W[k]; else delete b.look[k]; } b.look.d = W.d; mixC.delete(b.look); save(); back(); refresh(); });
+  ovc.querySelector('#lkok').addEventListener('click', () => { if (!lookEditable(b)) return back(); if (raceOnly) { if (W.tint) b.look.tint = W.tint; else delete b.look.tint; save(); back(); refresh(); return; } for (const k of ['skin', 'hair', 'cloth', 'pants', 'style', 'beard', 'big']) b.look[k] = W[k]; for (const k of ['eye', 'brow', 'boots', 'belt', 'band']) { if (W[k]) b.look[k] = W[k]; else delete b.look[k]; } b.look.d = W.d; mixC.delete(b.look); save(); back(); refresh(); });
+}
+const TINTS = [20, 60, 120, 170, 215, 270, 320, 350];
+function tintRow(cur, key){ /* teinte des races non humaines : pastilles de couleur + « aucune » */
+  return `<div class="cu-tint" role="group" aria-label="Teinte"><span class="cu-l">Teinte</span><span class="cu-w"><button type="button" class="cu-sw cu-no${!cur ? ' on' : ''}" data-tint="0" aria-label="Teinte d’origine" aria-pressed="${!cur}">∅</button>${TINTS.map(h => `<button type="button" class="cu-sw${cur === h ? ' on' : ''}" style="background:hsl(${h},68%,52%)" data-tint="${h}" aria-label="Teinte ${h}°" aria-pressed="${cur === h}"></button>`).join('')}</span></div>`;
 }
 function mkApply(L){ /* applique les choix de création à une apparence (humain seulement) */
+  if (mkLk && mkLk.tint && L.race) L.tint = mkLk.tint;
   if (!mkLk || L.race) return L; const D = Object.assign({}, L.d, mkLk.d || {});
   for (const k of ['hair', 'skin', 'cloth', 'pants', 'eye', 'brow', 'boots', 'belt', 'band']) if (mkLk[k]) L[k] = mkLk[k];
   if (mkLk.style != null) L.style = clamp(mkLk.style, 0, (L.fem ? 6 : 8) - 1);
@@ -1196,7 +1202,7 @@ function bindSide(R = bodyEl){
   };
   const custRender = () => {
     const slot = R.querySelector('#custslot'); if (!slot) return;
-    if (mkRace !== 'humain') { slot.innerHTML = ''; return; }
+    if (mkRace !== 'humain') { slot.innerHTML = `<div class="mkcust cu-box">${tintRow(mkLk && mkLk.tint || 0)}</div>`; slot.querySelectorAll('[data-tint]').forEach(btn => btn.addEventListener('click', () => { const h = +btn.dataset.tint; mkLk = mkLk || {}; if (h) mkLk.tint = h; else delete mkLk.tint; if (!Object.keys(mkLk).length) mkLk = null; custRender(); preview(); })); return; }
     const L = mkApply(lookFor('Cogneur', sexOf(), mkSeed, mkRace)), D = L.d, fem = L.fem;
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
     { const pd = slot.querySelector('details'); if (pd) mkCustOpen = pd.open; }

@@ -175,11 +175,26 @@ function netDrape(s, k, front){
   }
   g.restore();
 }
+/* Teinte des races non humaines : look.tint = degrés de rotation de teinte. Les couleurs vives tournent ; les gris, blancs et noirs (os, métal, pierre) se colorent légèrement */
+const tintC = new Map();
+function tintFn(deg){
+  let f = tintC.get(deg); if (f) return f; const memo = {};
+  f = c => {
+    if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) return c; if (memo[c]) return memo[c];
+    const [r, g0, b] = hx(c).map(v => v/255), mx = Math.max(r, g0, b), mn = Math.min(r, g0, b), l = (mx + mn)/2, d = mx - mn;
+    let h = 0, sat = d === 0 ? 0 : d/(1 - Math.abs(2*l - 1));
+    if (d) { h = mx === r ? ((g0 - b)/d + 6) % 6 : mx === g0 ? (b - r)/d + 2 : (r - g0)/d + 4; h *= 60; }
+    if (sat < 0.2) { h = deg; sat = Math.max(sat, 0.42*(1 - Math.abs(2*l - 1))); } else h = (h + deg) % 360;
+    const k = n => { const a = sat*Math.min(l, 1 - l), t = (n + h/30) % 12; return l - a*Math.max(-1, Math.min(t - 3, 9 - t, 1)); };
+    return memo[c] = '#' + [k(0), k(8), k(4)].map(v => Math.round(clamp(v, 0, 1)*255).toString(16).padStart(2, '0')).join('');
+  };
+  tintC.set(deg, f); return f;
+}
 function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
   const toxT = s.tox > 0 && now ? 0.24 + 0.1*Math.sin(now*0.006 + s.ph) : 0, burnT = s.burn > 0 && now ? 0.1 + 0.05*Math.sin(now*0.03 + s.ph) : 0;
-  const col = c => zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,'#7fcf3a',toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c;
+  const tn = L.race && L.tint ? tintFn(L.tint) : null, col = c0 => { const c = tn ? tn(c0) : c0; return zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,'#7fcf3a',toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c; };
   const skin = col(L.skin), skinD = col(shade(L.skin,-0.2)), cloth = col(L.cloth), clothD = col(shade(L.cloth,-0.28)), RC = L.race && RDRAW[L.race];
   g.save();
   if (fs.length > 1 && (crowd ? s.side === 0 : isOwn(s))) { g.globalAlpha = s.alpha*0.55; g.strokeStyle = '#f2b33d'; g.lineWidth = 3; ell(s.x, s.y - 2*k, 46*k, 10*Math.min(1, k + 0.3)); g.stroke(); }
@@ -632,7 +647,7 @@ for (const R of Object.values(RDRAW)) {
 }
 // Vue de face (loge) d'une race : mêmes pièces, centrées
 function drawRaceFront(L, br, fx){
-  const RC = RDRAW[L.race], id = c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
+  const RC = RDRAW[L.race], id = L.tint ? tintFn(L.tint) : c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
   g.lineWidth = 3;
   for (const [x, far] of [[-11, true], [11, false]]) { g.save(); g.translate(x, -44); RC.leg(L, id, far); g.restore(); }
   for (const sd of [-1, 1]) { g.save(); g.translate(sd*ax, -92); RC.arm(L, id, sd > 0, hb); g.restore(); RC.shoulder(L, id, sd*ax, sd > 0, hb); }
