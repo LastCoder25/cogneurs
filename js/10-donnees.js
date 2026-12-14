@@ -26,12 +26,12 @@ const SK = {
   // Techniques
   bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6.' },
   rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides.' },
-  filet:   { n:'Filet', k:'Technique', w:14, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
+  filet:   { n:'Filet', k:'Technique', w:8, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
   potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous la moitié de sa vie, boit une potion qui rend 40 % de vie (jusqu’à 70 % au niveau 3), sans perdre son tour.' },
   bombe:   { n:'Bombe', k:'Technique', w:7, c:'#ff8a8a', d:'Lance une bombe : dégâts impossibles à bloquer, qui touchent aussi les animaux.' },
   cri:     { n:'Cri de guerre', k:'Technique', w:12, c:'#ff8a8a', d:'Une fois par combat, pousse un cri terrible : l’adversaire et ses animaux frappent 30 % moins fort jusqu’à la fin du combat. Récompense de maître.' },
   chaparde:{ n:'Chapardage', k:'Technique', w:4, c:'#e0b27a', d:'Une fois par combat, arrache l’arme de l’adversaire, l’en frappe, puis la lui jette dessus : deux coups imparables. Il combat sans arme jusqu’à son prochain tour, puis la récupère ; le voleur ne la garde pas.' },
-  ombre:   { n:'Frappe de l’ombre', k:'Technique', w:6, c:'#b07dff', d:'Disparaît et surgit dans le dos de l’adversaire : coup critique garanti, impossible à esquiver.' },
+  ombre:   { n:'Frappe de l’ombre', k:'Technique', w:2, c:'#b07dff', d:'Disparaît et surgit dans le dos de l’adversaire : coup critique garanti, impossible à esquiver.' },
   // Passifs
   pierre:  { n:'Peau de pierre', k:'Passif', w:28, c:'#f2b33d', d:'Tu subis 25 % de dégâts en moins.' },
   acro:    { n:'Acrobate', k:'Passif', w:18, c:'#f2b33d', d:'+15 % de chance d’esquiver.' },
