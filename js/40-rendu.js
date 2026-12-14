@@ -914,7 +914,6 @@ function drawShield(g, x, y, r){ ell(x,y,r,r); g.fillStyle = '#8a5a2b'; g.fill()
 // devant le corps : givre au sol, éclairs, bulles toxiques, météore en orbite
 function fxFront(s, fx, now, calm){
   const t = now*0.012 + s.ph;
-  if (s.w2Drawn && s.w2M && s.weapon2) { g.save(); g.setTransform(s.w2M); drawWeapon(s.weapon2, c => c); g.restore(); }
   if (fx.bouclier) { if (s.shDrawn && s.shM) { g.save(); g.setTransform(s.shM); drawShieldSide(g); g.restore(); } else drawShield(g, -24, -66, 18); } // repli : si le personnage n'a pas de bras dessiné, le bouclier est tenu devant (sinon il est à la main arrière, voir arm())
   if (fx.givre) {
     for (const [x, h, w] of [[-30,16,6],[-20,10,4.5],[26,18,6],[36,11,4.5]]) { g.beginPath(); g.moveTo(x - w, 2); g.lineTo(x, 2 - h - 4*fx.givre); g.lineTo(x + w, 2); g.closePath(); g.fillStyle = '#bfeaff'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - w*0.2, 0); g.lineTo(x, 2 - h - 4*fx.givre + 4); g.lineTo(x + w*0.35, 0); g.closePath(); g.fill(); }

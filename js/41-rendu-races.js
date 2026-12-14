@@ -243,7 +243,7 @@ function drawFighter(s, now){
     g.save(); g.translate(x, -92); g.rotate(-a); if (st !== 1) g.scale(1, st); ARMA = a;
     const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
     const shield = () => { if (!fx.bouclier || front || wp) return; s.shDrawn = true; s.shM = g.getTransform(); g.save(); g.translate(0, 34); g.rotate(a); s.shM = g.getTransform(); g.restore(); }; /* bouclier : tenu par la main de derrière (la main gauche) */
-    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ if (!front && !isBowW(wp) && !twoGrip && Math.abs(s.armB - 0.2) < 0.45) { s.w2M = g.getTransform(); s.w2Drawn = true; } else drawWeapon(wp, col); g.restore(); } /* arme de la main gauche au repos : dessinée par-dessus le torse (sinon le corps la cache), voir fxFront */
+    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); } /* arme de la main gauche : derrière le corps (entre le personnage et le décor), tenue parallèle à celle de la main droite */
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); if (wp && isFistW(wp)) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); } shield(); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
@@ -267,14 +267,14 @@ function drawFighter(s, now){
   const SHA = 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? (s.arm - s.armB)*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
+  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? (s.arm + 0.32 - s.armB)*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
   let bkHand = null; /* poing de la main de derrière sur le manche (arme à deux mains) : redessiné par-dessus l'arme, sinon la hampe passe devant et la main semble ne rien tenir */
   const tgOff = twoGrip ? 0.5*clamp(1 - Math.abs(s.arm - 0.35)/1.2, 0, 1) : 0; /* deux mains : les bras sont tendus vers l'avant, l'arme est tenue devant le corps */
   if (twoGrip) { /* le bras de derrière reste derrière le torse (un bras de chaque côté du corps) et vient chercher le manche */
     const af = s.arm + sway + tgOff, bx = (L.fem ? 6 : 10) + (polearm ? 4 : 0), hx = 15 + 32*Math.sin(af), hy = -92 + 32*Math.cos(af), tx = hx + sepT*Math.cos(af), ty = hy - sepT*Math.sin(af), vx = tx - bx, vy = ty + 92;
     const ba = Math.atan2(vx, vy), bst = clamp(Math.hypot(vx, vy)/32, 0.85, polearm ? 1.6 : 1.4);
     arm(bx, ba, false, bst); bkHand = { x:bx + 32*bst*Math.sin(ba), y:-92 + 32*bst*Math.cos(ba) };
-  } else arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
+  } else arm((L.fem ? -15 : -10) + (s.weapon2 ? 9 : 0), aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
   leg(9, -wk, false);
   // torse
   g.save(); g.translate(0, br*0.8);
