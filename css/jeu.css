@@ -1629,3 +1629,9 @@ div.offer .ob{padding-left:18px}
 .lkpv canvas{width:110px;height:121px;border-radius:14px;border:2px solid var(--line);background:#0003}
 .lkbody{margin-top:8px}
 .lkbar{gap:8px;margin-top:10px;position:sticky;bottom:0;z-index:3;background:var(--panel,#3a2518);padding:8px 0;border-top:1px solid var(--line)}
+/* pastille de couleur au bout de chaque ligne */
+.cu-pb{flex:none;width:40px;height:40px;min-width:40px;min-height:40px!important;border-radius:12px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+.cu-pb i{display:block;width:22px;height:22px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 0 0 1.5px #0008}
+.cu-pb.on{border-color:var(--gold,#f2b33d);background:#f2b33d22}.cu-ph{visibility:hidden}.cu-r>.cu-s{margin-left:auto}
+.cu-pp{display:flex;flex-wrap:wrap;gap:8px;padding:8px 6px 10px;background:#0002;border-radius:12px;margin:0 0 6px}
+@media(max-width:380px){.cu-s button{min-width:36px;min-height:40px}.cu-s b{min-width:54px;font-size:12px}.cu-r{gap:4px}.cu-l{font-size:13px}.cu-pb{width:36px;min-width:36px;height:40px}}

@@ -222,11 +222,16 @@ function render(now){
       else if (p.st === 'missile') { ctx.strokeStyle = INK; ctx.lineWidth = 2.4; rr(-12, -4, 22, 8, 3); ctx.fillStyle = '#c9ced6'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(18, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fillStyle = '#e8503a'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-17, -9); ctx.lineTo(-6, -4); ctx.moveTo(-12, 4); ctx.lineTo(-17, 9); ctx.lineTo(-6, 4); ctx.fillStyle = '#7a8290'; ctx.fill(); ctx.stroke(); ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 10; ctx.fillStyle = '#ffd36b'; ell(-16 - Math.sin(now*0.05)*2, 0, 6, 3); ctx.fill(); }
       else { ctx.shadowColor = p.c; ctx.shadowBlur = 16; ctx.fillStyle = p.c; ell(0, 0, 10 + Math.sin(now*0.04), 10); ctx.fill(); ctx.fillStyle = '#ffffff'; ell(1, -1, 4.5, 4.5); ctx.fill(); }
       ctx.restore();
-    } else if (p.kind === 'net') {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.strokeStyle = '#c99a5a'; ctx.lineWidth = 2;
-      ell(0, 0, p.r, p.r*0.8); ctx.save(); ctx.clip();
-      for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(i*9 - p.r, -p.r); ctx.lineTo(i*9 + p.r, p.r); ctx.moveTo(i*9 + p.r, -p.r); ctx.lineTo(i*9 - p.r, p.r); ctx.stroke(); }
-      ctx.restore(); ctx.lineWidth = 3; ctx.strokeStyle = '#8a6236'; ell(0, 0, p.r, p.r*0.8); ctx.stroke(); ctx.restore();
+    } else if (p.kind === 'net') { /* filet rond déployé : mailles radiales + anneaux, poids au bord */
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, 0.78); const R = p.r;
+      for (const [col, w] of [['#4a3018', 3.6], ['#d9ae6c', 1.8]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+        for (let i = 0; i < 16; i++) { const a = i/16*Math.PI*2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*R, Math.sin(a)*R); ctx.stroke(); }
+        for (const f of [0.28, 0.5, 0.72, 1]) { ctx.beginPath(); ctx.arc(0, 0, R*f, 0, Math.PI*2); ctx.stroke(); }
+      }
+      ctx.fillStyle = '#3a2814'; ctx.strokeStyle = '#1a1208'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 16; i += 2) { const a = i/16*Math.PI*2; ctx.beginPath(); ctx.arc(Math.cos(a)*R, Math.sin(a)*R, Math.max(2.5, R*0.06), 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
     }
   }
   if (G.dark > 0.01) {

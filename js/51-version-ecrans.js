@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.428', b:'14/12 10:47' };
+const APP_VER = { v:'v1.429', b:'14/12 10:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -850,20 +850,23 @@ function legacyHtml(){ // l'héritage n'existe plus : la réincarnation le rempl
           <span class="pd">${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}</span>
           ${cb.length ? `<span class="pc">Combos possibles : ${cb.map(c => `${esc(c.n)} (avec ${esc(SK[c.a === k ? c.b : c.a].n)})`).join(', ')}</span>` : ''}</button>`; }).join('') || '<p class="small dim">Aucune compétence transmissible.</p>'}</div>` : '<p class="small dim" style="margin-top:6px">Pas d’héritage : l’ancêtre restera disponible pour un prochain cogneur.</p>'}</div>`;
 }
-let mkSeed = null, mkLk = null, mkCustOpen = false;
+let mkSeed = null, mkLk = null, mkCustOpen = false, custPal = null; /* custPal : palette de couleurs ouverte */
 /* Création physique poussée (humains) : chaque partie du visage et du corps se choisit ; les choix s'appliquent par-dessus le tirage de départ */
 const CUSTX = { hair:HAIRS.concat(['#111111', '#7a4b2a', '#c98a4b', '#f2e6a8', '#d96ba0', '#3a7bd5', '#3fa76a', '#8e5bd9']), skin:SKINS.concat(['#fbe3cc', '#4a2f1c', '#8fbf8f', '#9fb4d9']), cloth:CLOTH.concat(['#e8e0d0', '#2b2b33', '#e0b030', '#5bb0e0']), pants:PANTS.concat(['#222a38', '#6a5a46', '#7a2f4a']) };
 const CUSTSZ = [0.92, 0.98, 1.03, 1.08, 1.14], CUSTSZN = ['Petit', 'Assez petit', 'Moyen', 'Grand', 'Très grand'];
 const CUSTACC = ['Aucun', 'Bandeau', 'Cache-œil', 'Cicatrice', 'Boucle d’oreille', 'Collier'], CUSTBT = ['Aucune', 'Courte', 'Pleine', 'Bouc', 'Longue'];
 function custBody(L){ /* contrôles d'apparence (création et fiche) : steppers, pastilles, bascules */
   const D = L.d, fem = L.fem;
-    const step = (key, name, n, val, labels) => `<div class="cu-r"><span class="cu-l">${name}</span><span class="cu-s"><button type="button" data-cu="${key}:-1" aria-label="${name} précédent">‹</button><b>${labels ? labels[val] : (val + 1) + ' / ' + n}</b><button type="button" data-cu="${key}:1" aria-label="${name} suivant">›</button></span></div>`;
-    const sw = (key, name) => `<div class="cu-r cu-c"><span class="cu-l">${name}</span><span class="cu-w" role="group" aria-label="${name}">${CUSTX[key].map(c => `<button type="button" class="cu-sw${c.toLowerCase() === String(L[key]).toLowerCase() ? ' on' : ''}" style="background:${c}" data-cc="${key}:${c}" aria-label="${name} ${c}" aria-pressed="${c.toLowerCase() === String(L[key]).toLowerCase()}"></button>`).join('')}</span></div>`;
+    const open = custPal;
+    const cur = ck => `<button type="button" class="cu-pb${open === ck ? ' on' : ''}" data-cp="${ck}" style="--c:${L[ck.split(':')[1]]}" aria-label="Couleur : ${ck.split(':')[2]}" aria-expanded="${open === ck}"><i></i></button>`;
+    const pal = ck => { if (open !== ck) return ''; const key = ck.split(':')[1]; return `<div class="cu-pp" role="group" aria-label="${ck.split(':')[2]}">${CUSTX[key].map(c => `<button type="button" class="cu-sw${c.toLowerCase() === String(L[key]).toLowerCase() ? ' on' : ''}" style="background:${c}" data-cc="${key}:${c}" aria-label="${c}" aria-pressed="${c.toLowerCase() === String(L[key]).toLowerCase()}"></button>`).join('')}</div>`; };
+    const step = (key, name, n, val, labels, cp) => `<div class="cu-r"><span class="cu-l">${name}</span><span class="cu-s"><button type="button" data-cu="${key}:-1" aria-label="${name} précédent">‹</button><b>${labels ? labels[val] : (val + 1) + ' / ' + n}</b><button type="button" data-cu="${key}:1" aria-label="${name} suivant">›</button></span>${cp ? cur(cp) : '<span class="cu-pb cu-ph"></span>'}</div>${cp ? pal(cp) : ''}`;
+    const sw = (cp, name) => `<div class="cu-r"><span class="cu-l">${name}</span>${cur(cp)}</div>${pal(cp)}`;
     const tg = (key, name, on) => `<div class="cu-r"><span class="cu-l">${name}</span><button type="button" class="cu-t${on ? ' on' : ''}" data-cu="${key}:1" aria-pressed="${on}">${on ? 'Oui' : 'Non'}</button></div>`;
 
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
-  return `<div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style)}${sw('hair', 'Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT)}${step('d.head', 'Visage', 5, D.head)}${step('d.eye', 'Yeux', 5, D.eye)}${step('d.brow', 'Sourcils', 4, D.brow)}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC)}</div>
-      <div class="cu-g"><h4>Corps</h4>${sw('skin', 'Peau')}${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut', fem ? 3 : 4, D.top)}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('cloth', 'Tenue')}${sw('pants', 'Pantalon')}</div>`;
+  return `<div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style, null, 'c:hair:Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT, 'c:hair:Barbe')}${step('d.head', 'Visage', 5, D.head, null, 'c:skin:Peau')}${step('d.eye', 'Yeux', 5, D.eye)}${step('d.brow', 'Sourcils', 4, D.brow)}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC)}</div>
+      <div class="cu-g"><h4>Corps</h4>${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut', fem ? 3 : 4, D.top, null, 'c:cloth:Tenue')}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('c:pants:Pantalon', 'Pantalon')}</div>`;
 }
 function custMut(L, key, d){ /* applique un clic de stepper directement sur une apparence */
   const cyc = (v, n) => ((v + d) % n + n) % n, fem = L.fem, D = L.d;
@@ -875,7 +878,7 @@ function custMut(L, key, d){ /* applique un clic de stepper directement sur une 
 function lookEditable(b){ return !!b && !b.look.race && !b.look.cs && !!b.look.d; }
 function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche (gratuit) */
   if (!lookEditable(b)) return;
-  const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {};
+  const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null;
   const back = () => closeOv();
   openOv(`<div class="row sp" style="gap:8px"><h2 id="ovt" style="margin:0;font-size:20px">🎨 Apparence de ${esc(b.name)}</h2><button type="button" id="lkx">✕</button></div>
     <div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><div id="lkbody" class="mkcust lkbody"></div>
@@ -884,6 +887,7 @@ function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche
   const draw = () => bigPortrait(cv, { look:W, sk:[], hp:60, str:2, agi:2, spd:2 });
   const paint2 = () => { body.innerHTML = custBody(W); draw();
     body.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => { const [k, dd] = btn.dataset.cu.split(':'); custMut(W, k, +dd); mixC.delete(W); paint2(); }));
+    body.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; paint2(); }));
     body.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); W[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mixC.delete(W); paint2(); })); };
   paint2();
   ovc.querySelector('#lkx').addEventListener('click', back); ovc.querySelector('#lkno').addEventListener('click', back);
@@ -1203,6 +1207,7 @@ function bindSide(R = bodyEl){
       else { const f = key.slice(2), N = { head:5, eye:5, brow:4, nose:6, mouth:4, ear:3, acc:6, top:fem ? 3 : 4 }[f]; mkLk.d[f] = N ? cyc(D[f] || 0, N) : !D[f]; }
       mkCustOpen = true; custRender(); preview();
     }));
+    slot.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; mkCustOpen = true; custRender(); }));
     slot.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); mkLk = mkLk || {}; mkLk[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mkCustOpen = true; custRender(); preview(); }));
   };
   const lk = R.querySelector('#lkdice'); if (lk) lk.addEventListener('click', () => { mkSeed = newSeed(); mkLk = null; custRender(); preview(); });

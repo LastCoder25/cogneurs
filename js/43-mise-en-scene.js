@@ -309,10 +309,10 @@ async function play(e){
     await tween(A, { arm:-2.15, lean:-0.2 }, 200);
     const h = handOf(A), p = { kind:'net', x:h.x, y:h.y - 40, r:8, rot:0 }; PROJ.push(p);
     tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
-    const sx = p.x, sy = p.y, ex = D.x, ey = chest(D) - 20;
-    await anim(480, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*70; p.r = 8 + 50*u; p.rot += 0.05; });
+    const sx = p.x, sy = p.y, ex = D.x, ey = D.y - 150*D.k; /* le centre du filet vise la tête */
+    await anim(480, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*70; p.r = 8 + 56*u; p.rot += 0.05; });
     PROJ.splice(PROJ.indexOf(p), 1);
-    D.net = true; D.sq = 0.1; tween(D, { sq:0 }, 200);
+    D.netT = 0; D.net = true; D.sq = 0.1; tween(D, { sq:0, netT:1 }, 420);
     burst(D.x, chest(D), 14, 'rope', 3, 3, { max:500 }); shake(0.25);
     text(D.x, chest(D) - 90, 'Pris au filet !', '#e0b27a', 24, 1100);
     await tween(A, { arm:0.35, lean:0 }, 200); await wait(200);

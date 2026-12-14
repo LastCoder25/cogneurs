@@ -146,6 +146,35 @@ function costumeBody(L, col){
   else if (k === 'apprenti') { rr(-15, -93, 30, 8, 3); fill('#b3202a'); for (const x of [-8, 0, 8]) { rr(x - 2, -93, 4, 8, 1); fill('#e0b44a'); } g.beginPath(); g.moveTo(8, -86); g.lineTo(11, -66); g.lineTo(4, -67); g.lineTo(3, -85); g.closePath(); fill('#b3202a'); }
   g.restore();
 }
+/* Filet rond lancé : le centre tombe sur la tête et la maille retombe tout autour (moitié arrière avant le corps, moitié avant après) */
+function netDrape(s, k, front){
+  const t = s.netT == null ? 1 : s.netT, e = 1 - Math.pow(1 - t, 3), x = s.x, yT = s.y - (s.jump || 0) - 172*k, yB = s.y - (s.jump || 0) - 3*k;
+  const R = 60*k, H = yB - yT, ring = f => ({ y:yT + H*f*e, r:R*Math.pow(f, 0.42)*(0.5 + 0.5*e) });
+  const F = [0, 0.07, 0.17, 0.3, 0.45, 0.6, 0.78, 1], M = 16, ry = 0.2;
+  g.save(); g.globalAlpha = s.alpha*(front ? 1 : 0.6); g.lineCap = 'round';
+  const [p0, p1] = front ? [0, Math.PI] : [Math.PI, 2*Math.PI];
+  const NS = 24, pt = (ph, f) => { const q = ring(f); return [x + q.r*Math.cos(ph), q.y + q.r*ry*Math.sin(ph)]; };
+  if (front) { /* voile léger : le filet pèse sur le cogneur */
+    g.fillStyle = 'rgba(217,174,108,.16)'; g.beginPath(); const q1 = ring(1);
+    for (let i = 0; i <= 24; i++) { const a = Math.PI*i/24, q = ring(1); i ? g.lineTo(x - q.r*Math.cos(a), q.y + q.r*ry*Math.sin(a)) : g.moveTo(x - q.r, q.y); }
+    for (let j = F.length - 1; j >= 0; j--) { const q = ring(F[j]); g.lineTo(x + q.r, q.y); } for (let j = 0; j < F.length; j++) { const q = ring(F[j]); g.lineTo(x - q.r, q.y); } g.closePath(); g.fill();
+  }
+  /* mailles en losange : deux familles de fils qui se croisent en tournant autour du corps */
+  const SUB = 14;
+  for (const [col, w] of [['#4a3018', 2.6*k + 0.6], ['#d9ae6c', 1.2*k + 0.4]]) {
+    g.strokeStyle = col; g.lineWidth = w;
+    for (const dir of [1, -1]) for (let i = 0; i < NS/2; i++) {
+      let prev = null; for (let u = 0; u <= SUB; u++) { const f = u/SUB, ph = i/(NS/2)*2*Math.PI + dir*f*1.3, c = pt(ph, f), fr = Math.sin(ph) >= 0;
+        if (prev && prev.fr === fr && fr === front) { g.beginPath(); g.moveTo(prev.c[0], prev.c[1]); g.lineTo(c[0], c[1]); g.stroke(); } prev = { c, fr }; }
+    }
+  }
+  if (front) { /* poids de plomb au bord + nœud au sommet */
+    const q = ring(1); g.fillStyle = '#3a2814'; g.strokeStyle = '#1a1208'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, q.y, q.r, q.r*ry, 0, 0, Math.PI); g.strokeStyle = '#7a5528'; g.lineWidth = 2.4*k + 0.6; g.stroke(); g.strokeStyle = '#1a1208'; g.lineWidth = 1.2;
+    for (let i = 0; i < M; i += 2) { const ph = i/M*2*Math.PI, sn = Math.sin(ph); if (sn < 0) continue; g.beginPath(); g.arc(x + q.r*Math.cos(ph), q.y + q.r*ry*sn + 2*k, 3.2*k + 0.6, 0, 6.3); g.fill(); g.stroke(); }
+    g.fillStyle = '#8a6236'; g.strokeStyle = '#4a3018'; g.beginPath(); g.arc(x, yT + 1*k, 4*k + 1, 0, 6.3); g.fill(); g.stroke();
+  }
+  g.restore();
+}
 function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
@@ -162,6 +191,7 @@ function drawFighter(s, now){
   }
   g.globalAlpha = s.alpha*0.32; g.fillStyle = '#000000';
   ell(s.x, s.y - 3*k + (s.down ? 3*k : 0), 32*k*(1 - Math.min(0.6, s.jump/250)) + s.down*24*k, 7*k); g.fill();
+  if (s.net) netDrape(s, k, false);
   g.globalAlpha = s.alpha;
   g.translate(s.x, s.y - s.jump); g.scale(s.dir*k, k);
   if (s.down) g.rotate(-s.down);
@@ -319,14 +349,7 @@ function drawFighter(s, now){
     g.globalAlpha = 0.35*s.alpha; g.fillStyle = '#e6f7ff'; ell(s.x, s.y + 6, w*1.3, 7); g.fill();
     g.globalAlpha = 1;
   }
-  if (s.net) {
-    const w = 36*k, h = 160*k, x = s.x - w, y = s.y - h - s.jump;
-    g.save(); g.globalAlpha = s.alpha; rr(x, y, w*2, h, 16); g.clip();
-    g.strokeStyle = '#c99a5a'; g.lineWidth = 2.2;
-    for (let i = -10; i <= 10; i++) { g.beginPath(); g.moveTo(x + i*13, y); g.lineTo(x + i*13 + h*0.7, y + h); g.moveTo(x + w*2 - i*13, y); g.lineTo(x + w*2 - i*13 - h*0.7, y + h); g.stroke(); }
-    g.restore(); g.save(); g.globalAlpha = s.alpha; g.strokeStyle = '#8a6236'; g.lineWidth = 3.5; rr(x, y, w*2, h, 16); g.stroke();
-    g.fillStyle = '#8a6236'; for (let i = 0; i < 5; i++) { ell(x + 6 + i*(w*2 - 12)/4, s.y - 4, 3.5, 3.5); g.fill(); } g.restore();
-  }
+  if (s.net) netDrape(s, k, true);
   if (s.stun) { for (let i = 0; i < 3; i++) { const a = now*0.006 + i*2.1; star(s.x + Math.cos(a)*22, s.y - 172*k + Math.sin(a)*6, 6); } }
 }
 // ---------- le cogneur vu de face (loge) : sans arme, poings sur les hanches ----------
