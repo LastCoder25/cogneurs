@@ -131,14 +131,22 @@ function lootEquipG(b, it){ if (!gearOk(b, it)) return null; const k = lootSlot(
 // point d'entrée : le butin d'UN adversaire vaincu (foe) = 1 objet, ou 2 avec LT.two de chance ; chaque objet est tiré puis rangé. Renvoie la liste des enregistrements ([] si rien).
 // how : 'equip' | 'chest' | 'pend' | 'ev' | 'blocked'. Coffre ET file pleins : aucun tirage (donc rien de détruit), un seul enregistrement 'blocked'.
 let LOOTSUM = null; // pendant une série automatique (⚡ jetons, routine) : résumé pour le bilan
-const lootAutoOn = () => apRun || routineOn;
+const lootAutoOn = b => apRun || routineOn || !!(b && b.lauto); /* b.lauto : « tri automatique » choisi pour ce cogneur */
+/* objet nettement moins bon que ce que le cogneur porte déjà (le tri automatique le recycle ; jamais un objet de rareté épique ou plus, de panoplie, ou verrouillé) */
+function lootWorse(b, d){
+  if (d.t === 'v' || lootQ(d) >= 3 || lootLocked(d)) return false;
+  if (d.t === 'g') { const it = d.it; if (it.set || !gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !!cur && lootGv(b, it) <= lootGv(b, cur)*0.98; }
+  const e = d.e; return lootOwns(b, e.id) && !wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }); /* arme du même type déjà portée, d'une rareté au moins égale */
+}
 const lootCount = () => rnd() < LT.two ? 2 : 1;
 function lootGive(b, foe, n){
   const out = []; if (!b || !st.roster.includes(b)) return out;
   for (let i = 0, N = n || lootCount(); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
-    else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn());
+    else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
+      if (b.lauto && rec.how === 'equip' && rec.sw && rec.sw.old) { const od = lootBin(b).find(x => x.t === 'g' && x.it === rec.sw.old); if (od && !od.it.set && lootQ(od) < 3 && !lootLocked(od)) { const r0 = lootRecycle(b, [od]); if (r0.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r0.sh; LOOTSUM.set(b, R); } } } } /* tri automatique : la pièce remplacée est recyclée */
+      if (b.lauto && rec.how === 'chest' && lootWorse(b, d)) { const nm = lootNm(d), r = lootRecycle(b, [d]); if (r.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r.sh; LOOTSUM.set(b, R); } else toast(`♻️ ${nm} recyclé · +${r.sh} ✨`); continue; } }
       if (st.arc && rec.how === 'chest' && d.t !== 'v' && lootQ(d) === 0 && !lootLocked(d)) { lootRecycle(b, [d]); continue; } } // option du joueur (jamais par défaut) : les objets COMMUNS qui iraient au coffre sont recyclés tout de suite (éclats)
     if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; if (rec.how === 'ev') R[rec.ev.how === 'new' ? 'evn' : rec.ev.how === 'up' ? 'evu' : 'evs']++; else { if (rec.how !== 'blocked') R.n++; R[rec.how]++; } LOOTSUM.set(b, R); }
     out.push(rec); if (rec.how === 'blocked') break;
@@ -384,6 +392,7 @@ function lootOpen(b, back, o = {}){
       <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></details>
     ${N || P.length ? `<div class="row ltbt"><button type="button" class="go" id="lteq"${nBet ? '' : ' disabled'}>⚡ Équiper les meilleurs${nBet ? ' (' + nBet + ')' : ''}</button>${up ? `<button type="button" id="chup">⬆️ Meilleures armes (${up})</button>` : ''}</div>
       <div class="row ltbt chrcb"><button type="button" id="chrcf"${act && nFil ? '' : ' disabled'}>♻️ Recycler le filtre${act ? ' (' + nFil + ')' : ''}</button><button type="button" id="chrca"${nAll ? '' : ' disabled'}>♻️ Tout recycler (${nAll})</button></div>` : ''}
+    <div class="row ltbt"><button type="button" id="chauto" aria-pressed="${!!b.lauto}" title="Pour ${esc(b.name)} : équipe tout seul ce qui est mieux et recycle ce qui est moins bon (jamais les épiques et plus, les panoplies, ni les objets 🔒). Le reste va au coffre.">${b.lauto ? '✅' : '⬜'} 🤖 Tri automatique</button></div>
     <div class="row ltbt"><button type="button" id="charc" aria-pressed="${!!st.arc}" title="Les objets communs gagnés sont recyclés tout de suite en éclats (jamais les autres raretés)">${st.arc ? '✅' : '⬜'} Recyclage auto des communs</button></div>
     ${cf}
     ${page.length ? `<div class="chvw"><span class="small dim">Affichage</span><span class="chvs" role="group" aria-label="Affichage du coffre"><button type="button" data-chv="l" aria-pressed="${chCompact()}">☰ Liste</button><button type="button" data-chv="c" aria-pressed="${!chCompact()}">▦ Cartes</button></span></div>` : ''}
@@ -400,6 +409,7 @@ function lootOpen(b, back, o = {}){
   const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
   const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));
   { const fd = ovc.querySelector('details.chfb'); if (fd) fd.addEventListener('toggle', () => { CHS.fo = fd.open ? 1 : 0; }); }
+  { const au = ovc.querySelector('#chauto'); if (au) au.addEventListener('click', () => { b.lauto = b.lauto ? 0 : 1; save(); again(b.lauto ? 'Tri automatique activé : mieux = équipé, moins bon = recyclé' : 'Tri automatique coupé'); }); }
   { const ac = ovc.querySelector('#charc'); if (ac) ac.addEventListener('click', () => { st.arc = st.arc ? 0 : 1; again(st.arc ? 'Les communs seront recyclés automatiquement' : 'Recyclage automatique coupé'); }); }
   const f1 = ovc.querySelector('#chrcf'); if (f1) f1.addEventListener('click', () => { CHS.cf = 'filter'; again(); });
   const f2 = ovc.querySelector('#chrca'); if (f2) f2.addEventListener('click', () => { CHS.cf = 'all'; again(); });
