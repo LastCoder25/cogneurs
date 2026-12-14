@@ -302,7 +302,7 @@ const petFullFor = (b, o) => o.t === 'sk' && isPet(o.id) && st.roster.includes(b
 const OCAT = { arme:['🗡️', 'Arme', '#f0a63a'], sort:['✨', 'Sort', '#5ab4ff'], tech:['⚔️', 'Technique', '#ff7f5f'], passif:['🛡️', 'Passif', '#5fd68f'], pet:['🐾', 'Familier', '#3fd0c4'], boost:['💪', 'Booster', '#e6c04a'], ult:['🌟', 'Ultime', '#ff5f95'], evo:['🧬', 'Évolution', '#c77dff'], mast:['🎖️', 'Maîtrise', '#ffd66b'], up:['⬆️', 'Amélioration', '#8fb0d8'], stat:['📊', 'Statistique', '#b9b3c4'], gear:['🧥', 'Équipement', '#9fb6cf'] };
 function ocatOf(o){
   if (o.t === 'gear') return 'gear'; if (o.t === 'st' || o.t === 'st2') return 'stat'; if (o.t === 'grk') return 'mast';
-  if (o.t === 'qev' || o.t === 'pev' || o.t === 'tev') return 'evo'; if (o.t === 'wq' || o.t === 'sq' || o.t === 'pq' || o.t === 'pa' || o.t === 'up') return 'up';
+  if (o.t === 'qev' || o.t === 'pev' || o.t === 'tev' || o.t === 'wev') return 'evo'; if (o.t === 'wq' || o.t === 'sq' || o.t === 'pq' || o.t === 'pa' || o.t === 'up') return 'up';
   if (o.t === 'ult') return 'ult'; const v = o.id && SK[o.id]; if (!v) return 'stat';
   if (v.evo) return 'evo'; if (isPet(o.id)) return 'pet'; if (isWpn(o.id) || o.id === 'bouclier') return 'arme'; if (v.ult) return 'ult';
   return v.k === 'Sort' ? 'sort' : v.k === 'Technique' ? 'tech' : v.k === 'Passif' ? 'passif' : v.k === 'Booster' ? 'boost' : v.k === 'Animal' ? 'pet' : 'stat'; }
@@ -580,7 +580,7 @@ function levelFx(){
   const s = fs[0]; if (!s) return; sfx('level');
   burst(s.x, s.y - 80, 50, 'spark', 7, 4, { max:800 }); ring(s.x, GY, 150, '#f2b33d', 8, 600); banner('Niveau ' + me().lvl);
   hint.textContent = 'Niveau supérieur : choisis une carte';
-  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'wq' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' || o.t === 'qev' || o.t === 'grk' ? cardInfo(o).r : -1));
+  const top = Math.max(-1, ...(me().pending || []).map(o => o.t === 'sk' || o.t === 'up' || o.t === 'wq' || o.t === 'wev' || o.t === 'ult' || o.t === 'tev' || o.t === 'pev' || o.t === 'qev' || o.t === 'grk' ? cardInfo(o).r : -1));
   if (top >= 2) { sfx('rare');
     const R = RAR[top]; setTimeout(() => banner(top === 4 ? 'Carte légendaire !' : top === 3 ? 'Carte épique !' : 'Carte rare !', R.c), 700);
     screenFlash(R.c, top === 4 ? 0.55 : 0.3); shake(top === 4 ? 0.8 : 0.4);
