@@ -277,7 +277,7 @@ const blkFull = (b, id) => (isWpn(id) || wEv(id)) ? wFull(b, id) : !stepNext(has
 const blkEvo = (b, id) => hasPot(id) && !isWpn(id) && !wEv(id) ? blkN(potU(b, id)) >= 2 : blkFull(b, id); /* éligibilité d'un SORT à l'évolution : 2 blocs acquis suffisent (le sort continue ensuite de monter) ; armes, sorts sans blocs (temps, cri) et le reste : blkFull inchangé */
 const wTot = (b, id) => wEv(id) ? (wSrcLv(b, id) - 1) + lvOf(b, id) : lvOf(b, id); // niveaux cumulés de la source et de l'évolution
 const mxl = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
-const wxOf = (b, id) => (b && b.wx && b.wx[id]) || 0, wxNeed = (b, id) => (SK[id].two ? 28 : 40)*lvOf(b, id);
+const wxOf = (b, id) => (b && b.wx && b.wx[id]) || 0;
 // XP à l'usage : chaque coup d'arme, sort lancé ou coup paré par le bouclier fait avancer la barre de l'objet concerné
 const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'meteore', bomb:'bombe', tornado:'tornade', timestop:'temps', shout:'cri', net:'filet', shadow:'ombre', potion:'potion' };
 function usageOf(evs, b, side = 0, own = false){ // {id: nombre d'usages} d'après le déroulé du combat
@@ -399,7 +399,6 @@ const wReq = e => e && e.l ? Math.max(1, e.l - 2) : 0, // niveau requis = niveau
    wReqTag = (b, e) => { const n = wReq(e); return n > 1 && n >= b.lvl ? `<span class="wreq${b.lvl < n ? ' bad' : ''}">niv. ${n} requis</span>` : ''; };
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
 function wJetBar(r){ return ''; }
-function wJetBarOld(r){ return `<span class="wjet" title="Jet : ${wJet(r)} % — fait varier les dégâts de base de −8 % à +8 %"><i style="width:${wJet(r)}%;background:${wJetCol(r)}"></i></span>`; }
 
 function spellSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), RB = RAR[rarOf(root)], bank = wch(b).map((e, i) => ({ e, i }));
@@ -701,26 +700,6 @@ function equipOpen(b, key){
 }
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-eq]'); if (!t || busy) return; const b = me(); if (b) equipOpen(b, t.dataset.eq); });
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-loot]'); if (!t || busy) return; const b = (t.dataset.lb != null && st.roster[+t.dataset.lb]) || me(); if (b) lootOpen(b, () => { closeOv(); refresh(); }); });
-// butin du donjon des animaux : un nouveau familier, ou l'amélioration de l'un des siens
-function beteOffers(b, L, offers){
-  beteOffers0(b, L, offers);
-  if (petsOf(b).length < petCap(b) && rnd() < 0.25) { /* un 2e exemplaire d'un familier déjà possédé */ const have = k => b.sk.includes(k) || (b.kn || []).some(x => x.id === k), own = b.sk.concat((b.kn || []).map(x => x.id)).filter(k => isPet(k) && !SK[k].dup && SK[k + DUPW] && !have(k + DUPW));
-    if (own.length && offers.length > 1) offers[1] = { t:'sk', id:pick(own) + DUPW, lv:petStart(b) }; }
-  for (const o of offers) if (o && o.t === 'sk' && isPet(o.id) && o.q == null) o.q = wRoll(Math.min(4, rarOf(o.id)), 4);
-}
-function beteOffers0(b, L, offers){
-  const rc = raceOf(b), owned = new Set([...b.sk, ...(b.kn || []).map(x => x.id)]); let pool;
-  DUNOK = true; try { pool = Object.keys(SK).filter(id => isPet(id) && !owned.has(id) && (SK[id].dun ? dunOk(id) && SK[id].dunR === rc : okRace(rc, id))); } finally { DUNOK = false; }
-  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }, t = wr(DUNT[clamp(L, 1, DUNT.length) - 1].map((v, i) => v*(1 + 0.3*(st.roster.includes(b) ? domLv('rel') : 0)*i)));
-  const draw = ex => { const P = pool.filter(id => !ex.has(id)); for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = P.filter(id => rarOf(id) === u); if (C.length) { let q = rnd()*C.reduce((a, k) => a + (SK[k].w || 1), 0); for (const k of C) { q -= SK[k].w || 1; if (q <= 0) return k; } return C[0]; } } return P[0] || null; };
-  const ex = new Set(), a = draw(ex); if (a) { ex.add(a); offers[0] = { t:'sk', id:a, lv:petStart(b) }; }
-  { const n = petsOf(b).length; // cartes de meute : seulement avec 2 puis 3 familiers actifs, une seule fois chacune
-    if (n >= 3 && !b.sk.includes('syn3') && rnd() < 0.2) { offers[1] = { t:'sk', id:'syn3' }; return; }
-    if (n >= 2 && !b.sk.includes('syn2') && rnd() < 0.35) { offers[1] = { t:'sk', id:'syn2' }; return; } }
-  const up = petsOf(b).filter(id => lvOf(b, id) < MAXLV).map(id => ({ id, lv:lvOf(b, id) })).concat((b.kn || []).filter(x => x.lv < MAXLV).map(x => ({ id:x.id, lv:x.lv, st:1 })));
-  if (up.length && rnd() < 0.65) { const q = pick(up); offers[1] = { t:'up', id:q.id, from:q.lv, to:q.lv + 1 }; if (q.st) offers[1].st = 1; }
-  else { const c = draw(ex); if (c) offers[1] = { t:'sk', id:c, lv:petStart(b) }; }
-}
 const PSHIFT = { on:1 }; // la rareté de l'exemplaire (carte de rareté) décale la ligne de rareté du tableau PSH : un chien rare a la part d'un animal épique
 const petShare = (f, e, id, L) => { const r = clamp(rarOf(id) + (PSHIFT.on && pqOf(f, id) >= 0 ? pqOf(f, id) - 1 : 0), 0, 4), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3))
   const np = petsOf(f).length, sy = (f.sk.includes('syn2') && np >= 2 ? 1 + 0.12*(np - 1) : 1)*(f.sk.includes('syn3') && np >= 3 ? 1.25 : 1); const lg = Math.max(0, (f.lvl || 1) - 30); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb*sy*(1 + 0.02*lg)), d:(3 + petAtw(f, e)*1.2)*PSH.d[r]*m*ro.d*pm.d*cb*sy*(1 + 0.04*lg), ph:+(PSH.h[r]*m*ro.h*pm.h*cb*sy*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*sy*100).toFixed(1) }; };

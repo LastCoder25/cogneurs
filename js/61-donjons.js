@@ -109,17 +109,6 @@ function curBox(b, rep){
 }
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
-// Donjon des équipements : le coffre propose deux pièces (rareté selon le niveau du donjon, niveau du cogneur) ; on en garde une, qui rejoint le coffre du cogneur
-function gearChest(b, dk, L){
-  const wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
-  const mk = () => gearMake(b, Math.max(1, b.lvl), rnd() < 0.05 + 0.03*L ? GSET : Math.min(4, wr(DUNT[L - 1]) + (rnd() < 0.25 ? 1 : 0)));
-  const offers = [mk(), mk()];
-  return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> pièce pour <strong>${esc(b.name)}</strong>, ou aucune. Elle rejoint le coffre de ${esc(b.name)} (équipe-la depuis la fiche ou le coffre).</p><div class="lvx">${offers.map((it, i) => `<div class="box" style="margin:8px 0">${gearHtml(it)}<div style="margin-top:6px"><button type="button" data-gc="${i}">Prendre</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="gcnone">Ne rien prendre</button></div>`, {});
-    ovc.querySelectorAll('[data-gc]').forEach(el => el.addEventListener('click', () => { const it = offers[+el.dataset.gc]; lootPlace(b, { t:'g', it }, true); fhAdd(b, { k:'t', t:'Coffre : ' + gearName(it), l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res({ t:'gear', it }); }));
-    ovc.querySelector('#gcnone').addEventListener('click', () => { save(); closeOv(); res(null); });
-  });
-}
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
