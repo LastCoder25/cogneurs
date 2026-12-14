@@ -44,8 +44,8 @@ function dunDraw(b, dk, L, taken){
       const lv = 1;
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
-    const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : dk.k === 'bete' ? b.sk.some(isPet) : true;
-    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst && hasC : !SK[id].bst || hasC) && !(SK[id].bst && ['gs', 'gb'].includes(SK[id].bst.t) && !gearSets(b).length)), t = wr(sh(DUNT[L - 1]));
+    const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
+    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }

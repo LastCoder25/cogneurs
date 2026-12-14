@@ -20,13 +20,12 @@ function blocked(b, id){
   if (!okRace(raceOf(b), id)) return true;
   if (isPet(id) && !DUNOK && MKC) return true; // pas de familier de départ pour tes cogneurs (ils viennent des récompenses de niveau)
   if (v.syn) return true; // cartes de meute : jamais proposées pour l'instant
-  if ((v.alias || id) === 'maitre' && !weaponsOf(b).length && !(b.ar && b.ar.length)) return true; /* « Fine lame » ne sert à rien sans arme : jamais proposée à un cogneur qui n'en porte (ni n'en garde) aucune */
+  if (id === 'maitre' && !weaponsOf(b).length && !(b.ar && b.ar.length)) return true; /* « Fine lame » ne sert à rien sans arme : jamais proposée à un cogneur qui n'en porte (ni n'en garde) aucune */
   if (WT[id] && !wtHas(b, id)) return true; // technique d'arme : seulement si le cogneur porte une arme de la famille (l'humain d'abord : les autres races ne les tirent pas)
   if (v.alias && b.sk.includes(v.alias)) return true;
   if (v.alias && b.sk.some(k => SK[k] && SK[k].alias === v.alias)) return true; // deux passifs au même effet (même nom) ne se cumulent pas : une seule carte, la rareté suit le butin
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
-  if (v.alias === 'bouclier' && (!hasHands(b) || handsUsed(b) + 1 > 2)) return true; /* Garde : il faut une main libre */
   if (hasHands(b) && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
   if (v.need && !b.sk.includes(v.need)) return true;
   if (BOOST.includes(id)) {
