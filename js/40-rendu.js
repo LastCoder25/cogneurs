@@ -381,9 +381,14 @@ const RWDRAW = {
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
 };
 const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'marteau', 'fouet', 'hallebarde', 'trident', 'fleau', 'shuriken', 'boomerang', 'poele', 'poireau']);
-const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
+const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^massue/i, 'gourdin'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
 const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
-function drawWeapon(id, col){
+function drawWeapon(id, col){ /* marteaux et massues à deux mains : dessin agrandi, tenu à la base du manche */
+  const v = SK[id], art = v && v.two ? (ART0.has(id) || RWDRAW[id] ? id : artOf(id)) : '';
+  if (art !== 'marteau' && art !== 'gourdin') { drawWeapon0(id, col); return; }
+  g.save(); g.translate(0, 18); g.scale(1.3, 1.3); g.translate(0, -18); drawWeapon0(id, col); g.restore();
+}
+function drawWeapon0(id, col){
   g.lineWidth = 2.5;
   if (!RWDRAW[id] && !ART0.has(id) && SK[id]) id = artOf(id);
   if (RWDRAW[id]) { RWDRAW[id](col); return; }

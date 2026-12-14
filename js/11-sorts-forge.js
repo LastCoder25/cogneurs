@@ -342,7 +342,7 @@ const WEVO = [
   { id:'v_w_guerre', evo:'baton', n:'Bâton de guerre', rar:2, dmg:14, tempo:1.15, parry:0.08, stun:0.12, two:true, prof:'lourd', ico:'🥢' },
   { id:'v_w_bo', evo:'baton', n:'Bō long', rar:1, dmg:21, tempo:1.0, reach:true, acc:0.1, two:true, prof:'dist', ico:'🥢' },
   { id:'v_w_jo', evo:'baton', n:'Jō', rar:1, dmg:6, tempo:0.65, crit:0.06, prof:'vif', ico:'🥢' },
-  { id:'v_w_massue', evo:'gourdin', n:'Massue', rar:2, dmg:20, tempo:1.35, stun:0.18, prof:'lourd', ico:'🔨' },
+  { id:'v_w_massue', evo:'gourdin', n:'Massue', rar:2, dmg:15, tempo:1.35, stun:0.2, two:true, prof:'lourd', ico:'🔨' },
   { id:'v_w_matraque', evo:'gourdin', n:'Matraque cloutée', rar:2, dmg:18, tempo:1.0, stun:0.1, crit:0.06, prof:'lourd', ico:'🔨' },
   { id:'v_w_masse', evo:'gourdin', n:'Masse d’armes', rar:2, dmg:14, tempo:1.05, parry:0.12, stun:0.06, prof:'garde', ico:'🔨' },
   { id:'v_w_cassetete', evo:'gourdin', n:'Casse-tête', rar:1, dmg:6, tempo:0.75, crit:0.1, prof:'vif', ico:'🔨' },

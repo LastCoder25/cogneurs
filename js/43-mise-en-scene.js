@@ -47,6 +47,7 @@ function outcome(A, D, h, e){
     SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : aw ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
     D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
     impact(D, dir, h.dmg, h.crit);
+    if (!D.isPet && !['robot', 'squelette', 'golem'].includes(D.f && D.f.look && D.f.look.race) && h.dmg > 0) burst(D.x - dir*8, chest(D), h.crit ? 12 : 6, 'blood', 4, 3, { ang:dir > 0 ? 0 : Math.PI, spread:2, g:0.12, max:520, up:0.6 }); /* un peu de sang à l'impact (pas sur esquive ni parade : ce code ne tourne que sur un coup au but) */
     if (aw === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
     if (aw === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
     if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
