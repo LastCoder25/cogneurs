@@ -302,7 +302,7 @@ function simulate(A, B){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, n2 = tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n, m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : 0.55;
+      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, n2 = tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n, m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : 0.55*rarRel(a.f, 'rafale');
         for (let i = 0; i < n2 && d.hp > 0; i++) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale', sureFx:!!(tr && tr.f === 'salve' && i === n2 - 1) }));
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ k:'melee', a:a.i, w, hits, fast:true });

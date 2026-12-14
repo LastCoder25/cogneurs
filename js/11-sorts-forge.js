@@ -193,11 +193,13 @@ const PASSK = { pierre:'red', cri:'red', rage:'plus', maitre:'plus', brise:'plus
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
-const SQS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', 'temps', 'cri', 'bond', 'chaparde']);
+const SQS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', 'temps', 'cri', 'bond', 'chaparde', 'rafale', ...Object.keys(WT)]); /* les techniques d'arme ont aussi une rareté par exemplaire */
 const sqOf = (b, id) => { const q = b && b.sq && b.sq[id]; return q != null ? q : rarOf(id); };
 /* Rareté du sort D'ORIGINE d'une évolution (conservée en mémoire quand le sort évolue : b.ssrc[sortOrigine]) : une évolution ne peut pas dépasser cette rareté. Absent (anciennes sauvegardes) = rareté actuelle de l'évolution. */
 const srcQ = (b, id) => { const e = SK[id] && SK[id].evo; return b && b.ssrc && e && b.ssrc[e] != null ? b.ssrc[e] : sqOf(b, id); };
 const rdOf = (b, id) => b && (SQS.has(id) || sEv(id)) ? sqOf(b, id) : rarOf(id); /* rareté à afficher */
+/* Rafale : la rareté joue relativement à la rareté d'origine de la carte (elle n'avait aucun effet de rareté avant : rien ne change sans rareté tirée) */
+const rarRel = (f, id) => PQM[Math.min(4, Math.max(0, sqOf(f, id)))]/PQM[Math.min(4, Math.max(0, rarOf(id)))];
 const rarMq = (b, id) => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, sqOf(b, id)))];
 const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id || (SK[k] && SK[k].alias === id)) if (best == null || sqOf(b, k) > sqOf(b, best)) best = k; return rarMq(b, best || id); };
 const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarMb(b, id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + 0.12*mqM(b, id)*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id) || rSp(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarMq(b, id) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction
