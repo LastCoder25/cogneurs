@@ -290,9 +290,24 @@ function jureFor(b){
   return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
 }
 // « Qui envoyer ? » : le style de l'adversaire et ce qui change par rapport à ton cogneur
-function foeKind(r){ /* style = ce qui fait sa force : la statistique dominante (le nombre de cartes ne départage plus à haut niveau : tous ont 2 armes, 3 familiers et des sorts en nombre) */
-  const E = eff(r), t = [['⚔️ Guerrier', E.str || 0], ['🔮 Mage', E.mag || 0], ['🗡️ Vif', ((E.agi || 0) + (E.spd || 0))/2]].sort((x, y) => y[1] - x[1]);
-  return t[0][0];
+/* Style = ce qui pèse le plus dans ses dégâts, mesuré par simulation (5 combats contre les rivaux de référence, mêmes dés) : armes, familiers ou sorts (magie + brûlure/poison/réactions).
+   Le nombre de cartes ne départage plus à haut niveau. Seuils calés pour que les 4 styles existent à chaque niveau ; aucun ne dépasse son seuil → « Équilibré ». */
+const STYC = new WeakMap(), STYS = [['⚔️ Guerrier', 0.66], ['🐾 Dresseur', 0.2], ['🔮 Mage', 0.4]];
+function dmgShares(r){
+  let ph = 0, pt = 0, mg = 0; const orig = Math.random;
+  try { for (let i = 0; i < 5; i++) { Math.random = seeded(hash('sty' + i)); for (const e of simulate(r, refRival(i, r.lvl))) { const n = e.dmg;
+    if (e.k === 'melee' || e.k === 'smash' || e.k === 'shadow' || e.k === 'steal') { if (e.a === 0) for (const h of (e.hits || (e.h ? [e.h] : []))) ph += (h && h.dmg) || 0; }
+    else if (e.k === 'pet') { if (e.a === 0 && e.h) pt += e.h.dmg || 0; }
+    else if (e.k === 'burn' || e.k === 'tox') { if (e.t === 1) mg += n || 0; }
+    else if (e.k === 'react') { if (e.by === 0) mg += n || 0; }
+    else if (typeof n === 'number' && e.a === 0) mg += n; } } }
+  finally { Math.random = orig; }
+  const T = ph + pt + mg || 1; return [ph/T, pt/T, mg/T];
+}
+function foeKind(r){
+  let k = STYC.get(r);
+  if (!k) { let q = [0, 0, 0]; try { q = dmgShares(r).map((x, j) => x/STYS[j][1]); } catch (e) { q = [1, 0, 0]; } const mx = Math.max(...q); k = mx < 1 ? '⚖️ Équilibré' : STYS[q.indexOf(mx)][0]; STYC.set(r, k); }
+  return k;
 }
 // stats d'un adversaire d'un coup d'œil : rouge = plus fort que ton cogneur, vert = plus faible
 function statLine(r, b){
