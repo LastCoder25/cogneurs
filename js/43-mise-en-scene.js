@@ -381,10 +381,11 @@ async function play(e){
     await tween(A, { arm:-1.2 }, 140); await wait(180);
     await strike(A, D, e.h, false, e, e.w, 0);
     if (e.t && D.hp > 0) { // la même arme est lancée : elle vole, frappe, puis disparaît (elle revient à son propriétaire)
-      await wait(120); text(A.x, chest(A) - 140, 'Et on la lui renvoie !', '#ffd36b', 20, 1000); sfx('throw');
-      await tween(A, { arm:-2.2, lean:-0.2 }, 170); await tween(A, { arm:1.3, lean:0.2 }, 90, 'in');
+      await wait(120); await runTo(A, home, true); /* il retourne à sa place avant de lancer : le jet se voit de loin */
+      text(A.x, chest(A) - 140, 'Et on la lui renvoie !', '#ffd36b', 20, 1000); sfx('throw');
+      await tween(A, { arm:-2.4, lean:-0.25 }, 260); await wait(90); await tween(A, { arm:1.3, lean:0.2 }, 100, 'in');
       const hd = handOf(A), p = { kind:'wpn', w:e.w, x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p); A.weapon = null;
-      await tween(p, { x:D.x - A.dir*10, y:chest(D) }, 300, 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
+      await tween(p, { x:D.x - A.dir*10, y:chest(D) }, Math.max(520, Math.abs(D.x - hd.x)*1.6), 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
       CURW = e.w; outcome(A, D, e.t, e); burst(D.x, chest(D), 14, 'spark', 5, 3, { max:300 }); ring(D.x, chest(D), 60, '#e0b27a', 5, 300);
       await tween(A, { arm:0.35, lean:0 }, 200);
       if (D.hp > 0) text(D.x, chest(D) - 130, 'Sans arme un tour !', '#e0b27a', 18, 1100);

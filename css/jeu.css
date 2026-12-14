@@ -1492,3 +1492,14 @@ details.chfb>summary::after{content:"▾";color:var(--gold);font-size:18px;trans
 details.chfb[open]>summary::after{transform:rotate(180deg)}
 details.chfb>summary>.dim{margin-left:auto}
 details.chfb[open]>summary{margin-bottom:8px}
+
+/* bandeau « sans égratignure » du bilan de combat */
+.perfb{display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,214,102,.55);background:linear-gradient(100deg,rgba(255,200,64,.22),rgba(255,160,40,.1));box-shadow:0 0 14px rgba(255,200,64,.22),inset 0 1px 0 rgba(255,255,255,.12);animation:perfpop .5s ease-out both}
+.perfb .perfi{font-size:22px;filter:drop-shadow(0 0 6px rgba(255,214,102,.8))}
+.perfb .perft{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.perfb .perft b{color:var(--gold,#ffd666);font-size:14px;font-weight:900}
+.perfb .perft small{color:var(--dim,#b8b2c8);font-size:12px}
+.perfb .perfx{display:flex;flex-direction:column;align-items:center;line-height:1;color:#1b1324;background:linear-gradient(180deg,#ffe28a,#f2b33d);border-radius:10px;padding:5px 9px;font-weight:900;font-size:18px}
+.perfb .perfx small{font-size:10.5px;font-weight:800;margin-top:2px}
+@keyframes perfpop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.perfb{animation:none}}
