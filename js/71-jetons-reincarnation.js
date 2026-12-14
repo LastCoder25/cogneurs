@@ -645,6 +645,9 @@ async function chooseOffer(i){
     if (!out || !b.pending) return;
     if (out === '#store') petPut = 'new'; else petStash(b, out);
   }
+  if (!extra && hasHands(b) && o.t === 'sk' && handsOf(o.id) && !o.rep && !o.store && handsUsed(b) + handsOf(o.id) > 2) { /* mains pleines au moment du choix (butin équipé entre-temps) : l'arme la plus faible part au râtelier */
+    const need = handsOf(o.id), w = weaponsEq(b).filter(k => k !== 'bouclier' && handsUsed(b) - handsOf(k) + need <= 2).sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0];
+    if (w) { extra = w; toast(`🗃️ ${SK[w].n} passe au râtelier (mains pleines).`); } }
   if (extra) wStash(b, extra);
   const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
   apply(b, o); if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:cardInfo(o).n, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
