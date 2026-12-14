@@ -501,7 +501,7 @@ function levelChoices(b, n = 2, dep = 0){
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
     if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
-  if (rc === 'humain') { /* rareté par exemplaire des sorts et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
+  { /* rareté par exemplaire des sorts (toutes les races : les sorts et techniques communs à plusieurs races ont la même courbe) et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
     for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = wRoll(0);
     /* candidats : sort actif (rareté libre) ; évolution maxée (jusqu'à la rareté du sort d'origine) ; sort d'ORIGINE d'une évolution (mémorisé : il monte pour permettre ensuite une évolution plus rare) */
     const cand = []; for (const k of b.sk) { if (SQS.has(k) && sqOf(b, k) < 4) cand.push({ id:k, cur:sqOf(b, k), cap:4 }); else if (sEv(k)) { if (blkFull(b, k) && sqOf(b, k) < srcQ(b, k)) cand.push({ id:k, cur:sqOf(b, k), cap:srcQ(b, k) }); if (srcQ(b, k) < 4) cand.push({ id:SK[k].evo, ev:k, dorm:true, cur:srcQ(b, k), cap:4 }); } }
