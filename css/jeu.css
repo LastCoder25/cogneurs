@@ -1533,3 +1533,6 @@ div.offer .ob{padding-left:18px}
 .offer .opill .n{text-align:center}
 .offer .opill .ot{flex:1 1 0}
 .offer .opill .ot{padding:7px 10px 7px 26px}
+
+/* nom : une ligne si possible, deux au pire, jamais tronqué */
+.offer .opill .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:clip;text-wrap:balance;line-height:1.12;overflow-wrap:anywhere}
