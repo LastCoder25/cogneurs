@@ -165,7 +165,7 @@ function lootVerdictKind(b, d){
 function lootVerdict(b, d, dl, id){
   let k = null; try { k = lootVerdictKind(b, d); } catch (_) { k = null; }
   if (!k) return '';
-  const ia = id ? ` id="${id}"` : '', num = dl ? `<small>⚡ ${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>` : '', tip = dl != null ? ` title="${esc(pwTip(dl, powerShown(b)))}"` : '';
+  const ia = id ? ` id="${id}"` : '', num = dl && Math.abs(dl) > LVQ ? `<small>⚡ ${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>` : '' /* sous le bruit de mesure (±2) : pas de chiffre, il contredirait « Équivalent » */, tip = dl != null ? ` title="${esc(pwTip(dl, powerShown(b)))}"` : '';
   if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel emplacement${num ? ' ' + num : ''}</span>`;
   if (dl == null) return id ? `<span class="ltb"${ia} hidden></span>` : '';
   const c = Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn';
@@ -229,7 +229,7 @@ function lcBody(x, pw){
   const b = x.b, d = x.d, eq = x.how === 'equip', ei = lootEqInfo(b, d), lock = b.lvl < lootReq(d), nm = esc(lootNm(d)), canBack = eq && d.t === 'g' && x.sw;
   const chips = d.t === 'g' ? gearChips(d.it, eq ? null : (b.gear || {})[lootSlot(b, d.it)], 0, b) : lootStatChips(b, d);
   return `<span class="small dim ltso">${eq ? (x.sw && x.sw.old ? 'L’ancienne pièce est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
-    ${eq ? (canBack ? `<div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lcch back" data-lca="ch:${x.lc}">↩ Remettre au coffre</button></div>` : '') : `<div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="false"${ei.can ? '' : ' disabled'}${!ei.can ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="true">${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`}</div>`;
+    ${eq ? (canBack ? `<div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lcch back" data-lca="ch:${x.lc}">↩ Remettre au coffre</button></div>` : '') : `<div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="false"${ei.can ? '' : ' disabled'}${!ei.can ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="true">${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`}`;
 }
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
