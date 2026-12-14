@@ -139,8 +139,9 @@ function dunAllPlan(cfg, exact){
     for (let L = Math.min(cfg.max, DUNN(dk), dunMax(dk, x)); L >= 1; L--) if (dunOkL(dk, x, L) && pwOk(dk, x, L)) { plan.push({ dk, i, L }); break; } });
   return plan;
 }
+const DUNALL_ON = false; /* « Tous les donjons » masqué pour le moment : passer à true pour le réafficher */
 function dunAllHtml(){
-  if (!unl('donjons')) return '';
+  if (!unl('donjons') || !DUNALL_ON) return '';
   const c = dunAllCfg(), n = dunAllPlan(c).length, opt = (arr, v, f) => arr.map(a => `<option value="${a}"${a === v ? ' selected' : ''}>${f(a)}</option>`).join('');
   return `<div class="box dunall"><b>⚡ Tous les donjons</b><p class="small dim" style="margin:2px 0 6px">Joue d’un coup les donjons disponibles de tous tes cogneurs, chacun au plus haut niveau qui respecte tes réglages. Tu gardes le choix des cartes de chaque coffre.</p>
     <div class="row"><label class="small">Niveau de donjon max <select id="dalmax">${opt([1, 2, 3, 4, 5, 6, 7, 8], c.max, v => v === 8 ? '8 (le plus haut)' : v)}</select></label>
