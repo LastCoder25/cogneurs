@@ -107,7 +107,7 @@ function starScan(root, b){
   const slotsOf = d => { if (d.t === 'g') return Object.keys(GSLOT).filter(k => gtype(k) === d.it.s).map(k => 'g:' + k); const hi = weaponsEq(b), two = hi.find(k => handsOf(k) === 2), hs = handSlots(b), e = d.e, out = [];
     if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) { if (two && wRoot(two) === wRoot(e.id)) out.push('h:0'); else hs.forEach((k, i) => { if (k && wRoot(k) === wRoot(e.id)) out.push('h:' + i); }); } else { if (two) return out; hs.forEach((k, i) => { if (!k) out.push('h:' + i); }); } return out; };
   const step = () => { if (tok !== starTok) return; const d0 = todo.shift(); if (!d0) { STARC.set(b, keys); return; } const d = d0.d;
-    try { if (lootDelta(b, d) > 0) { for (const k of slotsOf(d)) { keys.add(k); set(`.mqs[data-eq="${k}"]`, true); } for (const el of root.querySelectorAll('.lcd[data-lc]')) { const x = LCM.get(+el.dataset.lc); if (x && x.d === d) set('.lcd[data-lc="' + el.dataset.lc + '"]', true); } } } catch (_) {}
+    try { if (lootDelta(b, d) > LVQ) { for (const k of slotsOf(d)) { keys.add(k); set(`.mqs[data-eq="${k}"]`, true); } for (const el of root.querySelectorAll('.lcd[data-lc]')) { const x = LCM.get(+el.dataset.lc); if (x && x.d === d) set('.lcd[data-lc="' + el.dataset.lc + '"]', true); } } } catch (_) {}
     setTimeout(step, 30); };
   setTimeout(step, 400);
 }
@@ -413,6 +413,7 @@ function lootOpen(b, back, o = {}){
   { const ac = ovc.querySelector('#charc'); if (ac) ac.addEventListener('click', () => { st.arc = st.arc ? 0 : 1; again(st.arc ? 'Les communs seront recyclés automatiquement' : 'Recyclage automatique coupé'); }); }
   const f1 = ovc.querySelector('#chrcf'); if (f1) f1.addEventListener('click', () => { CHS.cf = 'filter'; again(); });
   const f2 = ovc.querySelector('#chrca'); if (f2) f2.addEventListener('click', () => { CHS.cf = 'all'; again(); });
+  if (CHS.cf) setTimeout(() => { const c = ovc.querySelector('.chcf'); if (c) { c.scrollIntoView({ block:'center' }); const nb = ovc.querySelector('#chcfno'); if (nb) nb.focus({ preventScroll:true }); } }, 60); /* QA-1 : la confirmation s'ouvrait hors écran */
   const no = ovc.querySelector('#chcfno'); if (no) no.addEventListener('click', () => { CHS.cf = null; again(); });
   const go = ovc.querySelector('#chcfgo'); if (go) go.addEventListener('click', () => { const r = lootRecycle(b, cfDs); CHS.cf = null; again(`♻️ ${r.n} objet${r.n > 1 ? 's' : ''} recyclé${r.n > 1 ? 's' : ''} · +${r.sh} ✨ éclats de forge`); });
   ovc.querySelectorAll('[data-lq]').forEach(bt => bt.addEventListener('click', () => { const [a, k] = bt.dataset.lq.split(':');

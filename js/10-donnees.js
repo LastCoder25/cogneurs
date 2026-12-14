@@ -1,3 +1,4 @@
+const de = n => /^[aeiouyhàâäéèêëîïôöùûüœæ]/i.test(String(n || '')) ? 'd’' : 'de '; /* élision : « d’Octoon », « de Ruka » */
 // ================== DONNÉES ==================
 // Rareté : chaque récompense a un poids (w), équilibrage propre au jeu. Plus il est petit, plus elle est rare.
 const RAR = [
@@ -74,8 +75,8 @@ const SK = {
   poele:   { n:'Cloche de vache', k:'Arme', w:0.5, c:'#e8c35a', dmg:5, tempo:1.1, stun:0.3, d:'30 % de chance d’étourdir. DONG.' },
   poireau: { n:'Poulet en caoutchouc', k:'Arme', w:0.5, c:'#ffd84a', dmg:2, tempo:0.8, crit:0.4, d:'+40 % de critiques. COUIC !' },
   // Animaux
-  chat:    { n:'Chat', k:'Animal', w:32, c:'#e0a050', pet:{ hp:8, dmg:2, agi:9, spd:7 }, d:'Un chat de gouttière, vif et griffu (8 PV).' },
-  biche:   { n:'Biche', k:'Animal', w:3, c:'#c79a63', pet:{ hp:16, dmg:2, agi:7, spd:5 }, d:'Une biche gracieuse qui veille sur toi (16 PV).' },
+  chat:    { n:'Chat', k:'Animal', w:32, c:'#e0a050', pet:{ hp:8, dmg:2, agi:9, spd:7 }, d:'Un chat de gouttière, vif et griffu.' },
+  biche:   { n:'Biche', k:'Animal', w:3, c:'#c79a63', pet:{ hp:16, dmg:2, agi:7, spd:5 }, d:'Une biche gracieuse qui veille sur toi.' },
   u_titan:   { n:'Frappe du titan', k:'Ultime', ult:true, w:3, c:'#ffb36b', d:'Un coup colossal : il ne peut être ni esquivé ni paré, et il est toujours critique, étourdit souvent.' },
   u_tempete: { n:'Tempête d’armes', k:'Ultime', ult:true, w:3, c:'#9fd8ff', d:'5 coups enchaînés à toute vitesse.' },
   u_jugement:{ n:'Éclair du jugement', k:'Ultime', ult:true, w:1.2, c:'#ffe66b', d:'Un éclair dévastateur qui étourdit l’adversaire.' },
@@ -88,12 +89,12 @@ const SK = {
   u_zero:    { n:'Zéro absolu', k:'Ultime', ult:true, w:1.2, c:'#7fd3ff', d:'Dégâts de givre : l’adversaire est gelé (et figé plus longtemps aux niveaux supérieurs).' },
   u_fureur:  { n:'Fureur sanguinaire', k:'Ultime', ult:true, w:3, c:'#ff5a5a', d:'6 tours : dégâts +60 % et 30 % de vol de vie.' },
   u_sang:    { n:'Marée de sang', k:'Ultime', ult:true, w:0.4, c:'#d4304a', d:'Un coup immense qui te rend toute la vie qu’il inflige.' },
-  chien:   { n:'Chien', k:'Animal', w:18, c:'#d79a5a', pet:{ hp:14, dmg:3, agi:5, spd:5 }, d:'Un chien fidèle qui mord tes adversaires (14 PV).' },
-  chien2:  { n:'Bouc', k:'Animal', w:9, c:'#d7c9a5', pet:{ hp:22, dmg:4, agi:3, spd:4 }, d:'Un bouc têtu qui charge à coups de cornes (22 PV).' },
-  chien3:  { n:'Renard', k:'Animal', w:4, c:'#e08a3c', pet:{ hp:12, dmg:4, agi:11, spd:8 }, d:'Un renard rusé, très dur à toucher (12 PV).' },
-  panthere:{ n:'Loup', k:'Animal', w:1.2, c:'#9aa3ad', pet:{ hp:24, dmg:6, agi:8, spd:7 }, d:'Un loup rapide et mordant (24 PV).' },
-  ours:    { n:'Sanglier', k:'Animal', w:1, c:'#8a5a3c', pet:{ hp:46, dmg:8, agi:2, spd:3 }, d:'Un sanglier massif qui encaisse et renverse (46 PV).' },
-  grizzly: { n:'Ours', k:'Animal', w:0.4, c:'#6b4a32', pet:{ hp:80, dmg:12, agi:2, spd:3 }, d:'Un ours énorme : il encaisse tout et frappe comme un mur (80 PV).' },
+  chien:   { n:'Chien', k:'Animal', w:18, c:'#d79a5a', pet:{ hp:14, dmg:3, agi:5, spd:5 }, d:'Un chien fidèle qui mord tes adversaires.' },
+  chien2:  { n:'Bouc', k:'Animal', w:9, c:'#d7c9a5', pet:{ hp:22, dmg:4, agi:3, spd:4 }, d:'Un bouc têtu qui charge à coups de cornes.' },
+  chien3:  { n:'Renard', k:'Animal', w:4, c:'#e08a3c', pet:{ hp:12, dmg:4, agi:11, spd:8 }, d:'Un renard rusé, très dur à toucher.' },
+  panthere:{ n:'Loup', k:'Animal', w:1.2, c:'#9aa3ad', pet:{ hp:24, dmg:6, agi:8, spd:7 }, d:'Un loup rapide et mordant.' },
+  ours:    { n:'Sanglier', k:'Animal', w:1, c:'#8a5a3c', pet:{ hp:46, dmg:8, agi:2, spd:3 }, d:'Un sanglier massif qui encaisse et renverse.' },
+  grizzly: { n:'Ours', k:'Animal', w:0.4, c:'#6b4a32', pet:{ hp:80, dmg:12, agi:2, spd:3 }, d:'Un ours énorme : il encaisse tout et frappe comme un mur.' },
 };
 Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont pas des compétences
 // ---------- Techniques d'arme (humain) : une famille de techniques par type d'arme ----------
@@ -610,7 +611,7 @@ function gearOpen(b, slot){
   const cmp = it => { const a = sum(cur), c = sum(it), ks = [...new Set([...Object.keys(a), ...Object.keys(c)])]; return ks.map(k => { const d = (c[k] || 0) - (a[k] || 0); return `<span class="small" style="color:${d > 0 ? '#7dff9a' : d < 0 ? '#ff8a8a' : 'inherit'}">${GKEY[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join(' · '); };
   openOv(`<div class="row hpg"><button type="button" id="eqclose">← Retour</button><h2 id="ovt" style="margin:0">${GSLOT[slot][1]} ${gtName(gtype(slot), raceOf(b))}${/\d$/.test(slot) ? ' ' + slot.slice(-1) : ''}</h2></div>
     <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">${cur ? 'Équipé' : 'Vide'}</h3>${cur ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><div class="gpc">${gearHead(cur)}${gearChips(cur, null, 1, b)}</div><button type="button" id="equn">Ranger au coffre</button></div>` : ''}</div>
-    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre de ${esc(b.name)} <span class="dim small">${lootN(b)} / ${LOOTCAP}</span></h3><p class="small dim" style="margin:0 0 6px">Pièces perdues à la réincarnation.</p>${pool.map((x, j) => `<div class="gpc" style="margin:8px 0">${gearHead(x)}${gearOk(b, x) ? `${gearChips(x, cur, 1, b)}<div class="row" style="gap:8px;align-items:center;margin-top:4px">${gearPd(b, slot, x)} <button type="button" data-geq="${j}">${cur ? 'Échanger' : 'Équiper'}</button></div>` : `${gearChips(x, null, 1, b)}<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type.</p>'}</div>`);
+    <div class="box" style="margin-top:10px"><h3 style="margin:0 0 4px">Coffre ${de(b.name)}${esc(b.name)} <span class="dim small">${lootN(b)} / ${LOOTCAP}</span></h3><p class="small dim" style="margin:0 0 6px">Pièces perdues à la réincarnation.</p>${pool.map((x, j) => `<div class="gpc" style="margin:8px 0">${gearHead(x)}${gearOk(b, x) ? `${gearChips(x, cur, 1, b)}<div class="row" style="gap:8px;align-items:center;margin-top:4px">${gearPd(b, slot, x)} <button type="button" data-geq="${j}">${cur ? 'Échanger' : 'Équiper'}</button></div>` : `${gearChips(x, null, 1, b)}<span class="small dim">🔒 niveau ${x.set ? GSETS[x.set].lv : Math.max(1, x.l - 2)} requis</span>`}</div>`).join('') || '<p class="small dim" style="margin:0">Aucune pièce de ce type.</p>'}</div>`);
   ovc.querySelector('#eqclose').addEventListener('click', () => closeOv());
   const done = () => { save(); closeOv(); refresh(); };
   const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { lootPlace(b, { t:'g', it:cur }, true); delete b.gear[slot]; if (!Object.keys(b.gear).length) delete b.gear; done(); });

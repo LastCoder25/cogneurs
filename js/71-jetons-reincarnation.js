@@ -63,7 +63,7 @@ function apBilan(){
   const left = st.roster.reduce((n, x) => n + Math.max(0, x.fights | 0), 0); // jetons encore en poche (y compris ceux des cogneurs qui attendent leur carte)
   const ltR = LOOTSUM ? [...LOOTSUM.values()].reduce((a, R) => { for (const q in R) a[q] = (a[q] || 0) + R[q]; return a; }, {}) : {}, ltB = st.roster.map((x, i) => [x, i]).filter(([x]) => lootNP(x) > 0 || lootWarn(x));
   const fullB = st.roster.filter(x => !lootCanTake(x)), fullH = fullB.length ? `<p class="small lfullb" role="status">⛔ <b>Coffre plein</b> (${fullB.map(x => esc(x.name)).join(', ')}) : les prochains butins ne tombent plus.</p>` : '';
-  const ltH = (ltR.n || ltR.rc || ltR.blocked || ltR.evn || ltR.evu || ltB.length) ? `<div class="box ltbil"><p class="small" style="margin:0 0 ${ltB.length ? 6 : 0}px"><b>📦 Butin</b>${ltR.n ? ` : ${ltR.n} objet${ltR.n > 1 ? 's' : ''}${ltR.equip ? ` · ${ltR.equip} équipé${ltR.equip > 1 ? 's' : ''} (meilleurs)` : ''}${ltR.chest ? ` · ${ltR.chest} au coffre` : ''}${ltR.rc ? ` · ♻️ ${ltR.rc} recyclé${ltR.rc > 1 ? 's' : ''} (+${ltR.rcs || 0} ✨)` : ''}${ltR.pend ? ` · ⏳ ${ltR.pend} en attente (coffre plein)` : ''}` : ''}${ltR.evn || ltR.evu ? `${ltR.n ? ' ·' : ' :'} 🧬 ${(ltR.evn || 0) + (ltR.evu || 0)} évolution${(ltR.evn || 0) + (ltR.evu || 0) > 1 ? 's' : ''} d’arme (${ltR.evn || 0} débloquée${ltR.evn > 1 ? 's' : ''}, ${ltR.evu || 0} améliorée${ltR.evu > 1 ? 's' : ''})` : ''}${ltR.blocked ? `${ltR.n ? ' ·' : ' :'} ⛔ ${ltR.blocked} victoire${ltR.blocked > 1 ? 's' : ''} sans butin : coffre et file pleins` : ''}${!ltR.n && !ltR.blocked && !ltR.evn && !ltR.evu ? ' en attente' : ''}</p>${ltB.length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${ltB.map(([x, i]) => `<button type="button" data-aplt="${i}">📦 Coffre de ${esc(x.name)} (${lootN(x)}/${LOOTCAP})${lootNP(x) ? ' · ⏳ ' + lootNP(x) : ''}</button>`).join('')}</div>` : ''}</div>` : '';
+  const ltH = (ltR.n || ltR.rc || ltR.blocked || ltR.evn || ltR.evu || ltB.length) ? `<div class="box ltbil"><p class="small" style="margin:0 0 ${ltB.length ? 6 : 0}px"><b>📦 Butin</b>${ltR.n ? ` : ${ltR.n} objet${ltR.n > 1 ? 's' : ''}${ltR.equip ? ` · ${ltR.equip} équipé${ltR.equip > 1 ? 's' : ''} (meilleurs)` : ''}${ltR.chest ? ` · ${ltR.chest} au coffre` : ''}${ltR.rc ? ` · ♻️ ${ltR.rc} recyclé${ltR.rc > 1 ? 's' : ''} (+${ltR.rcs || 0} ✨)` : ''}${ltR.pend ? ` · ⏳ ${ltR.pend} en attente (coffre plein)` : ''}` : ''}${ltR.evn || ltR.evu ? `${ltR.n ? ' ·' : ' :'} 🧬 ${(ltR.evn || 0) + (ltR.evu || 0)} évolution${(ltR.evn || 0) + (ltR.evu || 0) > 1 ? 's' : ''} d’arme (${ltR.evn || 0} débloquée${ltR.evn > 1 ? 's' : ''}, ${ltR.evu || 0} améliorée${ltR.evu > 1 ? 's' : ''})` : ''}${ltR.blocked ? `${ltR.n ? ' ·' : ' :'} ⛔ ${ltR.blocked} victoire${ltR.blocked > 1 ? 's' : ''} sans butin : coffre et file pleins` : ''}${!ltR.n && !ltR.blocked && !ltR.evn && !ltR.evu ? ' en attente' : ''}</p>${ltB.length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${ltB.map(([x, i]) => `<button type="button" data-aplt="${i}">📦 Coffre ${de(x.name)}${esc(x.name)} (${lootN(x)}/${LOOTCAP})${lootNP(x) ? ' · ⏳ ' + lootNP(x) : ''}</button>`).join('')}</div>` : ''}</div>` : '';
   openOv(`<h2 id="ovt">${k ? `⚡ Bilan : ${k} combat${k > 1 ? 's' : ''}` : pend.length ? '🎁 Récompenses à choisir' : rtStat ? '🏆 Routine terminée' : '⚡ Rien à jouer automatiquement'}</h2>
     ${pend.length ? `${left ? `<p class="apst" role="status">⏳ ${left} jeton${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} · choisis ta carte pour continuer<small>La série s’arrête à chaque niveau gagné : ${pend.length > 1 ? `${pend.length} cogneurs attendent` : 'un cogneur attend'} sa carte.</small></p>` : '<p class="small">🎁 Récompenses à choisir :</p>'}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="go" id="apchain" data-autofocus>🎁 ${pend.length > 1 ? 'Tout choisir' : 'Choisir ma carte'}, puis ${more.length || pend.some(([x]) => x.fights > 0) ? `continuer${left ? ` (${left} jeton${left > 1 ? 's' : ''})` : ''}` : 'terminer'}</button>${pend.length > 1 ? pend.map(([x, i]) => `<button type="button" data-aplv="${i}">🎁 Choisir pour ${esc(x.name)}</button>`).join('') : ''}</div>` : ''}
     ${fullH}${rtStat && rtStat.n ? `<p class="small">🏆 Tournois : ${rtStat.n} joué${rtStat.n > 1 ? 's' : ''}, ${rtStat.w} victoire${rtStat.w > 1 ? 's' : ''}</p>` : ''}${rows ? `<ul class="fsum apr">${rows}</ul>` : ''}${blkStripHtml([...rec.values()].filter(R => R.blk && R.blk.length).map(R => ({ who:R.b.name, evs:R.blk })))}${ltH}${(q => q.ren + q.ach)(resEnd())}
@@ -197,7 +197,7 @@ function reincPanel(b){
   return new Promise(res => {
     const S = sanLv(), B = rBonus(b.lvl), cards = rcCards(b), pets = petsOf(b);
     let card = S >= 1 && cards.length ? cards[0] : null, pet = S >= 4 && pets.length ? pets[0] : null;
-    const d = document.createElement('div'); d.className = 'rcx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', `Réincarnation de ${b.name}`);
+    const d = document.createElement('div'); d.className = 'rcx'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', `Réincarnation ${de(b.name)}${b.name}`);
     const draw = () => {
       const nG = Object.values(b.gear || {}).filter(g => g && typeof g === 'object').length, nC = lootCnt(b), tot = (b.rbon || 0) + B;
       d.innerHTML = `<div class="rcb"><h2 style="margin:0">✦ Réincarnation</h2>
@@ -263,7 +263,7 @@ function apotheose(b){
   const pts = parPts(b); st.par = Object.assign({ pts:0, buy:{}, n:0 }, st.par); st.par.pts += pts; st.par.n++;
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), rc:b.rc || 0, leg:1, tw:b.tw });
   gearBack(b); st.roster.splice(i, 1); cur = 0; legSel = -1; legPicks = []; special = null; tab = 'combat';
-  addRen(3000, `Apothéose de ${b.name}`); stat('legends'); save(); refresh(); if (!st.roster.length) demoLoop();
+  addRen(3000, `Apothéose ${de(b.name)}${b.name}`); stat('legends'); save(); refresh(); if (!st.roster.length) demoLoop();
   toast(`🌟 ${b.name} entre dans la légende : +${pts} point${pts > 1 ? 's' : ''} de Paragon.`);
   return pts;
 }
@@ -278,7 +278,7 @@ function retire(b){
   st.pantheon.unshift({ name:b.name, look:b.look, lvl:b.lvl, best:b.best, w:b.w, l:b.l, bws:b.bws || 0, tro:b.tro || 0, troW:b.troW || 0, troE:b.troE || 0, troC:b.troC || [], enduBest:b.enduBest || 0, sk:b.sk.slice(), lv:b.lv, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, date:today(), heir:b.heir });
   const ri = st.roster.indexOf(b); if (ri >= 0) { lootRetire(b); st.roster.splice(ri, 1); } cur = 0; legSel = -1; legPicks = [];
   if (b.lvl >= 10) unlock('jub'); if (b.w >= 100) unlock('c100');
-  addRen((b.best || b.lvl)*5, `départ de ${b.name}`);
+  addRen((b.best || b.lvl)*5, `départ ${de(b.name)}${b.name}`);
 }
 async function farewell(){
   const s = fs[0]; if (!s) return;
@@ -394,7 +394,7 @@ function cardEffect(b, o){
 // mini-fiche affichée au moment de choisir sa récompense
 function lvFiche(b){
   const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${P[k].total}</b>`).join(' · ');
-  return `<details class="lvf"><summary><span>Fiche de ${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
+  return `<details class="lvf"><summary><span>Fiche ${de(b.name)}${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
     <div class="lvfb">${statTiles(b)}
     <div class="chips">${b.sk.map(id => chip(id, lvOf(b, id), b)).join('')}</div>
     ${activeCombos(b).length ? `<div class="chips">${activeCombos(b).map(x => `<span class="chip combo">Combo : ${esc(x.n)}</span>`).join('')}</div>` : ''}</div></details>`;
@@ -479,7 +479,7 @@ function consultSage(){
 function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEach(btn => { btn.dataset.b = 1; btn.addEventListener('click', e => { if (e.target.closest('.wdet')) return; chooseOffer(+btn.dataset.o); }); });
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
-const statStrip0 = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles de ${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
+const statStrip0 = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles ${de(b.name)}${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp], ['Force', e.str], ['Agilité', e.agi], ['Vitesse', e.spd], ['Magie', e.mag]].map(([l, v]) => `<span class="lvc"><span>${l}</span><b>${v}</b></span>`).join('')}</div>`; };
 const ownThemes = b => { const t = new Set(); for (const id of b.sk) synTags(id).forEach(x => t.add(x)); return [...t]; };
 const KIC = { Sort:'✨', Technique:'🥋', Passif:'🛡️', Booster:'💪', Arme:'⚔️', Animal:'🐾', Ultime:'💥' };
 const cardsBox = b => { const L = b.sk.filter(id => SK[id] && !SK[id].inn).sort((x, y) => (KORD.indexOf(kindShown(x)) + 99) % 99 - (KORD.indexOf(kindShown(y)) + 99) % 99), ks = [...new Set(L.map(id => kindShown(id)))], many = L.length > 10 && ks.length > 1; let last = '';
@@ -672,7 +672,7 @@ function lastHtml(b){
 }
 let choosing = false, lootAfter = null, lootAfterB = null, lootDueG = null; // butin d'un niveau gagné : affiché sur un 2e écran APRÈS le choix de la carte
 function openLootScreen(b, loot, cb, o = {}){
-  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
+  openOv(`<h2 id="ovt">🎁 Butin ${de(b.name)}${esc(b.name)}</h2>${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
   lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
 }
 // arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle

@@ -349,7 +349,9 @@ function prep(b){
   if (isArc(b) && !b.sk.includes('e_orbe')) b.sk.unshift('e_orbe');
   if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
-  if (b.pending && !Array.isArray(b.pending)) b.pending = null;
+  if (b.pending && (!Array.isArray(b.pending) || !b.pending.length)) b.pending = null; /* QA-2 : une liste vide bloquait le cogneur à vie */
+  b.xp = Math.round(b.xp*100)/100; b.lvq = clamp(Math.round(+b.lvq || 0), 0, 100); /* QA-3 : XP à 2 décimales (le butin de donjon est décimal), file de montées bornée */
+  if (b.inDun && typeof b.inDun === 'object') { b.inDun.xp = clamp(Math.round(+b.inDun.xp || 0), 0, 1e6); b.inDun.r = clamp(Math.round(+b.inDun.r || 0), 0, 99); }
   evMigrate(b);
   for (const k of ['lt', 'lp']) if (b[k] != null) { b[k] = Array.isArray(b[k]) ? b[k].filter(lootValid).slice(0, LOOTMAX) : []; for (const d of b[k]) if (d.t === 'g') gearClean(d.it); if (!b[k].length) delete b[k]; }
   if (b.sh != null) { b.sh = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; if (!b.sh) delete b.sh; }

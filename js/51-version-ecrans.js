@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.476', b:'14/12 21:17' };
+const APP_VER = { v:'v1.477', b:'14/12 21:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -575,7 +575,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau de ${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span></div>`; })()}
+    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span></div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
@@ -780,7 +780,7 @@ function skillsAll(b){
     if (kindShown(id) !== last) { last = kindShown(id); out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => kindShown(x) === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
-  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences de ${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences ${de(b.name)}${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${out}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
   petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b));
   ovc.querySelectorAll('[data-sptree]').forEach(bt => bt.addEventListener('click', () => spellSource(b, bt.dataset.sptree, () => skillsAll(b))));
@@ -814,7 +814,7 @@ function recordCompact(b){
   return `<div class="frecl"><span><b class="win">${b.w}</b> V</span><span><b class="loss">${b.l}</b> D</span><span><b>${n ? pct + ' %' : '–'}</b></span></div><div class="fser small dim">${n ? [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : 'Pas encore de combat.'}</div>`;
 }
 function histOverlay(b){
-  openOv(`<div class="row hpg"><button type="button" id="hclose">← Retour</button><h2 id="ovt" style="margin:0">🕘 Historique de ${esc(b.name)}</h2></div>${fightLogHtml(b)}${histHtml(b)}`, { esc:() => closeOv() });
+  openOv(`<div class="row hpg"><button type="button" id="hclose">← Retour</button><h2 id="ovt" style="margin:0">🕘 Historique ${de(b.name)}${esc(b.name)}</h2></div>${fightLogHtml(b)}${histHtml(b)}`, { esc:() => closeOv() });
   ovc.classList.add('wide'); ovc.querySelector('#hclose').addEventListener('click', () => closeOv());
 }
 function ficheHtml(){
@@ -904,7 +904,7 @@ function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche
   const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {}; custPal = null; const raceOnly = !!W.race;
   const back = () => closeOv();
   lkOpen = { t:1, c:innerHeight >= 760 ? 1 : 0 };
-  openOv(`<div class="lkh"><div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><h2 id="ovt">🎨 Apparence <small>de ${esc(b.name)}</small></h2><button type="button" id="lkx" aria-label="Fermer sans enregistrer">✕</button></div>
+  openOv(`<div class="lkh"><div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><h2 id="ovt">🎨 Apparence <small>${de(b.name)}${esc(b.name)}</small></h2><button type="button" id="lkx" aria-label="Fermer sans enregistrer">✕</button></div>
     <div id="lkbody" class="mkcust lkbody"></div>
     <div class="row lkbar"><button type="button" id="lkok" class="primary">✔ Enregistrer</button><button type="button" id="lkno">Annuler</button></div>`, { esc:() => back() });
   const cv = ovc.querySelector('#lkcv'), body = ovc.querySelector('#lkbody');
