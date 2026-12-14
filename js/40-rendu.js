@@ -758,13 +758,14 @@ function beard(t, hc, jx, jy, jrx, jry){
   else if (t === 3) { g.beginPath(); g.moveTo(-10,4); g.quadraticCurveTo(-5, jy + jry + 5, jx + jrx*0.75, jy + jry - 2); g.lineWidth = 10; g.stroke(); g.strokeStyle = hc; g.lineWidth = 5.5; g.stroke(); g.strokeStyle = INK; }
   else { g.beginPath(); g.moveTo(-8,8); g.quadraticCurveTo(0,30,20,16); g.quadraticCurveTo(22,10,18,12); g.quadraticCurveTo(6,18,-8,8); g.closePath(); g.fill(); g.stroke(); }
 }
+let EYEC = null, BROWC = null; /* couleurs d'yeux et de sourcils du cogneur en cours de dessin (null = encre) */
 function maleEyes(t, skin){
   const E = [[5,-3,3.6,4.4],[15,-3,4.6,5.2]];
-  if (t === 1) { g.fillStyle = INK; ell(5.5,-3,2.2,2.6); g.fill(); ell(15.8,-3,2.6,3); g.fill(); g.fillStyle = '#ffffff'; ell(6.2,-4,0.8,0.8); g.fill(); ell(16.6,-4.2,0.9,0.9); g.fill(); return; }
+  if (t === 1) { g.fillStyle = EYEC || INK; ell(5.5,-3,2.2,2.6); g.fill(); ell(15.8,-3,2.6,3); g.fill(); g.fillStyle = '#ffffff'; ell(6.2,-4,0.8,0.8); g.fill(); ell(16.6,-4.2,0.9,0.9); g.fill(); return; }
   const big = t === 4 ? 1.3 : 1, pr = t === 4 ? 0.6 : 1;
   g.lineWidth = 1.8; g.fillStyle = '#ffffff';
   for (const [x,y,rx,ry] of E) { ell(x,y,rx*big,ry*big); g.fill(); g.stroke(); }
-  g.fillStyle = INK; ell(6.4,-2.5,1.8*pr,2.2*pr); g.fill(); ell(16.8,-2.5,2.3*pr,2.6*pr); g.fill();
+  g.fillStyle = EYEC || INK; ell(6.4,-2.5,1.8*pr,2.2*pr); g.fill(); ell(16.8,-2.5,2.3*pr,2.6*pr); g.fill();
   if (t === 2 || t === 3) for (const [x,y,rx,ry] of E) {
     g.save(); ell(x,y,rx,ry); g.clip(); g.fillStyle = skin; g.beginPath();
     if (t === 2) { g.rect(x - rx - 1, y - ry - 1, rx*2 + 2, ry + 0.6); g.fill(); g.beginPath(); g.moveTo(x - rx, y - 0.4); g.lineTo(x + rx, y - 0.4); }
@@ -773,12 +774,12 @@ function maleEyes(t, skin){
   }
 }
 function brows(t){
-  g.beginPath();
+  g.beginPath(); if (BROWC) g.strokeStyle = BROWC;
   if (t === 1) { g.lineWidth = 4.5; g.moveTo(0,-11); g.quadraticCurveTo(10,-6,21,-12); }
   else if (t === 2) { g.lineWidth = 5.5; g.moveTo(0,-11); g.quadraticCurveTo(4,-15,8,-12); g.moveTo(11,-13); g.quadraticCurveTo(16,-17,21,-12); }
   else if (t === 3) { g.lineWidth = 2.5; g.moveTo(1,-10.5); g.lineTo(8,-11); g.moveTo(11,-11.5); g.lineTo(20.5,-12.5); }
   else { g.lineWidth = 4; g.moveTo(0,-12); g.lineTo(8,-8); g.moveTo(11,-8); g.lineTo(21,-12); }
-  g.stroke();
+  g.stroke(); g.strokeStyle = INK;
 }
 function nose(t, skin, sc, x, y){
   g.save(); g.translate(x, y); g.scale(sc, sc); g.fillStyle = skin; g.lineWidth = 2.5; g.beginPath();
@@ -953,6 +954,7 @@ function headFx(fx, L){
   if (fx.rage) { g.strokeStyle = '#e23b3b'; g.lineWidth = 2.4; const cx = -7, cy = -12; for (let i = 0; i < 4; i++) { const a = i*Math.PI/2; g.beginPath(); g.arc(cx + Math.cos(a + Math.PI/4)*4.5, cy + Math.sin(a + Math.PI/4)*4.5, 2.6, a + Math.PI*0.75, a + Math.PI*1.75); g.stroke(); } g.strokeStyle = INK; }
 }
 function maleHead(L, D, s, col, skin, skinD, zapOn){
+  EYEC = L.eye || null; BROWC = L.brow || null;
   const [cx, cy, jx, jy, jrx, jry] = HEADS[D.head] || HEADS[0], sq = D.head === 1, ex = -cx*0.67;
   const jaw = () => sq ? rr(jx - jrx, jy - jry, jrx*2, jry*2, 9) : ell(jx, jy, jrx, jry);
   g.fillStyle = skinD; g.lineWidth = 3;
@@ -969,7 +971,7 @@ function maleHead(L, D, s, col, skin, skinD, zapOn){
   g.save(); g.scale(cx/19.5, cy/19.5); g.lineWidth = 3; g.fillStyle = col(L.hair);
   piece('cheveux', L.style, () => maleHair(L.style));
   g.restore();
-  if (D.acc === 1) headband(col(L.cloth), cx/19.5, cy/19.5);
+  if (D.acc === 1) headband(col(L.band || L.cloth), cx/19.5, cy/19.5);
   if (!L.beard) { g.fillStyle = 'rgba(40,20,10,.16)'; ell(jx + 3, jy + 3, jrx - 2.5, jry*0.6); g.fill(); }
   else if (D.bt !== 2) piece('barbe', D.bt, () => beard(D.bt, col(L.hair), jx, jy, jrx, jry));
   const hurt = s.flash > 0.3 || s.down > 0.5 || zapOn;
@@ -985,6 +987,7 @@ function maleHead(L, D, s, col, skin, skinD, zapOn){
   if (D.acc === 4) { g.lineWidth = 2; g.strokeStyle = col('#f2c14e'); g.beginPath(); g.arc(ex + 1, 9, 2.8, 0, Math.PI*2); g.stroke(); g.strokeStyle = INK; }
 }
 function femHead(L, D, s, col, skin, skinD, zapOn){
+  EYEC = L.eye || null; BROWC = L.brow || null;
   const hair = col(L.hair), hairD = col(shade(L.hair, -0.25)), st = L.style;
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK;
   // cheveux de derrière
@@ -1013,7 +1016,7 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
   g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2.5; g.beginPath(); g.arc(-1,-1,16,Math.PI*1.2,Math.PI*1.45); g.stroke(); g.strokeStyle = INK;
   if (st === 1) { g.fillStyle = col(L.cloth); ell(-21,-11,4,5); g.fill(); g.lineWidth = 2; g.stroke(); }
   if (st === 2) { g.fillStyle = col(L.cloth); g.save(); g.translate(-12,-14); g.rotate(-0.5); rr(-6,-2,12,4.5,2); g.fill(); g.lineWidth = 2; g.stroke(); g.restore(); }
-  if (D.acc === 1) headband(col(L.cloth), 1.05, 1.05);
+  if (D.acc === 1) headband(col(L.band || L.cloth), 1.05, 1.05);
   // boucle d'oreille
   g.lineWidth = 2; g.strokeStyle = col('#f2c14e'); g.beginPath(); g.arc(-11,14,2.8,0,Math.PI*2); g.stroke(); g.strokeStyle = INK;
   // yeux
@@ -1022,9 +1025,9 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
   else {
     g.lineWidth = 1.6; g.fillStyle = '#ffffff';
     ell(5,-2,3.9,4.8); g.fill(); g.stroke(); ell(15.5,-2,4.9,5.6); g.fill(); g.stroke();
-    g.fillStyle = INK; ell(6.4,-1.4,2.3,2.9); g.fill(); ell(17.2,-1.4,2.8,3.3); g.fill();
+    g.fillStyle = EYEC || INK; ell(6.4,-1.4,2.3,2.9); g.fill(); ell(17.2,-1.4,2.8,3.3); g.fill();
     g.fillStyle = '#ffffff'; ell(7.2,-2.6,0.9,0.9); g.fill(); ell(18.2,-2.8,1.1,1.1); g.fill();
-    g.lineWidth = 2.6; g.beginPath(); g.moveTo(1,-4.5); g.quadraticCurveTo(5,-9,8.8,-5); g.moveTo(10.5,-5); g.quadraticCurveTo(15.5,-10.5,20.6,-5.2); g.stroke();
+    if (BROWC) g.strokeStyle = BROWC; g.lineWidth = 2.6; g.beginPath(); g.moveTo(1,-4.5); g.quadraticCurveTo(5,-9,8.8,-5); g.moveTo(10.5,-5); g.quadraticCurveTo(15.5,-10.5,20.6,-5.2); g.stroke(); g.strokeStyle = INK;
     g.lineWidth = 2; g.beginPath(); g.moveTo(20.4,-5.4); g.lineTo(23.3,-7.8); g.moveTo(19,-7.4); g.lineTo(21.2,-10.4); g.moveTo(1.3,-4.6); g.lineTo(-1.2,-6.8); g.stroke();
   }
   if (D.acc === 2) eyePatch(15.5, -2);
