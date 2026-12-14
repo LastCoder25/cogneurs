@@ -519,6 +519,7 @@ function openLevel(){
     ${cardsMsg(b) ? `<p class="msg dim lvlm">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}`);
 }
 async function showToast(r){
+  lootAfter = null; lootAfterB = null;
   const { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr } = r;
   hint.textContent = retired ? 'Adieux' : win ? 'Victoire' : 'Défaite';
   busy = true; // pas de nouvelle action (combat, tournoi) avant l'affichage du résultat
@@ -534,9 +535,10 @@ async function showToast(r){
   const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<p class="msg" style="color:var(--gold);font-weight:800;font-size:14px;margin:2px 0">✨ Sans une égratignure : XP doublée (+${r.perf})</p>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   if (ups && !retired) {
     levelFx();
+    lootAfter = lootStackHtml(r.loot, {}) ? r.loot : null; lootAfterB = lootAfter ? b : null; const lootHint = lootAfter ? '<p class="small dim lvlm">🎁 Ton butin t’attend juste après ce choix.</p>' : '';
     const after = `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
     openOv(`${top}${bkH}<h2 class="lvh">${ups > 1 ? `+${ups} niveaux <small>${ups} cartes à choisir</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
-      ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootStackHtml(r.loot, { compact:true })}${after}${achHtml()}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="treplay">🔁 Revoir le combat</button></div>`);
+      ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootHint}${after}${achHtml()}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="treplay">🔁 Revoir le combat</button></div>`);
     lootBind(ovc); ovc.querySelector('#treplay').addEventListener('click', replayFight);
     return;
   }
@@ -580,7 +582,11 @@ function lastHtml(b){
   return `<div class="lastc"><span>Dernier choix : <b>${esc(L.n)}</b></span>
     ${can ? `<button type="button" id="undo">↩ Annuler ce choix</button>` : `<span class="small dim">Annulation déjà utilisée aujourd’hui</span>`}</div>`;
 }
-let choosing = false;
+let choosing = false, lootAfter = null, lootAfterB = null; // butin d'un niveau gagné : affiché sur un 2e écran APRÈS le choix de la carte
+function openLootScreen(b, loot, cb){
+  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, {})}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>Continuer</button></div>`);
+  lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
+}
 // arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle
 function weaponAsk(b, o){
   return new Promise(res => {
@@ -630,10 +636,13 @@ async function chooseOffer(i){
   banner(cb.length ? cb[0].n + ' !' : ci.n, cb.length ? '#f2b33d' : ci.r >= 1 ? RAR[ci.r].c : '#fff1d6');
   burst(s2.x, s2.y - 80, cb.length ? 60 : 30, 'spark', 7, 4, { max:800 }); if (cb.length) { screenFlash('#f2b33d', 0.3); shake(0.5); }
   achBanner();
-  if (b.pending) setTimeout(() => { if (!busy && me() === b && b.pending && ovEl.hidden) openLevel(); }, 1100);
-  else if (apBack) { const f = apBack; apBack = null; setTimeout(() => { if (!busy && ovEl.hidden) f(); }, 900); }
-  else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); if (lb === 'dun') ovEl.scrollTop = dunY; }, 1100); }
-  else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
+  const follow = () => {
+    if (b.pending) setTimeout(() => { if (!busy && me() === b && b.pending && ovEl.hidden) openLevel(); }, 1100);
+    else if (apBack) { const f = apBack; apBack = null; setTimeout(() => { if (!busy && ovEl.hidden) f(); }, 900); }
+    else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); if (lb === 'dun') ovEl.scrollTop = dunY; }, 1100); }
+    else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
+  };
+  if (lootAfter && lootAfterB === b && !b.pending) { const L = lootAfter; lootAfter = null; lootAfterB = null; let tries = 0; const go = () => { if (!busy && ovEl.hidden) openLootScreen(b, L, follow); else if (++tries > 40) follow(); else setTimeout(go, 400); }; setTimeout(go, 650); /* une autre fenêtre (nouvelle race, succès…) peut s'ouvrir d'abord : on attend qu'elle se ferme */ } else follow();
 }
 
 function start(data){
