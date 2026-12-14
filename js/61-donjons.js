@@ -111,7 +111,7 @@ const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l�
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
 function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
-  for (let i = 0; i < 2; i++) { const o = dunDraw(b, dk, L, taken); if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
+  for (let i = 0; i < 3; i++) { let o = dunDraw(b, dk, L, taken); for (let k = 0; k < 6 && o.t === 'st' && offers.some(x => x.t === 'st' && x.s === o.s); k++) o = dunDraw(b, dk, L, taken); /* pas deux cartes de statistique identiques */ if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && cardUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
   if (dk.k === 'arme' && hasHands(b) && Math.random() < 0.5) { /* farm ciblé (14/12) : le Donjon des armes peut offrir l'amélioration de rareté d'une arme portée (une rareté au-dessus, deux au niveau 6+ du donjon) */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
