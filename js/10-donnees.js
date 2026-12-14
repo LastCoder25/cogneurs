@@ -385,7 +385,7 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
 }
 // arme équipée (forme de base) pouvant être remplacée par un exemplaire de meilleure qualité ; renvoie son id
 // niveau d'objet d'une arme portée (b.wl[id]) : manquant = suit le niveau du cogneur (adversaires, anciennes sauvegardes jusqu'à la prochaine montée de niveau) ; qualité × niveau d'objet = « grade » de l'arme
-const wIl = (b, w) => (b && b.wl && Number.isFinite(b.wl[w]) && b.wl[w] >= 1) ? b.wl[w] : ((b && b.lvl) || 1);
+const wIl = (b, w) => (b && b.lvl) || 1; /* 14/12 : le niveau d'objet des armes ne compte plus (la rareté seule) : l'arme suit le niveau du cogneur, plus d'arme « périmée » */
 const wSetIl = (b, id, l) => { b.wl = Object.assign({}, b.wl); if (Number.isFinite(l) && l >= 1) b.wl[id] = Math.round(l); else delete b.wl[id]; };
 const wGr = (q, l) => WQM[q || 0]*wLs(l || 1);
 const wqTarget = (b, o) => { if (!o || o.t !== 'wq') return null; const id = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(o.id)); return id && wGr(o.q, o.l != null ? o.l : b.lvl) > wGr(wq(b, id), wIl(b, id)) + 1e-9 ? id : null; };

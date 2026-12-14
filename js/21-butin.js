@@ -4,7 +4,7 @@
 // COFFRE UNIQUE par cogneur (b.lt) : armes ET pièces, rien n'est partagé dans l'écurie. 200 objets : une vie de cogneur donne ~11 butins par niveau (mesuré), la capacité couvre ~18 niveaux sans recyclage et reste affichable sur téléphone (liste paginée).
 // Plein : le butin attend dans une file b.lp (LOOTQ = 5 objets, enregistrée) et entre dès qu'une place se libère. File ET coffre pleins : AUCUN butin n'est tiré (donc rien n'est détruit) et le joueur est prévenu.
 const LOOTCAP = 200, LOOTWARN = 0.8, LOOTQ = 5, LOOTMAX = 2000; // LOOTMAX : borne de sécurité au chargement (une migration peut dépasser LOOTCAP : on garde tout)
-const LT = { two:0.25, w:0.2, v:0.011, vn:32, gm:0.5, grow:0.4, gmin:0, gdiv:14, gr0:0.55, gr1:30, sg:0.12, sb:1.5 }; // réglages mesurés : two = chance d'un 2ᵉ objet par adversaire (1 objet sinon), v = part d'évolution d'arme par objet, budget des pièces neuves (×GEARM pour les anciennes), croissance de stats par niveau
+const LT = { two:0.25, w:0, v:0.011, vn:32, gm:0.5, grow:0.4, gmin:0, gdiv:14, gr0:0.55, gr1:30, sg:0.12, sb:1.5 }; // réglages mesurés : two = chance d'un 2ᵉ objet par adversaire (1 objet sinon), v = part d'évolution d'arme par objet, budget des pièces neuves (×GEARM pour les anciennes), croissance de stats par niveau
 const lootBin = b => (b.lt ||= []), lootPend = b => (b.lp ||= []), lootN = b => (b.lt || []).length, lootNP = b => (b.lp || []).length;
 const lootFull = b => lootN(b) >= LOOTCAP, lootWarn = b => lootN(b) >= Math.ceil(LOOTCAP*LOOTWARN);
 const lootCanTake = b => lootN(b) < LOOTCAP || lootNP(b) < LOOTQ;
@@ -468,6 +468,7 @@ function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'s
 function levelChoices(b, n = 2, dep = 0){
   const offFx = id => (SK[id] && SK[id].alias) || id, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
   let tries = 0;
+  const wBan = id => RS && isWpn(id) && ((b.ar || []).some(x => x.id === id) || rc !== 'humain' || rnd() > 0.5 || (b.lvl || 1) < 2); /* armes en cartes pour l'écurie (humain) : ~10 % des cartes ; jamais pour les races à armes propres */
   RB = st.roster.includes(b) ? domLv('rel') : 0; RL = Math.max(0, Math.round(b.lvl || 0)); // la rareté des cartes suit le niveau
   const isSt = RS ? (o => (o.t === 'sk' && !o.rep && !isPet(o.id) && !SK[o.id].ult) || (o.t === 'up' && !isPet(o.id))) : (o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'); // cartes « remplaçables » (une carte de capacité banale pour l'écurie ; les cartes de statistiques pour les adversaires)
   const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b)].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
@@ -478,29 +479,29 @@ function levelChoices(b, n = 2, dep = 0){
     if (!RS && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont ni carte de statistique ni carte d'équipement : leurs stats montent seules (lvGrow), leur matériel vient du butin
     if (EV.length && rnd() < 0.18) { const c = EV.splice(Math.floor(rnd()*EV.length), 1)[0]; if (!out.some(o => o.t === c.t && o.id === c.id && o.step === c.step && o.v === c.v)) { out.push(c); continue; } }
     let id = wpick(0, rc);
-    for (let k = 0; k < 8 && (seen.has(offFx(id)) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || (RS && isWpn(id))); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
+    for (let k = 0; k < 8 && (seen.has(offFx(id)) || (blocked(b, id) && !(b.sk.includes(id) && cardUp(id) && lvOf(b, id) < maxLv(id))) || wBan(id)); k++) id = wpick(0, rc); // on évite de proposer une carte inutilisable : on retire
     const pups = b.sk.filter(k => isPet(k) && lvOf(b, k) < MAXLV);
     const wups = []; // les armes montent par l'XP gagnée en combat, plus par cartes
     if (i === 0 && wups.length && b.lvl >= 3 && b.lvl % 5 !== 0 && b.lvl % 2 === 1) { const q = pick(wups), sto = b.sk.includes(q) ? null : stoOf(b, q), wql = sto ? (sto.wq || 0) : wq(b, q); if (rnd() < (SK[q].two ? 0.42 : 0.3)*(1 - 0.12*wql)) { seen.add(q); out.push(sto ? { t:'up', id:q, from:sto.lv || 1, to:(sto.lv || 1) + 1, st:1 } : { t:'up', id:q, to:lvOf(b, q) + 1 }); continue; } } // une amélioration d'arme au plus un niveau sur deux, plus rare pour une arme de belle qualité // armes : peu de cartes, qui montent régulièrement
     // plus de garantie « rare ou mieux » tous les 5 niveaux : tout est tiré au hasard
-    if (!seen.has(offFx(id)) && !blocked(b, id) && !(RS && isWpn(id))) { seen.add(offFx(id)); out.push({ t:'sk', id }); }
+    if (!seen.has(offFx(id)) && !blocked(b, id) && !wBan(id)) { seen.add(offFx(id)); out.push({ t:'sk', id }); }
     else if (!seen.has(offFx(id)) && b.sk.includes(id) && cardUp(id) && !(isPet(id) && st.roster.includes(b)) && lvOf(b, id) < maxLv(id) && (rnd() < (lvOf(b, id) === 1 ? 0.6 : 0.35))) { seen.add(offFx(id)); out.push({ t:'up', id, to:lvOf(b, id) + 1 }); }
     else if (RS && tries++ < 80) i--; // nouvelle tentative : jamais de carte sans effet pour l'écurie
     else out.push(RS ? singleStat(b) : doubleStat(b)); // (dernier recours, pratiquement jamais atteint)
   }
   // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
-  if (!RS && hasHands(b) && handsUsed(b) >= 2 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < 0.16) {
+  if (hasHands(b) && handsUsed(b) >= 2 && rc === 'humain' && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < 0.16) {
     const ows = weaponsOf(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
       let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && q !== rep && !seen.has(offFx(q)) && !blocked(c, q)) id = q; }
       const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(offFx(id)); out[i] = { t:'sk', id, rep }; }
     }
   }
-  if (rc === 'humain' && !RS) { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
+  if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(mn);
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
-    if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
+    if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && !(q === 4 && RL < 12) && !(q === 3 && RL < 6) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { /* rareté par exemplaire des sorts (toutes les races : les sorts et techniques communs à plusieurs races ont la même courbe) et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
     for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = wRoll(0);
