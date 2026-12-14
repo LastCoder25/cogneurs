@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.433', b:'14/12 11:00' };
+const APP_VER = { v:'v1.434', b:'14/12 11:07' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -869,6 +869,10 @@ function custBody(L){ /* contrôles d'apparence (création et fiche) : steppers,
   return `<div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style, null, 'c:hair:Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT, 'c:hair:Barbe')}${step('d.head', 'Visage', 5, D.head, null, 'c:skin:Peau')}${step('d.eye', 'Yeux', 5, D.eye, null, 'c:eye:Yeux')}${step('d.brow', 'Sourcils', 4, D.brow, null, 'c:brow:Sourcils')}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC, D.acc === 1 ? 'c:band:Bandeau' : null)}</div>
       <div class="cu-g"><h4>Corps</h4>${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut', fem ? 3 : 4, D.top, null, 'c:cloth:Tenue')}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('c:pants:Pantalon', 'Pantalon')}${sw('c:boots:Chaussures', 'Chaussures')}${sw('c:belt:Ceinture', 'Ceinture')}</div>`;
 }
+function scrollerOf(el){ for (let e = el; e && e !== document.documentElement; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 5 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; } return null; }
+function keepScrollEl(el, fn){ /* refait un bloc sans que la page saute (le contenu disparaît un instant) */
+  const sc = scrollerOf(el), y = sc ? sc.scrollTop : 0, h = el.offsetHeight; el.style.minHeight = h + 'px'; fn(); if (sc) sc.scrollTop = y; el.style.minHeight = '';
+}
 function custMut(L, key, d){ /* applique un clic de stepper directement sur une apparence */
   const cyc = (v, n) => ((v + d) % n + n) % n, fem = L.fem, D = L.d;
   if (key === 'style') L.style = cyc(L.style, fem ? 6 : 8);
@@ -886,7 +890,7 @@ function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche
     <div class="row lkbar"><button type="button" id="lkok" class="primary">✔ Enregistrer</button><button type="button" id="lkno">Annuler</button></div>`, { esc:() => back() });
   const cv = ovc.querySelector('#lkcv'), body = ovc.querySelector('#lkbody');
   const draw = () => bigPortrait(cv, { look:W, sk:[], hp:60, str:2, agi:2, spd:2 });
-  const paint2 = () => { body.innerHTML = custBody(W); draw();
+  const paint2 = () => { keepScrollEl(body, () => { body.innerHTML = custBody(W); }); draw();
     body.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => { const [k, dd] = btn.dataset.cu.split(':'); custMut(W, k, +dd); mixC.delete(W); paint2(); }));
     body.querySelectorAll('[data-cp]').forEach(btn => btn.addEventListener('click', () => { custPal = custPal === btn.dataset.cp ? null : btn.dataset.cp; paint2(); }));
     body.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); W[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mixC.delete(W); paint2(); })); };
@@ -1195,10 +1199,13 @@ function bindSide(R = bodyEl){
     if (mkRace !== 'humain') { slot.innerHTML = ''; return; }
     const L = mkApply(lookFor('Cogneur', sexOf(), mkSeed, mkRace)), D = L.d, fem = L.fem;
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
+    { const pd = slot.querySelector('details'); if (pd) mkCustOpen = pd.open; }
+    const sc0 = scrollerOf(slot), y0 = sc0 ? sc0.scrollTop : 0, h0 = slot.offsetHeight; slot.style.minHeight = h0 + 'px';
     slot.innerHTML = `<details class="mkcust"${mkCustOpen ? ' open' : ''}><summary><canvas id="mkmini" width="200" height="220" aria-hidden="true"></canvas><span class="cu-ti">Personnaliser l’apparence${mkLk ? ' <small>modifiée</small>' : ''}</span></summary>
       ${custBody(L)}
       <button type="button" class="cu-reset" data-cu="reset:0"${mkLk ? '' : ' disabled'}>↺ Revenir au tirage de départ</button></details>`;
-    const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; });
+    const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; if (!dt.open) { const pv0 = R.querySelector('#mkpv'); if (pv0 && pv0.getBoundingClientRect().top < 0) pv0.scrollIntoView({ block:'center' }); } });
+    if (sc0) sc0.scrollTop = y0; slot.style.minHeight = '';
     slot.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => {
       const [key, dd] = btn.dataset.cu.split(':'), d = +dd; if (key === 'reset') { mkLk = null; custRender(); preview(); return; }
       mkLk = mkLk || {}; mkLk.d = mkLk.d || {}; const cyc = (v, n) => ((v + d) % n + n) % n;
