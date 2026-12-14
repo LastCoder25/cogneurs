@@ -279,7 +279,7 @@ const SPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'me
 function usageOf(evs, b, side = 0, own = false){ // {id: nombre d'usages} d'après le déroulé du combat
   const u = {}, add = (id, n = 1) => { if (id) u[id] = (u[id] || 0) + n; };
   for (const e of evs) {
-    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'wt') { add(e.w); add(e.tn); } else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && sEv(e.sp)) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
+    if (e.a === side) { if (e.k === 'melee' || e.k === 'smash') add(e.w); else if (e.k === 'wt') { add(e.w); add(e.tn); } else if (e.k === 'pet' && e.pid) add(e.pid); else if (e.sp && (sEv(e.sp) || rSp(e.sp))) add(e.sp); else if (SPK[e.k] && !e.sp) add(SPK[e.k]); }
     else if (!own && e.k === 'melee' && e.hits && e.hits[0] && e.hits[0].r === 'block') add('bouclier');
     if (!own && e.k === 'melee' && e.a !== side && e.c && e.cw) add(e.cw);
   }
@@ -293,7 +293,8 @@ const xpMax = (b, id) => isWpn(id) ? wMax(b, id) : maxLv(id);
 // b.wp[id] = blocs acquis 0..3 (absent = 3 : objet entièrement développé, anciennes sauvegardes) ; b.wsp[id] = idem pour la source d'une lignée ; b.lv[id] = niveau d'effet (1..M) ; b.wx[id] = XP du palier en cours.
 const BK = 3, BKP = 0.1;
 const DMGSP = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', ...Object.keys(WT)]); // les techniques d'arme ont des blocs comme la Frappe de l'ombre
-const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || isPet(id);
+const rSp = id => { const v = SK[id]; return !!(v && FUSD[id] && UPG[id] && (v.k === 'Sort' || v.k === 'Technique') && !v.evo && !v.ult); }; // 14/12 : fusions, sorts et techniques de race sans évolution : blocs et XP d'usage comme les sorts de base (parité)
+const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || rSp(id) || isPet(id);
 const blkN = u => u == null ? BK : Math.max(0, Math.min(BK, Math.round(+u) || 0)); // nombre de blocs acquis (absent = 3)
 const potF = (u, id) => u == null ? 1 : 0.7 + BKP*blkN(u);
 const potU = (b, id) => b && b.wp && b.wp[id] != null ? b.wp[id] : null;
@@ -358,7 +359,7 @@ function blkStripHtml(groups){
     return `<div class="bkcd">${many && c.who ? `<span class="bkw0">${esc(c.who)}</span>` : ''}<span class="bkring${c.n ? ' pop' : ''}" style="--c1:${col(0)};--c2:${col(1)};--c3:${col(2)}" aria-hidden="true"><span>${ICO[root] || ICO[c.id] || '✨'}</span></span><b class="bkn1" title="${esc(SK[root].n)}">${esc(nm)}</b>${c.n ? `<span class="bkp">+${10*c.n} %</span>` : ''}${c.lup ? `<span class="bkl">niveau ${c.L}</span>` : ''}<span class="bks2">${pct} % des stats</span></div>`; }).join('')}</div></div>`;
 }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier', ...Object.keys(WT)]);
-const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
+const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id) && !rSp(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.94, 1, 1.07, 1.15, 1.25];
 const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*potOf(f, id) : 1; };
