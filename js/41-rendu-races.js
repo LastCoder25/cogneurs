@@ -187,10 +187,12 @@ function drawFighter(s, now){
     if (fx.vif) { const w = 1 + 0.15*fx.vif; g.beginPath(); g.moveTo(-9,31); g.quadraticCurveTo(-13*w,17,-23*w,15); g.quadraticCurveTo(-18*w,22,-22*w,25); g.quadraticCurveTo(-15*w,28,-19*w,32); g.quadraticCurveTo(-13,35,-9,35); g.closePath(); g.fillStyle = far ? '#c9d6e3' : '#ffffff'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3; }
     g.restore();
   };
-  const arm = (x, a, front) => {
-    g.save(); g.translate(x, -92); g.rotate(-a); ARMA = a;
+  const isBowW = w => !!w && (w === 'arc' || (typeof wfam === 'function' && wfam(w) === 'arc'));
+  const twoGrip = !!(s.weapon && SK[s.weapon] && SK[s.weapon].two && hasHands(f) && !isBowW(s.weapon)); /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
+  const arm = (x, a, front, st = 1) => {
+    g.save(); g.translate(x, -92); g.rotate(-a); if (st !== 1) g.scale(1, st); ARMA = a;
     const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
-    if (wp) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); }
+    if (wp) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(front && twoGrip ? 37 : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); }
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
@@ -213,7 +215,7 @@ function drawFighter(s, now){
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
   const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? 1.25*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0)) - sway;
-  arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
+  if (!twoGrip) arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
   leg(9, -wk, false);
   // torse
   g.save(); g.translate(0, br*0.8);
@@ -285,6 +287,10 @@ function drawFighter(s, now){
   if (L.cs) costumeHead(L, D, col);
   g.restore(); }
   g.lineWidth = 3;
+  if (twoGrip) { /* 2e poing sur le manche, côté pommeau : le bras de derrière est dessiné devant le torse, étiré jusqu'à la prise */
+    const af = s.arm + sway, bx = L.fem ? -15 : -10, hx = 15 + 32*Math.sin(af), hy = -92 + 32*Math.cos(af), tx = hx - 16*Math.cos(af), ty = hy + 16*Math.sin(af), vx = tx - bx, vy = ty + 92;
+    arm(bx, Math.atan2(vx, vy), false, clamp(Math.hypot(vx, vy)/32, 0.85, 1.35));
+  }
   arm(15, s.arm + sway, true);
   fxFront(s, fx, now);
   if (s.burn > 0 && now && !s.frozen) bodyFire(now, s.ph, s.burn, false);
