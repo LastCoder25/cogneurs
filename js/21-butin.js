@@ -154,7 +154,24 @@ function lootPwD(b, d){
 }
 const LPW = new WeakMap(); // ⚡ déjà calculé pour un objet (valable tant que le cogneur ne change pas) : évite de refaire des centaines de combats à chaque affichage
 const lootPd = (b, d) => { const id = 'pd' + (pdN++); pdQ.push([id, b, d, 3]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pwc wait" id="${id}" title="Effet sur ta puissance : calcul en cours">⚡ …</span>`; };
-const lootPwBadge = (d, pm) => d == null || !d ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}${Math.abs(d) < PWF ? ' sm' : ''}"${pm > 0 ? ` title="${esc(pwTip(d, pm))}"` : ''}>${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}${Math.abs(d) < PWF ? ' <i>faible</i>' : ''}</span>`; // dès ±1 ; sous PWF (4) c'est « faible » : la mesure bouge de ±1–2 d'un calcul à l'autre
+/* verdict de tête de carte : comparé à la pièce portée sur le même emplacement, à partir du ⚡ mesuré (lootPwD : panoplies comprises) ; |Δ⚡| ≤ LVQ = équivalent (bruit de mesure ±1–2) ; pièce non évaluable = aucun verdict */
+const LVQ = 2;
+function lootVerdictKind(b, d){
+  if (d.t === 'g') { if (!gearOk(b, d.it)) return null; return (b.gear || {})[lootSlot(b, d.it)] ? 'cmp' : 'new'; }
+  const e = d.e; if (!d.e || SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return null;
+  if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return 'cmp';
+  return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2 ? 'new' : 'cmp';
+}
+function lootVerdict(b, d, dl, id){
+  let k = null; try { k = lootVerdictKind(b, d); } catch (_) { k = null; }
+  if (!k) return '';
+  const ia = id ? ` id="${id}"` : '', num = dl ? `<small>⚡ ${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>` : '', tip = dl != null ? ` title="${esc(pwTip(dl, powerShown(b)))}"` : '';
+  if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel emplacement${num ? ' ' + num : ''}</span>`;
+  if (dl == null) return id ? `<span class="ltb"${ia} hidden></span>` : '';
+  const c = Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn';
+  return `<span class="lcvd ${c}"${ia}${tip}>${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}${num ? ' ' + num : ''}</span>`;
+}
+const lootPwBadge = (d, pm, b, it) => b && it ? lootVerdict(b, it, d) : (d == null || !d ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}${Math.abs(d) < PWF ? ' sm' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`);
 // ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »
 let TOURLOOT = []; // butins gagnés pendant un tournoi, un donjon, un boss ou la Tour : cartes de butin de l'écran de fin
 const lootFoe = (b, foe) => { try { const r = lootGive(b, foe); TOURLOOT.push(...r); return r; } catch (err) { console.error(err); return []; } }; // un adversaire vaincu = un tirage (1 ou 2 objets)
@@ -204,8 +221,8 @@ function lootUnequip(b, d, rec){
 // ⚡ de la carte : calculé en différé (lootPd), comme au coffre ; en cache tant que le cogneur ne change pas
 function lcPw(x){
   const b = x.b, d = x.d, cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null;
-  if (ca) return { pw:pwCmp(powerShown(b), ca.v), badge:lootPwBadge(ca.v, powerShown(b)) };
-  const pw = lootPd(b, d), pid = (pw.match(/id="(pd\d+)"/) || [])[1]; return { pw, badge:pid ? `<span class="ltb" id="${pid}b" hidden></span>` : '' };
+  if (ca) return { pw:pwCmp(powerShown(b), ca.v), badge:lootVerdict(b, d, ca.v) };
+  const pw = lootPd(b, d), pid = (pw.match(/id="(pd\d+)"/) || [])[1]; return { pw, badge:pid ? lootVerdict(b, d, null, pid + 'b') || `<span class="ltb" id="${pid}b" hidden></span>` : '' };
 }
 // corps d'une carte : emplacement remplacé, stats (▲ / ▼ face à la pièce portée), ⚡ (pw), boutons « Équiper » / « Au coffre »
 function lcBody(x, pw){
@@ -216,8 +233,8 @@ function lcBody(x, pw){
 }
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
-  x.pwOn = !!w.pw;
-  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lootHd(d) ? `<i class="chl">✋ ${lootHd(d)}</i>` : ''}${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
+  x.pwOn = !!w.pw; const vd = eq || lock ? '' : `<span class="lcpb">${w.badge || lootVerdict(b, d, null)}</span>`;
+  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn">${vd}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lootHd(d) ? `<i class="chl">✋ ${lootHd(d)}</i>` : ''}${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}</span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
 }
 // la pile : groupée par cogneur quand il y en a plusieurs ; total ≤ 3 : tout ouvert ; sinon seules les 2 meilleures cartes sont ouvertes, le reste en lignes compactes (au-delà de 5 par cogneur : « voir les autres »)
 function lootStackHtml(recs, o = {}){
@@ -234,6 +251,16 @@ function lootStackHtml(recs, o = {}){
   const n = items.length, nEq = items.filter(x => x.how === 'equip').length;
   return `<section class="lcs" aria-label="Butin">${n ? `<div class="lch"><b>🎁 Butin</b><span>${n} objet${n > 1 ? 's' : ''}${o.compact ? '' : nEq === n ? (n > 1 ? ' · tous équipés' : ' · équipé') : nEq ? ` · ${nEq} équipé${nEq > 1 ? 's' : ''}` : ' · au coffre'}</span></div>` : ''}${g}${evs.map(x => lootRecLine(x, multi)).join('')}${bk}</section>`;
 }
+/* après un équipement / échange : les autres cartes du même écran se remettent à jour (une pièce remplacée repasse « au coffre » et reste actionnable ; une pièce reprise redevient « équipée ») et leur verdict est recalculé face à la pièce ACTUELLEMENT équipée */
+function lcSync(b, ex){
+  const gear = Object.values(b.gear || {}), inBin = it => lootBin(b).concat(b.lp || []).find(y => y.t === 'g' && y.it === it), seen = [];
+  for (const [id, x] of LCM) { if (x === ex || x.b !== b || !x.d || x.d.t !== 'g' || !x.d.it || ['rec', 'ev', 'blocked'].includes(x.how)) continue;
+    const on = gear.includes(x.d.it);
+    if (x.how === 'equip' && !on) { const w = inBin(x.d.it); if (!w) continue; x.d = w; x.sw = null; x.how = lootBin(b).includes(w) ? 'chest' : 'pend'; seen.push(x); }
+    else if (x.how !== 'equip' && on) { x.how = 'equip'; x.sw = null; seen.push(x); } }
+  for (const [id, x] of LCM) { if (x === ex || x.b !== b || !x.d || ['rec', 'ev', 'blocked'].includes(x.how) || (x.how === 'equip' && !seen.includes(x))) continue;
+    const el = document.querySelector(`.lcd[data-lc="${id}"]`); if (!el) continue; const op = el.open, tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, op); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); }
+}
 // boutons des cartes : « Équiper » (l'ancienne pièce va au coffre) / « Au coffre » ; ⚡ calculé à l'ouverture d'une carte repliée
 function lootBind(root){
   [...(root.matches('.lcd') ? [root] : []), ...root.querySelectorAll('.lcd')].forEach(el => el.addEventListener('toggle', () => { const x = LCM.get(+el.dataset.lc); if (!el.open || !x || x.pwOn || x.how === 'equip' || x.b.lvl < lootReq(x.d)) return; x.pwOn = true; const w = lcPw(x), p = el.querySelector('.ltpw'), bb = el.querySelector('.lcpb'); if (p) p.innerHTML = w.pw; if (bb) bb.innerHTML = w.badge; }));
@@ -243,7 +270,7 @@ function lootBind(root){
     if (a === 'eq' && x.how !== 'equip') { const was = x.how; if (!lootEquipBin(b, d, x)) { toast('Impossible de l’équiper pour le moment.'); return; } x.how = 'equip'; checkAch({ b }); toast(`✅ ${lootNm(d)} équipé`); }
     else if (a === 'ch' && x.how === 'equip') { if (!lootUnequip(b, d, x)) { toast('Impossible : l’ancienne pièce a bougé.'); return; } }
     else return;
-    save(); refresh(); const tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, true); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); const fb = nw.querySelector(a === 'eq' ? '.lcch' : '.lceq') || nw.querySelector('.lcch,.lceq'); if (fb) fb.focus({ preventScroll:true }); }));
+    save(); refresh(); const tmp = document.createElement('div'); x.pwOn = false; tmp.innerHTML = lcCard(x, true); const nw = tmp.firstElementChild; el.replaceWith(nw); lootBind(nw); lcSync(b, x); const fb = nw.querySelector(a === 'eq' ? '.lcch' : '.lceq') || nw.querySelector('.lcch,.lceq'); if (fb) fb.focus({ preventScroll:true }); }));
 }
 // objets du coffre améliorant ce que porte le cogneur : équipés d'un coup (le remplacé revient au coffre)
 const lootAutoEq = b => { let n = 0; for (const d of lootBin(b).slice()) if (lootBetter(b, d)) { const i = lootBin(b).indexOf(d); if (i < 0) continue; lootBin(b).splice(i, 1); if (lootEquipD(b, d)) n++; else lootBin(b).splice(i, 0, d); } lootPump(b); return n; };
@@ -304,7 +331,7 @@ function lootEst(b, d){
 function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en attente)
   const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = mode === 'c' && lootBetter(b, d), g = d.t === 'g', lk = lootLocked(d), evo = chEvo(d), sh = lootShards(d), N = lootN(b);
   const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
-  if (withPw && !lock && !evo) { if (ca) { pw = pwCmp(powerShown(b), ca.v); badge = lootPwBadge(ca.v, powerShown(b)); } else { pw = lootPd(b, d); const pid = (pw.match(/id="(pd\d+)"/) || [])[1]; badge = pid ? `<span class="ltb" id="${pid}b" hidden></span>` : ''; } }
+  if (withPw && !lock && !evo) { if (ca) { pw = pwCmp(powerShown(b), ca.v); badge = lootVerdict(b, d, ca.v); } else { pw = lootPd(b, d); const pid = (pw.match(/id="(pd\d+)"/) || [])[1]; badge = pid ? lootVerdict(b, d, null, pid + 'b') || `<span class="ltb" id="${pid}b" hidden></span>` : ''; } }
   let sub, eqb = '';
   if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
@@ -317,7 +344,7 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   const lkb = `<button type="button" class="chlk${lk ? ' on' : ''}" data-lq="lk:${mode === 'c' ? key : 'p' + key}" aria-pressed="${lk}" aria-label="${lk ? 'Déverrouiller' : 'Verrouiller'} ${esc(lootNm(d))}" title="${lk ? 'Verrouillé : jamais recyclé. Toucher pour déverrouiller' : 'Verrouiller : ne sera jamais recyclé'}">${lk ? '🔒' : '🔓'}</button>`;
   const get = mode === 'p' ? `<button type="button" class="go" data-lq="pg:${key}"${N >= LOOTCAP ? ' disabled title="Libère une place"' : ''}>Récupérer</button>` : '';
   return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
-    <div class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}${badge}</span>
+    <div class="ltm">${badge}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}</span>
     <span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
     <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
 }

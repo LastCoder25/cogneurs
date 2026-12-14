@@ -32,7 +32,7 @@ function homeBand(){ const t = fullMs() ? tomorrowHtml() : '', se = seasonLine()
 function tomorrowHtml(){
   const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
   const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
-  return `<p class="small tmr">🌙 ${none && first ? `Prochain jeton dans <b>${dur(first)}</b> · ` : ''}${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>${none ? '<p class="small dim tmr">Plus de jeton : crée un autre cogneur ou fais un Défi (+1 jeton).</p>' : ''}`;
+  return `<p class="small tmr">🌙 ${none && first ? `Prochain jeton dans <b>${dur(first)}</b> · ` : ''}${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>`;
 }
 const cdTxt = (b, i) => b.fights < maxF(b) ? `<span data-cd="${i}">${dur(nextMs(b))}</span>` : '';
 // places par race : 5 au maximum ; les humains en ont 1 au départ, puis 2 et 3 dès le premier jour, 4 et 5 les jours suivants

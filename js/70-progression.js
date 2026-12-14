@@ -356,5 +356,5 @@ async function replayFight(){
   skipBtn.disabled = false; hint.textContent = `Revoir : ${lastFight.A.name} contre ${lastFight.B.name}`; speed = baseSpeed;
   await fight(lastFight.A, lastFight.B, lastFight.evs);
   skipBtn.disabled = true; busy = false;
-  if (st.roster.length) { idle(); refresh(); } else { refresh(); demoLoop(); }
+  if (st.roster.length) { idle(); refresh(); hubReopen(); } else { refresh(); demoLoop(); }
 }

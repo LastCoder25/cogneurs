@@ -896,7 +896,7 @@ function fxBack(s, fx, now, col){
     g.fillStyle = col('#5a1020'); g.fill(); g.lineWidth = 3; g.stroke();
     g.fillStyle = col('#a3243b'); g.beginPath(); g.moveTo(-8,-98); g.quadraticCurveTo(-30,-80,-34,-22); g.lineTo(-26,-24); g.quadraticCurveTo(-22,-64,-2,-98); g.closePath(); g.fill();
   }
-  if (fx.maitre && (s.weapon || s.weapon2)) { /* l'épée dans le dos n'est dessinée que si le cogneur porte une arme : sans arme, le passif n'a aucun effet */
+  if (false && fx.maitre) { /* l'épée dans le dos n'est dessinée que si le cogneur porte une arme : sans arme, le passif n'a aucun effet */
     g.save(); g.translate(-20,-58); g.rotate(-0.42);
     rr(-3,-66,6,60,2); g.fillStyle = col('#d8dde6'); g.fill(); g.lineWidth = 2.5; g.stroke();
     rr(-9,-72,18,5,2); g.fillStyle = col('#c79a3a'); g.fill(); g.stroke(); rr(-2.5,-86,5,14,2); g.fillStyle = col('#6b4423'); g.fill(); g.stroke(); ell(0,-88,3.5,3.5); g.fillStyle = col('#c79a3a'); g.fill(); g.stroke();

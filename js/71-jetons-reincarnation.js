@@ -527,10 +527,52 @@ function openLevel(){
   const b = me(); if (!b || !b.pending) return;
   levelFx();
   openOv(`<h2 id="ovt">${esc(b.name)} passe au niveau ${b.lvl} !</h2>${coachHtml('level')}
-    ${cardsMsg(b) ? `<p class="msg dim lvlm">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}`);
+    ${cardsMsg(b) ? `<p class="msg dim lvlm">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}`, hubS && hubS.b === b ? { esc:hubShow } : {});
 }
+/* ---- écran de résultat à tuiles (hubS) ---- */
+let hubS = null;
+function hubFix(H){
+  const b = H.b;
+  if (H.due && !b.pending) { H.due = false; if (lootDueG && lootDueG.b === b) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo); } catch (err) { console.error(err); } save(); H.loot = lootStackHtml(L, {}) ? L : null; } }
+}
+function hubLootSum(H){
+  const xs = (H.loot || []).filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked'), c = k => xs.filter(x => x.how === k).length, ev = (H.loot || []).filter(x => x && x.how === 'ev').length;
+  const p = []; if (c('equip')) p.push(`${c('equip')} équipé${c('equip') > 1 ? 's' : ''}`); if (c('chest')) p.push(`${c('chest')} au coffre`); if (c('pend')) p.push(`${c('pend')} en attente`); if (c('rec')) p.push(`${c('rec')} recyclé${c('rec') > 1 ? 's' : ''}`); if (ev) p.push(`${ev} évolution${ev > 1 ? 's' : ''}`);
+  return p.join(' · ') || 'Vu';
+}
+function hubShow(){
+  const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
+  hubFix(H); const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
+  const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;
+  const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : ''].filter(Boolean);
+  const nx = !b.fights && !b.pending && !rest.length ? nextFree(b) : -1, main = b.fights ? 'Adversaire suivant' : 'Continuer';
+  const names = H.cards.length ? H.cards : b.last && b.last.n ? [b.last.n] : [];
+  const lvT = !lvOn ? '' : lvDone ? `<button type="button" class="rtile done" id="tlv" disabled><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${names.length ? esc(names.join(' · ')) : 'Choisie'}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
+    : `<button type="button" class="rtile" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+  const lootT = !lootOn ? '' : lkd ? `<button type="button" class="rtile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>Choisis d’abord ta récompense</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
+    : lootDone ? `<button type="button" class="rtile done" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${esc(hubLootSum(H))}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
+    : `<button type="button" class="rtile" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+  const btns = `<div class="row vbtns"><button class="go" type="button" id="tnext"${rest.length ? ' disabled' : ' data-autofocus'}>${main}${rest.length ? '' : ' ›'}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
+  const openLv = () => { if (!b.pending) return; openOv(`<h2 class="lvh" id="ovt">${H.ups > 1 ? `+${H.ups} niveaux <small>${b.pending ? 'choisis ta carte' : ''}</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
+      ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootOn ? '<p class="small dim lvlm">🎁 Ton butin t’attend ensuite sur l’écran de résultat.</p>' : ''}`, { esc:hubShow });
+    lootBind(ovc); };
+  const openLt = () => { if (b.pending || !H.loot) return; openLootScreen(b, H.loot, () => { H.lootDone = true; hubShow(); }, { label:'Valider ›', back:true }); };
+  const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
+  openOv(`${H.top}<div class="rtiles">${lvT}${lootT}</div>${rest.length ? `<p class="small dim rrest">Il te reste : <b>${rest.join('</b> · <b>')}</b></p>` : ''}${H.bkH}${H.achH}${btns}`, { esc:go });
+  const q = id => ovc.querySelector(id);
+  if (q('#tlv') && !q('#tlv').disabled) q('#tlv').addEventListener('click', openLv);
+  if (q('#tlt') && !q('#tlt').disabled) q('#tlt').addEventListener('click', openLt);
+  q('#treplay').addEventListener('click', replayFight); const rsh = q('#tshare'); if (rsh) rsh.addEventListener('click', shareFight);
+  const tp = q('#tplay'); if (tp) tp.addEventListener('click', () => { hubS = null; selectSlot(nx); });
+  q('#tnext').addEventListener('click', () => {
+    if (rest.length) return; hubS = null; closeOv(); tab = 'combat'; special = null;
+    idle(); foesOpen = !!b.fights && !b.pending; refresh(); const rv = bodyEl.querySelector('.rival'); if (rv && matchMedia('(max-width:899px)').matches) rv.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+}
+function hubSoon(b){ let tries = 0; const go = () => { if (!hubS || hubS.b !== b) return; if (!busy && ovEl.hidden) hubShow(); else if (++tries < 40) setTimeout(go, 400); }; setTimeout(go, 650); }
+function hubReopen(){ if (hubS && ovEl.hidden && !busy) hubShow(); }
 async function showToast(r){
-  lootAfter = null; lootAfterB = null; lootDueG = r.lootDue ? { b:r.b, foe:r.lootDue } : null;
+  hubS = null; lootAfter = null; lootAfterB = null; lootDueG = r.lootDue ? { b:r.b, foe:r.lootDue } : null;
   const { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr } = r;
   hint.textContent = retired ? 'Adieux' : win ? 'Victoire' : 'Défaite';
   busy = true; // pas de nouvelle action (combat, tournoi) avant l'affichage du résultat
@@ -544,17 +586,12 @@ async function showToast(r){
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
   const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' (doublée)' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<div class="perfb" role="status"><span class="perfi" aria-hidden="true">✨</span><span class="perft"><b>Sans une égratignure !</b><small>XP de combat doublée</small></span><span class="perfx">×2<small>+${r.perf} XP</small></span></div>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
-  if (ups && !retired) {
-    levelFx();
-    lootAfter = lootStackHtml(r.loot, {}) ? r.loot : null; lootAfterB = lootAfter ? b : null; const lootHint = lootAfter || lootDueG ? '<p class="small dim lvlm">🎁 Ton butin t’attend juste après ce choix.</p>' : '';
-    const cards = () => {
-      openOv(`<h2 class="lvh" id="ovt">${ups > 1 ? `+${ups} niveaux <small>${ups} cartes à choisir</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
-        ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootHint}`);
-      lootBind(ovc);
-    };
-    /* écran 1 : résultat du combat ; écran 2 : choix de la carte (puis butin sur son propre écran) */
-    openOv(`${top}${bkH}${achHtml()}<p class="small dim lvlm">🎉 ${ups > 1 ? `${ups} niveaux gagnés` : `Niveau ${b.lvl} atteint`} : une récompense t’attend.</p><div class="row vbtns"><button class="go" type="button" id="pnext" data-autofocus>Choisir ma récompense ›</button><button type="button" id="treplay">🔁 Revoir le combat</button></div>`, { esc:() => ovc.querySelector('#pnext').click() });
-    lootBind(ovc); ovc.querySelector('#treplay').addEventListener('click', replayFight); ovc.querySelector('#pnext').addEventListener('click', cards);
+  /* écran de résultat à tuiles : 🎉 Récompense de niveau, puis 🎁 Butin (verrouillé tant que la carte n'est pas choisie) ; chaque tuile ouvre son écran puis revient ici */
+  const lootR = !retired && lootStackHtml(r.loot, {}) ? r.loot : null;
+  if (!retired && (ups || lootR || lootDueG)) {
+    if (ups) levelFx();
+    hubS = { b, ups, top, bkH, achH:achHtml(), loot:lootR, due:!!lootDueG, lootDone:false, cards:[], r };
+    hubShow();
     return;
   }
   const nx = !retired && !b.fights ? nextFree(b) : -1;
@@ -606,8 +643,8 @@ function lastHtml(b){
     ${can ? `<button type="button" id="undo">↩ Annuler ce choix</button>` : `<span class="small dim">Annulation déjà utilisée aujourd’hui</span>`}</div>`;
 }
 let choosing = false, lootAfter = null, lootAfterB = null, lootDueG = null; // butin d'un niveau gagné : affiché sur un 2e écran APRÈS le choix de la carte
-function openLootScreen(b, loot, cb){
-  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, {})}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>Continuer</button></div>`);
+function openLootScreen(b, loot, cb, o = {}){
+  openOv(`<h2 id="ovt">🎁 Butin de ${esc(b.name)}</h2>${lootStackHtml(loot, {})}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
   lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
 }
 // arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle
@@ -658,7 +695,7 @@ async function chooseOffer(i){
   special = null; tab = 'combat'; idle(); refresh();
   const s2 = fs[0]; setKit(s2, b);
   const cb = o.t === 'sk' ? comboFor(b, o.id) : [];
-  const ci = cardInfo(o);
+  const ci = cardInfo(o); if (hubS && hubS.b === b) hubS.cards.push(ci.n);
   banner(cb.length ? cb[0].n + ' !' : ci.n, cb.length ? '#f2b33d' : ci.r >= 1 ? RAR[ci.r].c : '#fff1d6');
   burst(s2.x, s2.y - 80, cb.length ? 60 : 30, 'spark', 7, 4, { max:800 }); if (cb.length) { screenFlash('#f2b33d', 0.3); shake(0.5); }
   achBanner();
@@ -668,6 +705,7 @@ async function chooseOffer(i){
     else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); if (lb === 'dun') ovEl.scrollTop = dunY; }, 1100); }
     else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
   };
+  if (hubS && hubS.b === b && !b.pending && !apBack && !lvBack) { hubSoon(b); return; }
   if (lootDueG && lootDueG.b === b && !b.pending) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo); } catch (err) { console.error(err); } save(); if (lootStackHtml(L, {})) { lootAfter = L; lootAfterB = b; } }
   if (lootAfter && lootAfterB === b && !b.pending) { const L = lootAfter; lootAfter = null; lootAfterB = null; let tries = 0; const go = () => { if (!busy && ovEl.hidden) openLootScreen(b, L, follow); else if (++tries > 40) follow(); else setTimeout(go, 400); }; setTimeout(go, 650); /* une autre fenêtre (nouvelle race, succès…) peut s'ouvrir d'abord : on attend qu'elle se ferme */ } else follow();
 }

@@ -1694,3 +1694,24 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 }
 
 .mypw .mpn{margin-left:auto;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-size:13px;font-weight:700;color:var(--dim,#cdbb9b);white-space:nowrap}.mypw .mpn b{font-size:17px;color:#fff1d6}
+/* verdict de tête de carte de butin (v1.449) */
+.lcpb{display:contents}.lcpb:empty{display:none}
+.lcvd{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 10px;border-radius:99px;font:900 12.5px/1.35 Nunito,sans-serif;letter-spacing:.2px;border:1.5px solid;white-space:nowrap}
+.lcvd small{font:800 11.5px/1.2 Nunito,sans-serif;opacity:.92}
+.lcvd.up{color:#0f2a14;background:#7fe08a;border-color:#7fe08a}
+.lcvd.dn{color:#4a1812;background:#ffb4a6;border-color:#ffb4a6}
+.lcvd.eq{color:#d9c9b4;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+.lcvd.nw{color:#10263a;background:#8fd0ff;border-color:#8fd0ff}
+/* écran de fin de combat : tuiles Récompense de niveau / Butin */
+.rtiles{display:flex;flex-direction:column;gap:9px;margin:12px 0 4px}
+.rtile{display:grid;grid-template-columns:40px 1fr 22px;align-items:center;gap:10px;width:100%;min-height:62px;padding:9px 12px;text-align:left;border-radius:14px;border:2px solid var(--gold,#f2b33d);background:linear-gradient(135deg,rgba(242,179,61,.2),rgba(0,0,0,.25));color:var(--ink,#f3e6cf)}
+.rtile .rti{width:40px;height:40px;display:grid;place-items:center;font-size:23px;border-radius:11px;background:rgba(0,0,0,.28)}
+.rtile .rtt{display:flex;flex-direction:column;gap:2px;min-width:0}.rtile .rtt b{font:900 15px/1.2 Nunito,sans-serif}.rtile .rtt small{font:700 12.5px/1.3 Nunito,sans-serif;color:var(--dim,#c9b79a);white-space:normal;overflow-wrap:anywhere}
+.rtile .rtc{font:900 22px/1 Nunito,sans-serif;color:var(--gold,#f2b33d);text-align:center}
+.rtile.lock,.rtile.lock:disabled{border:2px dashed #6a5642;background:rgba(0,0,0,.22);color:#9c8670}.rtile.lock .rtc{color:#9c8670;font-size:17px}
+.rtile.done,.rtile.done:disabled{border:2px solid #5fb86a;background:linear-gradient(135deg,rgba(95,184,106,.2),rgba(0,0,0,.2));color:var(--ink,#f3e6cf)}.rtile.done .rtc{color:#7fe08a}.rtile.done .rtt small{color:#bfe9c4}
+.rrest{margin:8px 2px 0;text-align:center}.rrest b{color:var(--gold,#f2b33d)}
+@media (max-width:360px){.rtile{grid-template-columns:34px 1fr 18px;gap:8px;padding:8px 9px}.rtile .rti{width:34px;height:34px;font-size:20px}.rtile .rtt b{font-size:14.5px}}
+
+.dunbox.lkt{opacity:.62;filter:grayscale(.6);border-left-style:dashed}.dunbox.lkt .dic{filter:grayscale(1)}.dunbox .dlk{flex:none;margin-left:auto;font-size:20px;line-height:1;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.dr.loot{background:linear-gradient(180deg,rgba(242,179,61,.28),rgba(242,179,61,.1));border-color:var(--gold);box-shadow:0 0 10px rgba(242,179,61,.35)}.dr.loot i{font-style:normal}.dr.loot b{background:var(--gold);color:#2a1a08}.dend .dloot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.dend .dloot>:first-child{margin-top:0}
