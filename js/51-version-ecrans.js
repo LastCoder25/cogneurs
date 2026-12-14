@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.427', b:'14/12 10:41' };
+const APP_VER = { v:'v1.428', b:'14/12 10:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -813,6 +813,7 @@ function ficheHtml(){
   const near = COMBOS.filter(c => hasS(b.sk, c.a) !== hasS(b.sk, c.b)).map(c => ({ c, need:hasS(b.sk, c.a) ? c.b : c.a }));
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
+    ${lookEditable(b) ? '<div class="cstm"><button type="button" class="small" data-lookedit="1">🎨 Apparence</button></div>' : ''}
     ${(() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
     ${`
     ${statusHtml(b)}
@@ -854,6 +855,40 @@ let mkSeed = null, mkLk = null, mkCustOpen = false;
 const CUSTX = { hair:HAIRS.concat(['#111111', '#7a4b2a', '#c98a4b', '#f2e6a8', '#d96ba0', '#3a7bd5', '#3fa76a', '#8e5bd9']), skin:SKINS.concat(['#fbe3cc', '#4a2f1c', '#8fbf8f', '#9fb4d9']), cloth:CLOTH.concat(['#e8e0d0', '#2b2b33', '#e0b030', '#5bb0e0']), pants:PANTS.concat(['#222a38', '#6a5a46', '#7a2f4a']) };
 const CUSTSZ = [0.92, 0.98, 1.03, 1.08, 1.14], CUSTSZN = ['Petit', 'Assez petit', 'Moyen', 'Grand', 'Très grand'];
 const CUSTACC = ['Aucun', 'Bandeau', 'Cache-œil', 'Cicatrice', 'Boucle d’oreille', 'Collier'], CUSTBT = ['Aucune', 'Courte', 'Pleine', 'Bouc', 'Longue'];
+function custBody(L){ /* contrôles d'apparence (création et fiche) : steppers, pastilles, bascules */
+  const D = L.d, fem = L.fem;
+    const step = (key, name, n, val, labels) => `<div class="cu-r"><span class="cu-l">${name}</span><span class="cu-s"><button type="button" data-cu="${key}:-1" aria-label="${name} précédent">‹</button><b>${labels ? labels[val] : (val + 1) + ' / ' + n}</b><button type="button" data-cu="${key}:1" aria-label="${name} suivant">›</button></span></div>`;
+    const sw = (key, name) => `<div class="cu-r cu-c"><span class="cu-l">${name}</span><span class="cu-w" role="group" aria-label="${name}">${CUSTX[key].map(c => `<button type="button" class="cu-sw${c.toLowerCase() === String(L[key]).toLowerCase() ? ' on' : ''}" style="background:${c}" data-cc="${key}:${c}" aria-label="${name} ${c}" aria-pressed="${c.toLowerCase() === String(L[key]).toLowerCase()}"></button>`).join('')}</span></div>`;
+    const tg = (key, name, on) => `<div class="cu-r"><span class="cu-l">${name}</span><button type="button" class="cu-t${on ? ' on' : ''}" data-cu="${key}:1" aria-pressed="${on}">${on ? 'Oui' : 'Non'}</button></div>`;
+
+    const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
+  return `<div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style)}${sw('hair', 'Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT)}${step('d.head', 'Visage', 5, D.head)}${step('d.eye', 'Yeux', 5, D.eye)}${step('d.brow', 'Sourcils', 4, D.brow)}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC)}</div>
+      <div class="cu-g"><h4>Corps</h4>${sw('skin', 'Peau')}${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut', fem ? 3 : 4, D.top)}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('cloth', 'Tenue')}${sw('pants', 'Pantalon')}</div>`;
+}
+function custMut(L, key, d){ /* applique un clic de stepper directement sur une apparence */
+  const cyc = (v, n) => ((v + d) % n + n) % n, fem = L.fem, D = L.d;
+  if (key === 'style') L.style = cyc(L.style, fem ? 6 : 8);
+  else if (key === 'beard') { const v = cyc(L.beard ? 1 + (D.bt || 0) : 0, 5); L.beard = v > 0; if (v > 0) D.bt = v - 1; }
+  else if (key === 'big') { const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0); L.big = CUSTSZ[cyc(bi, 5)]; }
+  else { const f = key.slice(2), N = { head:5, eye:5, brow:4, nose:6, mouth:4, ear:3, acc:6, top:fem ? 3 : 4 }[f]; D[f] = N ? cyc(D[f] || 0, N) : !D[f]; }
+}
+function lookEditable(b){ return !!b && !b.look.race && !b.look.cs && !!b.look.d; }
+function openLookEdit(b){ /* retouche de l'apparence d'un humain depuis sa fiche (gratuit) */
+  if (!lookEditable(b)) return;
+  const W = JSON.parse(JSON.stringify(b.look)); W.d = W.d || {};
+  const back = () => closeOv();
+  openOv(`<div class="row sp" style="gap:8px"><h2 id="ovt" style="margin:0;font-size:20px">🎨 Apparence de ${esc(b.name)}</h2><button type="button" id="lkx">✕</button></div>
+    <div class="lkpv"><canvas id="lkcv" width="200" height="220" aria-hidden="true"></canvas></div><div id="lkbody" class="mkcust lkbody"></div>
+    <div class="row lkbar"><button type="button" id="lkok" class="primary">✔ Enregistrer</button><button type="button" id="lkno">Annuler</button></div>`, { esc:() => back() });
+  const cv = ovc.querySelector('#lkcv'), body = ovc.querySelector('#lkbody');
+  const draw = () => bigPortrait(cv, { look:W, sk:[], hp:60, str:2, agi:2, spd:2 });
+  const paint2 = () => { body.innerHTML = custBody(W); draw();
+    body.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => { const [k, dd] = btn.dataset.cu.split(':'); custMut(W, k, +dd); mixC.delete(W); paint2(); }));
+    body.querySelectorAll('[data-cc]').forEach(btn => btn.addEventListener('click', () => { const i = btn.dataset.cc.indexOf(':'); W[btn.dataset.cc.slice(0, i)] = btn.dataset.cc.slice(i + 1); mixC.delete(W); paint2(); })); };
+  paint2();
+  ovc.querySelector('#lkx').addEventListener('click', back); ovc.querySelector('#lkno').addEventListener('click', back);
+  ovc.querySelector('#lkok').addEventListener('click', () => { if (!lookEditable(b)) return back(); for (const k of ['skin', 'hair', 'cloth', 'pants', 'style', 'beard', 'big']) b.look[k] = W[k]; b.look.d = W.d; mixC.delete(b.look); save(); back(); refresh(); });
+}
 function mkApply(L){ /* applique les choix de création à une apparence (humain seulement) */
   if (!mkLk || L.race) return L; const D = Object.assign({}, L.d, mkLk.d || {});
   for (const k of ['hair', 'skin', 'cloth', 'pants']) if (mkLk[k]) L[k] = mkLk[k];
@@ -1154,13 +1189,9 @@ function bindSide(R = bodyEl){
     const slot = R.querySelector('#custslot'); if (!slot) return;
     if (mkRace !== 'humain') { slot.innerHTML = ''; return; }
     const L = mkApply(lookFor('Cogneur', sexOf(), mkSeed, mkRace)), D = L.d, fem = L.fem;
-    const step = (key, name, n, val, labels) => `<div class="cu-r"><span class="cu-l">${name}</span><span class="cu-s"><button type="button" data-cu="${key}:-1" aria-label="${name} précédent">‹</button><b>${labels ? labels[val] : (val + 1) + ' / ' + n}</b><button type="button" data-cu="${key}:1" aria-label="${name} suivant">›</button></span></div>`;
-    const sw = (key, name) => `<div class="cu-r cu-c"><span class="cu-l">${name}</span><span class="cu-w" role="group" aria-label="${name}">${CUSTX[key].map(c => `<button type="button" class="cu-sw${c.toLowerCase() === String(L[key]).toLowerCase() ? ' on' : ''}" style="background:${c}" data-cc="${key}:${c}" aria-label="${name} ${c}" aria-pressed="${c.toLowerCase() === String(L[key]).toLowerCase()}"></button>`).join('')}</span></div>`;
-    const tg = (key, name, on) => `<div class="cu-r"><span class="cu-l">${name}</span><button type="button" class="cu-t${on ? ' on' : ''}" data-cu="${key}:1" aria-pressed="${on}">${on ? 'Oui' : 'Non'}</button></div>`;
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
     slot.innerHTML = `<details class="mkcust"${mkCustOpen ? ' open' : ''}><summary><canvas id="mkmini" width="200" height="220" aria-hidden="true"></canvas><span class="cu-ti">Personnaliser l’apparence${mkLk ? ' <small>modifiée</small>' : ''}</span></summary>
-      <div class="cu-g"><h4>Tête</h4>${step('style', 'Coiffure', fem ? 6 : 8, L.style)}${sw('hair', 'Cheveux')}${fem ? '' : step('beard', 'Barbe', 5, L.beard ? 1 + (D.bt || 0) : 0, CUSTBT)}${step('d.head', 'Visage', 5, D.head)}${step('d.eye', 'Yeux', 5, D.eye)}${step('d.brow', 'Sourcils', 4, D.brow)}${step('d.nose', 'Nez', 6, D.nose)}${step('d.mouth', 'Bouche', 4, D.mouth)}${step('d.ear', 'Oreilles', 3, D.ear)}${tg('d.frk', 'Taches de rousseur', !!D.frk)}${step('d.acc', 'Accessoire', 6, D.acc || 0, CUSTACC)}</div>
-      <div class="cu-g"><h4>Corps</h4>${sw('skin', 'Peau')}${step('big', 'Taille', 5, bi, CUSTSZN)}${step('d.top', 'Haut', fem ? 3 : 4, D.top)}${fem ? '' : tg('d.belly', 'Ventre', !!D.belly)}${sw('cloth', 'Tenue')}${sw('pants', 'Pantalon')}</div>
+      ${custBody(L)}
       <button type="button" class="cu-reset" data-cu="reset:0"${mkLk ? '' : ' disabled'}>↺ Revenir au tirage de départ</button></details>`;
     const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; });
     slot.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => {

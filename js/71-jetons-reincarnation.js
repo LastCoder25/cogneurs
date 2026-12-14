@@ -595,7 +595,7 @@ function undoChoice(){
   b.pending = b.last.pending; b.sage = b.last.sage; b.lvq = b.last.lvq || 0; b.last = null; b.undoDay = today(); stat('undo'); save();
   idle(); refresh(); openLevel();
 }
-document.addEventListener('click', e => { { const cb = e.target.closest('[data-cs]'); if (cb) { const b = me(); if (b && shop().own['s_' + cb.dataset.cs]) { costumeApply(b, cb.dataset.cs); save(); refresh(); } } } if (e.target.closest('[data-cs]')) { } else if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
+document.addEventListener('click', e => { { const le = e.target.closest('[data-lookedit]'); if (le) { if (busy) return; openLookEdit(me()); return; } } { const cb = e.target.closest('[data-cs]'); if (cb) { const b = me(); if (b && shop().own['s_' + cb.dataset.cs]) { costumeApply(b, cb.dataset.cs); save(); refresh(); } } } if (e.target.closest('[data-cs]')) { } else if (e.target.closest('#sage')) consultSage(); else if (e.target.closest('#undo')) undoChoice();
   const rm = e.target.closest('[data-rem]'); if (rm) { const k = rm.closest('.rival').querySelector('.rsk'); if (k) { k.hidden = !k.hidden; rm.setAttribute('aria-expanded', String(!k.hidden)); fitRem(); } } });
 function lastHtml(b){
   if (!b.last || b.pending) return '';
