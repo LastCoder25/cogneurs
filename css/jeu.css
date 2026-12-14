@@ -1589,3 +1589,11 @@ div.offer .ob{padding-left:18px}
 .pdots i.on{background:var(--gold,#f2b33d);border-color:#0006;box-shadow:0 0 0 2px #f2b33d44}
 .pgh{margin:0 0 8px}
 .pnav{position:sticky;bottom:-4px;z-index:3;padding:10px 0 4px;background:linear-gradient(to bottom,transparent,var(--panel,#2a1c14) 28%)}
+/* fiche de source d'arme : nom et dégâts ne se chevauchent plus sur écran étroit */
+.wsx{gap:10px}.wsi{flex:none}.wsm{min-width:0;flex:1 1 0}.wsm b{font-size:17px;line-height:1.15;overflow-wrap:anywhere}
+.wsd{flex:none;max-width:76px}.wsd small{font-size:11px;line-height:1.15;text-align:right}
+/* arbre d'évolutions + ligne de version : légendes qui ne se touchent plus, bouton grisé lisible à 326 px */
+.wtr.n4 .wts{white-space:normal;line-height:1.1;overflow-wrap:anywhere;text-align:center}
+.wtr.n4 .wts>span{display:block}
+.wbk{flex-wrap:wrap}.wbk .wbm{flex:1 1 90px;min-width:0}.wbk button[data-wgr]{flex:1 1 100%;min-height:44px}
+.wbk button[data-wgr]:disabled{opacity:.75;border-style:dashed;white-space:normal}
