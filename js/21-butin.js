@@ -30,12 +30,17 @@ function weaponLoot(b, L){ // type d'arme UNIFORME parmi toutes les armes jouabl
 // Évolution d'arme tirée parmi celles des armes que le cogneur porte ou range (branches directes de l'arme de base ou d'une évolution déjà débloquée) ; rareté et niveau d'objet comme tout butin
 function evoLoot(b, L){
   if (!hasHands(b) || b.lvl < EVOMIN) return null;
-  const rc = raceOf(b), roots = new Set([...b.sk, ...(b.ar || []).map(x => x.id)].filter(k => SK[k] && SK[k].dmg && handsOf(wDup(k)) > 0).map(k => wRoot(k)));
-  const par = new Set(); for (const r of roots) { par.add(r); }
-  for (const k of Object.keys(b.evu || {})) if (roots.has(wRoot(k))) par.add(k);
-  for (const k of b.sk) if (SK[k] && SK[k].evo && SK[k].dmg && roots.has(wRoot(k))) par.add(wDup(k));
+  /* Règle commune aux sorts et aux armes : une évolution ne tombe que d'une arme portée ENTIÈREMENT développée, et sa rareté ne dépasse pas celle de cette arme (arme commune maxée = évolutions communes ; pour une évolution rare, il faut maxer une arme rare). */
+  const rc = raceOf(b), cap = new Map(); /* racine -> rareté max des évolutions */
+  for (const k of b.sk) { if (!SK[k] || !SK[k].dmg || !(handsOf(wDup(k)) > 0) || !blkFull(b, k)) continue; const r = wRoot(k), q = SK[k].evo ? weQ(b, k) : wq(b, k); if (!cap.has(r) || cap.get(r) < q) cap.set(r, q); }
+  if (!cap.size) return null;
+  const par = new Map(), add = (id, q) => { if (!par.has(id) || par.get(id) < q) par.set(id, q); };
+  for (const [r, q] of cap) add(r, q);
+  for (const k of Object.keys(b.evu || {})) if (cap.has(wRoot(k))) add(k, cap.get(wRoot(k)));
+  for (const k of b.sk) if (SK[k] && SK[k].evo && SK[k].dmg && cap.has(wRoot(k))) add(wDup(k), cap.get(wRoot(k)));
   const c = Object.keys(SK).filter(k => SK[k].evo && SK[k].dmg && !SK[k].dup && par.has(SK[k].evo) && (rc === 'humain' ? !SK[k].race : (!SK[k].race || SK[k].race === rc)));
-  return c.length ? { id:c[Math.floor(rnd()*c.length)], q:lootRar(L), l:L } : null;
+  if (!c.length) return null; const id = c[Math.floor(rnd()*c.length)];
+  return { id, q:Math.min(lootRar(L), par.get(SK[id].evo)), l:L };
 }
 function evGain(b, e){ const was = evuOf(b, e.id), r = evUnlock(b, e.id, e.q, e.l); let act = false;
   if (r === 'new') { const par = SK[e.id].evo, rid = b.sk.includes(par) ? par : b.sk.includes(par + DUPW) ? par + DUPW : null; if (rid && b.lvl >= EVOMIN) act = !!evPlace(b, e.id, rid); } // une évolution toute neuve remplace la forme portée dont elle dérive (le niveau, l'XP et les maîtrises suivent)
