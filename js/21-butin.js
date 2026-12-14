@@ -195,7 +195,7 @@ const lcReg = x => { if (!x.lc) { x.lc = ++LCN; } LCM.set(x.lc, x); if (LCM.size
 // peut-on équiper cet objet, et que remplace-t-il ? (texte court)
 function lootEqInfo(b, d){
   if (d.t === 'g') { const it = d.it, cur = (b.gear || {})[lootSlot(b, it)], ok = gearOk(b, it);
-    return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">niv. ${gearLv(cur)}</span>` : 'Emplacement libre' }; }
+    return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${esc(GRAR[gQ(cur)].n)} · niv. ${gearLv(cur)} (portée)</span>` : 'Emplacement libre' }; }
   const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
   return { can:hasHands(b) && b.lvl >= wReq(e) && !!(up || (!has && (fits || w))),
     sub:up ? `↔ ton ${esc(wN(up, wq(b, up)))} <span class="dim">(rareté supérieure)</span>` : has ? 'Même type déjà porté : garde-la au coffre' : w ? `↔ prend la place ${esc(dDe(wN(w, wq(b, w))))}` : fits ? 'Une main libre' : 'Mains pleines' };
