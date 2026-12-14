@@ -274,7 +274,7 @@ function simulate(A, B){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * spx(a) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
@@ -303,8 +303,8 @@ function simulate(A, B){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, n2 = tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n, m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : 0.55*rarRel(a.f, 'rafale');
-        for (let i = 0; i < n2 && d.hp > 0; i++) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale', sureFx:!!(tr && tr.f === 'salve' && i === n2 - 1) }));
+      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, w2 = !both(a,'rafale','dague') && w && wpool(a).length > 1 ? wpool(a).filter((x, j, A) => A.indexOf(x) === j).slice(0, 2) : [w], n2 = (w2.length > 1 ? 1 : 0) + (tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n), m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : (w2.length > 1 ? 0.72 : 0.55)*rarRel(a.f, 'rafale');
+        for (let i = 0; i < n2 && d.hp > 0; i++) hits.push(hit(a, d, m, w2[(w2.indexOf(w) + i) % w2.length] || w, { burst:n2, tech:'rafale', sureFx:!!(tr && tr.f === 'salve' && i === n2 - 1) }));
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }

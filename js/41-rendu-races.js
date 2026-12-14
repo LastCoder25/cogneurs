@@ -243,7 +243,7 @@ function drawFighter(s, now){
     g.save(); g.translate(x, -92); g.rotate(-a); if (st !== 1) g.scale(1, st); ARMA = a;
     const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
     const shield = () => { if (!fx.bouclier || front || wp) return; s.shDrawn = true; s.shM = g.getTransform(); g.save(); g.translate(0, 34); g.rotate(a); s.shM = g.getTransform(); g.restore(); }; /* bouclier : tenu par la main de derrière (la main gauche) */
-    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); }
+    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ if (!front && !isBowW(wp) && !twoGrip && Math.abs(s.armB - 0.2) < 0.45) { s.w2M = g.getTransform(); s.w2Drawn = true; } else drawWeapon(wp, col); g.restore(); } /* arme de la main gauche au repos : dessinée par-dessus le torse (sinon le corps la cache), voir fxFront */
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); if (wp && isFistW(wp)) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); } shield(); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
@@ -264,7 +264,7 @@ function drawFighter(s, now){
     if (fx.pierre) stone(x - 2, -95, 4 + fx.pierre, col(front ? '#9a9387' : '#77716a'));
     if (front) { g.fillStyle = 'rgba(255,255,255,.22)'; ell(x + 2, -96, 5, 3.5); g.fill(); }
   };
-  const SHA = -0.9; s.shDrawn = false; fxBack(s, fx, now, col);
+  const SHA = 1.7*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
   const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? 1.25*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */

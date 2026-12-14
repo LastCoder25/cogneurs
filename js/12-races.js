@@ -8,7 +8,7 @@ const RACES = {
   squelette:{ n:'Squelette', i:'💀', lvl:15, ready:true, imm:['tox'], bon:{ str:0, agi:1, mag:2 }, sw:{ mag:1.5, str:0.8 }, hpm:0.88, dm:0.85, d:'Revenant d’outre-tombe : malédictions, os et cris glaçants.',
     st:{ hp:[-0.3, '−12 %'] }, good:['🔮 Beaucoup de magie, peu de force','☠️ Insensible au poison','💀 Magie des morts : éclat spectral, malédiction, hurlement','🦴 Chien et chat de l’au-delà','⚰️ Renaît de ses os (carte Reconstitution)'], bad:['💚 Ni soin ni vampirisme','🔥 Pas de feu, de givre ni de tornade'], t:[],
     ok:['ombre','u_mur','u_meute'] },
-  orc:{ n:'Orc', i:'👹', lvl:20, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', dm:0.68, d:'Brute des collines : force, rage et gros rochers.',
+  orc:{ n:'Orc', i:'👹', lvl:20, ready:true, bon:{ str:2, agi:-1, mag:-2 }, sw:{ str:1.3, mag:0.2, hp:1.2 }, sp:'str', spx:1.7, dm:0.68, d:'Brute des collines : force, rage et gros rochers.',
     st:{}, good:['💪 Très fort dès le départ','🪨 Jets de rochers, rugissements, marmites de gobelin','🐗 Loups, sangliers, ogre','🪓 Armes de brute'], bad:['🔮 Presque aucune magie : ses rochers et cris utilisent la Force','💚 Ni soin ni vampirisme','🔥 Pas de magie élémentaire (sauf bombes)'], t:[],
     ok:['bombe','u_titan','u_fureur','u_meute'] },
   elem:{ n:'Esprit', i:'🌀', lvl:30, ready:true, arc:true, no:['str'], bon:{ agi:-1, spd:-1, mag:0 }, sw:{ mag:1, str:0, agi:0.6, spd:0.6, hp:1 }, hpm:0.9, dm:0.8, d:'Pur esprit de magie : aucune force, mais une magie immense et une attaque d’énergie.',
