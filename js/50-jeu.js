@@ -350,6 +350,7 @@ function prep(b){
   if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && (!Array.isArray(b.pending) || !b.pending.length)) b.pending = null; /* QA-2 : une liste vide bloquait le cogneur à vie */
+  if (Array.isArray(b.pending)) for (const o of b.pending) if (o && o.t === 'sk' && typeof SQS !== 'undefined' && SK[o.id] && SQS.has(o.id) && o.q != null && o.q < rarOf(o.id)) o.q = rarOf(o.id); /* offres déjà tirées avant v1.478 : jamais sous la rareté de la carte */
   b.xp = Math.round(b.xp*100)/100; b.lvq = clamp(Math.round(+b.lvq || 0), 0, 100); /* QA-3 : XP à 2 décimales (le butin de donjon est décimal), file de montées bornée */
   if (b.inDun && typeof b.inDun === 'object') { b.inDun.xp = clamp(Math.round(+b.inDun.xp || 0), 0, 1e6); b.inDun.r = clamp(Math.round(+b.inDun.r || 0), 0, 99); }
   evMigrate(b);

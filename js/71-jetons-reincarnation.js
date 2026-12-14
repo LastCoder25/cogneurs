@@ -522,7 +522,7 @@ function openOv(html, opts = {}){ homeOpen = false;
   if (ovEl.hidden) ovOpener = document.activeElement; ovc.innerHTML = html; ovEl.hidden = false; ovEl.scrollTop = 0; ovEsc = opts.esc || null;
   BG().forEach(el => { el.inert = true; });
   bindOffers(ovc); renderNav();
-  const f = ovc.querySelector('[data-autofocus]') || ovc.querySelector('button'); if (f) f.focus({ preventScroll:true });
+  const f = ovc.querySelector('[data-autofocus]') || ovc.querySelector('.offers .ob') || [...ovc.querySelectorAll('button')].find(x => !x.closest('details:not([open])')); if (f) f.focus({ preventScroll:true });
 }
 let ovOpener = null, lkModal = false; // lkModal : fenêtre « verrouillé » ouverte, la barre du bas reste active et la ferme
 function refocus(){ setTimeout(() => { if (!ovEl.hidden) return; const a = document.activeElement; if (a && a !== document.body) return;
