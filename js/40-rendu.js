@@ -384,6 +384,11 @@ const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'ma
 const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^massue/i, 'gourdin'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague']];
 const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
 function drawWeapon(id, col){ /* haches : lame vers le bas (le dessin d'origine la met côté +x, qui devient « en haut » une fois le manche à l'horizontale) */
+  if (WDEPTH > 0) { drawWeaponB(id, col); return; } /* un dessin de variante qui rappelle le dessin de base : la retouche (retournement, taille) n'est appliquée qu'une fois */
+  WDEPTH++; try { drawWeaponA(id, col); } finally { WDEPTH--; }
+}
+let WDEPTH = 0;
+function drawWeaponA(id, col){
   const fam = typeof wfam === 'function' && SK[id] ? wfam(id) : null, halle = /^(v_w_halle|hallebarde)/.test(id);
   const big = fam === 'hache' && !halle ? 1.35 : fam === 'epee' && SK[id] && SK[id].two ? 1.3 : 1; /* haches et épées à deux mains : dessin agrandi, tenu au même endroit */
   g.save(); if (big !== 1) { g.translate(0, 29); g.scale(big, big); g.translate(0, -29); }
