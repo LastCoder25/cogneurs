@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.483', b:'14/12 21:49' };
+const APP_VER = { v:'v1.484', b:'14/12 21:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -589,11 +589,11 @@ function combatHtml(){
   const rest = !b.fights && !b.pending && !busy && !st.test;
   const rivOut = rest ? (() => { const j = st.roster.findIndex((x, i) => i !== cur && x.fights > 0 && !x.pending), pj = st.roster.findIndex((x, i) => i !== cur && x.pending);
       const A = [j >= 0 ? `<button type="button" class="go" data-restplay="${j}" aria-label="Jouer avec ${esc(st.roster[j].name)}">▶ ${esc(st.roster[j].name)}</button>` : '', pj >= 0 ? `<button type="button" data-restplay="${pj}" aria-label="Récompense de ${esc(st.roster[pj].name)}">🎁 ${esc(st.roster[pj].name)}</button>` : '', canCreate() ? `<button type="button" class="${j < 0 ? 'go' : ''}" data-restnew aria-label="Créer un ${st.roster.length + 1}ᵉ cogneur">＋ Nouveau cogneur</button>` : ''].filter(Boolean);
-      return (A.length ? `<p class="restmsg">😴 <b>Plus de jetons</b> : le prochain revient dans <b>${dur(nextMs(b))}</b>. Joue un autre cogneur${canCreate() ? ' ou crée-en un nouveau' : ''}.</p><div class="restact">${A.join('')}</div>` : tomorrowHtml()) + ctlH; })() : riv;
+      return (A.length ? `<p class="restmsg">😴 <b>Plus de jetons</b> : le prochain revient dans <b>${dur(nextMs(b))}</b>. Joue un autre cogneur${canCreate() ? ' ou crée-en un nouveau' : ''}.</p><div class="restact">${A.join('')}</div>` : tomorrowHtml(true)) + ctlH; })() : riv;
   // sur téléphone, les adversaires passent avant la fiche (l'en-tête montre déjà niveau et combats)
   // les adversaires d'abord : c'est l'action principale (l'en-tête montre déjà niveau et combats)
   const coach = coachHtml('combat');
-  return `${tourBox()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}${ficheHtml()}`;
+  return `${tourBox()}${domNudge()}${coach || (tutoOn() ? '' : tipHtml())}${mid}${rivOut}${fiche}${ficheHtml()}`;
 }
 const SCOL = { hp:'#5fd068', str:'#ff5a5a', agi:'#7fd3ff', spd:'#ffe66b', mag:'#b57bff' }, SICO = { hp:'❤️', str:'💪', agi:'🎯', spd:'👟', mag:'✨' };
 // Statistiques : la valeur en grand (+ le bonus), et le détail replié (base + chaque source de bonus), au lieu de jauges toutes pleines

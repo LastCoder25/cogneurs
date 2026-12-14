@@ -29,9 +29,10 @@ function seasonLine(){
   return `<span class="tmrs" title="Les points de saison se gagnent en jouant ; la Renommée du palier est versée à la fin de la semaine.">🌟 Saison : <b>${SE.pts}</b> pts · ${nxt ? `prochain palier ${nxt[1]} à ${nxt[0]} pts` : `palier max (${cur[1]})`} · encore ${endIn} j</span>`;
 }
 function homeBand(){ const t = fullMs() ? tomorrowHtml() : '', se = seasonLine(); if (!t) return se ? `<p class="small tmr">${se}</p>` : ''; return se ? t.replace('</p>', `<br>${se}</p>`) : t; }
-function tomorrowHtml(){
+function tomorrowHtml(lean){
   const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
   const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
+  if (lean) return ev ? `<p class="small tmr">🌙 Demain : ${ev}</p>` : ''; /* fiche : le prochain jeton est déjà sur l'illustration (😴) ; on ne garde que le tournoi du lendemain */
   return `<p class="small tmr">🌙 ${none && first ? `Prochain jeton dans <b>${dur(first)}</b> · ` : ''}${ev ? `Demain : ${ev} · jetons` : 'Jetons'} pleins ${ms ? `dans <b>${dur(ms)}</b>` : 'maintenant'}</p>`;
 }
 const cdTxt = (b, i) => b.fights < maxF(b) ? `<span data-cd="${i}">${dur(nextMs(b))}</span>` : '';
@@ -126,6 +127,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [12, 'rr2', 'Plus d’adversaires', '« Autres adversaires » utilisable 2 fois par jour.'],
   [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],
   [15, 'champ', 'Championnat du mois', 'Le dernier jour du mois : 64 cogneurs, un titre de champion.'],
+  [15, 'san', 'Sanctuaire', 'Le bâtiment du Domaine lié à la réincarnation (possible dès le niveau 50 d’un cogneur) : il permet de garder des cartes d’une vie à l’autre.'],
   [18, 'forge', 'Forge des sorts', 'Le bâtiment du Domaine qui permet les fusions de sorts (dès le niveau 60 d’un cogneur) et les imprégnations.'],
   [20, 'boss', 'Défi du vieux maître', 'Le premier vendredi du mois, affronte le vieux maître en personne.'],
   [24, 'dom4', 'Domaine : bâtiments niveau 4', 'Les bâtiments du Domaine peuvent monter jusqu’au niveau 4 (4 points).'],
