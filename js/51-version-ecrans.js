@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.381', b:'13/12 22:59' };
+const APP_VER = { v:'v1.382', b:'14/12 05:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -973,7 +973,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
-      <li>Les adversaires réincarnés sont marqués ✦. <b>Avant le niveau 50</b>, un cogneur déjà réincarné croise surtout des adversaires avec <b>une vie de moins</b> (environ 75 %), parfois autant (18 %), rarement une de plus (7 %). <b>À partir du niveau 50</b>, il peut en croiser avec <b>une vie de plus</b> (de 35 % à 60 % selon le niveau), plus forts. L’XP dépend de l’écart de réincarnations : autant que toi = XP normale, +1 par vie de plus, −1 par vie de moins. La réincarnation est la voie pour repartir plus fort : <b>au-delà du niveau 50-60, c’est la voie normale</b> pour progresser.</li>
+      <li>Un cogneur réincarné affronte des adversaires qui ont <b>autant de réincarnations que lui</b>, et leur bonus, dès le niveau 1 : le combat reste équilibré à chaque vie. Le bonus de tes vies te sert à <b>remonter vite</b> : ton XP est multipliée jusqu’à ton niveau record. <b>Au-delà du niveau 50-60</b>, se réincarner est la voie normale pour progresser.</li>
       <li><b>Difficulté des adversaires</b> : les 6 adversaires proposés s’adaptent à ta force réelle (statistiques, armes, équipement, familiers). Un cogneur moyen en gagne environ <b>55 à 60 %</b> à tous les niveaux jusqu’au 90, un cogneur très optimisé environ <b>65 à 75 %</b> : bien construire paie toujours, sans jamais rendre les combats acquis. Les six adversaires restent variés : du facile au très risqué.</li>
       <li><b>Réincarnation</b> : à partir du niveau 50 (et tous les 7 jours au plus), un cogneur peut repartir au niveau 1, renforcé, avec le même nom et la même apparence. Le Sanctuaire du Domaine protège une partie de ses cartes. Tant qu’il n’a pas retrouvé le niveau de sa meilleure vie, toute son XP (combats, tournois, donjons, Tour, boss) est <b>multipliée</b> : ×1,5 après la 1ʳᵉ réincarnation, ×2, ×2,5, puis ×3 au maximum (4 réincarnations et plus). Pas d’XP sur les duels de classement ou entre amis. Les rivaux d’un cogneur réincarné portent le bonus de leurs vies dès le niveau 30.</li>
       </ul>`)}

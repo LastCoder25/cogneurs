@@ -141,15 +141,15 @@ const WELC_ALL = () => [
   ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, <b>puissance</b> ⚡, tes <b>emplacements d’équipement</b> (main gauche, main droite, familiers : touche-les pour changer d’arme) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
   ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Chaque adversaire se déplie : <b>statistiques, équipement, sorts et armes</b>, avec sa <b>⚡ puissance</b> comparable à la tienne. Tout est expliqué dans les <b>Règles</b> 📜.'],
   ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
-  ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné croise surtout des adversaires avec <b>une vie de moins</b> que lui avant le niveau 30 ; dès le <b>niveau 30</b> ils portent le bonus des vies, et à partir du <b>niveau 50</b> certains ont <b>une vie de plus</b> (✦) : plus forts, et ils rapportent plus d’XP. Pour remonter vite, son <b>XP est multipliée</b> (×1,5 à ×3 selon les vies) jusqu’à son niveau record. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
+  ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné affronte des adversaires qui ont <b>autant de réincarnations que lui</b> : le combat reste équilibré à chaque vie. Pour remonter vite, son <b>XP est multipliée</b> (×1,5 à ×3 selon les vies) jusqu’à son niveau record. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
 ];
-// première ouverture : 4 écrans seulement (bienvenue, adversaires, niveaux, jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
-const WELC = replay => replay ? WELC_ALL() : [0, 1, 3, 4].map(i => WELC_ALL()[i]);
+// première ouverture : 1 écran (bienvenue + jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
+const WELC = replay => { if (replay) return WELC_ALL(); const w = WELC_ALL()[0]; return [[w[0], w[1], w[2] + ' Chaque combat utilise un <b>jeton</b> : il en revient un toutes les 2 h. Le reste s’explique en jouant.']]; }; // 14/12 : un seul écran à la première ouverture (le coach contextuel explique le reste)
 let welcI = 0;
 function welcHtml(replay){
   const W = WELC(replay), [ic, t, d] = W[welcI], last = welcI === W.length - 1;
   return `<div class="welc"><div class="wtop"><button type="button" id="wskip" class="wsk">${replay ? 'Fermer' : 'Passer le tuto'}</button></div><div class="wic" aria-hidden="true">${ic}</div><h2 id="ovt">${t}</h2><p>${d}</p>
-    <div class="wdots" aria-label="Page ${welcI + 1} sur ${W.length}">${W.map((_, j) => `<i class="${j === welcI ? 'on' : ''}"></i>`).join('')}</div>
+    ${W.length > 1 ? `<div class="wdots" aria-label="Page ${welcI + 1} sur ${W.length}">${W.map((_, j) => `<i class="${j === welcI ? 'on' : ''}"></i>`).join('')}</div>` : ''}
     <div class="row wnav">${welcI ? '<button type="button" id="wprev">← Retour</button>' : ''}
     <button type="button" class="go" id="wnext" data-autofocus>${last ? (replay ? 'C’est parti !' : 'Créer mon cogneur') : 'Suivant →'}</button></div></div>`;
 }
