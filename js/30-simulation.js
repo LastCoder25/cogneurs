@@ -124,7 +124,7 @@ function simulate(A, B){
   };
   const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); return m; };
+  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -143,7 +143,7 @@ function simulate(A, B){
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)*(w && twoH(a.f, w) ? W2P : 1)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0);
+    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
     const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
@@ -213,7 +213,7 @@ function simulate(A, B){
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
     if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) break; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) break; }
-    { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); }
+    { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); } if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle'))));
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
     if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
     if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
