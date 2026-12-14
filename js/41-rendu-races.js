@@ -265,10 +265,12 @@ function drawFighter(s, now){
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
   const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? 1.25*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0)) - sway;
+  let bkHand = null; /* poing de la main de derrière sur le manche (arme à deux mains) : redessiné par-dessus l'arme, sinon la hampe passe devant et la main semble ne rien tenir */
   const tgOff = twoGrip ? 0.5*clamp(1 - Math.abs(s.arm - 0.35)/1.2, 0, 1) : 0; /* deux mains : les bras sont tendus vers l'avant, l'arme est tenue devant le corps */
   if (twoGrip) { /* le bras de derrière reste derrière le torse (un bras de chaque côté du corps) et vient chercher le manche */
     const af = s.arm + sway + tgOff, bx = (L.fem ? 6 : 10) + (polearm ? 4 : 0), hx = 15 + 32*Math.sin(af), hy = -92 + 32*Math.cos(af), tx = hx + sepT*Math.cos(af), ty = hy - sepT*Math.sin(af), vx = tx - bx, vy = ty + 92;
-    arm(bx, Math.atan2(vx, vy), false, clamp(Math.hypot(vx, vy)/32, 0.85, polearm ? 1.6 : 1.4));
+    const ba = Math.atan2(vx, vy), bst = clamp(Math.hypot(vx, vy)/32, 0.85, polearm ? 1.6 : 1.4);
+    arm(bx, ba, false, bst); bkHand = { x:bx + 32*bst*Math.sin(ba), y:-92 + 32*bst*Math.cos(ba) };
   } else arm(L.fem ? -15 : -10, aBk, false); // deux armes : la seconde arme (main gauche) est tenue en arrière, bien visible derrière le torse ; quand le bras frappe, il retrouve son geste normal
   leg(9, -wk, false);
   // torse
@@ -342,6 +344,7 @@ function drawFighter(s, now){
   g.restore(); }
   g.lineWidth = 3;
   arm(15, s.arm + sway + tgOff, true);
+  if (bkHand && !RC) { const fr = 11 + (L.fem ? -1.5 : 1) + (fx.hercule ? (1.5 + fx.hercule)*0.6 : 0); ell(bkHand.x, bkHand.y, fr, fr); g.fillStyle = fx.poings ? col('#7d858f') : skinD; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
   fxFront(s, fx, now);
   if (s.burn > 0 && now && !s.frozen) bodyFire(now, s.ph, s.burn, false);
   g.restore();
