@@ -1646,3 +1646,16 @@ div.offer .ob{padding-left:18px}
 .cu-box{padding:6px 14px 10px}.cu-tint{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
 .cu-tint .cu-w{display:flex;flex-wrap:wrap;gap:8px}.cu-no{background:#0004;color:#fff;font:800 16px Nunito,sans-serif;display:inline-flex;align-items:center;justify-content:center}
 .offer .ohd{display:inline-block;align-self:flex-start;margin:0 0 4px;padding:2px 9px;border-radius:999px;background:rgba(240,166,58,.16);border:1px solid rgba(240,166,58,.5);color:#ffd9a0;font-size:11px;font-weight:700}
+/* Glossaire (14/12) */
+.glb{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.glq{flex:none;width:100%;height:44px;min-height:0;padding:8px 12px;border-radius:12px;border:1px solid var(--line,#5b4330);background:#190f0a;color:inherit;font:inherit;font-size:14px;box-sizing:border-box}
+.glr{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:1px 2px;-webkit-overflow-scrolling:touch}.glr::-webkit-scrollbar{display:none}.glr>*{flex:none}
+.glc,.glsel{min-height:36px;padding:5px 11px;border-radius:999px;border:1px solid #5b4330;background:#22160e;color:inherit;font:inherit;font-size:12.5px;font-weight:700}
+.glc.on{background:#c9a227;color:#1a1008;border-color:#e8c44a}
+.glsel{max-width:100%}
+.glc2{margin:6px 0 4px}
+button.cx.gl{font:inherit;color:inherit;cursor:pointer;min-height:76px;justify-content:center}
+button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
+.glp{display:flex;gap:3px;justify-content:center;margin-top:2px}.glp i{width:9px;height:9px;border-radius:50%;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:transparent}.glp i.on{background:var(--pc);border-color:var(--pc)}
+.gld{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--rc,#5b4330);border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#c9a227) 12%,#190f0a),#190f0a)}
+#glmore{display:block;width:100%;min-height:44px;margin:10px 0}

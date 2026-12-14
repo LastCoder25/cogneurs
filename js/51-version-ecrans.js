@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.444', b:'14/12 12:51' };
+const APP_VER = { v:'v1.445', b:'14/12 12:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1486,8 +1486,24 @@ function renHtml(){
   renLog = []; renUps = []; return h;
 }
 // Codex : tout ce que l'écurie a obtenu, tous cogneurs confondus
+/* Glossaire du compte (14/12) : st.got[id] = date de la 1re prise ; st.gotQ[id] = masque des raretés 0-4 déjà prises ; st.gotSet[panoplie] = date de la 1re pièce de set trouvée. « Obtenu » = prise par un cogneur de l'écurie. */
+const cxBase = id => id.endsWith(DUPW) ? id.slice(0, -DUPW.length) : id;
+function cxQ(b, id, x){ try { if (isWpn(id)) return SK[id].evo ? (x && x.q != null ? x.q : weQ(b, id)) : (x && x.wq != null ? x.wq : wq(b, id)); if (isPet(id)) return Math.max(0, x && x.pq != null ? x.pq : pqOf(b, id)); if (SQS.has(id)) return sqOf(b, id); } catch (_) {} return rarOf(id); }
+function cxScan(b){
+  if (!b) return;
+  if (!st.gotQ || typeof st.gotQ !== 'object' || Array.isArray(st.gotQ)) st.gotQ = {};
+  if (!st.gotSet || typeof st.gotSet !== 'object' || Array.isArray(st.gotSet)) st.gotSet = {};
+  const add = (id0, q) => { const id = cxBase(id0 || ''); if (!SK[id]) return; if (!st.got[id]) st.got[id] = today(); st.gotQ[id] = (st.gotQ[id] | 0) | (1 << Math.max(0, Math.min(4, q | 0))); };
+  for (const id of b.sk || []) add(id, cxQ(b, id));
+  for (const x of b.ar || []) if (x && x.id) add(x.id, cxQ(b, x.id, x));
+  for (const x of b.kn || []) if (x && x.id) add(x.id, cxQ(b, x.id, x));
+  for (const id of Object.keys(b.evu || {})) add(id, ((b.evu[id] || {}).q) | 0);
+  const setOf = it => { if (it && it.set && GSETS[it.set] && !st.gotSet[it.set]) st.gotSet[it.set] = today(); };
+  for (const it of Object.values(b.gear || {})) setOf(it);
+  for (const d of [...(b.lt || []), ...(b.lp || [])]) if (d && d.t === 'g') setOf(d.it);
+}
 function checkCollect(){
-  for (const b of st.roster) for (const id of b.sk) if (SK[id] && !st.got[id]) st.got[id] = today();
+  for (const b of st.roster) { for (const id of b.sk) if (SK[id] && !st.got[id]) st.got[id] = today(); cxScan(b); }
   const g = id => !!st.got[id];
   if (IDS.filter(id => rarOf(id) === 4).every(g)) unlock('legall');
   if (IDS.filter(isPet).every(g)) unlock('zoo');

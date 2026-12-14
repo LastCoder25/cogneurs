@@ -249,6 +249,7 @@ function renMigrate0(){
   for (const k of Object.keys(st.ach)) { const a = ACH.find(x => x[0] === k); if (a) t += ACHR[a[3]]; }
   for (const b of [...st.roster, ...st.pantheon]) for (const id of b.sk || []) if (SK[id] && !st.got[id]) st.got[id] = b.date || today();
   for (const l of st.legacy) for (const id of l.sk || []) if (SK[id] && !st.got[id]) st.got[id] = today();
+  for (const b of [...st.roster, ...st.pantheon]) { try { cxScan(b); } catch (_) {} } /* Glossaire : raretés et panoplies déjà obtenues (rattrapage des anciennes parties) */
   st.ren = t; st.stats.n10 = Math.max(st.stats.n10 || 0, n10);
 }
 const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d; };

@@ -3,7 +3,7 @@ let progV = 'ren';
 let pFrom = null;
 function openProg(v){ if (busy && st.roster.length) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
 function progHtml(){
-  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Codex'],['stats','Stats'],['shop','Boutique']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
+  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Glossaire'],['stats','Stats'],['shop','Boutique']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
   return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
     <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : progV === 'stats' ? statsPage() : progV === 'shop' ? customHtml() : renPage()}`;
 }
@@ -68,7 +68,7 @@ function achPage(){
     ${(() => { const card = ([k, n, d, t]) => `<div class="ach t${t}${st.ach[k] ? ' on' : ''}"><b>${st.ach[k] ? ACHI[t] : '🔒'} ${esc(n)}</b><span class="atier">${ACHT[t]} · +${ACHR[t]}</span><span class="ad">${esc(d)}</span></div>`, G = ACH.filter(a => st.ach[a[0]]), T = ACH.filter(a => !st.ach[a[0]]);
       return `${G.length ? `<div class="achs">${G.map(card).join('')}</div>` : ''}${T.length ? `<h3 class="kd">À obtenir <span class="small dim">${T.length}</span></h3><div class="achs">${T.slice(0, 8).map(card).join('')}</div>${T.length > 8 ? `<details><summary class="small">Voir les ${T.length - 8} autres</summary><div class="achs" style="margin-top:6px">${T.slice(8).map(card).join('')}</div></details>` : ''}` : ''}`; })()}`;
 }
-const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_'))])].filter(id => SK[id]);
+const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_') || (!SK[id].dup && !id.endsWith(DUPW)))])].filter(id => SK[id] && !id.endsWith(DUPW)); /* tout le jeu, sauf les jumeaux « #2 » (évolutions de sorts et d'armes comprises) */
 function cxAll(tile){
   const rn = k => k && RACES[k] ? `${RACES[k].i} ${RACES[k].n}` : 'Général', det = (ic, ttl, L, body, ac) => { const g = L.filter(id => st.got[id]).length; return `<details class="cxd" style="--ac:${ac}"><summary><span class="cxdi">${ic}</span><span class="cxdt"><b>${ttl}</b><small>${g} / ${L.length}</small></span><span class="cxdp">${Math.round(100 * g / (L.length || 1))} %</span></summary><div class="cxdb">${body}</div></details>`; };
   const D = DUN.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
@@ -90,18 +90,81 @@ function statsPage(){
     <p class="small dim" style="margin-top:10px">Écurie : ${st.roster.length} cogneur${st.roster.length > 1 ? 's' : ''} actif${st.roster.length > 1 ? 's' : ''}, ${st.pantheon.length} souvenir${st.pantheon.length > 1 ? 's' : ''} au Panthéon. Combats revus : ${g('replays')}.</p>`;
 }
 const dunBestAll = k => Math.max(0, ...[...st.roster, ...st.pantheon].map(b => (b.dunP && b.dunP[k]) || 0));
+/* ---------- Glossaire (14/12) : toutes les cartes du jeu, au niveau du compte ; allumées quand un cogneur les a prises ---------- */
+const GL = { fam:'all', st:'all', rar:-1, race:'', q:'', n:120, sel:null };
+const GLFAM = [['all', 'Tout'], ['arme', '🗡️ Armes'], ['evo', '🧬 Évolutions'], ['sort', '✨ Sorts'], ['tech', '⚔️ Techniques'], ['passif', '🛡️ Passifs'], ['pet', '🐾 Familiers'], ['ult', '🌟 Ultimes'], ['boost', '💪 Boosters'], ['race', '🧬 Cartes de race'], ['don', '🕳️ Donjons'], ['fus', '🔥 Fusions'], ['set', '🧥 Panoplies']];
+function glFam(id){
+  const v = SK[id]; if (DUNIDS.includes(id)) return 'don'; if (id.startsWith('f_')) return 'fus'; if (v.race) return 'race';
+  if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id)) return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
+  return { Sort:'sort', Technique:'tech', Passif:'passif', Booster:'boost', Ultime:'ult' }[v.k] || 'passif';
+}
+const glVar = id => { const f = glFam(id); return f === 'arme' || f === 'evo' || f === 'pet' || SQS.has(id); }; /* cartes qui existent en plusieurs raretés : 5 pastilles */
+const glName = id => SK[id].alias && SK[SK[id].alias] && !isWpn(id) ? SK[id].n : SK[id].n;
+function glItems(){
+  const L = []; const q = GL.q.trim().toLowerCase();
+  if (GL.fam !== 'set') for (const id of cxUniverse()) L.push({ id });
+  if (GL.fam === 'all' || GL.fam === 'set') for (const k of Object.keys(GSETS)) L.push({ set:k });
+  return L.filter(x => {
+    const got = x.set ? !!(st.gotSet || {})[x.set] : !!st.got[x.id];
+    if (GL.st === 'got' && !got) return false; if (GL.st === 'miss' && got) return false;
+    if (x.set) { if (GL.fam !== 'all' && GL.fam !== 'set') return false; if (GL.rar >= 0 || GL.race) return false; return !q || (got && ('panoplie ' + GSETS[x.set].n).toLowerCase().includes(q)); }
+    if (GL.fam !== 'all' && glFam(x.id) !== GL.fam) return false;
+    if (GL.race && SK[x.id].race !== GL.race) return false;
+    if (GL.rar >= 0) { const m = (st.gotQ || {})[x.id] | 0; if (glVar(x.id) ? !(((m >> GL.rar) & 1) || (!got && rarOf(x.id) === GL.rar)) : rarOf(x.id) !== GL.rar) return false; }
+    if (q && !(got && SK[x.id].n.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function glTile(x){
+  if (x.set) { const S = GSETS[x.set], ok = !!(st.gotSet || {})[x.set], sel = GL.sel === 's:' + x.set;
+    return `<button type="button" class="cx gl${ok ? ' on' : ''}${sel ? ' sel' : ''}" data-gl="s:${x.set}" style="--rc:#c9a227"><span class="ci">${ok ? '🧥' : '?'}</span><span class="cn">${ok ? esc('Panoplie ' + S.n) : '???'}</span><span class="cr" style="color:#c9a227">${ok ? 'niv. ' + S.lv : 'Panoplie'}</span></button>`; }
+  const id = x.id, ok = !!st.got[id], R = RAR[rarOf(id)], m = (st.gotQ || {})[id] | 0, sel = GL.sel === id;
+  const pips = glVar(id) ? `<span class="glp" aria-label="Raretés obtenues">${RAR.slice(0, 5).map((r, i) => `<i class="${(m >> i) & 1 ? 'on' : ''}" style="--pc:${r.c}"></i>`).join('')}</span>` : `<span class="cr" style="color:${R.c}">${R.n}</span>`;
+  return `<button type="button" class="cx gl${ok ? ' on' : ''}${sel ? ' sel' : ''}" data-gl="${esc(id)}" style="--rc:${R.c}"><span class="ci">${ok ? (ICO[id] || '•') : '?'}</span><span class="cn">${ok ? esc(SK[id].n) : '???'}</span>${ok || !glVar(id) ? pips : `<span class="cr" style="color:${R.c}">${glFam(id) === 'race' && SK[id].race && RACES[SK[id].race] ? RACES[SK[id].race].i : ''}</span>`}</button>`;
+}
+function glDetail(){
+  if (!GL.sel) return '';
+  if (GL.sel.startsWith('s:')) { const k = GL.sel.slice(2), S = GSETS[k]; if (!S) return ''; const ok = !!(st.gotSet || {})[k];
+    return `<div class="gld"><b>${ok ? esc('Panoplie ' + S.n) : '???'}</b> <span class="dim small">${ok ? `style ${esc(String(S.sty || S.f || ''))} · palier niveau ${S.lv} · bonus à 2, 3, 4, 6 et 8 pièces` : 'Panoplie pas encore découverte : trouve une de ses pièces (rareté Set) dans le butin ou un donjon des équipements.'}</span></div>`; }
+  const id = GL.sel, v = SK[id]; if (!v) return ''; const ok = !!st.got[id], R = RAR[rarOf(id)], m = (st.gotQ || {})[id] | 0, fam = ((GLFAM.find(f => f[0] === glFam(id)) || [0, ''])[1]).replace(/^\S+\s/, '');
+  const src = DUNIDS.includes(id) ? 'Cartes de donjon' : id.startsWith('f_') ? 'Fusion ou imprégnation' : v.race && RACES[v.race] ? `Cartes de race : ${RACES[v.race].n}` : 'Récompense de niveau';
+  return `<div class="gld" style="--rc:${R.c}"><b>${ok ? `${ICO[id] || ''} ${esc(v.n)}` : '???'}</b> <span class="dim small">${fam} · ${src}</span><p class="small" style="margin:4px 0 0">${ok ? esc(v.d || '') : 'Pas encore obtenue : un de tes cogneurs doit la prendre.'}</p>${glVar(id) ? `<p class="small dim" style="margin:4px 0 0">Raretés obtenues : ${RAR.slice(0, 5).map((r, i) => `<span style="color:${(m >> i) & 1 ? r.c : 'var(--dim)'}">${(m >> i) & 1 ? '●' : '○'} ${r.n}</span>`).join(' · ')}</p>` : ''}</div>`;
+}
+function glossHtml(){
+  const chip = (g, k, l, on, extra = '') => `<button type="button" class="glc${on ? ' on' : ''}" data-glf="${g}:${k}" aria-pressed="${on}"${extra}>${l}</button>`;
+  const rc = RAR.slice(0, 5).map((r, i) => chip('rar', i, `<span style="color:${r.c}">●</span> ${r.n}`, GL.rar === i)).join('');
+  const races = Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready).map(([k, r]) => `<option value="${k}"${GL.race === k ? ' selected' : ''}>${r.i} ${r.n}</option>`).join('');
+  return `<div class="glb"><input type="search" id="glq" class="glq" placeholder="Chercher une carte obtenue…" value="${esc(GL.q)}" aria-label="Chercher dans le glossaire">
+    <div class="glr" role="group" aria-label="Famille">${GLFAM.map(([k, l]) => chip('fam', k, l, GL.fam === k)).join('')}</div>
+    <div class="glr" role="group" aria-label="Statut">${chip('st', 'all', 'Toutes', GL.st === 'all')}${chip('st', 'got', '✅ Obtenues', GL.st === 'got')}${chip('st', 'miss', '❔ Manquantes', GL.st === 'miss')}<select id="glrace" aria-label="Race" class="glsel"><option value="">Toutes races</option>${races}</select></div>
+    <div class="glr" role="group" aria-label="Rareté">${chip('rar', -1, 'Toutes raretés', GL.rar === -1)}${rc}</div></div>
+    <div id="glres">${glResults()}</div>`;
+}
+function glResults(){
+  const L = glItems(), got = L.filter(x => x.set ? (st.gotSet || {})[x.set] : st.got[x.id]).length, shown = L.slice(0, GL.n);
+  return `<p class="small dim glc2">${L.length} carte${L.length > 1 ? 's' : ''} · ${got} obtenue${got > 1 ? 's' : ''}</p>${glDetail()}<div class="cdx">${shown.map(glTile).join('')}</div>${L.length > shown.length ? `<button type="button" id="glmore" class="small">Afficher ${Math.min(120, L.length - shown.length)} de plus (${L.length - shown.length} restantes)</button>` : ''}${L.length ? '' : '<p class="small dim">Aucune carte ne correspond à ces filtres.</p>'}`;
+}
+function bindGloss(root){
+  const res = () => { const el = root.querySelector('#glres'); if (!el) return; el.innerHTML = glResults(); bindRes(); };
+  const bindRes = () => {
+    root.querySelectorAll('[data-gl]').forEach(b => b.addEventListener('click', () => { GL.sel = GL.sel === b.dataset.gl ? null : b.dataset.gl; res(); const d = root.querySelector('.gld'); if (d) d.scrollIntoView({ block:'nearest' }); }));
+    const m = root.querySelector('#glmore'); if (m) m.addEventListener('click', () => { GL.n += 120; res(); });
+  };
+  const chips = () => root.querySelectorAll('.glc').forEach(b => b.classList.toggle('on', (() => { const [g, k] = b.dataset.glf.split(':'); return String(GL[g]) === k; })())), sync = () => root.querySelectorAll('.glc').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
+  root.querySelectorAll('.glc').forEach(b => b.addEventListener('click', () => { const [g, k] = b.dataset.glf.split(':'); GL[g] = g === 'rar' ? +k : k; GL.n = 120; GL.sel = null; chips(); sync(); res(); }));
+  const q = root.querySelector('#glq'); if (q) q.addEventListener('input', () => { GL.q = q.value; GL.n = 120; GL.sel = null; res(); });
+  const r = root.querySelector('#glrace'); if (r) r.addEventListener('change', () => { GL.race = r.value; GL.n = 120; GL.sel = null; res(); });
+  bindRes();
+}
 function codexPage(){
   const n = IDS.filter(id => st.got[id]).length, c2 = COMBOS.filter(c => st.combos[c.n]).length, c3 = COMBOS3.filter(c => st.combos[c.n]).length;
   const tile = id => { const R = RAR[rarOf(id)], ok = !!st.got[id], lock = MSK.has(id) && !unl('maitre');
     return ok ? `<div class="cx on" style="--rc:${R.c}" title="${esc(SK[id].n)} · ${R.n}"><span class="ci">${ICO[id] || '•'}</span><span class="cn">${esc(SK[id].n)}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`
       : `<div class="cx" style="--rc:${R.c}"><span class="ci">${lock ? '🔒' : '?'}</span><span class="cn">${lock ? 'Maître' : '???'}</span><span class="cr" style="color:${R.c}">${R.n}</span></div>`; };
-  const AL = cxUniverse(), na = AL.filter(id => st.got[id]).length;
+  const AL = cxUniverse(), na = AL.filter(id => st.got[id]).length, SETS = Object.keys(GSETS), ns = SETS.filter(k => (st.gotSet || {})[k]).length;
   return `
-    <div class="cxhd"><div class="cxbig" style="--p:${Math.round(100 * na / AL.length)}%"><b class="num">${Math.round(100 * na / AL.length)} %</b><span>Collection complète</span></div><div class="cxst"><span><b class="num">${na}</b> / ${AL.length} cartes</span><span><b class="num">${n}</b> / ${IDS.length} de base</span><span><b class="num">${AL.filter(id => st.got[id] && SK[id] && (rarOf(id) >= 3)).length}</b> épiques ou légendaires</span></div></div>${meter(na, AL.length, 'var(--gold)')}
-    ${cxAll(tile)}
-    ${KINDS.map(kd => { const L = IDS.filter(id => SK[id].k === kd); return `<h3 class="kd">${KPL[kd]} <span class="small dim">${L.filter(id => st.got[id]).length}/${L.length}</span></h3>${L.some(id => st.got[id]) ? `<div class="cdx">${L.filter(id => st.got[id]).map(tile).join('')}</div>` : ''}${L.every(id => st.got[id]) ? '' : `<p class="small dim cxm">${L.filter(id => !st.got[id]).length} à découvrir</p>`}`; }).join('')}
-    ${Object.entries(RACES).filter(([k, r]) => k !== 'humain' && r.ready).map(([k, r]) => { const L = RSKL.filter(id => SK[id].race === k), g = L.filter(id => st.got[id]).length;
-      return `<h3 class="kd">${r.i} Cartes de race : ${r.n} <span class="small dim">${raceOpen(k) ? `${g}/${L.length}` : `🔒 entraîneur niveau ${r.lvl}`}</span></h3>${raceOpen(k) ? `<div class="cdx">${L.map(tile).join('')}</div>` : ''}`; }).join('')}
+    <div class="cxhd"><div class="cxbig" style="--p:${Math.round(100 * na / AL.length)}%"><b class="num">${Math.round(100 * na / AL.length)} %</b><span>Collection complète</span></div><div class="cxst"><span><b class="num">${na}</b> / ${AL.length} cartes</span><span><b class="num">${ns}</b> / ${SETS.length} panoplies</span><span><b class="num">${AL.filter(id => st.got[id] && SK[id] && (rarOf(id) >= 3)).length}</b> épiques ou légendaires</span></div></div>${meter(na, AL.length, 'var(--gold)')}
+    ${glossHtml()}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
     <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span></li>`).join('')}</ul></details>
     <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
@@ -110,6 +173,7 @@ function codexPage(){
     ${c3 ? `<ul class="cbl">${COMBOS3.filter(c => st.combos[c.n]).map(c => `<li class="on">✨ <b>${esc(c.n)}</b> <span class="small dim">${c.s.map(k => esc(SK[k].n)).join(' + ')}</span><br><span class="small">${esc(c.d)}</span></li>`).join('')}</ul>` : ''}${c3 < COMBOS3.length ? `<p class="small dim cxm">${COMBOS3.length - c3} secret${COMBOS3.length - c3 > 1 ? 's' : ''} à découvrir</p>` : ''}`;
 }
 function bindProg(){
+  if (progV === 'codex') bindGloss(ovc);
   ovc.querySelector('#pclose').addEventListener('click', () => st.roster.length && !busy ? openHome(pFrom || undefined) : closeOv());
   const re = () => { const y = ovEl.scrollTop; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = y; };
   ovc.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => { progV = b.dataset.pv; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = 0; }));
