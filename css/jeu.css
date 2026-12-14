@@ -1539,3 +1539,46 @@ div.offer .ob{padding-left:18px}
 /* nom centré sur la hauteur de la pilule, indépendamment de la pastille de rareté */
 .offer .opill .ot{min-height:54px;padding-top:6px;padding-bottom:6px;justify-content:center}
 .offer .opill .rb{bottom:-13px}
+
+/* choix de montée de niveau sur téléphone : 3 cartes visibles d'un coup (cartes compactes) */
+@media(max-width:899px){
+ .lvx>.offers{gap:16px}
+ .lvx .offer{padding-top:0}
+ .lvx div.offer .pwb{position:absolute;top:-11px;right:10px;margin:0;font-size:15px;padding:3px 10px 2px}
+ .lvx .offer .ob{padding:12px 12px 8px 16px;gap:5px}
+ .lvx .offer .opill .oi{width:48px;height:48px;font-size:25px;border-width:3px}
+ .lvx .offer .opill .ot{min-height:38px;margin-left:-14px;padding:4px 10px 4px 20px;margin-top:4px}
+ .lvx .offer .opill{margin-top:2px}
+ .lvx .offer .opill .n{font-size:17px!important}
+ .lvx .offer .opill .rb{bottom:-11px;font-size:11px;padding:1px 8px;right:14px}
+ .lvx .offer .d{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+ .lvx .offer .evw,.lvx .offer .ob>.grw,.lvx .offer .ob>.cb,.lvx .offer .ob>.rxp,.lvx .offer .ob>.hint{font-size:11.5px}
+ .lvx .offer .ob>*:not(.opill):not(.d):not(.evw){display:inline-flex;max-width:100%}
+ .lvx .offer .ocat{font-size:10.5px;padding:2px 8px 2px 5px;top:-10px}
+}
+@media(max-width:899px){
+ .lvx .offer .ob{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px 6px}
+ .lvx .offer .ob>.opill,.lvx .offer .ob>.d,.lvx .offer .ob>.evw{flex:1 1 100%;width:100%}
+ .lvx .offer .ob>*:not(.opill):not(.d):not(.evw){font-size:11.5px;line-height:1.25;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.25);white-space:normal}
+ .lvx .offer .ob>.cb{background:var(--gold);color:#2a1408}
+ .lvx .offer .ob>.rxp{background:#3a2766}
+}
+@media(max-width:899px){
+ .lvx .offer .ob>.cb{background:var(--gold)!important;color:#2a1408!important}
+ .lvx .offer .ob>.rxp{background:#3a2766!important;color:#e9dcff!important}
+ .lvx .offer .wst{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 14px;padding:6px 10px!important;font-size:12.5px}
+ .lvx .offer .wst .wr{font-size:12.5px;gap:5px;padding:0!important;margin:0!important}
+ .lvx .offer .wst .wr:nth-child(n+5){display:none}
+}
+@media(max-width:899px){
+ .lvx .offer .ob>.hn.h-ok,.lvx .offer .ob>.hn.h-info{display:none!important}
+ .lvx>.offers{gap:15px}
+ .lvx .offer .ob{padding:10px 12px 9px 16px}
+}
+@media(max-width:899px){
+ .lvx .offer .wst .wi{display:none}
+ .lvx .offer .wst .wr{flex-wrap:nowrap;white-space:nowrap;justify-content:space-between;gap:6px}
+ .lvx .offer .wst .wr small{font-size:11px}
+ .lvx .offer .wst{grid-template-columns:1.25fr 1fr;gap:2px 12px}
+}
+@media(max-width:899px){.lvx .offer .ob>.rxp{display:block!important;border-radius:12px}}
