@@ -1522,3 +1522,8 @@ div.offer .ob{padding-left:18px}
 /* trait de la pilule : meurt sur la bulle (côté gauche ouvert, bulle opaque au-dessus) */
 .offer .opill .oi{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(0,0,0,.35)),#2b1d15}
 .offer .opill .ot{border-left:0;border-radius:0 999px 999px 0;margin-left:-20px;padding-left:30px}
+/* récompense : type masqué (déjà sur l'étiquette), rareté posée sur le trait bas de la pilule */
+.offer .opill .ot{position:relative;margin-bottom:8px}
+.offer .opill .kt{display:none}
+.offer .opill .k{position:static;display:block;min-height:0}
+.offer .opill .rb{position:absolute;right:16px;bottom:-11px;margin:0;padding:2px 10px;border:2px solid #1f140e;font-size:12px;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.35)}
