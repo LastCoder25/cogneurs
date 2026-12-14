@@ -1789,3 +1789,17 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .cu-f>summary h4{margin:0;flex:1}.cu-f>summary::after{content:'›';font-size:20px;opacity:.7;transition:transform .2s}.cu-f[open]>summary::after{transform:rotate(90deg)}
 @media(max-width:360px){.cu-f{padding:0 8px 2px}}
 /* fin lot 4 A-7 */
+
+/* rangée d'icônes de compétences sur la ligne repliée (décorative) */
+.rival .rik{display:flex;align-items:center;gap:3px;margin-top:2px;min-width:0;flex-wrap:nowrap;overflow:hidden;pointer-events:none}
+.rival .rik i{flex:none;font-style:normal;font-size:14px;line-height:1;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1.5px solid var(--line);background:#190f0a}
+.rival .rik .rmo{flex:none;font-style:normal;font-size:12px;font-weight:800;line-height:1;padding:0 6px;height:20px;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--line);background:#190f0a;color:var(--dim);white-space:nowrap}
+.rival .rik .rx6,.rival .rik .n7{display:none}
+@media(min-width:376px){.rival .rik .rx6{display:inline-flex}.rival .rik .n5{display:none}.rival .rik .n7{display:inline-flex}}
+.rival.open .rik{display:none}
+/* liste des cogneurs : tri en un seul menu + bascule Liste/Cartes sur UNE ligne (avant : 6 boutons sur 3 lignes) */
+.rtb{flex-wrap:nowrap;margin:2px 0 8px}.rsel{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.rsel .rsl{font-weight:700;opacity:.75;font-size:.85rem}
+.rsel select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--panel2);color:inherit;border-radius:12px;padding:0 10px;font:inherit;font-weight:700}
+.rtb .rcm{flex:none;min-height:44px}
+/* liste des cogneurs : interlignes resserrés pour voir les cogneurs sans défiler */
+.hpg{margin-bottom:0}.hpg+.apl,.apl{margin:0}.rtb{margin:0}

@@ -265,7 +265,7 @@ function bindHome(){
   ovc.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => { if (homeView === 'ecurie') ecuScroll = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+btn.dataset.play); }));
   ovc.querySelectorAll('[data-hnew]').forEach(btn => btn.addEventListener('click', () => { ovc.classList.remove('wide'); closeOv(); special = 'create'; refresh(); }));
   const hb = ovc.querySelector('#hback'); if (hb) hb.addEventListener('click', () => (subV() ? showHome('domaine') : openHome()));
-  ovc.querySelectorAll('[data-rs]').forEach(bt => bt.addEventListener('click', () => { st.rsort = bt.dataset.rs; save(); ecuScroll = ovEl.scrollTop; keepScroll = true; showHome('ecurie'); ovEl.scrollTop = ecuScroll; }));
+  ovc.querySelectorAll('#rsel').forEach(bt => bt.addEventListener('change', () => { st.rsort = bt.value; save(); ecuScroll = ovEl.scrollTop; keepScroll = true; showHome('ecurie'); ovEl.scrollTop = ecuScroll; }));
   const rcm = ovc.querySelector('#rcmp'); if (rcm) rcm.addEventListener('click', () => { st.rcmp = !st.rcmp; save(); showHome('ecurie'); });
   const hr = ovc.querySelector('#hresume'); if (hr) hr.addEventListener('click', () => { ovc.classList.remove('wide'); selectSlot(cur); });
   bindAuto(ovc, () => showHome('ecurie')); const rt = ovc.querySelector('#routine'); if (rt) rt.addEventListener('click', () => { ovc.classList.remove('wide'); runRoutine(); });
