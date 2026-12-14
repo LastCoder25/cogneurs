@@ -59,6 +59,7 @@ function lootDrop(b, foe, win){
 const lootQ = d => d.t === 'w' ? d.e.q : gQ(d.it), lootLv = d => d.t === 'w' ? (d.e.l || 1) : gearLv(d.it);
 const lootReq = d => d.t === 'w' ? Math.max(1, wReq(d.e)) : (d.it.set ? GSETS[d.it.set].lv : Math.max(1, (d.it.l || 1) - 2));
 const lootRank = d => lootQ(d)*1000 + lootLv(d);
+const lootHd = d => d.t === 'w' && SK[d.e.id] && SK[d.e.id].dmg ? (SK[d.e.id].two ? '2 mains' : '1 main') : ''; // arme à une ou deux mains
 const lootNm = d => d.t === 'w' ? wN(d.e.id, d.e.q) : gearName(d.it);
 const lootRn = d => d.t === 'w' ? RAR[d.e.q].n.toLowerCase() : GRAR[gQ(d.it)].n.toLowerCase();
 const lootCol = d => d.t === 'w' ? RAR[d.e.q].c : GRAR[gQ(d.it)].c;
@@ -165,7 +166,7 @@ function lootRecLine(x, named){
     return `<span class="ltl ev${same ? ' same' : ''}" style="--rc:${same ? '#8a7a6a' : R.c}"><span class="evrb">🧬 Évolution</span><span class="lti" aria-hidden="true">🧬</span><span class="ltt"><b>${nm0(x)}${t}</b> : <span style="color:${R.c}">${esc(nm)} ${R.n.toLowerCase()} niv. ${e.l}</span>${same && cur ? ` <span class="dim">· ta version : ${RAR[cur.q].n.toLowerCase()} niv. ${cur.l} · aucune place prise au coffre</span>` : g.how === 'up' && g.was ? ` <span class="dim">· avant : ${RAR[g.was.q].n.toLowerCase()} niv. ${g.was.l}</span>` : ' <span class="dim">· arbre 🧬 de l’arme</span>'}</span></span>`; }
   const how = { equip:'équipé', chest:'dans le coffre', pend:'en attente' }[x.how];
   const warn = x.how === 'pend' ? `<span class="ltw"><b>⏳ Butin en attente : ${esc(lootNm(d))}</b> — coffre plein (${N} / ${LOOTCAP}). ${open}</span>` : lootWarn(x.b) ? `<span class="ltw">📦 Coffre presque plein : ${N} / ${LOOTCAP}. ${open}</span>` : '';
-  return `<span class="ltl${x.how === 'pend' ? ' pend' : ''}" style="--rc:${lootCol(d)}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="ltt"><b>${nm}Butin</b> : <span style="color:${lootCol(d)}">${esc(lootTxt(d))}</span> <span class="dim">· ${how}</span>${x.how !== 'equip' && !chEvo(d) ? ' ' + lootPd(x.b, d) : ''}</span>${warn}</span>`;
+  return `<span class="ltl${x.how === 'pend' ? ' pend' : ''}" style="--rc:${lootCol(d)}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><span class="ltt"><b>${nm}Butin</b> : <span style="color:${lootCol(d)}">${esc(lootTxt(d))}</span> <span class="dim">· ${lootHd(d) ? lootHd(d) + ' · ' : ''}${how}</span>${x.how !== 'equip' && !chEvo(d) ? ' ' + lootPd(x.b, d) : ''}</span>${warn}</span>`;
 }
 // ---------- CARTE DE BUTIN (bilan de fin de combat, de tournoi, de donjon) ----------
 // Chaque objet tombé est déjà DANS le coffre du cogneur (« Au coffre », par défaut) ; la carte permet de l'équiper tout de suite (l'ancienne pièce va au coffre) ou de le laisser au coffre. Rien ne bloque : on peut ignorer la carte.
@@ -214,7 +215,7 @@ function lcBody(x, pw){
 function lcCard(x, open){
   const b = x.b, d = x.d, col = lootCol(d), eq = x.how === 'equip', lock = b.lvl < lootReq(d), id = lcReg(x), w = open && !eq && !lock ? lcPw(x) : { pw:'', badge:'' };
   x.pwOn = !!w.pw;
-  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
+  return `<details class="lcd${eq ? ' eq' : ''}${x.how === 'pend' ? ' pend' : ''}${!eq && !lock && lootBetter(b, d) ? ' bet' : ''}" style="--rc:${col}" data-lc="${id}"${open ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}${!eq && !lock && lootStarKnown(b, d) ? '<i class="lcst" title="Fait monter ta puissance">★</i>' : ''}</span><span class="lcn"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lootHd(d) ? `<i class="chl">✋ ${lootHd(d)}</i>` : ''}${lock ? `<i class="chl bad">niv. ${lootReq(d)} requis</i>` : ''}${eq ? '<i class="chl ok">✔ équipé</i>' : ''}<span class="lcpb">${w.badge}</span></span></span><span class="lcv" aria-hidden="true">›</span></summary><div class="lcx">${lcBody(x, w.pw)}</div></details>`;
 }
 // la pile : groupée par cogneur quand il y en a plusieurs ; total ≤ 3 : tout ouvert ; sinon seules les 2 meilleures cartes sont ouvertes, le reste en lignes compactes (au-delà de 5 par cogneur : « voir les autres »)
 function lootStackHtml(recs, o = {}){
