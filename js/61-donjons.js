@@ -622,7 +622,7 @@ function pwrRate(b, L, D = PW_DRAW){
   finally { Math.random = orig; }
   return w/(PW_REF*D);
 }
-const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
+const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
 const powerCached = b => PWR.get(pwrKey(b));
 // Estimateur STABLE (v1.368) : 1) recherche grossière du niveau où il gagne une fois sur deux (7 tirages par rival) ; 2) taux de victoires sur 7 niveaux voisins (mêmes dés, 14 tirages par rival) et DROITE de régression
 // victoires/niveau ; 3) puissance = niveau où la droite vaut 50 %. La pente est lissée sur les 7 niveaux et bornée (courbe plate : un seul combat de plus ou de moins ne fait plus sauter la puissance de 20–40 ⚡).
