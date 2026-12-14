@@ -1535,7 +1535,7 @@ div.offer .ob{padding-left:18px}
 .offer .opill .ot{padding:7px 10px 7px 26px}
 
 /* nom : une ligne si possible, deux au pire, jamais tronqué */
-.offer .opill .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:clip;text-wrap:balance;line-height:1.12;overflow-wrap:anywhere}
+.offer .opill .n{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;text-overflow:clip;text-wrap:balance;line-height:1.12;overflow-wrap:anywhere}
 /* nom centré sur la hauteur de la pilule, indépendamment de la pastille de rareté */
 .offer .opill .ot{min-height:54px;padding-top:6px;padding-bottom:6px;justify-content:center}
 .offer .opill .rb{bottom:-13px}
@@ -1551,7 +1551,7 @@ div.offer .ob{padding-left:18px}
  .lvx .offer .opill{margin-top:2px}
  .lvx .offer .opill .n{font-size:17px!important}
  .lvx .offer .opill .rb{bottom:-11px;font-size:11px;padding:1px 8px;right:14px}
- .lvx .offer .d{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+ .lvx .offer .d{font-size:12.5px;line-height:1.3;overflow:visible}
  .lvx .offer .evw,.lvx .offer .ob>.grw,.lvx .offer .ob>.cb,.lvx .offer .ob>.rxp,.lvx .offer .ob>.hint{font-size:11.5px}
  .lvx .offer .ob>*:not(.opill):not(.d):not(.evw){display:inline-flex;max-width:100%}
  .lvx .offer .ocat{font-size:10.5px;padding:2px 8px 2px 5px;top:-10px}
@@ -1579,9 +1579,13 @@ div.offer .ob{padding-left:18px}
  .lvx .offer .wst .wi{display:none}
  .lvx .offer .wst .wr{flex-wrap:nowrap;white-space:nowrap;justify-content:space-between;gap:6px}
  .lvx .offer .wst .wr small{font-size:11px}
+ .lvx .offer .wst .wr.wide{grid-column:1/-1;flex-wrap:wrap;white-space:normal;justify-content:flex-start}
+ .lvx .offer .wst .wr.wide{justify-content:space-between}
+ .lvx .offer .wst .wr.wrap b{white-space:normal;margin:0;text-align:left;flex:1 1 100%}
  .lvx .offer .wst{grid-template-columns:1.25fr 1fr;gap:2px 12px}
 }
 @media(max-width:899px){.lvx .offer .ob>.rxp{display:block!important;border-radius:12px}}
+.offer .ob:has(+.wdet){padding-bottom:0!important}.offer .wdet{padding-bottom:4px!important}.offer .wdet summary{min-height:34px}@media(pointer:coarse){.offer .wdet summary{min-height:44px}}
 
 /* écrans successifs de fin de combat (résultat → butin → succès) */
 .pdots{display:flex;justify-content:center;gap:7px;margin:12px 0 2px}
@@ -1715,3 +1719,6 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 
 .dunbox.lkt{opacity:.62;filter:grayscale(.6);border-left-style:dashed}.dunbox.lkt .dic{filter:grayscale(1)}.dunbox .dlk{flex:none;margin-left:auto;font-size:20px;line-height:1;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
 .dr.loot{background:linear-gradient(180deg,rgba(242,179,61,.28),rgba(242,179,61,.1));border-color:var(--gold);box-shadow:0 0 10px rgba(242,179,61,.35)}.dr.loot i{font-style:normal}.dr.loot b{background:var(--gold);color:#2a1a08}.dend .dloot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.dend .dloot>:first-child{margin-top:0}
+
+/* lot 3a */
+.rkp{flex:none;font-size:11.5px;font-weight:900;line-height:1;padding:3px 8px;border-radius:999px;border:1.5px solid currentColor;letter-spacing:.02em;align-self:center}.rkp.rk2{color:var(--ok)}.rkp.rk1{color:var(--gold)}.rkp.rk0{color:#ff8a6a}

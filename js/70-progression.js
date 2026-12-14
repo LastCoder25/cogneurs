@@ -95,10 +95,10 @@ const GL = { fam:'all', st:'all', rar:-1, race:'', q:'', n:120, sel:null };
 const GLFAM = [['all', 'Tout'], ['arme', '🗡️ Armes'], ['evo', '🧬 Évolutions'], ['sort', '✨ Sorts'], ['tech', '⚔️ Techniques'], ['passif', '🛡️ Passifs'], ['pet', '🐾 Familiers'], ['ult', '🌟 Ultimes'], ['boost', '💪 Boosters'], ['race', '🧬 Cartes de race'], ['don', '🕳️ Donjons'], ['fus', '🔥 Fusions'], ['set', '🧥 Panoplies']];
 function glFam(id){
   const v = SK[id]; if (DUNIDS.includes(id)) return 'don'; if (id.startsWith('f_')) return 'fus'; if (v.race) return 'race';
-  if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id)) return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
+  if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id) || id === 'bouclier') return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
   return { Sort:'sort', Technique:'tech', Passif:'passif', Booster:'boost', Ultime:'ult' }[v.k] || 'passif';
 }
-const glVar = id => { const f = glFam(id); return f === 'arme' || f === 'evo' || f === 'pet' || SQS.has(id); }; /* cartes qui existent en plusieurs raretés : 5 pastilles */
+const glVar = id => { const f = glFam(id); return (f === 'arme' && id !== 'bouclier') || f === 'evo' || f === 'pet' || SQS.has(id); }; /* cartes qui existent en plusieurs raretés : 5 pastilles */
 const glName = id => SK[id].alias && SK[SK[id].alias] && !isWpn(id) ? SK[id].n : SK[id].n;
 function glItems(){
   const L = []; const q = GL.q.trim().toLowerCase();
@@ -166,7 +166,7 @@ function codexPage(){
     <div class="cxhd"><div class="cxbig" style="--p:${Math.round(100 * na / AL.length)}%"><b class="num">${Math.round(100 * na / AL.length)} %</b><span>Collection complète</span></div><div class="cxst"><span><b class="num">${na}</b> / ${AL.length} cartes</span><span><b class="num">${ns}</b> / ${SETS.length} panoplies</span><span><b class="num">${AL.filter(id => st.got[id] && SK[id] && (rarOf(id) >= 3)).length}</b> épiques ou légendaires</span></div></div>${meter(na, AL.length, 'var(--gold)')}
     ${glossHtml()}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
-    <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span></li>`).join('')}</ul></details>
+    <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span><br><span class="small dim">${esc(c.d)}</span></li>`).join('')}</ul></details>
     <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
     <ul class="cbl">${['shock', 'gas', 'cond', 'tox'].map(k => `<li>${RXI[k]} <b>${esc(RXN[k])}</b> <span class="small dim">${esc(RXD[k])}</span></li>`).join('')}</ul></details>
     <h3 class="kd">Combos majeurs à 3 cartes <span class="small dim">${c3}/${COMBOS3.length} découverts</span></h3>

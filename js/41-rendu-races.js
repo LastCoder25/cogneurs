@@ -824,7 +824,7 @@ function renderBadges(){
   badgeBox.forEach((box, i) => {
     const s = fs[i];
     if (!s) { box.hidden = true; return; }
-    const ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KORD.indexOf(SK[a].k) - KORD.indexOf(SK[b].k));
+    const ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KORD.indexOf(kindShown(a)) - KORD.indexOf(kindShown(b)));
     box.hidden = !ids.length;
     const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : bw, left = i ? LW - w - 14 : 14;
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
@@ -832,7 +832,7 @@ function renderBadges(){
     const minB = LW*K > 700 ? 30 : 26;
     if (ids.length > fit) { bs = Math.max(minB, Math.floor((W + gap)/ids.length - gap)); fit = Math.floor((W + gap)/(bs + gap)); }
     const extra = ids.length > fit ? ids.splice(fit - 1) : [];
-    box.innerHTML = ids.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${SK[k].k}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}">${ICO[k] || '•'}${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
+    box.innerHTML = ids.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}">${ICO[k] || '•'}${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px');
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K); }
@@ -843,7 +843,7 @@ function renderBadges(){
       const k = bt.dataset.k, v = SK[k];
       const R = RAR[rarOf(k)];
       const lv = lvOf(s.f, k);
-      btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${hasLv(k) ? ` niv. ${lv}${lvFull(s.f, k) ? " · MAX" : ""}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
+      btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${hasLv(k) ? ` niv. ${lv}${lvFull(s.f, k) ? " · MAX" : ""}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${kindShown(k)} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
       btip.style.top = (box.offsetTop + box.offsetHeight + 6) + 'px';
       btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 6000);
     }));

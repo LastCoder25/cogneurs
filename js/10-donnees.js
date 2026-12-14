@@ -37,7 +37,7 @@ const SK = {
   acro:    { n:'Acrobate', k:'Passif', w:18, c:'#f2b33d', d:'+15 % de chance d’esquiver.' },
   rage:    { n:'Rage', k:'Passif', w:13, c:'#f2b33d', d:'+50 % de dégâts quand il te reste moins de 40 % de vie.' },
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'30 % de chance de riposter quand on te frappe.' },
-  bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'22 % de chance de bloquer un coup. Se tient dans une main. Quand tu frappes à l’arme de mêlée, un coup de bouclier peut suivre : un peu de dégâts et une chance d’étourdir.' },
+  bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'Pare des coups. Se tient dans une main. Quand tu frappes à l’arme, un coup de bouclier peut suivre : dégâts en plus et chance d’étourdir.' },
   vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
   maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
   regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 12 jetons au lieu de 10, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
@@ -239,7 +239,7 @@ function weaponPanel(b){
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
     ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
-    <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains (un seul coup, ×${W2KT} plus fort), ou deux armes à une main qui frappent toutes les deux (le bouclier compte pour une main et ne frappe pas). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
+    <p class="small dim" style="margin:6px 0 0">Deux mains : une arme à deux mains (un seul coup, ×${W2KT} plus fort), ou deux armes à une main qui frappent toutes les deux (le bouclier compte pour une main : il pare et peut ajouter un coup de bouclier, mais ne frappe pas seul). Une arme remplacée par une récompense, ou rangée ici, garde son niveau, sa qualité et son imprégnation.</p></div>`;
 }
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
 const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] && n++ < 5) id = SK[id].evo; return SK[id] && SK[id].dup || id; };
@@ -750,7 +750,7 @@ function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
   return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : 'de ton coup de base'})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
 }
-const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg);
+const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg), kindShown = id => id === 'bouclier' ? 'Arme' : SK[id].k; /* affichage seulement : le bouclier est une arme (il occupe une main, pare, donne un coup de bouclier) mais SK.bouclier.k reste « Passif » pour la mécanique */
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
 // Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
 const rgOf = w => !w || !SK[w] ? 1 : SK[w].rg || (SK[w].thr ? 4 : SK[w].reach ? 3 : 2), RGN = ['', 'courte', 'normale', 'longue', 'distance'];
