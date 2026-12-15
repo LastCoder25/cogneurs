@@ -57,7 +57,7 @@ const freeSlots = () => st.test ? Math.max(0, SLOTS - st.roster.length) : slotRa
 const nextSlot = () => { const L = tLv(); let best = null; for (const k of Object.keys(RACES)) { if (!RACES[k].ready) continue; for (let v = L + 1; v <= L + 60; v++) if (raceSlotsAt(k, v) > raceSlotsAt(k, L)) { if (!best || v < best[0]) best = [v, k]; break; } } return best; };
 const canCreate = () => freeSlots() > 0;
 const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
-const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} places)` : `${st.roster.length}/${slots()}`;
+const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
