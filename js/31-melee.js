@@ -90,7 +90,7 @@ function simulateMelee(TA, TB){
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
-    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.12 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
+    const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.2 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
     const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }

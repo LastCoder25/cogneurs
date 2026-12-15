@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.493', b:'15/12 05:31' };
+const APP_VER = { v:'v1.494', b:'15/12 06:23' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -724,7 +724,7 @@ function skCalc(b, id){
     case 'premier': L.push(['Effet', 'joue toujours le premier tour', '']); break;
     case 'pyro': L.push(['Chance', 'à chaque coup au corps à corps', pc(U('pyro'))], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`]); break;
     case 'cri': L.push(['Effet', 'une fois par combat, jusqu’à la fin', `−${pc(1 - U('cri'))} aux dégâts adverses`]); break;
-    case 'sang': L.push(['Critiques', 'chance en plus', '+12 %'], ['Soin', `${E.hp} PV max × ${pc(U('sang'))}, à chaque critique`, `+${r(E.hp*U('sang'))} PV`]); break;
+    case 'sang': L.push(['Critiques', 'chance en plus', '+20 %'], ['Soin', `${E.hp} PV max × ${pc(U('sang'))}, à chaque critique`, `+${r(E.hp*U('sang'))} PV`]); break;
     case 'second': L.push(['Soin', `${E.hp} PV max × ${pc(U('second'))}, une fois sous 30 %`, `+${r(E.hp*U('second'))} PV`]); break;
     case 'brise': L.push(['Dégâts', 'tous tes coups', `×${n(U('brise'))}`], ['Imparable', 'ni blocage ni Peau de pierre', '']); break;
     case 'phenix': L.push(['Renaissance', `${E.hp} PV max × ${pc(U('phenix'))}`, `${r(E.hp*U('phenix'))} PV`]);

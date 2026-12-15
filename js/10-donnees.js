@@ -36,27 +36,27 @@ const SK = {
   // Passifs
   pierre:  { n:'Peau de pierre', k:'Passif', w:28, c:'#f2b33d', d:'Tu subis 25 % de dégâts en moins.' },
   acro:    { n:'Acrobate', k:'Passif', w:18, c:'#f2b33d', d:'+15 % de chance d’esquiver.' },
-  rage:    { n:'Rage', k:'Passif', w:13, c:'#f2b33d', d:'+50 % de dégâts quand il te reste moins de 40 % de vie.' },
+  rage:    { n:'Rage', k:'Passif', w:13, c:'#f2b33d', d:'+80 % de dégâts quand il te reste moins de 40 % de vie.' },
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'30 % de chance de riposter quand on te frappe.' },
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'Pare des coups. Se tient dans une main. Quand tu frappes à l’arme, un coup de bouclier peut suivre : dégâts en plus et chance d’étourdir. Pare moins bien les armes à deux mains (−25 %).' },
-  hargne:  { n:'Hargne', k:'Passif', w:18, rar:0, c:'#f2b33d', d:'+12 % de dégâts sur tous tes coups.' },
-  souffle: { n:'Bon souffle', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Tu récupères 4 % de ta vie maximale à chaque tour.' },
-  aiguise: { n:'Œil aiguisé', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'+10 % de chance de coup critique.' },
-  vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 30 % des dégâts que tu infliges.' },
-  maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,3 au niveau 1, jusqu’à ×1,7).' },
+  hargne:  { n:'Hargne', k:'Passif', w:18, rar:0, c:'#f2b33d', d:'+20 % de dégâts sur tous tes coups.' },
+  souffle: { n:'Bon souffle', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Tu récupères 7 % de ta vie maximale à chaque tour.' },
+  aiguise: { n:'Œil aiguisé', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'+20 % de chance de coup critique.' },
+  vampire: { n:'Vampirisme', k:'Passif', w:8, c:'#f2b33d', d:'Tu récupères 45 % des dégâts que tu infliges.' },
+  maitre:  { n:'Fine lame', k:'Passif', w:9, c:'#f2b33d', d:'Le bonus de dégâts des armes augmente fortement (×1,5 au niveau 1, jusqu’à ×2,1).' },
   regen:   { n:'Régénération', k:'Passif', w:2.5, c:'#7dff9a', d:'Réserve de 12 jetons au lieu de 10, et un jeton revient toutes les 1 h 30 au lieu de 2 h : 16 combats par jour au lieu de 12.' },
   premier: { n:'Coup d’avance', k:'Passif', w:7, c:'#f2b33d', d:'Ouvre toujours le combat : son premier coup part avant celui de l’adversaire.' },
-  pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire une fois sur quatre.' },
-  sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+12 % de chance de coup critique, et chaque critique te soigne de 15 % de ta vie. Récompense de maître.' },
+  pyro:    { n:'Pyromane', k:'Passif', w:5, c:'#f2b33d', d:'Tes coups au corps à corps enflamment l’adversaire plus d’une fois sur trois.' },
+  sang:    { n:'Soif de sang', k:'Passif', w:4, c:'#ff5a5a', d:'+20 % de chance de coup critique, et chaque critique te soigne de 20 % de ta vie. Récompense de maître.' },
   second:  { n:'Second souffle', k:'Passif', w:3.5, c:'#7dff9a', d:'Une fois par combat, sous 30 % de vie, reprend son souffle : +20 % de vie, et brûlure et poison s’arrêtent. Récompense de maître.' },
   brise:   { n:'Brise-garde', k:'Passif', w:1.3, c:'#f2b33d', d:'Tes coups ne peuvent pas être bloqués, ignorent la Peau de pierre et font 5 % de dégâts en plus. Récompense de maître.' },
   phenix:  { n:'Phénix', k:'Passif', w:0.35, c:'#ffb020', d:'Une fois par combat, renaît de ses cendres avec 30 % de vie, mais étourdi un tour.' },
   // Boosters (très courants, mais on en cumule difficilement plusieurs)
-  hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,5 (au moins +2).' },
+  hercule: { n:'Force de taureau', k:'Booster', w:55, c:'#ff5a5a', d:'Force ×1,7 (au moins +2).' },
   arcane:  { n:'Savoir arcanique', k:'Booster', w:55, c:'#b57bff', d:'Magie ×1,5 (au moins +2). Les sorts, brûlures et poisons en profitent.' },
   felin:   { n:'Souplesse d’anguille', k:'Booster', w:50, c:'#7fd3ff', d:'Agilité ×1,5 (au moins +2).' },
   vif:     { n:'Pieds légers', k:'Booster', w:50, c:'#ffe66b', d:'Vitesse ×1,5 (au moins +2).' },
-  colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,3 (au moins +10).' },
+  colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,5 (au moins +10).' },
   immortel:{ n:'Tête de mule', k:'Booster', w:0.2, c:'#ffb020', d:'Vie ×2,2, mais vitesse −30 % et force, agilité −10 %.' },
   // Armes
   epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
@@ -369,7 +369,7 @@ function blkStripHtml(groups){
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier', ...Object.keys(WT)]);
 const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id) && !rSp(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
-const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.94, 1, 1.07, 1.15, 1.25];
+const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.92, 1, 1.1, 1.22, 1.4];
 /* Évolution portée : plafonnée par le développement de la copie de base (une copie plus rare, moins avancée, fait baisser l'évolution jusqu'à 70 %) */
 const evCap = (f, id) => { if (!wEv(id) || wSrcFull(f, id)) return 1; const lf = Math.min(1, wSrcLv(f, id)/Math.max(1, wSrcMax(f, id))), bf = hasPot(id) && potSrcU(f, id) != null ? blkN(potSrcU(f, id))/BK : lf; return 0.7 + 0.3*(lf + bf)/2; };
 const evMul = (f, id) => { const e = SK[id] && SK[id].evo && f && f.we && f.we[id]; return e ? (EVQM[e.q] || 1)*potOf(f, id)*evCap(f, id) : 1; };
@@ -760,12 +760,12 @@ const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1.2, 1.5, 1.8],
-  pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.5, 1.7, 1.9], contre:[0.3, 0.4, 0.5], bouclier:[0.22, 0.32, 0.4],
-  hargne:[1.12, 1.16, 1.2], souffle:[0.04, 0.05, 0.06], aiguise:[0.1, 0.13, 0.16],
-  vampire:[0.3, 0.4, 0.5], pyro:[0.25, 0.35, 0.45], phenix:[0.3, 0.38, 0.45],
-  cri:[0.7, 0.62, 0.55], sang:[0.15, 0.18, 0.22], second:[0.2, 0.27, 0.35], brise:[1.05, 1.1, 1.15] };
+  pierre:[0.75, 0.68, 0.6], acro:[0.15, 0.2, 0.25], rage:[1.8, 2.1, 2.4], contre:[0.45, 0.55, 0.65], bouclier:[0.22, 0.32, 0.4],
+  hargne:[1.2, 1.28, 1.36], souffle:[0.07, 0.09, 0.11], aiguise:[0.2, 0.25, 0.3],
+  vampire:[0.45, 0.6, 0.75], pyro:[0.4, 0.5, 0.6], phenix:[0.3, 0.38, 0.45],
+  cri:[0.7, 0.62, 0.55], sang:[0.2, 0.25, 0.3], second:[0.2, 0.27, 0.35], brise:[1.05, 1.1, 1.15] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-Object.assign(UPG, { hercule:[1.5, 1.65, 1.8], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.3, 1.4, 1.5], immortel:[2.2, 2.5, 2.8], maitre:[1.3, 1.5, 1.7], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+Object.assign(UPG, { hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.5, 1.65, 1.8], immortel:[2.2, 2.5, 2.8], maitre:[1.5, 1.8, 2.1], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
 for (const id in WT) UPG[id] = WT[id].u; // techniques d'arme : puissance du coup aux rangs 1 à 3
