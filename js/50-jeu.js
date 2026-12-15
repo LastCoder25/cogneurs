@@ -198,7 +198,7 @@ function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
 }
 // réglages « automatiques » : sans effet tant que la fonction n'est pas débloquée
 let apSkipAll = false; // « Passer la série » : les combats restants se jouent sans animation
-const aSkip = () => apSkipAll, aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
+const aSkip = () => apSkipAll && !(typeof LIVEX !== 'undefined' && LIVEX), aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
 const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : 2; // ×2 dès le départ
 const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd : 1);

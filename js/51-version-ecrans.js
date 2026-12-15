@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.508', b:'15/12 11:32' };
+const APP_VER = { v:'v1.509', b:'15/12 11:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -85,7 +85,7 @@ function refreshDay(){
 }
 const me = () => st.roster[cur];
 
-skipBtn.addEventListener('click', () => { if (!unl('skip')) return lockToast(unlLv('skip')); speed = 14; skipNow = true; stat('skips'); });
+skipBtn.addEventListener('click', () => { if (typeof LIVEX !== 'undefined' && LIVEX) return toast('En direct, les deux joueurs regardent le combat au même rythme.'); if (!unl('skip')) return lockToast(unlLv('skip')); speed = 14; skipNow = true; stat('skips'); });
 // sélecteur de vitesse (×1 / ×2 / ×4) et contrôles de l'arène selon le niveau d'entraîneur
 const spdBtn = document.getElementById('spd');
 Object.defineProperty(skipBtn, 'disabled', { get(){ return this.hasAttribute('disabled'); }, set(v){ this.toggleAttribute('disabled', !!v && unl('skip')); } });
@@ -97,6 +97,7 @@ function applySpd(){
   skipBtn.title = unl('skip') ? 'Passe l’animation du combat (Espace) : disponible pendant un combat' : `🔒 Passer se débloque au niveau ${unlLv('skip')} d’entraîneur (tu es niveau ${tLv()})`;
 }
 spdBtn.addEventListener('click', () => {
+  if (typeof LIVEX !== 'undefined' && LIVEX) return toast(`En direct, la vitesse est fixée à ×${LIVEV.s} pour les deux joueurs.`);
   if (spdMax() < 2) return lockToast(unlLv('spd2'));
   const o = [1, 2, 3, 4].filter(x => x <= spdMax()), v = o[(o.indexOf(spdVal()) + 1) % o.length];
   st.spd = v; save(); applySpd(); if (busy && !skipNow && speed < 14) speed = baseSpeed;

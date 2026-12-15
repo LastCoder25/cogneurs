@@ -1863,3 +1863,13 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .lobby .lbbt button#lbx:not([hidden]){display:inline-flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){.lbdots i{animation:none;opacity:.7}}
 .lbrow{align-items:stretch}.lblk{align-self:center}
+/* choix du cogneur en direct (15/12) */
+.lpick{text-align:center}.lpick .lbsub{margin:0 0 12px}
+.lpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:min(56vh,440px);overflow:auto;padding:10px 2px 4px;margin-bottom:12px}
+.lpc{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;padding:8px 4px 8px;border-radius:14px;background:linear-gradient(180deg,#3a2a1f,#24180f);border:2px solid #5a4030;color:#fff3dc;cursor:pointer;transition:transform .12s,border-color .12s}
+.lpc:hover,.lpc:focus-visible{border-color:#f2b33d;transform:translateY(-2px)}.lpc.on{border-color:#f2b33d99;box-shadow:0 0 0 2px #f2b33d33}
+.lpc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lpc small{color:#cdb79c;font-size:11.5px}
+.lpcv{width:72px;height:81px;display:block}
+.lptag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border-radius:999px;background:#f2b33d;color:#2a1a0c;font:800 10.5px/16px system-ui}
+@media (prefers-reduced-motion:reduce){.lpc{transition:none}.lpc:hover{transform:none}}
+.lpgrid{grid-template-columns:repeat(auto-fit,minmax(96px,118px));justify-content:center}
