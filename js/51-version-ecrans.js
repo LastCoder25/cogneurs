@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.499', b:'15/12 10:12' };
+const APP_VER = { v:'v1.500', b:'15/12 10:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -659,16 +659,21 @@ function recordHtml(b){
     <p class="small dim">${n ? `${n} combat${n > 1 ? 's' : ''} · série en cours : ${b.ws ? `<strong style="color:var(--ok)">${b.ws} victoire${b.ws > 1 ? 's' : ''}</strong>` : b.streak ? `<strong style="color:var(--hit)">${b.streak} défaite${b.streak > 1 ? 's' : ''}</strong>` : 'aucune'}${b.bws ? ` · meilleure série : ${b.bws} victoire${b.bws > 1 ? 's' : ''}` : ''}` : 'Pas encore de combat.'}</p>`;
 }
 // Détail chiffré d'une compétence pour CE cogneur : [libellé, calcul, résultat]
-function skCalc(b, id){
+/* 16/12 : les dégâts d'un combat sont divisés par ttkDiv(niveau) (combats qui durent à haut niveau) : la fiche affiche les dégâts RÉELS en combat (valeur divisée, formule « ÷ N (niveau) ») */
+const DMGT = new Set(['Brûlure', 'Poison', 'Saignement']); const DMGL = new Set(['Impact', 'Coup normal', 'Dégâts', 'Dégâts par coup', 'Par coup', 'Séisme', 'Supraconducteur', 'Fonte', 'Choc thermique', 'Conduction', 'Explosion de gaz', 'Apocalypse', 'Artificier', 'Piège', 'Lame empoisonnée', 'Renaissance ardente', 'Morsure', 'Total']);
+function skCalc(b, id){ const L = skCalc0(b, id), dv = ttkDiv((b && b.lvl) || 1); if (dv <= 1.005) return L;
+  const dn = n => fr(Math.max(1, Math.round(parseFloat(String(n).replace(/\s/g, '').replace(',', '.'))/dv)));
+  return L.map(r => { const v = String(r[2]); if (/%|PV|tour/.test(v) || !/\d/.test(v) || !(DMGL.has(r[0]) || DMGT.has(r[0]) || /dégât/.test(v))) return r; return [r[0], `${r[1]} ÷ ${fr(dv, 1)} (niveau)`, /×/.test(v) ? v.replace(/\d+(?:[\s\u202f]\d{3})*(?:[.,]\d+)?/, dn) : v.replace(/\d+(?:[\s\u202f]\d{3})*(?:[.,]\d+)?/g, dn)]; }); }
+function skCalc0(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
   const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0);
   const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}`;
-  const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${SP} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
+  const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${fr(SP, 1)} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
   const opts = ws.length ? [...ws] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
   const avgTxt = opts.length > 1 ? 'selon l’arme tenue' : opts[0] ? `avec ${SK[opts[0]].n}` : 'à mains nues';
-  const bd = (2 + SP*0.4) * (has('feu') && has('pyro') ? 2 : 1), bdTxt = `2 + ${SP} × 0,4${has('feu') && has('pyro') ? ', ×2 Brasier' : ''}`;
+  const bd = (2 + SP*0.4) * (has('feu') && has('pyro') ? 2 : 1), bdTxt = `2 + ${fr(SP, 1)} × 0,4${has('feu') && has('pyro') ? ', ×2 Brasier' : ''}`;
   const L = [];
   // Boosters : on part de la valeur juste avant ce bonus
   const up = (k, label, min, f = 1.5) => {
@@ -698,7 +703,7 @@ function skCalc(b, id){
     case 'givre': { const x = spell('givre', 3, 0.6); L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Gel', 'l’adversaire perd son prochain tour', pc(FRZ[lvl - 1])]); if (has('feu')) L.push(['Choc thermique', 'sur un adversaire qui brûle : la brûlure restante tombe d’un coup (×1,5)', '×1,5']); break; }
     case 'eclair': { const x = spell('eclair', 7, 1.1); L.push(['Impact', x.t, `≈ ${r(x.v)}`]);
       if (has('givre')) L.push(['Supraconducteur', 'sur un adversaire gelé : ×2,5', `≈ ${r(x.v*2.5)}`]); else L.push(['Conduction', 'sur un adversaire gelé : +160 % de l’impact, sans allonger le gel', `≈ +${r(x.v*1.6)}`]); break; }
-    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + SP*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${SP} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); if (has('eclair')) L.push(['Intoxication', 'sur un adversaire étourdi : poison ×2', '×2']); break; }
+    case 'poison': { const x = spell('poison', 3, 0.5), td = 2 + SP*0.35; L.push(['Impact', x.t, `≈ ${r(x.v)}`], ['Poison', `2 + ${fr(SP, 1)} × 0,35, pendant 4 tours`, `${r(td)} × 4`], ['Total', 'impact + poison', `≈ ${r(x.v) + r(td)*4}`]); if (has('eclair')) L.push(['Intoxication', 'sur un adversaire étourdi : poison ×2', '×2']); break; }
     case 'meteore': { const apo = has('feu'), x = spell('meteore', 12, 1.4); L.push(['Impact', `${x.t}${apo ? ', ×1,4 Apocalypse' : ''}`, `≈ ${r(x.v*(apo ? 1.4 : 1))}`], ['Brûlure', `${bdTxt}, pendant 3 tours`, `${r(bd)} × 3`]); if (apo) L.push(['Apocalypse', 'étourdit en plus', '1 tour']); break; }
     case 'bond': L.push(['Coup normal', hitTxt(opts[0]), `≈ ${r(hitD(opts[0]))}`], ['Bond', `coup × ${n(U('bond'))}, ${avgTxt}`, range(v => v*U('bond'))]);
       if (has('marteau')) L.push(['Séisme', 'le bond qui touche étourdit', '1 tour']); break;
@@ -710,7 +715,7 @@ function skCalc(b, id){
     case 'bombe': { const x = spell('bombe', 9, 1.2); L.push(['Impact', `${x.t}, imparable`, `≈ ${r(x.v)}`], ['Animaux', 'chaque animal adverse', '4 à 8']);
       if (has('pyro')) L.push(['Artificier', `brûlure ${bdTxt}, 3 tours`, `${r(bd)} × 3`]); break; }
     case 'ombre': L.push(['Coup normal', hitTxt(opts[0]), `≈ ${r(hitD(opts[0]))}`], ['Frappe', `× ${n(U('ombre'))}, critique garanti × 1,8, ${avgTxt}`, range(v => v*U('ombre')*1.8)]);
-      if (has('poison')) L.push(['Lame empoisonnée', `poison 2 + ${SP} × 0,35, 4 tours`, `${r(2 + SP*0.35)} × 4`]); break;
+      if (has('poison')) L.push(['Lame empoisonnée', `poison 2 + ${fr(SP, 1)} × 0,35, 4 tours`, `${r(2 + SP*0.35)} × 4`]); break;
     case 'pierre': L.push(['Dégâts subis', `tous les coups reçus × ${n(U('pierre'))}`, `−${pc(1 - U('pierre'))}`]); break;
     case 'acro': L.push(['Esquive', `6 % de base + ${pc(U('acro'))} Acrobate (adversaire aussi agile que toi)`, pc(0.06 + U('acro'))], ['Écart d’agilité', '+2,5 % par point d’avance, plafond 45 %', '']); break;
     case 'rage': L.push(['Seuil', `${E.hp} PV × 40 %`, `sous ${r(E.hp*0.4)} PV`], ['Coup normal', `${r(hitD(opts[0]))} × ${n(U('rage'))}`, `≈ ${r(hitD(opts[0])*U('rage'))}`]); break;
@@ -728,7 +733,7 @@ function skCalc(b, id){
     case 'second': L.push(['Soin', `${E.hp} PV max × ${pc(U('second'))}, une fois sous 30 %`, `+${r(E.hp*U('second'))} PV`]); break;
     case 'brise': L.push(['Dégâts', 'tous tes coups', `×${n(U('brise'))}`], ['Imparable', 'ni blocage ni Peau de pierre', '']); break;
     case 'phenix': L.push(['Renaissance', `${E.hp} PV max × ${pc(U('phenix'))}`, `${r(E.hp*U('phenix'))} PV`]);
-      if (has('feu')) L.push(['Renaissance ardente', `6 + ${SP} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
+      if (has('feu')) L.push(['Renaissance ardente', `6 + ${fr(SP, 1)} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
     default:
       if (isWpn(id)) { const W = SK[id];
         if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
@@ -1027,6 +1032,7 @@ function rulesHtml(){
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, <b>arme</b>, évolution (sort ou arme), maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
       <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, plus la magie sort souvent (entre 1 tour sur 4 et 3 sur 4). Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
+      <li><b>Des combats qui durent</b> : plus le niveau des combattants monte, plus <b>tous les dégâts sont divisés</b> (÷ 1 jusqu’au niveau 10, ÷ ${fr(ttkDiv(50), 1)} au niveau 50, ÷ ${fr(ttkDiv(90), 1)} au niveau 90) : un combat se joue en 4 à 5 coups à tous les niveaux. Une arme ou un sort plus fort garde tout son avantage, et les fiches affichent les dégâts réels.</li>
       <li>Les <b>techniques d’arme</b> ont leur propre rythme, indépendant des sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (seulement lors d’un tour martial). Une technique « une fois par combat » ne sert qu’une fois.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>

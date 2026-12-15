@@ -333,7 +333,7 @@ function cardHtml(b, o, i){
 function wStrikeAvg(c, w){ // un coup moyen de l'arme w pour le cogneur c (critiques comprises, sans esquive ni parade) et son tempo
   const E = eff(c), v = SK[w], hit = (3 + (isArc(c) ? (E.mag || 0)*0.75 : E.str)*1.2 + arsenal(c) + wDmg(c, w)*(c.sk.includes('maitre') ? upv(c, 'maitre') : 1))*(twoH(c, w) ? W2K : 1);
   const crit = Math.min(1, 0.08 + critAg(E.agi) + wxv(c, w, 'crit') + bst(c, 'wc') + mfx(c, w, 'crit') + 0.06*wlv(c, w));
-  return { h:hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm') + ((assoc(c) || {}).dm || 0)), t:v.tempo*(1 - bst(c, 'wt')) };
+  return { h:hit*(1 + 0.8*crit)*(1 + mfx(c, w, 'dm') + ((assoc(c) || {}).dm || 0))/ttkDiv(c.lvl || 1), t:v.tempo*(1 - bst(c, 'wt')) }; // dégâts réels en combat (÷ ttkDiv)
 }
 // DPS : dégâts moyens par unité de temps avec cette arme SEULE, pour CE cogneur (force, critiques, bonus d'arme, maîtrise ; une arme à deux mains frappe W2K fois plus fort). Sans compter les esquives ni les parades de l'adversaire.
 function wDps(b, w, q, lv, il){
