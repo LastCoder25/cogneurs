@@ -3,7 +3,7 @@ window.__B = (() => {
   const catOf = id => { if (!id || !SK[id]) return ''; if (isWpn(id) || (typeof WT !== 'undefined' && WT[id]) || wEv(id)) return 'armes'; if (isPet(id)) return 'familiers'; const k = SK[id].k; if (k === 'Sort' || sEv(id)) return 'sorts'; if (k === 'Passif' || k === 'Booster') return 'tank'; return 'autre'; };
   const DEEP = new Set(['up','grk','wq','sq','pa','pq','wev','pev','tev','qev','v']);
   const oCat = o => catOf(o.id) || (o.rep ? catOf(o.rep) : '');
-  const isDeep = (b, o) => DEEP.has(o.t) || !!o.rep || (o.t === 'sk' && SK[o.id] && (sEv(o.id) || wEv(o.id)));
+  const isDeep = (b, o) => DEEP.has(o.t) || (o.t === 'sk' && SK[o.id] && (sEv(o.id) || wEv(o.id))); // v1.525 : une carte qui REMPLACE un objet (nouvelle arme à la place, mains pleines) n'est pas de la profondeur (elle repart au niveau 0)
   function choose(b, c, prof){
     { const ok = c.filter(o => !(typeof petFullFor === 'function' && petFullFor(b, o))); if (ok.length) c = ok; } // comme autoPick : jamais une carte de familier quand les places sont prises
     if (prof === 'hasard') return pick(c);
