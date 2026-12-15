@@ -714,12 +714,15 @@ const PSHIFT = { on:1 }; // la rareté de l'exemplaire (carte de rareté) décal
 const petShare = (f, e, id, L) => { const r = clamp(rarOf(id) + (PSHIFT.on && pqOf(f, id) >= 0 ? pqOf(f, id) - 1 : 0), 0, 4), m = PSH.st[Math.min(2, (L || lvOf(f, id)) - 1)] || 1, ro = PROLE[PETROLE[id]] || PROLE.A; const pm = petMod(f, id), cb = 1 + 0.1*Math.max(0, Math.min(2, ((st.roster && st.roster.includes(f)) ? domLv('che') : 0) - 3))
   const np = petsOf(f).length, sy = (f.sk.includes('syn2') && np >= 2 ? 1 + 0.12*(np - 1) : 1)*(f.sk.includes('syn3') && np >= 3 ? 1.25 : 1); const lg = Math.max(0, (f.lvl || 1) - 30); return { h:Math.round(e.hp*PSH.h[r]*m*ro.h*pm.h*cb*sy*(1 + 0.02*lg)), d:(3 + petAtw(f, e)*1.2 + (PSW.k && !petMag(f) ? PSW.k*petWpn(f) : 0))*PSH.d[r]*m*ro.d*pm.d*cb*sy*(1 + 0.04*lg), ph:+(PSH.h[r]*m*ro.h*pm.h*cb*sy*100).toFixed(1), pd:+(PSH.d[r]*m*ro.d*pm.d*cb*sy*100).toFixed(1) }; };
 // vitesse des familiers : elle suit la Vitesse du cogneur au-delà de 20 (sinon ils n'agissent presque plus aux hauts niveaux)
-const PSPD = { k:1, s:0 }; /* 16/12 : la vitesse d'un familier suit celle de son maître (avant : seulement au-delà de 20, ×0,9 : le loup agissait 1 fois par combat) */ const petSpdUp = e => Math.max(0, Math.round(PSPD.k*((e && e.spd || 0) - PSPD.s)));
+const PSPD = { k:0.5, s:0 }; /* 16/12 : la vitesse d'un familier suit celle de son maître (avant : seulement au-delà de 20, ×0,9 : le loup agissait 1 fois par combat) */ const petSpdUp = e => Math.max(0, Math.round(PSPD.k*((e && e.spd || 0) - PSPD.s)));
 // statistiques réelles d’un familier pour un cogneur donné, avec le détail du calcul (affichées sur les cartes et la fiche)
+// 15/12 (v1.503) : les multiplicateurs des familiers s'empilaient (rareté et niveau comptés deux fois, évolutions, bonus de familiers) : à haut niveau un familier frappait 3 à 9 fois plus fort que son maître et les combats se jouaient en 2-3 actions. Les dégâts sont ramenés à une part du coup du maître (ref), compressée : ref × k × (brut/ref)^e.
+const PCMP = { on:true, k:0.3, e:0.5 }, petRef = (b, e) => Math.max(1, (3 + atwOf(b, e)*1.2 + petWpn(b))*hitLv(b.lvl || 1)), petCmp = (b, e, raw) => { if (!PCMP.on) return raw; const ref = petRef(b, e); return ref*PCMP.k*Math.pow(Math.max(0, raw)/ref, PCMP.e); };
 function petStats(b, id, L){
   const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), pm = petMod(b, id), h0 = Math.round(petHp(b, id)*pm.h);
   const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1))*pm.d;
-  return { spd:p.spd + pm.spd + petSpdUp(e), hp, dmg:Math.round((d0 + ps.d)*pb*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
+  const dmg = petCmp(b, e, (d0 + ps.d)*pb);
+  return { rk:Math.round(100*dmg/petRef(b, e)), spd:p.spd + pm.spd + petSpdUp(e), hp, dmg:Math.round(dmg*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
 }
 // fiche chiffrée d'un familier : vitesse (comme une arme), agilité, DPS, et ses compétences selon son niveau
 const petSpdWord = sp => { const iv = 10/(sp + 3); return iv <= 0.85 ? 'très rapide' : iv < 1.05 ? 'rapide' : iv < 1.35 ? 'normale' : iv < 1.7 ? 'lente' : 'très lente'; };
@@ -733,12 +736,12 @@ function petSkills(b, id, L){
   return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 10, puis 4 rangs de maîtrise</span>']);
 }
 function petSheet(b, id, L, q){
-  const p = SK[id].pet, sp = q.spd, iv = 10/(sp + 3), dps = Math.round(q.dmg/iv*10)/10;
+  const p = SK[id].pet, sp = q.spd, iv = 10/(sp + 3), dps = Math.round(q.dmg/(PCMP.on ? ttkDiv(b.lvl || 1) : 1)/iv*10)/10;
   return `<span class="pst">⏱️ Vitesse <b>${sp}</b> <span class="dim">(${petSpdWord(sp)})</span> · 💥 <b>≈ ${fr(dps)} DPS</b> · 🎯 Agilité <b>${p.agi}</b> <span class="dim">(esquive)</span><br>✨ ${petSkills(b, id, L).join(' · ')}</span><br>`;
 }
 function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
-  return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(q.dmg)} dégâts</b> <span class="dim">(${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : PSW.k ? 'de ton coup d’arme' : 'de ton coup de base'})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
+  return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(PCMP.on ? q.dmg/ttkDiv(b.lvl || 1) : q.dmg)} dégâts</b> <span class="dim">(${PCMP.on ? `≈ ${q.rk} % de ton coup d’arme` : `${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : PSW.k ? 'de ton coup d’arme' : 'de ton coup de base'}`})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
 }
 const ultOwn = f => { const u = f.sk.find(k => SK[k] && SK[k].ult); return u && SK[u].needPet && !f.sk.some(isPet) ? null : (u || null); }; /* Charge de la meute sans familier : pas d’ultime (rien à lancer) */
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg), kindShown = id => id === 'bouclier' || (SK[id] && SK[id].alias === 'bouclier') ? 'Arme' : SK[id].k; /* affichage seulement : le bouclier est une arme (il occupe une main, pare, donne un coup de bouclier) mais SK.bouclier.k reste « Passif » pour la mécanique */

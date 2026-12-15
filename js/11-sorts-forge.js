@@ -229,8 +229,8 @@ const PREM = { k:1 }; const TKW2 = { on:true }; // compétences de frappe avec u
 /* COUP D'ARME QUI SUIT LE NIVEAU (16/12) : mesuré, une action magique faisait 3 à 7 fois un coup d'arme (profil hasard, niv. 30 → 90 ; jusqu'à ×50 pour un mage) : les sorts grandissent avec la Magie et le niveau (SPLV), le coup d'arme presque pas. Le coup (Force + arme) est multiplié par hitLv(niveau du cogneur). */
 const WHL = { on:true, k:0.05, L0:10 };
 const hitLv = L => WHL.on ? 1 + WHL.k*Math.max(0, (L || 1) - WHL.L0) : 1;
-const TTK = { on:true, a:7, L0:10, L1:80 }; // a 3,4 → 7 avec hitLv (coups d'arme plus forts) : ≈ 4,5 à 6 coups pour tuer à tous les niveaux
-const ttkDiv = L => TTK.on ? 1 + TTK.a*Math.pow(Math.max(0, ((L || 1) - TTK.L0)/TTK.L1), 2) : 1;
+const TTK = { on:true, b:1, t:[[1, 1.5], [5, 1.5], [10, 3], [20, 4.2], [30, 6.5], [40, 6.8], [50, 8.3], [70, 14], [90, 17], [150, 24]] }; // 15/12 (v1.503) : diviseur de tous les dégâts selon le niveau moyen des combattants, en table (mesuré : ≈ 5 actions du joueur par combat ; avant, avec hitLv, 1 à 2 actions)
+const ttkDiv = L => { if (!TTK.on) return 1; const T = TTK.t; L = L || 1; if (L <= T[0][0]) return TTK.b*T[0][1]; for (let i = 1; i < T.length; i++) if (L <= T[i][0]) { const [x0, y0] = T[i - 1], [x1, y1] = T[i]; return TTK.b*(y0 + (y1 - y0)*(L - x0)/(x1 - x0)); } return TTK.b*T.at(-1)[1]; };
 const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2, iv:0.3, dw:0.5, lo2:0.1, hi2:0.9 };
 const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [3, 0.6] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
 /* INVESTISSEMENT (16/12) : la branche magie sort plus souvent quand le cogneur a investi dans ses sorts plutôt que dans ses armes/techniques (points de spécialisation avec profondeur : cartes, niveaux, raretés, rangs, évolutions) ; x = (sorts − armes)/(sorts + armes), de −1 à +1 ; chance décalée de TURN.iv·x, bornée [TURN.lo2, TURN.hi2]. Calculée une fois par combat. */
