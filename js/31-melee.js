@@ -211,7 +211,7 @@ function simulateMelee(TA, TB){
       if (did) continue; }
     const d = target(a); if (!d) break;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
-    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);
+    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
     const tm0 = !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     const E = { a:a.i, d:d.i };

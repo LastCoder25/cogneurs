@@ -471,8 +471,8 @@ function statParts(b){
 function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
 // puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
 const SPLV = 1.0; /* les sorts suivent le niveau : jusqu'à +100 % de puissance entre les niveaux 45 et 90 (au-delà, les coups d'arme équipée les écrasaient) */
-const SPLK = { L0:45, L1:90 }; // rampe de SPLV (niveaux)
-const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(1 + SPLV*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
+const SPLK = { L0:45, L1:90, v:SPLV }; // rampe de SPLV (niveaux) ; v = SPLV (réglable)
+const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(1 + SPLK.v*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
 const spw = a => spwOf(a.f, a.s);
 const spx = a => { const r = RACES[raceOf(a.f)]; return r && r.spx ? 1 + (r.spx - 1)*Math.max(0, Math.min(1, ((a.f.lvl || 1) - 30)/30)) : 1; }; /* sorts de race : bonus de puissance qui monte du niveau 30 au niveau 60 (les races de mêlée voyaient leurs sorts décrocher) */
 const maxHp = b => eff(b).hp;
