@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.511', b:'15/12 11:51' };
+const APP_VER = { v:'v1.512', b:'15/12 11:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1076,7 +1076,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🌐', 'Classement en ligne', `<ul class="rul2">
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
-      <li>🧭 <b>Expédition à deux</b> (en direct, avec un ami qui a le jeu ouvert) : chacun choisit le cogneur qu’il engage ; ils combattent <b>côte à côte</b> contre <b>10 vagues</b>, de plus en plus dures (deux gardiens d’élite à la dernière). Après chaque vague gagnée, chacun choisit <b>une carte temporaire</b> pour son cogneur, qui ne dure que le temps de l’expédition. Chaque vague gagnée rapporte des <b>éclats de forge ✨</b> au cogneur engagé ; battre les gardiens donne en plus une <b>pièce d’équipement rare ou mieux</b>. En direct, les combats passent à la même vitesse (×2) pour les deux joueurs.</li>
+      <li>🧭 <b>Expédition à deux</b> (en direct, avec un ami qui a le jeu ouvert) : chacun choisit le cogneur qu’il engage ; ils combattent <b>côte à côte</b> contre <b>10 vagues</b>, de plus en plus dures (deux gardiens d’élite à la dernière). Comme les donjons, l’expédition a <b>10 paliers</b> avec un <b>niveau conseillé</b> (5 à 90) ; un palier s’ouvre 5 niveaux avant. Selon la famille de chaque cogneur (armes, sorts, familiers), le duo reçoit un <b>combo de duo</b> pour toute l’expédition (ex. Assaut croisé, Garde du mage). Après chaque vague gagnée, chacun choisit <b>une carte temporaire</b> pour son cogneur, qui ne dure que le temps de l’expédition. Chaque vague gagnée rapporte des <b>éclats de forge ✨</b> au cogneur engagé (plus le palier est haut, plus il y en a) ; battre les gardiens donne en plus une <b>pièce d’équipement rare ou mieux</b>. En direct, les combats passent à la même vitesse (×2) pour les deux joueurs.</li>
       </ul>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>

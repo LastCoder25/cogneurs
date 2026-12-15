@@ -335,16 +335,26 @@ function liveLobby(o){ // o : { mode, me (cogneur), mn (nom de l'ami), mate (cog
   return api;
 }
 const LBGO = 1300; // temps pendant lequel « X est là ! » s'affiche avant le lancement
-function liveInvite(F, mode, back, pk){
-  if (!pk && LIVE.up && F && F.u && (mode === 'solo' || mode === 'exp') && st.roster.filter(b => !b.inDun).length > 1) return livePick(mode, fmName(mode, 1), `Qui part avec <b>${esc(F.p)}</b> ?`, b => liveInvite(F, mode, back, b), () => openFriend(F.p, back));
+function expTierPick(b, F, cb, onCancel){
+  const R = st.expR || {}, sel = EXPT.reduce((a, lv, i) => lv <= (b.lvl || 1) ? i : a, 0); // présélection : le palier « à ta mesure » le plus haut
+  openOv(`<div class="xtp"><h2 id="ovt" class="lbh"><span aria-hidden="true">🧭</span> Choisis le palier</h2><p class="lbsub small dim">${esc(b.name)} (niv. ${b.lvl}) part avec <b>${esc(F.p)}</b> · adversaires plus forts à chaque vague, gardiens à la 10ᵉ</p>
+    <div class="xtl">${EXPT.map((lv, i) => { const ok = expTOk(i, b), w = R[i] || 0, gap = (b.lvl || 1) - lv, tag = !ok ? `🔒 niv. ${lv - 5}` : gap >= 10 ? 'Facile' : gap >= 0 ? 'À ta mesure' : 'Difficile';
+      return `<button type="button" class="xtc${i === sel ? ' on' : ''}${w >= EXPN ? ' done' : ''}" data-xt="${i}"${ok ? '' : ' disabled'} aria-label="Palier ${i + 1}, niveau conseillé ${lv}${ok ? '' : ', verrouillé'}"><span class="xtn">${i + 1}</span><span class="xtt"><b>Palier ${i + 1}</b><small>Conseillé : niv. ${lv} · ✨ ${2 + Math.floor(lv/15)} / vague</small>${w ? `<span class="xtb" aria-hidden="true"><i style="width:${Math.round(w/EXPN*100)}%"></i></span><small>Record ${w}/${EXPN}</small>` : ''}</span><span class="xtg ${!ok ? 'lk' : gap >= 10 ? 'ez' : gap >= 0 ? 'ok' : 'hd'}">${w >= EXPN ? '✓ ' : ''}${tag}</span></button>`; }).join('')}</div>
+    <div class="row lbbt"><button type="button" id="xtx">Annuler</button></div></div>`, { esc:() => onCancel && onCancel() });
+  ovc.querySelectorAll('[data-xt]').forEach(bt => bt.addEventListener('click', () => cb(+bt.dataset.xt))); ovc.querySelector('#xtx').addEventListener('click', () => onCancel && onCancel());
+  const on = ovc.querySelector('.xtc.on'); if (on) { const l = ovc.querySelector('.xtl'); l.scrollTop = Math.max(0, on.offsetTop - l.offsetTop - l.clientHeight/2 + on.offsetHeight/2); on.focus({ preventScroll:true }); }
+}
+function liveInvite(F, mode, back, pk, xt){
+  if (mode === 'exp' && xt == null && LIVE.up && F && F.u && (pk || st.roster.filter(b => !b.inDun).length <= 1)) { const b = pk || top5(st.roster)[0]; if (b) return expTierPick(b, F, t => liveInvite(F, mode, back, b, t), () => openFriend(F.p, back)); }
+  if (!pk && LIVE.up && F && F.u && (mode === 'solo' || mode === 'exp') && st.roster.filter(b => !b.inDun).length > 1) return livePick(mode, fmName(mode, 1), `Qui part avec <b>${esc(F.p)}</b> ?`, b => liveInvite(F, mode, back, b, xt), () => openFriend(F.p, back));
   if (!LIVE.up || !F || !F.u || !FMODE[mode]) { if (mode === 'exp') { toast('Connexion en direct indisponible : l’expédition se joue en direct.'); return; } toast('Connexion en direct indisponible : défi différé.'); return friendDuel(mode, F, back); }
   const nA = top5(st.roster).length; if (nA < liveNeed(mode)) { toast(`Il te faut ${liveNeed(mode)} cogneurs pour ce format.`); return; }
-  if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed(), pk };
+  if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed(), pk, xt };
   const stop = () => { if (LIVE.wait === W) { clearTimeout(W.tm); LIVE.wait = null; } };
   const meB = pk || top5(st.roster)[0], mateB = F.T && F.T[0] ? F.T[0] : null;
   const L = W.lb = liveLobby({ mode, n:Math.min(nA, 5), me:meB, mn:F.p, mate:mateB, st:'wait', secs:60, onCancel:() => { if (LIVE.wait === W) liveTell(F.u, 'cancel', { id:W.id }); stop(); openFriend(F.p, back); } });
   L.set('wait', `En attente de ${F.p}`, 'Son jeu doit être ouvert : l’invitation y arrive tout de suite.');
-  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd, pv:meB ? snapOf(meB) : null });
+  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd, pv:meB ? snapOf(meB) : null, xt });
   W.tm = setTimeout(() => { if (LIVE.wait !== W) return; LIVE.wait = null; if (!L.alive()) return; L.set('end', `${F.p} n’a pas répondu.`, mode === 'exp' ? 'Réessaie quand son jeu est ouvert.' : 'Tu peux lui lancer un défi différé à la place.');
     if (mode !== 'exp') { const d = Object.assign(document.createElement('button'), { type:'button', className:'go', textContent:'Défi différé' }); d.addEventListener('click', () => friendDuel(mode, F, back)); ovc.querySelector('.lbbt').prepend(d); } }, 60000);
 }
@@ -358,10 +368,10 @@ function liveRecv(ev, m){
     if (m.v !== APP_VER.v) return no('version');
     if (busy || LIVE.inv || !st.roster.length) return no('busy');
     const nB = top5(st.roster).length, n = m.mode === 'solo' || m.mode === 'exp' ? 1 : Math.min(m.n, nB); if (n < liveNeed(m.mode)) return no('team');
-    const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n };
+    const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n, xt:Number.isInteger(m.xt) && EXPT[m.xt] ? m.xt : null };
     I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 50000);
     try { sfx('rare'); } catch (_) {}
-    liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · ${m.mode === 'exp' ? 'coopération, rapporte des éclats ✨' : 'amical, sans XP'}</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
+    liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · ${m.mode === 'exp' ? (I.xt != null ? `palier ${I.xt + 1} · niveau conseillé ${EXPT[I.xt]}` : 'coopération, rapporte des éclats ✨') : 'amical, sans XP'}</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
       const go = pk => { if (LIVE.inv !== I) return closeOv(); clearTimeout(I.tm); I.pk = pk; I.B = liveTeam(I.mode, I.n, pk); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B });
         let pv = null; try { pv = m.pv && typeof m.pv === 'object' ? cleanFoe(m.pv) : null; } catch (_) {}
         I.lb = liveLobby({ mode:I.mode, n:I.n, me:pk || top5(st.roster)[0], mn:I.from, mate:pv, st:'wait', secs:15, onCancel:() => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); } });
@@ -373,12 +383,12 @@ function liveRecv(ev, m){
     const W = LIVE.wait; if (!W || m.id !== W.id || !Array.isArray(m.B) || !Number.isInteger(m.n) || m.n < 1 || m.n > 5 || m.B.length !== m.n) return; LIVE.wait = null; clearTimeout(W.tm);
     const A = liveTeam(W.mode, m.n, W.pk); if (A.length !== m.n) return; liveTell(W.F.u, 'go', { id:W.id, A });
     if (W.lb && W.lb.alive()) { try { W.lb.mate(cleanFoe(m.B[0])); } catch (_) {} W.lb.set('join', `${W.F.p} est là ! Lancement…`, ''); }
-    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p, pk:W.pk });
+    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p, pk:W.pk, xt:W.xt });
       friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true }); }, LBGO);
   } else if (ev === 'go') {
     const I = LIVE.inv; if (!I || m.id !== I.id || !Array.isArray(m.A) || m.A.length !== I.n || !I.B) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff();
     if (I.lb && I.lb.alive()) I.lb.set('join', `${I.from} est là ! Lancement…`, '');
-    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk });
+    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk, xt:I.xt });
     friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true }); }, LBGO);
   } else if (ev === 'xpick') {
     const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < 1 || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
@@ -394,11 +404,22 @@ function liveRecv(ev, m){
 document.addEventListener('visibilitychange', () => { if (!document.hidden && liveOn() && !LIVE.ws) { LIVE.tries = 0; liveStart(); } });
 setTimeout(() => { try { liveStart(); } catch (_) {} }, 4000);
 // ---- EXPÉDITION À DEUX (coopération en direct, 15/12) : vos deux meilleurs cogneurs côte à côte contre 10 vagues de mêlée ; entre deux vagues, chacun choisit UNE carte temporaire (pour l'expédition seulement). Les deux jeux calculent la même chose (même graine) ; seul le choix de chacun circule (événement « xpick »), avec une empreinte du résultat pour détecter une désynchronisation. ----
-const EXPN = 10, EXPPOOL = ['hercule', 'arcane', 'felin', 'vif', 'colosse', 'pierre', 'vampire', 'rage', 'hargne', 'souffle', 'aiguise', 'regen', 'acro', 'contre', 'second', 'premier'];
+const EXPN = 10, EXPPOOL = ['hercule', 'arcane', 'felin', 'vif', 'colosse', 'pierre', 'vampire', 'rage', 'hargne', 'souffle', 'aiguise', 'acro', 'contre', 'second', 'premier'];
 const EXP = { cur:null };
+// 15/12 : COMBO DE DUO, selon la famille dominante de chaque cogneur (specPts : armes / sorts / familiers, ≥ 45 % des points, sinon « polyvalent ») ; une carte offerte à chacun pour toute l'expédition
+const EXPCB = { ww:['⚔️', 'Assaut croisé', 'Deux lames : +20 % de dégâts pour les deux.', 'hargne', 'hargne'], ss:['🔮', 'Cercle arcanique', 'Deux mages : Magie ×1,5 pour les deux.', 'arcane', 'arcane'], pp:['🐾', 'Grande meute', 'Deux dresseurs : Vitesse ×1,5, les familiers suivent.', 'vif', 'vif'],
+  ws:['🛡️', 'Garde du mage', 'Le guerrier riposte, le mage encaisse mieux.', 'contre', 'pierre'], wp:['🏹', 'Chasse à deux', 'Critiques +20 % pour les deux.', 'aiguise', 'aiguise'], sp:['🌿', 'Esprits de la forêt', 'Chacun récupère 7 % de sa vie à chaque tour.', 'souffle', 'souffle'], x:['🤝', 'Esprit d’équipe', 'Chacun récupère 7 % de sa vie à chaque tour.', 'souffle', 'souffle'] };
+const expFam = f => { const p = specPts(f), t = p.w + p.s + p.p; if (!t) return 'x'; const k = ['w', 's', 'p'].sort((a, b) => p[b] - p[a])[0]; return p[k]/t >= 0.45 ? k : 'x'; };
+function expCombo(T){ const a = expFam(T[0]), b = expFam(T[1]), ord = 'wsp', sw = ord.indexOf(a) > ord.indexOf(b), k = a === 'x' || b === 'x' ? 'x' : sw ? b + a : a + b, [ic, n, d, c0, c1] = EXPCB[k] || EXPCB.x, c = sw && k !== 'x' ? [c1, c0] : [c0, c1];
+  return { k, ic, n, d, c:c.map((id, i) => SK[id] && !T[i].sk.includes(id) && !T[i].sk.some(x => SK[x] && SK[x].alias === id) ? id : null) }; }
+const EXPC = { on:true, base:true }; // base : adversaires calibrés sur le duo SANS ses cartes temporaires (avant : avec → les cartes choisies ne servaient presque à rien)
 const EXPK = { f:0.8 }; const expLv = (L, k) => Math.max(1, Math.round(L*EXPK.f)); // niveau de départ des adversaires, ajusté ensuite par calibrate (qui ne sait affaiblir que jusqu'à ×0,5)
 const EXPP = { a:0.93, s:0.03, b:0.08 }; // chance (en un contre un) du cogneur face à chaque adversaire de la vague k : a − s·(k − 1) ; mêmes calculs des deux côtés (graine commune)
-function expFoes(sd, k, L, T){ const o = Math.random; Math.random = seeded(hash(sd + ':xw' + k)); try { return Array.from({ length:2 }, (_, j) => { const r = makeRival(expLv(L, k), 'humain'); return T ? calibrate(T[j % T.length], r, Math.max(0.2, EXPP.a - EXPP.s*(k - 1) - (k === EXPN ? EXPP.b : 0))) : r; }); } finally { Math.random = o; } }
+// 15/12 : PALIERS d'expédition (comme les donjons) : adversaires à niveau FIXE selon le palier et la vague (plus de calibrage sur le duo : la force du duo et ses cartes comptent vraiment)
+const EXPT = [5, 10, 15, 20, 30, 40, 50, 60, 75, 90], EXPF = { a:null, t:[0.9, 0.87, 0.85, 0.73, 0.78, 0.84, 0.76, 0.69, 0.63, 0.58], s:0.03, g:0.08 }; // niveau conseillé ; niveau des adversaires = conseillé × (t[palier] + s·(k − 1)), gardiens + g ; t mesuré au banc (bench/exp.js, duo « hasard » au niveau conseillé, cartes au hasard) pour ≈ 50 % de réussite (les rivaux bruts sont relativement plus forts à haut niveau)
+const expTLv = (xt, k) => Math.max(1, Math.round(EXPT[xt]*((EXPF.a != null ? EXPF.a : EXPF.t[xt]) + EXPF.s*(k - 1) + (k === EXPN ? EXPF.g : 0))));
+const expTOk = (xt, b) => !!b && (b.lvl || 1) >= EXPT[xt] - 5; // un palier s'ouvre 5 niveaux avant le niveau conseillé
+function expFoes(sd, k, L, T, xt){ const o = Math.random; Math.random = seeded(hash(sd + ':xw' + k)); try { if (xt != null && EXPT[xt]) return Array.from({ length:2 }, () => makeRival(expTLv(xt, k), 'humain')); return Array.from({ length:2 }, (_, j) => { const r = makeRival(expLv(L, k), 'humain'); return T ? calibrate(T[j % T.length], r, Math.max(0.2, EXPP.a - EXPP.s*(k - 1) - (k === EXPN ? EXPP.b : 0))) : r; }); } finally { Math.random = o; } }
 function expOffers(sd, k, i, f){ const o = Math.random; Math.random = seeded(hash(sd + ':xo' + k + ':' + i)); try { const P = EXPPOOL.filter(id => SK[id] && !f.sk.includes(id) && !f.sk.some(x => SK[x] && SK[x].alias === id)); for (let j = P.length - 1; j > 0; j--) { const r = Math.floor(Math.random()*(j + 1)); [P[j], P[r]] = [P[r], P[j]]; } return P.slice(0, 3); } finally { Math.random = o; } }
 const expSig = evs => { const e = evs.at(-1); return (e.win === 0 ? 'w' : 'l') + ':' + (e.hpa || []).map(h => Math.round(h)).join(','); };
 function expWait(E, k, nmo){
@@ -407,25 +428,25 @@ function expWait(E, k, nmo){
     const iv = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(iv); E.wake = null; res({ c:0, sig:null, late:true }); } }, 1000);
     E.wake = v => { clearInterval(iv); E.wake = null; res(v); }; });
 }
-function expChoose(k, offs, me, nmo){
+function expChoose(k, offs, me, nmo, cb){
   return new Promise(res => {
     const card = (id, j) => `<button type="button" class="fmo xpc" style="--ac:${esc(SK[id].c || '#3a9d6b')}" data-xp="${j}"><span class="fmi" aria-hidden="true">${ICO[id] || '✨'}</span><span class="fmt"><b>${esc(SK[id].n)}</b><small>${esc(SK[id].d || '')}</small></span><span class="frg" aria-hidden="true">›</span></button>`;
-    openOv(`<h2 id="ovt">🧭 Vague ${k}/${EXPN} gagnée !</h2><p class="small dim" style="margin:0 0 8px">Choisis une carte pour <b>${esc(me.name)}</b> : elle ne dure que le temps de l’expédition. ${esc(nmo)} choisit la sienne en même temps.</p><div class="fmos">${offs.map(card).join('')}</div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🧭 Vague ${k}/${EXPN} gagnée !</h2><p class="small dim" style="margin:0 0 8px">Choisis une carte pour <b>${esc(me.name)}</b> : elle ne dure que le temps de l’expédition. ${esc(nmo)} choisit la sienne en même temps.</p>${cb ? `<p class="xcb"><span aria-hidden="true">${cb.ic}</span><span><b>Combo de duo : ${esc(cb.n)}</b><small>${esc(cb.d)}</small></span></p>` : ''}<div class="fmos">${offs.map(card).join('')}</div>`, { esc:() => {} });
     ovc.querySelectorAll('[data-xp]').forEach(bt => bt.addEventListener('click', () => res(+bt.dataset.xp)));
     const f = ovc.querySelector('[data-xp]'); if (f) f.focus(); });
 }
 async function expRun(o){
-  if (busy) return; const orig = Math.random, T = [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round((T[0].lvl + T[1].lvl)/2), tmp = [[], []], E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName;
+  if (busy) return; const orig = Math.random, T = [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round((T[0].lvl + T[1].lvl)/2), tmp = [[], []], E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName, cb = EXPC.on ? expCombo(T) : null; if (cb) cb.c.forEach((id, i) => { if (id) tmp[i].push(id); });
   const mineB = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]; let won = 0, desync = false, late = false;
   closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed; liveSpd(true); skipBtn.disabled = true;
   try {
     for (let k = 1; k <= EXPN; k++) {
-      const TA = T.map((x, i) => Object.assign({}, x, { sk:x.sk.concat(tmp[i]) })), foes = expFoes(o.sd, k, L, TA);
+      const TA = T.map((x, i) => Object.assign({}, x, { sk:x.sk.concat(tmp[i]) })), foes = expFoes(o.sd, k, L, EXPC.base ? T : TA, o.xt);
       Math.random = seeded(hash(o.sd + ':xm' + k)); let evs; try { evs = simulateMelee(TA, foes); } finally { Math.random = orig; }
-      closeOv(); hint.textContent = `🧭 Expédition · vague ${k}/${EXPN}${k === EXPN ? ' (gardiens)' : ''}`; await meleeFight(TA, foes, evs, ['Votre duo', `Vague ${k}`]); crowd = null; idle();
+      if (k === 1 && cb) try { banner(`${cb.ic} ${cb.n}`, '#2f9e6b'); } catch (_) {} closeOv(); hint.textContent = `🧭 Expédition${o.xt != null ? ' · palier ' + (o.xt + 1) : ''} · vague ${k}/${EXPN}${k === EXPN ? ' (gardiens)' : ''}`; await meleeFight(TA, foes, evs, ['Votre duo', `Vague ${k}`]); crowd = null; idle();
       if (evs.at(-1).win !== 0) break; won = k; if (k === EXPN) break;
       const offs = [0, 1].map(i => expOffers(o.sd, k, i, TA[i])), sig = expSig(evs);
-      const c = Math.max(0, Math.min(offs[o.me].length - 1, await expChoose(k, offs[o.me], T[o.me], nmo)));
+      const c = Math.max(0, Math.min(offs[o.me].length - 1, await expChoose(k, offs[o.me], T[o.me], nmo, cb)));
       liveTell(o.other, 'xpick', { id:o.id, k, c, sig });
       const r = await expWait(E, k, nmo); if (r.late) { late = true; break; } if (r.sig && r.sig !== sig) { desync = true; break; }
       const oc = Math.max(0, Math.min(offs[1 - o.me].length - 1, r.c | 0)), ch = o.me === 0 ? [c, oc] : [oc, c];
@@ -433,9 +454,9 @@ async function expRun(o){
     }
   } catch (e) { console.warn('expédition interrompue', e); } finally { Math.random = orig; EXP.cur = null; liveSpd(false); }
   speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
-  const sh = won*(2 + Math.floor(L/15)); if (sh && mineB) { mineB.sh = (mineB.sh || 0) + sh; save(); }
-  let gift = null; if (won === EXPN && mineB && st.roster.includes(mineB) && lootCanTake(mineB)) { try { const Lg = mineB.lvl || 1, it = gearMake(mineB, Lg, Math.max(2, Math.min(Lg < 6 ? 2 : Lg < 12 ? 3 : 4, gearRoll(Lg)))); const rs = lootStore(mineB, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); save(); } catch (e) { console.warn('cadeau des gardiens', e); } } /* gardiens battus : une pièce d'équipement rare ou mieux, au niveau du cogneur, au coffre */
-  const best = st.expBest = Math.max(st.expBest || 0, won); (st.expH ||= []).unshift({ p:nmo, t:Date.now(), w:won, n:mineB ? mineB.name : '', sh, g:gift ? 1 : 0 }); st.expH.length = Math.min(st.expH.length, 30); save();
+  const LR = o.xt != null ? EXPT[o.xt] : L, sh = won*(2 + Math.floor(LR/15)); if (sh && mineB) { mineB.sh = (mineB.sh || 0) + sh; save(); }
+  let gift = null; if (won === EXPN && mineB && st.roster.includes(mineB) && lootCanTake(mineB)) { try { const Lg = Math.min((mineB.lvl || 1) + 2, LR), it = gearMake(mineB, Lg, Math.max(2, Math.min(Lg < 6 ? 2 : Lg < 12 ? 3 : 4, gearRoll(Lg)))); const rs = lootStore(mineB, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); save(); } catch (e) { console.warn('cadeau des gardiens', e); } } /* gardiens battus : une pièce d'équipement rare ou mieux, au niveau du cogneur, au coffre */
+  const best = st.expBest = Math.max(st.expBest || 0, won); if (o.xt != null) { st.expR ||= {}; st.expR[o.xt] = Math.max(st.expR[o.xt] || 0, won); } (st.expH ||= []).unshift({ p:nmo, t:Date.now(), w:won, n:mineB ? mineB.name : '', sh, g:gift ? 1 : 0, xt:o.xt }); st.expH.length = Math.min(st.expH.length, 30); save();
   const msg = desync ? 'Les deux jeux ont divergé (versions ou données différentes) : expédition arrêtée.' : late ? `${esc(nmo)} n’a pas choisi à temps : expédition arrêtée.` : won === EXPN ? 'Les gardiens sont tombés : expédition réussie !' : `Votre duo est tombé à la vague ${won + 1}.`;
   openOv(`<h2 id="ovt" class="res ${won === EXPN ? 'win' : 'loss'}">🧭 ${won === EXPN ? 'Expédition réussie !' : 'Fin de l’expédition'}</h2><p>Avec <b>${esc(nmo)}</b> : <b>${won}/${EXPN}</b> vagues.</p><p class="small dim">${msg}<br>Record : ${best}/${EXPN} vagues.</p>${sh && mineB ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(mineB.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Butin des gardiens : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> <small class="dim">${GRAR[gQ(gift)].n} · niv. ${gearLv(gift)} · ${gift.__eq ? 'équipée (emplacement libre)' : 'au coffre'}</small></p>` : ''}<div class="row" style="gap:8px;margin-top:10px">${mineB && mineB.sh ? `<button type="button" id="xpfg">⚒️ Forge (${mineB.sh} ✨)</button>` : ''}<button type="button" class="go" id="xpok">Continuer</button></div>`);
   ovc.querySelector('#xpok').addEventListener('click', () => { closeOv(); refresh(); });

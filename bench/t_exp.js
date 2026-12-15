@@ -14,12 +14,13 @@ const { chromium } = require('playwright');
  const A = await mk('aaaaaaaa-0000-0000-0000-000000000001', 'Alice', 's1'), B = await mk('bbbbbbbb-0000-0000-0000-000000000002', 'Bob', 's2');
  await A.evaluate(() => liveInvite({ p:'Bob', u:'bbbbbbbb-0000-0000-0000-000000000002', T:[] }, 'exp', () => {}));
  await A.waitForSelector('.lpc', { timeout:10000 }); await A.waitForTimeout(300); await A.screenshot({ path:process.argv[2] + '/x_pick_me.png' }); await A.click('.lpc:not(.on)');
+ await A.waitForSelector('.xtc', { timeout:10000 }); await A.waitForTimeout(300); await A.screenshot({ path:process.argv[2] + '/x_tier.png' }); await A.click('.xtc.on');
  await A.waitForSelector('.lobby[data-st="wait"]', { timeout:10000 }); await A.waitForTimeout(400); await A.screenshot({ path:process.argv[2] + '/x_lobby_wait.png' });
  await B.waitForSelector('#lva', { timeout:10000 }); await B.screenshot({ path:process.argv[2] + '/x_inv.png' }); await B.click('#lva'); await B.waitForSelector('.lpc', { timeout:10000 }); await B.click('.lpc.on');
  await A.waitForSelector('.lobby[data-st="join"]', { timeout:10000 }); await A.screenshot({ path:process.argv[2] + '/x_lobby_join.png' }); await B.screenshot({ path:process.argv[2] + '/x_lobby_b.png' });
  await A.waitForTimeout(2500); console.log('pendant', JSON.stringify(await A.evaluate(() => ({ LIVEX, speed, spd:spdBtn.textContent, skipDis:skipBtn.disabled, eq:EXP.cur && EXP.cur.id ? 1 : 0 }))));
  let shots = 0; const t0 = Date.now(); const done = pg => pg.evaluate(() => !!document.querySelector('#xpok'));
- while (Date.now() - t0 < 600000) { for (const [pg, nm] of [[A, 'A'], [B, 'B']]) { const c = await pg.$('[data-xp]'); if (c) { if (shots < 1) { await pg.screenshot({ path:process.argv[2] + '/x_pick.png' }); shots++; } await pg.click('[data-xp="' + (nm === 'A' ? 0 : 1) + '"]'); } }
+ while (Date.now() - t0 < 600000) { for (const [pg, nm] of [[A, 'A'], [B, 'B']]) { const c = await pg.$('[data-xp]'); if (c) { if (shots < 1) { await pg.screenshot({ path:process.argv[2] + '/x_pick.png' }); shots++; } const all = await pg.$$('[data-xp]'); console.log(nm, 'offres', all.length); await all[nm === 'A' ? 0 : all.length - 1].click().catch(() => {}); } }
   if (await done(A) && await done(B)) break; await A.waitForTimeout(300); }
  const r = await Promise.all([A, B].map(pg => pg.evaluate(() => ({ t:document.querySelector('#ovc') ? document.querySelector('#ovc').innerText.slice(0, 300) : '', best:st.expBest, after:{ LIVEX, speed, spd:spdBtn.textContent }, sh:st.roster[0].sh || 0 }))));
  await A.screenshot({ path:process.argv[2] + '/x_end.png' }); console.log(JSON.stringify(r, null, 1)); console.log('erreurs', errs.slice(0, 5), 's', Math.round((Date.now() - t0)/1000)); await br.close(); })();
