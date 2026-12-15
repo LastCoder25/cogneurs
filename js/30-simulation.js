@@ -79,7 +79,7 @@ function simulate(A, B){
   const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
-  const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
+  const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); { const cd = F.map(x => x.scd ? Object.keys(x.scd).filter(k => x.scd[k] > 0).map(k => [k, x.scd[k]]) : []); if (cd[0].length || cd[1].length) e.cd = cd; } ev.push(e); }; // cd : sorts en recharge [id, tours avant de pouvoir le relancer] (affichés dans le HUD)
   const addCh = (x, v) => { if (x.ul && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   for (const x of F) {
     if (both(x,'grizzly','colosse')) announce(x,'Force de la nature');

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.496', b:'15/12 07:51' };
+const APP_VER = { v:'v1.497', b:'15/12 09:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1026,8 +1026,8 @@ function rulesHtml(){
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, puissances, résultat.</li></ul>`)}
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, <b>arme</b>, évolution (sort ou arme), maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
-      <li>Les <b>sorts</b> (feu, givre, éclair, bombe…) sont <b>lancés en plus du coup normal</b>.</li>
-      <li>Les <b>techniques d’arme</b> ont leur propre rythme, indépendant des sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (un sort lancé le même tour part quand même). Une technique « une fois par combat » ne sert qu’une fois.</li>
+      <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, plus la magie sort souvent (entre 1 tour sur 4 et 3 sur 4). Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
+      <li>Les <b>techniques d’arme</b> ont leur propre rythme, indépendant des sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (seulement lors d’un tour martial). Une technique « une fois par combat » ne sert qu’une fois.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>
       <li><b>Les ultimes</b> se gagnent dans les 🕳️ <b>Donjons</b> (onglet du bas). Chaque race a aussi son ultime exclusif. La barre d’ultime démarre à 0 % au début d’un combat (la barre se reporte si les combats s’enchaînent) et se remplit en frappant, en lançant un sort, en encaissant ou en esquivant : l’ultime part en général au milieu du combat.</li>

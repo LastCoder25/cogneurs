@@ -332,7 +332,10 @@ function gainUse(b, uses){ // renvoie les paliers franchis [{id, bk, L, du, lup,
 function blkState(b, id, src){ const pot = hasPot(id), bk = pot ? blkN(src ? potSrcU(b, id) : potU(b, id)) : BK, L = src ? wSrcLv(b, id) : lvOf(b, id), M = src ? wSrcM(b, id) : (isWpn(id) ? wMax(b, id) : maxLv(id)), X = src ? wSrcXp(b, id) : wxOf(b, id), nx = stepNext(bk, L, M); return { bk, L, M, X, N:nx ? xpNeedU(b, id, L) : 0, nx, pot }; }
 // ce qu'apporte le palier suivant, en une phrase
 function stepGain(b, id, src){ const s = blkState(b, id, src); if (!s.nx) return ''; const o = [];
-  if (s.nx.bk > s.bk) o.push(`+10 % de stats (${70 + 10*s.nx.bk} %)`); if (s.nx.L > s.L) o.push(isWpn(id) ? `+${SK[id].two ? '0,8' : '2'} dégâts (niveau ${s.nx.L})` : `effet de niveau ${s.nx.L}`); return o.join(' et '); }
+  if (s.nx.bk > s.bk) o.push(`+10 % de stats (${70 + 10*s.nx.bk} %)`); if (s.nx.L > s.L) o.push(isWpn(id) ? `+${SK[id].two ? '0,8' : '2'} dégâts (niveau ${s.nx.L})` : `effet de niveau ${s.nx.L}`); const d = src ? '' : stepNums(b, id, s); return o.join(' et ') + (d ? ` : ${d}` : ''); }
+/* gain CHIFFRÉ du palier suivant (15/12) : mêmes calculs que la fiche de l'objet (skCalc), sur une copie du cogneur avec le palier acquis ; seules les lignes qui changent, 2 au plus */
+function stepNums(b, id, s){ try { if (typeof skCalc !== 'function' || !s || !s.nx) return ''; const c = Object.assign({}, b, { lv:Object.assign({}, b.lv, { [id]:s.nx.L }) }); if (s.pot) c.wp = Object.assign({}, b.wp, { [id]:s.nx.bk });
+  const A = skCalc(b, id), B = skCalc(c, id), out = []; for (let i = 0; i < Math.min(A.length, B.length) && out.length < 2; i++) if (A[i][0] === B[i][0] && A[i][2] !== B[i][2] && /\d/.test(A[i][2])) { const x = String(A[i][2]).replace(/^≈\s*/, ''), y = String(B[i][2]).replace(/^≈\s*/, ''), u = (x.match(/[^\d\s,.%]+.*$/) || [''])[0]; out.push(`${A[i][0]} ${u && y.endsWith(u) ? x.slice(0, -u.length).trim() : x} → ${y}`); } return out.join(', '); } catch (_) { return ''; } }
 const blkMsg = e => [e.du ? '+10 % de stats' : '', e.lup ? 'niveau ' + e.L : ''].filter(Boolean).join(' · ');
 let TOURBLK = []; // paliers franchis pendant un tournoi, un donjon, un boss ou la Tour : affichés sur l'écran de fin existant (par cogneur)
 function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du combat font aussi progresser les objets

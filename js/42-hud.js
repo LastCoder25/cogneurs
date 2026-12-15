@@ -125,7 +125,7 @@ function hud(){
     g.font = `800 ${Math.round(13*G2.z)}px Nunito, sans-serif`; g.fillStyle = '#fff1d6';
     const tags = [`${Math.max(0, Math.round(s.hfx && s.hfx.loss ? s.hp : s.shown))} / ${s.max}`];
     if (own) tags.push(`${s.f.xp}/${xpNeed(s.f.lvl)} XP`);
-    if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`empoisonné\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet');
+    if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`empoisonné\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet'); if (s.cd) tags.push('⏳ ' + s.cd.map(([k, n]) => `${ICO[k] || (SK[k] && SK[k].i) || '✨'}${n}`).join(' ')); // sorts en recharge : prêts dans n tours
     g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(tags.join('  ·  '), tx, G2.tagY); g.fillText(tags.join('  ·  '), tx, G2.tagY);
   });
   g.textAlign = 'left';

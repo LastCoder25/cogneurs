@@ -17,7 +17,7 @@ function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, 
 function setHp(e){
   fs.forEach((s,i) => {
     s.hp = e.hp[i]; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
-    if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; }
+    if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;
       if (p.hp <= 0 && !p.dead) { p.dead = true; sfx('hit'); text(p.x, chest(p) - 40, 'K.O.', '#ff9a8a', 20); burst(p.x, p.y - 10, 14, 'dust', 3, 7, { up:0.6, max:600 }); tween(p, { down:1.3 }, 400, 'in').then(() => tween(p, { alpha:0 }, 700)); }

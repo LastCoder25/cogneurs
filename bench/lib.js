@@ -1,0 +1,26 @@
+// Fonctions injectées dans la page du jeu
+window.__B = (() => {
+  const catOf = id => { if (!id || !SK[id]) return ''; if (isWpn(id) || (typeof WT !== 'undefined' && WT[id]) || wEv(id)) return 'armes'; if (isPet(id)) return 'familiers'; const k = SK[id].k; if (k === 'Sort' || sEv(id)) return 'sorts'; if (k === 'Passif' || k === 'Booster') return 'tank'; return 'autre'; };
+  const DEEP = new Set(['up','grk','wq','sq','pa','pq','wev','pev','tev','qev','v']);
+  const oCat = o => catOf(o.id) || (o.rep ? catOf(o.rep) : '');
+  const isDeep = (b, o) => DEEP.has(o.t) || !!o.rep || (o.t === 'sk' && SK[o.id] && (sEv(o.id) || wEv(o.id)));
+  function choose(b, c, prof){
+    if (prof === 'hasard') return pick(c);
+    const sc = o => { let s = rnd()*0.5; const k = oCat(o);
+      if (prof === 'concentre') { s += isDeep(b, o) ? 3 : 0; if (o.t === 'sk' && !isDeep(b,o) && b.sk.length > 6) s -= 1; }
+      else { if (k === prof) s += 3; if (isDeep(b, o) && k === prof) s += 1; }
+      return s; };
+    let bi = 0, bs = -1e9; c.forEach((o, i) => { const s = sc(o); if (s > bs) { bs = s; bi = i; } }); return c[bi];
+  }
+  function develop(b){ // un pas de développement par objet (usage en combat), probabilité p
+    for (const id of b.sk) { if (!SK[id] || !hasPot(id)) continue; const u = potU(b, id); if (u == null) continue; if (rnd() < (window.__DEVP ?? 0.35)) { const s = stepNext(blkN(u), lvOf(b, id), maxLv(id)); if (s) { b.wp[id] = s.bk; b.lv = b.lv || {}; b.lv[id] = s.L; } } }
+  }
+  function player(L, prof){
+    const sx = rnd() < 0.5 ? 'f' : 'm'; const b = newFighter('Test', sx, undefined, 'humain'); st.roster.push(b);
+    try { for (let l = 2; l <= L; l++) { b.lvl = l; lvGrow(b, l - 1); develop(b); const c = levelChoices(b, 3); if (c && c.length) { const o = choose(b, c, prof); apply(b, o); if (o.t === 'sk' && isPet(o.id) && petsOf(b).length > petCap(b)) petStash(b, o.id); } }
+      rivalGear(b); } finally { st.roster.splice(st.roster.indexOf(b), 1); }
+    return b;
+  }
+  function fight(A, B){ const r = simulate(A, B); return r; }
+  return { player, fight, catOf };
+})();
