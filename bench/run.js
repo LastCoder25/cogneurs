@@ -13,7 +13,7 @@ const [,, cfg, levels, profs, lives, duels, seed, out, src = '/home/user/cogneur
     let s = +seed; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     const out = {}; const t0 = Date.now();
     for (const L of levels.split(',').map(Number)) {
-      const R = []; for (let i = 0; i < 24; i++) R.push(makeRival(L, 'humain'));
+      const R = []; for (let i = 0; i < 24; i++) R.push(makeRival(L + (C.rl || 0), 'humain'));
       for (const p of profs.split(',')) { let w = 0, n = 0, err = 0;
         for (let v = 0; v < +lives; v++) { let b; try { b = __B.player(L, p); } catch (e) { err++; continue; }
           for (let d = 0; d < +duels; d++) { const r = R[(v*7 + d) % R.length]; try { const win = simulate(b, r).at(-1).win === 0; w += win ? 1 : 0; n++; } catch (e) { err++; } } }

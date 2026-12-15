@@ -7,7 +7,8 @@ window.__B = (() => {
   function choose(b, c, prof){
     { const ok = c.filter(o => !(typeof petFullFor === 'function' && petFullFor(b, o))); if (ok.length) c = ok; } // comme autoPick : jamais une carte de familier quand les places sont prises
     if (prof === 'hasard') return pick(c);
-    const sc = o => { let s = rnd()*0.5; const k = oCat(o);
+    const fam = /2$/.test(prof); if (fam) prof = prof.slice(0, -1); // « armes2 » : la famille d'abord, sinon des passifs (un joueur qui se spécialise sans s'éparpiller)
+    const sc = o => { let s = rnd()*0.5; const k = oCat(o); if (fam && k === 'tank') s += 1.5;
       if (prof === 'concentre') { s += isDeep(b, o) ? 3 : 0; if (o.t === 'sk' && !isDeep(b,o) && b.sk.length > 6) s -= 1; }
       else { if (k === prof) s += 3; if (isDeep(b, o) && k === prof) s += 1;
         if (prof === 'armes' && o.t === 'sk' && isWpn(o.id) && !o.rep && handsUsed(b) >= 2) { const ws = weaponsEq(b); const mn = ws.length ? Math.min(...ws.map(w => wq(b, w))) : 0; if ((o.q || 0) <= mn) s -= 4; } // un joueur ne change pas d'arme pour une arme pas plus rare
