@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
   await pg.evaluate(() => { Math.random = seeded(hash('xs')); for (const [L, n] of [[30, 'Brakka'], [25, 'Ysolde']]) { const b = __B.player(L, 'hasard'); b.name = n; b.fights = 10; b.rivals = [makeRival(L, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; cur = 0; refresh(); baseSpeed = 40; apSkipAll = true; LIVEV.s = 30; LBOT.d = [600, 300]; });
   await pg.waitForTimeout(800); console.log(await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); return [ovEl.hidden, homeView, !!document.querySelector('#xsgo')]; })); await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector('[data-dk="xsolo"]').scrollIntoView({ block:'center' })); await pg.screenshot({ path:out + '/xs_box_' + W + '.png' });
-  for (const run of [0, 1]) { const BTN = run === 0 ? '#xsbot' : '#xsgo';
+  for (const run of [0]) { const BTN = run === 0 ? '#xsbot' : '#xsgo';
    await pg.click(BTN); await pg.waitForTimeout(300); if (W === 326 || run === 0) await pg.screenshot({ path:out + `/xs_p1_${W}_${run}.png` });
    await pg.click('.lpc.on'); await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xs_tier_${W}_${run}.png` });
    await pg.click('.xtc[data-xt="3"]'); let shot = 0; if (run === 0) { await pg.waitForTimeout(500); await pg.screenshot({ path:out + `/xs_lobby_${W}.png` }); }

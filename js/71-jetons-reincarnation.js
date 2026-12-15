@@ -302,8 +302,9 @@ function upChip(b, o){
 }
 const petFullFor = (b, o) => o.t === 'sk' && isPet(o.id) && st.roster.includes(b) && petsOf(b).length >= petCap(b);
 /* Catégorie visuelle d'une carte de récompense : repérable d'un coup d'œil (étiquette + liseré de couleur) */
-const OCAT = { arme:['🗡️', 'Arme', '#f0a63a'], sort:['✨', 'Sort', '#5ab4ff'], tech:['⚔️', 'Technique', '#ff7f5f'], passif:['🛡️', 'Passif', '#5fd68f'], pet:['🐾', 'Familier', '#3fd0c4'], boost:['💪', 'Booster', '#e6c04a'], ult:['🌟', 'Ultime', '#ff5f95'], evo:['🧬', 'Évolution', '#c77dff'], mast:['🎖️', 'Maîtrise', '#ffd66b'], up:['⬆️', 'Amélioration', '#8fb0d8'], stat:['📊', 'Statistique', '#b9b3c4'], gear:['🧥', 'Équipement', '#9fb6cf'] };
+const OCAT = { sup:['🤝', 'Soutien', '#ff8fc8'], arme:['🗡️', 'Arme', '#f0a63a'], sort:['✨', 'Sort', '#5ab4ff'], tech:['⚔️', 'Technique', '#ff7f5f'], passif:['🛡️', 'Passif', '#5fd68f'], pet:['🐾', 'Familier', '#3fd0c4'], boost:['💪', 'Booster', '#e6c04a'], ult:['🌟', 'Ultime', '#ff5f95'], evo:['🧬', 'Évolution', '#c77dff'], mast:['🎖️', 'Maîtrise', '#ffd66b'], up:['⬆️', 'Amélioration', '#8fb0d8'], stat:['📊', 'Statistique', '#b9b3c4'], gear:['🧥', 'Équipement', '#9fb6cf'] };
 function ocatOf(o){
+  if (o.t === 'xs') return 'sup';
   if (o.t === 'gear') return 'gear'; if (o.t === 'st' || o.t === 'st2') return 'stat'; if (o.t === 'grk') return 'mast';
   if (o.t === 'qev' || o.t === 'pev' || o.t === 'tev' || o.t === 'wev') return 'evo'; if (o.t === 'wq' || o.t === 'sq' || o.t === 'pq' || o.t === 'pa' || o.t === 'up') return 'up';
   if (o.t === 'ult') return 'ult'; const v = o.id && SK[o.id]; if (!v) return 'stat';

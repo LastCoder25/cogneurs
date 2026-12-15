@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
  await pg.evaluate(() => { Math.random = seeded(hash('xv')); const b = __B.player(40, 'hasard'); b.name = 'Brakka'; b.fights = 10; b.rivals = [makeRival(40, 'humain')]; st.roster.push(b); try { closeOv(); } catch (_) {} busy = false; cur = 0; });
  await pg.waitForTimeout(500); await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);
- await pg.click(process.env.DUO ? '#xsbot' : '#xsgo'); await pg.waitForTimeout(300); if (await pg.$('.lpc.on')) await pg.click('.lpc.on'); await pg.waitForTimeout(300); await pg.click('.xtc[data-xt="3"]');
+ await pg.click('#xsbot'); await pg.waitForTimeout(300); if (await pg.$('.lpc.on')) await pg.click('.lpc.on'); await pg.waitForTimeout(300); await pg.click('.xtc[data-xt="3"]');
  let wave = 0, shot = 0;
  for (let t = 0; t < 2400 && wave < 6; t++) { await pg.waitForTimeout(250); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok'), cr:!!crowd }));
   if (s.e) break;

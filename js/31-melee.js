@@ -12,6 +12,35 @@ function meleeSyn(T){ // T : liste de cogneurs ; renvoie les bonus (multiplicate
 }
 // un combattant « à portée » (arme à distance, longue arme, magie, race sans mains) atteint toute l'équipe adverse, même derrière la première ligne
 const reachOf = (f, s) => { s = s || eff(f); return !hasHands(f) || f.sk.filter(isWpn).some(k => SK[k].prof === 'dist' || SK[k].reach) || (s.mag > s.str*1.25); };
+/* CARTES DE SOUTIEN (16/12, expédition à deux seulement) : tirées dans les offres d'expédition (b.xs, liste d'ids), jamais ailleurs. Effets sur l'ALLIÉ (l'autre cogneur du même camp). */
+const XSUP = {
+  // soins (à ton tour, quand un allié en a besoin)
+  soin:{ n:'Soin du compagnon', ic:'💚', r:1, tg:1, d:'Quand un allié passe sous 55 % de vie, tu le soignes de 35 % de sa vie. Recharge 2 tours.' },
+  sgroupe:{ n:'Soin de groupe', ic:'💖', r:2, tg:'all', d:'Quand un allié passe sous 60 % de vie, tu soignes toute l’équipe de {g} chacun. Recharge 3 tours.' },
+  purif:{ n:'Purification', ic:'🌿', r:1, tg:1, d:'Un allié brûle, est empoisonné, gelé, étourdi ou pris au filet : tu le libères et le soignes de 10 %. Recharge 2 tours.' },
+  rempart:{ n:'Rempart', ic:'🛡️', r:1, tg:1, d:'Quand un allié passe sous 65 % de vie : −40 % de dégâts subis pendant 3 tours. Recharge 3 tours.' },
+  // bonus (à ton tour, durée puis recharge)
+  beni:{ n:'Bénédiction', ic:'🙏', r:2, tg:1, b:'buff', fx:'out', sg:1, d:'Ton allié le plus offensif inflige +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
+  hymne:{ n:'Hymne guerrier', ic:'🎺', r:1, tg:'all', b:'buff', fx:'out', sg:1, d:'Toute ton équipe inflige +{a} de dégâts pendant 3 tours. Recharge 5 tours.' },
+  egide:{ n:'Égide', ic:'🔰', r:1, tg:'all', b:'buff', fx:'in', sg:-1, d:'Toute ton équipe subit −{a} de dégâts pendant 3 tours. Recharge 5 tours.' },
+  hate:{ n:'Hâte', ic:'💨', r:1, tg:'all', b:'buff', fx:'spd', sg:1, d:'Toute ton équipe gagne +{a} de Vitesse pendant 3 tours. Recharge 5 tours.' },
+  // malus (à ton tour, durée puis recharge)
+  fleau:{ n:'Fléau', ic:'☠️', r:2, tg:1, b:'malus', fx:'out', sg:-1, d:'L’adversaire le plus dangereux inflige −{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
+  malediction:{ n:'Malédiction', ic:'🕯️', r:1, tg:'all', b:'malus', fx:'out', sg:-1, d:'Toute l’équipe adverse inflige −{a} de dégâts pendant 3 tours. Recharge 5 tours.' },
+  lenteur:{ n:'Lenteur', ic:'🐌', r:1, tg:'all', b:'malus', fx:'spd', sg:-1, d:'Toute l’équipe adverse perd {a} de Vitesse pendant 3 tours. Recharge 5 tours.' },
+  brise:{ n:'Brise-armure', ic:'🔨', r:2, tg:'all', b:'malus', fx:'in', sg:1, d:'Toute l’équipe adverse subit +{a} de dégâts pendant 3 tours. Recharge 5 tours.' },
+  // réactions (automatiques, sans prendre ton tour)
+  garde:{ n:'Garde du corps', ic:'🫸', r:2, tg:1, d:'La moitié des coups qui visent un allié te visent à sa place, et tu encaisses −20 % de dégâts.' },
+  lien:{ n:'Lien vital', ic:'💞', r:3, tg:1, d:'Une fois par combat, quand un allié tombe, tu lui donnes la moitié de ta vie pour le relever.' },
+  marque:{ n:'Marque du chasseur', ic:'🎯', r:2, tg:1, d:'Tes coups marquent la cible : elle subit +35 % de dégâts (de toute l’équipe) pendant 2 tours.' },
+  elan:{ n:'Élan partagé', ic:'⚡', r:2, tg:1, d:'Chacun de tes coups critiques fait rejouer plus tôt l’allié le plus blessé.' },
+  ordre:{ n:'Ordre de bataille', ic:'🚩', r:2, tg:'all', m:[3, 5], d:'Ton équipe concentre ses coups : la moitié de ses attaques visent l’adversaire le plus blessé.' },
+};
+/* heal/grp : soins ; bv : force d'un bonus/malus SUR UNE CIBLE (+40 %) ; sur une équipe de n : bv × (1 + grp·(n − 1)) ÷ n par personne ; bd : durée (tours de la cible) ; bc/bc1 : recharge (équipe / une cible) */
+const XSK = { heal:0.35, hpH:0.55, cdH:2, hpW:0.65, wall:3, cdW:3, cdP:2, pH:0.1, guard:0.5, gW:0.8, link:0.5, mark:0.35, markN:2, elan:0.8, coh:0.07, foc:0.85, grp:0.15, bv:0.4, bd:3, bc:5, bc1:4, cdG:3, gT:0.6, ord:0.5 };
+const xsGrp = (b, n) => b*(1 + XSK.grp*(Math.max(1, n || 1) - 1))/Math.max(1, n || 1); // effet de groupe PAR PERSONNE (plus fort sur 1 cible que sur 5)
+const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n))).replace('{s}', p(XSK.bv)).replace('{g}', p(xsGrp(XSK.heal, n))); }; // texte adapté au mode (taille d'équipe)
+const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
   TA = TA.map(rAl); TB = TB.map(rAl);
@@ -20,8 +49,12 @@ function simulateMelee(TA, TB){
     F.push({ f, s, side, lane, i:F.length, hp:s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
       t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), used:new Set(),
       cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
-      ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0 }); }));
+      ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0, xs:new Set((Array.isArray(f.xs) ? f.xs : []).filter(k => XSUP[k])), xcd:{} }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
+  { for (const side of [0, 1]) { const n = F.filter(x => x.side === side).reduce((p, x) => p + x.xs.size, 0); if (n) for (const x of F) if (x.side === side) { const m = 1 + XSK.coh*n; x.s.str *= m; x.s.mag *= m; x.s.hp *= m; x.hp = x.max = Math.round(x.s.hp); } } }
+  const xcnt = (side, k) => F.filter(x => x.side === side && x.xs.has(k)).length, fxM = (x, k) => { let m = 1; for (const e of x.fx) if (e.k === k) m *= Math.max(0.2, 1 + e.v); return m; }; // bonus/malus actifs (durée)
+  for (const x of F) x.fx = [];
+  let cA = null; // combattant qui agit (ses bonus de dégâts s'appliquent à ses coups)
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
@@ -32,7 +65,7 @@ function simulateMelee(TA, TB){
   }
   const ev = []; let pend = [];
   const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
-  const alive = side => F.filter(x => x.side === side && x.hp > 0);
+  const alive = side => F.filter(x => x.side === side && x.hp > 0), ally = x => F.filter(y => y !== x && y.side === x.side && y.hp > 0).reduce((p, q) => !p || q.hp/q.max < p.hp/p.max ? q : p, null); // l'allié le plus blessé
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   const stamp = e => { e.hpa = F.map(x => x.hp); e.uca = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxm = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
@@ -40,7 +73,9 @@ function simulateMelee(TA, TB){
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const DV = ttkDiv(TA.concat(TB).reduce((x, f) => x + ((f && f.lvl) || 1), 0)/Math.max(1, TA.length + TB.length));
-  const hurt = (d,v) => { v /= DV; if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
+  const hurt = (d,v) => { v /= DV; if (cA && cA.side !== d.side && cA.fx.length) v *= fxM(cA, 'out'); if (d.fx.length) v *= fxM(d, 'in'); if (d.wall > 0) v *= 0.6; if (d.xs.size && d.xs.has('garde')) v *= XSK.gW; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v);
+    if (!d.hp && !d.lk) { const gl = F.find(y => y !== d && y.side === d.side && y.hp > 1 && y.xs.has('lien')); if (gl) { d.lk = 1; const lv = Math.max(1, Math.round(gl.hp*XSK.link)); gl.hp -= lv; d.hp = lv; pend.push({ k:'combo', a:gl.i, n:'💞 Lien vital' }); } }
+    if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
   const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
@@ -58,7 +93,8 @@ function simulateMelee(TA, TB){
   // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.
   // Un combattant de mêlée vise la première ligne dans 75 % des cas tant qu'elle tient ; l'arme à distance, la magie ou une longue arme (lance, fouet) atteignent tout le monde.
   const reach = a => { if (a.rch == null) a.rch = reachOf(a.f, a.s); return a.rch; };
-  const target = a => { let E = alive(1 - a.side); if (!E.length) return null; if (!reach(a)) { const fr = E.filter(d => d.lane >= 3); if (fr.length && fr.length < E.length && rnd() < 0.75) E = fr; } const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
+  const target = a => { const d = target0(a); if (d) { const g = F.find(y => y !== d && y.side === d.side && y.hp > 0 && y.xs.has('garde')); if (g && rnd() < XSK.guard) return g; } return d; };
+  const target0 = a => { if ((a.f.__fo && rnd() < XSK.foc) || (xcnt(a.side, 'ordre') && rnd() < XSK.ord)) { const E = alive(1 - a.side); if (E.length) return E.reduce((p, q) => q.hp/q.max < p.hp/p.max ? q : p); } let E = alive(1 - a.side); if (!E.length) return null; if (!reach(a)) { const fr = E.filter(d => d.lane >= 3); if (fr.length && fr.length < E.length && rnd() < 0.75) E = fr; } const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
   const near = (d, n) => alive(d.side).filter(x => x !== d).sort((p, q) => Math.abs(p.lane - d.lane) - Math.abs(q.lane - d.lane) || rnd() - 0.5).slice(0, n);
   const push = e => {
@@ -107,6 +143,7 @@ function simulateMelee(TA, TB){
     { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) techApply(tfx(a,d,w), a, d, o.tech, r, o, te); }
     if (a.bombD > 0 && d.hp > 0) { r.dmg += hurt(d, a.bombD); a.bombD = 0; }
     r.heal = heal(a, dmg);
+    if (a.xs.size) { if (a.xs.has('marque') && d.hp > 0) { d.vuln = Math.max(d.vuln || 0, XSK.markN); d.vulnV = Math.max(d.vulnV || 0, XSK.mark); } if (crit && a.xs.has('elan')) { const al = ally(a); if (al) al.t -= XSK.elan*10/(al.s.spd + 3); } }
     if (a.pl.A >= 2 && d.hp > 0) { d.tox = Math.max(d.tox, a.pl.A === 3 ? 3 : 2); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(a.pl.ad*0.25))); r.tox = r.bleed = true; }
     if (a.pl.chat >= 2 && a.hp > 0 && a.hp < a.max) { const v = Math.min(a.max - a.hp, Math.round(a.max*(a.pl.chat === 3 ? 0.05 : 0.03))); a.hp += v; r.heal += v; }
     if (crit && has(a,'sang') && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'sang'))); a.hp += v; r.heal += v; }
@@ -131,7 +168,7 @@ function simulateMelee(TA, TB){
   };
   for (let turn = 0; turn < 600 && !over(); turn++) {
     let a = null; for (const x of F) if (x.hp > 0 && (!a || x.t < a.t)) a = x;
-    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
+    cA = a; if (a.fx.length) a.fx = a.fx.filter(e => e.t-- > 0); const cost = 10/(a.s.spd*(a.fx.length ? fxM(a, 'spd') : 1) + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
     if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) continue; }
@@ -145,6 +182,18 @@ function simulateMelee(TA, TB){
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; if (over()) break; if (a.hp <= 0) continue; } }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
+    if (a.xs.size) { for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
+      if (al) {
+        if (!did && a.xs.has('sgroupe') && !(a.xcd.sgroupe > 0) && al.hp < al.max*XSK.gT) { a.xcd.sgroupe = XSK.cdG; push({ k:'combo', a:a.i, n:'💖 Soin de groupe' }); for (const y of F) if (y.side === a.side && y.hp > 0 && y.hp < y.max) { const v = Math.min(y.max - y.hp, Math.round(y.max*xsGrp(XSK.heal, alive(a.side).length))); y.hp += v; push({ k:'potion', a:y.i, heal:v }); } did = true; }
+        if (!did && a.xs.has('purif') && !(a.xcd.purif > 0) && (al.burn > 0 || al.tox > 0 || al.frozen || al.stun || al.net > 0 || al.held > 0)) { al.burn = 0; al.tox = 0; al.pois = false; al.frozen = false; al.stun = false; al.net = 0; al.held = 0; const ph = Math.min(al.max - al.hp, Math.round(al.max*XSK.pH)); al.hp += ph; a.xcd.purif = XSK.cdP; push({ k:'combo', a:a.i, n:'🌿 Purification' }); push({ k:'potion', a:al.i, heal:ph }); did = true; }
+        if (!did && a.xs.has('soin') && !(a.xcd.soin > 0) && al.hp < al.max*XSK.hpH) { const v = Math.min(al.max - al.hp, Math.round(al.max*XSK.heal)); al.hp += v; a.xcd.soin = XSK.cdH; push({ k:'combo', a:a.i, n:'💚 Soin du compagnon' }); push({ k:'potion', a:al.i, heal:v }); did = true; }
+        if (!did) for (const k of a.xs) { const v = XSUP[k]; if (!v || !v.fx || a.xcd[k] > 0) continue; const own = v.b === 'buff', P = own ? F.filter(y => y.side === a.side && y.hp > 0) : alive(1 - a.side), pw = y => y.s.str + y.s.mag;
+          let tg = v.tg === 1 ? (own ? P.filter(y => y !== a) : P) : P; if (!tg.length) continue; if (v.tg === 1) tg = [tg.reduce((p, q) => pw(q) > pw(p) ? q : p)];
+          if (tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length));
+          for (const y of tg) { y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.tg === 1 ? XSK.bc1 : XSK.bc; push({ k:'combo', a:a.i, n:`${v.ic} ${v.n}` }); did = true; break; }
+        if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && al.hp < al.max*XSK.hpW) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
+      }
+      if (did) continue; }
     const d = target(a); if (!d) break;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);

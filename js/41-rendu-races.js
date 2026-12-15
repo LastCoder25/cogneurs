@@ -773,12 +773,12 @@ function setCrowd(TA, TB, names){
 }
 function mkCrowd(f, side, lane){ const s = stateFor(f, side); s.k *= 0.5; s.pets = []; s.side = side; s.lane = lane; s.ko = false; return s; }
 /* petites équipes (expédition solo / à deux, 1 ou 2 par camp) : cadrage proche du duel (persos plus grands, loin des bords) et familiers visibles */
-const MSMALL = { k:1.55, s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 16]] };
-const crowdSmall = () => crowd && Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) <= 2;
+const MSMALL = { k:1.55, k3:1.3, s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 16]], s3:[[0.4, -22], [0.28, 12], [0.15, -6]] };
+const crowdSmall = () => crowd && Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) <= 3;
 function layoutCrowd(){ const sm = crowdSmall(), n = sm ? Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) : 0;
   for (const s of crowd) { const [fx, dy] = sm ? MSMALL['s' + n][s.lane] : MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY;
-    if (sm && !s.sm) { s.sm = 1; s.k *= MSMALL.k; s.pets = stateFor(s.f, s.side).pets; }
-    if (sm) { const pk = n === 1 ? 1 : 0.8; let off = 52*pk; for (const p of s.pets) { p.k = PETK[p.id]*pk; p.y = s.homeY + (n === 1 ? 0 : 6); off += BIGP.has(p.id) ? 14*pk : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += (BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32)*pk; } } } }
+    if (sm && !s.sm) { s.sm = 1; s.k *= n === 3 ? MSMALL.k3 : MSMALL.k; s.pets = stateFor(s.f, s.side).pets; }
+    if (sm) { const pk = n === 1 ? 1 : n === 2 ? 0.8 : 0.65; let off = 52*pk; for (const p of s.pets) { p.k = PETK[p.id]*pk; p.y = s.homeY + (n === 1 ? 0 : 6); off += BIGP.has(p.id) ? 14*pk : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += (BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32)*pk; } } } }
 function crowdHud(){
   const z = Math.max(1, 12/(13*K)), fsz = 11*z, ny = 10 + 16*z;
   HUD_END = ny + 8;
