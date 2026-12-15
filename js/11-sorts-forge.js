@@ -212,12 +212,25 @@ const ULTP = { tst:0.45, tn:5, tk:0.3, sk:0.9, fd:6, fm:0.6 }; /* 14/12 : ultime
 const FUSP = { s:0.25 }; /* 14/12 : chaque fusion de sorts en place donne aussi un bonus permanent aux dégâts de TOUS les sorts (elle coûte deux sorts au maximum et un tour d'incantation) */
 const nFus = f => f.fus ? Object.keys(f.fus).filter(k => f.sk.includes(k)).length : 0;
 /* SPÉCIALISATION (15/12) : un cogneur qui investit surtout dans UNE famille (armes + techniques d'arme, sorts + évolutions, familiers) gagne un bonus de dégâts sur cette famille. Parts calculées sur des points d'investissement (nombre de cartes + niveaux + raretés) ; en dessous de SPEC.t de la part totale : rien (un cogneur « au hasard » n'a rien) ; à 100 % : +SPEC.k. Monte avec le niveau jusqu'à SPEC.L. */
-const SPEC = { t:0.45, k:0.9, r:0, n0:2, cap:0.45, L:20, on:true, sb:2, pb:1.2, wb:0 }; /* sb : +80 % de dégâts pour tous les sorts (mesuré niv. 70 : un sort frappait ~34 contre ~62 pour un coup d'arme : ajouter des sorts remplaçait de meilleurs coups) ; pb : +40 % pour les familiers */ /* r : +3 % par point d'investissement au-delà de n0 (plafond cap) = chaque carte / niveau / rareté de la famille compte ; k : bonus de concentration (part de la famille au-delà de t) */
+const SPEC = { t:0.45, k:0.9, r:0, n0:2, cap:0.45, L:20, on:true, sb:0.6, pb:1.2, wb:0 }; /* sb : +80 % de dégâts pour tous les sorts (mesuré niv. 70 : un sort frappait ~34 contre ~62 pour un coup d'arme : ajouter des sorts remplaçait de meilleurs coups) ; pb : +40 % pour les familiers */ /* r : +3 % par point d'investissement au-delà de n0 (plafond cap) = chaque carte / niveau / rareté de la famille compte ; k : bonus de concentration (part de la famille au-delà de t) */
 function specPts(f){ const p = { w:0, s:0, p:0 }; for (const id of f.sk) { const q = SK[id]; if (!q || q.dun || q.bst || q.ult) continue; const L = lvOf(f, id);
     if (isWpn(id)) p.w += 1 + 0.5*(L - 1) + 0.5*wq(f, id); else if (WT[id] || q.k === 'Technique' && ['bond', 'rafale', 'ombre', 'chaparde', 'filet'].includes(id)) p.w += 1; else if (isPet(id)) p.p += 1 + 0.5*(L - 1); else if (q.k === 'Sort' || isFus(id) || sEv(id)) p.s += 1 + 0.5*(L - 1) + 0.5*Math.max(0, sqOf(f, id) - rarOf(id)); }
   return p; }
 const specB = (f, t) => { if (!SPEC.on || !f || !f.sk) return 0; const p = specPts(f), tot = p.w + p.s + p.p; if (tot < 2) return 0; const lv = Math.min(1, (f.lvl || 1)/SPEC.L);
   return lv*(Math.min(SPEC.cap, SPEC.r*Math.max(0, p[t] - SPEC.n0)) + SPEC.k*Math.max(0, (p[t]/tot - SPEC.t)/(1 - SPEC.t))); };
+/* TOUR EN DEUX BRANCHES (15/12) : au début du tour, tirage Magie / Martial (chance de magie = Magie ÷ (Magie + Force), bornée ; 50 % pour les races dont les sorts suivent la Force). Magie : UN sort prêt, tiré au prorata de (puissance)^pw, À LA PLACE du coup d'arme ; il passe en recharge (TURN.rest tours de repos, +1 pour une évolution / fusion). Martial : technique ou compétence d'arme, sinon coup d'arme normal. Un petit sort lancé = un coup d'arme perdu. */
+const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2 };
+const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [3, 0.6] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
+const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
+function turnPick(a, acts, U){
+  const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s));
+  const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f)));
+  if (sp.length && rnd() < pm) {
+    const sw = spw(a), w = sp.map(s => { const c = spCoef(s); return Math.pow(Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)), TURN.pw); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
+    const s = sp[j]; (a.scd ||= {})[s] = 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
+  }
+  return mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null;
+}
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v; } return v*bstSc(f) + gfx(f, t) + (FUSP[t] ? FUSP[t]*nFus(f) : 0) + (t === 'w' || t === 's' ? specB(f, t) : 0) + (t === 's' ? SPEC.sb : t === 'w' ? SPEC.wb : 0); };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*(q.bst[key] != null ? q.bst[key] : 1); } return v*bstSc(f) + gfx(f, 'p') + (key === 'm' ? specB(f, 'p') + SPEC.pb : key === 'h' ? specB(f, 'p')*0.5 : 0); }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux
 // Qualité d'une arme (humain) : une même arme existe en plusieurs raretés, aux dégâts de base différents. Les niveaux et l'évolution sont indépendants : changer de qualité ne remplace que les stats de base.

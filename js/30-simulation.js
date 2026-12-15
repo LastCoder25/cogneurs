@@ -226,10 +226,10 @@ function simulate(A, B){
       a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
     }
-    wtTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
+    wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);
-    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
-    const tm0 = !WTX.old && (!move || SPELL1.includes(move)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
+    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
+    const tm0 = !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
       if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
@@ -308,7 +308,7 @@ function simulate(A, B){
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ k:'melee', a:a.i, w, hits, fast:true });
     }
-    if ((!move || SPELL1.includes(move) || WT[move]) && d.hp > 0 && a.hp > 0) {
+    if ((!move || (SPELL1.includes(move) && !TURN.on) || WT[move]) && d.hp > 0 && a.hp > 0) {
       const kit = strikeKit(a.f, wpool(a)); let tsum = 0, ns = 0, prev = null;
       for (let si = 0; si < kit.length && d.hp > 0 && a.hp > 0; si++) { // deux armes à une main : main droite puis main gauche, chacune avec son tempo
         let w = weapon(a, kit[si]), charge = false;
