@@ -7,7 +7,7 @@ const [,, cfg, levels, profs, lives, duels, seed, out, src = '/home/user/cogneur
   await pg.goto('file://' + src + '/index.html'); await pg.waitForTimeout(1500);
   await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
   const res = await pg.evaluate(({ cfg, levels, profs, lives, duels, seed }) => {
-    const C = JSON.parse(cfg); if (C.devp != null) window.__DEVP = C.devp; if (C.rivd != null) RIVD.on = C.rivd;
+    const C = JSON.parse(cfg); if (C.devp != null) window.__DEVP = C.devp; if (C.che != null) window.__CHE = C.che; if (C.js) (0, eval)(C.js); if (C.rivd != null) RIVD.on = C.rivd;
     // MFXK/GRK sont const : GRK.s modifiable ; MFXK non (on l'ignore si besoin)
     if (C.grk != null) GRK.s = C.grk;
     let s = +seed; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.498', b:'15/12 10:02' };
+const APP_VER = { v:'v1.499', b:'15/12 10:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -737,7 +737,7 @@ function skCalc(b, id){
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 22 % Bouclier' : '12 %', has('bouclier') ? '34 %' : '12 %']);
         if (W.stun) L.push(['Étourdir', 'à chaque coup qui touche', `${fr(W.stun*100)} %`]);
         if (W.acc) L.push(['Précision', 'esquive adverse réduite', `−${fr(W.acc*100)} %`]);
-      } else if (isPet(id)) { const p = SK[id].pet; { const q = petStats(b, id); L.push(['Vie', `${q.h0} + ${fr(q.ph)} % de tes PV`, `${q.hp} PV`], ['Morsure', `${fr(q.d0)} + ${fr(q.pd)} % de ${q.mag ? 'ta magie' : 'ton coup de base'}, ±15 %`, `${fr(q.dmg)} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${q.spd}`]); } }
+      } else if (isPet(id)) { const p = SK[id].pet; { const q = petStats(b, id); L.push(['Vie', `${q.h0} + ${fr(q.ph)} % de tes PV`, `${q.hp} PV`], ['Morsure', `${fr(q.d0)} + ${fr(q.pd)} % de ${q.mag ? 'ta magie' : PSW.k ? 'ton coup d’arme' : 'ton coup de base'}, ±15 %`, `${fr(q.dmg)} dégâts`], ['Agilité', 'esquive et précision', `${p.agi}`], ['Vitesse', 'nombre d’attaques', `${q.spd}`]); } }
   }
   return L;
 }

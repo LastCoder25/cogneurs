@@ -8,7 +8,7 @@ const [,, L, ids, lives, seed, out, cfg = ''] = process.argv;
   Math.random = seeded(hash('r' + seed)); const R = []; for (let i = 0; i < 20; i++) R.push(makeRival(+L, 'humain'));
   const wr = (b, RR) => { let w = 0, n = 0; for (const r of RR) for (let k = 0; k < 8; k++) { Math.random = seeded(hash('a' + n)); w += simulate(b, r).at(-1).win === 0 ? 1 : 0; n++; } return w/n; };
   const o = {}; for (const id of ids.split(',')) o[id] = { d:0, n:0 };
-  for (let v = 0; v < +lives; v++) { Math.random = seeded(hash('p' + v + seed)); const b = __B.player(+L, 'hasard'); for (const id of ids.split(',')) b.sk = b.sk.filter(k => k !== id && (SK[k] || {}).alias !== id);
+  for (let v = 0; v < +lives; v++) { Math.random = seeded(hash('p' + v + seed)); const b = __B.player(+L, 'hasard'); for (const id of ids.split(',')) b.sk = b.sk.filter(k => k !== id && (SK[k] || {}).alias !== id); if (window.__NOPET) { b.sk = b.sk.filter(k => !isPet(k)); if (window.__ONEPET) b.sk.push(window.__ONEPET); }
    const RC = (window.__CAL ? R.slice(0, 6).map(r => { Math.random = seeded(hash('c' + v)); return calibrate(b, r, 0.5); }) : R); const w0 = wr(b, RC); for (const id of ids.split(',')) { const c = JSON.parse(JSON.stringify(b)); c.sk.push(id); o[id].d += wr(c, RC) - w0; o[id].n++; } }
   for (const id in o) o[id] = +(100*o[id].d/o[id].n).toFixed(1); return o; }, { L, ids, lives, seed, cfg });
  fs.writeFileSync(out, JSON.stringify(res)); console.log(L, cfg || 'actuel', JSON.stringify(res)); await br.close(); })();
