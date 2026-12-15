@@ -1922,3 +1922,6 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .xwho{font-size:13px;opacity:.75;margin-left:4px}
 .xstm{min-height:44px}
 .offer .k .xrole{margin-right:5px;font-size:10.5px;line-height:16px;padding:0 6px}
+
+/* fin de combat : la pastille d’XP ne chevauche plus « Victoire ! » */
+.rtop .res{flex:0 0 auto}.rtop .num.dim{white-space:normal;min-width:0;flex:0 1 auto;line-height:1.2;text-align:center}
