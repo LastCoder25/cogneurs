@@ -1891,3 +1891,8 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .fgro{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.fgro button{min-height:40px;min-width:58px;padding:4px 10px;border-radius:999px;font-weight:800;position:relative}.fgro button::after{content:"";position:absolute;inset:-2px}
 .fga.ro{grid-template-columns:30px 1fr}
 .xgift{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;padding:8px 10px;border-radius:12px;background:#00000033;border-left:4px solid var(--rc)}
+.xhl{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.xhi{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:7px 10px;border-radius:12px;background:linear-gradient(180deg,#3a2a1f,#24180f);border:1px solid #5a4030;border-left:4px solid #2f9e6b}
+.xhi.win{border-left-color:#f2b33d}.xhw{grid-row:1/3;font:800 15px/1 var(--fd,inherit);color:#cdb79c;min-width:44px;text-align:center}.xhw b{font-size:22px;color:#fff3dc}.xhi.win .xhw b{color:#f2b33d}
+.xhb{height:6px;border-radius:999px;background:#00000040;overflow:hidden}.xhb i{display:block;height:100%;background:linear-gradient(90deg,#2f9e6b,#5fd068);border-radius:inherit}.xhi.win .xhb i{background:linear-gradient(90deg,#c98a1c,#f2b33d)}
+.xhd{font-size:12px;color:#cdb79c}
