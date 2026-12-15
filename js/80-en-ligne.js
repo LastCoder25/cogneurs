@@ -362,17 +362,18 @@ function expTierPick(b, F, cb, onCancel){
   ovc.querySelectorAll('[data-xt]').forEach(bt => bt.addEventListener('click', () => cb(+bt.dataset.xt))); ovc.querySelector('#xtx').addEventListener('click', () => onCancel && onCancel());
   const on = ovc.querySelector('.xtc.on'); if (on) { const l = ovc.querySelector('.xtl'); l.scrollTop = Math.max(0, on.offsetTop - l.offsetTop - l.clientHeight/2 + on.offsetHeight/2); on.focus({ preventScroll:true }); }
 }
-function liveInvite(F, mode, back, pk, xt){
+function liveInvite(F, mode, back, pk, xt, xc){
+  if (mode === 'exp' && xt != null && !xc && liveUp(F) && F && F.u) { const b = pk || top5(st.roster)[0]; if (b) return expClsPick([b], c => liveInvite(F, mode, back, b, xt, c[0]), () => openFriend(F.p, back), `Ta classe pour l’expédition avec <b>${esc(F.p)}</b> : choisissez des classes qui se complètent.`); }
   if (mode === 'exp' && xt == null && liveUp(F) && F && F.u && (pk || st.roster.filter(b => !b.inDun).length <= 1)) { const b = pk || top5(st.roster)[0]; if (b) return expTierPick(b, F, t => liveInvite(F, mode, back, b, t), () => openFriend(F.p, back)); }
   if (!pk && liveUp(F) && F && F.u && (mode === 'solo' || mode === 'exp') && st.roster.filter(b => !b.inDun).length > 1) return livePick(mode, fmName(mode, 1), `Qui part avec <b>${esc(F.p)}</b> ?`, b => liveInvite(F, mode, back, b, xt), () => openFriend(F.p, back));
   if (!liveUp(F) || !F || !F.u || !FMODE[mode]) { if (mode === 'exp') { toast('Connexion en direct indisponible : l’expédition se joue en direct.'); return; } toast('Connexion en direct indisponible : défi différé.'); return friendDuel(mode, F, back); }
   const nA = top5(st.roster).length; if (nA < liveNeed(mode)) { toast(`Il te faut ${liveNeed(mode)} cogneurs pour ce format.`); return; }
-  if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed(), pk, xt };
+  if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed(), pk, xt, xc };
   const stop = () => { if (LIVE.wait === W) { clearTimeout(W.tm); LIVE.wait = null; } };
   const meB = pk || top5(st.roster)[0], mateB = F.T && F.T[0] ? F.T[0] : null;
   const L = W.lb = liveLobby({ mode, n:Math.min(nA, 5), me:meB, mn:F.p, mate:mateB, st:'wait', secs:60, onCancel:() => { if (LIVE.wait === W) liveTell(F.u, 'cancel', { id:W.id }); stop(); openFriend(F.p, back); } });
   L.set('wait', `En attente de ${F.p}`, 'Son jeu doit être ouvert : l’invitation y arrive tout de suite.');
-  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd, pv:meB ? snapOf(meB) : null, xt });
+  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd, pv:meB ? snapOf(meB) : null, xt, xc });
   W.tm = setTimeout(() => { if (LIVE.wait !== W) return; LIVE.wait = null; if (!L.alive()) return; L.set('end', `${F.p} n’a pas répondu.`, mode === 'exp' ? 'Réessaie quand son jeu est ouvert.' : 'Tu peux lui lancer un défi différé à la place.');
     if (mode !== 'exp') { const d = Object.assign(document.createElement('button'), { type:'button', className:'go', textContent:'Défi différé' }); d.addEventListener('click', () => friendDuel(mode, F, back)); ovc.querySelector('.lbbt').prepend(d); } }, 60000);
 }
@@ -386,11 +387,12 @@ function liveRecv(ev, m){
     if (m.v !== APP_VER.v) return no('version');
     if (busy || LIVE.inv || !st.roster.length) return no('busy');
     const nB = top5(st.roster).length, n = m.mode === 'solo' || m.mode === 'exp' ? 1 : Math.min(m.n, nB); if (n < liveNeed(m.mode)) return no('team');
-    const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n, xt:Number.isInteger(m.xt) && EXPT[m.xt] ? m.xt : null };
+    const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n, xt:Number.isInteger(m.xt) && EXPT[m.xt] ? m.xt : null, xcA:XCLS[m.xc] ? m.xc : null };
     I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 50000);
     try { sfx('rare'); } catch (_) {}
     liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · ${m.mode === 'exp' ? (I.xt != null ? `palier ${I.xt + 1} · niveau conseillé ${EXPT[I.xt]}` : 'coopération, rapporte des éclats ✨') : 'amical, sans XP'}</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
-      const go = pk => { if (LIVE.inv !== I) return closeOv(); clearTimeout(I.tm); I.pk = pk; I.B = liveTeam(I.mode, I.n, pk); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B });
+      const go = pk => { if (LIVE.inv !== I) return closeOv(); if (I.mode === 'exp' && I.xcA && !I.xc) return expClsPick([pk || top5(st.roster)[0]], c => { I.xc = c[0]; go(pk); }, () => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); }, `Ta classe pour l’expédition avec <b>${esc(I.from)}</b>, qui part en ${XCLS[I.xcA].ic} <b>${XCLS[I.xcA].n}</b>.`, [{ tank:'heal', esq:'heal', heal:'tank', mage:'tank' }[I.xcA] || 'heal']);
+        clearTimeout(I.tm); I.pk = pk; I.B = liveTeam(I.mode, I.n, pk); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B, xc:I.xc || undefined });
         let pv = null; try { pv = m.pv && typeof m.pv === 'object' ? cleanFoe(m.pv) : null; } catch (_) {}
         I.lb = liveLobby({ mode:I.mode, n:I.n, me:pk || top5(st.roster)[0], mn:I.from, mate:pv, st:'wait', secs:15, onCancel:() => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); } });
         I.lb.set('wait', `Connexion avec ${I.from}`, 'La partie démarre dès que son jeu répond.');
@@ -401,12 +403,12 @@ function liveRecv(ev, m){
     const W = LIVE.wait; if (!W || m.id !== W.id || !Array.isArray(m.B) || !Number.isInteger(m.n) || m.n < 1 || m.n > 5 || m.B.length !== m.n) return; LIVE.wait = null; clearTimeout(W.tm);
     const A = liveTeam(W.mode, m.n, W.pk); if (A.length !== m.n) return; liveTell(W.F.u, 'go', { id:W.id, A });
     if (W.lb && W.lb.alive()) { try { W.lb.mate(cleanFoe(m.B[0])); } catch (_) {} W.lb.set('join', `${W.F.p} est là ! Lancement…`, ''); }
-    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p, pk:W.pk, xt:W.xt });
+    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p, pk:W.pk, xt:W.xt, cls:W.xc && XCLS[m.xc] ? [W.xc, m.xc] : null });
       friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true }); }, LBGO);
   } else if (ev === 'go') {
     const I = LIVE.inv; if (!I || m.id !== I.id || !Array.isArray(m.A) || m.A.length !== I.n || !I.B) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff();
     if (I.lb && I.lb.alive()) I.lb.set('join', `${I.from} est là ! Lancement…`, '');
-    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk, xt:I.xt });
+    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk, xt:I.xt, cls:I.xcA && I.xc ? [I.xcA, I.xc] : null });
     friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true }); }, LBGO);
   } else if (ev === 'xpick') {
     const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < 1 - EXP0.st || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
@@ -448,7 +450,7 @@ function expWait(E, k, nmo){
 }
 function expChoose(k, offs, me, nmo, cb, note, st0 = EXP0.st, who = ''){
   return new Promise(res => { const dep = k <= 0, n0 = me.sk.filter(id => SK[id] && !SK[id].inn).length + (me.xs || []).length;
-    openOv(`<h2 id="ovt">🧭 ${dep ? `Départ · carte ${k + st0}/${st0}` : `Vague ${k}/${EXPN} gagnée !`}${who}</h2><p class="small dim" style="margin:0 0 8px">${dep && k === 1 - st0 ? `<b>${esc(me.name)}</b> repart de zéro : les stats de son niveau, sans carte ni équipement. ` : ''}Choisis une carte pour <b>${esc(me.name)}</b> (${n0} en jeu) : elle ne dure que le temps de l’expédition. ${note != null ? note : esc(nmo) + ' choisit la sienne en même temps.'}</p>${xRoleLine(me)}${cb ? `<p class="xcb"><span aria-hidden="true">${cb.ic}</span><span><b>Combo de duo : ${esc(cb.n)}</b><small>${esc(cb.d)}</small></span></p>` : ''}<div class="lvx">${n0 ? `<details class="lvdet"><summary class="small dim">🃏 Cartes de l’expédition (${n0})</summary>${cardsBox(me)}</details>` : ''}${offs.map((o, j) => o.t === 'xs' ? xsCardHtml(me, o, j) : cardHtml(me, o, j).replace('data-o="', 'data-xp="').replace('<span class="k">', '<span class="k">' + xRoleTag(xRole(o)))).join('')}</div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🧭 ${dep ? `Départ · carte ${k + st0}/${st0}` : `Vague ${k}/${EXPN} gagnée !`}${who}</h2><p class="small dim" style="margin:0 0 8px">${dep && k === 1 - st0 ? `<b>${esc(me.name)}</b> repart de zéro : les stats de son niveau, sans carte ni équipement. ` : ''}Choisis une carte pour <b>${esc(me.name)}</b> (${n0} en jeu) : elle ne dure que le temps de l’expédition. ${note != null ? note : esc(nmo) + ' choisit la sienne en même temps.'}</p>${me.__xc ? `<p class="xrl small">Classe : ${xcTag(me.__xc)} <span class="dim">${esc(XCLS[me.__xc].d)}</span></p>` : ''}${xRoleLine(me)}${cb ? `<p class="xcb"><span aria-hidden="true">${cb.ic}</span><span><b>Combo de duo : ${esc(cb.n)}</b><small>${esc(cb.d)}</small></span></p>` : ''}<div class="lvx">${n0 ? `<details class="lvdet"><summary class="small dim">🃏 Cartes de l’expédition (${n0})</summary>${cardsBox(me)}</details>` : ''}${offs.map((o, j) => o.t === 'xs' ? xsCardHtml(me, o, j) : cardHtml(me, o, j).replace('data-o="', 'data-xp="').replace('<span class="k">', '<span class="k">' + xRoleTag(xRole(o)))).join('')}</div>`, { esc:() => {} });
     ovc.querySelectorAll('[data-xp]').forEach(bt => bt.addEventListener('click', () => res(+bt.dataset.xp)));
     const f = ovc.querySelector('[data-xp]'); if (f) f.focus(); });
 }
@@ -457,12 +459,43 @@ const EXP0 = { st:3, fe:0, gk:2, c1:[-4, -3, -4, -1, 0, 0, 0, 0, 0, 0], c2:[-3, 
 const expSeed = (sd, tag, f) => { const o = Math.random; Math.random = seeded(hash(sd + tag)); try { return f(); } finally { Math.random = o; } };
 function expBlank(name, look, L){ const race = (look && look.race && RACES[look.race]) ? look.race : 'humain', b = newFighter(name, look && look.fem ? 'f' : 'm', undefined, race); if (look) b.look = JSON.parse(JSON.stringify(look)); b.sk = b.sk.filter(k => SK[k] && (SK[k].inn || k === 'e_orbe')); b.__xp = 1; b.lvl = Math.max(1, L | 0); lvGrow(b, 1); b.wp = {}; return b; }
 const expOffs = (c, sup) => { try { const L = (levelChoices(c, 3) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(c, x)));
-  if (sup && L.length) { const n = sup === true ? 2 : sup, left = xsFor(n).filter(k => !(c.xs || []).includes(k)); if (left.length) { const rs = (c.xs || []).map(k => XRS[k]).filter(Boolean), fav = rs.length && Math.random() < 0.5 ? left.filter(k => rs.includes(XRS[k])) : [], P = fav.length ? fav : left; L[L.length - 1] = { t:'xs', id:P[Math.floor(Math.random()*P.length)], n }; } } // la moitié du temps, une carte du rôle déjà choisi (construire un tank, un soigneur…) // une carte de SOUTIEN parmi les 3 (duo), tant qu'il en reste
+  const XC = c.__xc && XCLS[c.__xc]; if (XC && L.length && !L.some(x => xcFit(XC, x)) && Math.random() < 0.6) { const K = JSON.stringify, ex = (levelChoices(c, 6) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(c, x)) && xcFit(XC, x) && !L.some(y => K(y) === K(x))); if (ex.length) L[0] = ex[0]; } // classe : une carte de la classe parmi les 3, 6 fois sur 10
+  if (sup && L.length) { const n = sup === true ? 2 : sup, left = xsFor(n).filter(k => !(c.xs || []).includes(k)); if (left.length) { const rs = (c.xs || []).map(k => XRS[k]).filter(Boolean), cf = XC ? left.filter(k => XC.xs.includes(k)) : [], fav = cf.length && Math.random() < 0.75 ? cf : rs.length && Math.random() < 0.5 ? left.filter(k => rs.includes(XRS[k])) : [], P = fav.length ? fav : left; L[L.length - 1] = { t:'xs', id:P[Math.floor(Math.random()*P.length)], n }; } } // la moitié du temps, une carte du rôle déjà choisi (construire un tank, un soigneur…) // une carte de SOUTIEN parmi les 3 (duo), tant qu'il en reste
   return L; } catch (e) { console.warn('offres d’expédition', e); return []; } };
 /* carte de soutien (duo) : même cadre que les cartes de niveau, catégorie « 🤝 Soutien » */
 /* RÔLES (16/12) : chaque carte d'expédition porte un rôle lisible (tank, soigneur, DPS, mage, soutien) pour construire une équipe complémentaire ; le rôle d'un cogneur = le rôle le plus représenté dans ses cartes */
 const XROLE = { tank:['🛡️', 'Tank', '#7fb2ff'], heal:['💚', 'Soigneur', '#5fd68f'], dps:['⚔️', 'DPS', '#ff8a5c'], mage:['✨', 'Mage', '#c58bff'], sup:['📯', 'Soutien', '#ffc94a'] };
-const XRS = { garde:'tank', rempart:'tank', egide:'tank', provoc:'tank', defi:'tank', carapace:'tank', aura:'heal', renouv:'heal', soin:'heal', sgroupe:'heal', purif:'heal', lien:'heal', marque:'dps', elan:'dps', hymne:'sup', hate:'sup', ralli:'sup', ordre:'sup', malediction:'sup', lenteur:'sup', brise:'sup', beni:'sup', bastion:'tank', fleau:'sup' };
+const XRS = { garde:'tank', rempart:'tank', egide:'tank', provoc:'tank', defi:'tank', carapace:'tank', aura:'heal', renouv:'heal', soin:'heal', sgroupe:'heal', purif:'heal', lien:'heal', marque:'dps', elan:'dps', hymne:'sup', hate:'sup', ralli:'sup', ordre:'sup', malediction:'sup', lenteur:'sup', brise:'sup', beni:'sup', bastion:'tank', fleau:'sup', protec:'heal', celer:'sup', entrave:'sup', fissure:'dps', pluie:'dps', traque:'dps', nova:'mage', neant:'mage' };
+/* CLASSES D'EXPÉDITION (16/12) : avant de partir, chaque cogneur reçoit une classe : stats de départ (±20-35 %), kit de départ (2 cartes, à la place de la 1re carte de départ), offres orientées (une carte de la classe parmi les 3, 6 fois sur 10 ; cartes de soutien de la classe en priorité). La classe donne la base, les cartes l'affinent (rôles XROLE). c.__xc = clé de classe. */
+const XCLS = {
+  tank:{ ic:'🛡️', n:'Tank', s:'Tank', r:'tank', d:'Encaisse et attire les coups sur lui.', st:{ hp:1.3, spd:0.8 }, kit:['epee', 'bouclier'], xs:['provoc', 'carapace', 'defi', 'rempart', 'garde', 'egide', 'protec'], pf:['pierre', 'colosse', 'contre', 'souffle', 'second', 'phenix'], cat:['passif'] },
+  esq:{ ic:'🌀', n:'Tank esquive', s:'Esquive', r:'tank', d:'Attire les coups, les esquive, puis riposte.', st:{ agi:1.35, spd:1.1, hp:0.9 }, kit:['dague', 'acro'], xs:['provoc', 'defi', 'marque', 'elan', 'entrave'], pf:['acro', 'contre', 'souffle', 'aiguise'], cat:['passif'] },
+  heal:{ ic:'💚', n:'Soigneur', s:'Soigneur', r:'heal', d:'Soigne et protège ses alliés.', st:{ mag:1.25, hp:1.05, str:0.8 }, kit:['baton'], ks:'soin', xs:['soin', 'sgroupe', 'purif', 'renouv', 'aura', 'lien', 'rempart', 'protec', 'celer'], pf:['souffle'], cat:[] },
+  melee:{ ic:'⚔️', n:'DPS corps à corps', s:'Mêlée', r:'dps', d:'Gros coups au contact.', st:{ str:1.3, hp:0.9 }, kit:['hache', 'hargne'], xs:['marque', 'elan', 'hymne', 'fissure', 'traque'], pf:['hargne', 'rage', 'aiguise'], cat:['arme', 'tech'] },
+  dist:{ ic:'🏹', n:'DPS distance', s:'Distance', r:'dps', d:'Frappe de loin, sans riposte possible.', st:{ agi:1.2, spd:1.2, hp:0.8 }, kit:['arc', 'aiguise'], xs:['marque', 'elan', 'hate', 'pluie', 'traque'], pf:['aiguise', 'hargne'], cat:['arme', 'tech'] },
+  mage:{ ic:'✨', n:'Mage', s:'Mage', r:'mage', d:'Sorts puissants, peu de vie.', st:{ mag:1.5, hp:0.85, str:0.85 }, kit:['feu'], ks:'nova', xs:['nova', 'neant', 'malediction', 'brise', 'lenteur', 'fleau', 'entrave'], pf:[], cat:['sort'] },
+};
+const XCDEF = { 1:['melee'], 2:['tank', 'heal'], 3:['tank', 'heal', 'melee'], 5:['tank', 'heal', 'melee', 'dist', 'mage'] };
+const XCSTN = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
+function xcApply(c, k){ const C = XCLS[k]; if (!C) return c; c.__xc = k;
+  for (const q in C.st) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*C.st[q]));
+  for (const id of C.kit) if (SK[id] && !c.sk.includes(id)) { let ok = true; try { ok = !blocked(c, id); } catch (_) {} if (ok) c.sk.push(id); }
+  if (C.ks && XSUP[C.ks] && !(c.xs || []).includes(C.ks)) c.xs = (c.xs || []).concat(C.ks); c.wp = {}; return c; }
+const xcFit = (C, o) => { if (!o || o.t === 'xs') return false; const id = o.id || o.rep; return C.cat.includes(ocatOf(o)) || (id && C.pf.includes((SK[id] && (SK[id].alias || SK[id].dup)) || id)) || xRole(o) === C.r; };
+const xcTag = k => XCLS[k] ? `<span class="xrole xcls" style="--xr:${XROLE[XCLS[k].r][2]}">${XCLS[k].ic} ${XCLS[k].n}</span>` : '';
+const xcStats = C => Object.keys(C.st).map(q => `<span class="xcst ${C.st[q] >= 1 ? 'up' : 'dn'}">${XCSTN[q]} ${C.st[q] >= 1 ? '+' : '−'}${Math.round(Math.abs(C.st[q] - 1)*100)} %</span>`).join('');
+const xcKit = C => C.kit.filter(id => SK[id]).map(id => `<span class="xckt"><i aria-hidden="true">${ICO[id] || '🃏'}</i>${esc(SK[id].n)}</span>`).concat(C.ks && XSUP[C.ks] ? [`<span class="xckt"><i aria-hidden="true">${XSUP[C.ks].ic}</i>${esc(XSUP[C.ks].n)}</span>`] : []).join('');
+/* choix des classes : une ligne par cogneur, 6 classes ; composition libre (suggestion par défaut) */
+function expClsPick(P, cb, onCancel, sub, def){
+  const n = P.length, sel = P.map((_, i) => (def && XCLS[def[i]] ? def[i] : (XCDEF[n] || XCDEF[5])[i % 5]) || 'melee');
+  const row = (b, i) => { const C = XCLS[sel[i]]; return `<div class="xcrow" data-xr="${i}"><div class="xcwho"><b>${esc(b.name)}</b><small>niv. ${b.lvl || 1}</small></div><div class="xcg" role="radiogroup" aria-label="Classe de ${esc(b.name)}">${Object.keys(XCLS).map(k => `<button type="button" class="xcb${k === sel[i] ? ' on' : ''}" data-xk="${k}" role="radio" aria-checked="${k === sel[i]}" style="--xr:${XROLE[XCLS[k].r][2]}"><i aria-hidden="true">${XCLS[k].ic}</i><span>${XCLS[k].s}</span></button>`).join('')}</div><div class="xcd"><p class="small"><b style="color:${XROLE[C.r][2]}">${C.ic} ${C.n}</b> · ${esc(C.d)}</p><div class="xcl">${xcStats(C)}</div><div class="xcl"><small class="dim">Départ :</small>${xcKit(C)}</div></div></div>`; };
+  const comp = () => { const m = {}; sel.forEach(k => { m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(k => `${XCLS[k].ic} ${m[k]}`).join(' · '); };
+  const draw = () => { openOv(`<h2 id="ovt">🧭 Compose ${n > 1 ? 'ton équipe' : 'ta classe'}</h2><p class="small dim" style="margin:0 0 8px">${sub || 'Chaque classe change les stats de départ et donne 2 cartes ; les cartes proposées ensuite suivent la classe.'}</p><div class="xcls-l">${P.map(row).join('')}</div><div class="row lbbt xcft"><span class="small xccomp"${n > 1 ? '' : ' hidden'}>${comp()}</span><button type="button" id="xcx">Annuler</button><button type="button" class="go" id="xcgo">Partir</button></div>`, { esc:() => onCancel && onCancel() });
+    const bind = r => r.querySelectorAll('[data-xk]').forEach(bt => bt.addEventListener('click', () => { const i = +r.dataset.xr; sel[i] = bt.dataset.xk; const t = document.createElement('div'); t.innerHTML = row(P[i], i); const nr = t.firstElementChild; r.replaceWith(nr); bind(nr); ovc.querySelector('.xccomp').innerHTML = comp(); const f = nr.querySelector('.xcb.on'); if (f) f.focus({ preventScroll:true }); }));
+    ovc.querySelectorAll('.xcrow').forEach(bind);
+    ovc.querySelector('#xcx').addEventListener('click', () => onCancel && onCancel()); ovc.querySelector('#xcgo').addEventListener('click', () => cb(sel.slice())); };
+  draw();
+}
 const XTANK = new Set(['pierre', 'colosse', 'bouclier', 'riposte', 'second', 'phenix', 'acro', 'immortel', 'souffle', 'tetu', 'cri', 'vampire', 'potion']);
 const XHEAL = new Set(); // « Soigneur » = soigner les AUTRES (cartes de soutien) ; vampirisme / potion (soins sur soi) comptent pour le tank
 function xRoleId(id){ const v = SK[id]; if (!v) return null; const a = v.alias || v.dup || id, base = v.evo ? (SK[v.evo] ? v.evo : a) : a;
@@ -473,17 +506,18 @@ function xRoleOf(c){ const n = {}; for (const id of c.sk) { if (!SK[id] || SK[id
   const k = Object.keys(n).sort((a, b) => n[b] - n[a]); return k.length ? { r:k[0], n } : null; }
 function xRoleLine(c){ const R = xRoleOf(c); if (!R) return `<p class="xrl small dim">Rôle : à construire. Chaque carte affiche le rôle qu’elle renforce.</p>`;
   return `<p class="xrl small">Rôle actuel : ${xRoleTag(R.r)} <span class="dim">${Object.keys(R.n).sort((a, b) => R.n[b] - R.n[a]).map(k => XROLE[k][0] + ' ' + R.n[k]).join(' · ')}</span></p>`; }
-function xsCardHtml(b, o, j){ const v = XSUP[o.id], R = RAR[v.r], oc = OCAT.sup, tm = (o.n || 2) > 2, kt = v.b === 'malus' ? 'Malus' : v.b === 'buff' ? 'Bonus' : 'Soutien';
-  return `<div class="offer ocat-sup rar${v.r}" data-xp="${j}" style="--cc:${oc[2]};--rc:${R.c}"><span class="otop"><span class="ocat" aria-hidden="true"><i>${oc[0]}</i>${oc[1]}</span><span class="rb rbc">${R.n}</span><span class="pwb xsb">${v.tg === 1 ? '🎯 1 cible' : '👥 Équipe'}</span></span><button type="button" class="ob">
-    <span class="opill"><span class="oi" aria-hidden="true">${v.ic}</span><span class="ot"><b class="n" style="color:${oc[2]}${v.n.length > 17 ? ';font-size:15px' : ''}">${esc(v.n)}</b><span class="k">${xRoleTag(xRole(o))}<span class="kt">${kt} · expédition</span></span></span></span><span class="d">${esc(xsDesc(o.id, o.n))}</span><span class="xsn">${v.tg === 1 ? '🎯 Une seule cible : effet fort.' : `👥 ${v.b === 'malus' ? 'Toute l’équipe adverse' : 'Toute ton équipe'} : effet partagé (plus faible par personne).`} 🤝 Cohésion : +${Math.round(XSK.coh*100)} % de Force, Magie et PV ${tm ? 'à toute l’équipe' : 'à vous deux'}, par carte de soutien.</span></button></div>`; }
+function xsCardHtml(b, o, j){ const v = XSUP[o.id], R = RAR[v.r], oc = OCAT.sup, tm = (o.n || 2) > 2, kt = v.at ? 'Attaque' : v.b === 'malus' ? 'Malus' : v.b === 'buff' ? 'Bonus' : 'Soutien', foe = v.at || v.b === 'malus';
+  return `<div class="offer ocat-sup rar${v.r}" data-xp="${j}" style="--cc:${oc[2]};--rc:${R.c}"><span class="otop"><span class="ocat" aria-hidden="true"><i>${oc[0]}</i>${oc[1]}</span><span class="rb rbc">${R.n}</span><span class="pwb xsb">${v.tg === 1 ? '🎯 1 cible' : foe ? '💥 Zone' : '👥 Équipe'}</span></span><button type="button" class="ob">
+    <span class="opill"><span class="oi" aria-hidden="true">${v.ic}</span><span class="ot"><b class="n" style="color:${oc[2]}${v.n.length > 17 ? ';font-size:15px' : ''}">${esc(v.n)}</b><span class="k">${xRoleTag(xRole(o))}<span class="kt">${kt} · expédition</span></span></span></span><span class="d">${esc(xsDesc(o.id, o.n))}</span><span class="xsn">${v.tg === 1 ? '🎯 Une seule cible : effet fort.' : `${foe ? '💥 Toute l’équipe adverse' : '👥 Toute ton équipe'} : effet partagé (plus faible par personne).`} 🤝 Cohésion : +${Math.round(XSK.coh*100)} % de Force, Magie et PV ${tm ? 'à toute l’équipe' : 'à vous deux'} par carte de soutien (${XSK.cohC} au plus), +${Math.round(XSK.div*100)} % par classe différente.</span></button></div>`; }
 
 const expAp = (c, x) => { if (x && x.t === 'xs') { if (XSUP[x.id] && !(c.xs || []).includes(x.id)) c.xs = (c.xs || []).concat(x.id); return; } try { apply(c, x); } catch (e) { console.warn('carte d’expédition', e); } c.wp = {}; c.pending = null; };
 /* ÉQUIPE (16/12) : expédition à 3 ou 5 de TES cogneurs (hors ligne), partis de zéro : 1 carte chacun au départ puis 1 par vague (parmi 3, dont une de soutien/bonus/malus) ; adversaires : autant d'adversaires, k cartes à la vague k + c3/c5, niveau = conseillé × l3/l5 */
 const EXPTM = { st:{ 1:EXP0.st, 2:EXP0.st, 3:1, 5:1 }, cost:1 };
 EXP0.c3 = [-2, -2, -1, -1, -1, -1, -1, -1, -1, -1]; EXP0.l3 = [0.39, 0.47, 0.58, 0.63, 0.84, 0.8, 0.84, 0.91, 0.92, 0.96];
+EXP0.xcc = { 2:3, 3:4, 5:6 }; EXP0.xct = { 2:0.7, 3:0.4, 5:0.7 }; // classes : cartes en plus aux adversaires selon la taille d'équipe, + xct par palier (kit de 2 cartes, stats de classe, diversité) ; ancien : +5 cartes aux adversaires (kit de 2 cartes + stats de classe)
 EXP0.c5 = [0, -1, 0, 0, 0, 0, 0, 0, 0, 0]; EXP0.l5 = [0.4, 0.64, 0.68, 0.76, 0.76, 0.86, 0.93, 0.95, 0.94, 0.96]; // réglé au banc (choix au hasard, N=12-16, ±12) : avec soutien ≈ 40-90 %, sans soutien 0-25 % (5 contre 5) / 6-69 % (3 contre 3)
 const expSt = nf => EXPTM.st[nf] || EXP0.st;
-const expNc = (k, xt, nf) => Math.max(0, expSt(nf) + (k - 1) + EXP0.fe + ((xt != null && (EXP0['c' + nf] || EXP0.c2)[xt]) || 0) + (k === EXPN ? EXP0.gk : 0));
+const expNc = (k, xt, nf, cl) => Math.max(0, expSt(nf) + (cl ? (EXP0.xcc[nf] || 4) + Math.round((xt || 0)*(EXP0.xct[nf] || 0.4)) : 0) + (k - 1) + EXP0.fe + ((xt != null && (EXP0['c' + nf] || EXP0.c2)[xt]) || 0) + (k === EXPN ? EXP0.gk : 0));
 const expFLv = (xt, L, nf) => Math.max(1, Math.round((xt != null && EXPT[xt] ? EXPT[xt]*((EXP0['l' + nf] || EXP0.l2)[xt] || 1) : L)));
 /* ADVERSAIRES À THÈME (16/12) : chaque adversaire d'expédition suit un thème (armes, sorts, familiers, passifs) et choisit ses cartes en conséquence, avec autant de cartes que le joueur ; plus de tirage au hasard. b.__fo : il vise souvent le plus blessé (XSK.foc). */
 const EXPTH = [{ k:'arme', n:'Bretteur', ic:'⚔️', c:['arme', 'tech'] }, { k:'sort', n:'Mage', ic:'✨', c:['sort'] }, { k:'pet', n:'Dresseur', ic:'🐾', c:['pet'] }, { k:'pas', n:'Colosse', ic:'🛡️', c:['passif', 'boost'] }];
@@ -493,8 +527,9 @@ const expThPick = (b, of, th) => { let bo = of[0], bs = -1e9; for (const o of of
   if (petFullFor(b, o) || (isPet(o.id || '') && petsOf(b).length >= petCap(b))) v -= 5; if (v > bs) { bs = v; bo = o; } } return bo; };
 function expFoe0(sd, k, j, L, nc){ return expSeed(sd, ':xe' + k + ':' + j, () => { const r = makeRival(L, 'humain'), b = expBlank(r.name, r.look, L), th = expTh(sd, k, j); b.__th = th.k; b.__fo = 1; for (let t = 0; t < nc; t++) { const of = expOffs(b); if (!of.length) break; expAp(b, expThPick(b, of, th)); } return b; }); }
 async function expRun(o){
-  if (busy) return; const orig = Math.random, S = o.team ? o.A.map(cleanFoe) : o.solo ? [cleanFoe(o.A[0])] : [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round(S.reduce((a, x) => a + x.lvl, 0)/S.length), E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName, nf = o.team || (o.solo ? 1 : 2), st0 = expSt(nf), tmN = o.team ? 'Ton équipe' : null;
+  if (busy) return; const orig = Math.random, S = o.team ? o.A.map(cleanFoe) : o.solo ? [cleanFoe(o.A[0])] : [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round(S.reduce((a, x) => a + x.lvl, 0)/S.length), E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName, nf = o.team || (o.solo ? 1 : 2), tmN = o.team ? 'Ton équipe' : null;
   const T = S.map((x, i) => expSeed(o.sd, ':xf' + i, () => expBlank(x.name, x.look, x.lvl))); let cb = null;
+  const cls = Array.isArray(o.cls) && o.cls.length === T.length && o.cls.every(k => XCLS[k]) ? o.cls : null; if (cls) T.forEach((c, i) => xcApply(c, cls[i])); const st0 = expSt(nf) - (cls ? 1 : 0); // classes : le kit remplace la 1re carte de départ
   const mineB = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]; let won = 0, desync = false, late = false;
   const TB = o.team ? (o.pks || []).filter(b => st.roster.includes(b)) : [];
   if (o.team) { for (const b of TB) { b.fights = Math.max(0, (b.fights || 0) - EXPTM.cost); if (!b.ft) b.ft = Date.now(); } save(); } else if (o.solo && mineB) { mineB.fights = Math.max(0, (mineB.fights || 0) - EXPS.cost); if (!mineB.ft) mineB.ft = Date.now(); save(); }
@@ -509,7 +544,7 @@ async function expRun(o){
     for (let r = 1 - st0; r <= 0; r++) if (!await round(r, null)) break go;
     if (EXPC.on && !o.solo) { cb = expCombo(T); cb.c.forEach((id, i) => { if (id && SK[id] && !T[i].sk.includes(id)) T[i].sk.push(id); }); }
     for (let k = 1; k <= EXPN; k++) {
-      const foes = Array.from({ length:nf }, (_, j) => expFoe0(o.sd, k, j, expFLv(o.xt, L, nf), expNc(k, o.xt, nf)));
+      const foes = Array.from({ length:nf }, (_, j) => expFoe0(o.sd, k, j, expFLv(o.xt, L, nf), expNc(k, o.xt, nf, cls)));
       Math.random = seeded(hash(o.sd + ':xm' + k)); let evs; try { evs = simulateMelee(T, foes); } finally { Math.random = orig; }
       if (k === 1 && cb) try { banner(`${cb.ic} ${cb.n}`, '#2f9e6b'); } catch (_) {} closeOv(); const ths = foes.map((_, j) => expTh(o.sd, k, j)); hint.textContent = `🧭 Expédition${o.xt != null ? ' · palier ' + (o.xt + 1) : ''} · vague ${k}/${EXPN}${k === EXPN ? (o.solo && !o.team ? ' (gardien)' : ' (gardiens)') : ''} · ${ths.map(t => t.ic + ' ' + t.n).join(' + ')}`; crowdExp = 1; try { await meleeFight(T, foes, evs, [tmN || (o.solo ? T[0].name : 'Votre duo'), `${nf > 2 ? '' : ths.map(t => t.ic).join('')} Vague ${k}`]); } finally { crowdExp = 0; } crowd = null; idle();
       if (evs.at(-1).win !== 0) break; won = k; if (k === EXPN) break;
@@ -532,14 +567,14 @@ const expTeamOk = n => st.roster.filter(b => !b.inDun && !b.pending && (b.fights
 function expTeam(n){ // équipe = tes n cogneurs disponibles les plus hauts (palier choisi d'après le plus haut)
   if (busy) return; const P = expTeamOk(n).slice(0, n), back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } };
   if (P.length < n) { toast(`Il faut ${n} cogneurs avec au moins ${EXPTM.cost} jeton.`); return; }
-  expTierPick(P[0], { p:'', solo:true, team:n, names:P.map(b => b.name) }, xt => { const sd = fSeed(); expRun({ solo:true, team:n, id:'t' + sd, sd, A:P.map(snapOf), me:0, pName:'', pk:P[0], pks:P, xt }); }, back);
+  expTierPick(P[0], { p:'', solo:true, team:n, names:P.map(b => b.name) }, xt => expClsPick(P, cls => { const sd = fSeed(); expRun({ solo:true, team:n, id:'t' + sd, sd, A:P.map(snapOf), me:0, pName:'', pk:P[0], pks:P, xt, cls }); }, back), back);
 }
 function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
   const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN && /^\d+$/.test(k)).map(Number), done = top.length ? Math.max(...top) + 1 : 0;
   return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Expédition à deux</b><small>10 vagues en duo · ${EXPT.length} paliers${done ? ' · palier ' + done + ' réussi' : ''}</small></span></summary>
-    <p class="small dim" style="margin:6px 0">Ton cogneur et celui d’un ami <b>repartent de zéro</b>, côte à côte. Après chaque vague, chacun choisit une carte, dont des <b>🤝 cartes de soutien</b> pour aider l’autre (soin, rempart, garde du corps…). ✨ Éclats de forge, pièce rare si les gardiens tombent.</p>
+    <p class="small dim" style="margin:6px 0">Ton cogneur et celui d’un ami <b>repartent de zéro</b>, côte à côte, chacun avec une <b>classe</b> (🛡️ Tank, 💚 Soigneur, ✨ Mage…). Après chaque vague, chacun choisit une carte, dont des <b>🤝 cartes de soutien</b> pour aider l’autre (soin, rempart, garde du corps…). ✨ Éclats de forge, pièce rare si les gardiens tombent.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="xsgo">🤝 Inviter un ami</button><button type="button" id="xsbot" title="Un partenaire simulé, pour essayer l’expédition à deux">🤖 Avec l’ami de test</button></div>
-    <p class="small dim" style="margin:10px 0 6px"><b>⚔️ En équipe</b> (seul, hors ligne) : 3 ou 5 de tes cogneurs repartent de zéro ; à chaque vague, une carte parmi 3 pour <b>chacun</b>, dont des cartes de soutien, de bonus et de malus. ${EXPTM.cost} jeton par cogneur.</p>
+    <p class="small dim" style="margin:10px 0 6px"><b>⚔️ En équipe</b> (seul, hors ligne) : 3 ou 5 de tes cogneurs repartent de zéro, chacun avec sa <b>classe</b> (une équipe variée est plus forte) ; à chaque vague, une carte parmi 3 pour <b>chacun</b>, dont des cartes de soutien, de bonus et de malus. ${EXPTM.cost} jeton par cogneur.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">${[3, 5].map(n => `<button type="button" class="xstm" data-xtm="${n}"${expTeamOk(n).length >= n ? '' : ' disabled'}>⚔️ ${n} contre ${n}</button>`).join('')}</div>${[3, 5].some(n => expTeamOk(n).length < n) ? `<p class="small dim" style="margin:6px 0 0">Il faut ${expTeamOk(3).length < 3 ? '3' : '5'} cogneurs avec au moins ${EXPTM.cost} jeton.</p>` : ''}</details>`;
 }
 
@@ -548,7 +583,7 @@ const LBOT = { u:'bot-ami-de-test', p:'Ami de test', d:[1400, 900] }; // d : dé
 const liveUp = F => LIVE.up || !!(F && F.u === LBOT.u);
 function botRecv(ev, m){
   if (!m || typeof m !== 'object') return true; const later = (ms, f) => setTimeout(() => { try { f(); } catch (e) { console.warn('ami de test', e); } }, ms);
-  if (ev === 'invite') later(LBOT.d[0], () => { const L = Math.max(1, (m.pv && m.pv.lvl) || 1), r = cleanFoe(expSeed(m.sd, ':bot', () => makeRival(L, 'humain'))); r.name = LBOT.p; liveRecv('accept', { id:m.id, n:1, B:[snapOf(r)] }); });
+  if (ev === 'invite') later(LBOT.d[0], () => { const L = Math.max(1, (m.pv && m.pv.lvl) || 1), r = cleanFoe(expSeed(m.sd, ':bot', () => makeRival(L, 'humain'))); r.name = LBOT.p; const xc = XCLS[m.xc] ? ({ tank:'heal', esq:'heal', heal:'tank' }[m.xc] || ['tank', 'heal'][hash(String(m.sd)) % 2]) : undefined; liveRecv('accept', { id:m.id, n:1, B:[snapOf(r)], xc }); });
   else if (ev === 'xpick') later(LBOT.d[1] + Math.floor(Math.random()*900), () => liveRecv('xpick', { id:m.id, k:m.k, c:Math.floor(Math.random()*3), sig:m.sig }));
   return true;
 }

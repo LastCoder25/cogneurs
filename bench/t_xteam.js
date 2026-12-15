@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
  await pg.evaluate(N => { Math.random = seeded(hash('xt')); for (let i = 0; i < N; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn','Mira','Odo'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; cur = 0; }, N);
  await pg.waitForTimeout(500); await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);
  await pg.evaluate(() => document.querySelector('[data-dk="xsolo"]').scrollIntoView({ block:'center' })); await pg.waitForTimeout(200); await pg.screenshot({ path:out + `/xt_panel_${W}.png` });
- await pg.evaluate(() => { baseSpeed = 8; }); await pg.click(`[data-xtm="${N}"]`); await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xt_tier_${N}_${W}.png` }); await pg.click('.xtc[data-xt="3"]');
+ await pg.evaluate(() => { baseSpeed = 8; }); await pg.click(`[data-xtm="${N}"]`); await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xt_tier_${N}_${W}.png` }); await pg.click('.xtc[data-xt="3"]'); await pg.waitForSelector('#xcgo'); await pg.waitForTimeout(250); await pg.screenshot({ path:out + `/xt_cls_${N}_${W}.png` }); await pg.click('.xcrow[data-xr="0"] [data-xk="esq"]'); await pg.click('#xcgo');
  let picks = 0, shot = 0, fshot = 0;
  for (let t = 0; t < 4000; t++) { await pg.waitForTimeout(120); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok'), cr:!!crowd }));
   if (s.e) break;

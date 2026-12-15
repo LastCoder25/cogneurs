@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   for (const run of [0]) { const BTN = run === 0 ? '#xsbot' : '#xsgo';
    await pg.click(BTN); await pg.waitForTimeout(300); if (W === 326 || run === 0) await pg.screenshot({ path:out + `/xs_p1_${W}_${run}.png` });
    await pg.click('.lpc.on'); await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xs_tier_${W}_${run}.png` });
-   await pg.click('.xtc[data-xt="3"]'); let shot = 0; if (run === 0) { await pg.waitForTimeout(500); await pg.screenshot({ path:out + `/xs_lobby_${W}.png` }); }
+   await pg.click('.xtc[data-xt="3"]'); await pg.waitForSelector('#xcgo'); await pg.click('#xcgo'); let shot = 0; if (run === 0) { await pg.waitForTimeout(500); await pg.screenshot({ path:out + `/xs_lobby_${W}.png` }); }
    for (let t = 0; t < 1600; t++) { await pg.waitForTimeout(250); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok') })); if (s.c) await pg.waitForTimeout(200);
     if (s.e) break; if (s.c) { if (shot++ < 4) await pg.screenshot({ path:out + `/xs_card_${W}_${run}_${shot}.png` }); await pg.evaluate(() => document.querySelector('[data-xp]').click()); } else await pg.evaluate(() => { try { skipBtn.click(); } catch (_) {} }); }
    await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xs_end_${W}_${run}.png` });
