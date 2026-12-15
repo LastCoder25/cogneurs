@@ -155,7 +155,7 @@ function simulateMelee(TA, TB){
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
-    if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3))); r.tox = r.bleed = true; }
+    if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3*DV))); r.tox = r.bleed = true; }
     { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
     { const pi = a.pl.pi; if (pi && d.hp > 0 && rnd() < IMBP[pi.e][pi.l - 1]*PIMEL[pi.e]) { r.im = pi.e; r.dmg += hurt(d, pi.d*pimbM(a.f, null, pi.l)*0.5*(0.85 + rnd()*0.3)); if (d.hp > 0) { if (pi.e === 'feu') { burn(a,d); r.burn = true; } else if (pi.e === 'poison') { poison(a,d); r.tox = true; } else if (pi.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', r.dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
@@ -177,7 +177,7 @@ function simulateMelee(TA, TB){
     if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); if (o.r === 'hit' && d.hp > 0 && rnd() < ULTP.tst) d.stun = true; push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
     else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < ULTP.tn && d.hp > 0; i++) hits.push(hit(a, d, ULTP.tk*L, w, { ult:true })); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
     else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, d:d.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.55 + d.max*0.24)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); const also = splash(a, d, 2, 0.5, (4 + spw(a)*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.65 + d.max*0.3)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { burn(a, d); if (rnd() < ULTP.pst) d.stun = true; } const also = splash(a, d, 2, 0.5, (4 + spw(a)*0.55)*L); push({ k:'meteor', a:a.i, d:d.i, dmg, apo:false, heal:0, also }); }
     else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, d:d.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { const w = null, hits = []; for (let i = 0; i < 3 && d.hp > 0; i++) hits.push({ r:'hit', dmg:hurt(d, Math.max(a.pl.ad, 3 + a.s.str*0.3)*1.1*L*(0.85 + rnd()*0.3)*a.weak), crit:false }); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
@@ -190,7 +190,7 @@ function simulateMelee(TA, TB){
     cA = a; if (a.fx.length) a.fx = a.fx.filter(e => e.t-- > 0); if (a.tnt && a.tnt.t-- <= 0) a.tnt = null; // provocation : tours restants
     if (a.hot && a.hot.t-- > 0 && a.hp > 0) { const v = Math.min(a.max - a.hp, a.hot.v); if (v > 0) { a.hp += v; push({ k:'potion', a:a.i, heal:v }); } } else if (a.hot && a.hot.t <= 0) a.hot = null; const cost = 10/(a.s.spd*(a.fx.length ? fxM(a, 'spd') : 1) + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
-    if (a.tox > 0) { a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox }); if (a.hp <= 0) continue; }
+    if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox, bl:bl || undefined }); /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) continue; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) continue; }
     { const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); } if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle'))));
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
@@ -315,7 +315,7 @@ function simulateMelee(TA, TB){
         const W = w ? SK[w] : null; tsum += a.tempo; ns++;
         if (!charge && tm0 && wfam(w) === WT[tm0].fam) { // technique d'arme : la main de la famille frappe en technique
           if (!WTX.old) wtUsed(a, tm0, WTX.cdM);
-          const rs = wtBlow({ hit, poison, U, q:WTX.old ? 1 : WTX.qM, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+          const rs = wtBlow({ hit, poison, U, dv:DV, q:WTX.old ? 1 : WTX.qM, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
           push(Ev); prev = Ev; continue; }
         const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
           if (o.r === 'hit' && d.hp > 0 && w && !(SK[w] && SK[w].thr) && has(a,'bouclier') && rnd() < BSHB.p) { /* coup de bouclier (14/12) : le bouclier frappe aussi, un peu de dégâts et une chance d'étourdir */ const bd = hurt(d, Math.max(1, base(a, w)*BSHB.dm*(0.85 + rnd()*0.3))); o.dmg += bd; o.bash = true; announce(a,'Coup de bouclier'); if (d.hp > 0 && !d.stun && !cold(d) && rnd() < BSHB.st + BSHB.su*U(a,'bouclier')) { d.stun = true; o.stun = true; } }

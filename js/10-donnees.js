@@ -83,7 +83,7 @@ const SK = {
   u_titan:   { n:'Frappe du titan', k:'Ultime', ult:true, w:3, c:'#ffb36b', d:'Un coup colossal : il ne peut être ni esquivé ni paré, et il est toujours critique, étourdit souvent.' },
   u_tempete: { n:'Tempête d’armes', k:'Ultime', ult:true, w:3, c:'#9fd8ff', d:'5 coups enchaînés à toute vitesse.' },
   u_jugement:{ n:'Éclair du jugement', k:'Ultime', ult:true, w:1.2, c:'#ffe66b', d:'Un éclair dévastateur qui étourdit l’adversaire.' },
-  u_pluie:   { n:'Pluie de météores', k:'Ultime', ult:true, w:1.2, c:'#ff8a4a', d:'Le ciel s’abat sur l’adversaire : gros dégâts et brûlure.' },
+  u_pluie:   { n:'Pluie de météores', k:'Ultime', ult:true, w:1.2, c:'#ff8a4a', d:'Le ciel s’abat sur l’adversaire : gros dégâts, brûlure, étourdit souvent.' },
   u_phenix:  { n:'Souffle du phénix', k:'Ultime', ult:true, w:1.2, c:'#ff7a3c', d:'Tu te soignes de 14 % de ta vie et tu embrases l’adversaire.' },
   u_mur:     { n:'Mur de fer', k:'Ultime', ult:true, w:3, c:'#b8c4d2', d:'Pendant 2 tours, tu subis 40 % de dégâts en moins.' },
   syn2:      { n:'Lien de meute', k:'Animal', w:2, rar:3, syn:2, c:'#5fd068', d:'Avec 2 familiers ou plus : chaque familier gagne +12 % de PV et de dégâts par autre familier actif (jusqu’à +24 %).' },

@@ -90,7 +90,7 @@ function outcome(A, D, h, e){
     if (aw === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
     if (aw === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
     if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
-    if (h.tox) { D.tox = 4; burst(D.x, chest(D), 20, 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
+    if (h.tox) { D.tox = 4; D.bld = !!h.bleed; burst(D.x, chest(D), 20, h.bleed ? 'blood' : 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
     if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); }
     if (h.frz) { D.frozen = true; burst(D.x, chest(D), 22, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 100, 'Gelé !', '#7fd3ff', 22, 1000); }
     if (h.heal) { A.hp = Math.min(A.max, A.hp + h.heal); healFx(A, h.heal); }
@@ -113,7 +113,7 @@ function fxPost(e, D){
   const say = (t, c) => { text(D.x, chest(D) - y, t, c, 22, 1100); y += 26; };
   if (e.fz) { D.frozen = true; burst(D.x, chest(D), 34, 'frost', 5, 3, { max:800 }); burst(D.x, chest(D), 16, 'shard', 7, 5, { g:0.2, max:900 }); ring(D.x, chest(D), 120, '#a8e8ff', 8, 500); say('Gelé !', '#7fd3ff'); }
   if (e.bn) { D.burn = 3; burst(D.x, chest(D), 36, 'fire', 5, 9, { max:650, up:0.6 }); say('En feu !', '#ff9a3c'); }
-  if (e.tx) { D.tox = 4; burst(D.x, chest(D), 30, 'tox', 3, 7, { max:1100, up:0.3, jx:30, jy:50, drag:0.97 }); say('Empoisonné !', '#9be15d'); }
+  if (e.tx) { D.tox = 4; D.bld = false; burst(D.x, chest(D), 30, 'tox', 3, 7, { max:1100, up:0.3, jx:30, jy:50, drag:0.97 }); say('Empoisonné !', '#9be15d'); }
   if (e.sn) { D.stun = true; burst(D.x, chest(D), 20, 'elec', 6, 4, { max:400 }); say('Assommé !', '#ffe66b'); }
 }
 async function strike(A, D, h, fast, e, wid, hand){
@@ -305,7 +305,7 @@ async function play(e){
     } else if (tox) {
       ring(x, y, 90, '#9be15d', 7, 500); screenFlash('#9be15d', 0.15);
       burst(x, y, 40, 'tox', 3, 7, { max:1300, up:0.3, jx:40, jy:60, drag:0.97 }); burst(x, y, 20, 'heal', 3, 3, { max:500 });
-      D.tox = e.hp[1 - e.a] > 0 ? 4 : 0;
+      D.tox = e.hp[1 - e.a] > 0 ? 4 : 0; D.bld = false;
       text(D.x, chest(D) - 60, String(e.dmg), '#c8ff8a', 26); text(D.x, chest(D) - 95, 'Empoisonné !', '#9be15d', 22, 1100);
       shake(0.35); stop(70);
     } else {
@@ -530,10 +530,10 @@ async function play(e){
     await wait(560);
     tween(G, { dark:0 }, 380).then(() => { G.cloudX = null; }); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
   } else if (e.k === 'burn' || e.k === 'tox') {
-    const T = fs[e.t], fire = e.k === 'burn'; if (fire) T.burn = e.left; else T.tox = e.left; T.hp = e.hp[e.t];
-    burst(T.x, chest(T), 26, fire ? 'fire' : 'tox', fire ? 3 : 2, fire ? 9 : 6, { up:fire ? 1.5 : 0.8, max:600, jx:30, jy:50 });
+    const T = fs[e.t], fire = e.k === 'burn', bl = !fire && !!e.bl; if (fire) T.burn = e.left; else { T.tox = e.left; T.bld = bl; } T.hp = e.hp[e.t];
+    burst(T.x, chest(T), 26, fire ? 'fire' : bl ? 'blood' : 'tox', fire ? 3 : 2, fire ? 9 : 6, { up:fire ? 1.5 : 0.8, max:600, jx:30, jy:50 });
     T.flash = 0.7; tween(T, { flash:0 }, 220);
-    text(T.x, chest(T) - 60, String(e.dmg), fire ? '#ff9a3c' : '#9be15d', 24); shake(0.18);
+    text(T.x, chest(T) - 60, String(e.dmg), fire ? '#ff9a3c' : bl ? '#ff5a5a' : '#9be15d', 24); shake(0.18);
     await wait(520);
   } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
     const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';

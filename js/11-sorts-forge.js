@@ -217,7 +217,7 @@ const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donj
 const SPLP = { td:0.07, mg:0.045, mn:3, mk:2.2, pw:3, hi:3 }; /* td : dégradation temporelle (part des PV max perdue par tour figé) ; mg/mn : flaque de magma du Météore (part des PV max, tours) ; mk : coefficient de magie du Météore ; pw : tours de bouclier de la Potion */
 const spHi = (a, id) => !!a.f && sqOf(a.f, id) >= SPLP.hi; /* renforts (dégradation du Temps, magma du Météore, bouclier de la Potion) : seulement aux hautes raretés (épique et plus) */
 const GIVP = { a:3, k:0.6 }; const ECLP = { a:17, k:3.2 }; /* Éclair : base et coefficient de magie (recalés 14/12) */
-const ULTP = { tst:0.45, tn:5, tk:0.3, sk:0.9, fd:6, fm:0.6 }; /* 14/12 : ultimes « frappe » remis à niveau (étourdissement du titan, 5 coups de tempête, coup de sang plus fort, fureur plus longue) */
+const ULTP = { pst:0.5, tst:0.6, tn:5, tk:0.36, sk:0.9, fd:6, fm:0.6 }; /* 14/12 : ultimes « frappe » remis à niveau (étourdissement du titan, 5 coups de tempête, coup de sang plus fort, fureur plus longue) */
 const FUSP = { s:0.25 }; /* 14/12 : chaque fusion de sorts en place donne aussi un bonus permanent aux dégâts de TOUS les sorts (elle coûte deux sorts au maximum et un tour d'incantation) */
 const nFus = f => f.fus ? Object.keys(f.fus).filter(k => f.sk.includes(k)).length : 0;
 /* SPÉCIALISATION (15/12) : un cogneur qui investit surtout dans UNE famille (armes + techniques d'arme, sorts + évolutions, familiers) gagne un bonus de dégâts sur cette famille. Parts calculées sur des points d'investissement (nombre de cartes + niveaux + raretés) ; en dessous de SPEC.t de la part totale : rien (un cogneur « au hasard » n'a rien) ; à 100 % : +SPEC.k. Monte avec le niveau jusqu'à SPEC.L. */

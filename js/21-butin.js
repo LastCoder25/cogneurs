@@ -170,6 +170,8 @@ function lootVerdictKind(b, d){
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return 'cmp';
   return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2 ? 'new' : 'cmp';
 }
+/* 16/12 : objet sur un emplacement LIBRE dont le gain est sous le bruit du ⚡ (petites stats de début de partie) : « ⚡ ▲ Petit gain » au lieu de « Puissance identique » (il ajoute forcément ses stats) */
+const lootPwH = (b, d, v) => { let k = null; try { k = lootVerdictKind(b, d); } catch (_) {} return k === 'new' && v != null && v <= LVQ ? `<span class="pwc up sm" title="Emplacement libre : ces stats s’ajoutent aux tiennes. Le gain est encore trop petit pour bouger ta puissance affichée.">⚡ ▲ Petit gain</span>` : pwCmp(powerShown(b), v); };
 function lootVerdict(b, d, dl, id){
   let k = null; try { k = lootVerdictKind(b, d); } catch (_) { k = null; }
   if (!k) return '';
@@ -204,7 +206,7 @@ const lcReg = x => { if (!x.lc) { x.lc = ++LCN; } LCM.set(x.lc, x); if (LCM.size
 // peut-on équiper cet objet, et que remplace-t-il ? (texte court)
 function lootEqInfo(b, d){
   if (d.t === 'g') { const it = d.it, cur = (b.gear || {})[lootSlot(b, it)], ok = gearOk(b, it);
-    return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${esc(GRAR[gQ(cur)].n)} · niv. ${gearLv(cur)} (portée)</span>` : 'Emplacement libre' }; }
+    return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${esc(GRAR[gQ(cur)].n)} · niv. ${gearLv(cur)} (portée)</span>` : '<span style="color:var(--ok,#7fd88a)">▲ Emplacement libre : ces stats s’ajoutent aux tiennes</span>' }; }
   const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
   return { can:hasHands(b) && b.lvl >= wReq(e) && !!(up || (!has && (fits || w))),
     sub:up ? `↔ ton ${esc(wN(up, wq(b, up)))} <span class="dim">(rareté supérieure)</span>` : has ? 'Même type déjà porté : garde-la au coffre' : w ? `↔ prend la place ${esc(dDe(wN(w, wq(b, w))))}` : fits ? 'Une main libre' : 'Mains pleines' };
@@ -230,7 +232,7 @@ function lootUnequip(b, d, rec){
 // ⚡ de la carte : calculé en différé (lootPd), comme au coffre ; en cache tant que le cogneur ne change pas
 function lcPw(x){
   const b = x.b, d = x.d, cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null;
-  if (ca) return { pw:pwCmp(powerShown(b), ca.v), badge:lootVerdict(b, d, ca.v) };
+  if (ca) return { pw:lootPwH(b, d, ca.v), badge:lootVerdict(b, d, ca.v) };
   const pw = lootPd(b, d), pid = (pw.match(/id="(pd\d+)"/) || [])[1]; return { pw, badge:pid ? lootVerdict(b, d, null, pid + 'b') || `<span class="ltb" id="${pid}b" hidden></span>` : '' };
 }
 // corps d'une carte : emplacement remplacé, stats (▲ / ▼ face à la pièce portée), ⚡ (pw), boutons « Équiper » / « Au coffre »
@@ -351,7 +353,7 @@ const chCompact = () => st.chv !== 'c'; // lot 4 : liste compacte par défaut ; 
 function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en attente)
   const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = mode === 'c' && lootBetter(b, d), g = d.t === 'g', lk = lootLocked(d), evo = chEvo(d), sh = lootShards(d), N = lootN(b);
   const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
-  if (withPw && !lock && !evo) { if (ca) { pw = pwCmp(powerShown(b), ca.v); badge = lootVerdict(b, d, ca.v); } else { pw = lootPd(b, d); const pid = (pw.match(/id="(pd\d+)"/) || [])[1]; badge = pid ? lootVerdict(b, d, null, pid + 'b') || `<span class="ltb" id="${pid}b" hidden></span>` : ''; } }
+  if (withPw && !lock && !evo) { if (ca) { pw = lootPwH(b, d, ca.v); badge = lootVerdict(b, d, ca.v); } else { pw = lootPd(b, d); const pid = (pw.match(/id="(pd\d+)"/) || [])[1]; badge = pid ? lootVerdict(b, d, null, pid + 'b') || `<span class="ltb" id="${pid}b" hidden></span>` : ''; } }
   let sub, eqb = '';
   if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }

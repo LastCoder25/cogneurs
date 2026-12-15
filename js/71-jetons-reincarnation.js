@@ -569,7 +569,7 @@ function resEnd(){
 }
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
-  hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
+  hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && H.b.lauto && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
   const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
   const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;
   const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : ''].filter(Boolean);

@@ -194,7 +194,7 @@ function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
   const toxT = s.tox > 0 && now ? 0.24 + 0.1*Math.sin(now*0.006 + s.ph) : 0, burnT = s.burn > 0 && now ? 0.1 + 0.05*Math.sin(now*0.03 + s.ph) : 0;
-  const tn = L.race && L.tint ? tintFn(L.tint) : null, col = c0 => { const c = tn ? tn(c0) : c0; return zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,'#7fcf3a',toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c; };
+  const tn = L.race && L.tint ? tintFn(L.tint) : null, col = c0 => { const c = tn ? tn(c0) : c0; return zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,s.bld ? '#c8323a' : '#7fcf3a',s.bld ? toxT*0.6 : toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c; };
   const skin = col(L.skin), skinD = col(shade(L.skin,-0.2)), cloth = col(L.cloth), clothD = col(shade(L.cloth,-0.28)), RC = L.race && RDRAW[L.race];
   g.save();
   if (fs.length > 1 && (crowd ? s.side === 0 : isOwn(s))) { g.globalAlpha = s.alpha*0.55; g.strokeStyle = '#f2b33d'; g.lineWidth = 3; ell(s.x, s.y - 2*k, 46*k, 10*Math.min(1, k + 0.3)); g.stroke(); }
@@ -893,7 +893,7 @@ const homeX = i => i ? LW*0.73 : LW*0.27;
 function updateFighters(dt, now){
   for (const s of (crowd || fs)) for (const p of (s.pets || [])) { const dx = Math.abs(p.x - p.px); if (dx > 0.05 && !p.jump) p.walk += dx*0.16; else p.walk *= 0.85; p.px = p.x; }
   for (const s of (crowd || fs)) {
-    if (s.tox > 0 && rnd() < dt*0.02) part({ x:s.x + (rnd()-0.5)*40*s.k, y:s.y - 30 - rnd()*90, vx:(rnd()-0.5)*0.4, vy:-0.6 - rnd()*0.6, size:3 + rnd()*3, max:700, kind:'tox' });
+    if (s.tox > 0 && !s.bld && rnd() < dt*0.02) part({ x:s.x + (rnd()-0.5)*40*s.k, y:s.y - 30 - rnd()*90, vx:(rnd()-0.5)*0.4, vy:-0.6 - rnd()*0.6, size:3 + rnd()*3, max:700, kind:'tox' });
     const dx = Math.abs(s.x - s.px); if (dx > 0.05 && !s.jump) s.walk += dx*0.11; else s.walk *= 0.85; s.px = s.x;
     if (!crowd && !reduce) hpTrack(s);
     if (s.hfx && s.hfx.loss) s.chip = s.shown;

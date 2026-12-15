@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.535', b:'15/12 22:33' };
+const APP_VER = { v:'v1.536', b:'15/12 23:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -430,7 +430,7 @@ function describe(e){
     case 'ice': return [`${a} : ${e.fn || 'Souffle de givre'}, ${e.dmg} dégâts${e.freeze ? `, ${d} est gelé` : ''}${e.fn ? fxLog(e, d) : ''}`, 'sp-ice'];
     case 'bolt': return [`${a} : ${e.fn || 'Éclair'}, ${e.dmg} dégâts${e.sup ? ' (Supraconducteur)' : ''}${fxLog(e, d)}`, 'sp-bolt'];
     case 'burn': return [`${nm(e.t)} brûle : ${e.dmg}`, 'sp-fire'];
-    case 'tox': return [`${nm(e.t)} souffre du poison : ${e.dmg}`, 'sp-tox'];
+    case 'tox': return e.bl ? [`${nm(e.t)} saigne : ${e.dmg}`, 'sp-tox'] : [`${nm(e.t)} souffre du poison : ${e.dmg}`, 'sp-tox'];
     case 'toxic': return [`${a} : Nuage toxique, ${e.dmg} dégâts, ${d} est empoisonné`, 'sp-tox'];
     case 'meteor': return [`${a} : ${e.fn || 'Météore'}, ${e.dmg} dégâts${e.apo ? ' (Apocalypse)' : ''}${fxLog(e, d)}`, 'sp-fire'];
     case 'net': return [`${a} : Filet, ${d} est pris au piège`, 'sp-tech'];
@@ -1405,7 +1405,7 @@ function fightSummary(evs, A, B){
       case 'steal': res(a, e.h, 'Chapardage'); if (e.t) res(a, e.t, 'Arme jetée'); break;
       case 'bomb': add(a, e.fn || 'Bombe', e.dmg); break;
       case 'burn': add(1 - e.t, 'Brûlures', e.dmg); break;
-      case 'tox': add(1 - e.t, 'Poison', e.dmg); break;
+      case 'tox': add(1 - e.t, e.bl ? 'Saignement' : 'Poison', e.dmg); break;
       case 'pet': res(a, e.h, 'Animaux'); break;
       case 'phoenix': if (e.dmg) add(a, 'Renaissance ardente', e.dmg); break;
     }

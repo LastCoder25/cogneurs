@@ -145,7 +145,7 @@ const RULT = [
 ];
 for (const r of RULT) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, w:r.w, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5]; ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 // ultimes de donjon supplémentaires : 2 par rareté et par classe (les ultimes existants complètent les rangs Rare, Épique et Légendaire). Même mécanique qu'un ultime de base (eng), puissance selon la rareté.
-const ULTPM = [0.6, 0.8, 1, 1.1, 1.3]; // puissance par rareté (les ultimes d'origine restent à ×1)
+const ULTPM = [1.3, 1.4, 1.5, 1.6, 1.75]; // 16/12 : ultimes de l'Abîme jamais en dessous d'un ultime de base (avant : commun ×0,6, ⚡ −10 à −40 face à l'Éclair du jugement) // puissance par rareté (les ultimes d'origine restent à ×1)
 const RULT2 = [
   // humain
   { id:'u_h_poing',   race:'humain', rar:0, n:'Coup franc',  ico:'💥', eng:'u_titan',    c:'#d8b88a', d:'Un grand coup de ton arme (ou de tes poings sans arme) : jamais esquivé ni paré, toujours critique, étourdit souvent.' },
@@ -199,7 +199,7 @@ const RULT2 = [
   { id:'u_e_bigbang', race:'elem', rar:4, n:'Big bang',               ico:'💥', eng:'u_pluie',    c:'#ffe0ff', d:'Tout commence par une explosion : dégâts énormes et brûlure.' },
   { id:'u_e_trou',    race:'elem', rar:4, n:'Trou noir',              ico:'🕳️', eng:'u_sang',     c:'#8a60d0', d:'Un coup qui aspire tout et te rend toute la vie qu’il inflige.' }
 ];
-const ENGD = { u_titan:'jamais esquivé ni paré, toujours critique, étourdit souvent.', u_tempete:'5 coups enchaînés à toute vitesse.', u_jugement:'l’adversaire est étourdi.', u_pluie:'dégâts et brûlure.', u_zero:'dégâts de givre et l’adversaire est gelé.', u_phenix:'tu te soignes et tu embrases l’adversaire.', u_sang:'te rend toute la vie qu’il inflige.', u_mur:'pendant 2 tours, tu subis 40 % de dégâts en moins.', u_fureur:'6 tours : dégâts +60 % et vol de vie.' };
+const ENGD = { u_titan:'jamais esquivé ni paré, toujours critique, étourdit souvent.', u_tempete:'5 coups enchaînés à toute vitesse.', u_jugement:'l’adversaire est étourdi.', u_pluie:'dégâts, brûlure, étourdit souvent.', u_zero:'dégâts de givre et l’adversaire est gelé.', u_phenix:'tu te soignes et tu embrases l’adversaire.', u_sang:'te rend toute la vie qu’il inflige.', u_mur:'pendant 2 tours, tu subis 40 % de dégâts en moins.', u_fureur:'6 tours : dégâts +60 % et vol de vie.' };
 // [id, classe, rareté, nom, icône, mécanique, couleur, phrase d'ambiance]
 const RULT3 = [
   ['u_h_uppercut','humain',0,'Uppercut','🤜','u_titan','#d8b88a','Un crochet venu du sol'], ['u_h_jab','humain',0,'Jabs éclairs','👊','u_tempete','#c9d6e0','Une grêle de petits coups secs'],
@@ -231,6 +231,7 @@ const RULT3 = [
   ['u_e_collapse','elem',4,'Supernova effondrée','🌌','u_sang','#9a70e0','L’étoile s’éteint en t’offrant sa force'], ['u_e_eclipse','elem',4,'Éclipse','🌑','u_pluie','#c8a0ff','Le jour s’éteint, tout brûle']
 ];
 for (const [id, race, rar, n, ico, eng, c, fl] of RULT3) RULT2.push({ id, race, rar, n, ico, eng, c, d:`${fl} : ${ENGD[eng]}` });
+for (const r of RULT2) if (r.eng === 'u_pluie' && !/étourdi/.test(r.d)) r.d = r.d.replace(/\.$/, '') + ', étourdit souvent.'; // 16/12 : la pluie étourdit (ULTP.pst)
 for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
