@@ -82,8 +82,8 @@ function friendHtml(){
       <button type="button" id="chalgo" style="margin-top:6px" ${can ? '' : 'disabled'}>Lancer le défi</button><p class="small" id="chalm"></p></details>`;
 }
 // multiplicateur commun d'un tableau : 65 % d'après un cogneur de référence du même niveau, 35 % d'après le cogneur réel (comme l'arène)
-function fieldMult(b, pr, p){ const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, TFM.lo, TFM.hi); }
-const TFM = { lo:0.5, hi:1.9, L:5 }; /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */
+function fieldMult(b, pr, p){ if (TFM.pure) return clamp(calibrate(b, pr, p).hp/pr.hp, TFM.lo, TFM.hi); const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, TFM.lo, TFM.hi); }
+const TFM = { lo:0.5, hi:4, L:5, pure:true }; /* v1.528 : pure = tableau calibré sur le cogneur seul (tournoi du jour : champion 41/44/41/31/28 % aux niv. 10-90, contre 31-72 % avec le mélange de références) ; hi 1,9 → 4 */ /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */
 const scaleTeam = (T, m) => m === 1 ? T : T.map(t => Object.assign({}, t, { members:t.members.map(x => scaleRival(x, m)) }));
 // Adversaires de tournoi calibrés sur la force réelle du cogneur (comme à l'arène) : p = chances visées par combat contre un adversaire type
 // (un multiplicateur commun à tout le tableau : un champion fort n'écrase plus tout, un cogneur faible n'est pas écrasé)
@@ -457,7 +457,7 @@ async function playEndurance(){
   b.evW = Object.assign({}, b.evW, { endur:wk }); stat('endur'); save();
   const orig = Math.random; let foes = [];
   try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k), rivalRace())); } finally { Math.random = orig; }
-  if (b.lvl >= 20) { const m = fieldMult(b, foes[Math.floor(ENDN/2)], 0.85); foes = foes.map(f => scaleRival(f, m)); }
+  if (b.lvl >= TFM.L) { const mid = foes[Math.floor(ENDN/2)], m = clamp(calibrate(b, mid, 0.85).hp/mid.hp, TFM.lo, TFM.hi); foes = foes.map(f => scaleRival(f, m)); } /* v1.528 : calibré sur le cogneur seul (avant : mélange avec les références, borné à ×1,9 : 5,3 à 9,3 adversaires battus selon le niveau ; maintenant 4 à 7) */
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, uc = 0, k = 0, stop = false;
   tourView = { endu:{ k:0, hp, mx, best:best0, foes } }; refresh();
