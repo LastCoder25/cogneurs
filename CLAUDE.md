@@ -5,6 +5,7 @@
 - **Boucle de roadmap : dès qu'une tâche est terminée (testée, publiée, poussée), consulter la roadmap ; s'il reste des tâches, en lancer une nouvelle immédiatement, sans attendre l'utilisateur. S'arrêter seulement quand la roadmap est vide ou pour poser une vraie question.**
 - Ne jamais écrire « activité en cours » : n'annoncer que ce qui est fait dans le message ; ce qui reste est fait dans le même tour.
 - Livraison : `./stamp.sh`, publier l'artefact, copier vers le dépôt GitHub et pousser, après les tests de régression.
+- **GitHub (décision du 15/12) : à CHAQUE livraison, pousser sur la branche de travail ET sur `main`** (`git push origin HEAD:main`, avance rapide) : le site GitHub Pages joué par le responsable est servi depuis `main` ; vérifier ensuite que le déploiement « pages build and deployment » se termine (gh api repos/LastCoder25/cogneurs/actions/runs).
 - Niveaux ronds (20, 40, 60…) pour les répartitions ; en simulation, prévoir un profil « joueur optimisateur ».
 - Supabase : clé publiable seulement ; les tests ne touchent jamais le réseau réel.
 - **Design visuel : chaque élément d'interface ajouté ou modifié doit être vraiment soigné visuellement (hiérarchie, couleurs du thème, espacements, cohérence avec le reste, lisibilité mobile). Vérifier par capture d'écran avant de publier ; pas de simple texte brut ni de bloc "fonctionnel" non stylé.**
