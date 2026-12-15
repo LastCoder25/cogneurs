@@ -404,7 +404,7 @@ function liveRecv(ev, m){
 document.addEventListener('visibilitychange', () => { if (!document.hidden && liveOn() && !LIVE.ws) { LIVE.tries = 0; liveStart(); } });
 setTimeout(() => { try { liveStart(); } catch (_) {} }, 4000);
 // ---- EXPÉDITION À DEUX (coopération en direct, 15/12) : vos deux meilleurs cogneurs côte à côte contre 10 vagues de mêlée ; entre deux vagues, chacun choisit UNE carte temporaire (pour l'expédition seulement). Les deux jeux calculent la même chose (même graine) ; seul le choix de chacun circule (événement « xpick »), avec une empreinte du résultat pour détecter une désynchronisation. ----
-const EXPN = 10, EXPPOOL = ['hercule', 'arcane', 'felin', 'vif', 'colosse', 'pierre', 'vampire', 'rage', 'hargne', 'souffle', 'aiguise', 'acro', 'contre', 'second', 'premier'];
+const EXPN = 10, EXPPOOL = ['hercule', 'arcane', 'felin', 'vif', 'colosse', 'pierre', 'vampire', 'rage', 'hargne', 'souffle', 'aiguise', 'acro', 'contre', 'second', 'premier', 'phenix', 'sang', 'maitre', 'pyro', 'immortel']; // 16/12 : 21 cartes (avant 15 : réserve épuisée en fin d'expédition pour un cogneur riche en passifs)
 const EXP = { cur:null };
 // 15/12 : COMBO DE DUO, selon la famille dominante de chaque cogneur (specPts : armes / sorts / familiers, ≥ 45 % des points, sinon « polyvalent ») ; une carte offerte à chacun pour toute l'expédition
 const EXPCB = { ww:['⚔️', 'Assaut croisé', 'Deux lames : +20 % de dégâts pour les deux.', 'hargne', 'hargne'], ss:['🔮', 'Cercle arcanique', 'Deux mages : Magie ×1,5 pour les deux.', 'arcane', 'arcane'], pp:['🐾', 'Grande meute', 'Deux dresseurs : Vitesse ×1,5, les familiers suivent.', 'vif', 'vif'],
