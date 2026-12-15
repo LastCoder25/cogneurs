@@ -82,7 +82,8 @@ function friendHtml(){
       <button type="button" id="chalgo" style="margin-top:6px" ${can ? '' : 'disabled'}>Lancer le défi</button><p class="small" id="chalm"></p></details>`;
 }
 // multiplicateur commun d'un tableau : 65 % d'après un cogneur de référence du même niveau, 35 % d'après le cogneur réel (comme l'arène)
-function fieldMult(b, pr, p){ const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, 0.7, 1.9); }
+function fieldMult(b, pr, p){ const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, TFM.lo, TFM.hi); }
+const TFM = { lo:0.5, hi:1.9, L:5 }; /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */
 const scaleTeam = (T, m) => m === 1 ? T : T.map(t => Object.assign({}, t, { members:t.members.map(x => scaleRival(x, m)) }));
 // Adversaires de tournoi calibrés sur la force réelle du cogneur (comme à l'arène) : p = chances visées par combat contre un adversaire type
 // (un multiplicateur commun à tout le tableau : un champion fort n'écrase plus tout, un cogneur faible n'est pas écrasé)
@@ -90,7 +91,7 @@ function tourField(b, n = 8, tag = 'tournoi' + today(), lv = i => b.lvl + (i % 3
   const out = [b], orig = Math.random, rs = [];
   try { for (let i = 0; i < n - 1; i++) { Math.random = seeded(hash(tag + ':' + b.lvl + ':' + i)); rs.push(makeRival(Math.max(1, lv(i)), rivalRace())); } }
   finally { Math.random = orig; }
-  const m = p && b.lvl >= 20 ? fieldMult(b, rs[0], p) : 1;
+  const m = p && b.lvl >= TFM.L ? fieldMult(b, rs[0], p) : 1;
   for (const r of rs) out.push(m === 1 ? r : scaleRival(r, m));
   return out;
 }

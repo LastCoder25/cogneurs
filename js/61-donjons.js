@@ -50,7 +50,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.65, .8, .72, .62, .65, .63, .67, .66, .48, .4], su:[.93, .95, .88, .8, .77, .8, .45, .43, .4, .4], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.91, 1.15, 1.07, 1.12, 1.48, 1.48, 1.43, .95, .84, .72], su:[1.12, 1.68, 1.74, 1.74, 1.85, 1.12, .81, .88, .81, .88], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -58,7 +58,7 @@ function dunFoe(dk, lvl, boss, L){
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || f.sk.some(isPet))), 1);
   DUNOK = false;
   const m = (dk.ult ? DUNP.su : DUNP.sm)[L - 1]; // réglé pour qu'un cogneur au niveau requis réussisse environ une fois sur deux
-  return m < 1 ? scaleRival(f, m) : f;
+  return m !== 1 ? scaleRival(f, m) : f;
 }
 // le butin d'un donjon est un bonus : le suivant remplace le précédent (ou l'améliore)
 const dunCanRep = (b, id) => !!id && b.sk.includes(id) && !b.sk.some(k => SK[k] && (SK[k].need === id || (isFus(k) && FUSD[k] && (FUSD[k].a === id || FUSD[k].b === id))));
