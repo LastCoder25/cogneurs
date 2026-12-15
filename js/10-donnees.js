@@ -767,7 +767,7 @@ const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
-  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1.2, 1.5, 1.8],
+  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1, 1.25, 1.5],
   pierre:[0.83, 0.79, 0.73], acro:[0.15, 0.2, 0.25], rage:[1.8, 2.1, 2.4], contre:[0.45, 0.55, 0.65], bouclier:[0.22, 0.32, 0.4],
   hargne:[1.2, 1.28, 1.36], souffle:[0.07, 0.09, 0.11], aiguise:[0.2, 0.25, 0.3],
   vampire:[0.3, 0.4, 0.5], pyro:[0.4, 0.5, 0.6], phenix:[0.12, 0.15, 0.18],
