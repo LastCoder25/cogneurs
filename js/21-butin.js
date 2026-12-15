@@ -14,7 +14,7 @@ function lootPlace(b, d, force){ if (lootN(b) < LOOTCAP) { lootBin(b).push(d); r
 function lootPump(b){ let n = 0; while (b.lp && b.lp.length && lootN(b) < LOOTCAP) { lootBin(b).push(b.lp.shift()); n++; } if (b.lp && !b.lp.length) delete b.lp; return n; }
 const lootLocked = d => !!(d.t === 'w' ? d.e.lk : d.it.lk);
 const lootLock = (d, on) => { const o = d.t === 'w' ? d.e : d.it; if (on) o.lk = 1; else delete o.lk; };
-// Éclats de forge : selon la rareté (commune … légendaire, Set) et le niveau d'objet. Compteur par cogneur (b.sh), pas encore dépensable.
+// Éclats de forge : selon la rareté (commune … légendaire, Set) et le niveau d'objet. Compteur par cogneur (b.sh), dépensé à la Forge de l’amitié (frgOpen).
 const SHB = [1, 3, 8, 20, 50, 30], lootShards = d => Math.max(1, Math.round(SHB[Math.min(5, lootQ(d))]*(1 + lootLv(d)/20)));
 function lootRecycle(b, ds){ let sh = 0, n = 0; const L = lootBin(b); for (const d of ds) { if (lootLocked(d)) continue; const i = L.indexOf(d); if (i < 0) continue; L.splice(i, 1); sh += lootShards(d); n++; } if (sh) b.sh = (b.sh || 0) + sh; lootPump(b); return { n, sh }; }
 function lootRecyclePend(b, d){ const i = (b.lp || []).indexOf(d); if (i < 0 || lootLocked(d)) return { n:0, sh:0 }; b.lp.splice(i, 1); if (!b.lp.length) delete b.lp; const sh = lootShards(d); b.sh = (b.sh || 0) + sh; lootPump(b); return { n:1, sh }; }
@@ -393,8 +393,8 @@ function lootOpen(b, back, o = {}){
   const page = view.slice(0, CHS.n);
   openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
     <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
-      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><button type="button" class="chhb" id="chhelp" aria-expanded="false" aria-controls="chnote" aria-label="Aide sur les éclats de forge">?</button></div>
-      <p class="small dim chnote" id="chnote" hidden>Bientôt utilisables. Recycler donne des éclats selon la rareté et le niveau. Ils restent à ${nm} d’une vie à l’autre ; le coffre est vidé à la réincarnation. Chaque cogneur a le sien.</p></div>
+      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><button type="button" class="chhb" id="chhelp" aria-expanded="false" aria-controls="chnote" aria-label="Aide sur les éclats de forge">?</button><button type="button" class="chfrg" id="chfrg">⚒️ Forge</button></div>
+      <p class="small dim chnote" id="chnote" hidden>À dépenser à la ⚒️ Forge de l’amitié (remonter, réorienter, rareté +1). Recycler et réussir des expéditions à deux donne des éclats selon la rareté et le niveau. Ils restent à ${nm} d’une vie à l’autre ; le coffre est vidé à la réincarnation. Chaque cogneur a le sien.</p></div>
     ${pend}
     <details class="box chfb"${CHS.fo || act ? ' open' : ''}><summary><b>🔎 Filtres et tri</b><span class="dim small">${view.length} objet${view.length > 1 ? 's' : ''}${act ? ' · filtres actifs' : ''}</span></summary><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
       <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
@@ -418,6 +418,7 @@ function lootOpen(b, back, o = {}){
   ovc.querySelectorAll('details.ltk').forEach(el => { el.addEventListener('toggle', () => { const d = L[+el.dataset.k]; if (d) el.open ? CHS.op.add(d) : CHS.op.delete(d); }); const sm = el.firstElementChild; sm.querySelectorAll('button').forEach(bt => bt.addEventListener('click', e => e.preventDefault())); });
   const mo = ovc.querySelector('#chmore'); if (mo) mo.addEventListener('click', () => { CHS.n += 20; again(); });
   const eq = ovc.querySelector('#lteq'); if (eq) eq.addEventListener('click', () => { const n = lootAutoEq(b); if (n) checkAch({ b }); again(n ? `⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien à équiper'); });
+  { const fb = ovc.querySelector('#chfrg'); if (fb) fb.addEventListener('click', () => frgOpen(b, () => lootOpen(b, back, { keep:true }))); }
   const upb = ovc.querySelector('#chup'); if (upb) upb.addEventListener('click', () => upgOpen(b, () => lootOpen(b, back, { keep:true })));
   { const ad = ovc.querySelector('details.chax'); if (ad) ad.addEventListener('toggle', () => { CHS.ax = ad.open ? 1 : 0; }); }
   { const fd = ovc.querySelector('details.chfb'); if (fd) fd.addEventListener('toggle', () => { CHS.fo = fd.open ? 1 : 0; }); }
@@ -718,3 +719,58 @@ function rivalReinc(b, prc){
 
 for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.dmg && v.race && v.race !== 'humain' && !(RACES[v.race] && RACES[v.race].arc) && v.dmg >= 9 && !v.evo) v.two = true; }
 for (const id of Object.keys(SK)) { const v = SK[id]; if (v.k === 'Arme' && v.evo && v.race && v.race !== 'humain' && SK[v.evo] && SK[v.evo].two) v.two = true; } // les grosses armes de race se tiennent à deux mains
+
+// ---- ⚒️ Forge de l'amitié (15/12) : dépense des éclats ✨ (recyclage, expéditions à deux) pour améliorer une pièce d'équipement ----
+// Trois travaux : Remonter (niveau d'objet → niveau du cogneur, valeurs mises à l'échelle, jamais de baisse) ; Réorienter (la dernière stat devient celle choisie, valeur au milieu de sa fourchette ; « Polir » écarté : valeurs entières trop petites, fourchettes souvent réduites à un seul nombre) ;
+// Rareté +1 (valeurs au moins au milieu de la nouvelle fourchette, + la stat que la rareté ajoute, tirée au hasard). Pièces v2 (valeurs fixes) seulement ; panoplies : remonter et polir, pas de rareté.
+const FRG = { lv:1, ro:0.6, rq:1 }; // coûts relatifs (1 = éclats d'une pièce équivalente recyclée)
+const FSI = { hp:'❤️', str:'💪', agi:'🐟', spd:'👟', mag:'🔮' };
+const frgOk = it => !!(it && it.g && it.fx);
+const frgBase = (it, L) => SHB[Math.min(5, gQ(it))]*(1 + L/20);
+const frgKeys = it => { const ks = Object.keys(it.g); return ks; };
+function frgPlan(b, it, kind){
+  if (!frgOk(it)) return { no:'Ancienne pièce : la forge ne la connaît pas' };
+  const q = gearQi(it), L = gearLv(it), np = it.np || 1, ks = frgKeys(it), g = Object.assign({}, it.g);
+  if (kind === 'lv') { if (it.set) return { no:'Une pièce de panoplie garde son niveau' }; const L2 = Math.min(120, b.lvl || 1); if (L2 <= L) return { no:'Déjà au niveau de ' + b.name };
+    let up = 0; for (const k of ks) { const f = x => gearScale(x)*gearBaseAt(x, k), v = Math.max(g[k], Math.round(g[k]*f(L2)/f(L))); if (v > g[k]) up++; g[k] = v; }
+    if (!up) return { no:'Rien à gagner pour l’instant : réessaie quelques niveaux plus tard' };
+    const wv = o => Object.keys(o).reduce((a, k) => a + o[k]/(k === 'hp' ? 6 : 1), 0), gain = (wv(g) - wv(it.g))/Math.max(0.5, wv(g)); /* coût ∝ gain relatif : une pièce recyclée équivalente par +50 % */
+    return { cost:Math.max(1, Math.round(frgBase(it, L2)*FRG.lv*2*gain)), g, l:L2 }; }
+  if (kind.startsWith('ro')) { const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k)), last = ks[ks.length - 1], j = ks.length - 1; if (!free.length) return { no:'Toutes les stats sont déjà sur la pièce' };
+    const to = kind.slice(3); if (to && !free.includes(to)) return { no:'?' }; const g2 = {}; for (const k of ks) if (k !== last) g2[k] = g[k]; if (to) g2[to] = gearVal(it.s, j < np, q, L, 0.5, it.rv, to);
+    return { cost:Math.max(1, Math.round(frgBase(it, L)*FRG.ro)), last, free, g:g2, to }; }
+  if (kind === 'rq') { if (it.set) return { no:'Une panoplie garde sa rareté' }; if (gQ(it) >= 4) return { no:'Déjà légendaire' };
+    const q2 = gQ(it) + 1; if (q2 === 3 && (b.lvl || 1) < 6) return { no:'Épique : à partir du niveau 6' }; if (q2 === 4 && (b.lvl || 1) < 12) return { no:'Légendaire : à partir du niveau 12' };
+    const [P, S] = GSTR[q2]; ks.forEach((k, i) => { g[k] = Math.max(g[k], gearVal(it.s, i < P, q2, L, 0.5, it.rv, k)); });
+    const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k)), add = Math.max(0, Math.min(P + S, ks.length + free.length) - ks.length);
+    return { cost:Math.max(1, Math.round(SHB[q2]*(1 + L/20)*FRG.rq)), g, q:q2, np:P, add, free }; }
+  return { no:'?' };
+}
+function frgDo(b, it, kind){
+  const p = frgPlan(b, it, kind); if (p.no || (kind.startsWith('ro') && !p.to) || (b.sh || 0) < p.cost) return null; b.sh -= p.cost; if (!b.sh) delete b.sh;
+  if (kind === 'lv') { it.g = p.g; it.l = p.l; }
+  else if (kind.startsWith('ro')) { if (!p.to) return null; it.g = p.g; if (!it.set) it.f = GFOF[Object.keys(it.g)[0]] || it.f; }
+  else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
+  return p;
+}
+const frgChips = (g, o) => Object.keys(g).map(k => { const d = o ? g[k] - (o[k] || 0) : 0; return `<span class="fgs${o && !o[k] ? ' nw' : d > 0 ? ' up' : ''}"><span aria-hidden="true">${FSI[k]}</span> +${g[k]}${d > 0 && o[k] ? `<small> ▲${d}</small>` : ''}<span class="sr"> ${STATN[k]}</span></span>`; }).join('');
+let FGS = { i:null };
+function frgOpen(b, back){
+  const rows = [...Object.keys(GSLOT).map(k => b.gear && b.gear[k]).filter(Boolean).map(it => ({ it, eq:1 })), ...lootBin(b).filter(d => d.t === 'g').map(d => ({ it:d.it, eq:0 })).sort((x, y) => gearWorth(y.it) - gearWorth(x.it))].filter(r => frgOk(r.it)).slice(0, 40);
+  const sh = b.sh || 0, sel = rows.findIndex(r => r.it.id === FGS.i), again = msg => { frgOpen(b, back); if (msg) toast(msg); };
+  const act = (it, kind, lbl, ic, txt) => { const p = frgPlan(b, it, kind); if (p.no) return `<div class="fga off"><span class="fgi" aria-hidden="true">${ic}</span><span class="fgt"><b>${lbl}</b><small>${esc(p.no)}</small></span></div>`;
+    if (kind === 'ro') { const can = sh >= p.cost; return `<div class="fga ro"><span class="fgi" aria-hidden="true">${ic}</span><span class="fgt"><b>${lbl} · ✨ ${p.cost}</b><small>${FSI[p.last]} ${STATN[p.last]} devient :${can ? '' : ` (il manque ${p.cost - sh} ✨)`}</small><span class="fgro">${p.free.map(k => { const v = frgPlan(b, it, 'ro:' + k).g[k]; return `<button type="button" data-fg="ro:${k}"${can ? '' : ' disabled'} aria-label="Remplacer ${STATN[p.last]} par ${STATN[k]} (+${v}) pour ${p.cost} éclats"><span aria-hidden="true">${FSI[k]}</span> +${v}</button>`; }).join('')}</span></span></div>`; }
+    const prev = kind === 'lv' ? `<span class="fgp">${frgChips(p.g, it.g)}</span><small>Niveau ${gearLv(it)} → ${p.l}</small>` : `<span class="fgp">${frgChips(p.g, it.g)}</span><small><span style="color:${GRAR[p.q].c}">${GRAR[p.q].n}</span>${p.add ? ` · +${p.add} stat au hasard` : ''}</small>`;
+    const can = sh >= p.cost; return `<div class="fga"><span class="fgi" aria-hidden="true">${ic}</span><span class="fgt"><b>${lbl}</b>${prev}</span><button type="button" class="${can ? 'go' : ''}" data-fg="${kind}"${can ? '' : ' disabled'} aria-label="${lbl} pour ${p.cost} éclats">✨ ${p.cost}${can ? '' : `<small>il manque ${p.cost - sh}</small>`}</button></div>`; };
+  const card = (r, i) => { const it = r.it, q = gQ(it), on = i === sel;
+    return `<div class="fgc${on ? ' on' : ''}" style="--rc:${GRAR[q].c}"><button type="button" class="fgh" data-fi="${i}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${GTYPES[it.s][1]}</span><span class="fgn"><b>${esc(gearName(it))}</b><small><span style="color:${GRAR[q].c}">${GRAR[q].n}</span> · niv. ${gearLv(it)}${r.eq ? ' · <b class="fgeq">portée</b>' : ''}</small></span><span class="fgcs">${frgChips(it.g)}</span></button>
+      ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}</div>` : ''}</div>`; };
+  openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
+    <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage et en expédition à deux</span></div>
+    ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}`, { esc:() => back && back() });
+  ovc.querySelector('#fgback').addEventListener('click', () => back && back());
+  ovc.querySelectorAll('[data-fi]').forEach(bt => bt.addEventListener('click', () => { const r = rows[+bt.dataset.fi]; FGS.i = FGS.i === r.it.id ? null : r.it.id; again(); }));
+  ovc.querySelectorAll('[data-fg]').forEach(bt => bt.addEventListener('click', () => { const r = rows[sel]; if (!r) return; const k = bt.dataset.fg, p = frgDo(b, r.it, k); if (!p) return;
+    stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
+  const f = ovc.querySelector('.fgc.on [data-fg]:not([disabled])') || ovc.querySelector('.fgc.on .fgh'); if (f) f.focus({ preventScroll:true });
+}

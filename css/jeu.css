@@ -1873,3 +1873,21 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .lptag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border-radius:999px;background:#f2b33d;color:#2a1a0c;font:800 10.5px/16px system-ui}
 @media (prefers-reduced-motion:reduce){.lpc{transition:none}.lpc:hover{transform:none}}
 .lpgrid{grid-template-columns:repeat(auto-fit,minmax(96px,118px));justify-content:center}
+/* ⚒️ Forge de l'amitié (15/12) */
+.chfrg{margin-left:auto;min-height:36px;padding:4px 12px;border-radius:999px;background:linear-gradient(180deg,#f2b33d,#c98a1c);color:#2a1a0c;font-weight:800;border:0;position:relative}.chfrg::after{content:"";position:absolute;inset:-4px}
+.fghd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 14px}.fgsh{font:800 22px/1 var(--fd,inherit);color:#f2b33d}.fgintro{margin:2px 2px 8px}
+.fgl{display:flex;flex-direction:column;gap:8px}
+.fgc{border-radius:14px;background:linear-gradient(180deg,#3a2a1f,#24180f);border:2px solid #5a4030;border-left:5px solid var(--rc);overflow:hidden}.fgc.on{border-color:#f2b33d99;border-left-color:var(--rc);box-shadow:0 0 0 2px #f2b33d22}
+.fgh{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;padding:9px 10px;cursor:pointer;min-height:44px}.fgh:focus-visible{outline:2px solid #f2b33d;outline-offset:-2px}
+.fgic{grid-row:1/3;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#0003;box-shadow:inset 0 0 0 2px var(--rc)}
+.fgn{display:flex;flex-direction:column;min-width:0}.fgn b{color:#fff3dc;font-size:14.5px;line-height:1.2}.fgn small{color:#cdb79c;font-size:12px}.fgeq{color:#5fd068}
+.fgcs,.fgp{display:flex;flex-wrap:wrap;gap:4px}
+.fgs{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:#0000002e;border:1px solid #ffffff1a;color:#fff3dc;font:700 12px/18px system-ui;font-variant-numeric:tabular-nums}.fgs.up{border-color:#5fd06888;background:#5fd0681a}.fgs.up small{color:#5fd068;font-weight:800}.fgs.nw{border-color:#f2b33d;background:#f2b33d22}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fgx{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+.fga{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#00000033}.fga.off{opacity:.55;grid-template-columns:30px 1fr}
+.fgi{font-size:20px;text-align:center}.fgt{display:flex;flex-direction:column;gap:3px;min-width:0}.fgt b{color:#fff3dc;font-size:14px}.fgt small{color:#cdb79c;font-size:12px;line-height:1.3}
+.fga button{min-height:44px;min-width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.1}.fga button small{font-weight:600;font-size:10.5px;opacity:.85}
+.fgro{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.fgro button{min-height:40px;min-width:58px;padding:4px 10px;border-radius:999px;font-weight:800;position:relative}.fgro button::after{content:"";position:absolute;inset:-2px}
+.fga.ro{grid-template-columns:30px 1fr}
+.xgift{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;padding:8px 10px;border-radius:12px;background:#00000033;border-left:4px solid var(--rc)}

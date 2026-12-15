@@ -360,7 +360,7 @@ function liveRecv(ev, m){
     I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 50000);
     try { sfx('rare'); } catch (_) {}
     liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · ${m.mode === 'exp' ? 'coopération, rapporte des éclats ✨' : 'amical, sans XP'}</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
-      const go = pk => { if (LIVE.inv !== I) return closeOv(); clearTimeout(I.tm); I.B = liveTeam(I.mode, I.n, pk); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B });
+      const go = pk => { if (LIVE.inv !== I) return closeOv(); clearTimeout(I.tm); I.pk = pk; I.B = liveTeam(I.mode, I.n, pk); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B });
         let pv = null; try { pv = m.pv && typeof m.pv === 'object' ? cleanFoe(m.pv) : null; } catch (_) {}
         I.lb = liveLobby({ mode:I.mode, n:I.n, me:pk || top5(st.roster)[0], mn:I.from, mate:pv, st:'wait', secs:15, onCancel:() => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); } });
         I.lb.set('wait', `Connexion avec ${I.from}`, 'La partie démarre dès que son jeu répond.');
@@ -371,12 +371,12 @@ function liveRecv(ev, m){
     const W = LIVE.wait; if (!W || m.id !== W.id || !Array.isArray(m.B) || !Number.isInteger(m.n) || m.n < 1 || m.n > 5 || m.B.length !== m.n) return; LIVE.wait = null; clearTimeout(W.tm);
     const A = liveTeam(W.mode, m.n, W.pk); if (A.length !== m.n) return; liveTell(W.F.u, 'go', { id:W.id, A });
     if (W.lb && W.lb.alive()) { try { W.lb.mate(cleanFoe(m.B[0])); } catch (_) {} W.lb.set('join', `${W.F.p} est là ! Lancement…`, ''); }
-    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p });
+    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p, pk:W.pk });
       friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true }); }, LBGO);
   } else if (ev === 'go') {
     const I = LIVE.inv; if (!I || m.id !== I.id || !Array.isArray(m.A) || m.A.length !== I.n || !I.B) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff();
     if (I.lb && I.lb.alive()) I.lb.set('join', `${I.from} est là ! Lancement…`, '');
-    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from });
+    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk });
     friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true }); }, LBGO);
   } else if (ev === 'xpick') {
     const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < 1 || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
@@ -414,7 +414,7 @@ function expChoose(k, offs, me, nmo){
 }
 async function expRun(o){
   if (busy) return; const orig = Math.random, T = [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round((T[0].lvl + T[1].lvl)/2), tmp = [[], []], E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName;
-  const mineB = top5(st.roster)[0]; let won = 0, desync = false, late = false;
+  const mineB = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]; let won = 0, desync = false, late = false;
   closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed; liveSpd(true); skipBtn.disabled = true;
   try {
     for (let k = 1; k <= EXPN; k++) {
@@ -432,8 +432,10 @@ async function expRun(o){
   } catch (e) { console.warn('expédition interrompue', e); } finally { Math.random = orig; EXP.cur = null; liveSpd(false); }
   speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
   const sh = won*(2 + Math.floor(L/15)); if (sh && mineB) { mineB.sh = (mineB.sh || 0) + sh; save(); }
+  let gift = null; if (won === EXPN && mineB && st.roster.includes(mineB) && lootCanTake(mineB)) { try { const Lg = mineB.lvl || 1, it = gearMake(mineB, Lg, Math.max(2, Math.min(Lg < 6 ? 2 : Lg < 12 ? 3 : 4, gearRoll(Lg)))); const rs = lootStore(mineB, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); save(); } catch (e) { console.warn('cadeau des gardiens', e); } } /* gardiens battus : une pièce d'équipement rare ou mieux, au niveau du cogneur, au coffre */
   const best = st.expBest = Math.max(st.expBest || 0, won); save();
   const msg = desync ? 'Les deux jeux ont divergé (versions ou données différentes) : expédition arrêtée.' : late ? `${esc(nmo)} n’a pas choisi à temps : expédition arrêtée.` : won === EXPN ? 'Les gardiens sont tombés : expédition réussie !' : `Votre duo est tombé à la vague ${won + 1}.`;
-  openOv(`<h2 id="ovt" class="res ${won === EXPN ? 'win' : 'loss'}">🧭 ${won === EXPN ? 'Expédition réussie !' : 'Fin de l’expédition'}</h2><p>Avec <b>${esc(nmo)}</b> : <b>${won}/${EXPN}</b> vagues.</p><p class="small dim">${msg}<br>Record : ${best}/${EXPN} vagues.</p>${sh && mineB ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(mineB.name)}.</p>` : ''}<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="go" id="xpok">Continuer</button></div>`);
+  openOv(`<h2 id="ovt" class="res ${won === EXPN ? 'win' : 'loss'}">🧭 ${won === EXPN ? 'Expédition réussie !' : 'Fin de l’expédition'}</h2><p>Avec <b>${esc(nmo)}</b> : <b>${won}/${EXPN}</b> vagues.</p><p class="small dim">${msg}<br>Record : ${best}/${EXPN} vagues.</p>${sh && mineB ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(mineB.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Butin des gardiens : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> <small class="dim">${GRAR[gQ(gift)].n} · niv. ${gearLv(gift)} · ${gift.__eq ? 'équipée (emplacement libre)' : 'au coffre'}</small></p>` : ''}<div class="row" style="gap:8px;margin-top:10px">${mineB && mineB.sh ? `<button type="button" id="xpfg">⚒️ Forge (${mineB.sh} ✨)</button>` : ''}<button type="button" class="go" id="xpok">Continuer</button></div>`);
   ovc.querySelector('#xpok').addEventListener('click', () => { closeOv(); refresh(); });
+  { const fb = ovc.querySelector('#xpfg'); if (fb) fb.addEventListener('click', () => frgOpen(mineB, () => { closeOv(); refresh(); })); }
 }
