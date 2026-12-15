@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.515', b:'15/12 12:39' };
+const APP_VER = { v:'v1.516', b:'15/12 13:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1077,7 +1077,7 @@ function rulesHtml(){
     ${sec('🌐', 'Classement en ligne', `<ul class="rul2">
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
       <li>🧭 <b>Expédition à deux</b> (en direct, avec un ami qui a le jeu ouvert) : chacun choisit le cogneur qu’il engage ; ils combattent <b>côte à côte</b> contre <b>10 vagues</b>, de plus en plus dures (deux gardiens d’élite à la dernière). Comme les donjons, l’expédition a <b>10 paliers</b> avec un <b>niveau conseillé</b> (5 à 90) ; un palier s’ouvre 5 niveaux avant. Selon la famille de chaque cogneur (armes, sorts, familiers), le duo reçoit un <b>combo de duo</b> pour toute l’expédition (ex. Assaut croisé, Garde du mage). Après chaque vague gagnée, chacun choisit <b>une carte temporaire</b> pour son cogneur, qui ne dure que le temps de l’expédition. Chaque vague gagnée rapporte des <b>éclats de forge ✨</b> au cogneur engagé (plus le palier est haut, plus il y en a) ; battre les gardiens donne en plus une <b>pièce d’équipement rare ou mieux</b>. En direct, les combats passent à la même vitesse (×2) pour les deux joueurs.</li>
-      <li>🧭 <b>Expédition solo</b> (écran Donjons, hors ligne) : mêmes paliers et mêmes vagues, avec deux de tes cogneurs côte à côte, ou un <b>compagnon</b> de ton niveau si tu n’en engages qu’un. Tu choisis la carte temporaire de chacun de tes cogneurs ; le compagnon choisit seul. Coût : <b>2 jetons</b> par cogneur engagé. Récompense : <b>moitié des éclats</b> d’une expédition entre amis, pour chacun de tes cogneurs engagés ; butin des gardiens et record comme à deux.</li>
+      <li>🧭 <b>Expédition solo</b> (écran Donjons, hors ligne) : mêmes paliers, un seul cogneur contre <b>un adversaire par vague</b> (niveau réglé pour une difficulté comparable). Une carte temporaire au choix après chaque vague, pas de combo de duo. Coût : <b>2 jetons</b>. Récompense : <b>moitié des éclats</b> d’une expédition entre amis ; butin du gardien et record comme à deux.</li>
       </ul>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>

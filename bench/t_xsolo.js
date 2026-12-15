@@ -8,8 +8,7 @@ const { chromium } = require('playwright');
   await pg.waitForTimeout(800); console.log(await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); return [ovEl.hidden, homeView, !!document.querySelector('#xsgo')]; })); await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector('[data-dk="xsolo"]').scrollIntoView({ block:'center' })); await pg.screenshot({ path:out + '/xs_box_' + W + '.png' });
   for (const run of [0, 1]) {
    await pg.click('#xsgo'); await pg.waitForTimeout(300); if (W === 326 || run === 0) await pg.screenshot({ path:out + `/xs_p1_${W}_${run}.png` });
-   await pg.click('.lpc.on'); await pg.waitForTimeout(300); if (run === 0) await pg.screenshot({ path:out + `/xs_p2_${W}.png` });
-   await pg.click(run === 0 ? '.lpc:not(:has(.cmp))' : '.lpc:has(.cmp)'); await pg.waitForTimeout(300); if (run === 0) await pg.screenshot({ path:out + `/xs_tier_${W}.png` });
+   await pg.click(run === 0 ? '.lpc.on' : '.lpc:not(.on)'); await pg.waitForTimeout(300); if (run === 0) await pg.screenshot({ path:out + `/xs_tier_${W}.png` });
    await pg.click('.xtc[data-xt="3"]'); let shot = 0;
    for (let t = 0; t < 600; t++) { await pg.waitForTimeout(250); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok') }));
     if (s.e) break; if (s.c) { if (!shot++ && run === 0) await pg.screenshot({ path:out + `/xs_card_${W}.png` }); await pg.evaluate(() => document.querySelector('[data-xp]').click()); } else await pg.evaluate(() => { try { skipBtn.click(); } catch (_) {} }); }
