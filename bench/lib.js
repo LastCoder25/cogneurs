@@ -9,7 +9,9 @@ window.__B = (() => {
     if (prof === 'hasard') return pick(c);
     const sc = o => { let s = rnd()*0.5; const k = oCat(o);
       if (prof === 'concentre') { s += isDeep(b, o) ? 3 : 0; if (o.t === 'sk' && !isDeep(b,o) && b.sk.length > 6) s -= 1; }
-      else { if (k === prof) s += 3; if (isDeep(b, o) && k === prof) s += 1; }
+      else { if (k === prof) s += 3; if (isDeep(b, o) && k === prof) s += 1;
+        if (prof === 'armes' && o.t === 'sk' && isWpn(o.id) && !o.rep && handsUsed(b) >= 2) { const ws = weaponsEq(b); const mn = ws.length ? Math.min(...ws.map(w => wq(b, w))) : 0; if ((o.q || 0) <= mn) s -= 4; } // un joueur ne change pas d'arme pour une arme pas plus rare
+        if (prof === 'armes' && o.t === 'sk' && o.rep && isWpn(o.id) && (o.q || 0) <= wq(b, o.rep)) s -= 4; }
       return s; };
     let bi = 0, bs = -1e9; c.forEach((o, i) => { const s = sc(o); if (s > bs) { bs = s; bi = i; } }); return c[bi];
   }
