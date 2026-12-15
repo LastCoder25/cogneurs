@@ -43,9 +43,9 @@ const XSUP = {
   ordre:{ n:'Ordre de bataille', ic:'🚩', r:2, tg:'all', m:[3, 5], d:'Ton équipe concentre ses coups : la moitié de ses attaques visent l’adversaire le plus blessé.' },
 };
 /* heal/grp : soins ; bv : force d'un bonus/malus SUR UNE CIBLE (+40 %) ; sur une équipe de n : bv × (1 + grp·(n − 1)) ÷ n par personne ; bd : durée (tours de la cible) ; bc/bc1 : recharge (équipe / une cible) */
-const XSK = { heal:0.35, hpH:0.55, cdH:2, hpW:0.65, wall:3, cdW:3, cdP:2, pH:0.1, guard:0.5, gW:0.8, link:0.5, mark:0.35, markN:2, elan:0.8, coh:0.07, foc:0.85, grp:0.15, bv:0.4, bd:3, bc:5, bc1:4, cdG:3, gT:0.6, ord:0.5, hot:0.12, hotT:3, hotH:0.75, cdR:3, cdA:5, tnA:2, tnA_in:-0.2, cdTA:5, tn1:3, tn1_out:-0.15, cdT1:5, tnH:0.35, cara:0.85, caraH:1.15 };
+const XSK = { heal:0.35, hpH:0.55, cdH:2, hpW:0.65, wall:3, cdW:3, cdP:2, pH:0.1, guard:0.5, gW:0.8, link:0.5, mark:0.35, markN:2, elan:0.8, coh:0.07, foc:0.85, grp:0.15, bv:0.55, bd:3, bc:5, bc1:4, cdG:3, gT:0.6, ord:0.5, bb:1.6, hot:0.12, hotT:3, hotH:0.75, cdR:3, cdA:5, tnA:2, tnA_in:-0.2, cdTA:5, tn1:3, tn1_out:-0.15, cdT1:5, tnH:0.35, cara:0.85, caraH:1.15 };
 const xsGrp = (b, n) => b*(1 + XSK.grp*(Math.max(1, n || 1) - 1))/Math.max(1, n || 1); // effet de groupe PAR PERSONNE (plus fort sur 1 cible que sur 5)
-const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n))).replace('{s}', p(XSK.bv)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))); }; // texte adapté au mode (taille d'équipe)
+const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; const bm = XSUP[k].b === 'buff' ? XSK.bb : 1; return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n)*bm)).replace('{s}', p(XSK.bv*bm)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))); }; // texte adapté au mode (taille d'équipe)
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
@@ -204,7 +204,7 @@ function simulateMelee(TA, TB){
       if (al) {
         if (!did) for (const k of a.xs) { const v = XSUP[k]; if (!v || !v.fx || a.xcd[k] > 0) continue; const own = v.b === 'buff', P = own ? F.filter(y => y.side === a.side && y.hp > 0) : alive(1 - a.side), pw = y => y.s.str + y.s.mag;
           let tg = v.tg === 1 ? (own ? P.filter(y => y !== a) : P) : P; if (!tg.length) continue; if (v.tg === 1) tg = [tg.reduce((p, q) => pw(q) > pw(p) ? q : p)];
-          if (tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length));
+          if (tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length))*(own ? XSK.bb : 1);
           for (const y of tg) { y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.tg === 1 ? XSK.bc1 : XSK.bc; push({ k:'combo', a:a.i, n:`${v.ic} ${v.n}` }); did = true; break; }
         if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && al.hp < al.max*XSK.hpW) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
       }

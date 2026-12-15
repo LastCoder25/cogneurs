@@ -480,8 +480,8 @@ function xsCardHtml(b, o, j){ const v = XSUP[o.id], R = RAR[v.r], oc = OCAT.sup,
 const expAp = (c, x) => { if (x && x.t === 'xs') { if (XSUP[x.id] && !(c.xs || []).includes(x.id)) c.xs = (c.xs || []).concat(x.id); return; } try { apply(c, x); } catch (e) { console.warn('carte d’expédition', e); } c.wp = {}; c.pending = null; };
 /* ÉQUIPE (16/12) : expédition à 3 ou 5 de TES cogneurs (hors ligne), partis de zéro : 1 carte chacun au départ puis 1 par vague (parmi 3, dont une de soutien/bonus/malus) ; adversaires : autant d'adversaires, k cartes à la vague k + c3/c5, niveau = conseillé × l3/l5 */
 const EXPTM = { st:{ 1:EXP0.st, 2:EXP0.st, 3:1, 5:1 }, cost:1 };
-EXP0.c3 = [-2, -2, -1, -1, -1, -1, -1, -1, -1, -1]; EXP0.l3 = [0.41, 0.46, 0.55, 0.6, 0.74, 0.69, 0.74, 0.86, 0.8, 0.96];
-EXP0.c5 = [0, -1, 0, 0, 0, 0, 0, 0, 0, 0]; EXP0.l5 = [0.45, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.93, 0.87, 0.97]; // réglé au banc (choix au hasard, N=12-16, ±12) : avec soutien ≈ 40-90 %, sans soutien 0-25 % (5 contre 5) / 6-69 % (3 contre 3)
+EXP0.c3 = [-2, -2, -1, -1, -1, -1, -1, -1, -1, -1]; EXP0.l3 = [0.39, 0.47, 0.58, 0.63, 0.84, 0.8, 0.84, 0.91, 0.92, 0.96];
+EXP0.c5 = [0, -1, 0, 0, 0, 0, 0, 0, 0, 0]; EXP0.l5 = [0.4, 0.64, 0.68, 0.76, 0.76, 0.86, 0.93, 0.95, 0.94, 0.96]; // réglé au banc (choix au hasard, N=12-16, ±12) : avec soutien ≈ 40-90 %, sans soutien 0-25 % (5 contre 5) / 6-69 % (3 contre 3)
 const expSt = nf => EXPTM.st[nf] || EXP0.st;
 const expNc = (k, xt, nf) => Math.max(0, expSt(nf) + (k - 1) + EXP0.fe + ((xt != null && (EXP0['c' + nf] || EXP0.c2)[xt]) || 0) + (k === EXPN ? EXP0.gk : 0));
 const expFLv = (xt, L, nf) => Math.max(1, Math.round((xt != null && EXPT[xt] ? EXPT[xt]*((EXP0['l' + nf] || EXP0.l2)[xt] || 1) : L)));
