@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.500', b:'15/12 10:21' };
+const APP_VER = { v:'v1.501', b:'15/12 10:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -667,8 +667,8 @@ function skCalc(b, id){ const L = skCalc0(b, id), dv = ttkDiv((b && b.lvl) || 1)
 function skCalc0(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
-  const hitD = w => 3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0);
-  const hitTxt = w => `3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}`;
+  const hl = hitLv(b.lvl || 1), hitD = w => (3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0))*hl;
+  const hitTxt = w => `${hl > 1 ? '(' : ''}3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}${hl > 1 ? `) × ${fr(hl, 1)}` : ''}`;
   const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${fr(SP, 1)} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
   const opts = ws.length ? [...ws] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
@@ -1031,8 +1031,8 @@ function rulesHtml(){
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, puissances, résultat.</li></ul>`)}
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, <b>arme</b>, évolution (sort ou arme), maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
-      <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, plus la magie sort souvent (entre 1 tour sur 4 et 3 sur 4). Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
-      <li><b>Des combats qui durent</b> : plus le niveau des combattants monte, plus <b>tous les dégâts sont divisés</b> (÷ 1 jusqu’au niveau 10, ÷ ${fr(ttkDiv(50), 1)} au niveau 50, ÷ ${fr(ttkDiv(90), 1)} au niveau 90) : un combat se joue en 4 à 5 coups à tous les niveaux. Une arme ou un sort plus fort garde tout son avantage, et les fiches affichent les dégâts réels.</li>
+      <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, et plus tu as <b>investi dans tes sorts</b> (cartes, niveaux, évolutions, maîtrises) plutôt que dans tes armes et techniques, plus la magie sort souvent (de 1 tour sur 10 à 9 sur 10). Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
+      <li><b>Des combats qui durent</b> : plus le niveau des combattants monte, plus <b>tous les dégâts sont divisés</b> (÷ 1 jusqu’au niveau 10, ÷ ${fr(ttkDiv(50), 1)} au niveau 50, ÷ ${fr(ttkDiv(90), 1)} au niveau 90) : un combat se joue en 4 à 6 coups à tous les niveaux. Le <b>coup d’arme</b> grandit avec ton niveau (×${fr(hitLv(50), 1)} au niveau 50, ×${fr(hitLv(90), 1)} au niveau 90), pour rester à la hauteur des sorts. Une arme ou un sort plus fort garde tout son avantage, et les fiches affichent les dégâts réels.</li>
       <li>Les <b>techniques d’arme</b> ont leur propre rythme, indépendant des sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (seulement lors d’un tour martial). Une technique « une fois par combat » ne sert qu’une fois.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>
       <li><b>La rareté suit ton niveau</b> : les communes disparaissent vers le niveau 50, les cartes rares dominent ensuite. La rareté <b>renforce</b> la carte : sorts, boosters et passifs gagnent de ×0,85 (commune) à ×1,7 (légendaire).</li>

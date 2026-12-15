@@ -226,14 +226,19 @@ const specB = (f, t) => { if (!SPEC.on || !f || !f.sk) return 0; const p = specP
 /* 16/12 : Coup d'avance et Phénix pesaient +8 à +19 pts de victoires (niv. 50-90) contre ≤ +8 pour les autres cartes : le premier tour du porteur de Coup d'avance fait PREM.k de ses dégâts ; Phénix renaît avec moins de vie (UPG). */
 const PREM = { k:1 }; // mesuré avec TTK : 0,6 rendait la carte négative (−8 à +4 pts) ; 1 = +2 à +10, dans la norme
 /* DURÉE DES COMBATS (16/12) : les dégâts grandissaient bien plus vite que les PV (coup médian contre PV : 4-5 coups pour tuer au niv. 10, 0,6 à 1,2 au niv. 90 : combats joués en un coup, d'où la domination de « agir en premier » et « deuxième vie »). Tous les dégâts d'un combat sont divisés par ttkDiv(niveau moyen des combattants) : 1 jusqu'au niv. 10, puis courbe en carré. TTK.on = false rétablit l'ancien calcul. */
-const TTK = { on:true, a:3.4, L0:10, L1:80 };
+/* COUP D'ARME QUI SUIT LE NIVEAU (16/12) : mesuré, une action magique faisait 3 à 7 fois un coup d'arme (profil hasard, niv. 30 → 90 ; jusqu'à ×50 pour un mage) : les sorts grandissent avec la Magie et le niveau (SPLV), le coup d'arme presque pas. Le coup (Force + arme) est multiplié par hitLv(niveau du cogneur). */
+const WHL = { on:true, k:0.05, L0:10 };
+const hitLv = L => WHL.on ? 1 + WHL.k*Math.max(0, (L || 1) - WHL.L0) : 1;
+const TTK = { on:true, a:7, L0:10, L1:80 }; // a 3,4 → 7 avec hitLv (coups d'arme plus forts) : ≈ 4,5 à 6 coups pour tuer à tous les niveaux
 const ttkDiv = L => TTK.on ? 1 + TTK.a*Math.pow(Math.max(0, ((L || 1) - TTK.L0)/TTK.L1), 2) : 1;
-const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2 };
+const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2, iv:0.3, dw:0.5, lo2:0.1, hi2:0.9 };
 const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [3, 0.6] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
+/* INVESTISSEMENT (16/12) : la branche magie sort plus souvent quand le cogneur a investi dans ses sorts plutôt que dans ses armes/techniques (points de spécialisation avec profondeur : cartes, niveaux, raretés, rangs, évolutions) ; x = (sorts − armes)/(sorts + armes), de −1 à +1 ; chance décalée de TURN.iv·x, bornée [TURN.lo2, TURN.hi2]. Calculée une fois par combat. */
+function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = SPEC.dw; SPEC.dw = TURN.dw; let p; try { p = specPts(a.f); } finally { SPEC.dw = dw; } const t = p.s + p.w; if (t < 1) return pm; const x = (p.s - p.w)/t; return Math.min(TURN.hi2, Math.max(TURN.lo2, pm + TURN.iv*x)); }
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
 function turnPick(a, acts, U){
   const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s));
-  const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f)));
+  const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f)))));
   if (sp.length && rnd() < pm) {
     const sw = spw(a), w = sp.map(s => { const c = spCoef(s); return Math.pow(Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)), TURN.pw); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
     const s = sp[j]; (a.scd ||= {})[s] = 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;

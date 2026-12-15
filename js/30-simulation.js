@@ -131,7 +131,7 @@ function simulate(A, B){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => 3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0);
+  const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null, k2 = o.w2 && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal (pas les techniques ni les ultimes) frappe W2K fois plus fort
