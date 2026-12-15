@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.506', b:'15/12 10:56' };
+const APP_VER = { v:'v1.507', b:'15/12 11:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1075,6 +1075,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🌐', 'Classement en ligne', `<ul class="rul2">
       <li>🌐 <b>Classement en ligne</b> (bouton 🌐 en haut) : choisis un <b>pseudo</b> la première fois pour rejoindre le classement. Tu peux ensuite défier n’importe quel joueur (un contre un, 5 contre 5 enchaînés, mêlée) et retrouver ton historique. Combat amical : ni XP, ni jeton.</li>
+      <li>🧭 <b>Expédition à deux</b> (en direct, avec un ami qui a le jeu ouvert) : vos meilleurs cogneurs combattent <b>côte à côte</b> contre <b>10 vagues</b>, de plus en plus dures (deux gardiens d’élite à la dernière). Après chaque vague gagnée, chacun choisit <b>une carte temporaire</b> pour son cogneur, qui ne dure que le temps de l’expédition. Chaque vague gagnée rapporte des <b>éclats de forge ✨</b> au cogneur qui y était.</li>
       </ul>`)}
     ${sec('🏛️', 'Réincarnation', `<ul class="rul2">
       <li>Perdre ne fait <b>jamais</b> disparaître un cogneur.</li>
