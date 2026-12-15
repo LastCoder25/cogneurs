@@ -223,6 +223,11 @@ function specPts(f){ const p = { w:0, s:0, p:0 }; for (const id of f.sk) { const
 const specB = (f, t) => { if (!SPEC.on || !f || !f.sk) return 0; const p = specPts(f), tot = p.w + p.s + p.p; if (tot < 2) return 0; const lv = Math.min(1, (f.lvl || 1)/SPEC.L);
   return lv*(Math.min(SPEC.cap, SPEC.r*Math.max(0, p[t] - SPEC.n0)) + SPEC.k*Math.max(0, (p[t]/tot - SPEC.t)/(1 - SPEC.t))); };
 /* TOUR EN DEUX BRANCHES (15/12) : au début du tour, tirage Magie / Martial (chance de magie = Magie ÷ (Magie + Force), bornée ; 50 % pour les races dont les sorts suivent la Force). Magie : UN sort prêt, tiré au prorata de (puissance)^pw, À LA PLACE du coup d'arme ; il passe en recharge (TURN.rest tours de repos, +1 pour une évolution / fusion). Martial : technique ou compétence d'arme, sinon coup d'arme normal. Un petit sort lancé = un coup d'arme perdu. */
+/* 16/12 : Coup d'avance et Phénix pesaient +8 à +19 pts de victoires (niv. 50-90) contre ≤ +8 pour les autres cartes : le premier tour du porteur de Coup d'avance fait PREM.k de ses dégâts ; Phénix renaît avec moins de vie (UPG). */
+const PREM = { k:1 }; // mesuré avec TTK : 0,6 rendait la carte négative (−8 à +4 pts) ; 1 = +2 à +10, dans la norme
+/* DURÉE DES COMBATS (16/12) : les dégâts grandissaient bien plus vite que les PV (coup médian contre PV : 4-5 coups pour tuer au niv. 10, 0,6 à 1,2 au niv. 90 : combats joués en un coup, d'où la domination de « agir en premier » et « deuxième vie »). Tous les dégâts d'un combat sont divisés par ttkDiv(niveau moyen des combattants) : 1 jusqu'au niv. 10, puis courbe en carré. TTK.on = false rétablit l'ancien calcul. */
+const TTK = { on:true, a:3.4, L0:10, L1:80 };
+const ttkDiv = L => TTK.on ? 1 + TTK.a*Math.pow(Math.max(0, ((L || 1) - TTK.L0)/TTK.L1), 2) : 1;
 const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2 };
 const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [3, 0.6] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };

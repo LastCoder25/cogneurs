@@ -39,7 +39,8 @@ function simulateMelee(TA, TB){
   const addCh = (x, v) => { if (x.ul && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
-  const hurt = (d,v) => { if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
+  const DV = ttkDiv(TA.concat(TB).reduce((x, f) => x + ((f && f.lvl) || 1), 0)/Math.max(1, TA.length + TB.length));
+  const hurt = (d,v) => { v /= DV; if (d.wall > 0) v *= 0.6; v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
   const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
@@ -72,7 +73,7 @@ function simulateMelee(TA, TB){
   };
   const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); return m; };
+  const mul = (a,d) => { let m = (a.nt === 1 && a.f && a.f.sk && a.f.sk.includes('premier') ? PREM.k : 1)*a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -145,7 +146,7 @@ function simulateMelee(TA, TB){
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; if (over()) break; if (a.hp <= 0) continue; } }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
     const d = target(a); if (!d) break;
-    wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
+    a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(acts);
     const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
     const tm0 = !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
