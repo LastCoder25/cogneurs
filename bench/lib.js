@@ -20,7 +20,7 @@ window.__B = (() => {
     for (const id of b.sk) { if (!SK[id] || !hasPot(id)) continue; const u = potU(b, id); if (u == null) continue; if (rnd() < (window.__DEVP ?? 0.35)) { const s = stepNext(blkN(u), lvOf(b, id), maxLv(id)); if (s) { b.wp[id] = s.bk; b.lv = b.lv || {}; b.lv[id] = s.L; } } }
   }
   function player(L, prof){
-    if (window.__CHE != null) { st.ren = 1e9; st.dom = Object.assign({}, st.dom, { che:window.__CHE }); } const sx = rnd() < 0.5 ? 'f' : 'm'; const b = newFighter('Test', sx, undefined, 'humain'); st.roster.push(b);
+    if (window.__CHE != null) { st.ren = 1e9; st.dom = Object.assign({}, st.dom, { che:window.__CHE }); } const sx = rnd() < 0.5 ? 'f' : 'm'; const b = newFighter('Test', sx, undefined, window.__RACE || 'humain'); st.roster.push(b);
     try { for (let l = 2; l <= L; l++) { b.lvl = l; lvGrow(b, l - 1); develop(b); const c = levelChoices(b, 3); if (c && c.length) { const o = choose(b, c, prof); apply(b, o); if (o.t === 'sk' && isPet(o.id) && petsOf(b).length > petCap(b)) petStash(b, o.id); } }
       rivalGear(b); } finally { st.roster.splice(st.roster.indexOf(b), 1); }
     return b;
