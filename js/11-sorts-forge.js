@@ -211,7 +211,7 @@ const gMulE = f => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q &
 const bstSc = f => 1 + Math.max(0, (f.lvl || 0) - 30)/60; // les passifs de donjon gagnent 1/60 par niveau au-delà de 30 (×2 au niveau 90)
 const SPLP = { td:0.07, mg:0.045, mn:3, mk:2.2, pw:3, hi:3 }; /* td : dégradation temporelle (part des PV max perdue par tour figé) ; mg/mn : flaque de magma du Météore (part des PV max, tours) ; mk : coefficient de magie du Météore ; pw : tours de bouclier de la Potion */
 const spHi = (a, id) => !!a.f && sqOf(a.f, id) >= SPLP.hi; /* renforts (dégradation du Temps, magma du Météore, bouclier de la Potion) : seulement aux hautes raretés (épique et plus) */
-const ECLP = { a:17, k:3.2 }; /* Éclair : base et coefficient de magie (recalés 14/12) */
+const GIVP = { a:3, k:0.6 }; const ECLP = { a:17, k:3.2 }; /* Éclair : base et coefficient de magie (recalés 14/12) */
 const ULTP = { tst:0.45, tn:5, tk:0.3, sk:0.9, fd:6, fm:0.6 }; /* 14/12 : ultimes « frappe » remis à niveau (étourdissement du titan, 5 coups de tempête, coup de sang plus fort, fureur plus longue) */
 const FUSP = { s:0.25 }; /* 14/12 : chaque fusion de sorts en place donne aussi un bonus permanent aux dégâts de TOUS les sorts (elle coûte deux sorts au maximum et un tour d'incantation) */
 const nFus = f => f.fus ? Object.keys(f.fus).filter(k => f.sk.includes(k)).length : 0;
@@ -232,7 +232,7 @@ const hitLv = L => WHL.on ? 1 + WHL.k*Math.max(0, (L || 1) - WHL.L0) : 1;
 const TTK = { on:true, b:1, t:[[1, 1.5], [5, 1.5], [10, 3], [20, 4.2], [30, 6.5], [40, 6.8], [50, 8.3], [70, 14], [90, 17], [150, 24]] }; // 15/12 (v1.503) : diviseur de tous les dégâts selon le niveau moyen des combattants, en table (mesuré : ≈ 5 actions du joueur par combat ; avant, avec hitLv, 1 à 2 actions)
 const ttkDiv = L => { if (!TTK.on) return 1; const T = TTK.t; L = L || 1; if (L <= T[0][0]) return TTK.b*T[0][1]; for (let i = 1; i < T.length; i++) if (L <= T[i][0]) { const [x0, y0] = T[i - 1], [x1, y1] = T[i]; return TTK.b*(y0 + (y1 - y0)*(L - x0)/(x1 - x0)); } return TTK.b*T.at(-1)[1]; };
 const TURN = { on:true, lo:0.25, hi:0.75, pw:2, rest:1, restE:2, iv:0.3, dw:0.5, lo2:0.1, hi2:0.9 };
-const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [3, 0.6] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
+const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [GIVP.a, GIVP.k] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
 /* INVESTISSEMENT (16/12) : la branche magie sort plus souvent quand le cogneur a investi dans ses sorts plutôt que dans ses armes/techniques (points de spécialisation avec profondeur : cartes, niveaux, raretés, rangs, évolutions) ; x = (sorts − armes)/(sorts + armes), de −1 à +1 ; chance décalée de TURN.iv·x, bornée [TURN.lo2, TURN.hi2]. Calculée une fois par combat. */
 function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = SPEC.dw; SPEC.dw = TURN.dw; let p; try { p = specPts(a.f); } finally { SPEC.dw = dw; } const t = p.s + p.w; if (t < 1) return pm; const x = (p.s - p.w)/t; return Math.min(TURN.hi2, Math.max(TURN.lo2, pm + TURN.iv*x)); }
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
