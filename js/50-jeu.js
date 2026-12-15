@@ -350,6 +350,7 @@ function evMigrate(b){
 function prep(b){
   if (isArc(b) && !b.sk.includes('e_orbe')) b.sk.unshift('e_orbe');
   if (b.noRg != null && !Number.isFinite(b.noRg)) b.noRg = 0;
+  if (b.noRg) { if (b.noRg > Date.now() && b.fights < maxF(b)) b.ft = Date.now() - (b.ftp || 0); b.noRg = 0; b.ftp = 0; } // 16/12 : gel des jetons de l'Abîme supprimé : les gels en cours sont levés (la minuterie reprend où elle était)
   b.mag ??= eff(b).str; b.fights ??= maxF(b); b.streak ??= 0; b.best ??= b.lvl; b.pending ??= null; b.bonus ??= ''; b.heir ??= null; b.lvq ??= 0;
   if (b.pending && (!Array.isArray(b.pending) || !b.pending.length)) b.pending = null; /* QA-2 : une liste vide bloquait le cogneur à vie */
   if (Array.isArray(b.pending)) for (const o of b.pending) if (o && o.t === 'sk' && typeof SQS !== 'undefined' && SK[o.id] && SQS.has(o.id) && o.q != null && o.q < rarOf(o.id)) o.q = rarOf(o.id); /* offres déjà tirées avant v1.478 : jamais sous la rareté de la carte */

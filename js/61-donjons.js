@@ -181,12 +181,12 @@ async function playDungeon(dk){
   if (won) xp = Math.max(xp, b.lvl >= 20 ? 3 : 2); /* jamais moins qu'une victoire de combat à niveau égal */ xp = Math.round(xp); if (!won) xp = Math.round(xp*0.5);
   if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (won) { b.dunP = Object.assign({}, b.dunP); b.dunP[dk.k] = Math.max(b.dunP[dk.k] || 0, L); if (L >= 5) stat('dun5'); unlock('donjon'); checkAchX(); }
-  else if (dk.ult) dunPenalty(b); // seul l'abîme des ultimes gèle les jetons après une défaite
+  // 16/12 : plus de gel des jetons après une défaite (Abîme des ultimes compris) : seule la clé est perdue
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
   { const rooms = foes.map((f, q) => ({ n:f.name, lvl:f.lvl, boss:q === n - 1, st:q < k ? 'win' : q === k && !won ? 'loss' : 'todo' })), chips = [];
     if (won) { if (xp) chips.push(`✨ +${xp} XP`); chips.push(`⚡ Gardien ${dunPowV(dk, b, L)}`); chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
-    else { chips.push('🔑 Clé perdue'); if (dk.ult) chips.push('⏳ Pas de jeton pendant 6 h'); if (xp) chips.push(`✨ +${xp} XP`); }
+    else { chips.push('🔑 Clé perdue'); if (xp) chips.push(`✨ +${xp} XP`); }
     let got = null;
     if (won) { b.dunRe = Object.assign({}, b.dunRe); b.dunRe[dk.k] = L; save(); const o = await dunChest(b, dk, L); b.dunRe = Object.assign({}, b.dunRe); delete b.dunRe[dk.k]; save(); got = o ? cardInfo(o).n : null; chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }
     if (dunChain) { const lt = TOURLOOT; TOURLOOT = []; dunChain.res.push({ who:b.name, dk, L, won, card:got, loot:lt }); hint.textContent = `${dk.i} ${dk.n} : ${b.name} ${won ? 'réussit' : 'échoue'} (niv. ${L})`; idle(); refresh(); return; }
@@ -196,7 +196,7 @@ async function playDungeon(dk){
 // XP d'un donjon : par salle gagnée, xpBase(niveau de l'adversaire) × DUNXC (gardien ×2) ; plancher de 1 par salle sous le niveau 15
 const DUNXC = 0.02, dunXpRoom = (b, f, boss) => Math.max((b.lvl || 1) < 15 ? 1 : 0, xpBase(f.lvl)*DUNXC*(boss ? 2 : 1));
 const DUNPEN = 6*3600e3;
-function dunPenalty(b){
+function dunPenalty(b){ return; // 16/12 : sanction retirée (décision du responsable)
   const now = Date.now(), ms = regenH(b)*3600e3, actif = b.noRg > now;
   if (!actif) b.ftp = b.ft ? Math.min(ms, Math.max(0, now - b.ft)) : 0; // progression de la minuterie, gardée pendant le gel
   b.noRg = Math.max(actif ? b.noRg : 0, now + DUNPEN);
@@ -204,7 +204,7 @@ function dunPenalty(b){
 }
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now); let hid = 0;
-  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue (et, pour l’abîme des ultimes, 6 h sans jeton).</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk)) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : dpTag(dk, x, i, I.L)}</button>${pills}</div>`; }).join('');
@@ -595,7 +595,7 @@ function homeHtml(){
   if (homeView === 'hub') { const b = st.roster[cur];
     return `<h2 id="ovt" style="margin:0">${banEmo()}Accueil${unl('titre') ? `<span class="etit">${esc(ecuTitle())}</span>` : ''}</h2>${hubHtml()}
       ${b ? `<div class="hres"><button type="button" id="hresume">▶ Reprendre avec <b>${esc(b.name)}</b> <span class="dim small">niv. ${b.lvl} · ⚔ ${b.fights}/${maxF(b)}</span></button></div>` : ''}`; }
-  const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : (homeView === 'donjons' || homeView === 'tours' || homeView === 'domaine') ? '<button type="button" id="hback">← Retour</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue (et 6 h sans jeton pour l’abîme des ultimes).">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
+  const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : (homeView === 'donjons' || homeView === 'tours' || homeView === 'domaine') ? '<button type="button" id="hback">← Retour</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue.">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + fh('tours', '🏆', 'Un tournoi par jour : inscris un cogneur du bon niveau.') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Dépense tes <b>points de Domaine</b> : les bonus valent pour <b>tous</b> tes cogneurs.') + domHtml();
   if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b> : plus le niveau est haut, meilleure elle est, mais plus c’est risqué. <b>1 clé par jour</b>.') + dunHtml() + expSoloHtml() + towerHtml();
