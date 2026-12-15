@@ -308,14 +308,14 @@ const liveBarOff = () => { const el = document.getElementById('livebar'); if (el
 const LIVEV = { s:2 }; let LIVEX = false;
 function liveSpd(on){ LIVEX = !!on; if (on) { baseSpeed = LIVEV.s; speed = LIVEV.s; skipNow = false; spdBtn.textContent = '×' + LIVEV.s; spdBtn.classList.add('lk'); spdBtn.setAttribute('aria-label', `Vitesse des combats ×${LIVEV.s}, imposée en direct`); skipBtn.classList.add('lk'); } else applySpd(); }
 // 15/12 : choix du cogneur engagé (duel 1 contre 1, expédition) ; le plus fort est proposé en premier
-function livePick(mode, title, sub, cb, onCancel){
-  const T = st.roster.filter(b => b && !b.inDun).sort((a, b) => b.lvl - a.lvl || (b.w || 0) - (a.w || 0)); if (T.length < 2) return cb(T[0]);
-  const best = top5(st.roster)[0], [ic] = FMODE[mode] || ['📡'];
+function livePick(mode, title, sub, cb, onCancel, op = {}){
+  const T = (op.pool || st.roster.filter(b => b && !b.inDun)).slice().sort((a, b) => (a.cmp ? 1 : 0) - (b.cmp ? 1 : 0) || b.lvl - a.lvl || (b.w || 0) - (a.w || 0)); if (T.length < 2 && !op.pool) return cb(T[0]);
+  const t5 = top5(st.roster)[0], best = op.star === false ? null : T.includes(t5) ? t5 : T[0], [ic] = op.ic ? [op.ic] : FMODE[mode] || ['📡'];
   openOv(`<div class="lpick"><h2 id="ovt" class="lbh"><span aria-hidden="true">${ic}</span> ${esc(title)}</h2><p class="lbsub small dim">${sub}</p>
-    <div class="lpgrid">${T.map((b, i) => `<button type="button" class="lpc${b === best ? ' on' : ''}" data-lp="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}${b === best ? ', ton plus fort' : ''}">${b === best ? '<span class="lptag">★ Le plus fort</span>' : ''}<canvas class="lpcv" width="96" height="108" aria-hidden="true"></canvas><b>${esc(b.name)}</b><small>${(RACES[b.race] || RACES.humain).i} niv. ${b.lvl}</small></button>`).join('')}</div>
+    <div class="lpgrid">${T.map((b, i) => `<button type="button" class="lpc${b === best ? ' on' : ''}" data-lp="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}${b === best ? ', ton plus fort' : ''}">${b === best ? '<span class="lptag">★ Le plus fort</span>' : b.cmp ? '<span class="lptag cmp">🤝 Compagnon</span>' : ''}<canvas class="lpcv" width="96" height="108" aria-hidden="true"></canvas><b>${esc(b.name)}</b><small>${(RACES[b.race] || RACES.humain).i} niv. ${b.lvl}${op.sub ? ' · ' + op.sub(b) : ''}</small></button>`).join('')}</div>
     <div class="row lbbt"><button type="button" id="lpx">Annuler</button></div></div>`, { esc:() => onCancel && onCancel() });
   ovc.querySelectorAll('.lpc').forEach(bt => { try { portrait(bt.querySelector('.lpcv'), T[+bt.dataset.lp], 0.5); } catch (_) {} bt.addEventListener('click', () => cb(T[+bt.dataset.lp])); });
-  ovc.querySelector('#lpx').addEventListener('click', () => onCancel && onCancel()); (ovc.querySelector('.lpc.on') || ovc.querySelector('.lpc')).focus();
+  ovc.querySelector('#lpx').addEventListener('click', () => onCancel && onCancel()); (ovc.querySelector('.lpc.on') || ovc.querySelector('.lpc')).focus(); if (op.pool && !best) ovc.querySelector('.lpc').classList.add('on');
 }
 function liveLobby(o){ // o : { mode, me (cogneur), mn (nom de l'ami), mate (cogneur de l'ami, facultatif), st:'wait'|'join', secs, onCancel }
   const coop = o.mode === 'exp', [ic] = FMODE[o.mode] || ['📡'], one = (b, nm, who, k) => `<div class="lbc ${k}">${k === 'mate' ? '<span class="lbspin" aria-hidden="true"></span><span class="lbok" aria-hidden="true">✓</span>' : ''}<canvas class="lbcv" width="132" height="150" aria-hidden="true"></canvas><b class="lbn">${esc(b ? b.name : nm)}</b><small class="lbw">${b ? 'niv. ' + b.lvl + ' · ' : ''}${esc(who)}</small>${k === 'mate' ? '<span class="lbt" aria-hidden="true"></span>' : ''}</div>`;
@@ -337,9 +337,9 @@ function liveLobby(o){ // o : { mode, me (cogneur), mn (nom de l'ami), mate (cog
 const LBGO = 1300; // temps pendant lequel « X est là ! » s'affiche avant le lancement
 function expTierPick(b, F, cb, onCancel){
   const R = st.expR || {}, sel = EXPT.reduce((a, lv, i) => lv <= (b.lvl || 1) ? i : a, 0); // présélection : le palier « à ta mesure » le plus haut
-  openOv(`<div class="xtp"><h2 id="ovt" class="lbh"><span aria-hidden="true">🧭</span> Choisis le palier</h2><p class="lbsub small dim">${esc(b.name)} (niv. ${b.lvl}) part avec <b>${esc(F.p)}</b> · adversaires plus forts à chaque vague, gardiens à la 10ᵉ</p>
+  openOv(`<div class="xtp"><h2 id="ovt" class="lbh"><span aria-hidden="true">🧭</span> Choisis le palier</h2><p class="lbsub small dim">${esc(b.name)} (niv. ${b.lvl}) part avec <b>${esc(F.p)}</b>${F.solo ? ' · 2 jetons par cogneur' : ''} · adversaires plus forts à chaque vague, gardiens à la 10ᵉ</p>
     <div class="xtl">${EXPT.map((lv, i) => { const ok = expTOk(i, b), w = R[i] || 0, gap = (b.lvl || 1) - lv, tag = !ok ? `🔒 niv. ${lv - 5}` : gap >= 10 ? 'Facile' : gap >= 0 ? 'À ta mesure' : 'Difficile';
-      return `<button type="button" class="xtc${i === sel ? ' on' : ''}${w >= EXPN ? ' done' : ''}" data-xt="${i}"${ok ? '' : ' disabled'} aria-label="Palier ${i + 1}, niveau conseillé ${lv}${ok ? '' : ', verrouillé'}"><span class="xtn">${i + 1}</span><span class="xtt"><b>Palier ${i + 1}</b><small>Conseillé : niv. ${lv} · ✨ ${2 + Math.floor(lv/15)} / vague</small>${w ? `<span class="xtb" aria-hidden="true"><i style="width:${Math.round(w/EXPN*100)}%"></i></span><small>Record ${w}/${EXPN}</small>` : ''}</span><span class="xtg ${!ok ? 'lk' : gap >= 10 ? 'ez' : gap >= 0 ? 'ok' : 'hd'}">${w >= EXPN ? '✓ ' : ''}${tag}</span></button>`; }).join('')}</div>
+      return `<button type="button" class="xtc${i === sel ? ' on' : ''}${w >= EXPN ? ' done' : ''}" data-xt="${i}"${ok ? '' : ' disabled'} aria-label="Palier ${i + 1}, niveau conseillé ${lv}${ok ? '' : ', verrouillé'}"><span class="xtn">${i + 1}</span><span class="xtt"><b>Palier ${i + 1}</b><small>Conseillé : niv. ${lv} · ✨ ${F.solo ? Math.ceil((2 + Math.floor(lv/15))*EXPS.sh) : 2 + Math.floor(lv/15)} / vague</small>${w ? `<span class="xtb" aria-hidden="true"><i style="width:${Math.round(w/EXPN*100)}%"></i></span><small>Record ${w}/${EXPN}</small>` : ''}</span><span class="xtg ${!ok ? 'lk' : gap >= 10 ? 'ez' : gap >= 0 ? 'ok' : 'hd'}">${w >= EXPN ? '✓ ' : ''}${tag}</span></button>`; }).join('')}</div>
     <div class="row lbbt"><button type="button" id="xtx">Annuler</button></div></div>`, { esc:() => onCancel && onCancel() });
   ovc.querySelectorAll('[data-xt]').forEach(bt => bt.addEventListener('click', () => cb(+bt.dataset.xt))); ovc.querySelector('#xtx').addEventListener('click', () => onCancel && onCancel());
   const on = ovc.querySelector('.xtc.on'); if (on) { const l = ovc.querySelector('.xtl'); l.scrollTop = Math.max(0, on.offsetTop - l.offsetTop - l.clientHeight/2 + on.offsetHeight/2); on.focus({ preventScroll:true }); }
@@ -428,17 +428,19 @@ function expWait(E, k, nmo){
     const iv = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(iv); E.wake = null; res({ c:0, sig:null, late:true }); } }, 1000);
     E.wake = v => { clearInterval(iv); E.wake = null; res(v); }; });
 }
-function expChoose(k, offs, me, nmo, cb){
+function expChoose(k, offs, me, nmo, cb, note){
   return new Promise(res => {
     const card = (id, j) => `<button type="button" class="fmo xpc" style="--ac:${esc(SK[id].c || '#3a9d6b')}" data-xp="${j}"><span class="fmi" aria-hidden="true">${ICO[id] || '✨'}</span><span class="fmt"><b>${esc(SK[id].n)}</b><small>${esc(SK[id].d || '')}</small></span><span class="frg" aria-hidden="true">›</span></button>`;
-    openOv(`<h2 id="ovt">🧭 Vague ${k}/${EXPN} gagnée !</h2><p class="small dim" style="margin:0 0 8px">Choisis une carte pour <b>${esc(me.name)}</b> : elle ne dure que le temps de l’expédition. ${esc(nmo)} choisit la sienne en même temps.</p>${cb ? `<p class="xcb"><span aria-hidden="true">${cb.ic}</span><span><b>Combo de duo : ${esc(cb.n)}</b><small>${esc(cb.d)}</small></span></p>` : ''}<div class="fmos">${offs.map(card).join('')}</div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🧭 Vague ${k}/${EXPN} gagnée !</h2><p class="small dim" style="margin:0 0 8px">Choisis une carte pour <b>${esc(me.name)}</b> : elle ne dure que le temps de l’expédition. ${note != null ? note : esc(nmo) + ' choisit la sienne en même temps.'}</p>${cb ? `<p class="xcb"><span aria-hidden="true">${cb.ic}</span><span><b>Combo de duo : ${esc(cb.n)}</b><small>${esc(cb.d)}</small></span></p>` : ''}<div class="fmos">${offs.map(card).join('')}</div>`, { esc:() => {} });
     ovc.querySelectorAll('[data-xp]').forEach(bt => bt.addEventListener('click', () => res(+bt.dataset.xp)));
     const f = ovc.querySelector('[data-xp]'); if (f) f.focus(); });
 }
 async function expRun(o){
   if (busy) return; const orig = Math.random, T = [cleanFoe(o.A[0]), cleanFoe(o.B[0])], L = Math.round((T[0].lvl + T[1].lvl)/2), tmp = [[], []], E = EXP.cur = { id:o.id, picks:{}, wake:null }, nmo = o.pName, cb = EXPC.on ? expCombo(T) : null; if (cb) cb.c.forEach((id, i) => { if (id) tmp[i].push(id); });
   const mineB = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]; let won = 0, desync = false, late = false;
-  closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed; liveSpd(true); skipBtn.disabled = true;
+  const own2 = o.solo && o.pk2 && st.roster.includes(o.pk2) ? o.pk2 : null;
+  if (o.solo) for (const x of [mineB, own2]) if (x) { x.fights = Math.max(0, (x.fights || 0) - EXPS.cost); if (!x.ft) x.ft = Date.now(); save(); }
+  closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed; if (!o.solo) { liveSpd(true); skipBtn.disabled = true; }
   try {
     for (let k = 1; k <= EXPN; k++) {
       const TA = T.map((x, i) => Object.assign({}, x, { sk:x.sk.concat(tmp[i]) })), foes = expFoes(o.sd, k, L, EXPC.base ? T : TA, o.xt);
@@ -446,19 +448,44 @@ async function expRun(o){
       if (k === 1 && cb) try { banner(`${cb.ic} ${cb.n}`, '#2f9e6b'); } catch (_) {} closeOv(); hint.textContent = `🧭 Expédition${o.xt != null ? ' · palier ' + (o.xt + 1) : ''} · vague ${k}/${EXPN}${k === EXPN ? ' (gardiens)' : ''}`; await meleeFight(TA, foes, evs, ['Votre duo', `Vague ${k}`]); crowd = null; idle();
       if (evs.at(-1).win !== 0) break; won = k; if (k === EXPN) break;
       const offs = [0, 1].map(i => expOffers(o.sd, k, i, TA[i])), sig = expSig(evs);
+      if (o.solo) { // solo : tu choisis pour tes cogneurs ; le compagnon d'armes prend sa 1re offre
+        const c0 = await expChoose(k, offs[0], T[0], nmo, cb, own2 ? `Puis celle de <b>${esc(T[1].name)}</b>.` : `${esc(nmo)} choisit la sienne seul.`);
+        const c1 = own2 && offs[1].length ? await expChoose(k, offs[1], T[1], nmo, cb, `<b>${esc(T[0].name)}</b> a pris la sienne.`) : 0;
+        [c0, c1].forEach((c, i) => { const id = offs[i][Math.max(0, Math.min(offs[i].length - 1, c | 0))]; if (id) tmp[i].push(id); }); continue; }
       const c = Math.max(0, Math.min(offs[o.me].length - 1, await expChoose(k, offs[o.me], T[o.me], nmo, cb)));
       liveTell(o.other, 'xpick', { id:o.id, k, c, sig });
       const r = await expWait(E, k, nmo); if (r.late) { late = true; break; } if (r.sig && r.sig !== sig) { desync = true; break; }
       const oc = Math.max(0, Math.min(offs[1 - o.me].length - 1, r.c | 0)), ch = o.me === 0 ? [c, oc] : [oc, c];
       for (const i of [0, 1]) if (offs[i][ch[i]]) tmp[i].push(offs[i][ch[i]]);
     }
-  } catch (e) { console.warn('expédition interrompue', e); } finally { Math.random = orig; EXP.cur = null; liveSpd(false); }
+  } catch (e) { console.warn('expédition interrompue', e); } finally { Math.random = orig; EXP.cur = null; if (!o.solo) liveSpd(false); }
   speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
-  const LR = o.xt != null ? EXPT[o.xt] : L, sh = won*(2 + Math.floor(LR/15)); if (sh && mineB) { mineB.sh = (mineB.sh || 0) + sh; save(); }
+  const LR = o.xt != null ? EXPT[o.xt] : L, sh = Math.ceil(won*(2 + Math.floor(LR/15))*(o.solo ? EXPS.sh : 1)); if (sh) { for (const x of [mineB, own2]) if (x) x.sh = (x.sh || 0) + sh; save(); }
   let gift = null; if (won === EXPN && mineB && st.roster.includes(mineB) && lootCanTake(mineB)) { try { const Lg = Math.min((mineB.lvl || 1) + 2, LR), it = gearMake(mineB, Lg, Math.max(2, Math.min(Lg < 6 ? 2 : Lg < 12 ? 3 : 4, gearRoll(Lg)))); const rs = lootStore(mineB, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); save(); } catch (e) { console.warn('cadeau des gardiens', e); } } /* gardiens battus : une pièce d'équipement rare ou mieux, au niveau du cogneur, au coffre */
-  const best = st.expBest = Math.max(st.expBest || 0, won); if (o.xt != null) { st.expR ||= {}; st.expR[o.xt] = Math.max(st.expR[o.xt] || 0, won); } (st.expH ||= []).unshift({ p:nmo, t:Date.now(), w:won, n:mineB ? mineB.name : '', sh, g:gift ? 1 : 0, xt:o.xt }); st.expH.length = Math.min(st.expH.length, 30); save();
+  const best = st.expBest = Math.max(st.expBest || 0, won); if (o.xt != null) { st.expR ||= {}; st.expR[o.xt] = Math.max(st.expR[o.xt] || 0, won); } (st.expH ||= []).unshift({ p:o.solo ? '' : nmo, so:o.solo ? nmo : undefined, t:Date.now(), w:won, n:mineB ? mineB.name : '', sh, g:gift ? 1 : 0, xt:o.xt }); st.expH.length = Math.min(st.expH.length, 30); save();
   const msg = desync ? 'Les deux jeux ont divergé (versions ou données différentes) : expédition arrêtée.' : late ? `${esc(nmo)} n’a pas choisi à temps : expédition arrêtée.` : won === EXPN ? 'Les gardiens sont tombés : expédition réussie !' : `Votre duo est tombé à la vague ${won + 1}.`;
-  openOv(`<h2 id="ovt" class="res ${won === EXPN ? 'win' : 'loss'}">🧭 ${won === EXPN ? 'Expédition réussie !' : 'Fin de l’expédition'}</h2><p>Avec <b>${esc(nmo)}</b> : <b>${won}/${EXPN}</b> vagues.</p><p class="small dim">${msg}<br>Record : ${best}/${EXPN} vagues.</p>${sh && mineB ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(mineB.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Butin des gardiens : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> <small class="dim">${GRAR[gQ(gift)].n} · niv. ${gearLv(gift)} · ${gift.__eq ? 'équipée (emplacement libre)' : 'au coffre'}</small></p>` : ''}<div class="row" style="gap:8px;margin-top:10px">${mineB && mineB.sh ? `<button type="button" id="xpfg">⚒️ Forge (${mineB.sh} ✨)</button>` : ''}<button type="button" class="go" id="xpok">Continuer</button></div>`);
-  ovc.querySelector('#xpok').addEventListener('click', () => { closeOv(); refresh(); });
+  openOv(`<h2 id="ovt" class="res ${won === EXPN ? 'win' : 'loss'}">🧭 ${won === EXPN ? 'Expédition réussie !' : 'Fin de l’expédition'}</h2><p>${o.solo ? `${esc(T[0].name)} et <b>${esc(nmo)}</b>` : `Avec <b>${esc(nmo)}</b>`} : <b>${won}/${EXPN}</b> vagues${o.xt != null ? ' · palier ' + (o.xt + 1) : ''}.</p><p class="small dim">${msg}<br>Record : ${best}/${EXPN} vagues.</p>${sh && mineB ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(mineB.name)}${own2 ? ' et ' + esc(own2.name) : ''}.${o.solo ? ' <small class="dim">(moitié des éclats d’une expédition avec un ami)</small>' : ''}</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Butin des gardiens : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> <small class="dim">${GRAR[gQ(gift)].n} · niv. ${gearLv(gift)} · ${gift.__eq ? 'équipée (emplacement libre)' : 'au coffre'}</small></p>` : ''}<div class="row" style="gap:8px;margin-top:10px">${mineB && mineB.sh ? `<button type="button" id="xpfg">⚒️ Forge (${mineB.sh} ✨)</button>` : ''}<button type="button" class="go" id="xpok">Continuer</button></div>`);
+  ovc.querySelector('#xpok').addEventListener('click', () => { closeOv(); refresh(); if (o.solo) try { openHome('donjons'); } catch (_) {} });
   { const fb = ovc.querySelector('#xpfg'); if (fb) fb.addEventListener('click', () => frgOpen(mineB, () => { closeOv(); refresh(); })); }
+}
+
+// ---- 15/12 : EXPÉDITION SOLO — mêmes paliers, deux de tes cogneurs côte à côte (ou un compagnon d'armes s'il n'y en a pas d'autre) ; hors ligne ; 2 jetons par cogneur engagé ; éclats ×0,5 (l'expédition entre amis reste plus rentable) ----
+const EXPS = { cost:2, sh:0.5 };
+const expSoloOk = b => !!b && !b.inDun && !b.pending && (b.fights || 0) >= EXPS.cost;
+function expCompanion(b){ const o = Math.random; Math.random = seeded(hash('xcmp:' + b.name + ':' + b.lvl)); try { const r = cleanFoe(makeRival(b.lvl, 'humain')); r.name = 'Compagnon'; r.cmp = true; return r; } finally { Math.random = o; } }
+function expSolo(){
+  if (busy) return; const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, P = st.roster.filter(expSoloOk);
+  if (!P.length) { toast(`L’expédition coûte ${EXPS.cost} jetons au cogneur qui part (et ${EXPS.cost} à celui qui l’accompagne).`); return; }
+  const jt = b => `🎟️ ${b.fights}`;
+  const step2 = a => { const Q = P.filter(b => b !== a).concat([expCompanion(a)]);
+    livePick('exp', 'Qui l’accompagne ?', `<b>${esc(a.name)}</b> part en expédition. Un de tes cogneurs (${EXPS.cost} jetons, il gagne aussi les éclats) ou un compagnon d’armes de son niveau.`, c => step3(a, c), back, { pool:Q, star:false, ic:'🧭', sub:b => b.cmp ? 'gratuit' : jt(b) }); };
+  const step3 = (a, c) => expTierPick(a, { p:c.name, solo:true }, xt => { const sd = fSeed(); expRun({ solo:true, id:'s' + sd, sd, A:[snapOf(a)], B:[c.cmp ? c : snapOf(c)], me:0, pName:c.name, pk:a, pk2:c.cmp ? null : c, xt }); }, () => step2(a));
+  if (P.length < 2) return step2(P[0]);
+  livePick('exp', 'Expédition solo', `Qui mène l’expédition ? (${EXPS.cost} jetons)`, step2, back, { pool:P, ic:'🧭', sub:jt });
+}
+function expSoloHtml(){
+  const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN).map(Number), done = top.length ? Math.max(...top) + 1 : 0, n = st.roster.filter(expSoloOk).length;
+  return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Expédition</b><small>10 vagues à deux · ${EXPT.length} paliers${done ? ' · palier ' + done + ' réussi' : ''}</small></span></summary>
+    <p class="small dim" style="margin:6px 0">Deux de tes cogneurs (ou un compagnon) contre 10 vagues ; une carte temporaire après chaque vague. ✨ Éclats de forge, et une pièce rare si les gardiens tombent. <b>${EXPS.cost} jetons</b> par cogneur · avec un ami en direct : éclats doublés.</p>
+    <button type="button" class="go" id="xsgo"${n ? '' : ' disabled'}>🧭 Partir en expédition</button>${n ? '' : `<p class="small dim" style="margin:6px 0 0">Il faut un cogneur avec ${EXPS.cost} jetons.</p>`}</details>`;
 }

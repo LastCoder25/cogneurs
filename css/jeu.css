@@ -1871,6 +1871,7 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .lpc b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lpc small{color:#cdb79c;font-size:11.5px}
 .lpcv{width:72px;height:81px;display:block}
 .lptag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border-radius:999px;background:#f2b33d;color:#2a1a0c;font:800 10.5px/16px system-ui}
+.lptag.cmp{background:#2f9e6b;color:#fff}
 @media (prefers-reduced-motion:reduce){.lpc{transition:none}.lpc:hover{transform:none}}
 .lpgrid{grid-template-columns:repeat(auto-fit,minmax(96px,118px));justify-content:center}
 /* ⚒️ Forge de l'amitié (15/12) */
