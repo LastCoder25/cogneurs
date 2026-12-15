@@ -1,6 +1,45 @@
 // ================== MISE EN SCÈNE ==================
 const chest = s => s.y - (s.cy ?? 76)*s.k;
 const handOf = s => ({ x:s.x + s.dir*46*s.k, y:s.y - 92*s.k });
+/* 16/12 : animations des cartes d'expédition (attaques de zone / ciblées, bonus et malus sur chaque cible) */
+const XSCOL = { pluie:'#ffb347', traque:'#ffd36b', nova:'#8fdcff', neant:'#c58bff', provoc:'#ff6b6b', defi:'#ff8a5c' };
+const XSLB = { out:['⚔️', 'dégâts'], in:['🛡️', 'défense'], spd:['💨', 'vitesse'] };
+async function xsPlay(e){
+  const C = crowd, A = C[e.a], v = XSUP[e.id] || {}, atk = e.k === 'xatk', foe = atk || v.b === 'malus' || e.id === 'provoc' || e.id === 'defi';
+  const col = XSCOL[e.id] || (foe ? '#ff7a7a' : '#7be08a'), tg = (atk ? e.hits.map(h => h[0]) : e.tg || []).map(i => C[i]).filter(Boolean);
+  if (!A || !tg.length) return;
+  // incantation : nom de la carte au-dessus du lanceur, cercle et étincelles
+  text(A.x, chest(A) - 100*A.k, `${v.ic || ''} ${v.n || ''}`, col, 19, 1300); ring(A.x, chest(A), 80, col, 5, 450); burst(A.x, chest(A), 18, 'spark', 5, 4, { max:500 });
+  A.flash = 0.7; tween(A, { flash:0 }, 320); tween(A, { arm:-2.2 }, 140).then(() => tween(A, { arm:0.35 }, 260)); await wait(280);
+  if (atk) {
+    const dm = new Map(e.hits);
+    if (e.id === 'pluie') { // une volée de flèches tombe du ciel sur CHAQUE adversaire
+      try { sfx('throw'); } catch (_) {} const fl = [];
+      tg.forEach((T, j) => { for (let q = 0; q < 4; q++) { const p = { kind:'arrow', x:T.x + (q - 1.5)*16*T.k, y:chest(T) - 360 - q*40 - j*20, dir:A.dir, ang:Math.PI/2, fx:'spark' }; PROJ.push(p); fl.push(tween(p, { y:chest(T) - 10 + q*6 }, 380 + q*70 + j*40, 'in').then(() => { PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 6, 'dust', 3, 4, { max:300 }); })); } });
+      await Promise.all(fl);
+    } else if (e.id === 'nova') { // onde d'énergie qui part du lanceur et balaie tout le camp adverse
+      try { sfx('bolt'); } catch (_) {} screenFlash('#8fdcff', 0.3); shake(0.4);
+      for (let q = 0; q < 3; q++) ring(A.x, chest(A), 520 + q*90, q ? '#ffffff' : col, 10 - q*3, 650 + q*120);
+      burst(A.x, chest(A), 40, 'elec', 9, 4, { max:700 }); await wait(300);
+      for (const T of tg) { BOLTS.push({ x:T.x, y:chest(T), life:0, max:320 }); burst(T.x, chest(T), 16, 'elec', 5, 4, { max:500 }); }
+    } else { // tir ciblé : flèche (traqueur) ou orbe du néant, du lanceur à la cible, où qu'elle soit
+      const T = tg[0], hd = handOf(A), arrow = e.id === 'traque', p = arrow ? { kind:'arrow', x:hd.x, y:hd.y, dir:A.dir, ang:0, fx:'spark' } : { kind:'shot', st:'orb', c:col, pk:'elec', x:hd.x, y:hd.y, dir:A.dir };
+      try { sfx(arrow ? 'throw' : 'bolt'); } catch (_) {} PROJ.push(p);
+      if (arrow) p.ang = Math.atan2(chest(T) - hd.y, Math.abs(T.x - hd.x) || 1);
+      await tween(p, { x:T.x, y:chest(T) }, Math.min(520, 160 + Math.abs(T.x - hd.x)*0.9), arrow ? 'out' : 'io'); PROJ.splice(PROJ.indexOf(p), 1);
+      if (!arrow) { screenFlash('#c58bff', 0.22); burst(T.x, chest(T), 26, 'smoke', 4, 7, { max:600 }); }
+      ring(T.x, chest(T), 90, col, 6, 420);
+    }
+    for (const T of tg) { const n = dm.get(C.indexOf(T)) || 0; if (n) { impact(T, A.dir, n, false, col); try { sfx('hit'); } catch (_) {} } }
+    await wait(520);
+  } else { // bonus / malus / provocation : effet visible sur chaque cible
+    try { sfx(foe ? 'tox' : 'heal'); } catch (_) {} const lb = XSLB[v.fx], up = (v.sg || 0) > 0;
+    const tag = e.id === 'provoc' || e.id === 'defi' ? `${v.ic} vise ${A.f ? A.f.name : ''}` : lb ? `${lb[0]} ${(v.fx === 'in' ? !up : up) ? '▲' : '▼'} ${lb[1]}` : v.ic || '';
+    if (tg.length > 2) text(A.x, chest(A) - 128*A.k, tag, col, 15, 1200); // plusieurs cibles : l'effet une seule fois, une icône par cible (pas de textes empilés)
+    tg.forEach((T, j) => { ring(T.x, chest(T), 70, col, 5, 520); burst(T.x, chest(T) + 20*T.k, 16, foe ? 'smoke' : 'heal', 3, 5, { up:foe ? 0.2 : 1, max:700 }); text(T.x, chest(T) - (78 + (j % 2)*24)*T.k, tg.length > 2 ? (foe ? '▼' : '▲') + (v.ic || '') : tag, col, tg.length > 2 ? 18 : 15, 1100); T.flash = 0.5; tween(T, { flash:0 }, 300); });
+    await wait(560);
+  }
+}
 function impact(D, dir, dmg, crit, color = '#ffffff'){
   D.flash = 1; tween(D, { flash:0 }, 240);
   const x0 = D.x; D.sq = 0.12; D.lean = -0.5;

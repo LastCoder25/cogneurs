@@ -104,7 +104,9 @@ const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux m
 const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
 const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*mqM(f, w)*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
-const handsOf = id => id === 'bouclier' ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
+const isShield = id => id === 'bouclier' || !!(SK[id] && SK[id].alias === 'bouclier'); // 16/12 : les variantes de bouclier (races, cartes générées) tiennent aussi une main
+const fixHands = b => { if (!b || !Array.isArray(b.sk) || !hasHands(b)) return b; while (handsUsed(b) > 2) { const i = b.sk.findIndex(isShield); if (i < 0) break; b.sk.splice(i, 1); } return b; }; // jamais plus de deux mains (ex. lance à deux mains + bouclier) : le bouclier part
+const handsOf = id => isShield(id) ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 // Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
 // chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
 const W2P = 0.75, W2K = 1.8, DUALK = 0.6, BSHB = { p:0.30, dm:0.18, st:0.12, su:0.3 }; /* coup de bouclier : 30 % des attaques d’un cogneur à bouclier, 18 % des dégâts de l’arme en plus, étourdissement 12 % + 30 % du blocage */
@@ -205,7 +207,8 @@ const rdOf = (b, id) => b && (SQS.has(id) || sEv(id)) ? sqOf(b, id) : rarOf(id);
 /* Rafale : la rareté joue relativement à la rareté d'origine de la carte (elle n'avait aucun effet de rareté avant : rien ne change sans rareté tirée) */
 const rarRel = (f, id) => PQM[Math.min(4, Math.max(0, sqOf(f, id)))]/PQM[Math.min(4, Math.max(0, rarOf(id)))];
 const rarMq = (b, id) => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : WT[id] ? Math.sqrt(PQM[Math.min(4, Math.max(0, sqOf(b, id)))]) : PQM[Math.min(4, Math.max(0, sqOf(b, id)))]; /* techniques d'arme : courbe adoucie (mesuré : ×0,85→×1,7 donnait +14,5 pts niv. 30 contre +7,5 pour une arme) */
-const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id || (SK[k] && SK[k].alias === id)) if (best == null || sqOf(b, k) > sqOf(b, best)) best = k; return rarMq(b, best || id); };
+const DUNXM = 1.2; // 16/12 : un passif du Donjon des compétences est une version EXCLUSIVE du passif : effet ×1,2
+const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id || (SK[k] && SK[k].alias === id)) if (best == null || sqOf(b, k) > sqOf(b, best)) best = k; return rarMq(b, best || id)*(best && SK[best] && SK[best].dun === 'comp' ? DUNXM : 1); };
 /* sx (16/12) : part du bonus de spécialisation des sorts appliquée à TOUS les dégâts du sort (et pas seulement à la Magie) ; pleine jusqu'au niveau sxL0, nulle au niveau sxL1 (la Magie a alors assez grandi) */
 const spSx = b => SPEC.sx*Math.max(0, Math.min(1, (SPEC.sxL1 - ((b && b.lvl) || 1))/(SPEC.sxL1 - SPEC.sxL0)));
 const upv = (b, id) => { const v = UPG[id][lvOf(b, id) - 1], q = b.qevo && b.qevo[id] && QEVO[id] && QEVO[id][b.qevo[id].f], r0 = q ? q.v(v, b.qevo[id].af) : v, r = PASSK[id] ? rarK(r0, PASSK[id], rarMb(b, id)) : r0; const m = b.rk && b.rk[id] && gCat(id) === 's' ? 1 + GRK.s*mqM(b, id)*gCount(b, id, 'a') : 1; return id === 'cri' ? 1 - (1 - r)*m : r*m*((DMGSP.has(id) || sEv(id) || rSp(id)) ? potOf(b, id) : 1)*((DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort')) ? rarMq(b, id)*(SPEC.sx ? 1 + spSx(b)*specB(b, 's') : 1) : 1); }; // le cri est un multiplicateur de dégâts subis : le rang renforce la réduction

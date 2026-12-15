@@ -1943,3 +1943,17 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 @media (max-width:360px){.xcb{flex-direction:column;gap:1px;font-size:11.5px}.xcb i{font-size:17px}}
 .xcb{flex-direction:column;gap:1px;min-height:50px}.xcb span{white-space:nowrap}
 .xcft .xccomp{flex:1 1 100%;text-align:center}.xcft button{flex:1 1 0;min-height:44px}
+/* 16/12 : duo d'expédition — panneau des cartes de chaque joueur (haut gauche de l'arène) */
+.xpan{position:absolute;z-index:4;left:6px;top:6px;max-width:min(62%,330px);display:flex;flex-direction:column;gap:3px;padding:5px 6px;border-radius:12px;background:linear-gradient(180deg,rgba(40,26,14,.88),rgba(20,12,8,.9));border:1px solid rgba(242,179,61,.55);box-shadow:0 2px 10px rgba(0,0,0,.55);color:#fff3d6}
+.xpan.xpov{position:static;max-width:none;margin:0 0 8px;background:rgba(0,0,0,.22)}
+.xprow{display:flex;align-items:center;gap:6px;min-width:0}
+.xpwho{display:flex;align-items:center;gap:4px;flex:0 0 auto;max-width:76px;min-width:0}
+.xpwho i{font-style:normal;flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:color-mix(in srgb,var(--xr,#f2b33d) 30%,#1c120a);border:1.5px solid var(--xr,#f2b33d)}
+.xpwho b{font-size:11px;font-weight:800;color:#ffd36b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpics{display:flex;flex-wrap:wrap;gap:2px;min-width:0}
+.xpi{position:relative;width:26px;height:26px;min-height:0;padding:0;border-radius:8px;font-size:15px;line-height:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,233,184,.25);display:grid;place-items:center;cursor:pointer}
+.xpi::after{content:"";position:absolute;inset:-5px -2px}
+.xpi.on{background:rgba(242,179,61,.35);border-color:var(--gold);box-shadow:0 0 8px rgba(242,179,61,.6)}
+.xptip{margin-top:3px;padding:6px 8px;border-radius:9px;background:rgba(10,6,4,.92);border:1px solid rgba(242,179,61,.5);font-size:12px;line-height:1.35}
+.xptip p{margin:3px 0 0;color:#f1e3c4}
+@media(max-width:420px){.xpan{max-width:72%}.xpi{width:24px;height:24px;font-size:14px}}

@@ -416,7 +416,7 @@ function repair(x){
     if (b.lives != null && !Array.isArray(b.lives)) delete b.lives;
     if (b.gear != null) { if (typeof b.gear !== 'object' || Array.isArray(b.gear)) b.gear = {}; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (!GSLOT[k] || !gearValid(g) || gtype(k) !== g.s) delete b.gear[k]; } }
     if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
-    if (b.rivals) for (const r of b.rivals) r.look = cleanLookCols(r.look, String(r.name || 'x'));
+    if (b.rivals) for (const r of b.rivals) { r.look = cleanLookCols(r.look, String(r.name || 'x')); fixHands(r); } // 16/12 : rivaux déjà tirés avec une arme à deux mains ET un bouclier (variantes non comptées) : le bouclier est retiré
   }
   x.gear = Array.isArray(x.gear) ? x.gear.filter(gearValid) : [];
   const wClean = (a, n) => Array.isArray(a) ? a.filter(w => w && typeof w.id === 'string' && SK[w.id] && (SK[w.id].dmg || sEv(w.id)) && Number.isFinite(+w.q)).map(w => ({ id:w.id, q:clamp(Math.round(w.q), 0, 4), r:0.5, l:Number.isFinite(+w.l) ? clamp(Math.round(+w.l), 1, 999) : undefined, lv:Number.isFinite(+w.lv) ? clamp(Math.round(+w.lv), 1, 10) : undefined, wx:Number.isFinite(+w.wx) ? Math.max(0, Math.round(+w.wx)) : undefined, pu:Number.isFinite(+w.pu) ? clamp(Math.round(+w.pu), 0, 999) : undefined, lk:w.lk ? 1 : undefined, u:w.u || '' })).slice(0, n) : [];

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.533', b:'15/12 21:43' };
+const APP_VER = { v:'v1.534', b:'15/12 21:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -335,6 +335,7 @@ const MOVERS = new Set(['melee','smash','shadow','steal','wt']);
 async function playMelee(e){
   const C = crowd, foeOf = x => C.find(y => y.side !== x.side && !y.ko) || C.find(y => y.side !== x.side);
   let A = null, D = null, e2;
+  if (e.k === 'xatk' || e.k === 'xfx') { logHookM(e); try { await xsPlay(e); } catch (err) { console.warn('animation de soutien', err); } await crowdSync(e.hpa); return; } // cartes d'expédition : attaques et effets sur plusieurs cibles
   if (e.t != null) { const V = C[e.t], O = foeOf(V); fs = V.side ? [O, V] : [V, O]; e2 = { ...e, t:V.side }; }
   else { A = C[e.a]; D = e.d != null ? C[e.d] : foeOf(A); fs = A.side ? [D, A] : [A, D]; e2 = { ...e, a:A.side }; }
   e2.hp = fs.map(x => e.hpa[C.indexOf(x)]);
@@ -450,6 +451,8 @@ function describe(e){
     case 'frozen': return [`${nm(e.t)} est gelé et passe son tour`, 'sp-ice'];
     case 'stunned': return [`${nm(e.t)} est étourdi et passe son tour`, ''];
     case 'petbuff': return [`${esc(SK[e.id].n)} de ${a} lance ${esc(e.n)} : ${esc(e.t)}`, 'sp-combo'];
+    case 'xatk': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} : ${e.hits.map(([i, v]) => `${cn(i)} −${v}`).join(', ')}`, 'sp-combo']; }
+    case 'xfx': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} sur ${e.tg.map(cn).join(', ')}`, 'sp-combo']; }
     case 'combo': return [`${isMajor(e.n) ? 'Combo majeur' : 'Combo'} de ${a} : ${esc(e.n)} !`, 'sp-combo'];
     case 'end': return [`Victoire de ${nm(e.win)}`, 'sp-end'];
   }

@@ -1,3 +1,4 @@
+const DUNGR = ' Double du niv. 30 au niv. 90.'; // passifs de donjon : bstSc (×1 au niv. 30 → ×2 au niv. 90), dit simplement (16/12 : « 1/60 par niveau » n'était pas clair)
 // ---------- Races jouables : chacune a ses propres cartes, sans croisement avec les autres ----------
 // imm : états auxquels la race est insensible ; ok : cartes communes que la race peut tirer (en plus de ses cartes exclusives).
 const RACES = {
@@ -295,6 +296,7 @@ const DUNRC = {
     P:{ A:[['Feu follet', 'cat'], ['Loup de foudre', 'wolf']], D:[['Ondine', 'boar'], ['Golem d’eau', 'bear']], S:[['Sylphe', 'deer'], ['Esprit follet', 'cat']] }, ic:{ A:'🕯️', D:'💧', S:'🍃' }, bw:['mag', 'agi', 'spd'], bc:['hp', 'mag', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1, noFist:1 }
 };
 const DUNPA = [['pierre', 'acro', 'bouclier'], ['contre', 'premier', 'rage'], ['vampire', 'maitre', 'pyro'], ['premier', 'second', 'sang'], ['phenix', 'brise', 'rage']]; // effets de passif par rareté
+const DUNHN = { pierre:'Peau de granit', acro:'Pas de l’ombre', bouclier:'Rempart des profondeurs', contre:'Riposte de l’arène', poings:'Poigne de fer', rage:'Furie des profondeurs', vampire:'Soif des abysses', maitre:'Lame du maître d’armes', pyro:'Cœur de brasier', premier:'Instinct du chasseur', second:'Souffle des catacombes', sang:'Frénésie sanglante', phenix:'Renaissance des cendres', brise:'Fracasse-garde' }; // 16/12 : passifs de donjon humains = noms EXCLUSIFS (avant : le nom du passif ordinaire, la carte semblait la même)
 const DUNPN = { pierre:['Peau', '🛡️'], acro:['Esquive', '👣'], bouclier:['Garde', '🔰'], contre:['Riposte', '🔁'], poings:['Poigne', '👊'], rage:['Fureur', '😠'], vampire:['Soif', '🩸'], maitre:['Maîtrise', '🎯'], pyro:['Flamme', '🔥'], premier:['Initiative', '⚡'], second:['Résilience', '💚'], sang:['Frénésie', '💢'], phenix:['Renaissance', '🕯️'], brise:['Brise-garde', '🏴'] };
 const pcs = v => Math.round(v*100) + ' %';
 function dunGen(){
@@ -315,7 +317,7 @@ function dunGen(){
       // passifs
       for (let i = 0; i < need('comp'); i++) {
         let al = DUNPA[t][(i + (race === 'humain' ? 1 : 0)) % 3]; if (R.noVamp && al === 'vampire') al = 'acro'; if (R.noFist && (al === 'poings' || al === 'maitre')) al = 'premier';
-        const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:race === 'humain' ? SK[al].n : `${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
+        const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:race === 'humain' ? (DUNHN[al] || SK[al].n) : `${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
       }
       // sorts
       for (let i = 0; i < need('sort'); i++) {
@@ -356,8 +358,8 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
         if (bt === 'w' && i === 1) { ef = 'wc'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
           v = +(DUNBV[t]*DUNK[bt]).toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
-          d = i === 0 ? `Ses animaux ont +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Ses animaux ont +${pcs(v*1.6)} de dégâts.` : `Ses animaux ont +${pcs(v*1.6)} de PV.`; d += ' Grandit de 1/60 par niveau après le niveau 30.';
-        } else d = { w:`Toutes ses armes font +${pcs(v)} de dégâts.`, wc:`Toutes ses armes ont +${pcs(v)} de chances de critique.`, wt:`Toutes ses armes frappent ${pcs(v)} plus vite.`, sd:`Les brûlures et poisons de ses sorts font +${pcs(v)} de dégâts.`, sf:`Ses sorts de givre ont +${pcs(v)} de chances de geler.`, s:`Tous ses sorts font +${pcs(v)} de dégâts.`, ge:`Toutes ses pièces d’équipement donnent ${pcs(v*2)} de stats en plus.`, gs:`Les bonus de panoplie (pièces d’un même set) sont ${pcs(v)} plus forts.`, gb:`+${pcs(v*1.4)} de stats sur toutes ses pièces d’équipement, et +${pcs(v*0.7)} sur ses bonus de panoplie.` }[ef] + ' Grandit de 1/60 par niveau après le niveau 30.';
+          d = i === 0 ? `Familiers : +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Familiers : +${pcs(v*1.6)} de dégâts.` : `Familiers : +${pcs(v*1.6)} de PV.`; d += DUNGR;
+        } else d = { w:`Armes : +${pcs(v)} de dégâts.`, wc:`Armes : +${pcs(v)} de critique.`, wt:`Armes : ${pcs(v)} plus rapides.`, sd:`Brûlures et poisons : +${pcs(v)} de dégâts.`, sf:`Sorts de givre : +${pcs(v)} de chance de geler.`, s:`Sorts : +${pcs(v)} de dégâts.`, ge:`Équipement : +${pcs(v*2)} de stats.`, gs:`Bonus de panoplie : +${pcs(v)}.`, gb:`Équipement : +${pcs(v*1.4)} de stats, panoplie +${pcs(v*0.7)}.` }[ef] + DUNGR;
         DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:race === 'humain' ? DUNBN[dk][race][i] : `${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
@@ -365,7 +367,7 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
 const DUNIDS = DUNX.map(r => r.id);
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${n} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
 for (const r of DUNX) {
-  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
+  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.dk === 'comp' && r.alias ? `Exclusif : effet +${Math.round((DUNXM - 1)*100)} %. ` : ''}${r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
   if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.ef || r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc', 'two']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
@@ -423,6 +425,7 @@ for (const race of Object.keys(REVOW)) for (let i = 0; i < 3; i++) {
     FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:bid, race, rar, w:0, c:r.col, d:r.d }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); });
   EVOB.push(bid);
 }
+{ const NM = new Set(Object.keys(SK).filter(k => !SK[k].dun).map(k => SK[k].n)); for (const id of DUNIDS) { const v = SK[id]; if (v && v.dunR === 'humain' && NM.has(v.n)) v.n += ' des profondeurs'; } } // 16/12 : une carte de donjon ne porte jamais le nom d'une carte ordinaire (récompenses exclusives)
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
@@ -440,7 +443,7 @@ function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] ||
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
 const immun = (x, k) => { const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
 // Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues
-const rAl = f => { if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv = Object.assign({}, f.lv || {}), sk = f.sk.slice(); for (const k of f.sk) { const a = SK[k] && SK[k].alias; if (a && !sk.includes(a)) { sk.push(a); if (lv[k]) lv[a] = lv[k]; } } return Object.assign({}, f, { sk, lv }); };
+const rAl = f => { if (hasHands(f) && f.sk.some(isShield) && handsUsed(f) > 2) f = fixHands(Object.assign({}, f, { sk:f.sk.slice() })); /* plus de deux mains (arme à deux mains, ou deux armes à une main, + bouclier) : pas de bouclier en combat (parade, coup de bouclier) */ if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv = Object.assign({}, f.lv || {}), sk = f.sk.slice(); for (const k of f.sk) { const a = SK[k] && SK[k].alias; if (a && !sk.includes(a)) { sk.push(a); if (lv[k]) lv[a] = lv[k]; } } return Object.assign({}, f, { sk, lv }); };
 const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
 const COMBOS = [
   { a:'givre', b:'eclair', n:'Supraconducteur', d:'L’éclair inflige ×2,5 à un adversaire gelé.' },

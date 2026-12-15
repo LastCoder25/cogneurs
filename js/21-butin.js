@@ -119,7 +119,7 @@ function lootDom(b, d){
 function lootStore(b, d, auto){
   const rec = { d, how:'chest', b };
   if (d.t === 'v') { rec.how = 'ev'; rec.ev = evGain(b, d.e); return rec; } // évolution d'arme : jamais au coffre
-  if ((auto ? lootBetter(b, d) : lootFree(b, d)) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.bt = !!auto; return rec; } // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
+  if (auto && lootBetter(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.bt = !!auto; return rec; } /* 16/12 (responsable) : hors mode auto, plus rien n'est équipé d'office, même sur un emplacement vide : le joueur équipe lui-même (découverte de l'inventaire) */ // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
   rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
