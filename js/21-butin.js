@@ -484,9 +484,9 @@ const xpNeed = l => Math.round(xpBase(l)*(l <= 20 ? 1 : 1 + Math.min(0.5, (l - 2
 // Adversaires calibrés sur une courbe fixe par niveau : ils sont ajustés contre trois cogneurs de référence du même niveau,
 // et non contre le cogneur du joueur. Un cogneur au-dessus de la moyenne gagne donc davantage, y compris contre les niveaux supérieurs.
 const REFM = new Map();
-function refMates(lvl){
-  if (!REFM.has(lvl)) { const orig = Math.random, L = []; try { for (let i = 0; i < 3; i++) { Math.random = seeded(hash('refmate' + lvl + ':' + i)); L.push(makeRival(lvl)); } } finally { Math.random = orig; } REFM.set(lvl, L); }
-  return REFM.get(lvl);
+function refMates(lvl, rc = 0){ // cogneurs de référence : MÊME nombre de vies que le cogneur (décision du 14/12 ; avant : vies au hasard dès le niv. 50 → rivaux bien trop forts pour une 1re vie)
+  const key = lvl + ':' + rc; if (!REFM.has(key)) { const orig = Math.random, L = []; try { for (let i = 0; i < 3; i++) { Math.random = seeded(hash('refmate' + lvl + ':' + i)); L.push(makeRival(lvl, undefined, rc)); } } finally { Math.random = orig; } REFM.set(key, L); }
+  return REFM.get(key);
 }
 function calibrateRef(refs, r, target){
   const q = c => refs.reduce((a, m) => a + quickP(m, c, 6), 0)/refs.length;
