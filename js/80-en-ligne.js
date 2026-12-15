@@ -55,7 +55,7 @@ const frHist = p => (st.friendHist && st.friendHist[frKey(p)]) || [];
 async function friendFetch(p){
   const S = await sbSession(), r = await sbFetch('/rest/v1/ecuries?select=user_id,pseudo,niveau,champion,updated_at&pseudo=ilike.' + encodeURIComponent(String(p).trim()) + '&limit=10', {}, S.at);
   const R = (r || []).filter(x => frKey(x.pseudo) === frKey(p) && x.champion && Array.isArray(x.champion.sk) && x.champion.sk.length).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))[0];
-  if (!R) return null; const T = top5(foesOf(R.champion)); return T.length ? { p:R.pseudo, niveau:+R.niveau || 1, T, at:R.updated_at } : null;
+  if (!R) return null; const T = top5(foesOf(R.champion)); return T.length ? { p:R.pseudo, u:R.user_id, niveau:+R.niveau || 1, T, at:R.updated_at } : null;
 }
 const FMODE = { solo:['🥊', 'Un contre un', 'Ton meilleur contre son meilleur : un seul combat.', '#c0392b'], relais:['🔗', 'Enchaînés', 'Les combats se suivent un par un : le gagnant reste en piste (avec sa vie, +10 %) jusqu’à sa défaite.', '#2e6fb3'], melee:['⚔️', 'Mêlée', 'Les dix cogneurs dans l’arène en même temps.', '#d9a227'] };
 const fmName = (m, n = 5) => m === 'solo' ? 'Un contre un' : m === 'relais' ? `${n} contre ${n} enchaînés` : `Mêlée ${n} contre ${n}`;
@@ -80,10 +80,11 @@ function openFriends(back){
   if (!st.friends) st.friends = []; const q = s => ovc.querySelector(s);
   const draw = async () => {
     openOv(`<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">👥 Mes amis</h2><button type="button" id="fxb">← Retour</button></div><div class="ibody">
-      <p class="small dim">Choisis un ami pour le défier (un contre un, 5 contre 5 enchaînés ou mêlée) et retrouver ton historique.</p>
+      <p class="small dim">Choisis un ami pour le défier (un contre un, 5 contre 5 enchaînés ou mêlée) et retrouver ton historique.</p><label class="fxlv"><input type="checkbox" id="fxla"${st.live === false ? '' : ' checked'}${st.online && st.online.pseudo ? '' : ' disabled'}> <span><b>📡 Recevoir les invitations en direct</b><small>${st.online && st.online.pseudo ? (LIVE.up ? '● Connecté : tes amis peuvent t’inviter tant que le jeu est ouvert.' : 'Hors ligne pour le moment.') : 'Publie ton écurie au classement pour être joignable.'}</small></span></label>
       <form id="fxf" class="row" style="gap:8px;flex-wrap:wrap"><label for="fxi" style="position:absolute;left:-9999px">Ajouter un joueur du classement</label><select id="fxi" style="flex:1 1 180px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:inherit;font:700 16px Nunito,sans-serif" disabled><option>Chargement du classement…</option></select><button type="submit" class="go" id="fxa" disabled>＋ Ajouter</button></form><p class="small" id="fxe" role="status"></p>
       <div id="fxl" class="fxl">${st.friends.length ? '<p class="dim small">Chargement…</p>' : '<p class="dim small">Aucun ami pour l’instant : choisis un joueur dans la liste ci-dessus (ou ★ dans le classement).</p>'}</div></div>`, { esc:back });
     q('#fxb').addEventListener('click', back);
+    q('#fxla').addEventListener('change', e => { st.live = e.target.checked ? true : false; save(); if (st.live === false) liveStop(); else liveStart(); });
     friendPlayers().then(P => { const sel = q('#fxi'); if (!sel) return; const free = P.filter(r => !st.friends.some(f => frKey(f) === frKey(r.pseudo)));
       sel.innerHTML = free.length ? '<option value="">Ajouter un joueur du classement…</option>' + free.map(r => `<option value="${esc(r.pseudo)}">${esc(r.pseudo)} · niv. ${+(r.champion || {}).lvl || +r.niveau || 1}</option>`).join('') : `<option value="">${P.length ? 'Tous les joueurs sont déjà dans ta liste' : 'Aucun autre joueur au classement'}</option>`;
       sel.disabled = !free.length; q('#fxa').disabled = !free.length; }).catch(() => { const sel = q('#fxi'); if (sel) sel.innerHTML = '<option value="">Classement indisponible</option>'; });
@@ -110,11 +111,11 @@ async function openFriend(p, back){
   const li = (h, j) => `<li class="fhi ${h.w ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">${h.by === 'me' ? '🫵 Toi' : '👤 ' + esc(p)}</span><span class="rzp">${esc(h.m === 'solo' ? '🥊 Un contre un' : h.m === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée')}</span><span class="rzp rzr ${h.w ? 'win' : 'loss'}">${h.w ? 'Victoire' : 'Défaite'}</span></span><span class="fhd">${h.by === 'me' ? 'Lancé par toi' : 'Lancé par ' + esc(p)}${h.t ? ' · ' + esc(frTime(h.t)) : h.d ? ' · ' + esc(h.d) : ''}</span>${h.sd && h.A && h.B ? `<button type="button" class="fhr" data-frrp="${j}">▶ Revoir</button>` : '<span class="small dim">non rejouable</span>'}</li>`;
   const sc = ovc.querySelector('.ibody');
   sc.innerHTML = F ? `<div class="fhero"><div class="fhl2"><span class="fhn">Ton équipe</span><div class="stdj">${frPills(mine)}</div></div><div class="fvs">VS</div><div class="fhl2"><span class="fhn">${esc(F.p)}</span><div class="stdj">${frPills(F.T)}</div></div></div>
-    <h3 class="kd">Choisis un format</h3><div class="fmos">${mo}</div><p class="small dim" style="margin:6px 0 0">Amical : ni XP, ni jeton. Tu affrontes l’équipe que ${esc(F.p)} a publiée au classement.</p>
+    <h3 class="kd">Choisis un format</h3>${F.u ? `<label class="fxlv"><input type="checkbox" id="fxlv"${LIVE.up ? '' : ' disabled'}> <span><b>📡 En direct</b><small>${LIVE.up ? esc(F.p) + ' doit avoir le jeu ouvert : il reçoit ton invitation et vous combattez ensemble, en même temps.' : 'Connexion en direct indisponible pour l’instant (réseau, ou invitations coupées).'}</small></span></label>` : ''}<div class="fmos">${mo}</div><p class="small dim" style="margin:6px 0 0">Amical : ni XP, ni jeton. Tu affrontes l’équipe que ${esc(F.p)} a publiée au classement.</p>
     <h3 class="kd">📜 Historique <span class="small dim">${E.length ? `${w} V / ${E.length - w} D pour toi` : ''}</span></h3>
     ${E.length ? `<ul class="fhl">${E.slice(0, 30).map(li).join('')}</ul>` : '<p class="dim small">Aucun combat pour l’instant.</p>'}
     ${rem === null ? '<p class="small dim">⚠️ L’historique partagé (combats lancés par ton ami) n’est pas activé sur le serveur : seuls tes combats, enregistrés sur cet appareil, apparaissent.</p>' : ''}` : `<p class="dim">${F === null ? 'Écurie introuvable : ce joueur n’a pas (ou plus) publié son écurie au classement.' : 'Réseau indisponible. Réessaie plus tard.'}</p>`;
-  sc.querySelectorAll('[data-fm]').forEach(bt => bt.addEventListener('click', () => friendDuel(bt.dataset.fm, F, back)));
+  sc.querySelectorAll('[data-fm]').forEach(bt => bt.addEventListener('click', () => { const lv = sc.querySelector('#fxlv'); if (lv && lv.checked) liveInvite(F, bt.dataset.fm, back); else friendDuel(bt.dataset.fm, F, back); }));
   sc.querySelectorAll('[data-frrp]').forEach(bt => bt.addEventListener('click', () => { const h = E[+bt.dataset.frrp]; friendDuel(h.m, { p:F ? F.p : p, T:[] }, back, { sd:h.sd, A:h.A, B:h.B, m:h.m, me:h.by === 'me' ? 0 : 1 }); }));
 }
 function frBar(A, B, nm){ // avancement des deux équipes : rond gris = en attente, vert = au combat, rouge = K.O.
@@ -142,10 +143,10 @@ async function friendDuel(mode, F, back, rp){
   } catch (e) { console.warn('duel amis interrompu', e); } finally { Math.random = orig; if (bar) bar.off(); }
   speed = baseSpeed; skipBtn.disabled = true; busy = false; idle(); refresh();
   const won = winSide === me; let H = [];
-  if (!rp) { if (!st.friendHist) st.friendHist = {}; const k = frKey(F.p), t = Date.now(); st.friendHist[k] = [{ sd, A:sA, B:sB, ts:t, d:frTime(t), m:mode, w:won, n:txt, o:F.p }].concat(st.friendHist[k] || []).slice(0, 30).map((h, i) => i >= 8 ? { d:h.d, ts:h.ts, m:h.m, w:h.w, n:h.n, sd:h.sd, o:h.o } : h); save();
-    sbSession().then(S => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:F.p, mode, win:won, sd, sa:sA, sb:sB }) }, S.at)).catch(() => {}); }
+  if (!rp || rp.live) { if (!st.friendHist) st.friendHist = {}; const k = frKey(F.p), t = Date.now(); st.friendHist[k] = [{ sd, A:sA, B:sB, ts:t, d:frTime(t), m:mode, w:won, n:txt, o:F.p }].concat(st.friendHist[k] || []).slice(0, 30).map((h, i) => i >= 8 ? { d:h.d, ts:h.ts, m:h.m, w:h.w, n:h.n, sd:h.sd, o:h.o } : h); save();
+    if (!rp || me === 0) sbSession().then(S => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:F.p, mode, win:won, sd, sa:sA, sb:sB }) }, S.at)).catch(() => {}); }
   H = frHist(F.p); const wv = H.filter(h => h.w).length;
-  openOv(`<h2 id="ovt" class="res ${won ? 'win' : 'loss'}">${won ? 'Victoire !' : 'Défaite…'}</h2><p>${rp ? '<span class="small dim">Combat revu · </span>' : ''}<b>${esc(nm[winSide])}</b> l’emporte (${fmName(mode, n)}).</p><p class="small dim">${txt}${txt ? '<br>' : ''}Amical : aucun gain, aucune perte.${rp ? '' : `<br>Face à face (tes combats) : <b>${wv} V</b> / ${H.length - wv} D.`}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fxn" data-autofocus>${rp ? 'Revoir encore' : 'Revanche'}</button><button type="button" id="fxq">← ${esc(F.p)}</button></div>`, { esc:() => closeOv() });
+  openOv(`<h2 id="ovt" class="res ${won ? 'win' : 'loss'}">${won ? 'Victoire !' : 'Défaite…'}</h2><p>${rp && !rp.live ? '<span class="small dim">Combat revu · </span>' : rp ? '<span class="small dim">📡 En direct · </span>' : ''}<b>${esc(nm[winSide])}</b> l’emporte (${fmName(mode, n)}).</p><p class="small dim">${txt}${txt ? '<br>' : ''}Amical : aucun gain, aucune perte.${rp ? '' : `<br>Face à face (tes combats) : <b>${wv} V</b> / ${H.length - wv} D.`}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="fxn" data-autofocus>${rp ? 'Revoir encore' : 'Revanche'}</button><button type="button" id="fxq">← ${esc(F.p)}</button></div>`, { esc:() => closeOv() });
   ovc.querySelector('#fxq').addEventListener('click', () => openFriend(F.p, back));
   ovc.querySelector('#fxn').addEventListener('click', () => friendDuel(mode, F, back, rp));
 }
@@ -267,3 +268,77 @@ window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 setTimeout(sharedFightOpen, 900);
 setTimeout(() => { if (st.online && st.online.pseudo && st.roster.length) onlinePublish().catch(() => {}); }, 4000);
+
+// ================== AMIS EN DIRECT : invitation par canal temps réel (Supabase Realtime, diffusion) ==================
+// Chaque joueur publié écoute un canal à son nom ; inviter un ami = lui écrire sur le sien. Rien n'est stocké. Le combat est le même des deux côtés (équipes + graine échangées), amical : ni XP, ni jeton.
+const LIVE = { ws:null, up:false, ref:0, hb:0, joined:new Set(), pend:new Map(), tries:0, uid:'', rt:0, wait:null, inv:null, recent:[] };
+const liveTopic = u => 'realtime:cogneurs-inv-' + String(u).replace(/[^0-9a-f-]/gi, '');
+const liveOn = () => !!(st && st.online && st.online.pseudo) && st.live !== false;
+const liveSend = (topic, event, payload) => { try { if (LIVE.ws && LIVE.ws.readyState === 1) { LIVE.ws.send(JSON.stringify({ topic, event, payload, ref:String(++LIVE.ref) })); return true; } } catch (_) {} return false; };
+const liveJoin = topic => { if (LIVE.joined.has(topic)) return; LIVE.joined.add(topic); liveSend(topic, 'phx_join', { config:{ broadcast:{ self:false, ack:false }, presence:{ key:'' }, postgres_changes:[], private:false }, access_token:LIVE.at }); };
+function liveTell(uid, event, payload){ // écrit sur le canal d'un autre joueur (on le rejoint d'abord)
+  const t = liveTopic(uid), go = () => liveSend(t, 'broadcast', { type:'broadcast', event, payload });
+  if (LIVE.pend.has(t) === false && LIVE.joined.has(t) && LIVE.ready && LIVE.ready.has(t)) return go();
+  (LIVE.pend.get(t) || LIVE.pend.set(t, []).get(t)).push(go); liveJoin(t); return true;
+}
+async function liveStart(){
+  if (!liveOn() || LIVE.ws || typeof WebSocket === 'undefined') return; let S; try { S = await sbSession(); } catch (_) { return liveRetry(); }
+  if (!liveOn() || LIVE.ws) return; let ws; try { ws = new WebSocket(SB.url.replace(/^https/, 'wss') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB.key) + '&vsn=1.0.0'); } catch (_) { return liveRetry(); }
+  LIVE.ws = ws; LIVE.uid = S.uid; LIVE.at = S.at; LIVE.ready = new Set(); LIVE.joined = new Set(); LIVE.pend = new Map();
+  const end = () => { if (LIVE.ws !== ws) return; clearInterval(LIVE.hb); LIVE.ws = null; LIVE.up = false; liveRetry(); };
+  ws.onopen = () => { liveJoin(liveTopic(S.uid)); LIVE.hb = setInterval(() => liveSend('phoenix', 'heartbeat', {}), 25000); };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } if (!m || typeof m !== 'object') return;
+    if (m.event === 'phx_reply' && m.payload && m.payload.status === 'ok' && m.topic) { LIVE.ready.add(m.topic); if (m.topic === liveTopic(S.uid)) { LIVE.up = true; LIVE.tries = 0; } const q = LIVE.pend.get(m.topic); if (q) { LIVE.pend.delete(m.topic); q.forEach(f => f()); } return; }
+    if (m.event === 'broadcast' && m.payload && typeof m.payload.event === 'string' && m.topic === liveTopic(S.uid)) { try { liveRecv(m.payload.event, m.payload.payload || {}); } catch (e) { console.warn('live', e); } } };
+  ws.onclose = end; ws.onerror = end;
+}
+function liveRetry(){ if (!liveOn()) return; clearTimeout(LIVE.rt); LIVE.rt = setTimeout(liveStart, Math.min(60000, 5000*Math.pow(2, Math.min(4, LIVE.tries++)))); }
+function liveStop(){ clearTimeout(LIVE.rt); clearInterval(LIVE.hb); const w = LIVE.ws; LIVE.ws = null; LIVE.up = false; if (w) { try { w.close(); } catch (_) {} } }
+const liveBack = () => { closeOv(); try { refresh(); } catch (_) {} };
+const liveTeam = (mode, n) => { const T = top5(st.roster); return (mode === 'melee' ? T.slice(0, n).sort((a, b) => maxHp(a) - maxHp(b)) : mode === 'solo' ? T.slice(0, 1) : T.slice(0, n).sort((a, b) => a.lvl - b.lvl)).map(snapOf); };
+const liveNeed = m => m === 'melee' ? 5 : m === 'relais' ? 2 : 1;
+function liveBar(html, wire){ let el = document.getElementById('livebar'); if (!el) { el = document.createElement('div'); el.id = 'livebar'; el.setAttribute('role', 'alert'); document.body.appendChild(el); } el.innerHTML = html; el.hidden = false; if (wire) wire(el); }
+const liveBarOff = () => { const el = document.getElementById('livebar'); if (el) el.hidden = true; };
+// ---- côté invitant ----
+function liveInvite(F, mode, back){
+  if (!LIVE.up || !F || !F.u || !FMODE[mode]) { toast('Connexion en direct indisponible : défi différé.'); return friendDuel(mode, F, back); }
+  const nA = top5(st.roster).length; if (nA < liveNeed(mode)) { toast(`Il te faut ${liveNeed(mode)} cogneurs pour ce format.`); return; }
+  if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed() };
+  const stop = () => { if (LIVE.wait === W) { clearTimeout(W.tm); LIVE.wait = null; } };
+  const draw = (msg, ext) => { openOv(`<h2 id="ovt">📡 ${esc(F.p)}</h2><p>${msg}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${ext || ''}<button type="button" id="lvx">${ext ? '← Retour' : 'Annuler'}</button></div>`, { esc:() => { stop(); openFriend(F.p, back); } });
+    ovc.querySelector('#lvx').addEventListener('click', () => { stop(); openFriend(F.p, back); }); const d = ovc.querySelector('#lvd'); if (d) d.addEventListener('click', () => { stop(); friendDuel(mode, F, back); }); };
+  draw(`Invitation envoyée (${esc(fmName(mode, Math.min(nA, 5)))}). En attente de la réponse de ${esc(F.p)}…<br><span class="small dim">Il faut que son jeu soit ouvert.</span>`);
+  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd });
+  W.tm = setTimeout(() => { if (LIVE.wait !== W) return; LIVE.wait = null; draw(`${esc(F.p)} n’a pas répondu.`, '<button type="button" class="go" id="lvd">Défi différé</button>'); }, 45000);
+}
+// ---- réception ----
+function liveRecv(ev, m){
+  const ok = x => typeof x === 'string' && x.length > 0 && x.length < 60;
+  if (ev === 'invite') {
+    if (!ok(m.id) || !ok(m.fu) || !FMODE[m.mode] || !PSEUDO_OK.test(String(m.from || '')) || !Number.isInteger(m.sd) || !Number.isInteger(m.n)) return;
+    const now = Date.now(); LIVE.recent = LIVE.recent.filter(t => now - t < 60000); if (LIVE.recent.length >= 4) return; LIVE.recent.push(now); // anti-rafale
+    const no = why => liveTell(m.fu, 'decline', { id:m.id, why });
+    if (m.v !== APP_VER.v) return no('version');
+    if (busy || LIVE.inv || !st.roster.length) return no('busy');
+    const nB = top5(st.roster).length, n = m.mode === 'solo' ? 1 : Math.min(m.n, nB); if (n < liveNeed(m.mode)) return no('team');
+    const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n };
+    I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 45000);
+    try { sfx('rare'); } catch (_) {}
+    liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · amical, sans XP</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
+      el.querySelector('#lva').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); I.B = liveTeam(I.mode, I.n); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B }); liveBar('<span class="lvtx"><span>📡 Connexion au combat…</span></span>'); I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 15000); });
+      el.querySelector('#lvr').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); LIVE.inv = null; liveBarOff(); no('refus'); }); });
+  } else if (ev === 'accept') {
+    const W = LIVE.wait; if (!W || m.id !== W.id || !Array.isArray(m.B) || !Number.isInteger(m.n) || m.n < 1 || m.n > 5 || m.B.length !== m.n) return; LIVE.wait = null; clearTimeout(W.tm);
+    const A = liveTeam(W.mode, m.n); if (A.length !== m.n) return; liveTell(W.F.u, 'go', { id:W.id, A });
+    friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true });
+  } else if (ev === 'go') {
+    const I = LIVE.inv; if (!I || m.id !== I.id || !Array.isArray(m.A) || m.A.length !== I.n || !I.B) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff();
+    friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true });
+  } else if (ev === 'decline') {
+    const W = LIVE.wait; if (!W || m.id !== W.id) return; LIVE.wait = null; clearTimeout(W.tm); const F = W.F, why = { version:'n’a pas la même version du jeu', busy:'est occupé', team:'n’a pas assez de cogneurs pour ce format', refus:'a refusé' }[m.why] || 'est indisponible';
+    openOv(`<h2 id="ovt">📡 ${esc(F.p)}</h2><p>${esc(F.p)} ${why}.</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${m.why === 'refus' || m.why === 'version' ? '' : '<button type="button" class="go" id="lvd">Défi différé</button>'}<button type="button" id="lvx">← Retour</button></div>`, { esc:() => openFriend(F.p, W.back) });
+    ovc.querySelector('#lvx').addEventListener('click', () => openFriend(F.p, W.back)); const d = ovc.querySelector('#lvd'); if (d) d.addEventListener('click', () => friendDuel(W.mode, F, W.back));
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && liveOn() && !LIVE.ws) { LIVE.tries = 0; liveStart(); } });
+setTimeout(() => { try { liveStart(); } catch (_) {} }, 4000);

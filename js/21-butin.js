@@ -678,7 +678,21 @@ function makeRival(lvl, race, prc){
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
-  b.lvl = lvl; rivalGear(b); rivalReinc(b, prc); return b;
+  b.lvl = lvl; rivalDepth(b); rivalGear(b); rivalReinc(b, prc); return b;
+}
+/* APPROFONDISSEMENT des adversaires (15/12) : un joueur investit dans ses cartes (rangs de maîtrise aux niveaux 10/30/50/70/90, évolutions de sorts, techniques, familiers, passifs) ; les rivaux aussi, à un rythme moyen qui suit leur niveau (RIVD.k rangs par niveau, concentrés sur quelques cartes), sinon la profondeur du joueur n'est jamais mesurée contre un adversaire comparable. */
+const RIVD = { on:false, k:1/6, ev:1/14 };
+function rivalDepth(b){
+  if (!RIVD.on) return; const L = b.lvl;
+  let nr = Math.round(L*RIVD.k*(0.8 + rnd()*0.4)), guard = 0;
+  while (nr > 0 && guard++ < 200) {
+    const ids = b.sk.filter(id => { const c = gCat(id); if (!c) return false; const off = gOff(b, id); if (off == null) return false; const k = gPicks(b, id).length; return off + k < 5 && L >= GRT[off + k]; });
+    if (!ids.length) break; ids.sort((x, y) => gPicks(b, y).length - gPicks(b, x).length); const id = rnd() < 0.7 ? ids[0] : pick(ids);
+    b.rk = Object.assign({}, b.rk); b.rk[id] = gPicks(b, id) + (rnd() < 0.5 ? 'a' : 'b'); nr--; }
+  let ne = Math.round(L*RIVD.ev*(0.8 + rnd()*0.4)); guard = 0;
+  while (ne > 0 && guard++ < 60) {
+    const sets = [techOffer(b), petOffer(b), qOffer(b)].filter(Boolean); if (!sets.length) break;
+    try { apply(b, pick(pick(sets))); } catch (_) { break; } ne--; }
 }
 // les adversaires portent eux aussi de l'équipement (invisible), adapté à leur niveau : l'équipement du joueur est un atout, pas un déséquilibre
 function rivalGear(b){
