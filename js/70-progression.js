@@ -195,20 +195,20 @@ function openInfo(k){
 // ——— tutoriel du premier lancement ———
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
 const WELC_ALL = () => [
-  ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tu diriges une écurie de cogneurs. Dans l’arène, ils se battent <b>tout seuls</b> : toi, tu fais les choix qui comptent.'],
-  ['⚔️', 'Choisis tes adversaires', 'À chaque combat, tu choisis ton adversaire. Son étiquette ⚡ donne sa <b>puissance</b> face à la tienne : <b>vert</b> (Sûr) plus faible, <b>doré</b> (Serré) proche, <b>rouge</b> (Risqué) plus fort.'],
-  ['🥊', 'Ta liste de cogneurs', 'C’est ta page d’accueil. Touche un cogneur : sa <b>fenêtre</b> s’ouvre (arène, combats, fiche). Le bouton <b>✕</b> en haut la ferme et te ramène à la liste. La barre du bas mène aux <b>Cogneurs</b>, aux <b>Tournois</b>, au <b>Domaine</b> et aux <b>Donjons</b>.'],
-  ['🃏', 'Monte de niveau', 'Les combats donnent de l’<b>XP</b>. À chaque niveau, tu choisis une <b>carte récompense</b> ; la pastille <b>⚡ +N</b> dit de combien elle fait monter ta <b>puissance</b>. Les <b>armes</b> arrivent par ces cartes ; les <b>pièces d’équipement</b> tombent des victoires dans le <b>coffre 📦</b>. Tout le détail est dans 📜 Règles.'],
-  ['⏳', 'Des jetons', `Un cogneur a ${FIGHTS} jetons, et chaque combat en utilise un. Il en regagne un toutes les 2 h. Plus de jetons ? Passe à un autre cogneur. Tu as <b>1 cogneur</b> au départ, puis plus en montant de niveau d’entraîneur (2 au niveau 2, 3 au niveau 4…).`],
-  !unl('auto5') ? ['🎖️', 'Monte en niveau d’entraîneur', 'En jouant, ton <b>niveau d’entraîneur</b> (🎖️ en haut à droite) monte. Il débloque des vitesses, des automatismes et de nouveaux tournois.'] : ['⚡', 'Enchaîner les combats', 'Pas envie de choisir à chaque fois ? <b>Jouer les jetons</b> enchaîne tes combats dans l’arène. <b>Prudent</b> prend toujours l’adversaire le plus facile, <b>Rentable</b> vise le meilleur gain d’XP sans trop de risque. La série s’arrête au prochain niveau gagné (tu choisis ta carte) ou quand tu veux.'],
-  ['⚔️', 'Le Rival juré', 'Plus tard, un rival juré, un peu plus fort que ton cogneur, apparaîtra dans la liste (étiquette <b>⚔️</b>). Le battre <b>3 fois</b> le vainc pour de bon.'],
-  ['🔍', 'La fiche', 'Touche ton cogneur (ou <b>Fiche ›</b>) : stats, <b>puissance</b> ⚡, tes <b>8 pièces d’équipement</b>, tes <b>armes</b> et tes <b>familiers</b> (touche un emplacement pour le changer) et les compétences. L’historique 🕘 est dans <b>Plus</b>.'],
-  ['🧭', 'Plus tard dans l’aventure', 'Le <b>Domaine</b> (niveau d’entraîneur 5) : 8 bâtiments à améliorer, dont la <b>Forge des sorts</b> qui fusionne les cartes. Les <b>Donjons</b> (cogneur niveau 5) : une clé par jour, par cogneur et par donjon, un coffre de 2 cartes à la clé. Le <b>classement en ligne</b> 🌐 : choisis un pseudo pour défier d’autres joueurs. Chaque adversaire se déplie : <b>statistiques, équipement, sorts et armes</b>, avec sa <b>⚡ puissance</b> comparable à la tienne. Tout est expliqué dans les <b>Règles</b> 📜.'],
-  ['🏆', 'Tournois et Panthéon', 'Chaque jour a son tournoi (bouton 🏆 en bas). Le Panthéon (🏛️) et les règles (📜) sont en haut de l’écran. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
-  ['✦', 'Réincarnation et endgame', 'Un cogneur réincarné affronte des adversaires qui ont <b>autant de réincarnations que lui</b> : le combat reste équilibré à chaque vie. Pour remonter vite, son <b>XP est multipliée</b> (×1,5 à ×3 selon les vies) jusqu’à son niveau record. Ton cogneur peut alors <b>se réincarner</b> : retour au niveau 1, mais renforcé pour de bon. Plus tard : la <b>Tour infinie</b> et le <b>boss du monde</b> (Donjons), puis l’<b>Apothéose</b> au niveau 100, qui nourrit l’arbre de <b>Paragon</b> de ton écurie.']
+  ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tes cogneurs se battent <b>tout seuls</b>. Toi, tu fais les choix qui comptent.'],
+  ['⚔️', 'Choisis tes adversaires', '⚡ = sa puissance face à la tienne : <b>vert</b> Sûr, <b>doré</b> Serré, <b>rouge</b> Risqué.'],
+  ['🥊', 'Ta liste de cogneurs', 'Touche un cogneur pour ouvrir sa fenêtre. <b>✕</b> la ferme. En bas : Cogneurs, Tournois, Domaine, Donjons.'],
+  ['🃏', 'Monte de niveau', '1 niveau = <b>1 carte</b> au choix. <b>⚡ +N</b> = ce qu’elle t’apporte. Le butin 🎁 va au <b>coffre 📦</b>.'],
+  ['🎟️', 'Des jetons', `<b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les 2 h. Plus de jetons ? Passe à un autre cogneur.`],
+  !unl('auto5') ? ['🎖️', 'Niveau d’entraîneur', 'Il monte en jouant (🎖️ en haut) et débloque vitesses, automatismes et tournois.'] : ['⚡', 'Enchaîner les combats', '<b>Jouer les jetons</b> enchaîne les combats. <b>Prudent</b> : le plus facile. <b>Rentable</b> : le plus d’XP.'],
+  ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
+  ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
+  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Donjons</b> (1 clé par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 📜 Règles.'],
+  ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
+  ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];
 // première ouverture : 1 écran (bienvenue + jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
-const WELC = replay => { if (replay) return WELC_ALL(); const w = WELC_ALL()[0]; return [[w[0], w[1], w[2] + ' Chaque combat utilise un <b>jeton</b> : il en revient un toutes les 2 h. Le reste s’explique en jouant.']]; }; // 14/12 : un seul écran à la première ouverture (le coach contextuel explique le reste)
+const WELC = replay => { if (replay) return WELC_ALL(); const w = WELC_ALL()[0]; return [[w[0], w[1], w[2] + ' 🎟️ 1 combat = 1 jeton, il en revient 1 toutes les 2 h.']]; }; // 14/12 : un seul écran à la première ouverture (le coach contextuel explique le reste)
 let welcI = 0;
 function welcHtml(replay){
   const W = WELC(replay), [ic, t, d] = W[welcI], last = welcI === W.length - 1;
@@ -233,10 +233,10 @@ function coachHtml(where){
   if (st.tuto === 4) { const f = st.stats.fights || 0; if (st.t4n == null) { st.t4n = f; save(); } else if (f > st.t4n) { st.tuto = 'done'; save(); } } // l’étape 4/4 se clôt au combat suivant
   if (!tutoOn() || where === 'level') return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
-    1: where === 'create' && 'Choisis <b>féminin</b> ou <b>masculin</b> et touche <b>🎲 Autre visuel</b> pour changer d’apparence. Ouvre <b>Personnaliser l’apparence</b> si tu veux le modifier. Le <b>nom</b> est déjà rempli (le 🎲 à côté du champ en tire un autre) : change-le si tu veux, puis touche <b>Créer</b> : tu choisiras ensuite sa 1ʳᵉ compétence.',
-    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : regarde sa puissance (⚡, vert, doré ou rouge), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis choisis un adversaire : regarde sa puissance (⚡, vert, doré ou rouge), son niveau (couleur) et son XP, puis touche <b>⚔️ Attaquer</b>.')),
-    3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` Il en revient un toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. L’XP remplit la barre : à chaque niveau, une nouvelle carte.`),
-    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>. La barre du bas mène aussi aux <b>tournois</b>, au <b>domaine</b>${unl('domaine') ? '' : ' (🔒 niveau d’entraîneur 5)'} et aux <b>donjons</b>.`)
+    1: where === 'create' && '🎲 Change l’apparence ou le nom si tu veux, puis touche <b>Créer</b>.',
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : vert = Sûr, rouge = Risqué. Puis <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis un adversaire (vert = Sûr, rouge = Risqué).')),
+    3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` 1 revient toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. Chaque niveau = 1 carte.`),
+    4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>.`)
   }[n];
   if (!T) return '';
   return `<div class="coach" role="note"><div class="row sp"><span class="cst">Tuto<span class="cxt"> · étape</span> ${n}/4</span>${where === 'level' ? '' : '<button type="button" class="cskip" data-tuto="skip">Passer<span class="cxt"> le tuto</span></button>'}</div><p>${T}</p>${n === 3 && where === 'combat' ? '<button type="button" class="go cnext" data-tuto="next">Compris →</button>' : ''}</div>`;

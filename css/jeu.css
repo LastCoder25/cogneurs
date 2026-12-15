@@ -1957,3 +1957,5 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .xptip{margin-top:3px;padding:6px 8px;border-radius:9px;background:rgba(10,6,4,.92);border:1px solid rgba(242,179,61,.5);font-size:12px;line-height:1.35}
 .xptip p{margin:3px 0 0;color:#f1e3c4}
 @media(max-width:420px){.xpan{max-width:72%}.xpi{width:24px;height:24px;font-size:14px}}
+/* 16/12 : Règles courtes : l'icône de tête remplace la puce */
+.rsb .rul2{list-style:none;padding-left:2px}.rsb .rul2 li{padding-left:0;line-height:1.4}

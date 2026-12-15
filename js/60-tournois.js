@@ -409,7 +409,7 @@ function openMelee(){
   const sel = advOrder(teamAdvice(5, 'melee'), 'melee');
   const draw = () => {
     openOv(`<div class="row hpg"><button type="button" id="tmx">✕ Annuler</button><h2 id="ovt" style="margin:0">⚔️ Ton équipe de mêlée</h2></div>
-      <p class="small dim" title="Les animaux restent à la loge.">Formation : les trois premiers restent à l’arrière, les deux derniers forment la première ligne (au centre) et encaissent environ 75 % des coups de mêlée ; archers et magiciens atteignent tout le monde. Mets les plus résistants en dernier. Sans jeton ni défaite.</p>
+      <p class="small dim" title="Les animaux restent à la loge.">🛡️ Les 2 derniers sont en 1ʳᵉ ligne et prennent ~75 % des coups : mets-y les plus solides. Sans jeton ni défaite.</p>
       ${fmHtml(sel)}
       <div class="row tmgr"><button class="go" type="button" id="tmgo" ${sel.length === 5 && !catDone('melee', teamCat(sel.map(i => st.roster[i]))) ? '' : 'disabled'}>Lancer la mêlée (${sel.length}/5)</button></div>
       ${pickGridHtml(sel, 5, 'melee')}`, { esc:closeOv });
