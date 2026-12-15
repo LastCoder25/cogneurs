@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.517', b:'15/12 13:54' };
+const APP_VER = { v:'v1.518', b:'15/12 14:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -352,7 +352,7 @@ async function crowdSync(hpa, quick){
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
     if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
       if (!quick) { text(s.x, s.y - 150*s.k, 'K.O.', '#ff9a8a', 22, 1100); burst(s.x, s.y - 10, 16, 'dust', 3, 7, { up:0.6, max:600 }); sfx('hit'); }
-      tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); }
+      tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
     else if (s.hp > 0 && s.ko) { s.ko = false; tween(s, { down:0, alpha:1 }, 400); }
   }
 }
@@ -1032,7 +1032,7 @@ function rulesHtml(){
       <li>La <b>fiche</b> de chaque cogneur garde l’historique de ses combats : niveaux, puissances, résultat.</li></ul>`)}
     ${sec('🃏', 'Cartes et raretés', `<ul class="rul2">
       <li>À chaque niveau : <b>${n} cartes au choix</b>, des <b>capacités</b> : sort, technique, passif, animal, <b>arme</b>, évolution (sort ou arme), maîtrise ou amélioration. Plusieurs niveaux d’un coup = une carte par niveau. Tes <b>statistiques montent toutes seules</b> à chaque niveau (selon la race) ; les <b>pièces d’équipement</b> tombent des <b>victoires</b> (📦 butin).</li>
-      <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, et plus tu as <b>investi dans tes sorts</b> (cartes, niveaux, évolutions, maîtrises) plutôt que dans tes armes et techniques (une arme compte beaucoup : on n’en porte que deux), plus la magie sort souvent (de 1 tour sur 10 à 9 sur 10). Te <b>spécialiser</b> dans une famille (armes, sorts ou familiers) renforce cette famille. Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
+      <li><b>Chaque tour, une branche</b> : <b>✨ Magie</b> ou <b>⚔️ Martial</b>. Plus ta <b>Magie</b> pèse face à ta <b>Force</b>, et plus tu as <b>investi dans tes sorts</b> (cartes, niveaux, évolutions, maîtrises) plutôt que dans tes armes et techniques (une arme compte beaucoup : on n’en porte que deux), plus la magie sort souvent (de 1 tour sur 10 à 9 sur 10). Te <b>spécialiser</b> dans une famille (armes, sorts ou familiers) renforce cette famille (pour les sorts, aux petits niveaux, le bonus porte sur tous leurs dégâts). Magie : <b>un sort prêt</b> est lancé <b>à la place du coup d’arme</b> (les plus puissants sortent plus souvent), puis il <b>se recharge</b> (⏳ sous la barre de vie : prêt dans N tours ; plus long pour une évolution ou une fusion). Martial : le coup d’arme, ou une technique.</li>
       <li><b>Des combats qui durent</b> : plus le niveau des combattants monte, plus <b>tous les dégâts sont divisés</b> (÷ ${fr(ttkDiv(5), 1)} au niveau 5, ÷ ${fr(ttkDiv(30), 1)} au niveau 30, ÷ ${fr(ttkDiv(50), 1)} au niveau 50, ÷ ${fr(ttkDiv(90), 1)} au niveau 90) : tu agis environ 5 à 6 fois par combat à tous les niveaux. Tes familiers frappent une part de ton coup et agissent un peu moins souvent que toi. Le <b>coup d’arme</b> grandit avec ton niveau (×${fr(hitLv(50), 1)} au niveau 50, ×${fr(hitLv(90), 1)} au niveau 90), pour rester à la hauteur des sorts. Une arme ou un sort plus fort garde tout son avantage, et les fiches affichent les dégâts réels.</li>
       <li>Les <b>techniques d’arme</b> ont leur propre rythme, indépendant des sorts : <b>tous les ${WTX.cd} tours</b> (${WTX.cdM} en mêlée), si l’arme de la famille est en main, <b>le coup normal devient la technique</b> (seulement lors d’un tour martial). Une technique « une fois par combat » ne sert qu’une fois.</li>
       <li>Chaque carte a une rareté :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n} ${RP[r]} %</span>`).join('')}</span></li>

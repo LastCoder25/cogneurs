@@ -772,7 +772,13 @@ function setCrowd(TA, TB, names){
   try { cv.setAttribute('aria-label', `Mêlée : ${names[0]} contre ${names[1]}`); } catch (_) {}
 }
 function mkCrowd(f, side, lane){ const s = stateFor(f, side); s.k *= 0.5; s.pets = []; s.side = side; s.lane = lane; s.ko = false; return s; }
-function layoutCrowd(){ for (const s of crowd) { const [fx, dy] = MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY; } }
+/* petites équipes (expédition solo / à deux, 1 ou 2 par camp) : cadrage proche du duel (persos plus grands, loin des bords) et familiers visibles */
+const MSMALL = { k:1.55, s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 16]] };
+const crowdSmall = () => crowd && Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) <= 2;
+function layoutCrowd(){ const sm = crowdSmall(), n = sm ? Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) : 0;
+  for (const s of crowd) { const [fx, dy] = sm ? MSMALL['s' + n][s.lane] : MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY;
+    if (sm && !s.sm) { s.sm = 1; s.k *= MSMALL.k; s.pets = stateFor(s.f, s.side).pets; }
+    if (sm) { const pk = n === 1 ? 1 : 0.8; let off = 52*pk; for (const p of s.pets) { p.k = PETK[p.id]*pk; p.y = s.homeY + (n === 1 ? 0 : 6); off += BIGP.has(p.id) ? 14*pk : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += (BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32)*pk; } } } }
 function crowdHud(){
   const z = Math.max(1, 12/(13*K)), fsz = 11*z, ny = 10 + 16*z;
   HUD_END = ny + 8;
@@ -884,7 +890,7 @@ function layout(){
 const homeX = i => i ? LW*0.73 : LW*0.27;
 
 function updateFighters(dt, now){
-  for (const s of fs) for (const p of s.pets) { const dx = Math.abs(p.x - p.px); if (dx > 0.05 && !p.jump) p.walk += dx*0.16; else p.walk *= 0.85; p.px = p.x; }
+  for (const s of (crowd || fs)) for (const p of (s.pets || [])) { const dx = Math.abs(p.x - p.px); if (dx > 0.05 && !p.jump) p.walk += dx*0.16; else p.walk *= 0.85; p.px = p.x; }
   for (const s of (crowd || fs)) {
     if (s.tox > 0 && rnd() < dt*0.02) part({ x:s.x + (rnd()-0.5)*40*s.k, y:s.y - 30 - rnd()*90, vx:(rnd()-0.5)*0.4, vy:-0.6 - rnd()*0.6, size:3 + rnd()*3, max:700, kind:'tox' });
     const dx = Math.abs(s.x - s.px); if (dx > 0.05 && !s.jump) s.walk += dx*0.11; else s.walk *= 0.85; s.px = s.x;

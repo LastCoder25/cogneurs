@@ -168,7 +168,7 @@ function render(now){
   ctx.globalCompositeOperation = 'source-over';
   drawParticles(false);
   const order = (crowd || fs).slice().sort((a,b) => (b.down ? 1 : 0) - (a.down ? 1 : 0) || a.y - b.y);
-  for (const s of fs) for (const p of s.pets) drawPet(p, now);
+  for (const s of (crowd || fs)) for (const p of (s.pets || [])) drawPet(p, now);
   const front = false;
   for (const s of order) (front && s === fs[0] ? drawFront : drawFighter)(s, now);
   ctx.globalCompositeOperation = 'lighter';
