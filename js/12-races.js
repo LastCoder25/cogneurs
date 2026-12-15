@@ -426,7 +426,7 @@ for (const race of Object.keys(REVOW)) for (let i = 0; i < 3; i++) {
     FUSD[r.id] = r; SK[r.id] = { n:r.n, k:'Sort', fus:true, evo:bid, race, rar, w:0, c:r.col, d:r.d }; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); });
   EVOB.push(bid);
 }
-{ const NM = new Set(Object.keys(SK).filter(k => !SK[k].dun).map(k => SK[k].n)); for (const id of DUNIDS) { const v = SK[id]; if (v && v.dunR === 'humain' && NM.has(v.n)) v.n += ' des profondeurs'; } } // 16/12 : une carte de donjon ne porte jamais le nom d'une carte ordinaire (récompenses exclusives)
+{ const NM = new Set(Object.keys(SK).filter(k => !SK[k].dun).map(k => SK[k].n)); for (const id of DUNIDS) { const v = SK[id]; if (v && NM.has(v.n)) v.n += ' des profondeurs'; } } // 16/12 : une carte de donjon ne porte jamais le nom d'une carte ordinaire (récompenses exclusives)
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
