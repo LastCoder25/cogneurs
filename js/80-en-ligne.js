@@ -301,16 +301,36 @@ const liveNeed = m => m === 'melee' ? 5 : m === 'relais' ? 2 : 1;
 function liveBar(html, wire){ let el = document.getElementById('livebar'); if (!el) { el = document.createElement('div'); el.id = 'livebar'; el.setAttribute('role', 'alert'); document.body.appendChild(el); } el.innerHTML = html; el.hidden = false; if (wire) wire(el); }
 const liveBarOff = () => { const el = document.getElementById('livebar'); if (el) el.hidden = true; };
 // ---- côté invitant ----
+// ---- SALON D'ATTENTE (15/12) : les deux joueurs voient leur cogneur et celui du compagnon ; un anneau tourne autour de celui qu'on attend ; quand il arrive, son portrait s'allume puis la partie se lance ----
+function liveLobby(o){ // o : { mode, me (cogneur), mn (nom de l'ami), mate (cogneur de l'ami, facultatif), st:'wait'|'join', secs, onCancel }
+  const coop = o.mode === 'exp', [ic] = FMODE[o.mode] || ['📡'], one = (b, nm, who, k) => `<div class="lbc ${k}">${k === 'mate' ? '<span class="lbspin" aria-hidden="true"></span><span class="lbok" aria-hidden="true">✓</span>' : ''}<canvas class="lbcv" width="132" height="150" aria-hidden="true"></canvas><b class="lbn">${esc(b ? b.name : nm)}</b><small class="lbw">${b ? 'niv. ' + b.lvl + ' · ' : ''}${esc(who)}</small>${k === 'mate' ? '<span class="lbt" aria-hidden="true"></span>' : ''}</div>`;
+  openOv(`<div class="lobby" data-st="${o.st}"><h2 id="ovt" class="lbh"><span aria-hidden="true">${ic}</span> ${esc(fmName(o.mode, o.n || 1))}</h2><p class="lbsub small dim">📡 En direct avec <b>${esc(o.mn)}</b>${coop ? ' · coopération' : ' · amical'}</p>
+    <div class="lbrow">${one(o.me, '', 'Toi', 'me')}<span class="lblk" aria-hidden="true">${coop ? '🤝' : 'VS'}</span>${one(o.mate, o.mn, o.mate ? o.mn : 'Ton ami', 'mate')}</div>
+    <p class="lbst" role="status" aria-live="polite"><span class="lbtx"></span><span class="lbdots" aria-hidden="true"><i></i><i></i><i></i></span></p><p class="lbhint small dim"></p>
+    <div class="row lbbt"><button type="button" id="lbx">Annuler</button></div></div>`, { esc:() => o.onCancel && o.onCancel() });
+  const root = ovc.querySelector('.lobby'), cvs = root.querySelectorAll('.lbcv'); try { if (o.me) portrait(cvs[0], o.me, 0.62); if (o.mate) portrait(cvs[1], o.mate, 0.62); else cvs[1].replaceWith(Object.assign(document.createElement('span'), { className:'lbq', textContent:'?' })); } catch (_) {}
+  let left = o.secs || 45, iv = 0; const tx = root.querySelector('.lbtx'), tt = root.querySelector('.lbt'), hi = root.querySelector('.lbhint'), bx = root.querySelector('#lbx');
+  bx.addEventListener('click', () => { clearInterval(iv); o.onCancel && o.onCancel(); }); bx.focus();
+  const tick = () => { tt.textContent = left > 0 && root.dataset.st === 'wait' ? '⏱ ' + left + ' s' : ''; };
+  const api = { set(stt, msg, hint, secs){ if (!root.isConnected) return; root.dataset.st = stt; tx.textContent = msg; hi.textContent = hint || ''; if (secs != null) left = secs; tick(); if (stt === 'join' || stt === 'end') { clearInterval(iv); bx.textContent = stt === 'end' ? '← Retour' : 'Annuler'; bx.hidden = stt === 'join'; } },
+    alive:() => root.isConnected,
+    mate(b){ if (!b || !root.isConnected) return; const c = root.querySelector('.lbc.mate'); let cv = c.querySelector('.lbcv'); if (!cv) { cv = Object.assign(document.createElement('canvas'), { className:'lbcv', width:132, height:150 }); cv.setAttribute('aria-hidden', 'true'); c.querySelector('.lbq').replaceWith(cv); } try { portrait(cv, b, 0.62); } catch (_) {} c.querySelector('.lbn').textContent = b.name; c.querySelector('.lbw').textContent = 'niv. ' + b.lvl + ' · ' + o.mn; },
+    close(){ clearInterval(iv); } };
+  iv = setInterval(() => { if (!root.isConnected) return clearInterval(iv); if (left > 0) left--; tick(); }, 1000);
+  return api;
+}
+const LBGO = 1300; // temps pendant lequel « X est là ! » s'affiche avant le lancement
 function liveInvite(F, mode, back){
   if (!LIVE.up || !F || !F.u || !FMODE[mode]) { if (mode === 'exp') { toast('Connexion en direct indisponible : l’expédition se joue en direct.'); return; } toast('Connexion en direct indisponible : défi différé.'); return friendDuel(mode, F, back); }
   const nA = top5(st.roster).length; if (nA < liveNeed(mode)) { toast(`Il te faut ${liveNeed(mode)} cogneurs pour ce format.`); return; }
   if (LIVE.wait) clearTimeout(LIVE.wait.tm); const W = LIVE.wait = { id:Math.random().toString(36).slice(2, 12), mode, F, back, sd:fSeed() };
   const stop = () => { if (LIVE.wait === W) { clearTimeout(W.tm); LIVE.wait = null; } };
-  const draw = (msg, ext) => { openOv(`<h2 id="ovt">📡 ${esc(F.p)}</h2><p>${msg}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${ext || ''}<button type="button" id="lvx">${ext ? '← Retour' : 'Annuler'}</button></div>`, { esc:() => { stop(); openFriend(F.p, back); } });
-    ovc.querySelector('#lvx').addEventListener('click', () => { stop(); openFriend(F.p, back); }); const d = ovc.querySelector('#lvd'); if (d) d.addEventListener('click', () => { stop(); friendDuel(mode, F, back); }); };
-  draw(`Invitation envoyée (${esc(fmName(mode, Math.min(nA, 5)))}). En attente de la réponse de ${esc(F.p)}…<br><span class="small dim">Il faut que son jeu soit ouvert.</span>`);
-  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd });
-  W.tm = setTimeout(() => { if (LIVE.wait !== W) return; LIVE.wait = null; draw(`${esc(F.p)} n’a pas répondu.`, '<button type="button" class="go" id="lvd">Défi différé</button>'); }, 45000);
+  const meB = top5(st.roster)[0], mateB = F.T && F.T[0] ? F.T[0] : null;
+  const L = W.lb = liveLobby({ mode, n:Math.min(nA, 5), me:meB, mn:F.p, mate:mateB, st:'wait', secs:45, onCancel:() => { if (LIVE.wait === W) liveTell(F.u, 'cancel', { id:W.id }); stop(); openFriend(F.p, back); } });
+  L.set('wait', `En attente de ${F.p}`, 'Son jeu doit être ouvert : l’invitation y arrive tout de suite.');
+  liveTell(F.u, 'invite', { id:W.id, v:APP_VER.v, from:(st.online && st.online.pseudo) || '', fu:LIVE.uid, mode, n:nA, sd:W.sd, pv:meB ? snapOf(meB) : null });
+  W.tm = setTimeout(() => { if (LIVE.wait !== W) return; LIVE.wait = null; if (!L.alive()) return; L.set('end', `${F.p} n’a pas répondu.`, mode === 'exp' ? 'Réessaie quand son jeu est ouvert.' : 'Tu peux lui lancer un défi différé à la place.');
+    if (mode !== 'exp') { const d = Object.assign(document.createElement('button'), { type:'button', className:'go', textContent:'Défi différé' }); d.addEventListener('click', () => friendDuel(mode, F, back)); ovc.querySelector('.lbbt').prepend(d); } }, 45000);
 }
 // ---- réception ----
 function liveRecv(ev, m){
@@ -326,21 +346,30 @@ function liveRecv(ev, m){
     I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 45000);
     try { sfx('rare'); } catch (_) {}
     liveBar(`<span class="lvtx"><span>📡 <b>${esc(m.from)}</b> t’invite</span><small>${esc(fmName(m.mode, n))} · ${m.mode === 'exp' ? 'coopération, rapporte des éclats ✨' : 'amical, sans XP'}</small></span><span class="lvbx"><button type="button" class="go" id="lva">Accepter</button><button type="button" id="lvr">Refuser</button></span>`, el => {
-      el.querySelector('#lva').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); I.B = liveTeam(I.mode, I.n); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B }); liveBar('<span class="lvtx"><span>📡 Connexion au combat…</span></span>'); I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 15000); });
+      el.querySelector('#lva').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); I.B = liveTeam(I.mode, I.n); liveTell(I.fu, 'accept', { id:I.id, n:I.n, B:I.B }); liveBarOff();
+        let pv = null; try { pv = m.pv && typeof m.pv === 'object' ? cleanFoe(m.pv) : null; } catch (_) {}
+        I.lb = liveLobby({ mode:I.mode, n:I.n, me:top5(st.roster)[0], mn:I.from, mate:pv, st:'wait', secs:15, onCancel:() => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); } });
+        I.lb.set('wait', `Connexion avec ${I.from}`, 'La partie démarre dès que son jeu répond.');
+        I.tm = setTimeout(() => { if (LIVE.inv !== I) return; LIVE.inv = null; if (I.lb.alive()) I.lb.set('end', 'Connexion perdue.', `${I.from} ne répond plus (réseau ou jeu fermé).`); }, 15000); });
       el.querySelector('#lvr').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); LIVE.inv = null; liveBarOff(); no('refus'); }); });
   } else if (ev === 'accept') {
     const W = LIVE.wait; if (!W || m.id !== W.id || !Array.isArray(m.B) || !Number.isInteger(m.n) || m.n < 1 || m.n > 5 || m.B.length !== m.n) return; LIVE.wait = null; clearTimeout(W.tm);
     const A = liveTeam(W.mode, m.n); if (A.length !== m.n) return; liveTell(W.F.u, 'go', { id:W.id, A });
-    if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p });
-    friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true });
+    if (W.lb && W.lb.alive()) { try { W.lb.mate(cleanFoe(m.B[0])); } catch (_) {} W.lb.set('join', `${W.F.p} est là ! Lancement…`, ''); }
+    setTimeout(() => { if (W.lb) W.lb.close(); if (W.mode === 'exp') return expRun({ id:W.id, sd:W.sd, A, B:m.B.slice(0, 1), me:0, other:W.F.u, pName:W.F.p });
+      friendDuel(W.mode, { p:W.F.p, T:[] }, W.back || liveBack, { sd:W.sd, A, B:m.B.slice(0, 5), m:W.mode, me:0, live:true }); }, LBGO);
   } else if (ev === 'go') {
     const I = LIVE.inv; if (!I || m.id !== I.id || !Array.isArray(m.A) || m.A.length !== I.n || !I.B) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff();
-    if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from });
-    friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true });
+    if (I.lb && I.lb.alive()) I.lb.set('join', `${I.from} est là ! Lancement…`, '');
+    return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from });
+    friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true }); }, LBGO);
   } else if (ev === 'xpick') {
     const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < 1 || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
+  } else if (ev === 'cancel') {
+    const I = LIVE.inv; if (!I || m.id !== I.id) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff(); if (I.lb && I.lb.alive()) I.lb.set('end', `${I.from} a annulé.`, '');
   } else if (ev === 'decline') {
     const W = LIVE.wait; if (!W || m.id !== W.id) return; LIVE.wait = null; clearTimeout(W.tm); const F = W.F, why = { version:'n’a pas la même version du jeu', busy:'est occupé', team:'n’a pas assez de cogneurs pour ce format', refus:'a refusé' }[m.why] || 'est indisponible';
+    if (W.lb && W.lb.alive()) { W.lb.set('end', `${F.p} ${why}.`, m.why === 'version' ? 'Rechargez tous les deux le jeu pour avoir la même version.' : ''); if (!(m.why === 'refus' || m.why === 'version' || W.mode === 'exp')) { const d = Object.assign(document.createElement('button'), { type:'button', className:'go', textContent:'Défi différé' }); d.addEventListener('click', () => friendDuel(W.mode, F, W.back)); ovc.querySelector('.lbbt').prepend(d); } return; }
     openOv(`<h2 id="ovt">📡 ${esc(F.p)}</h2><p>${esc(F.p)} ${why}.</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${m.why === 'refus' || m.why === 'version' || W.mode === 'exp' ? '' : '<button type="button" class="go" id="lvd">Défi différé</button>'}<button type="button" id="lvx">← Retour</button></div>`, { esc:() => openFriend(F.p, W.back) });
     ovc.querySelector('#lvx').addEventListener('click', () => openFriend(F.p, W.back)); const d = ovc.querySelector('#lvd'); if (d) d.addEventListener('click', () => friendDuel(W.mode, F, W.back));
   }
