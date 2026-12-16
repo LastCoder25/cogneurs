@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.560', b:'16/12 18:25' };
+const APP_VER = { v:'v1.561', b:'16/12 18:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1074,6 +1074,7 @@ function rulesHtml(){
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée) → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1.</li>
+      <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable) ; il te place au classement en ligne et permet de te défier. Modifiable plus tard depuis 🌐.</li>
       <li>🎭 <b>Costumes</b> : achetés en Boutique (par race et classe) avec la Renommée, mis depuis la fiche ; purement esthétiques, un seul cogneur par costume (« Prendre » le passe à un autre).</li>
       <li>🎟️ <b>Jetons</b> : la Forge vend aussi des jetons 🧭 aventure et 🤝 duo en ✨ (2 par jour et par type, le 2ᵉ ×1,8 ; réserve max 5).</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
@@ -1313,7 +1314,7 @@ function bindSide(R = bodyEl){
     const b = await pickCandidate(C, pk);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
-    mkSeed = null; mkCs = null; mkLk = null; st.roster.push(prep(b)); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
+    mkSeed = null; mkCs = null; mkLk = null; st.roster.push(prep(b)); if (st.online && st.online.pseudo) onlinePublish().catch(() => {}); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
     checkAch({ b }); save();
     if (st.roster.length === 1) try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {}
     refresh(); reveal(b, pk);

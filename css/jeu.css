@@ -2219,3 +2219,13 @@ span.trkp{cursor:default}
 .csbt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.csbt b{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}.csbt small{font-size:10.5px;opacity:.75}
 .csba{flex:none;font-size:11px;font-weight:800;color:var(--gold)}
 @media(max-width:360px){.csg{grid-template-columns:repeat(2,minmax(0,1fr))}.csp{width:76px;height:96px}}
+/* 17/12 : demande de pseudo à l'accueil */
+.pseudoask{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 2px}
+.pseudoask .pa-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:radial-gradient(circle at 35% 30%,#5a3a1c,#2b1a0e);border:3px solid var(--gold,#f2b33d);box-shadow:0 0 18px #f2b33d55}
+.pseudoask .pa-p{margin:0;color:var(--ink);line-height:1.35}
+.pseudoask form{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+.pseudoask input{height:50px;min-height:50px;flex:none;width:100%;box-sizing:border-box;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:800 17px Nunito,sans-serif;text-align:center}
+.pseudoask input:focus{outline:none;border-color:var(--gold,#f2b33d);box-shadow:0 0 0 3px #f2b33d44}
+.pseudoask .pa-go{min-height:48px;font-size:17px}
+.pseudoask .pa-skip{min-height:44px;background:none;border:0;color:var(--dim,#b9a58c);text-decoration:underline;font:700 14px Nunito,sans-serif;cursor:pointer}
+.pseudoask .pa-note{margin:0;max-width:340px;font-size:12px}
