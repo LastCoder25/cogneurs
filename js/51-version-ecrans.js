@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.550', b:'16/12 11:49' };
+const APP_VER = { v:'v1.551', b:'16/12 13:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1024,7 +1024,7 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
-      <li>🧭 <b>Aventure</b> (Traversée, expédition en équipe) et 🤝 <b>Duo</b> (expédition à deux) : jetons à part, pour tout le compte, ${ATK.s.mx} max, 1 toutes les ${ATK.s.h} h. 🗝️ Donjons : des clés.</li>
+      <li>🧭 <b>Aventure</b> (Traversée, expédition en équipe) et 🤝 <b>Duo</b> (expédition et Traversée à deux) : jetons à part, pour tout le compte, ${ATK.s.mx} max, 1 toutes les ${ATK.s.h} h. 🗝️ Donjons : des clés.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
@@ -1092,6 +1092,10 @@ function rulesHtml(){
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🧭 1 jeton d’aventure par jour.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
+      <li>👥 <b>À deux</b>, en direct (ou 🤖 ami de test) : une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
+      <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
+      <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💗 3 vies pour le duo.</li>
+      <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>
       </ul>`)}
     ${sec('🌐', 'En ligne', `<ul class="rul2">
       <li>🌐 Choisis un <b>pseudo</b>, puis défie n’importe quel joueur : amical, ni XP ni jeton.</li>

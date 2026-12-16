@@ -2069,3 +2069,20 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .xpc-tag{position:absolute;top:8px;right:10px;font:800 11px/1 system-ui;letter-spacing:.04em;text-transform:uppercase;color:#0d2a1a;background:#5fd068;padding:4px 8px;border-radius:999px}
 .xpc-d{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:5px;border-top:1px dashed #ffffff22}.xpc-d small{color:#cdb79c;font-size:11.5px;margin-right:2px}
 .xpc-d i{font-style:normal;font:700 12px/18px system-ui;padding:0 7px;border-radius:999px;background:#0003;border:1px solid #ffffff1a}.xpc-d i.up{color:#7be08a;border-color:#5fd06866}.xpc-d i.dn{color:#ff8a7a;border-color:#ff6a5566}.xpc-d i.eq{color:#cdb79c}
+/* 16/12 : Traversée à deux */
+.twh .twp{display:grid;grid-template-columns:minmax(70px,auto) 1fr auto;align-items:center;gap:4px 8px;padding:5px 7px;border-radius:10px;background:#1b110b99;border:1px solid #6b4a3355}
+.twh .twp.me{border-color:#f2b33d88;background:linear-gradient(90deg,#f2b33d1f,#1b110b99)}
+.twh .twn{display:flex;flex-direction:column;line-height:1.1;min-width:0}.twh .twn b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twh .twn small{font-size:11px;color:var(--dim)}
+.twh .trvhp{min-width:0;height:22px}.twh .trvpl{height:22px;padding:0 8px;font-size:12.5px}
+.twrl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.twh .trvri.sm{width:40px;height:30px;font-size:16px;border-radius:9px}
+.twturn{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:#1f2430;border:1px solid #7f9cff66;font-size:14px;text-align:center}
+.twturn.me{background:linear-gradient(90deg,#f2b33d26,#3a2410);border-color:#f2b33daa;color:#ffe9b8;animation:twglow 1.6s ease-in-out infinite}
+@keyframes twglow{50%{box-shadow:0 0 0 3px #f2b33d33}}
+.twpar{display:inline-block;color:#b9c8ff}
+.trvn.lk{cursor:not-allowed}.trvn.av.lk{animation:none}.trvn.av.lk::before{opacity:.45}
+.twbox{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,#2a1d3a,#1b110b);border:1px solid #8e5bd666}
+.twbox p{margin:0 0 8px}
+.twpz{text-align:center}.twpz p{margin:6px 0}.twpc{display:flex;flex-direction:column;align-items:center;gap:2px;margin:12px 0!important;font-size:15px}.twpc b{font-size:34px;font-variant-numeric:tabular-nums;color:var(--gold)}.twpc small{color:var(--dim)}
+.twpz .lbbt{justify-content:center;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){.twturn.me{animation:none}}
+.twh .twlv{letter-spacing:1px;white-space:nowrap}

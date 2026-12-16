@@ -535,8 +535,9 @@ function statPick(b, not){
 function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, Math.max(2, Math.round(((b && b.lvl) || 1)/14))) }; } // la carte de statistique grandit avec le niveau (+2 jusqu'au niveau 34, +4 au 56, +7 au 98)
 function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 /* variété : on retient les cartes proposées aux 3 derniers niveaux (b.rcent) et le tirage évite de les reproposer quand il a une autre option */
+const tmpNo = x => x && (x.t === 'sk' || x.t === 'up') && SK[x.id] && (SK[x.id].alias || x.id) === 'regen'; // 16/12 : jetons : sans objet pour un double temporaire (expédition, Traversée)
 function levelChoices(b, n = 2, dep = 0){
-  const o = levelChoices0(b, n, dep);
+  let o = levelChoices0(b, n, dep); if (b && b.__xp && Array.isArray(o) && o.some(tmpNo)) { const K = JSON.stringify; o = o.filter(x => !tmpNo(x)); for (const x of levelChoices0(b, n + 3, dep) || []) { if (o.length >= n) break; if (x && !tmpNo(x) && !o.some(y => K(y) === K(x))) o.push(x); } }
   if (!dep && b && st.roster.includes(b) && Array.isArray(o)) b.rcent = o.filter(x => x && x.t === 'sk' && SK[x.id]).map(x => x.id).concat(b.rcent || []).slice(0, 9);
   return o;
 }
