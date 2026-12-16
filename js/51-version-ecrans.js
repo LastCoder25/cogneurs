@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.563', b:'16/12 19:05' };
+const APP_VER = { v:'v1.564', b:'16/12 19:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1075,6 +1075,7 @@ function rulesHtml(){
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée) → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1.</li>
       <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable) ; il te place au classement en ligne et permet de te défier. Modifiable plus tard depuis 🌐.</li>
+      <li>🏅 <b>Prime de gardien</b> (Traversée, rangs 6 à 10) : chaque gardien vaincu avant la fin verse tout de suite des éclats ✨, même si la course échoue ensuite.</li>
       <li>🎭 <b>Costumes</b> : achetés en Boutique (par race et classe) avec la Renommée, mis depuis la fiche ; purement esthétiques, un seul cogneur par costume (« Prendre » le passe à un autre).</li>
       <li>🎟️ <b>Jetons</b> : la Forge vend aussi des jetons 🧭 aventure et 🤝 duo en ✨ (2 par jour et par type, le 2ᵉ ×1,8 ; réserve max 5).</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
