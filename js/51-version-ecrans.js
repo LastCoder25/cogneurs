@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.571', b:'16/12 22:09' };
+const APP_VER = { v:'v1.572', b:'16/12 22:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1163,7 +1163,7 @@ function rulesHtml(){
       <p class="small dim" style="margin:4px 0 8px">Combats, vieux maître et annulation illimités. Visible seulement avec #dev à la fin de l’adresse.</p>
       <div class="seg" role="group" aria-label="Mode test"><button type="button" data-test="1" aria-pressed="${!!st.test}">Activé</button><button type="button" data-test="0" aria-pressed="${!st.test}">Désactivé</button></div>
       ${st.test ? '<button type="button" id="refill" style="margin-top:8px">Recharger tous les combats</button>' : ''}</div>` : ''}
-    ${sec('📚', 'Cartes, combos, réactions', `<p class="small">Toutes les cartes, les combos et les réactions sont dans le <b>Glossaire</b> (Ta progression) : recherche, filtres par famille et rareté.</p><button type="button" id="tocodex">Ouvrir le Glossaire</button>`, `${IDS.filter(id => st.got[id]).length}/${IDS.length} obtenues`)}
+    ${sec('📚', 'Cartes, combos, réactions', `<p class="small">Toutes les cartes, les combos et les réactions sont dans le <b>Glossaire</b> (Ta progression) : recherche, filtres par famille et rareté, plus les 🎓 classes d’expédition et les 🎭 costumes.</p><button type="button" id="tocodex">Ouvrir le Glossaire</button>`, `${IDS.filter(id => st.got[id]).length}/${IDS.length} obtenues`)}
     ${sec('🔔', 'Rappels', `<p class="small">Reçois une notification quand un cogneur a récupéré un jeton, si le jeu reste ouvert en arrière-plan (onglet ou application installée).</p><div class="seg" role="group" aria-label="Rappels de jetons"><button type="button" data-nt="1" aria-pressed="${notifOn()}">Activés</button><button type="button" data-nt="0" aria-pressed="${!notifOn()}">Désactivés</button></div><p class="small dim" id="ntm">${'Notification' in window ? (Notification.permission === 'denied' ? 'Les notifications sont bloquées dans ton navigateur : autorise-les dans ses réglages.' : 'Fermer complètement le jeu arrête les rappels : ce n’est pas une vraie notification push.') : 'Ton navigateur ne gère pas les notifications.'}</p>`, notifOn() ? 'activés' : 'désactivés')}
     ${sec('💾', 'Ta sauvegarde', `<p class="small">Ta partie est gardée dans ce navigateur. <b>Copie ton code de temps en temps</b> : il permet de la retrouver sur un autre appareil ou après un nettoyage (Safari efface les données d’un site non ouvert depuis 7 jours).</p>
       <button type="button" id="exp">Copier mon code de sauvegarde</button>${hasBak() ? '<button type="button" id="expb" style="margin-top:6px">Copier la copie de secours</button>' : ''}<textarea id="expt" readonly hidden aria-label="Code de sauvegarde"></textarea><p class="small dim" id="expm"></p>

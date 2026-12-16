@@ -2255,3 +2255,7 @@ span.trkp{cursor:default}
 .trvpk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .trvpb{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #c58bff;background:rgba(197,139,255,.12);color:inherit;font-weight:800;text-align:left}
 .trvpb small{font-weight:600;opacity:.8}
+/* 17/12 : Glossaire — classes et costumes */
+.cxpcs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.cxpc{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}
+.cxpc.up{color:#7fe08f}.cxpc.dn{color:#ff9a8a}

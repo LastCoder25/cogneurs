@@ -173,6 +173,22 @@ function bindGloss(root){
   const r = root.querySelector('#glrace'); if (r) r.addEventListener('change', () => { GL.race = r.value; GL.n = 120; GL.sel = null; res(); });
   bindRes();
 }
+/* 17/12 : Glossaire — classes d'expédition (styles, stats, cartes clés) et costumes (par race et par classe) */
+const cxPct = o => Object.keys(XCSTN).filter(k => o[k] && Math.abs(o[k] - 1) >= 0.04).map(k => { const v = Math.round((o[k] - 1)*100); return `<span class="cxpc ${v > 0 ? 'up' : 'dn'}">${XCSTN[k]} ${v > 0 ? '+' : ''}${v} %</span>`; }).join('');
+function cxClassesHtml(){
+  const wn = id => SK[id.replace('#2', '')] ? SK[id.replace('#2', '')].n : id;
+  return Object.entries(XCLS).map(([k, c]) => { const R = XROLE[c.r] || [], S = XSTY[k] || [];
+    return `<details class="cxd" style="--ac:${R[2] || '#c58bff'}"><summary><span class="cxdi">${c.ic}</span><span class="cxdt"><b>${esc(c.n)}</b><small>${R[0] || ''} ${R[1] || ''} · ${S.length} style${S.length > 1 ? 's' : ''}</small></span><span class="chev" aria-hidden="true">›</span></summary>
+      <p class="small" style="margin:6px 0">${esc(c.d)}</p><div class="cxpcs">${cxPct(c.st)}</div>
+      <ul class="cbl">${S.map(y => `<li>🗡️ <b>${esc(y.n)}</b> · <span class="small dim">${y.w.map(wn).map(esc).join(' + ')}</span><br><span class="small dim">${esc(y.d)}${y.key && SK[y.key] ? ` · carte clé : <b>${esc(SK[y.key].n)}</b>` : y.key && XSUP[y.key] ? ` · carte clé : <b>${esc(XSUP[y.key].n)}</b>` : ''}</span></li>`).join('')}</ul></details>`; }).join('');
+}
+function cxCostumesHtml(){
+  const own = (shop().own || {}), RN = { humain:'👤 Humain', robot:'🤖 Robot', squelette:'💀 Squelette', orc:'👹 Orc', golem:'🗿 Golem', elem:'✨ Esprit' };
+  const CL = { tank:'🛡️', heal:'💚', melee:'⚔️', dist:'🏹', mage:'✨', pois:'🧪', fun:'🎭' };
+  return Object.keys(RN).map(r => { const L = COSTUMES.filter(c => c.race === r); if (!L.length) return ''; const g = L.filter(c => own['s_' + c.k]).length;
+    return `<details class="cxd" style="--ac:#e6b84a"><summary><span class="cxdi">${RN[r].split(' ')[0]}</span><span class="cxdt"><b>${RN[r].split(' ').slice(1).join(' ')}</b><small>${g} / ${L.length} costumes</small></span><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="cdx">${L.map(c => { const ok = !!own['s_' + c.k]; return `<div class="cx${ok ? ' on' : ''}" style="--rc:#e6b84a" title="${ok ? esc(c.n) : '???'}"><span class="ci">${ok ? c.i : '?'}</span><span class="cn">${ok ? esc(c.n) : '???'}</span><span class="cr" style="color:#e6b84a">${CL[c.cl] || ''} ${c.cl ? '' : 'Spécial'}</span></div>`; }).join('')}</div></details>`; }).join('');
+}
 function codexPage(){
   const n = IDS.filter(id => st.got[id]).length, c2 = COMBOS.filter(c => st.combos[c.n]).length, c3 = COMBOS3.filter(c => st.combos[c.n]).length;
   const tile = id => { const R = RAR[rarOf(id)], ok = !!st.got[id], lock = MSK.has(id) && !unl('maitre');
@@ -184,6 +200,8 @@ function codexPage(){
     ${glossHtml()}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
     <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span><br><span class="small dim">${esc(c.d)}</span></li>`).join('')}</ul></details>
+    <details class="cbd"><summary class="kd">🎓 Classes d'expédition <span class="small dim">${Object.keys(XCLS).length}</span></summary>${cxClassesHtml()}</details>
+    <details class="cbd"><summary class="kd">🎭 Costumes <span class="small dim">${COSTUMES.filter(c => (shop().own || {})['s_' + c.k]).length}/${COSTUMES.length}</span></summary>${cxCostumesHtml()}</details>
     <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
     <ul class="cbl">${['shock', 'gas', 'cond', 'tox'].map(k => `<li>${RXI[k]} <b>${esc(RXN[k])}</b> <span class="small dim">${esc(RXD[k])}</span></li>`).join('')}</ul></details>
     <h3 class="kd">Combos majeurs à 3 cartes <span class="small dim">${c3}/${COMBOS3.length} découverts</span></h3>
