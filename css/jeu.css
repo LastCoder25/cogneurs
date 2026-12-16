@@ -2169,3 +2169,14 @@ span.trkp{cursor:default}
 .trkbox .trkg{margin:0 2px}.trkst{margin:9px 4px 5px;font:900 11px Nunito,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#ffb27a}
 .trkbox>.trkl,.trkbox>.trkl0{margin:0 2px 2px}.trkbox>.trkl0{margin:8px 4px 2px}.trkbox .trklk{margin:6px 2px 0}
 .trvst .trkp{min-height:26px;margin-left:0}
+/* 17/12 : salon à deux — coéquipier : « Inviter un ami » ou « Jouer avec <bot> », deux choix égaux */
+.dsal .lbc.dsopts{justify-content:center;gap:6px;padding:8px 7px;border-style:dashed;border-color:#e6b84a66;background:linear-gradient(180deg,#2c2018,#22170f)}
+.dsal .dsopt{position:relative;width:100%;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:8px 6px;border-radius:13px;font:inherit;color:inherit;cursor:pointer;text-align:center;background:#1b110b;border:1.5px solid #5c3e27;transition:transform .15s,border-color .15s,box-shadow .15s}
+.dsal .dsopt:hover,.dsal .dsopt.on{border-color:#f2b33d;transform:translateY(-1px);box-shadow:0 0 0 2px #f2b33d33}.dsal .dsopt:focus-visible{outline:3px solid #f2b33d88;outline-offset:2px}
+.dsal .dsopt .dsplus{width:40px;height:40px;font-size:26px;box-shadow:0 0 0 3px #f2b33d33,0 3px 8px #0007}
+.dsal .dsbi{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:23px;background:radial-gradient(circle at 35% 30%,#9fd6ff,#3c7fb8);box-shadow:0 0 0 3px #7fd3ff33,0 3px 8px #0007}
+.dsal .dsopt.dsbot{border-color:#7fd3ff66}.dsal .dsopt.dsbot:hover{border-color:#7fd3ff;box-shadow:0 0 0 2px #7fd3ff33}
+.dsal .dsot{display:flex;flex-direction:column;line-height:1.15;min-width:0}.dsal .dsot b{font-size:13.5px;color:#fff3dc;white-space:normal}.dsal .dsot small{font-size:11px;color:#cdb79c}
+.dsal .dsor{font:900 10.5px Nunito,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#cdb79c;opacity:.8}
+.dsal .dsopt{flex:1 0 auto;min-height:0;gap:4px;padding:7px 5px}.dsal .dsopt .dsplus,.dsal .dsbi{width:34px;height:34px;flex:none}.dsal .dsopt .dsplus{font-size:22px;animation:none}.dsal .dsbi{font-size:20px}
+.dsal .dsot b{font-size:13px}.dsal .dsot small{font-size:10.5px}
