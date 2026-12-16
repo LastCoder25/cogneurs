@@ -2134,3 +2134,6 @@ div.offer>.ob{position:relative;z-index:1}
 /* l'étoile de la carte liseré gauche ne passe jamais sur le texte */
 div.offer::before{z-index:0}
 @media(max-width:899px){.lvx .offer .opill{margin-top:6px}}
+/* focus d'une carte : anneau en box-shadow (peint SOUS les pastilles du bord) au lieu d'un outline qui barrait les pastilles de la carte et de la suivante */
+div.offer:focus-within{outline:none;box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(242,179,61,.45)}
+.offer .pwb.xsb{background:linear-gradient(rgba(255,143,200,.18),rgba(255,143,200,.18)),#2a1c14}
