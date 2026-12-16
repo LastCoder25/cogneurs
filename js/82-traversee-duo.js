@@ -213,7 +213,8 @@ setTimeout(() => { try { const W = st.tw; if (!W || TWD.cur) return; liveBar(`<s
 /* ---------- 16/12 : SALON DES MODES À DEUX (Expédition à deux, Traversée) ----------
    Un seul écran : ton cogneur, une place « + Inviter un ami » ; sans ami, « Partir » lance quand même
    (Expédition : avec un compagnon simulé ; Traversée : seul). */
-const DSAL = { exp:{ ic:'🧭', n:'Expédition à deux', alone:'Sans ami : un compagnon simulé t’accompagne.', tk:'d', go:'Partir avec un compagnon' }, trv:{ ic:'🗺️', n:'La Traversée', alone:'Sans ami : tu pars seul (1 jour par jour réel).', tk:'s', go:'Partir seul' } };
+/* 17/12 : le coéquipier = deux choix égaux, visibles d'emblée : « ＋ Inviter un ami » (liste d'amis en direct) ou « 🤖 Jouer avec <LBOT.p> » (bot, toujours là, même hors connexion) ; Traversée : « Partir seul » en plus */
+const DSAL = { exp:{ ic:'🧭', n:'Expédition à deux', alone:() => `Pas d’ami dispo ? ${LBOT.p} t’accompagne.`, tk:'d' }, trv:{ ic:'🗺️', n:'La Traversée', alone:() => `Pas d’ami dispo ? Pars avec ${LBOT.p}, ou seul (1 jour par jour réel).`, tk:'s', go:'Partir seul' } };
 function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
   let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], open = false, rk = trvRkSelG(), rkOpen = false;
   const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => duoSalon(mode, pk); reopen.ds = 1;
@@ -221,13 +222,15 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
   const draw = () => { openOv(`<div class="lobby dsal"><h2 id="ovt" class="lbh"><span aria-hidden="true">${D.ic}</span> ${D.n}</h2><p class="lbsub small dim">${mode === 'trv' ? 'Seul ou à deux : une carte, des chemins, un gardien par jour.' : 'De zéro, 10 vagues, 1 carte par vague.'}</p>
     <div class="lbrow"><div class="lbc me"><canvas class="lbcv" width="132" height="150" aria-hidden="true"></canvas><b class="lbn">${esc(pk.name)}</b><small class="lbw">niv. ${pk.lvl || 1} · Toi</small>${P.length > 1 ? '<button type="button" class="dsch" id="dsch">Changer ›</button>' : ''}</div>
       <span class="lblk" aria-hidden="true">🤝</span>
-      <button type="button" class="lbc mate dsadd${open ? ' on' : ''}" id="dsadd" aria-expanded="${open}"><span class="dsplus" aria-hidden="true">＋</span><b class="lbn">Inviter un ami</b><small class="lbw">${live ? 'en direct' : 'connexion indisponible'}</small></button></div>
+      <div class="lbc mate dsopts"><button type="button" class="dsopt dsadd${open ? ' on' : ''}" id="dsadd" aria-expanded="${open}"><span class="dsplus" aria-hidden="true">＋</span><span class="dsot"><b>Inviter un ami</b><small>${live ? 'en direct' : 'connexion indisponible'}</small></span></button>
+        <span class="dsor" aria-hidden="true">ou</span>
+        <button type="button" class="dsopt dsbot" id="dsbot"><span class="dsbi" aria-hidden="true">🤖</span><span class="dsot"><b>Jouer avec ${esc(LBOT.p)}</b><small>toujours là</small></span></button></div></div>
     <div class="dsfr"${open ? '' : ' hidden'}>${!live ? '<p class="small dim">📡 Connexion en direct indisponible : tes amis ne peuvent pas te rejoindre pour l’instant.</p>' : ''}
       <div class="dsfl">${fr.map((p, i) => `<button type="button" class="dsf" data-dsf="${i}"${live ? '' : ' disabled'}><span class="dsfi" aria-hidden="true">${esc(String(p).slice(0, 1).toUpperCase())}</span><b>${esc(p)}</b><span aria-hidden="true">›</span></button>`).join('')}
-      <button type="button" class="dsf bot" id="dsbot"><span class="dsfi" aria-hidden="true">🤖</span><b>Ami de test</b><small>simulé</small><span aria-hidden="true">›</span></button></div>
+      ${fr.length ? '' : '<p class="small dim">Aucun ami pour l’instant.</p>'}</div>
       <button type="button" class="dsmg" id="dsmg">👥 ${fr.length ? 'Gérer mes amis' : 'Ajouter des amis'}</button></div>
-    ${mode === 'trv' ? trvRkPicker(rk, trvRkTop(), rkOpen) : ''}<p class="small dim dsal1">${D.alone}</p>
-    <div class="row lbbt"><button type="button" id="dsx">Retour</button><button type="button" class="go" id="dsgo"${atkN(D.tk) ? '' : ' disabled'}>${D.go}</button>${atkPill(D.tk)}</div>${atkN(D.tk) ? '' : `<p class="small dim">${atkNo(D.tk)}</p>`}</div>`, { esc:back });
+    ${mode === 'trv' ? trvRkPicker(rk, trvRkTop(), rkOpen) : ''}<p class="small dim dsal1">${D.alone()}</p>
+    <div class="row lbbt"><button type="button" id="dsx">Retour</button>${D.go ? `<button type="button" class="go" id="dsgo"${atkN(D.tk) ? '' : ' disabled'}>${D.go}</button>` : ''}${atkPill(D.tk)}</div>${atkN(D.tk) ? '' : `<p class="small dim">${atkNo(D.tk)}</p>`}</div>`, { esc:back });
     const q = s => ovc.querySelector(s); try { portrait(q('.lbcv'), pk, 0.62); } catch (_) {}
     q('#dsx').addEventListener('click', back); if (mode === 'trv') { const dt = ovc.querySelector('.trkbox'); if (dt) dt.addEventListener('toggle', () => { rkOpen = dt.open; }); } trvRkBind(ovc, r => { rk = r; rkOpen = true; const y = ovEl.scrollTop; draw(); ovEl.scrollTop = y; const t = ovc.querySelector(`[data-trks="${r}"]`); if (t) t.focus({ preventScroll:true }); });
     q('#dsadd').addEventListener('click', () => { open = !open; draw(); if (open) { const f = ovc.querySelector('.dsf'); if (f) f.focus({ preventScroll:true }); } });
@@ -237,6 +240,6 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
     q('#dsbot').addEventListener('click', () => cls(x => liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, mode, reopen, pk, undefined, x)));
     ovc.querySelectorAll('[data-dsf]').forEach(bt => bt.addEventListener('click', async () => { const p = fr[+bt.dataset.dsf]; bt.disabled = true; bt.querySelector('b').textContent = p + ' …';
       let F = null; try { F = await friendFetch(p); } catch (_) {} if (!F || !F.u) { toast(`${p} n’a pas encore d’écurie en ligne.`); bt.disabled = false; bt.querySelector('b').textContent = p; return; } cls(x => liveInvite(F, mode, reopen, pk, undefined, x)); }));
-    q('#dsgo').addEventListener('click', () => { if (mode === 'trv') { if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; } cls(x => trvStart(pk, rk, x)); } else liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, 'exp', reopen, pk); });
-    q('#dsgo').focus({ preventScroll:true }); };
+    { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; } cls(x => trvStart(pk, rk, x)); }); }
+    (q('#dsgo') || q('#dsbot')).focus({ preventScroll:true }); };
   draw(); }
