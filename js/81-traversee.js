@@ -16,21 +16,21 @@ const TRVD = [{ n:'La Lande', ic:'🌾', g:'Gardien de la Lande', bg:'#3a2c17' }
    À deux, on joue le plus haut rang ouvert par les deux joueurs (invite.rk → accept.rm → go.rk : twRkInv, twRkMax, twRkGo). */
 const TRK = [
   { ic:'🧭', n:'Traversée classique', d:'Les règles de base, sans modificateur.' },
-  { ic:'💪', n:'Monstres aguerris', d:'Adversaires : +10 % de PV et de dégâts.', k:{ f:0.1 } },
+  { ic:'💪', n:'Monstres aguerris', d:'Adversaires : +8 % de PV et de dégâts.', k:{ f:0.08 } },
   { ic:'🪙', n:'Bourse légère', d:'Écus des combats et des coffres : −25 %.', k:{ ec:0.75 } },
   { ic:'💀', n:'Terres hostiles', d:'Bien plus d’élites sur la carte.', k:{ xw:14 } },
   { ic:'🔥', n:'Feux maigres', d:'Bivouacs, potions et camp du soir soignent un tiers de moins.', k:{ heal:0.67 } },
-  { ic:'🃏', n:'Monstres rusés', d:'Adversaires : une carte de plus.', k:{ nc:1 } },
+  { ic:'🃏', n:'Champions rusés', d:'Élites et gardiens : une carte de plus.', k:{ xnc:1 } },
   { ic:'🛒', n:'Marchands avides', d:'Échoppe : prix +30 %.', k:{ pr:1.3 } },
-  { ic:'👑', n:'Gardiens redoutés', d:'Gardiens : +20 % de PV et de dégâts, une carte de plus.', k:{ bf:0.2, bnc:1 } },
-  { ic:'🎒', n:'Bagage léger', d:'2 cartes au départ au lieu de 3.', k:{ st0:-1 } },
+  { ic:'👑', n:'Gardiens redoutés', d:'Gardiens : +20 % de PV et de dégâts.', k:{ bf:0.2 } },
+  { ic:'🦴', n:'Monstres endurcis', d:'Adversaires : encore +8 % de PV et de dégâts.', k:{ f:0.08 } },
   { ic:'💔', n:'Une vie de moins', d:'2 vies au lieu de 3.', k:{ lives:-1 } },
 ];
 const TRKN = TRK.length, TRKR = { sh:0.08 }; /* récompense : éclats ×(1 + 0,08 par rang au-dessus du 1er) ; pièce de fin : voir trvGiftQ */
 const trvRkC = r => Math.max(1, Math.min(TRKN, Math.round(+r) || 1));
 const trvRkTop = () => trvRkC(st.trvRk || 1); /* plus haut rang ouvert (compte) */
 const trvRkSelG = () => Math.min(trvRkTop(), trvRkC(st.trvSel || trvRkTop()));
-function trvMods(rk){ const M = { f:0, ec:1, xw:0, heal:1, nc:0, pr:1, bf:0, bnc:0, st0:0, lives:0 };
+function trvMods(rk){ const M = { f:0, ec:1, xw:0, heal:1, nc:0, xnc:0, pr:1, bf:0, bnc:0, st0:0, lives:0 };
   for (let i = 1; i < trvRkC(rk); i++) { const k = TRK[i].k || {}; for (const q in k) { if (q === 'ec' || q === 'heal' || q === 'pr') M[q] *= k[q]; else M[q] += k[q]; } } return M; }
 const trvRkOf = T => trvRkC(T && T.rk); /* anciennes courses sans rang : rang 1 */
 const trvLives = rk => TRV.lives + trvMods(rk).lives, trvSt0 = rk => Math.max(1, TRV.st0 + trvMods(rk).st0);
@@ -100,7 +100,7 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 }
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
-function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'b' ? M.bnc : 0));
+function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t !== 'f' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0));
   trvFoeK(f, rk, t === 'b'); if (t === 'b') f.name = TRVD[d].g; else if (t === 'x') f.name = 'Élite · ' + f.name; return f; }
 /* ---------- état de la course (st.trv) ---------- */
 const trvMax = T => Math.max(1, maxHp(T.c));
@@ -111,15 +111,31 @@ function trvApplyRel(T, k){ const R = TRVR[k]; if (!R || T.rel.includes(k)) retu
   if (R.st) for (const q in R.st) if ((T.c[q] || 0) > 0) T.c[q] = Math.max(1, Math.round(T.c[q]*R.st[q]));
   if (k === 'tambour') T.c.trvT = 4; const m1 = trvMax(T); if (m1 > m0) T.hp += m1 - m0; T.hp = Math.min(T.hp, m1); }
 const trvRelPick = (T, n = 1) => { const P = Object.keys(TRVR).filter(k => !T.rel.includes(k)); for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [P[i], P[j]] = [P[j], P[i]]; } return P.slice(0, n); };
-const trvOffs = T => { try { return (levelChoices(T.c, trvHas('carte') ? 4 : 3) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(T.c, x))); } catch (e) { console.warn('offres de Traversée', e); return []; } };
+/* 17/12 : CLASSES / LIBRE (comme l'expédition) : offres orientées par la classe (expOffs, js/80) ; en solo, pas de carte de soutien
+   (XSUP : faites pour la mêlée d'équipe, le duel solo ne les lit pas) ; une 4e carte avec la Carte du cartographe */
+const trvPetOk = (c, x) => x && !(typeof petFullFor === 'function' && petFullFor(c, x));
+function trvOffsC(c, four, sup){ const L = (typeof expOffs === 'function' ? expOffs(c, sup) : (levelChoices(c, 3) || []).filter(x => trvPetOk(c, x))) || [];
+  if (four && L.length) { const K = JSON.stringify, ex = (levelChoices(c, 6) || []).filter(x => trvPetOk(c, x) && !L.some(y => K(y) === K(x))); if (ex.length) L.push(ex[0]); } return L; }
+const trvOffs = T => { try { return trvOffsC(T.c, trvHas('carte'), false); } catch (e) { console.warn('offres de Traversée', e); return []; } };
+/* carte clé du style, proposée dans la 1re carte de départ ; en solo, une carte de soutien est remplacée par son équivalent de duel */
+const TRVKS = { soin:'potion', sgroupe:'potion', provoc:'pierre', defi:'contre', hymne:'hargne', beni:'hargne', malediction:'poison', nova:'feu', neant:'ombre' };
+function trvKeyIn(c, L, sup){ if (sup) return typeof xcKeyIn === 'function' ? xcKeyIn(c, L, sup) : L; const S = typeof xcCS === 'function' ? xcCS(c)[1] : null; let K = S && S.key; if (!K || !L.length) return L; if (XSUP[K]) K = TRVKS[K];
+  if (!K || !SK[K] || c.sk.includes(K) || L.some(o => o && o.id === K)) return L; let ok = true; try { ok = !blocked(c, K); } catch (_) {} if (ok) L[0] = { t:'sk', id:K }; return L; }
+const trvClsTag = (x, race) => !x ? '' : x === '-' ? '<span class="xrole xcls trvcl" style="--xr:#e6b84a">🎲 Libre</span>' : typeof xcTag === 'function' ? xcTag(x, race).replace('class="xrole xcls"', 'class="xrole xcls trvcl"') : '';
+const trvCls = x => typeof XCLS !== 'undefined' && x && x !== '-' && !!XCLS[xcK(x)];
+/* une carte (de niveau ou de soutien) prête à être cliquée : data-tro */
+const trvCardH = (c, o, j) => o && o.t === 'xs' && typeof xsCardHtml === 'function' ? xsCardHtml(c, o, j).replace('data-xp="', 'data-tro="') : cardHtml(c, o, j).replace('data-o="', 'data-tro="');
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
-function trvStart(b, rk){
+function trvStart(b, rk, xc){
   if (!b || busy) return; rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return; }
-  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl));
-  st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:{ k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
+  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) xcApply(c, xc);
+  st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
 }
 function trvResume(){ const T = st.trv; if (!T) return; if (!trvRoster(T)) { trvEnd('gone'); return; } const ev = T.ev;
+  if (ev && ev.k === 'wpn') { const nx = () => { T.ev = ev.h === 0 && handsUsed(T.c) === 1 ? { k:'wpn', h:1 } : { k:'start', n:trvSt0(T.rk) }; save(); trvResume(); }, O = ev.offs || expWOffs(T.c, ev.h); if (!O.length) return nx();
+    return trvPickCard(ev.h ? '🧭 Départ · ta 2ᵉ main' : '🧭 Départ · choisis ton arme', ev.h ? `Ton arme tient d’une main : une 2ᵉ arme ou un bouclier pour <b>${esc(T.c.name)}</b>.` : `🎲 Libre : <b>${esc(T.c.name)}</b> garde ses stats d’origine et choisit son arme.`, nx, false, O); }
+  if (ev && ev.k === 'start' && !ev.offs && ev.n === trvSt0(T.rk) && T.xc && T.xc !== '-') { ev.offs = trvKeyIn(T.c, trvOffs(T), false); save(); }
   if (ev && ev.k === 'start') return trvPickCard('🧭 Départ', `<b>${esc(T.c.name)}</b> repart de zéro : les stats de son niveau, sans carte ni équipement. Carte ${trvSt0(T.rk) - ev.n + 1}/${trvSt0(T.rk)}.`, () => { ev.n--; if (ev.n <= 0) T.ev = null; save(); trvResume(); }, false);
   if (ev && ev.k === 'reward') return trvReward();
   if (ev && ev.k === 'event') return trvEvent();
@@ -130,7 +146,7 @@ function trvResume(){ const T = st.trv; if (!T) return; if (!trvRoster(T)) { trv
 }
 /* ---------- écran de la carte ---------- */
 function trvHead(T){ const mx = trvMax(T), p = Math.max(0, Math.min(1, T.hp/mx)), D = TRVD[T.d];
-  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small></span></div>
+  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small>${trvClsTag(T.xc, raceOf(T.c))}</span></div>
     <div class="trvst"><span class="trvhp" title="Points de vie"><i style="width:${Math.round(p*100)}%;background:${p > 0.5 ? 'var(--ok)' : p > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(T.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${T.ec}</span><span class="trvpl" title="Vies de Traversée">${'💗'.repeat(T.lv)}<span class="dim">${'·'.repeat(Math.max(0, trvLives(T.rk) - T.lv))}</span></span>${trvRkPill(T.rk)}</div>
     ${T.rel.length ? `<div class="trvrel">${T.rel.map(k => `<button type="button" class="trvri" data-trr="${k}" aria-label="${esc(TRVR[k].n)}">${TRVR[k].ic}</button>`).join('')}</div>` : ''}<div class="trvtip small" hidden></div></div>`; }
 const trvNext = T => T.r < 0 ? T.map[0].map((n, c) => n ? c : -1).filter(c => c >= 0) : T.r >= TRV.rows - 1 ? [] : T.map[T.r][T.col].nx.slice();
@@ -257,7 +273,7 @@ async function trvFight(t, r, c){ const T = st.trv, foe = trvFoe(T, T.d, Math.mi
 /* choix d'une carte (départ, récompense, bivouac, rencontre) ; skip : bouton « Passer » */
 function trvPickCard(title, sub, done, skip = true, offs){ const T = st.trv; offs = offs || (T.ev && T.ev.offs) || trvOffs(T); if (T.ev) { T.ev.offs = offs; save(); }
   if (!offs.length) { done(null); return; }
-  openOv(`<div class="trvw"><h2 id="ovt">${title}</h2>${trvHead(T)}<p class="small dim" style="margin:6px 0 8px">${sub}</p><div class="lvx">${offs.map((o, j) => cardHtml(T.c, o, j).replace('data-o="', 'data-tro="')).join('')}</div>${skip ? '<div class="row tsticky"><button type="button" id="trvsk">Passer</button></div>' : ''}</div>`, { esc:() => {} });
+  openOv(`<div class="trvw"><h2 id="ovt">${title}</h2>${trvHead(T)}<p class="small dim" style="margin:6px 0 8px">${sub}</p><div class="lvx">${offs.map((o, j) => trvCardH(T.c, o, j)).join('')}</div>${skip ? '<div class="row tsticky"><button type="button" id="trvsk">Passer</button></div>' : ''}</div>`, { esc:() => {} });
   trvRelBind(ovc); ovc.querySelectorAll('[data-tro]').forEach(bt => bt.addEventListener('click', async () => { const o = offs[+bt.dataset.tro]; let rp = null; if (xPetFull(T.c, o)) { rp = await xPetAsk(T.c, o); if (!rp) return; } if (T.ev) T.ev.offs = null; if (o) expAp(T.c, o, rp); T.hp = Math.min(T.hp, trvMax(T)); sfx('pick'); save(); done(o); }));
   const sk = ovc.querySelector('#trvsk'); if (sk) sk.addEventListener('click', () => { if (T.ev) T.ev.offs = null; save(); done(null); });
   const f = ovc.querySelector('[data-tro]'); if (f) f.focus(); }
