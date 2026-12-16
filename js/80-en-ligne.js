@@ -49,7 +49,7 @@ const champOf = () => st.roster.reduce((a, x) => x.lvl > a.lvl ? x : a, st.roste
 // Pseudo demandé une seule fois, à la fin de l'accueil (avant la création du 1er cogneur) ; passable, et rejouable depuis 🌐
 function openPseudoAsk(){
   if (st.online && st.online.pseudo) return; st.pseudoAsked = 1; save();
-  const done = v => { if (v) { st.online = { pseudo:v }; save(); if (st.roster.length) onlinePublish().catch(() => {}); } closeOv(); refresh(); };
+  const done = v => { if (v) { st.online = { pseudo:v }; save(); if (st.roster.length) onlinePublish().catch(() => {}); try { liveStart(); } catch (_) {} } closeOv(); refresh(); };
   openOv(`<div class="pseudoask"><div class="pa-ic" aria-hidden="true">🌐</div><h2 id="ovt" style="margin:0">Ton pseudo</h2><p class="pa-p">Les autres joueurs le verront au <b>classement en ligne</b> et pourront te défier.</p><form id="paf"><label class="sr" for="pai" style="position:absolute;left:-9999px">Pseudo</label><input id="pai" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus><button type="submit" class="go pa-go">C’est parti</button></form><p class="small dim" id="pae" role="alert"></p><button type="button" class="pa-skip" id="pas">Plus tard</button><p class="small dim pa-note">Publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, apparence). Aucun e-mail n’est demandé. Tu pourras le choisir plus tard depuis 🌐.</p></div>`, { esc:() => done(null) });
   const f = ovc.querySelector('#paf'), inp = ovc.querySelector('#pai'); inp.focus();
   f.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (!PSEUDO_OK.test(v)) { ovc.querySelector('#pae').textContent = '2 à 20 caractères : lettres, chiffres, espace, . _ \' -'; return; } done(v); });
@@ -188,7 +188,7 @@ async function openOnline(){
   if (!st.online || !st.online.pseudo) {
     show(`<p>Choisis un pseudo : les autres joueurs le verront au classement.</p><form id="opf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="opi" style="position:absolute;left:-9999px">Pseudo</label><input id="opi" maxlength="20" minlength="2" autocomplete="off" placeholder="Ton pseudo" data-autofocus style="flex:1 1 180px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#1a0f0a;color:var(--ink);font:700 16px Nunito,sans-serif"><button type="submit" class="go" style="min-height:44px;padding:0 18px">Entrer</button></form><p class="small dim" id="ope" role="alert"></p><p class="small dim">Seront publiés : ton pseudo et ton écurie (noms, niveaux, statistiques, compétences, apparence). Aucun e-mail n’est demandé.</p>`);
     const f = ovc.querySelector('#opf'), inp = ovc.querySelector('#opi'); inp.focus();
-    f.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (!PSEUDO_OK.test(v)) { ovc.querySelector('#ope').textContent = '2 à 20 caractères : lettres, chiffres, espace, . _ \' -'; return; } st.online = { pseudo:v }; save(); openOnline(); });
+    f.addEventListener('submit', ev => { ev.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (!PSEUDO_OK.test(v)) { ovc.querySelector('#ope').textContent = '2 à 20 caractères : lettres, chiffres, espace, . _ \' -'; return; } st.online = { pseudo:v }; save(); try { liveStart(); } catch (_) {} openOnline(); });
     return;
   }
   show('<p class="dim">Connexion au classement…</p>');
