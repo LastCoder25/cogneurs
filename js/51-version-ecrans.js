@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.552', b:'16/12 13:50' };
+const APP_VER = { v:'v1.553', b:'16/12 14:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1077,9 +1077,9 @@ function rulesHtml(){
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
-      <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90). Tout le monde <b>repart de zéro</b>.</li>
+      <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant. À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
-      <li>👥 <b>À deux</b> : en direct avec un ami (ou 🤖 l’ami de test), <b>avec ou sans classe</b>. Le panneau en haut à gauche montre vos cartes.</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> (son arme de départ) ou 🎲 <b>Libre</b> (1 carte de plus, une arme toujours proposée tant qu’il n’en a pas).</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 🌀 Esquive, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage).</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
@@ -1092,7 +1092,7 @@ function rulesHtml(){
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🧭 1 jeton d’aventure par jour.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
-      <li>👥 <b>À deux</b>, en direct (ou 🤖 ami de test) : une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami (ou 🤖 ami de test) ; « Partir seul » sinon. Une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
       <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💗 3 vies pour le duo.</li>
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>

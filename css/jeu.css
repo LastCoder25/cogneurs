@@ -2088,3 +2088,18 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .twh .twlv{letter-spacing:1px;white-space:nowrap}
 .xcb.off{position:relative;opacity:.42;filter:grayscale(.85);cursor:not-allowed;border-style:dashed}.xcb.off em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:11px;filter:none}
 .xcb.xclib{grid-column:1/-1;border-style:dashed}
+/* 16/12 : salon des modes à deux */
+.dsal .lbrow{align-items:stretch}.dsal .lbc{min-height:196px}
+.dsal .dsadd{font:inherit;color:inherit;cursor:pointer;justify-content:center;gap:6px;border:2px dashed #e6b84a99;background:linear-gradient(180deg,#2c2018,#22170f);transition:transform .15s,border-color .15s}
+.dsal .dsadd:hover,.dsal .dsadd.on{border-color:#f2b33d;transform:translateY(-2px)}.dsal .dsadd:focus-visible{outline:3px solid #f2b33d88;outline-offset:2px}
+.dsal .dsadd .lbn{white-space:normal;text-align:center;line-height:1.15}
+.dsal .dsplus{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;font-size:38px;font-weight:900;line-height:1;color:#1f140e;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a530);box-shadow:0 0 0 4px #f2b33d33,0 4px 12px #0007;animation:dspl 2.4s ease-in-out infinite}
+@keyframes dspl{50%{box-shadow:0 0 0 9px #f2b33d18,0 4px 12px #0007}}
+.dsal .dsch{margin-top:6px;min-height:32px;padding:2px 12px;border-radius:999px;font-size:12px;background:#ffffff12;border:1px solid #ffffff2a}
+.dsal .dsfr{margin:0 auto 10px;max-width:360px;text-align:left;animation:deal .3s ease both}.dsal .dsfr[hidden]{display:none}
+.dsal .dsfl{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;padding:2px}
+.dsal .dsf{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border-radius:12px;background:#2a1b12;border:1px solid #4d3626;color:var(--ink);font:800 15px Nunito,sans-serif;text-align:left}
+.dsal .dsf b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsal .dsf small{color:var(--dim);font-size:11px}.dsal .dsf>span:last-child{color:var(--gold);font-size:18px}
+.dsal .dsf.bot{border-style:dashed}.dsal .dsfi{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#e6b84a;color:#1f140e;font-weight:900}
+.dsal .dsmg{display:block;margin:8px auto 0;min-height:40px;padding:4px 14px;border-radius:999px;font-size:13px;background:none;border:1px solid #ffffff2a}
+.dsal .dsal1{margin:2px 0 8px}

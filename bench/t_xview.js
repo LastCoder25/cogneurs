@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
  const pg = await br.newPage({ viewport:{ width:W, height:H } }); pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
- await pg.evaluate(() => { Math.random = seeded(hash('xv')); const b = __B.player(40, 'hasard'); b.name = 'Brakka'; b.fights = 10; b.rivals = [makeRival(40, 'humain')]; st.roster.push(b); try { closeOv(); } catch (_) {} busy = false; cur = 0; });
+ await pg.evaluate(() => { Math.random = seeded(hash('xv')); const b = __B.player(40, 'hasard'); b.name = 'Brakka'; b.fights = 10; b.rivals = [makeRival(40, 'humain')]; st.roster.push(b); try { closeOv(); } catch (_) {} busy = false; st.expR = { 0:10, 1:10, 2:10, 't3:0':10, 't3:1':10, 't3:2':10, 't5:0':10, 't5:1':10, 't5:2':10 }; cur = 0; });
  await pg.waitForTimeout(500); await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);
  await pg.click('#xsbot'); await pg.waitForTimeout(300); if (await pg.$('.lpc.on')) await pg.click('.lpc.on'); await pg.waitForTimeout(300); await pg.click('.xtc[data-xt="3"]');
  let wave = 0, shot = 0;
