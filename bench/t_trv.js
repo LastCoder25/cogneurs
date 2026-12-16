@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   const XC = process.env.XC || (W === 326 ? '-' : 'tank'); await pg.click(`[data-xk="${XC}"]`); await pg.waitForTimeout(200); await pg.screenshot({ path:`${out}/trv_cls2_${W}.png` }); await pg.click('#xcgo'); await pg.waitForTimeout(300);
   console.log(W, 'classe', await pg.evaluate(() => st.trv && st.trv.xc)); console.log(W, 'rang joué', await pg.evaluate(() => st.trv && st.trv.rk + ' vies ' + st.trv.lv));
   const seen = new Set(), shot = async k => { if (seen.has(k)) return; seen.add(k); await pg.waitForTimeout(150); await pg.screenshot({ path:`${out}/trv_${k}_${W}.png` }); };
-  for (let t = 0; t < 2500; t++) { await pg.waitForTimeout(200);
+  for (let t = 0; t < 5000; t++) { await pg.waitForTimeout(200);
    const s = await pg.evaluate(() => { const q = x => !!document.querySelector(x), T = st.trv; return { end:!T && q('#trvok'), map:q('.trvmap'), card:q('[data-tro]'), rel:q('[data-trp]'), ev:q('[data-tre]'), shop:q('.trvbuy') || (q('#trvok') && /Échoppe/.test(document.querySelector('#ovt') ? document.querySelector('#ovt').textContent : '')), camp:q('#trvrest'), ok:q('#trvok'), d:T ? T.d : -1, busy, ttl:(document.querySelector('#ovt') || {}).textContent || '' }; });
    if (s.end) { await shot('end'); break; }
    if (s.busy) { if (!seen.has('fight')) { await pg.waitForTimeout(1800); await shot('fight'); } continue; }

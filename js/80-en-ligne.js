@@ -460,6 +460,7 @@ function expWait(E, k, nmo){
 // h = 1 : 2e main (si la 1re arme est à une main) : 3 armes à une main ou un bouclier ; rien si les mains sont pleines
 function expWOffs(c, h = 0){ if (h && handsUsed(c) !== 1) return []; const ok = id => SK[id] && !SK[id].evo && !SK[id].dun && !/^x_/.test(id) && !c.sk.includes(id) && !blocked(c, id) && (h ? handsOf(id) === 1 : isWpn(id) && !isShield(id));
   const W = racePool(raceOf(c)).filter(ok), L = []; if (h) { const sh = [raceOf(c) === 'humain' ? 'bouclier' : 'x_' + raceOf(c) + '_c00', 'bouclier'].find(id => SK[id] && isShield(id) && !c.sk.includes(id)); if (sh && !W.includes(sh)) W.push(sh); }
+  if (!h && c.__xl) { const tk = P => { const Q = P.filter(id => !L.some(o => o.id === id)); if (Q.length) L.push({ t:'sk', id:Q[Math.floor(Math.random()*Q.length)] }); }; tk(W.filter(id => handsOf(id) === 2)); tk(W.filter(id => handsOf(id) === 1)); tk(W); return L; } /* 17/12 : 🎲 Libre d'une équipe à classes : parmi les 3 armes, au moins une à deux mains et une à une main (choix varié, toujours libre) ; ailleurs (Traversée…) inchangé */
   while (W.length && L.length < 3) L.push({ t:'sk', id:W.splice(Math.floor(Math.random()*W.length), 1)[0] }); return L; }
 function expChoose(k, offs, me, nmo, cb, note, st0 = EXP0.st, who = ''){
   return new Promise(res => { const dep = k <= 0, n0 = me.sk.filter(id => SK[id] && !SK[id].inn).length + (me.xs || []).length;
@@ -544,8 +545,8 @@ function xcRaceW(kit, race, fill){ const P = racePool(race), w = (kit || []).fil
 /* 17/12 : à bas niveau, les stats sont de petits entiers : Agilité ×1,35 ne fait gagner qu'1 point (≈ +2,5 % d'esquive) au niv. 15, contre ≈ +20 % au niv. 75. Le style Esquive reçoit donc une esquive propre (dg) pleine jusqu'au niv. L0, nulle à partir de L1 (champ __xd, lu seulement par la mêlée d'expédition) */
 const XDG = { L0:20, L1:60 };
 /* 17/12 : 🎲 LIBRE dans une équipe à classes — sans classe, ses cartes de soutien étaient tirées sans tenir compte de l'équipe (avec un soigneur : Purification, Soin… en double, personne pour encaisser). Orientation LÉGÈRE (XLIB.p) : ses cartes de soutien penchent vers les rôles que ses coéquipiers n'ont pas (c.__xm = rôles des classes de l'équipe, posé par xcTeam). Stats d'origine et choix libres inchangés. */
-const XLIB = { p:0.6 };
-function xcTeam(T, cls){ if (!Array.isArray(cls)) return; T.forEach((c, i) => { if (cls[i] !== '-') return; const m = [...new Set(T.map((x, j) => j !== i && XCLS[xcK(cls[j])] ? XCLS[xcK(cls[j])].r : null).filter(Boolean))]; if (m.length) c.__xm = m; }); }
+const XLIB = { p:0.8 };
+function xcTeam(T, cls){ if (!Array.isArray(cls)) return; T.forEach((c, i) => { if (cls[i] !== '-') return; c.__xl = 1; const m = [...new Set(T.map((x, j) => j !== i && XCLS[xcK(cls[j])] ? XCLS[xcK(cls[j])].r : null).filter(Boolean))]; if (m.length) c.__xm = m; }); }
 const XSTYC = {};
 function xcStyles(k, race){ race = race || 'humain'; k = xcK(k); const ck = k + '|' + race; if (XSTYC[ck]) return XSTYC[ck]; const L = XSTY[k] || [];
   const R = race === 'humain' ? L : L.filter(S => S.rk && XCRK[race] && XCRK[race][S.rk]).map(S => { const kit = XCRK[race][S.rk], nw = kit.filter(id => SK[id] && !isWpn(id) && !isShield(id)); return Object.assign({}, S, { n:S.nr || S.n, w:xcRaceW(kit, race, S.fill), key:nw[0] || S.key, d:S.d }); });
