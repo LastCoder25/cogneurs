@@ -225,7 +225,7 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
       <div class="lbc mate dsopts"><button type="button" class="dsopt dsadd${open ? ' on' : ''}" id="dsadd" aria-expanded="${open}"><span class="dsplus" aria-hidden="true">＋</span><span class="dsot"><b>Inviter un ami</b><small>${live ? 'en direct' : 'connexion indisponible'}</small></span></button>
         <span class="dsor" aria-hidden="true">ou</span>
         <button type="button" class="dsopt dsbot" id="dsbot"><span class="dsbi" aria-hidden="true">🤖</span><span class="dsot"><b>Jouer avec ${esc(LBOT.p)}</b><small>toujours là</small></span></button></div></div>
-    <div class="dsfr"${open ? '' : ' hidden'}>${!live ? '<p class="small dim">📡 Connexion en direct indisponible : tes amis ne peuvent pas te rejoindre pour l’instant.</p>' : ''}
+    <div class="dsfr"${open ? '' : ' hidden'}>${!live ? '<p class="small dim">📡 Connexion en direct indisponible : tes amis ne peuvent pas te rejoindre pour l’instant.' + (LIVE.why ? ' <span class="dim">(' + esc(LIVE.why) + ')</span>' : '') + '</p>' : ''}
       <div class="dsfl">${fr.map((p, i) => `<button type="button" class="dsf" data-dsf="${i}"${live ? '' : ' disabled'}><span class="dsfi" aria-hidden="true">${esc(String(p).slice(0, 1).toUpperCase())}</span><b>${esc(p)}</b><span aria-hidden="true">›</span></button>`).join('')}
       ${fr.length ? '' : '<p class="small dim">Aucun ami pour l’instant.</p>'}</div>
       <button type="button" class="dsmg" id="dsmg">👥 ${fr.length ? 'Gérer mes amis' : 'Ajouter des amis'}</button></div>

@@ -312,15 +312,16 @@ function liveTell(uid, event, payload){ // écrit sur le canal d'un autre joueur
   (LIVE.pend.get(t) || LIVE.pend.set(t, []).get(t)).push(go); liveJoin(t); return true;
 }
 async function liveStart(){
-  if (!liveOn() || LIVE.ws || typeof WebSocket === 'undefined') return; let S; try { S = await sbSession(); } catch (_) { return liveRetry(); }
-  if (!liveOn() || LIVE.ws) return; let ws; try { ws = new WebSocket(SB.url.replace(/^https/, 'wss') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB.key) + '&vsn=1.0.0'); } catch (_) { return liveRetry(); }
+  if (!liveOn() || LIVE.ws || typeof WebSocket === 'undefined') return; let S; try { S = await sbSession(); } catch (e) { LIVE.why = 'compte : ' + String((e && e.message) || e).slice(0, 60); return liveRetry(); }
+  if (!liveOn() || LIVE.ws) return; let ws; try { ws = new WebSocket(SB.url.replace(/^https/, 'wss') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB.key) + '&vsn=1.0.0'); } catch (e) { LIVE.why = 'socket : ' + String((e && e.message) || e).slice(0, 60); return liveRetry(); }
   LIVE.ws = ws; LIVE.uid = S.uid; LIVE.at = S.at; LIVE.ready = new Set(); LIVE.joined = new Set(); LIVE.pend = new Map();
   const end = () => { if (LIVE.ws !== ws) return; clearInterval(LIVE.hb); LIVE.ws = null; LIVE.up = false; liveRetry(); };
   ws.onopen = () => { liveJoin(liveTopic(S.uid)); LIVE.hb = setInterval(() => liveSend('phoenix', 'heartbeat', {}), 25000); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } if (!m || typeof m !== 'object') return;
-    if (m.event === 'phx_reply' && m.payload && m.payload.status === 'ok' && m.topic) { LIVE.ready.add(m.topic); if (m.topic === liveTopic(S.uid)) { LIVE.up = true; LIVE.tries = 0; } const q = LIVE.pend.get(m.topic); if (q) { LIVE.pend.delete(m.topic); q.forEach(f => f()); } return; }
+    if (m.event === 'phx_reply' && m.payload && m.payload.status && m.payload.status !== 'ok' && m.topic === liveTopic(S.uid)) { const r = m.payload.response || {}; LIVE.why = 'canal refusé : ' + String(r.reason || r.message || JSON.stringify(r)).slice(0, 80); }
+    if (m.event === 'phx_reply' && m.payload && m.payload.status === 'ok' && m.topic) { if (m.topic === liveTopic(S.uid)) LIVE.why = ''; LIVE.ready.add(m.topic); if (m.topic === liveTopic(S.uid)) { LIVE.up = true; LIVE.tries = 0; } const q = LIVE.pend.get(m.topic); if (q) { LIVE.pend.delete(m.topic); q.forEach(f => f()); } return; }
     if (m.event === 'broadcast' && m.payload && typeof m.payload.event === 'string' && m.topic === liveTopic(S.uid)) { try { liveRecv(m.payload.event, m.payload.payload || {}); } catch (e) { console.warn('live', e); } } };
-  ws.onclose = end; ws.onerror = end;
+  ws.onclose = ev => { if (!LIVE.up && !LIVE.why) LIVE.why = 'connexion fermée (code ' + (ev && ev.code) + ')'; end(); }; ws.onerror = () => { if (!LIVE.why) LIVE.why = 'réseau bloqué ou serveur injoignable'; end(); };
 }
 function liveRetry(){ if (!liveOn()) return; clearTimeout(LIVE.rt); LIVE.rt = setTimeout(liveStart, Math.min(60000, 5000*Math.pow(2, Math.min(4, LIVE.tries++)))); }
 function liveStop(){ clearTimeout(LIVE.rt); clearInterval(LIVE.hb); const w = LIVE.ws; LIVE.ws = null; LIVE.up = false; if (w) { try { w.close(); } catch (_) {} } }
