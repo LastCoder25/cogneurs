@@ -427,13 +427,14 @@ function defuseDo(b, r){
 }
 // imprégnation : une arme (kind 'imb') ou un animal (kind 'pimb') absorbe un sort élémentaire
 function imbDo(b, kind, tgt, e){
+  if (kind === 'imb') return false; // armes : enchantement aux éclats (encDo, js/21)
   if (dunBonus(b).has(tgt) || dunBonus(b).has(e)) return false;
   if (!b.sk.includes(tgt) || !b.sk.includes(e) || !ELEM[e] || (b[kind] && b[kind][tgt])) return false;
   const sl = lvOf(b, e), l = domLv('for') >= 5 ? Math.min(MAXLV, sl + 1) : sl;
   b.sk = b.sk.filter(k => k !== e); b.lv = b.lv || {}; delete b.lv[e]; b[kind] = b[kind] || {}; b[kind][tgt] = { e, l, sl }; return true;
 }
 function unimbDo(b, kind, tgt){
-  const im = b[kind] && b[kind][tgt]; if (!im) return false;
+  const im = b[kind] && b[kind][tgt]; if (!im || im.x) return false;
   delete b[kind][tgt]; if (!b.sk.includes(im.e)) b.sk.push(im.e); b.lv = b.lv || {}; if (im.sl > 1) b.lv[im.e] = Math.max(b.lv[im.e] || 1, im.sl); return true;
 }
 let forgeSel = null;
@@ -472,7 +473,8 @@ function fuseOpts(b){
   o.bonus = [];
   for (const r of FUSR) { if (b.sk.includes(r.id)) o.has.push({ t:'ss', r }); else if (FUSON && fusSrc(b, r.a) && fusSrc(b, r.b)) { if (bn.has(r.a) || bn.has(r.b) || bn.has(fusSrc(b, r.a)) || bn.has(fusSrc(b, r.b))) o.bonus.push(r); else if (fusWhy(b, r) || (b.lvl || 1) < FUSLV) o.wait.push({ r, why:(b.lvl || 1) < FUSLV ? `niveau ${FUSLV} du cogneur requis` : fusWhy(b, r) }); else put(forgeNeed(r.a, r.b), { t:'ss', r }); } }
   for (const [kind, tl, f] of [['imb', 'wp', isWpn], ['pimb', 'an', isPet]]) for (const w of b.sk.filter(f)) {
-    const im = b[kind] && b[kind][w]; if (im) { o.has.push({ t:tl, kind, w, im }); continue; }
+    const im = b[kind] && b[kind][w]; if (im) { if (!im.x) o.has.push({ t:tl, kind, w, im }); continue; } // enchantement (x) : géré à la Forge de l'amitié
+    if (kind === 'imb') continue; // les armes ne s'imprègnent plus ici : enchantement aux éclats ✨ (Forge de l'amitié)
     if (!bn.has(w)) for (const e of Object.keys(ELEM)) if (b.sk.includes(e) && !bn.has(e)) put(forgeNeed(w, e), { t:tl, kind, w, e });
   }
   return o;
@@ -506,7 +508,7 @@ function forgeLine(x, i, locked){
   return `<div class="fl"><span class="fln">${ICO[x.w] || '•'} <b>${esc(SK[x.w].n)} + ${ELEM[x.e].n} ${ELEM[x.e].ic}</b> <small class="dim">${wp ? 'l’arme' : 'l’animal'} ${wp ? '' : ''}${locked ? '' : `· niv. ${l0}`}</small><small class="fld">${wp ? 'Cette arme' : 'Cet animal'} ${imbTxt(x.e, l0, !wp)}. Le sort ${esc(SK[x.e].n)} est absorbé.</small></span>${locked ? `<span class="small dim">🔒 forge niv. ${x.need}${x.need === 4 ? ' (entraîneur niv. 24)' : x.need === 5 ? ' (entraîneur niv. 30)' : ''}</span>` : `<span class="flr">${fusePd(b, x)}<button type="button" class="go" data-fu="${wp ? 'wp' : 'an'}:${i}:${x.w}:${x.e}">Imprégner</button></span>`}</div>`;
 }
 function forgeHtml(){
-  const FL = domLv('for'); if (!FL && !st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, une arme ou un animal imprégné d’un élément.</p></div>`;
+  const FL = domLv('for'); if (!FL && !st.roster.some(x => Object.keys(x.fus || {}).length || Object.keys(x.imb || {}).length || Object.keys(x.pimb || {}).length)) return `<div class="box" style="margin-top:10px"><p class="small dim">🔥 <b>Forge des sorts</b> : construis-la pour fusionner les cartes de chaque cogneur : deux sorts en un, ou un animal imprégné d’un élément. (Les armes s’enchantent aux éclats ✨, Forge de l’amitié.)</p></div>`;
   const head = `<h3>🔥 Forge des sorts <span class="small dim">niveau ${FL}</span></h3>`;
   if (forgeSel == null || !st.roster[forgeSel]) { forgeSel = null;
     const tiles = st.roster.map((x, i) => { const o = fuseOpts(x); if (!o.can.length && !o.has.length && !o.lock.length && !o.bonus.length) return '';

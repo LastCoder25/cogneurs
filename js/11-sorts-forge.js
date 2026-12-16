@@ -90,8 +90,10 @@ function cardEls(o){
 }
 const IMBTXT = { feu:'brûle', givre:'gèle', eclair:'assomme', poison:'empoisonne' };
 const imbOf = (f, w) => (w && f.imb && f.imb[w]) || null;
+const ENCD = 0.04, ENCK = [0.5, 0.7, 0.9]; // enchantement d'arme aux éclats (x:1) : chance = IMBP × ENCK[rang] (gain pur, sans sort sacrifié : effet volontairement petit)
+const imbPr = im => IMBP[im.e][im.l - 1]*(im.x ? ENCK[im.l - 1] : 1);
 const PIMEL = { feu:1.6, givre:.6, poison:.7, eclair:.5 }; // mêlée : l'animal imprégné agit par le maître ; chance = IMBP × ce facteur (équilibré à ±3 pts du sort gardé)
-const imbM = (f, w) => { const i = imbOf(f, w); return i ? 1.25 + 0.1*i.l : 1; };
+const imbM = (f, w) => { const i = imbOf(f, w); return i ? (i.x ? 1 + ENCD*i.l : 1.25 + 0.1*i.l) : 1; }; // enchantement (x) : pas de bonus de dégâts, seulement la chance d’effet
 const pimbM = (f, id, l) => { const i = l ? { l } : f && f.pimb && f.pimb[id]; return i ? 1.5 + 0.2*i.l : 1; };
 const imbBonus = (l, pet) => Math.round((pet ? 0.5 + 0.2*l : 0.25 + 0.1*l)*100);
 const forgeNeed = (...ids) => Math.max(1, Math.min(4, Math.max(...ids.map(rarOf))));

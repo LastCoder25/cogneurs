@@ -154,7 +154,7 @@ function simulate(A, B){
     if (w && FORGE.includes(w) && all3(a, FORGE)) { stc = Math.max(stc, 0.4); announce(a,'Forge du chaos'); }
     if (stc && d.hp > 0 && rnd() < stc) { d.stun = true; r.stun = true; }
     if (w && d.hp > 0 && !immun(d, 'tox') && rnd() < mfx(a.f, w, 'bld')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(dmg*0.3*DV))); r.tox = r.bleed = true; }
-    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = IMBP[im.e][im.l - 1]*(o.burst ? 1.4/o.burst : 1);
+    { const im = imbOf(a.f, w); if (im && d.hp > 0) { r.im = im.e; const pr = imbPr(im)*(o.burst ? 1.4/o.burst : 1);
       if (rnd() < pr) { if (im.e === 'feu') { burn(a,d); r.burn = true; } else if (im.e === 'poison') { poison(a,d); r.tox = true; } else if (im.e === 'givre') { if (frz(d, a, react)) r.frz = true; } else { if (cold(d)) react(a, d, 'eclair', dmg); if (!r.stun && !cold(d)) { d.stun = true; r.stun = true; } } } } }
     { const te = o.tech && a.f.timb && a.f.timb[o.tech]; if (te && d.hp > 0) techApply(tfx(a,d,w), a, d, o.tech, r, o, te); }
     if (a.bombD > 0 && d.hp > 0) { r.dmg += hurt(d, a.bombD); a.bombD = 0; }

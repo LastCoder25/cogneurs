@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.545', b:'16/12 10:30' };
+const APP_VER = { v:'v1.546', b:'16/12 10:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -781,7 +781,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rdOf(bb, id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])), dorm = WT[id] && bb && !wtHas(bb, id); return `<button type="button" class="sktile${cb ? ' cbm' : ''}${dorm ? ' dorm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${dorm ? ` · endormie : il faut ${WTFN[WT[id].fam]} en main` : ''}${cb ? ' · fait partie d’un combo actif' : ''}${im ? ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}` : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rdOf(bb, id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])), dorm = WT[id] && bb && !wtHas(bb, id); return `<button type="button" class="sktile${cb ? ' cbm' : ''}${dorm ? ' dorm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${dorm ? ` · endormie : il faut ${WTFN[WT[id].fam]} en main` : ''}${cb ? ' · fait partie d’un combo actif' : ''}${im ? (im.x ? ` · enchantée ${ELEM[im.e].ic} rang ${im.l} : ${encTxt(im.e, im.l)}` : ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}`) : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 function skillsAll(b){
@@ -1073,7 +1073,8 @@ function rulesHtml(){
       <li>📦 <b>Coffre de 200</b> par cogneur. 🔒 Verrou = jamais recyclé.</li>
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
-      <li>✨ <b>Éclats</b> (recyclage, expéditions) → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1.</li>
+      <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée) → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1.</li>
+      <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90). Tout le monde <b>repart de zéro</b>.</li>
