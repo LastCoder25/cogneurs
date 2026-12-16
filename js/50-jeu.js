@@ -60,15 +60,15 @@ const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 /* 16/12 : JETONS D'ACTIVITÉ du compte, séparés des jetons de combat (par cogneur) : 🧭 aventure (Traversée, expédition en équipe) et 🤝 duo (expédition à deux, Traversée à deux). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
-const ATK = { s:{ mx:3, h:8, ic:'🧭', n:'aventure', l:'Jetons d’aventure' }, d:{ mx:3, h:8, ic:'🤝', n:'duo', l:'Jetons de duo' } };
+const ATK = { s:{ mx:3, bf:2, h:8, ic:'🧭', n:'aventure', l:'Jetons d’aventure' }, d:{ mx:3, bf:2, h:8, ic:'🤝', n:'duo', l:'Jetons de duo' } };
 function atk(k){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!st.atk || typeof st.atk !== 'object') st.atk = {}; let o = st.atk[k];
   if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = st.atk[k] = { n:D.mx, t:null };
-  o.n = clamp(Math.floor(o.n), 0, D.mx); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
+  o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
   if (o.n >= D.mx) { o.t = null; return o; } if (!o.t) o.t = now; while (o.n < D.mx && now - o.t >= ms) { o.n++; o.t += ms; } if (o.n >= D.mx) o.t = null; return o; }
 const atkN = k => atk(k).n;
 const atkNext = k => { const o = atk(k); return o.t ? Math.max(0, o.t + ATK[k].h*3600e3 - Date.now()) : 0; };
 function atkUse(k, n = 1){ const o = atk(k); if (o.n < n) return false; o.n -= n; if (!o.t) o.t = Date.now(); save(); return true; }
-const atkPill = k => { const D = ATK[k], n = atkN(k), nx = atkNext(k); return `<span class="atkp${n ? '' : ' none'}" title="${D.l} : ${n} sur ${D.mx}, 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${n}/${D.mx}</b> <small>${D.n}${nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; };
+const atkPill = k => { const D = ATK[k], n = atkN(k), nx = atkNext(k); return `<span class="atkp${n ? '' : ' none'}" title="${D.l} : ${n} (${D.mx} + ${D.bf} achetables à la Forge), 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${n > D.mx ? n + ' ✨' : n + '/' + D.mx}</b> <small>${D.n}${nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; };
 const atkNo = k => `Plus de ${ATK[k].ic} jeton ${ATK[k].n === 'duo' ? 'de duo' : 'd’aventure'} : le prochain revient dans ${dur(atkNext(k))}.`;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });

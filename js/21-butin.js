@@ -777,6 +777,21 @@ function encDo(b, w, e){
 const encUc = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const encTxt = (e, l) => `${IMBTXT[e]} ${Math.round(IMBP[e][l - 1]*ENCK[l - 1]*100)} % des coups`;
 const encRk = l => `<span class="encrk" aria-label="rang ${l} sur 3">${[1, 2, 3].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</span>`;
+// ---- 🎟️ 2ᵉ puits d'éclats (17/12) : acheter des jetons d'activité 🧭 / 🤝 avec les éclats du cogneur ----
+// Prix = 1,2 × les éclats d'une expédition PARFAITE (10 vagues) à ce niveau : même une course réussie ne rembourse jamais le jeton (pas de boucle). 2 achats par jour et par type, le 2ᵉ ×1,8 ; tampon de +2 au-delà du maximum (3).
+const ATB = { f:1.2, up:1.8, day:2, w:10 };
+const atbBase = lv => Math.ceil(ATB.w*(2 + Math.floor(lv/15))*(1 + lv/60)*ATB.f);
+function atbDay(){ const d = today(); if (!st.atb || typeof st.atb !== 'object' || st.atb.d !== d) st.atb = { d, s:0, t:0 }; return st.atb; }
+const atbKey = k => k === 'd' ? 't' : 's';
+function atbPlan(b, k){ const D = ATK[k], o = atbDay(), n = o[atbKey(k)], have = atkN(k), L = (b && b.lvl) || 1;
+  const cost = Math.round(atbBase(L)*Math.pow(ATB.up, n));
+  if (n >= ATB.day) return { no:'Limite du jour atteinte : reviens demain', cost, n, have };
+  if (have >= D.mx + D.bf) return { no:`Réserve pleine (${D.mx + D.bf})`, cost, n, have };
+  return { cost, n, have, can:(b.sh || 0) >= cost }; }
+function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null; const o = atbDay(), a = atk(k);
+  b.sh -= p.cost; if (!b.sh) delete b.sh; o[atbKey(k)]++; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
+function atbHtml(b){ return ['s', 'd'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
+  return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'duo' ? 'de duo' : 'd’aventure'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (b.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
 let FGS = { i:null };
 function frgOpen(b, back){
   const rows = [...Object.keys(GSLOT).map(k => b.gear && b.gear[k]).filter(Boolean).map(it => ({ it, eq:1 })), ...lootBin(b).filter(d => d.t === 'g').map(d => ({ it:d.it, eq:0 })).sort((x, y) => gearWorth(y.it) - gearWorth(x.it))].filter(r => frgOk(r.it)).slice(0, 40);
@@ -804,9 +819,11 @@ function frgOpen(b, back){
       ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}</div>` : ''}</div>`; };
   openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
     <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage, en expédition et en Traversée</span></div>
+    <h3 class="fgh3">🎟️ Jetons d’activité</h3><div class="atbl">${atbHtml(b)}</div><p class="small dim fgintro">Un jeton coûte plus qu’une expédition ne rapporte : c’est un coup de pouce, pas une martingale.</p>
     ${wps.length ? `<h3 class="fgh3">🗡️ Enchanter une arme</h3><div class="fgl">${wps.map(wcard).join('')}</div><h3 class="fgh3">🧥 Équipement</h3>` : ''}
     ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}`, { esc:() => back && back() });
   ovc.querySelector('#fgback').addEventListener('click', () => back && back());
+  ovc.querySelectorAll('[data-atb]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.atb, p = atbBuy(b, k); if (!p) return; stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ATK[k].ic} +1 jeton ${ATK[k].n} · −${p.cost} ✨`); }));
   ovc.querySelectorAll('[data-fw]').forEach(bt => bt.addEventListener('click', () => { const w = bt.dataset.fw; FGS.w = FGS.w === w ? null : w; FGS.i = null; again(); }));
   ovc.querySelectorAll('[data-en]').forEach(bt => bt.addEventListener('click', () => { const w = wsel; if (!w) return; const k = bt.dataset.en, p = encDo(b, w, k === '+' ? null : k); if (!p) return;
     stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ELEM[p.e].ic} ${wN(w, wq(b, w))} : ${p.up ? 'rang ' + p.l : p.sw ? ELEM[p.e].n : 'enchantée (' + ELEM[p.e].n + ')'}`); }));
