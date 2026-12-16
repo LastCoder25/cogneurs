@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.553', b:'16/12 14:55' };
+const APP_VER = { v:'v1.554', b:'16/12 15:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1079,7 +1079,7 @@ function rulesHtml(){
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant. À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
-      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> (son arme de départ) ou 🎲 <b>Libre</b> (1 carte de plus, une arme toujours proposée tant qu’il n’en a pas).</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> (son arme de départ) ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 🌀 Esquive, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage).</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
