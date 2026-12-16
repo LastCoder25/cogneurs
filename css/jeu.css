@@ -2118,3 +2118,19 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .xsty.on small{color:#f3e4cc}
 .xckey{margin:6px 0 0;padding:5px 8px;border-radius:9px;background:#f2b33d14;border:1px dashed #f2b33d66;color:#fff3dc}
 @media (max-width:360px){.xsty{min-height:86px;padding:7px 2px 6px}.xsw i{font-size:22px}.xsty b{font-size:12.5px}}
+
+/* 17/12 : lisibilité des cartes de récompense — inscriptions toujours AU-DESSUS des contours */
+/* carte légendaire : l'éclat ne rogne plus les pastilles du bord (plus d'overflow:hidden, l'éclat glisse par son fond et reste sous le texte) */
+.offer.rar4{overflow:visible}
+.offer.rar4::after{inset:0;border-radius:inherit;transform:none;background-size:300% 100%;background-repeat:no-repeat;background-position:200% 0;animation:shine17 2.8s ease-in-out infinite;z-index:0;pointer-events:none}
+@keyframes shine17{0%,35%{background-position:200% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.offer.rar4::after{animation:none;background:none}}
+div.offer>.ob{position:relative;z-index:1}
+/* pastilles du bord : toujours au-dessus du liseré, de la bulle et de la pilule du nom */
+.offer .otop,.offer .ocat,.offer .pwb,.offer .rb.rbc{z-index:5}
+.offer .opill .oi{z-index:1}
+.offer .opill .ot{z-index:0}
+.offer .otop>.ocat,.offer .otop>.rb.rbc,.offer .otop>.pwb{box-shadow:0 0 0 2px var(--panel2,#2a1c14),0 2px 0 rgba(0,0,0,.3)}
+/* l'étoile de la carte liseré gauche ne passe jamais sur le texte */
+div.offer::before{z-index:0}
+@media(max-width:899px){.lvx .offer .opill{margin-top:6px}}
