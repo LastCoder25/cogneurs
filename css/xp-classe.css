@@ -1,0 +1,59 @@
+/* 17/12 : XP DE CLASSE (js/83-xp-classe.js) — pastilles de maîtrise, titres, cadres de rang, bloc de fin, récapitulatif */
+/* rangs : t0 apprenti, t1 bronze, t2 argent, t3 or, t4 maître (dégradé) */
+.xcb.xcxd{position:relative;padding-bottom:9px}
+.xcxpip{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 11px/1 Nunito,system-ui,sans-serif;font-style:normal;color:#1f140e;background:#8a6f55;border:1.5px solid #1f140e;box-shadow:0 1px 2px #0008;z-index:2;font-variant-numeric:tabular-nums}
+.xcxpip.t0{color:#f6ead8;background:#4d3626;border-color:#8a6f55}
+.xcxpip.t1{background:linear-gradient(180deg,#f0b27a,#b8743d)}
+.xcxpip.t2{background:linear-gradient(180deg,#fff,#aeb9c6)}
+.xcxpip.t3{background:linear-gradient(180deg,#ffe48a,#e0a52a)}
+.xcxpip.t4{background:linear-gradient(135deg,#ffd76a,#ff8ad8 55%,#9f8bff);color:#2a0f2e}
+.xcxbar{position:absolute;left:9px;right:9px;bottom:4px;height:3px;border-radius:2px;background:#00000059;overflow:hidden}
+.xcxbar i{display:block;height:100%;border-radius:2px;background:var(--xr,#f2b33d);opacity:.9}
+.xcb.off .xcxpip,.xcb.off .xcxbar{display:none}
+/* cadre de rang du cogneur (écran de classe, salon) */
+.xcrow.xcxr[data-xct="1"],.xcrow.xcxr[data-xct="2"],.xcrow.xcxr[data-xct="3"]{border-color:color-mix(in srgb,var(--tc) 70%,#5a4030);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 22%,transparent),0 0 10px color-mix(in srgb,var(--tc) 18%,transparent)}
+.xcrow.xcxr[data-xct="4"],.lbc.xcxr[data-xct="4"]{border-color:transparent;background:linear-gradient(180deg,#3a2a1f,#24180f) padding-box,linear-gradient(135deg,#ffd76a,#ff8ad8,#9f8bff) border-box;box-shadow:0 0 14px #ff8ad833}
+.lbc.xcxr[data-xct="1"],.lbc.xcxr[data-xct="2"],.lbc.xcxr[data-xct="3"]{border-color:var(--tc);box-shadow:inset 0 1px 0 #ffffff14,0 0 12px color-mix(in srgb,var(--tc) 30%,transparent)}
+.xcwho{flex-wrap:wrap;row-gap:4px}
+.xcxt{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.35;color:#fff3dc;background:color-mix(in srgb,var(--tc) 22%,#1f140e);border:1px solid color-mix(in srgb,var(--tc) 75%,transparent);white-space:nowrap}
+.xcxt.t4{background:linear-gradient(90deg,#4a2a14,#3d1b3f);border-color:#ff8ad8aa}
+/* salon : rangée de pastilles de maîtrise sous les cartes */
+.xcxs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
+.xcxsb{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 6px;border-radius:999px;background:#24180f;border:1.5px solid #4d3626;font-size:13px}
+.xcxsb i{font-style:normal;font-size:15px}.xcxsb b{font-variant-numeric:tabular-nums;color:var(--dim)}
+.xcxsb:not(.t0){border-color:var(--tc)}.xcxsb:not(.t0) b{color:var(--tc)}
+.xcxsb.t4{border-color:#ff8ad8}.xcxsb.t4 b{background:linear-gradient(90deg,#ffd76a,#ff8ad8);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* jauges communes */
+.xcxg{display:block;height:8px;border-radius:5px;background:#00000066;box-shadow:inset 0 1px 2px #0009;overflow:hidden;margin:4px 0 2px}
+.xcxg i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--xr) 70%,#000),var(--xr));transition:width .65s cubic-bezier(.3,.8,.3,1)}
+/* récapitulatif (encart Expédition) */
+.xcxbox{margin-top:12px;border-radius:12px;background:#1f140e99;border:1px solid var(--line)}
+.xcxbox>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;cursor:pointer;list-style:none}.xcxbox>summary::-webkit-details-marker{display:none}
+.xcxbox>summary b{flex:1;font-size:15px}.xcxbox>summary small{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.xcxbox .chev{font-size:20px;color:var(--dim);transition:transform .2s}.xcxbox[open] .chev{transform:rotate(90deg)}
+.xcxbox>p{margin:0 12px 8px}
+.xcxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0 10px 10px}
+.xcxc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,#3a2a1f,#24180f);border:2px solid #4d3626}
+.xcxc:not(.t0){border-color:color-mix(in srgb,var(--tc) 65%,#4d3626)}
+.xcxc.t4{border-color:transparent;background:linear-gradient(180deg,#3a2a1f,#24180f) padding-box,linear-gradient(135deg,#ffd76a,#ff8ad8,#9f8bff) border-box}
+.xcxi{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--xr) 20%,#1b110b);border:2px solid color-mix(in srgb,var(--xr) 60%,transparent)}
+.xcxm{flex:1;min-width:0;display:flex;flex-direction:column}
+.xcxm>b{font-size:14.5px;color:#fff3dc;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xcxm>small{font-size:12px;color:var(--dim);line-height:1.25}.xcxm>small b{color:var(--tc)}
+.xcxc.t0 .xcxm>small b{color:var(--ink)}
+.xcxnx{font-variant-numeric:tabular-nums}
+/* bloc de fin d'Expédition / de Traversée */
+.xcxend{margin:12px 0 4px;padding:8px 10px 6px;border-radius:12px;background:#1f140ecc;border:1px solid var(--line);text-align:left}
+.xcxh{margin:0 0 6px;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.xcxe{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:10px;transition:background .4s}
+.xcxe+.xcxe{border-top:1px solid #5c3e2766}
+.xcxl1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.xcxl1>b{font-size:15px;color:#fff3dc}
+.xcxgn{font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums}
+.xcxlv{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}.xcxlv b{color:var(--tc);font-size:15px}.xcxlv i{font-style:normal}
+.xcxnt{font-size:12.5px;color:var(--dim);opacity:0;transition:opacity .4s}.xcxnt b{color:var(--tc)}
+.xcxe.lit{background:color-mix(in srgb,var(--tc) 12%,transparent)}.xcxe.lit .xcxnt{opacity:1}
+.xcxe.lit .xcxi{animation:xcxpop .6s ease-out}
+@keyframes xcxpop{0%{transform:scale(1)}40%{transform:scale(1.22);box-shadow:0 0 18px var(--tc)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.xcxg i{transition:none}.xcxe.lit .xcxi{animation:none}}
+@media (max-width:360px){.xcxl{grid-template-columns:1fr}.xcxt{margin-left:0}.xcxi{width:36px;height:36px;font-size:20px}}
+@media (max-width:360px){.xcxs{gap:4px}.xcxsb{height:28px;padding:0 6px 0 4px;gap:2px;font-size:12px}.xcxsb i{font-size:13px}.xcxl1{gap:6px}.xcxl1>b{font-size:14px}.xcxgn{font-size:13px}.xcxlv{font-size:12px}.xcxe{gap:8px}}
