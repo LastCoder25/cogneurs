@@ -54,6 +54,7 @@ function impact(D, dir, dmg, crit, color = '#ffffff'){
 }
 function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x + s.dir*30, chest(s) - 40, '+' + v, '#7dff9a', 22); }
 function setHp(e){
+  if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
     s.hp = e.hp[i]; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null;

@@ -243,7 +243,7 @@ function drawFighter(s, now){
     g.save(); g.translate(x, -92); g.rotate(-a); if (st !== 1) g.scale(1, st); ARMA = a;
     const wp = front ? s.weapon : s.weapon2; // main droite (devant) et main gauche (derrière) : les DEUX armes portées sont dessinées
     const shield = () => { if (!fx.bouclier || front || wp) return; s.shDrawn = true; s.shM = g.getTransform(); g.save(); g.translate(0, 34); g.rotate(a); s.shM = g.getTransform(); g.restore(); }; /* bouclier : tenu par la main de derrière (la main gauche) */
-    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ drawWeapon(wp, col); g.restore(); } /* arme de la main gauche : derrière le corps (entre le personnage et le décor), tenue parallèle à celle de la main droite */
+    if (wp && !isFistW(wp)) { g.save(); if (isBowW(wp)) g.translate(0, 3); else { g.translate(0, 32); g.rotate(-Math.PI/2); g.translate(0, -(twoGrip ? (polearm ? 10 : midgrip ? 17 : 23) : 29)); } /* le manche est perpendiculaire au bras, le poing le recouvre */ if (!front && !twoGrip && !RC) { s.w2M = g.getTransform(); s.w2F = null; } else { drawWeapon(wp, col); { const im = imbOf(f, wp); if (im && !isBowW(wp)) weaponElem(im.e, now || 0, s.ph || 0); } } g.restore(); if (!front && s.w2M && !s.w2F) s.w2F = g.getTransform(); } /* 16/12 : arme de la main gauche redessinée DEVANT le torse (sinon cachée par le corps), voir plus bas */ /* arme de la main gauche : derrière le corps (entre le personnage et le décor), tenue parallèle à celle de la main droite */
     if (RC) { const hb = fx.hercule ? 1.5 + fx.hercule : 0; RC.arm(L, col, front, hb); if (wp && isFistW(wp)) { g.save(); g.translate(0, 3); drawWeapon(wp, col); g.restore(); } shield(); g.restore(); RC.shoulder(L, col, x, front, hb); return; }
     const hb = fx.hercule ? 1.5 + fx.hercule : 0, aw = (L.fem ? 7 : 10) + hb;
     rr(-aw,-2,aw*2,33,aw); g.fillStyle = front ? skin : skinD; g.fill(); g.stroke();
@@ -264,10 +264,10 @@ function drawFighter(s, now){
     if (fx.pierre) stone(x - 2, -95, 4 + fx.pierre, col(front ? '#9a9387' : '#77716a'));
     if (front) { g.fillStyle = 'rgba(255,255,255,.22)'; ell(x + 2, -96, 5, 3.5); g.fill(); }
   };
-  const SHA = 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; fxBack(s, fx, now, col);
+  const SHA = 0.95*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2); /* bouclier : le bras de derrière le tend devant lui */ s.shDrawn = false; s.w2Drawn = false; s.w2M = null; s.w2F = null; fxBack(s, fx, now, col);
   g.lineWidth = 3; g.strokeStyle = INK;
   leg(-10, wk, true);
-  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? (s.arm + 0.32 - s.armB)*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
+  const aBk = (s.weapon && SK[s.weapon] && SK[s.weapon].two ? s.arm - 0.12 : s.armB + (s.weapon2 ? (s.arm + W2OFF - s.armB)*Math.max(0, 1 - Math.abs(s.armB - 0.2)/1.2) : 0) + (fx.bouclier && !s.weapon2 ? SHA : 0)) - sway; /* bouclier : le bras de derrière s'écarte du corps, la main tient le bouclier bien visible */
   let bkHand = null; /* poing de la main de derrière sur le manche (arme à deux mains) : redessiné par-dessus l'arme, sinon la hampe passe devant et la main semble ne rien tenir */
   const tgOff = twoGrip ? 0.5*clamp(1 - Math.abs(s.arm - 0.35)/1.2, 0, 1) : 0; /* deux mains : les bras sont tendus vers l'avant, l'arme est tenue devant le corps */
   if (twoGrip) { /* le bras de derrière reste derrière le torse (un bras de chaque côté du corps) et vient chercher le manche */
@@ -346,6 +346,7 @@ function drawFighter(s, now){
   if (L.cs) costumeHead(L, D, col);
   g.restore(); }
   g.lineWidth = 3;
+  if (s.w2M && s.weapon2) { const M = g.getTransform(); g.setTransform(s.w2M); drawWeapon(s.weapon2, col); { const im = imbOf(f, s.weapon2); if (im && !isBowW(s.weapon2)) weaponElem(im.e, now || 0, s.ph || 0); } if (s.w2F) { g.setTransform(s.w2F); const fr = 11 + (L.fem ? -1.5 : 1) + (fx.hercule ? (1.5 + fx.hercule)*0.6 : 0); g.lineWidth = 3; g.strokeStyle = INK; ell(0, 32, fr, fr); g.fillStyle = fx.poings ? col('#7d858f') : skinD; g.fill(); g.stroke(); } g.setTransform(M); } /* 16/12 : seconde arme et son poing par-dessus le torse, sous le bras de devant */
   arm(15, s.arm + sway + tgOff, true);
   if (bkHand && !RC) { const fr = 11 + (L.fem ? -1.5 : 1) + (fx.hercule ? (1.5 + fx.hercule)*0.6 : 0); ell(bkHand.x, bkHand.y, fr, fr); g.fillStyle = fx.poings ? col('#7d858f') : skinD; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
   fxFront(s, fx, now);
@@ -817,6 +818,7 @@ function setFighters(A, B){
   if (arguments.length === 1 && A && st.roster.includes(A)) { waitF = A; const sg = waitF ? [waitF.name, waitF.sk.join(','), JSON.stringify(waitF.lv || {}), waitF.lvl, Math.round(LW), Math.round(LH)].join('|') : '', ch = sg !== waitSig; waitSig = sg; if (!arenaFresh) { arenaFresh = true; rollArena(); } else if (ch) buildWait(); }
   try { cv.setAttribute('aria-label', (arguments.length === 1 && A && st.roster.includes(A) ? roomOf(A).n + ' : ' : 'Arène : ') + [...arguments].filter(Boolean).map(f => `${f.name}, niveau ${f.lvl}`).join(' contre ')); } catch (_) {} fs = [A, B].filter(Boolean).map(stateFor); layout(); renderBadges(); renderHeroPills(); }
 // ---------- icônes des compétences sous la barre de vie ----------
+let W2OFF = 0.75; /* écart d'angle de la seconde arme */
 const KORD = ['Arme','Animal','Sort','Technique','Passif','Booster'];
 let _pb = null;
 const SIDEC = ['#4fb3ff', '#ff6a55']; // couleur des annonces : bleu = côté du joueur, rouge = adversaire
@@ -825,6 +827,9 @@ function pbuffEl(){ if (!_pb) { _pb = document.createElement('div'); _pb.classNa
 const btip = document.createElement('div'); btip.className = 'btip'; btip.hidden = true; cv.parentElement.appendChild(btip);
 let btipT = 0;
 cv.addEventListener('click', () => { btip.hidden = true; });
+/* 16/12 : recharge des sorts SUR leurs icônes (au-dessus de chaque cogneur) : icône assombrie + nombre de tours avant de pouvoir le relancer */
+function cdBadges(){ badgeBox.forEach((box, i) => { const s = fs[i], m = new Map((s && !crowd && s.cd) || []); box.querySelectorAll('.badge[data-k]').forEach(bt => { const k = bt.dataset.k, a = SK[k] && SK[k].alias, n = m.get(k) || (a ? m.get(a) : 0) || 0; let c = bt.querySelector('.bcd');
+  bt.classList.toggle('cdw', n > 0); if (n > 0) { if (!c) { c = document.createElement('i'); c.className = 'bcd'; c.setAttribute('aria-hidden', 'true'); bt.appendChild(c); } c.textContent = n; bt.dataset.cdn = n; } else { if (c) c.remove(); delete bt.dataset.cdn; } }); }); }
 const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'badges'; cv.parentElement.appendChild(d); return d; });
 function renderBadges(){
   if (typeof renderHeroPills === 'function') renderHeroPills();
@@ -833,7 +838,7 @@ function renderBadges(){
   badgeBox.forEach((box, i) => {
     const s = fs[i];
     if (!s) { box.hidden = true; return; }
-    const ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KORD.indexOf(kindShown(a)) - KORD.indexOf(kindShown(b)));
+    const KO2 = ['Sort', 'Technique', ...KORD.filter(x => x !== 'Sort' && x !== 'Technique')], ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KO2.indexOf(kindShown(a)) - KO2.indexOf(kindShown(b))); /* 16/12 : sorts et techniques d'abord (recharge visible), puis le reste */
     box.hidden = !ids.length;
     const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : bw, left = i ? LW - w - 14 : 14;
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
@@ -841,7 +846,7 @@ function renderBadges(){
     const minB = LW*K > 700 ? 30 : 26;
     if (ids.length > fit) { bs = Math.max(minB, Math.floor((W + gap)/ids.length - gap)); fit = Math.floor((W + gap)/(bs + gap)); }
     const extra = ids.length > fit ? ids.splice(fit - 1) : [];
-    box.innerHTML = ids.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}">${ICO[k] || '•'}${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
+    const spK = k => /^(Sort|Technique)$/.test(kindShown(k)); box.innerHTML = ids.map((k, j) => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge${j && spK(ids[j - 1]) && !spK(k) ? ' bgap' : ''}" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}"><span class="bic">${ICO[k] || '•'}</span>${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px');
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K); }

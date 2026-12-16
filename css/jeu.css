@@ -2016,3 +2016,11 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 /* 16/12 : pendant l'animation d'un combat (tous modes), plus de fiche, d'équipement ni de bouton Combattre sous l'arène : tout revient à la fin */
 @media(max-width:899px){body.fighting .side{display:none}}
 .xpbody[hidden]{display:none}
+/* 16/12 : sort en recharge sur son icône */
+.badge.cdw{background:#1c120b;border-color:rgba(255,255,255,.18)}
+.badge.cdw>:not(.bcd):not(.blv){opacity:.35;filter:grayscale(.8)}
+.badge .bcd{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--bs,28px)*.5);color:#ffd77a;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.badge .bcd::before{content:"⏳";position:absolute;top:-6px;left:-5px;font-size:10px;text-shadow:none}
+.badge.bgap{margin-left:7px}
+.badge.bgap::before{content:"";position:absolute;left:-6px;top:20%;bottom:20%;width:2px;border-radius:2px;background:rgba(255,255,255,.22)}
+.badge.cdw .blv{display:none}.badge.cdw{box-shadow:inset 0 0 0 2px rgba(255,215,122,.55)}

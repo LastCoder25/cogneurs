@@ -1052,3 +1052,12 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
   if (D.acc === 3) scar();
 }
 
+
+/* 16/12 : ARME IMPRÉGNÉE d'un élément (Forge des sorts) : l'effet se voit sur l'arme — flammes, éclairs, givre, gouttes de poison — le long de la lame (repère de l'arme : poignée vers y≈29, pointe vers y≈−35) */
+let WELY = 52, WELS = 1.15;
+function weaponElem(e, t, ph){ if (!e || !ELEM[e]) return; const T = t*0.012 + ph, c = ELEM[e].c; g.save(); g.lineCap = 'round'; g.translate(0, WELY); g.rotate(Math.PI); g.scale(1, WELS); /* repère de l'arme : la lame part de la poignée (y≈29) vers les y croissants */
+  if (e === 'feu') { for (const [y, h, p] of [[14, 9, 0], [-2, 12, 1.4], [-18, 11, 2.7], [-32, 8, 4.1]]) flame(Math.sin(T*1.3 + p)*1.5, y, 5.4, h + 4, T + p); }
+  else if (e === 'eclair') { g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 8; g.lineWidth = 1.8; for (let k = 0; k < 2; k++) { const s0 = Math.floor(T*6 + k*3); const R = n => { const v = Math.sin((s0 + n)*12.9898 + k*78.2)*43758.5; return v - Math.floor(v); }; g.globalAlpha = 0.65 + 0.35*R(9); g.beginPath(); let y = 18 - k*6; g.moveTo((R(0) - 0.5)*10, y); for (let n = 1; n < 6; n++) { y -= 9; g.lineTo((R(n) - 0.5)*14, y); } g.stroke(); } }
+  else if (e === 'givre') { g.globalAlpha = 0.45 + 0.15*Math.sin(T); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 10; ell(0, -6, 6, 26); g.fill(); g.globalAlpha = 0.95; g.shadowBlur = 0; g.fillStyle = '#e9f8ff'; for (const [x, y, p] of [[-4, 10, 0], [4, -8, 2], [-3, -24, 4]]) { const r = 2 + Math.sin(T*1.5 + p); g.save(); g.translate(x, y); g.rotate(T*0.5 + p); g.fillRect(-r, -0.6, r*2, 1.2); g.fillRect(-0.6, -r, 1.2, r*2); g.restore(); } }
+  else if (e === 'poison') { g.globalAlpha = 0.35; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 8; ell(0, -6, 5, 24); g.fill(); g.shadowBlur = 0; g.globalAlpha = 0.9; for (let k = 0; k < 3; k++) { const u = ((T*0.35 + k/3) % 1), y = -26 + k*16 + u*14; g.fillStyle = c; ell(Math.sin(k*2.1)*4, y, 2.2*(1 - u*0.4), 2.8*(1 - u*0.4)); g.fill(); } }
+  g.restore(); }
