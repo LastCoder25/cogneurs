@@ -1094,8 +1094,11 @@ function rulesHtml(){
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🧭 1 jeton d’aventure par jour.</li>
+      <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
+      <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
+      <li>🤝 <b>À deux</b> : vous jouez le plus haut rang ouvert par vous deux.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
-      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami (ou 🤖 ami de test) ; « Partir seul » sinon. Une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
       <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💗 3 vies pour le duo.</li>
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>
