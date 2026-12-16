@@ -798,6 +798,7 @@ function expTeam(n){ // équipe = tes n cogneurs disponibles les plus hauts (pal
 function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
   const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN && /^\d+$/.test(k)).map(Number), done = top.length ? Math.max(...top) + 1 : 0;
   return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Expédition à deux</b><small>10 vagues en duo · ${EXPT.length} paliers${done ? ' · palier ' + done + ' réussi' : ''}</small></span></summary>
+    ${fh('xexp', '🧭', '<b>10 vagues, de zéro.</b> Choisis une classe, une carte par vague. 🧭 1 jeton <b>par cogneur</b>.')}
     <p class="small dim" style="margin:6px 0">👥 Avec un ami (ou un compagnon simulé), <b>de zéro</b>, avec ou sans <b>classe</b>. 🃏 1 carte par vague (dont 🤝 soutien). 🏆 ✨ éclats, pièce rare au bout.</p>
     <div class="row atkrow"><button type="button" class="go" id="xsgo"${atkAny('x') ? '' : ' disabled'}>🧭 Préparer l’expédition</button>${atkPill('x')}</div>${atkAny('x') ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('x')}</p>`}
     <p class="small dim" style="margin:10px 0 6px"><b>⚔️ En équipe</b> : 3 ou 5 de tes cogneurs, de zéro, chacun sa <b>classe</b> (variée = plus fort). 🃏 1 carte chacun par vague. 🧭 1 jeton d’expédition par cogneur engagé.</p>

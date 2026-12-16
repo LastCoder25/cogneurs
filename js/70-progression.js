@@ -50,7 +50,7 @@ function shopHtml(){
     <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
     <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div>
     <h4 class="skg">Costumes <span class="dim">${COSTUMES.filter(c => own['s_' + c.k]).length}/${COSTUMES.length}</span></h4><p class="small dim" style="margin:0 0 6px">Achète-les ici, mets-les depuis la fiche d’un cogneur de la bonne race. Purement esthétique.</p>
-    ${costumeShopHtml(cash, own)}</div>`;
+    ${fh('cost', '🎭', 'Un <b>costume</b> change l’allure d’un cogneur, sans bonus. Un seul porteur à la fois : « Prendre » le passe à un autre.')}${costumeShopHtml(cash, own)}</div>`;
 }
 /* 17/12 : boutique des costumes, par race puis par classe, avec aperçu dessiné (calcul différé : csPaint) */
 const CSORD = ['tank', 'heal', 'melee', 'dist', 'mage', 'pois', 'fun'];
