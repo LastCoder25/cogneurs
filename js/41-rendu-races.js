@@ -840,12 +840,13 @@ function renderBadges(){
     if (!s) { box.hidden = true; return; }
     const KO2 = ['Sort', 'Technique', ...KORD.filter(x => x !== 'Sort' && x !== 'Technique')], ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KO2.indexOf(kindShown(a)) - KO2.indexOf(kindShown(b))); /* 16/12 : sorts et techniques d'abord (recharge visible), puis le reste */
     box.hidden = !ids.length;
+    const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)); if (ids.some(isSp)) { for (let j = ids.length - 1; j >= 0; j--) if (!isSp(ids[j])) rest0.unshift(...ids.splice(j, 1)); } } /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
     const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : bw, left = i ? LW - w - 14 : 14;
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
     const minB = LW*K > 700 ? 30 : 26;
     if (ids.length > fit) { bs = Math.max(minB, Math.floor((W + gap)/ids.length - gap)); fit = Math.floor((W + gap)/(bs + gap)); }
-    const extra = ids.length > fit ? ids.splice(fit - 1) : [];
+    const extra = (ids.length > fit - (rest0.length ? 1 : 0) ? ids.splice(fit - 1) : []).concat(rest0);
     const spK = k => /^(Sort|Technique)$/.test(kindShown(k)); box.innerHTML = ids.map((k, j) => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge${j && spK(ids[j - 1]) && !spK(k) ? ' bgap' : ''}" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}"><span class="bic">${ICO[k] || '•'}</span>${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : '★' + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px');
