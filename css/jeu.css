@@ -2168,3 +2168,4 @@ span.trkp{cursor:default}
 .trkch{flex:none;display:flex;align-items:center;gap:4px;font:900 11.5px Nunito,sans-serif;color:#ffb27a}.trkch i{font-style:normal;font-size:20px;line-height:1;transition:transform .15s}.trkbox[open] .trkch i{transform:rotate(90deg)}
 .trkbox .trkg{margin:0 2px}.trkst{margin:9px 4px 5px;font:900 11px Nunito,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#ffb27a}
 .trkbox>.trkl,.trkbox>.trkl0{margin:0 2px 2px}.trkbox>.trkl0{margin:8px 4px 2px}.trkbox .trklk{margin:6px 2px 0}
+.trvst .trkp{min-height:26px;margin-left:0}

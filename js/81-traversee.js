@@ -130,8 +130,8 @@ function trvResume(){ const T = st.trv; if (!T) return; if (!trvRoster(T)) { trv
 }
 /* ---------- écran de la carte ---------- */
 function trvHead(T){ const mx = trvMax(T), p = Math.max(0, Math.min(1, T.hp/mx)), D = TRVD[T.d];
-  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small></span>${trvRkPill(T.rk)}</div>
-    <div class="trvst"><span class="trvhp" title="Points de vie"><i style="width:${Math.round(p*100)}%;background:${p > 0.5 ? 'var(--ok)' : p > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(T.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${T.ec}</span><span class="trvpl" title="Vies de Traversée">${'💗'.repeat(T.lv)}<span class="dim">${'·'.repeat(Math.max(0, trvLives(T.rk) - T.lv))}</span></span></div>
+  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small></span></div>
+    <div class="trvst"><span class="trvhp" title="Points de vie"><i style="width:${Math.round(p*100)}%;background:${p > 0.5 ? 'var(--ok)' : p > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(T.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${T.ec}</span><span class="trvpl" title="Vies de Traversée">${'💗'.repeat(T.lv)}<span class="dim">${'·'.repeat(Math.max(0, trvLives(T.rk) - T.lv))}</span></span>${trvRkPill(T.rk)}</div>
     ${T.rel.length ? `<div class="trvrel">${T.rel.map(k => `<button type="button" class="trvri" data-trr="${k}" aria-label="${esc(TRVR[k].n)}">${TRVR[k].ic}</button>`).join('')}</div>` : ''}<div class="trvtip small" hidden></div></div>`; }
 const trvNext = T => T.r < 0 ? T.map[0].map((n, c) => n ? c : -1).filter(c => c >= 0) : T.r >= TRV.rows - 1 ? [] : T.map[T.r][T.col].nx.slice();
 /* ---------- carte : paysage dessiné par jour, chemins courbes, médaillons ---------- */
