@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.558', b:'16/12 18:04' };
+const APP_VER = { v:'v1.559', b:'16/12 18:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1074,6 +1074,7 @@ function rulesHtml(){
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée) → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1.</li>
+      <li>🎟️ <b>Jetons</b> : la Forge vend aussi des jetons 🧭 aventure et 🤝 duo en ✨ (2 par jour et par type, le 2ᵉ ×1,8 ; réserve max 5).</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
