@@ -2233,3 +2233,21 @@ span.trkp{cursor:default}
 /* 17/12 : prime de gardien de la Traversée (rangs 6+) */
 .trvw .trvbs{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(179,136,255,.45);background:linear-gradient(90deg,rgba(179,136,255,.16),rgba(179,136,255,.04));font-size:13px;line-height:1.35}
 .trvw .trvbs b{color:#d9c2ff}
+
+/* 17/12 : bande d'ordre d'action en haut de l'arène */
+.view{position:relative}
+.ordb{position:absolute;top:34px;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;padding:4px 8px;border-radius:999px;background:rgba(10,12,22,.72);border:1px solid rgba(255,255,255,.14);z-index:6;pointer-events:none;max-width:calc(100% - 12px)}
+.ordb:before{content:"ORDRE";font:700 8px/1 system-ui,sans-serif;letter-spacing:.08em;color:var(--dim,#9aa);margin-right:2px}
+.ordc{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;background:#1a1f33;border:2px solid #5fd068;box-sizing:border-box;position:relative}
+.ordc.foe{border-color:#e24b3b}
+.ordc img{width:100%;height:100%;display:block}
+.ordc.now{width:42px;height:42px;box-shadow:0 0 0 2px #fff3,0 0 10px 2px currentColor;color:#ffd24a;border-color:#ffd24a}
+.ordc.now.foe{color:#ff7a66;border-color:#ff7a66}
+.ordc.ko{filter:grayscale(1);opacity:.45}
+@media (max-width:359px){.ordc{width:30px;height:30px}.ordc.now{width:38px;height:38px}.ordb:before{display:none}}
+
+/* 17/12 : nom d'un familier */
+.pnmf{display:flex;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);flex-wrap:wrap}
+.pnmf label{font-weight:700;font-size:13px;flex:1 1 100%}
+.pnmf input{flex:1 1 140px;min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid var(--gold,#f2b33d);background:#150f1c;color:#fff;padding:0 12px;font:700 16px Nunito,system-ui,sans-serif}
+.pnmf button{min-height:44px;min-width:64px}

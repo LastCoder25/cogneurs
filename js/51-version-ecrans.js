@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.567', b:'16/12 20:20' };
+const APP_VER = { v:'v1.568', b:'16/12 20:53' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -357,16 +357,25 @@ async function crowdSync(hpa, quick){
     else if (s.hp > 0 && s.ko) { s.ko = false; s.daze = 0; tween(s, { down:0, alpha:1 }, 400); }
   }
 }
+/* 17/12 : BANDE D'ORDRE d'action (mêlée, expéditions, Traversée) : portraits des prochains à jouer, lus dans la liste d'événements déjà calculée ; le premier = celui qui agit */
+const ORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'spell', 'ult', 'bolt', 'heal', 'xatk', 'xfx', 'bomb', 'net', 'rain', 'cry', 'pet']);
+let ordB = null;
+function ordOpen(C){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb'; el.setAttribute('aria-hidden', 'true'); v.appendChild(el);
+  const img = C.map(x => { try { const c = document.createElement('canvas'); c.width = c.height = 64; portrait(c, x.f, 3); return c.toDataURL(); } catch (_) { return ''; } }); ordB = { el, img, C }; }
+function ordClose(){ if (ordB) { ordB.el.remove(); ordB = null; } }
+function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = -1;
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a < 0 || a === last || !C[a]) continue; q.push(a); last = a; }
+  el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
 async function meleeFight(TA, TB, evs, names){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
-  setCrowd(TA, TB, names); document.body.classList.add('fighting');
+  setCrowd(TA, TB, names); document.body.classList.add('fighting'); if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; }
   if (aSkip()) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1500); // laisse l’écran s’installer avant le premier coup
-    for (const e of evs) {
+    for (let j = 0; j < evs.length; j++) { const e = evs[j];
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
-      await playMelee(e); await wait(110);
+      ordShow(evs, j); await playMelee(e); await wait(110);
     }
     const end = evs.at(-1); await crowdSync(end.hpa, skipNow);
     const W = crowd.filter(x => x.side === end.win && !x.ko);
@@ -375,7 +384,7 @@ async function meleeFight(TA, TB, evs, names){
     await wait(skipNow ? 400 : 1300);
     for (const s of W) { s.cheer = false; s.arm = 0.35; }
   } catch (err) { console.warn('mêlée interrompue', err); }
-  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 // journal d'une action passée (« Passer ») : on ne garde que le texte
@@ -1073,6 +1082,7 @@ function rulesHtml(){
       <li>📦 <b>Coffre de 200</b> par cogneur. 🔒 Verrou = jamais recyclé.</li>
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
+      <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
@@ -1091,6 +1101,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
+      <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>

@@ -177,6 +177,8 @@ const PSIG = { A:{ a:['Curée', 'Dégâts doublés sur une cible sous 25 % de vi
 const PAPEX = { A:['Prédateur', '+25 % de dégâts, morsure toujours saignante.'], D:['Colosse ancien', '+20 % de PV et +10 % d’interception (plafond 50 %).'], S:['Esprit gardien', 'Soins et renforts ×1,5.'] };
 const PSTEP = [['f', 10], ['af', 30], ['e', 50], ['s', 70], ['ap', 90]], ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
 const petName = (id, pe) => { if (!pe || !pe.f) return SK[id].n; const F = petForms(id), ks = F ? Object.keys(F) : [], i = ks.indexOf(pe.f), rk = PSTEP.filter(([k]) => pe[k]).length; return `${(PFNAME[id] && PFNAME[id][i]) || SK[id].n + ' ' + (F && F[pe.f] ? F[pe.f][0].toLowerCase() : '')}${rk > 1 ? ' ' + ROM[rk] : ''}${pe.e ? ' ' + ELEM[pe.e].ic : ''}`; };
+/* 17/12 : surnom d'un familier (par cogneur, clé = id du familier) */
+const petNick = (b, id) => { const n = b && b.pnm && b.pnm[id]; return typeof n === 'string' ? n.replace(/[<>&"`]/g, '').trim().slice(0, 14) : ''; };
 const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
 const PQM = [0.85, 1, 1.2, 1.45, 1.7], PQP = [0.8, 1, 1.35, 1.85, 2.5], PLM = [1, 1.4, 1.9], /* familiers : la rareté (PQP) et le niveau (PLM) multiplient PV et dégâts du compagnon ; mesuré au banc */ pqOf = (f, id) => (f.pq && f.pq[id] != null) ? f.pq[id] : -1;
 const pqCur = (f, id) => { if (f.sk.includes(id)) return pqOf(f, id); const x = (f.kn || []).find(k => k.id === id); return x && x.pq != null ? x.pq : -1; }; // rareté actuelle du familier, équipé ou au Chenil (une carte de rareté ne doit jamais la faire baisser)
@@ -638,11 +640,13 @@ function petTree(b, id, back, sel){
     return `<div class="wbk" style="--rc:${got ? RQ.c : '#8a7a6a'};${got ? '' : 'opacity:.7'}"><span class="wbi" aria-hidden="true">${got ? '✅' : '🔒'}</span><div class="wbm"><b>${nm}</b><span class="small dim">${got ? 'obtenu' : 'niveau ' + lv + ' du cogneur'} · ${esc(d)}</span></div></div>`; }).join('');
   let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une forme pour son effet. 1ʳᵉ forme : carte d’évolution (dès le niv. ${EVOMIN}). Les deux débloquées : change librement, rangs gardés.</p></div>`;
   if (sel && F && F[sel]) selBox = `<div class="box wevb" style="--rc:${pe.f === sel ? RQ.c : '#8a7a6a'}"><h3 style="margin:0 0 4px">${esc((PFNAME[base] && PFNAME[base][ks.indexOf(sel)]) || F[sel][0])} <span class="wsr">${pe.f === sel ? 'active' : pfUnl(b, id).includes(sel) ? 'débloquée' : pe.f ? 'verrouillée' : 'disponible'}</span></h3><p class="small" style="margin:0">${esc(F[sel][1])}</p>${pe.f && pe.f !== sel && pfUnl(b, id).includes(sel) ? `<button type="button" class="wunb" data-ptact="${sel}" style="margin-top:8px">Activer cette forme</button>` : ''}${pe.f && pe.f !== sel && !pfUnl(b, id).includes(sel) ? '<p class="small dim" style="margin:6px 0 0">Pas encore débloquée : elle peut tomber en récompense (carte d’évolution) quand ce familier est au niveau max.</p>' : ''}</div>`;
-  openOv(`<div class="row hpg"><button type="button" id="ptback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(SK[id].n)}</h2></div>
+  openOv(`<div class="row hpg"><button type="button" id="ptback">← Retour</button><h2 id="ovt" style="margin:0">🧬 ${esc(petNick(b, id) || SK[id].n)}</h2></div>
+    <form class="pnmf" id="pnmf"><label for="pnmi">🏷️ Nom du familier</label><input id="pnmi" type="text" maxlength="14" placeholder="${esc(SK[id].n)}" value="${esc(petNick(b, id))}" autocomplete="off" enterkeyhint="done"><button type="submit" class="go">OK</button></form>
     <div class="box wsbox${blkFull(b, id) ? ' wmax' : ''}" style="--rc:${RQ.c}">${blkRow(b, id, { lab:'Niveau' })}</div>
     <div class="wtree">${tree}</div>${selBox}<h4 class="skg" style="margin:10px 0 2px">Rangs de la forme</h4>${steps}`);
   ovc.querySelectorAll('[data-ptact]').forEach(el => el.addEventListener('click', () => { b.pfu = Object.assign({}, b.pfu, { [id]:[...new Set([...pfUnl(b, id), el.dataset.ptact])] }); /* l'ancienne forme reste débloquée */ b.pevo = Object.assign({}, b.pevo); b.pevo[id] = Object.assign({}, b.pevo[id], { f:el.dataset.ptact }); save(); petTree(b, id, back, el.dataset.ptact); }));
   ovc.querySelector('#ptback').addEventListener('click', () => back ? back() : closeOv());
+  ovc.querySelector('#pnmf').addEventListener('submit', e => { e.preventDefault(); const v = ovc.querySelector('#pnmi').value.replace(/[<>&"`]/g, '').trim().slice(0, 14); b.pnm = Object.assign({}, b.pnm); if (v) b.pnm[id] = v; else delete b.pnm[id]; save(); try { toast(v ? `🐾 ${v} !` : 'Nom retiré.'); } catch (_) {} petTree(b, id, back, sel); });
   ovc.querySelectorAll('[data-ptsel]').forEach(el => { const go = () => petTree(b, id, back, el.dataset.ptsel); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
 }
 // DPS d'une arme rangée (entrée du râtelier) pour ce cogneur : niveau, évolution et jet compris
@@ -671,7 +675,7 @@ function equipOpen(b, key){
   const kdOf = x => { try { return kitDps(kitWith(b, x, cur)) - kitDps(b); } catch (_) { return null; } };
   const refFor = (x, d) => { if (!hand) return cur ? dpsOf(cur) : null; const k = d == null ? null : kdOf(x); return k == null ? null : d - k; };
   const mk = (id, lvHtml, q, pevo, dps, ref, act, extra) => { const R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0];
-    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? wN(id, q >= 0 ? q : null) : petName(id, pevo), col:R.c, rn:R.n, lv:lvHtml,
+    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? wN(id, q >= 0 ? q : null) : (petNick(b, id) || petName(id, pevo)), col:R.c, rn:R.n, lv:lvHtml,
       meta:hand ? (handsOf(id) > 1 ? '2\u00a0mains · ' : '') + (wQs(id, q) ? wQs(id, q) + ' · ' : '') + 'obj.\u00a0' + wIl(b, id) : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
   const nmW = w => esc(wN(w, wq(b, w)));
   const lstRows = lst.map((x, j) => ({ x, j, d:dpsX(x) })).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d));

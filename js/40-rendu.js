@@ -628,6 +628,10 @@ function drawCreature(p, now, F){
 }
 function drawPet(p, now){
   if (p.alpha < 0.01) return;
+  drawPet0(p, now); if (p.nick && !p.dead) { const z = Math.max(0.9, 1/(K || 1)), fs = Math.round(10*z); g.save(); g.globalAlpha = p.alpha*0.95; g.font = '800 ' + fs + 'px Nunito,system-ui,sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(10,8,20,.85)'; g.fillStyle = '#ffe9a8'; const yy = p.y - (p.cy || 36)*(p.k || 1)*1.55 - 6; g.strokeText(p.nick, p.x, yy); g.fillText(p.nick, p.x, yy); g.restore(); }
+}
+function drawPet0(p, now){
+  if (p.alpha < 0.01) return;
   if (droneKind(p.id)) { drawDrone(p, now); return; }
   { const cf = creatureForm(p.id); if (cf) { drawCreature(p, now, cf); return; } }
   const id = p.id, k = p.k, T = PETT[id] || 'dog', boar = T === 'boar', grz = T === 'bear', bear = boar || grz, tab = T === 'cat', cat = T === 'wolf' || tab, goat = T === 'goat', fox = T === 'fox', deer = T === 'deer';

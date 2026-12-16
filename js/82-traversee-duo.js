@@ -7,7 +7,7 @@
 // Combats : vous deux contre 2-4 petits monstres (⚔️), un champion avec un pouvoir (💀), ou le gardien en deux phases (👑).
 // Monstres = cogneurs des autres races (squelettes, orcs, golems, esprits, automates), sans nouveau dessin.
 const TWD = { rf:0.03, cur:null, ping:6000, gap:25000, pause:600000, lives:3 };
-const TWM = { g:1.04, ga:0.2, cl:1, fh:{ 2:0.85, 3:0.7, 4:0.6 }, mh:0.7, f:{ 2:0.88, 3:0.78, 4:0.7 }, fc:{ 2:0, 3:-1, 4:-2 }, x:1.12, xc:3, xh:2.2, b:0.95, bc:3, bh:1.2, m:0.8, mc:-1, p2:0.35, p2k:1.3, k0:0.68, kk:0.009, klo:0.7, khi:1.04, xhk:0.008, b0:0.7, bk:0.006, blo:0.72, bhi:1.25, h0:0.72, hk:0.011, hlo:0.7, hhi:1.7 }; // réglages des monstres (niveau, cartes, PV) — banc : bench/twsim.js
+const TWM = { g:1.04, ga:0.2, cl:1, fh:{ 2:0.85, 3:0.7, 4:0.6 }, mh:0.7, f:{ 2:0.88, 3:0.78, 4:0.7 }, fc:{ 2:0, 3:-1, 4:-2 }, x:1.12, xc:3, xh:2.9, b:0.95, bc:3, bh:1.6, m:0.8, mc:-1, p2:0.35, p2k:1.3, k0:0.68, kk:0.009, klo:0.7, khi:1.04, xhk:0.008, b0:0.7, bk:0.006, blo:0.72, bhi:1.25, h0:0.72, hk:0.011, hlo:0.7, hhi:1.7 }; // réglages des monstres (niveau, cartes, PV) — banc : bench/twsim.js
 const TWMON = { squelette:['Squelette pillard', 'Os-sec', 'Crâne hurleur', 'Squelette errant'], orc:['Orc maraudeur', 'Brute des collines', 'Pillard orc', 'Cogneur orc'], golem:['Golem de mousse', 'Roc errant', 'Colosse de pierre', 'Tas de cailloux'], elem:['Feu follet', 'Esprit des brumes', 'Âme errante', 'Souffle glacé'], robot:['Automate rouillé', 'Sentinelle de cuivre', 'Rouage fou'] };
 const TWBIO = [['squelette', 'orc', 'elem'], ['golem', 'orc', 'squelette'], ['elem', 'golem', 'robot']];
 const TWPOW = [['rage', '🔥', 'Enragé'], ['vampire', '🩸', 'Vampire'], ['colosse', '🗿', 'Colosse'], ['pierre', '🪨', 'Cuirassé'], ['phenix', '🔆', 'Immortel'], ['contre', '🔁', 'Riposteur']].filter(p => SK[p[0]]);
@@ -107,11 +107,11 @@ async function twRels(R, n, title){ const i0 = R.i, L = [0, 1].map(p => expSeed(
   if (n === 1) await twInfo(R, title, `<div class="trvrl">${[0, 1].map(p => L[p][0] ? `<div class="trvrc got"><span aria-hidden="true">${TRVR[L[p][0]].ic}</span><b>${esc(TRVR[L[p][0]].n)}</b><small>${p === R.me ? 'pour toi' : 'pour ' + esc(R.pn)} · ${esc(TRVR[L[p][0]].d)}</small></div>` : '').join('')}</div>`); }
 async function twFight(R, t, r, c){ const anim = !R.hl && !(R.W.log[R.i] && R.W.log[R.i].some(v => v != null)), orig = Math.random; let ok = false;
   for (const ph of t === 'b' ? [1, 2] : [1]) { const foes = twFoes(R, t, r, c, ph), TA = R.P.map(x => Object.assign({}, x.c, { hpNow:x.hp, ucNow:twHas(x, 'orage') ? Math.round(UCH.full/2) : 0 }));
-    Math.random = seeded(hash(R.sd + ':twf' + R.d + ':' + r + ':' + c + ':' + ph + ':' + R.lv)); let evs; try { evs = simulateMelee(TA, foes); } finally { Math.random = orig; }
+    const XO = xrOrder(TA), TS = XO.T; Math.random = seeded(hash(R.sd + ':twf' + R.d + ':' + r + ':' + c + ':' + ph + ':' + R.lv)); let evs; try { evs = simulateMelee(TS, foes); } finally { Math.random = orig; }
     if (anim) { closeOv(); tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = true; speed = baseSpeed; liveSpd(!R.W.bot);
       const lab = t === 'b' ? (ph === 1 ? TRVD[R.d].g : '😡 Phase 2 : il se relève !') : t === 'x' ? `💀 ${foes[0].name}` : `⚔️ ${foes.length} monstres`; banner(lab, TRVN[t][2]); hint.textContent = `👥 Traversée à deux · ${lab}`;
-      crowdExp = 1; try { await meleeFight(TA, foes, evs, ['Votre duo', TRVN[t][0] + ' ' + (t === 'b' ? 'Gardien' : t === 'x' ? 'Élite' : 'Monstres')]); } finally { crowdExp = 0; liveSpd(false); } crowd = null; idle(); }
-    const e = evs.at(-1); ok = e.win === 0; R.P.forEach((x, p) => { const mx = trvMax(x); x.hp = Math.max(0, Math.min(mx, Math.round(e.hpa[p]))); });
+      crowdExp = 1; try { await meleeFight(TS, foes, evs, ['Votre duo', TRVN[t][0] + ' ' + (t === 'b' ? 'Gardien' : t === 'x' ? 'Élite' : 'Monstres')]); } finally { crowdExp = 0; liveSpd(false); } crowd = null; idle(); }
+    const e = evs.at(-1); ok = e.win === 0 && !e.to; /* fin au temps = pas une victoire (17/12) */ R.P.forEach((x, p) => { const mx = trvMax(x); x.hp = Math.max(0, Math.min(mx, Math.round(e.hpa[XO.ix.indexOf(p)]))); });
     if (!ok) break; if (t === 'b' && ph === 1) { R.P.forEach(x => { if (x.hp <= 0) x.hp = Math.round(trvMax(x)*0.15); }); if (anim) await wait(600); } }
   const fx = R.fx || (R.fx = {}), q = fx[t] || (fx[t] = [0, 0]); q[1]++; if (ok) q[0]++; return ok; }
 async function twNode(R, t, r, c){

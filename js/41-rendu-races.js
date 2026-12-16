@@ -1095,7 +1095,7 @@ function setCrowd(TA, TB, names){
 function mkCrowd(f, side, lane){ const s = stateFor(f, side); s.k *= 0.5; s.pets = []; s.side = side; s.lane = lane; s.ko = false; return s; }
 /* petites équipes (expédition solo / à deux, 1 ou 2 par camp) : cadrage proche du duel (persos plus grands, loin des bords) et familiers visibles */
 let crowdExp = 0; // expédition : cadrage rapproché et familiers visibles jusqu’à 5 par camp
-const MSMALL = { k:1.55, k3:1.3, k4:1.2, k5:1.12, s4:[[0.42, -26], [0.32, -10], [0.22, 6], [0.12, 22]], s5:[[0.43, -28], [0.35, -15], [0.27, -2], [0.19, 11], [0.11, 24]], s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 12]], s3:[[0.4, -24], [0.28, -2], [0.16, 20]] }; /* en escalier : plus on est loin du centre, plus on est au premier plan (dessiné par-dessus) → l'arme tenue vers l'avant passe DEVANT le coéquipier, au lieu d'être cachée par lui */
+const MSMALL = { k:1.55, k3:1.3, k4:1.2, k5:1.12, s4:[[0.12, 22], [0.22, 6], [0.32, -10], [0.42, -26]], s5:[[0.11, 24], [0.19, 11], [0.27, -2], [0.35, -15], [0.43, -28]], s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 12]], s3:[[0.4, -24], [0.28, -2], [0.16, 20]] }; /* en escalier : plus on est loin du centre, plus on est au premier plan (dessiné par-dessus) → l'arme tenue vers l'avant passe DEVANT le coéquipier, au lieu d'être cachée par lui */
 const crowdSmall = () => crowd && Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) <= (crowdExp ? 5 : 3);
 function layoutCrowd(){ const sm = crowdSmall(), n = sm ? Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) : 0;
   for (const s of crowd) { const [fx, dy] = sm ? MSMALL['s' + n][s.lane] : MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY;
@@ -1131,7 +1131,7 @@ function stateFor(f, i){
   const fx = skillFx(f);
   return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1), zap:0, ul:ultOwn(f), uc:ultOwn(f) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
     weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
-    pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
+    pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, nick:petNick(f, uid) || petNick(f, id), side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }
 function setFighters(A, B){
   crowd = null;

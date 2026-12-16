@@ -337,7 +337,7 @@ function simulateMelee(TA, TB){
   }
   const ratio = side => F.filter(x => x.side === side).reduce((p, x) => p + x.hp/x.max, 0);
   const win = !alive(1).length ? 0 : !alive(0).length ? 1 : ratio(0) >= ratio(1) ? 0 : 1;
-  ev.push({ k:'end', win, hpa:F.map(x => x.hp) });
+  ev.push({ k:'end', win, hpa:F.map(x => x.hp), to:!!(alive(0).length && alive(1).length) });
   return ev;
 }
 
