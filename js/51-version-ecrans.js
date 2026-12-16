@@ -1080,8 +1080,10 @@ function rulesHtml(){
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant. À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
-      <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage).</li>
+      <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
+      <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
+      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Aucun bonus de puissance ; le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
       <li>🏆 ✨ Éclats à chaque vague, pièce rare si les gardiens tombent.</li>
