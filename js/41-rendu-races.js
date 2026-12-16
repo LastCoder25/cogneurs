@@ -1120,8 +1120,10 @@ function crowdHud(){
       if (full) { g.save(); g.globalAlpha = 0.4 + 0.4*ph; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.shadowColor = '#ffd23f'; g.shadowBlur = 8; g.strokeRect(x - 1, uy - 1, w + 2, uh + 2); g.restore(); } }
     // écran étroit : le numéro dans l'équipe (1 à 5), plus gros, plutôt que des noms qui se chevauchent
     const narrow = innerWidth < 560, num = crowd.filter(x => x.side === s.side).indexOf(s) + 1;
-    g.font = `800 ${Math.round(narrow ? fsz*1.7 : fsz)}px Nunito, sans-serif`; g.lineWidth = 3; g.strokeStyle = INK;
-    const nm = narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
+    /* 17/12 : petites équipes (expédition, Traversée : ≤ 5 par camp) = le nom du cogneur au-dessus de lui, plus le numéro */
+    const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : 6, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;
+    g.font = `800 ${Math.round(sm ? fsz*(nS <= 3 ? 1.25 : 1.05) : narrow ? fsz*1.7 : fsz)}px Nunito, sans-serif`; g.lineWidth = 3; g.strokeStyle = INK;
+    const nm = sm ? nmL : narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
     g.strokeText(nm, s.x, top - 3); g.fillStyle = s.side ? '#fff1d6' : '#ffe2a0'; g.fillText(nm, s.x, top - 3);
   }
   g.globalAlpha = 1; g.textAlign = 'left';
