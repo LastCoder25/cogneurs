@@ -8,8 +8,8 @@ const { chromium } = require('playwright');
   await pg.waitForTimeout(600); await pg.evaluate(() => { DUNOPEN.add('trv'); openHome('donjons'); }); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelector('[data-dk="trv"]').scrollIntoView({ block:'center' })); await pg.screenshot({ path:`${out}/trv_box_${W}.png` });
   await pg.evaluate(() => { st.trvRk = 4; st.trvRw = 3; st.trvSel = 4; }); /* rangs : 4 ouverts, 3 terminés ; on joue le rang 3 */
   await pg.click('#trvgo'); await pg.waitForTimeout(300); await pg.screenshot({ path:`${out}/trv_pick_${W}.png` });
-  await pg.click('[data-trks="7"]'); await pg.waitForTimeout(150); await pg.click('[data-trks="3"]'); await pg.waitForTimeout(200); await pg.click('[data-trks="9"]'); await pg.waitForTimeout(150);
-  await pg.evaluate(() => { const d = document.querySelector('.trkd'); if (d) d.open = true; document.querySelector('.trkbox').scrollIntoView({ block:'start' }); }); await pg.waitForTimeout(150); await pg.screenshot({ path:`${out}/trv_rank_${W}.png` });
+  await pg.click('.trkbox > summary'); await pg.waitForTimeout(150); await pg.click('[data-trks="7"]'); await pg.waitForTimeout(150); await pg.click('[data-trks="3"]'); await pg.waitForTimeout(200); await pg.click('[data-trks="9"]'); await pg.waitForTimeout(150);
+  await pg.evaluate(() => document.querySelector('.trkbox').scrollIntoView({ block:'start' })); await pg.waitForTimeout(150); await pg.screenshot({ path:`${out}/trv_rank_${W}.png` });
   await pg.click('#dsgo'); await pg.waitForTimeout(300); console.log(W, 'rang joué', await pg.evaluate(() => st.trv && st.trv.rk + ' vies ' + st.trv.lv));
   const seen = new Set(), shot = async k => { if (seen.has(k)) return; seen.add(k); await pg.waitForTimeout(150); await pg.screenshot({ path:`${out}/trv_${k}_${W}.png` }); };
   for (let t = 0; t < 2500; t++) { await pg.waitForTimeout(200);

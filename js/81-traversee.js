@@ -52,15 +52,15 @@ function trvRkWin(rk){ rk = trvRkC(rk); const top0 = trvRkTop(); st.trvRw = Math
 /* affichage : pastille de rang, liste des modificateurs actifs */
 const trvRkPill = (rk, tag) => tag ? `<span class="trkp"><span aria-hidden="true">🔥</span>Rang ${trvRkC(rk)}</span>` : `<button type="button" class="trkp" data-trk="${trvRkC(rk)}" aria-label="Rang ${trvRkC(rk)} : voir les modificateurs"><span aria-hidden="true">🔥</span>Rang ${trvRkC(rk)}</button>`;
 const trvRkList = rk => { rk = trvRkC(rk); return rk === 1 ? `<p class="trkl0">${TRK[0].ic} ${esc(TRK[0].d)}</p>` : `<ul class="trkl">${TRK.slice(1, rk).map((m, i) => `<li><span aria-hidden="true">${m.ic}</span><span><b>${esc(m.n)}</b><small>${esc(m.d)}</small></span><em>${i + 2}</em></li>`).join('')}</ul>`; };
-/* choix du rang (salon) : 10 tuiles, 🔒 au-delà du plus haut rang ouvert ; onPick(rang) */
-function trvRkPicker(sel, top){ sel = Math.min(trvRkC(sel), top); const M = TRK[sel - 1], nb = sel - 1;
-  return `<div class="trkbox"><div class="trkhd"><b>🔥 Rang de difficulté</b><small>${top >= TRKN ? 'Tous les rangs sont ouverts' : `Finis le rang ${top} pour ouvrir le ${top + 1}`}</small></div>
+/* choix du rang (salon) : bandeau replié (rang choisi), puis 10 tuiles, 🔒 au-delà du plus haut rang ouvert */
+function trvRkPicker(sel, top, open){ sel = Math.min(trvRkC(sel), top); const M = TRK[sel - 1], nb = sel - 1;
+  return `<details class="trkbox"${open ? ' open' : ''}><summary class="trksel"><span class="trkic" aria-hidden="true">${M.ic}</span><span><b>🔥 Rang ${sel} · ${esc(M.n)}</b><small>${sel === 1 ? 'La Traversée telle quelle' : `${nb} modificateur${nb > 1 ? 's' : ''} · ✨ éclats ×${trvShMul(sel).toFixed(2).replace(/\.?0+$/, '').replace('.', ',')}${sel >= 5 ? ' · légendaire dès niv. 12' : ''}`}</small></span><span class="trkch">${top > 1 ? `${top}/${TRKN} <i aria-hidden="true">›</i>` : `<i aria-hidden="true">›</i>`}</span></summary>
+    <div class="trkhd"><small>${top >= TRKN ? 'Tous les rangs sont ouverts.' : `Finis le rang ${top} pour ouvrir le ${top + 1}.`}</small></div>
     <div class="trkg" role="radiogroup" aria-label="Rang de difficulté">${TRK.map((m, i) => { const r = i + 1, lk = r > top, on = r === sel, dn = r <= (st.trvRw || 0);
       return `<button type="button" class="trkt${on ? ' on' : ''}${lk ? ' lk' : ''}${dn ? ' dn' : ''}" data-trks="${r}" role="radio" aria-checked="${on}" aria-label="Rang ${r}${lk ? ` (verrouillé : finis le rang ${r - 1})` : dn ? ' (terminé)' : ''}"><b>${lk ? '🔒' : r}</b><span aria-hidden="true">${lk ? r : m.ic}</span>${dn ? '<i aria-hidden="true">✓</i>' : ''}</button>`; }).join('')}</div>
-    <div class="trksel"><span class="trkic" aria-hidden="true">${M.ic}</span><span><b>Rang ${sel} · ${esc(M.n)}</b><small>${sel === 1 ? 'La Traversée telle quelle.' : `${nb} modificateur${nb > 1 ? 's' : ''} · ✨ éclats ×${trvShMul(sel).toFixed(2).replace(/\.?0+$/, '').replace('.', ',')}${sel >= 5 ? ' · pièce légendaire dès le niv. 12' : ''}`}</small></span></div>
-    ${sel > 1 ? `<details class="trkd"><summary>Voir les modificateurs actifs</summary>${trvRkList(sel)}</details>` : ''}<p class="trklk small" hidden></p></div>`; }
-function trvRkBind(root, onPick){ root.querySelectorAll('[data-trks]').forEach(bt => bt.addEventListener('click', () => { const r = +bt.dataset.trks;
-  if (r > trvRkTop()) { const p = root.querySelector('.trklk'); if (p) { p.textContent = `🔒 Finis la Traversée au rang ${r - 1} pour ouvrir le rang ${r}.`; p.hidden = false; } return; }
+    <p class="trklk small" hidden></p>${sel > 1 ? `<p class="trkst">Modificateurs actifs</p>${trvRkList(sel)}` : `<p class="trkl0">${TRK[0].ic} ${esc(TRK[0].d)}</p>`}</details>`; }
+function trvRkBind(root, onPick){ root.querySelectorAll('[data-trks]').forEach(bt => bt.addEventListener('click', () => { const r = +bt.dataset.trks, top = trvRkTop();
+  if (r > top) { const p = root.querySelector('.trklk'); if (p) { p.textContent = r === top + 1 ? `🔒 Finis la Traversée au rang ${top} pour ouvrir le rang ${r}.` : `🔒 Rang ${r} : les rangs s’ouvrent dans l’ordre (prochain : le ${top + 1}).`; p.hidden = false; } return; }
   st.trvSel = r; save(); onPick(r); })); }
 /* RELIQUES : effets simples et lisibles ; les stats changent le double de la Traversée pour toute la course */
 const TRVR = {
