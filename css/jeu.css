@@ -2103,3 +2103,18 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .dsal .dsf.bot{border-style:dashed}.dsal .dsfi{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#e6b84a;color:#1f140e;font-weight:900}
 .dsal .dsmg{display:block;margin:8px auto 0;min-height:40px;padding:4px 14px;border-radius:999px;font-size:13px;background:none;border:1px solid #ffffff2a}
 .dsal .dsal1{margin:2px 0 8px}
+/* 17/12 : classes d'expédition — tuiles de STYLE d'armes (Rempart, Garde lourde, Esquive…) */
+.xcb.xclib{grid-column:auto;border-style:dashed}
+.xcsh{margin:10px 0 6px;color:#e9d8bd}
+.xstl{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.xsty{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:92px;padding:8px 4px 7px;border-radius:12px;background:linear-gradient(180deg,#2e1f15,#211610);border:2px solid #4d3626;color:var(--ink);cursor:pointer;text-align:center;font:inherit;line-height:1.15;transition:transform .12s,border-color .12s}
+.xsty:hover{border-color:color-mix(in srgb,var(--xr) 55%,#4d3626)}
+.xsty.on{border-color:var(--xr);background:linear-gradient(180deg,color-mix(in srgb,var(--xr) 24%,#2e1f15),#211610);box-shadow:0 0 0 1px var(--xr) inset,0 0 14px color-mix(in srgb,var(--xr) 35%,transparent);transform:translateY(-1px)}
+.xsty:focus-visible{outline:3px solid #f2b33d88;outline-offset:2px}
+.xsw{display:flex;justify-content:center;gap:2px;min-height:34px;align-items:center}
+.xsw i{font-style:normal;font-size:25px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.xsty b{font-size:13.5px;color:#fff3dc}
+.xsty small{font-size:11px;color:#cdb79c}
+.xsty.on small{color:#f3e4cc}
+.xckey{margin:6px 0 0;padding:5px 8px;border-radius:9px;background:#f2b33d14;border:1px dashed #f2b33d66;color:#fff3dc}
+@media (max-width:360px){.xsty{min-height:86px;padding:7px 2px 6px}.xsw i{font-size:22px}.xsty b{font-size:12.5px}}
