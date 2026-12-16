@@ -426,7 +426,7 @@ function liveRecv(ev, m){
     return setTimeout(() => { if (I.lb) I.lb.close(); if (I.mode === 'trv') return twStart({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk, rk:typeof twRkGo === 'function' ? twRkGo(m.rk, twRkMax()) : undefined, cls:I.xcA ? [I.xcA, I.xc || '-'] : undefined }); if (I.mode === 'exp') return expRun({ id:I.id, sd:I.sd, A:m.A.slice(0, 1), B:I.B, me:1, other:I.fu, pName:I.from, pk:I.pk, xt:I.xt, cls:xcPair(I.xcA, I.xc) });
     friendDuel(I.mode, { p:I.from, T:[] }, liveBack, { sd:I.sd, A:m.A.slice(0, 5), B:I.B, m:I.mode, me:1, live:true }); }, LBGO);
   } else if (ev === 'xpick') {
-    const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < 1 - EXP0.st || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
+    const E = EXP.cur; if (!E || m.id !== E.id || !Number.isInteger(m.k) || m.k < -4 || m.k > EXPN) return; const v = { c:Number.isInteger(m.c) ? m.c : 0, sig:typeof m.sig === 'string' ? m.sig.slice(0, 300) : null }; E.picks[m.k] = v; if (E.wake && E.wk === m.k) E.wake(v);
   } else if (ev === 'cancel') {
     const I = LIVE.inv; if (!I || m.id !== I.id) return; LIVE.inv = null; clearTimeout(I.tm); liveBarOff(); if (I.lb && I.lb.alive()) I.lb.set('end', `${I.from} a annulé.`, '');
   } else if (ev === 'decline') {
