@@ -839,8 +839,8 @@ function renderBadges(){
     const s = fs[i];
     if (!s) { box.hidden = true; return; }
     const KO2 = ['Sort', 'Technique', ...KORD.filter(x => x !== 'Sort' && x !== 'Technique')], ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KO2.indexOf(kindShown(a)) - KO2.indexOf(kindShown(b))); /* 16/12 : sorts et techniques d'abord (recharge visible), puis le reste */
-    box.hidden = !ids.length;
-    const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)); if (ids.some(isSp)) { for (let j = ids.length - 1; j >= 0; j--) if (!isSp(ids[j])) rest0.unshift(...ids.splice(j, 1)); } } /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
+    const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
+    box.hidden = !ids.length && !rest0.length;
     const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : bw, left = i ? LW - w - 14 : 14;
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
