@@ -54,6 +54,7 @@ const XSUP = {
 };
 /* heal/grp : soins ; bv : force d'un bonus/malus SUR UNE CIBLE (+40 %) ; sur une équipe de n : bv × (1 + grp·(n − 1)) ÷ n par personne ; bd : durée (tours de la cible) ; bc/bc1 : recharge (équipe / une cible) */
 const XSK = { heal:0.35, hpH:0.55, cdH:2, hpW:0.65, wall:3, cdW:3, cdP:2, pH:0.1, guard:0.5, gW:0.8, link:0.5, mark:0.35, markN:2, elan:0.8, coh:0.07, foc:0.85, foc2:0.6, grp:0.15, bv:0.55, bd:3, bc:5, bc1:4, cdG:3, gT:0.6, ord:0.5, bb:1.6, hot:0.12, hotT:3, hotH:0.75, cdR:3, cdA:5, tnA:2, tnA_in:-0.2, cdTA:5, tn1:3, tn1_out:-0.15, cdT1:5, tnH:0.35, cara:0.85, caraH:1.15, cohC:3, div:0.08, hf:0.15, hfm:0.35, atk:0.26, cdZ:5, cdU:4 };
+const MPET = { on:true, every:3, s:0.6 }; /* 17/12 : familiers acteurs en mêlée (every = un coup tous les N actions du maître, s = part des familiers non attaquants) */
 const xsGrp = (b, n) => b*(1 + XSK.grp*(Math.max(1, n || 1) - 1))/Math.max(1, n || 1); // effet de groupe PAR PERSONNE (plus fort sur 1 cible que sur 5)
 const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; const bm = (XSUP[k].b === 'buff' ? XSK.bb : 1)*(XSUP[k].k || 1); return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n)*bm)).replace('{s}', p(XSK.bv*bm)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))).replace('{z}', p(xsGrp(XSK.atk, n))).replace('{u}', p(XSK.atk)) + (XSUP[k].wn ? ' Avec une arme à distance seulement (arc, boomerang…).' : ''); }; // texte adapté au mode (taille d'équipe)
 const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] && isWpn(w) && (SK[w].thr || (SK[w].reach && SK[w].race && SK[w].race !== 'humain' && /canon|rail|tomahawk|lance d’os|^pic /i.test(SK[w].n)))); /* 17/12 : armes de tir/jet des autres races (Bras-canon, Lance-rail, Tomahawk, Lance d’os, Pic de terre) = armes à distance ; pas les fouets ni les hallebardes */ // 16/12 : cartes liées à une arme (Pluie de flèches, Tir du traqueur : arme à distance) proposées seulement si le cogneur la porte
@@ -78,6 +79,7 @@ function simulateMelee(TA, TB){
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
+    x.mp = x.f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid, r = PETROLE[id]; return { uid, j, d:petCmp(x.f, x.s, (SK[uid].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, uid).d)*(1 + bstP(x.f, 'm')))*(r === 'A' ? 1 : MPET.s) }; });
     for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, petCmp(x.f, x.s, (SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, id).d)*(1 + bstP(x.f, 'm')))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
     for (const id of Object.keys(x.f.qevo || {})) { const q = hasQ(x.f.sk, id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
@@ -333,6 +335,10 @@ function simulateMelee(TA, TB){
       }
       a.tempo = ns > 1 ? tsum*DUALK : tsum;
     }
+    /* 17/12 : les familiers AGISSENT en mêlée : après l'action de son maître, chaque familier mord (cible vivante la plus blessée ou la cible du maître) ; en plus de l'aura (poison, garde, soutien) déjà portée par le maître */
+    if (MPET.on && a.hp > 0 && a.mp.length && (a.nt % MPET.every === 0)) for (const mp of a.mp) { const dd = d.hp > 0 ? d : target(a); if (!dd || a.hp <= 0) break; let h;
+      if (rnd() < clamp(0.08 + (dd.s.agi - a.s.agi*0.5)*0.015, 0.03, 0.4)) h = { r:'dodge' }; else h = { r:'hit', dmg:hurt(dd, mp.d*(0.85 + rnd()*0.3)), crit:false };
+      push({ k:'pet', pid:mp.uid, a:a.i, d:dd.i, p:mp.j, h }); if (over()) break; }
     a.t += cost*(a.tempo - 1);
   }
   const ratio = side => F.filter(x => x.side === side).reduce((p, x) => p + x.hp/x.max, 0);

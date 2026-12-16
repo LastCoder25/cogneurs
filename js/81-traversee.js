@@ -107,6 +107,8 @@ function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math
   trvFoeK(f, rk, t === 'b'); if (t === 'b') f.name = TRVD[d].g; else if (t === 'x') f.name = 'Élite · ' + f.name; return f; }
 /* ---------- état de la course (st.trv) ---------- */
 const trvMax = T => Math.max(1, maxHp(T.c));
+const trvRuns = () => [st.trv].concat(st.trvP || []).filter(Boolean); /* toutes les Traversées en cours (une par cogneur) */
+function trvSwitch(i){ const P = st.trvP || []; const T = P[i]; if (!T || busy) return; P.splice(i, 1); if (st.trv) P.push(st.trv); st.trv = T; save(); trvResume(); }
 const trvRoster = T => st.roster.find(b => b && b.name === T.nm) || null;
 const trvDayOpen = T => !TRV.gate || !T.dd || today() > T.dd;
 function trvApplyRel(T, k){ const R = TRVR[k]; if (!R || T.rel.includes(k)) return; const m0 = trvMax(T); T.rel.push(k);
@@ -133,7 +135,8 @@ const trvCls = x => typeof XCLS !== 'undefined' && x && x !== '-' && !!XCLS[xcK(
 const trvCardH = (c, o, j) => o && o.t === 'xs' && typeof xsCardHtml === 'function' ? xsCardHtml(c, o, j).replace('data-xp="', 'data-tro="') : cardHtml(c, o, j).replace('data-o="', 'data-tro="');
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b, rk, xc){
-  if (!b || busy) return; rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
+  if (!b || busy) return; if (trvRuns().some(T => T.nm === b.name)) { toast(b.name + ' a déjà une Traversée en cours.'); return; } rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
+  if (st.trv) { (st.trvP ||= []).push(st.trv); st.trv = null; } /* 17/12 : une Traversée par cogneur : l'en-cours est mise de côté */
   const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) trvXc(c, xc);
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
@@ -357,7 +360,7 @@ function trvHtml(){ const T = st.trv;
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') || T ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     ${fh('trvx', '🗺️', '<b>3 jours, 1 carte par jour.</b> Ton double repart de zéro : choisis ta route et garde tes PV. 🗺️ 1 jeton <b>par cogneur</b>.')}
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV qui ne remontent pas</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>
-    ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button></div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`
-      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro, seul ou avec un ami. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button>${atkPill('t')}</div>${ok ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('t')}</p>`}`}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
-function trvBind(root){ if (typeof twBind === 'function') twBind(root); const bt = root.querySelector('#trvgo'); if (!bt) return; bt.addEventListener('click', () => { if (busy) return; root.classList.remove('wide');
-  if (st.trv) { trvResume(); return; } duoSalon('trv'); }); }
+    ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button>${atkAny('t') ? '<button type="button" id="trvnew">➕ Autre cogneur</button>' : ''}</div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`
+      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro, seul ou avec un ami. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button>${atkPill('t')}</div>${ok ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('t')}</p>`}`}${(st.trvP || []).length ? `<div class="trvpk"><small class="dim">En pause (une Traversée par cogneur)</small>${st.trvP.map((q, i) => `<button type="button" class="trvpb" data-trvp="${i}">🗺️ ${esc(q.nm)} <small>· jour ${q.d + 1}/${TRV.days} · ❤️ ${Math.round(q.hp)}/${trvMax(q)}</small></button>`).join('')}</div>` : ''}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
+function trvBind(root){ if (typeof twBind === 'function') twBind(root); const bt = root.querySelector('#trvgo'); if (!bt) { root.querySelectorAll('[data-trvp]').forEach(x => x.addEventListener('click', () => trvSwitch(+x.dataset.trvp))); return; } bt.addEventListener('click', () => { if (busy) return; root.classList.remove('wide');
+  if (st.trv) { trvResume(); return; } duoSalon('trv'); }); const nw = root.querySelector('#trvnew'); if (nw) nw.addEventListener('click', () => { if (busy) return; root.classList.remove('wide'); duoSalon('trv'); }); root.querySelectorAll('[data-trvp]').forEach(x => x.addEventListener('click', () => trvSwitch(+x.dataset.trvp))); }

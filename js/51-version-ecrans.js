@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.569', b:'16/12 21:12' };
+const APP_VER = { v:'v1.571', b:'16/12 22:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1034,6 +1034,7 @@ function rulesHtml(){
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
       <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. Pas de jeton ? ⚒️ La Forge en vend (✨, 2 par jour et par type, le 2ᵉ ×1,8). 🗝️ Donjons : des clés.</li>
+      <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Lance-en une autre avec « ➕ Autre cogneur » : la première reste en pause, reprends-la quand tu veux.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
@@ -1083,6 +1084,7 @@ function rulesHtml(){
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
+      <li>🐾 <b>Familiers en équipe</b> : en mêlée, expédition et Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
