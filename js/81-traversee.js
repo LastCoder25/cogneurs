@@ -3,7 +3,7 @@
 // Chaque carte : 7 étages, 4 chemins de départ qui se croisent, puis un gardien. Les PV ne remontent pas d'un combat à l'autre :
 // il faut choisir sa route (combats, élites, coffres, rencontres, échoppe, bivouacs). Rien n'est perdu pour le vrai cogneur ;
 // il gagne des éclats ✨ et, s'il arrive au bout, une pièce d'équipement épique (légendaire sans perdre de vie).
-const TRV = { days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
+const TRV = { xk:0.5, days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
   w:{ f:46, e:22, x:14, c:10, s:8 }, // poids des cases (hors étages fixes : 1er = combat, 4e = coffre, 7e = bivouac)
   lv:[0.9, 0.95, 1], nc0:-1, ncr:0.3, ncd:2.8, ncx:2, ncb:3, lx:1.06, lb:1.1, // réglé au banc (16 courses par niveau, cartes au hasard, route simple) : 44/56/50/38 % de courses finies aux niv. 5/15/30/60 ; adversaires : niveau = niveau × lv[jour] (élite ×lx, gardien ×lb) ; cartes = nc0 + ncr·étage + ncd·jour (+ncx élite, +ncb gardien)
   ec:[13, 19], ecx:[30, 38], ecb:60, rest:0.35, boss:0.5, lose:0.4 }; // écus ; bivouac : +35 % PV ; après un gardien : +50 % des PV manquants ; défaite : on repart à 40 % PV
@@ -122,13 +122,15 @@ const TRVKS = { soin:'potion', sgroupe:'potion', provoc:'pierre', defi:'contre',
 function trvKeyIn(c, L, sup){ if (sup) return typeof xcKeyIn === 'function' ? xcKeyIn(c, L, sup) : L; const S = typeof xcCS === 'function' ? xcCS(c)[1] : null; let K = S && S.key; if (!K || !L.length) return L; if (XSUP[K]) K = TRVKS[K];
   if (!K || !SK[K] || c.sk.includes(K) || L.some(o => o && o.id === K)) return L; let ok = true; try { ok = !blocked(c, K); } catch (_) {} if (ok) L[0] = { t:'sk', id:K }; return L; }
 const trvClsTag = (x, race) => !x ? '' : x === '-' ? '<span class="xrole xcls trvcl" style="--xr:#e6b84a">🎲 Libre</span>' : typeof xcTag === 'function' ? xcTag(x, race).replace('class="xrole xcls"', 'class="xrole xcls trvcl"') : '';
+/* en solo, le profil de stats du style compte à moitié (TRV.xk) : les PV qui ne remontent pas d'un combat à l'autre rendaient le Tank (PV +40 %) écrasant (96 % de courses finies contre 67 % en Libre, niv. 15) */
+function trvXc(c, x, k = TRV.xk){ const q0 = {}; for (const q of ['hp', 'str', 'agi', 'spd', 'mag']) q0[q] = c[q]; xcApply(c, x); if (k !== 1) for (const q in q0) if ((q0[q] || 0) > 0) c[q] = Math.max(1, Math.round(q0[q] + (c[q] - q0[q])*k)); return c; }
 const trvCls = x => typeof XCLS !== 'undefined' && x && x !== '-' && !!XCLS[xcK(x)];
 /* une carte (de niveau ou de soutien) prête à être cliquée : data-tro */
 const trvCardH = (c, o, j) => o && o.t === 'xs' && typeof xsCardHtml === 'function' ? xsCardHtml(c, o, j).replace('data-xp="', 'data-tro="') : cardHtml(c, o, j).replace('data-o="', 'data-tro="');
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b, rk, xc){
   if (!b || busy) return; rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return; }
-  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) xcApply(c, xc);
+  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) trvXc(c, xc);
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
 }
