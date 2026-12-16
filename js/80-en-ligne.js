@@ -794,7 +794,7 @@ function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEU
 }
 
 // ---- 16/12 : AMI DE TEST (🤖) — un partenaire simulé dans le jeu même, pour essayer l'expédition à deux sans ami connecté : il accepte l'invitation, rejoint le salon et choisit ses cartes tout seul. Aucun réseau : ses messages passent directement par liveRecv. ----
-const LBOT = { u:'bot-ami-de-test', p:'Ami de test', d:[1400, 900] }; // d : délais de réponse (invitation, choix de carte), en ms
+const LBOT = { u:'bot-ami-de-test', p:'Boulon', d:[1400, 900] }; // d : délais de réponse (invitation, choix de carte), en ms
 const liveUp = F => LIVE.up || !!(F && F.u === LBOT.u);
 function botRecv(ev, m){
   if (!m || typeof m !== 'object') return true; const later = (ms, f) => setTimeout(() => { try { f(); } catch (e) { console.warn('ami de test', e); } }, ms);
