@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.557', b:'16/12 17:59' };
+const APP_VER = { v:'v1.558', b:'16/12 18:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -837,7 +837,7 @@ function ficheHtml(){
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
     <!-- apparence figée à la création : plus de retouche depuis la fiche -->
-    ${fTab !== 'equip' ? '' : (() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" ${cur !== c.k && costumeWorn(c.k, b) ? 'disabled' : ''}>${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Déjà porté' : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
+    ${fTab !== 'equip' ? '' : (() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" >${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Prendre à ' + esc(costumeWorn(c.k, b).name) : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
     <div class="ftabs" role="tablist" aria-label="Sections de la fiche"><button type="button" role="tab" class="ftb${fTab === 'stats' ? ' on' : ''}" data-ftab="stats" aria-selected="${fTab === 'stats'}">📊 Statistiques</button><button type="button" role="tab" class="ftb${fTab === 'equip' ? ' on' : ''}" data-ftab="equip" aria-selected="${fTab === 'equip'}">🎒 Équipement</button></div>
     ${fTab === 'equip' ? `
     ${equipHtml(b)}

@@ -113,6 +113,7 @@ function csPick(){ // costumes débloqués pour la race en cours de création
 }
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
   const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;
+  const w0 = costumeWorn(k, b); if (w0 && L.cs !== k) costumeApply(w0, k); // transfert : le porteur actuel retrouve son apparence d'origine
   if (costumeWorn(k, b) && L.cs !== k) return;
   if (L.old && L.cs !== k) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; } // d'un costume à l'autre : on repasse par l'apparence d'origine
   if (L.old) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; }
