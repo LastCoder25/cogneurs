@@ -133,7 +133,7 @@ const trvCls = x => typeof XCLS !== 'undefined' && x && x !== '-' && !!XCLS[xcK(
 const trvCardH = (c, o, j) => o && o.t === 'xs' && typeof xsCardHtml === 'function' ? xsCardHtml(c, o, j).replace('data-xp="', 'data-tro="') : cardHtml(c, o, j).replace('data-o="', 'data-tro="');
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b, rk, xc){
-  if (!b || busy) return; rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return; }
+  if (!b || busy) return; rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
   const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) trvXc(c, xc);
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
@@ -296,7 +296,7 @@ function trvDayEnd(){ const T = st.trv, mx = trvMax(T); T.mx = Math.max(T.mx || 
   openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Fin du jour ${T.d}</h2>${trvHead(T)}<p>${esc(T.c.name)} soigne ses plaies au camp (+${Math.round(TRV.boss*trvMods(T.rk).heal*100)} % des PV manquants).</p>${pb && bb ? `<p class="trvbs">✨ <b>+${pb}</b> éclats de forge : prime de gardien (rang ${trvRkC(T.rk)}).</p>` : ''}<p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : 🧭 1 jeton d’aventure au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (🧭 1 jeton d’aventure).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
   ovc.querySelector('#trvok').addEventListener('click', () => trvOpen()); ovc.querySelector('#trvok').focus(); T.pay = 0; save(); }
 /* jetons : chaque jour après le premier se paie au premier pas sur la carte */
-const trvPayOk = T => { if (T.d === 0 || T.pay) return true; if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return false; } T.pay = 1; save(); return true; };
+const trvPayOk = T => { if (T.d === 0 || T.pay) return true; const pb = st.roster.find(x => x && x.name === T.nm); if (!atkUse('t', pb, TRV.cost)) { toast(pb ? atkNo('t', pb) : 'Cogneur introuvable.'); return false; } T.pay = 1; save(); return true; };
 /* ---------- coffre, bivouac, échoppe ---------- */
 function trvChest(){ const T = st.trv, ev = T.ev; if (!ev.rel) { ev.rel = trvRelPick(T, 1); ev.ec = ev.rel.length ? 0 : Math.round(45*trvMods(T.rk).ec); if (!ev.rel.length) T.ec += ev.ec; else trvApplyRel(T, ev.rel[0]); save(); }
   const k = ev.rel[0];
@@ -353,10 +353,10 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
 /* ---------- encart dans l'écran Donjons ---------- */
 function trvHtml(){ const T = st.trv;
   const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 jours · 1 carte par jour · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
-  const P = st.roster.filter(b => b && !b.inDun), ok = atkN('s') >= TRV.cost;
+  const P = st.roster.filter(b => b && !b.inDun), ok = atkAny('t');
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') || T ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV qui ne remontent pas</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>
     ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button></div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`
-      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro, seul ou avec un ami. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button>${atkPill('s')}</div>${ok ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('s')}</p>`}`}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
+      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro, seul ou avec un ami. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button>${atkPill('t')}</div>${ok ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('t')}</p>`}`}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
 function trvBind(root){ if (typeof twBind === 'function') twBind(root); const bt = root.querySelector('#trvgo'); if (!bt) return; bt.addEventListener('click', () => { if (busy) return; root.classList.remove('wide');
   if (st.trv) { trvResume(); return; } duoSalon('trv'); }); }

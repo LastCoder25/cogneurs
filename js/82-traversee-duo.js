@@ -194,7 +194,7 @@ const twRkGo = (...a) => Math.min(...a.map(x => Number.isInteger(x) ? trvRkC(x) 
 /* départ (après le salon d'attente), reprise */
 function twStart(o){ if (st.tw || TWD.cur) return; const b = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0];
   st.tw = { v:1, id:o.id, sd:o.sd, me:o.me, other:o.other, pn:o.pName, A:o.A[0], B:o.B[0], log:{}, bot:o.other === LBOT.u ? 1 : 0, nm:b ? b.name : '', t0:Date.now(), rk:trvRkC(o.rk), cls:Array.isArray(o.cls) && o.cls.length === 2 ? o.cls.map(x => typeof x === 'string' && x.length < 40 && (x === '-' || trvCls(x)) ? x : '-') : undefined };
-  atkUse('d', 1); save(); twRun(st.tw); }
+  atkUse('t', b); save(); twRun(st.tw); }
 function twResume(){ const W = st.tw; if (!W || TWD.cur || busy) return; if (!W.bot && !LIVE.up) { toast('Connexion en direct indisponible : réessaie dans un instant.'); return; } W.rej = 1; twRun(W); }
 /* encart (dans La Traversée) */
 function twHtml(){ const W = st.tw;
@@ -214,9 +214,9 @@ setTimeout(() => { try { const W = st.tw; if (!W || TWD.cur) return; liveBar(`<s
    Un seul écran : ton cogneur, une place « + Inviter un ami » ; sans ami, « Partir » lance quand même
    (Expédition : avec un compagnon simulé ; Traversée : seul). */
 /* 17/12 : le coéquipier = deux choix égaux, visibles d'emblée : « ＋ Inviter un ami » (liste d'amis en direct) ou « 🤖 Jouer avec <LBOT.p> » (bot, toujours là, même hors connexion) ; Traversée : « Partir seul » en plus */
-const DSAL = { exp:{ ic:'🧭', n:'Expédition à deux', alone:() => `Pas d’ami dispo ? ${LBOT.p} t’accompagne.`, tk:'d' }, trv:{ ic:'🗺️', n:'La Traversée', alone:() => `Pas d’ami dispo ? Pars avec ${LBOT.p}, ou seul (1 jour par jour réel).`, tk:'s', go:'Partir seul' } };
+const DSAL = { exp:{ ic:'🧭', n:'Expédition à deux', alone:() => `Pas d’ami dispo ? ${LBOT.p} t’accompagne.`, tk:'x' }, trv:{ ic:'🗺️', n:'La Traversée', alone:() => `Pas d’ami dispo ? Pars avec ${LBOT.p}, ou seul (1 jour par jour réel).`, tk:'t', go:'Partir seul' } };
 function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
-  let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], open = false, rk = trvRkSelG(), rkOpen = false;
+  let pk = pk0 && P.includes(pk0) ? pk0 : [top5(P)[0], ...P].find(b => b && atkN(D.tk, b)) || top5(P)[0] || P[0], open = false, rk = trvRkSelG(), rkOpen = false;
   const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => duoSalon(mode, pk); reopen.ds = 1;
   const live = !!LIVE.up, fr = st.friends || [];
   const draw = () => { openOv(`<div class="lobby dsal"><h2 id="ovt" class="lbh"><span aria-hidden="true">${D.ic}</span> ${D.n}</h2><p class="lbsub small dim">${mode === 'trv' ? 'Seul ou à deux : une carte, des chemins, un gardien par jour.' : 'De zéro, 10 vagues, 1 carte par vague.'}</p>
@@ -230,16 +230,16 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
       ${fr.length ? '' : '<p class="small dim">Aucun ami pour l’instant.</p>'}</div>
       <button type="button" class="dsmg" id="dsmg">👥 ${fr.length ? 'Gérer mes amis' : 'Ajouter des amis'}</button></div>
     ${mode === 'trv' ? trvRkPicker(rk, trvRkTop(), rkOpen) : ''}<p class="small dim dsal1">${D.alone()}</p>
-    <div class="row lbbt"><button type="button" id="dsx">Retour</button>${D.go ? `<button type="button" class="go" id="dsgo"${atkN(D.tk) ? '' : ' disabled'}>${D.go}</button>` : ''}${atkPill(D.tk)}</div>${atkN(D.tk) ? '' : `<p class="small dim">${atkNo(D.tk)}</p>`}</div>`, { esc:back });
+    <div class="row lbbt"><button type="button" id="dsx">Retour</button>${D.go ? `<button type="button" class="go" id="dsgo"${atkN(D.tk, pk) ? '' : ' disabled'}>${D.go}</button>` : ''}${atkPill(D.tk, pk)}</div>${atkN(D.tk, pk) ? '' : `<p class="small dim">${atkNo(D.tk, pk)}${P.some(b => atkN(D.tk, b)) ? ' Change de cogneur ›' : ''}</p>`}</div>`, { esc:back });
     const q = s => ovc.querySelector(s); try { portrait(q('.lbcv'), pk, 0.62); } catch (_) {}
     q('#dsx').addEventListener('click', back); if (mode === 'trv') { const dt = ovc.querySelector('.trkbox'); if (dt) dt.addEventListener('toggle', () => { rkOpen = dt.open; }); } trvRkBind(ovc, r => { rk = r; rkOpen = true; const y = ovEl.scrollTop; draw(); ovEl.scrollTop = y; const t = ovc.querySelector(`[data-trks="${r}"]`); if (t) t.focus({ preventScroll:true }); });
     q('#dsadd').addEventListener('click', () => { open = !open; draw(); if (open) { const f = ovc.querySelector('.dsf'); if (f) f.focus({ preventScroll:true }); } });
-    const ch = q('#dsch'); if (ch) ch.addEventListener('click', () => livePick(mode, 'Qui part ?', `${D.ic} ${D.n}`, b => { pk = b; draw(); }, () => draw(), { pool:P, ic:D.ic, sub:b => 'niv. ' + b.lvl }));
+    const ch = q('#dsch'); if (ch) ch.addEventListener('click', () => livePick(mode, 'Qui part ?', `${D.ic} ${D.n}`, b => { pk = b; draw(); }, () => draw(), { pool:P, ic:D.ic, sub:b => 'niv. ' + b.lvl + (atkN(D.tk, b) ? '' : ' · ⏳') }));
     q('#dsmg').addEventListener('click', () => openFriends(reopen));
-    const cls = go => mode !== 'trv' || typeof expClsPick !== 'function' ? go() : expClsPick([pk], c => { const x = c ? c[0] : '-'; st.trvXc = x; save(); go(x); }, () => reopen(), `🗺️ Traversée · rang ${rk} : une classe (rôle + armes) ou 🎲 Libre (tes stats, ton arme au choix). Seul, les stats du style comptent à moitié.`, st.trvXc ? [st.trvXc] : null);
+    const cls = go0 => { if (!atkN(D.tk, pk)) { toast(atkNo(D.tk, pk)); return; } return cls0(go0); }, cls0 = go => mode !== 'trv' || typeof expClsPick !== 'function' ? go() : expClsPick([pk], c => { const x = c ? c[0] : '-'; st.trvXc = x; save(); go(x); }, () => reopen(), `🗺️ Traversée · rang ${rk} : une classe (rôle + armes) ou 🎲 Libre (tes stats, ton arme au choix). Seul, les stats du style comptent à moitié.`, st.trvXc ? [st.trvXc] : null);
     q('#dsbot').addEventListener('click', () => cls(x => liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, mode, reopen, pk, undefined, x)));
     ovc.querySelectorAll('[data-dsf]').forEach(bt => bt.addEventListener('click', async () => { const p = fr[+bt.dataset.dsf]; bt.disabled = true; bt.querySelector('b').textContent = p + ' …';
       let F = null; try { F = await friendFetch(p); } catch (_) {} if (!F || !F.u) { toast(`${p} n’a pas encore d’écurie en ligne.`); bt.disabled = false; bt.querySelector('b').textContent = p; return; } cls(x => liveInvite(F, mode, reopen, pk, undefined, x)); }));
-    { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; } cls(x => trvStart(pk, rk, x)); }); }
+    { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('t', pk) < TRV.cost) { toast(atkNo('t', pk)); return; } cls(x => trvStart(pk, rk, x)); }); }
     (q('#dsgo') || q('#dsbot')).focus({ preventScroll:true }); };
   draw(); }

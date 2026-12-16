@@ -15,5 +15,5 @@ const { chromium } = require('playwright');
   if (s.cr && fshot < 1 && picks >= N*2) { await pg.waitForTimeout(2500); await pg.screenshot({ path:out + `/xt_fight_${N}_${W}.png` }); fshot++; }
   if (s.cr) await pg.evaluate(() => { skipNow = true; speed = 14; }); }
  await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xt_end_${N}_${W}.png` });
- console.log(N, W, 'choix', picks, JSON.stringify(await pg.evaluate(() => ({ f:st.roster.map(b => [b.name, b.fights, b.sh || 0]), atk:st.atk, h:st.expH && st.expH[0], R:st.expR, txt:(document.querySelector('#ovc') || {}).innerText.slice(0, 160) }))));
+ console.log(N, W, 'choix', picks, JSON.stringify(await pg.evaluate(() => ({ f:st.roster.map(b => [b.name, b.fights, b.sh || 0]), atk:st.roster.map(b => b.atk), h:st.expH && st.expH[0], R:st.expR, txt:(document.querySelector('#ovc') || {}).innerText.slice(0, 160) }))));
  console.log('erreurs', errs.slice(0, 5)); await br.close(); })();

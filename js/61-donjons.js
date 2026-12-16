@@ -487,7 +487,14 @@ function fusePot(b, x){
 }
 // le gain de potentiel (150 combats simulés par ligne) est calculé en différé, une ligne à la fois : la page s'affiche tout de suite
 const pdQ = []; let pdN = 0, pdT = 0;
-const pdRun = () => { pdT = 0; const t = pdQ.shift(); if (!t) return; const el = document.getElementById(t[0]); if (el) el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); LPW.set(t[2], { k:pwrKey(t[1]), v:d }); { const cd = el.closest && el.closest('.lcd'), ti = cd && cd.querySelector('.lti'); if (d > LVQ && ti && !ti.querySelector('.lcst')) ti.insertAdjacentHTML('beforeend', '<i class="lcst" title="Fait monter ta puissance">★</i>'); } if (bb) bb.outerHTML = lootVerdict(t[1], t[2], d); return lootPwH(t[1], t[2], d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] === 4 ? condHtml(t[1], t[2]) : t[3] ? (d => pwBadge(d, powerShown(t[1]), isMult(t[2])))(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); if (pdQ.length) pdT = setTimeout(pdRun, 0); };
+const pdCompute = t => { const el = document.getElementById(t[0]); if (!el) return null; return el.outerHTML = t[3] === 3 ? (d => { const bb = document.getElementById(t[0] + 'b'); LPW.set(t[2], { k:pwrKey(t[1]), v:d }); { const cd = el.closest && el.closest('.lcd'), ti = cd && cd.querySelector('.lti'); if (d > LVQ && ti && !ti.querySelector('.lcst')) ti.insertAdjacentHTML('beforeend', '<i class="lcst" title="Fait monter ta puissance">★</i>'); } if (bb) bb.outerHTML = lootVerdict(t[1], t[2], d); return lootPwH(t[1], t[2], d); })(lootPwD(t[1], t[2])) : t[3] === 2 ? pwCmp(powerShown(t[1]), gearPwD(t[1], t[2].slot, t[2].it)) : t[3] === 4 ? condHtml(t[1], t[2]) : t[3] ? (d => pwBadge(d, powerShown(t[1]), isMult(t[2])))(cardPw(t[1], t[2])) : fusePdNow(t[1], t[2]); };
+let pdG = null; // calcul de puissance en cours (générateur) : { g, b }
+const pdRun = () => { pdT = 0;
+  if (pdG) { const t0 = performance.now(); try { let r; do { r = pdG.g.next(); } while (!r.done && performance.now() - t0 < 10); if (!r.done) { pdT = setTimeout(pdRun, 0); return; } } catch (e) { console.warn('puissance', e); } pdG = null; }
+  const t = pdQ.shift(); if (!t) return;
+  if (!document.getElementById(t[0])) { if (pdQ.length) pdT = setTimeout(pdRun, 0); return; }
+  PWQ++; try { pdCompute(t); } catch (e) { if (e instanceof PwNeed) { pdQ.unshift(t); pdG = { g:powerG(e.b), b:e.b }; } else console.warn('puissance différée', e); } finally { PWQ--; }
+  if (pdQ.length || pdG) pdT = setTimeout(pdRun, 0); };
 const fusePd = (b, x) => { const id = 'pd' + (pdN++); pdQ.push([id, b, x]); if (!pdT) pdT = setTimeout(pdRun, 40); return `<span class="pdl" id="${id}">⚡ Puissance : calcul…</span>`; };
 // ⚡ de gain : affiché dès ±1 ; |⚡| < PWF = « faible » (pastille discrète) car la mesure par simulation bouge de ±1–2. Pour les capacités qui MULTIPLIENT une stat (hercule, arcane, maîtrises…), le gain est donné en % de la puissance actuelle (indépendant du niveau) puis le ⚡ à l'instant T : « +8 % (+26 ⚡) ».
 const PWF = 4;
@@ -622,10 +629,12 @@ function refRival(i, lvl){
 // est battu une fois sur deux : un cogneur de puissance 340 tient tête à des cogneurs de référence de niveau 34. Mesuré par simulation (mêmes dés à chaque calcul),
 // donc il tient compte de tout (statistiques, cartes, armes, familiers, combos) et se compare directement d'un cogneur à l'autre, adversaires compris.
 const PWR = new Map(), PW_REF = 12, PW_DRAW = 14, PW_CO = 7, PW_PTS = 7;
-function pwrRate(b, L, D = PW_DRAW){
-  let w = 0; const orig = Math.random;
-  try { for (let i = 0; i < PW_REF; i++) { const r = refRival(i, L); for (let k = 0; k < D; k++) { Math.random = seeded(hash('pw' + i + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } } }
-  finally { Math.random = orig; }
+/* 17/12 : le calcul de ⚡ (≈ 1 500 combats simulés : 1 à 3 s sur PC, bien plus sur téléphone) est COOPÉRATIF : générateur qui rend la main toutes les ~8 ms (PWY), piloté par pdRun pour les affichages différés (butin, cartes) → la page ne se fige plus ; power() synchrone (tournois, création…) le mène jusqu'au bout. Mêmes graines, mêmes résultats. */
+let PWQ = 0; const PWY = 8; class PwNeed { constructor(b){ this.b = b; } }
+function* pwrRateG(b, L, D = PW_DRAW){
+  let w = 0, t0 = performance.now();
+  for (let i = 0; i < PW_REF; i++) { const r = refRival(i, L); for (let k = 0; k < D; k++) { const o0 = Math.random; Math.random = seeded(hash('pw' + i + ':' + k)); try { if (simulate(b, r).at(-1).win === 0) w++; } finally { Math.random = o0; } }
+    if (performance.now() - t0 > PWY) { yield 0; t0 = performance.now(); } }
   return w/(PW_REF*D);
 }
 const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
@@ -633,20 +642,25 @@ const powerCached = b => PWR.get(pwrKey(b));
 // Estimateur STABLE (v1.368) : 1) recherche grossière du niveau où il gagne une fois sur deux (7 tirages par rival) ; 2) taux de victoires sur 7 niveaux voisins (mêmes dés, 14 tirages par rival) et DROITE de régression
 // victoires/niveau ; 3) puissance = niveau où la droite vaut 50 %. La pente est lissée sur les 7 niveaux et bornée (courbe plate : un seul combat de plus ou de moins ne fait plus sauter la puissance de 20–40 ⚡).
 // Deux cogneurs presque identiques partagent les mêmes niveaux et les mêmes dés : l'écart de ⚡ reste proportionnel à l'écart de victoires.
-function power(b){
+function* powerG(b){
   const key = pwrKey(b);
   if (PWR.has(key)) return PWR.get(key);
-  if (PWR.size > 600) PWR.clear();
   let lo = 1, hi = Math.max(8, Math.ceil(b.lvl*3) + 5); // plus grand niveau où il gagne au moins une fois sur deux (grossier)
-  if (pwrRate(b, 1, PW_CO) < 0.5) { PWR.set(key, 10); return 10; }
-  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pwrRate(b, m, PW_CO) >= 0.5) lo = m; else hi = m; }
+  if ((yield* pwrRateG(b, 1, PW_CO)) < 0.5) { PWR.set(key, 10); return 10; }
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((yield* pwrRateG(b, m, PW_CO)) >= 0.5) lo = m; else hi = m; }
   const q = Math.max(1, Math.round(lo*0.08)), c = Math.max(1, Math.round(lo/q)*q), d = Math.max(1, Math.round(lo*0.08)), Ls = [];
   for (let j = -(PW_PTS >> 1); j <= PW_PTS >> 1; j++) { const l = c + j*d; if (l >= 1 && !Ls.includes(l)) Ls.push(l); }
-  const R = Ls.map(l => pwrRate(b, l)), xm = Ls.reduce((a, x) => a + x, 0)/Ls.length, rm = R.reduce((a, x) => a + x, 0)/R.length;
+  const R = []; for (const l of Ls) R.push(yield* pwrRateG(b, l)); const xm = Ls.reduce((a, x) => a + x, 0)/Ls.length, rm = R.reduce((a, x) => a + x, 0)/R.length;
   let sxy = 0, sxx = 0; Ls.forEach((x, i) => { sxy += (x - xm)*(R[i] - rm); sxx += (x - xm)*(x - xm); });
   const s = Math.max(sxx > 0 ? -sxy/sxx : 0, 0.5/c); // victoires perdues par niveau (≥ 0,5/c : plancher des courbes plates)
   const v = Math.max(10, Math.round(10*Math.max(1, xm + (rm - 0.5)/s)));
-  PWR.set(key, v); return v;
+  if (PWR.size > 2000) PWR.clear(); PWR.set(key, v); return v;
+}
+function power(b){
+  const key = pwrKey(b);
+  if (PWR.has(key)) return PWR.get(key);
+  if (PWQ) throw new PwNeed(b); // calcul différé en cours : on réclame la valeur, pdRun la calcule par tranches puis rejoue la tâche
+  const g = powerG(b); let r; while (!(r = g.next()).done); return r.value;
 }
 // puissance AFFICHÉE du joueur : elle ne baisse pas quand le cogneur s'est renforcé (niveau, cartes, améliorations, statistiques) ; la mesure par simulation peut varier de quelques points, on garde la meilleure valeur tant que l'investissement augmente
 const invOf = b => Math.round(b.lvl*100 + Object.values(b.lv || {}).reduce((a, v) => a + (+v || 0), 0)*10 + b.sk.length*10 + (b.hp || 0)/3 + (b.str || 0) + (b.agi || 0) + (b.spd || 0) + (b.mag || 0) + Object.values(b.wq || {}).reduce((a, v) => a + (+v || 0), 0)*5);

@@ -781,17 +781,17 @@ const encRk = l => `<span class="encrk" aria-label="rang ${l} sur 3">${[1, 2, 3]
 // Prix = 1,2 × les éclats d'une expédition PARFAITE (10 vagues) à ce niveau : même une course réussie ne rembourse jamais le jeton (pas de boucle). 2 achats par jour et par type, le 2ᵉ ×1,8 ; tampon de +2 au-delà du maximum (3).
 const ATB = { f:1.2, up:1.8, day:2, w:10 };
 const atbBase = lv => Math.ceil(ATB.w*(2 + Math.floor(lv/15))*(1 + lv/60)*ATB.f);
-function atbDay(){ const d = today(); if (!st.atb || typeof st.atb !== 'object' || st.atb.d !== d) st.atb = { d, s:0, t:0 }; return st.atb; }
-const atbKey = k => k === 'd' ? 't' : 's';
-function atbPlan(b, k){ const D = ATK[k], o = atbDay(), n = o[atbKey(k)], have = atkN(k), L = (b && b.lvl) || 1;
+function atbDay(b){ const d = today(); if (!b.atb || typeof b.atb !== 'object' || b.atb.d !== d) b.atb = { d, x:0, t:0 }; return b.atb; }
+const atbKey = k => k;
+function atbPlan(b, k){ const D = ATK[k], o = atbDay(b), n = o[atbKey(k)] || 0, have = atkN(k, b), L = (b && b.lvl) || 1;
   const cost = Math.round(atbBase(L)*Math.pow(ATB.up, n));
   if (n >= ATB.day) return { no:'Limite du jour atteinte : reviens demain', cost, n, have };
   if (have >= D.mx + D.bf) return { no:`Réserve pleine (${D.mx + D.bf})`, cost, n, have };
   return { cost, n, have, can:(b.sh || 0) >= cost }; }
-function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null; const o = atbDay(), a = atk(k);
-  b.sh -= p.cost; if (!b.sh) delete b.sh; o[atbKey(k)]++; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
-function atbHtml(b){ return ['s', 'd'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
-  return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'duo' ? 'de duo' : 'd’aventure'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (b.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
+function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null; const o = atbDay(b), a = atk(k, b);
+  b.sh -= p.cost; if (!b.sh) delete b.sh; o[atbKey(k)] = (o[atbKey(k)] || 0) + 1; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
+function atbHtml(b){ return ['x', 't'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
+  return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'Traversée' ? 'de Traversée' : 'd’expédition'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (b.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
 let FGS = { i:null };
 function frgOpen(b, back){
   const rows = [...Object.keys(GSLOT).map(k => b.gear && b.gear[k]).filter(Boolean).map(it => ({ it, eq:1 })), ...lootBin(b).filter(d => d.t === 'g').map(d => ({ it:d.it, eq:0 })).sort((x, y) => gearWorth(y.it) - gearWorth(x.it))].filter(r => frgOk(r.it)).slice(0, 40);

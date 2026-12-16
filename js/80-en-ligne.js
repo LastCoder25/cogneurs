@@ -132,8 +132,8 @@ async function openFriend(p, back){
   if (Array.isArray(rem)) { const sent = new Set(rem.map(r => +r.sd)), miss = frHist(p).filter(h => h.sd && h.A && h.B && !sent.has(h.sd) && h.m); // combats jamais arrivés sur le serveur : on les renvoie
     if (miss.length) sbSession().then(S => Promise.all(miss.slice(0, 8).map(h => sbFetch('/rest/v1/duels', { method:'POST', headers:{ Prefer:'return=minimal' }, body:JSON.stringify({ from_pseudo:(st.online && st.online.pseudo) || '', to_pseudo:p, mode:h.m, win:!!h.w, sd:h.sd, sa:h.A, sb:h.B }) }, S.at)))).catch(() => {}); }
   const E = duelMerge(p, rem), w = E.filter(h => h.w).length, n = F ? Math.min(mine.length, F.T.length) : 0;
-  const mo = ['solo', 'relais', 'melee', 'exp', 'trv'].map(m => { const ok = F && (m === 'exp' || m === 'trv' ? !!(F.u && LIVE.up && mine.length && atkN('d') && (m !== 'trv' || !st.tw)) : m === 'solo' || (m === 'relais' ? n >= 2 : n >= 5)), [ic, , ds, ac] = FMODE[m];
-    return `<button type="button" class="fmo" style="--ac:${ac}" data-fm="${m}" ${ok ? '' : 'disabled'}><span class="fmi" aria-hidden="true">${ic}</span><span class="fmt"><b>${fmName(m, Math.max(n, 2))}</b><small>${m === 'melee' && n < 5 ? 'Demande 5 cogneurs de chaque côté.' : (m === 'exp' || m === 'trv') && !(F && F.u && LIVE.up) ? 'En direct seulement : ton ami doit avoir le jeu ouvert (connexion en direct indisponible).' : (m === 'exp' || m === 'trv') && !atkN('d') ? atkNo('d') : m === 'trv' && st.tw ? 'Une Traversée à deux est déjà en cours.' : m === 'exp' || m === 'trv' ? ds + ` · 🤝 1 jeton de duo (${atkN('d')}/${ATK.d.mx})` : ds}</small></span><span class="frg" aria-hidden="true">›</span></button>`; }).join('');
+  const mo = ['solo', 'relais', 'melee', 'exp', 'trv'].map(m => { const ok = F && (m === 'exp' || m === 'trv' ? !!(F.u && LIVE.up && mine.length && atkAny(m === 'trv' ? 't' : 'x') && (m !== 'trv' || !st.tw)) : m === 'solo' || (m === 'relais' ? n >= 2 : n >= 5)), [ic, , ds, ac] = FMODE[m];
+    return `<button type="button" class="fmo" style="--ac:${ac}" data-fm="${m}" ${ok ? '' : 'disabled'}><span class="fmi" aria-hidden="true">${ic}</span><span class="fmt"><b>${fmName(m, Math.max(n, 2))}</b><small>${m === 'melee' && n < 5 ? 'Demande 5 cogneurs de chaque côté.' : (m === 'exp' || m === 'trv') && !(F && F.u && LIVE.up) ? 'En direct seulement : ton ami doit avoir le jeu ouvert (connexion en direct indisponible).' : (m === 'exp' || m === 'trv') && !atkAny(m === 'trv' ? 't' : 'x') ? atkNo(m === 'trv' ? 't' : 'x') : m === 'trv' && st.tw ? 'Une Traversée à deux est déjà en cours.' : m === 'exp' || m === 'trv' ? ds + ` · ${m === 'trv' ? '🗺️ jeton de Traversée' : '🧭 jeton d’expédition'} (${atkReady(m === 'trv' ? 't' : 'x').length}/${atkAll('x').length} prêts)` : ds}</small></span><span class="frg" aria-hidden="true">›</span></button>`; }).join('');
   const li = (h, j) => `<li class="fhi ${h.w ? 'win' : 'loss'}"><span class="fhm"><span class="rzp">${h.by === 'me' ? '🫵 Toi' : '👤 ' + esc(p)}</span><span class="rzp">${esc(h.m === 'solo' ? '🥊 Un contre un' : h.m === 'relais' ? '🔗 Enchaînés' : '⚔️ Mêlée')}</span><span class="rzp rzr ${h.w ? 'win' : 'loss'}">${h.w ? 'Victoire' : 'Défaite'}</span></span><span class="fhd">${h.by === 'me' ? 'Lancé par toi' : 'Lancé par ' + esc(p)}${h.t ? ' · ' + esc(frTime(h.t)) : h.d ? ' · ' + esc(h.d) : ''}</span>${h.sd && h.A && h.B ? `<button type="button" class="fhr" data-frrp="${j}">▶ Revoir</button>` : '<span class="small dim">non rejouable</span>'}</li>`;
   const sc = ovc.querySelector('.ibody');
   sc.innerHTML = F ? `<div class="fhero"><div class="fhl2"><span class="fhn">Ton équipe</span><div class="stdj">${frPills(mine)}</div></div><div class="fvs">VS</div><div class="fhl2"><span class="fhn">${esc(F.p)}</span><div class="stdj">${frPills(F.T)}</div></div></div>
@@ -337,7 +337,7 @@ const LIVEV = { s:2 }; let LIVEX = false;
 function liveSpd(on){ LIVEX = !!on; if (on) { baseSpeed = LIVEV.s; speed = LIVEV.s; skipNow = false; spdBtn.textContent = '×' + LIVEV.s; spdBtn.classList.add('lk'); spdBtn.setAttribute('aria-label', `Vitesse des combats ×${LIVEV.s}, imposée en direct`); skipBtn.classList.add('lk'); } else applySpd(); }
 // 15/12 : choix du cogneur engagé (duel 1 contre 1, expédition) ; le plus fort est proposé en premier
 function livePick(mode, title, sub, cb, onCancel, op = {}){
-  const T = (op.pool || st.roster.filter(b => b && !b.inDun)).slice().sort((a, b) => b.lvl - a.lvl || (b.w || 0) - (a.w || 0)); if (T.length < 2 && !op.pool) return cb(T[0]);
+  const tkp = mode === 'trv' ? 't' : mode === 'exp' ? 'x' : null, T = (op.pool || st.roster.filter(b => b && !b.inDun && (!tkp || atkN(tkp, b)))).slice().sort((a, b) => b.lvl - a.lvl || (b.w || 0) - (a.w || 0)); if (!T.length) { toast(atkNo(tkp)); return onCancel && onCancel(); } if (T.length < 2 && !op.pool) return cb(T[0]);
   const t5 = top5(st.roster)[0], best = op.star === false ? null : T.includes(t5) ? t5 : T[0], [ic] = op.ic ? [op.ic] : FMODE[mode] || ['📡'];
   openOv(`<div class="lpick"><h2 id="ovt" class="lbh"><span aria-hidden="true">${ic}</span> ${esc(title)}</h2><p class="lbsub small dim">${sub}</p>
     <div class="lpgrid">${T.map((b, i) => `<button type="button" class="lpc${b === best ? ' on' : ''}" data-lp="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}${b === best ? ', ton plus fort' : ''}">${b === best ? '<span class="lptag">★ Le plus fort</span>': ''}<canvas class="lpcv" width="96" height="108" aria-hidden="true"></canvas><b>${esc(b.name)}</b><small>${(RACES[b.race] || RACES.humain).i} niv. ${b.lvl}${op.sub ? ' · ' + op.sub(b) : ''}</small></button>`).join('')}</div>
@@ -373,7 +373,7 @@ function expTierPick(b, F, cb, onCancel){
   const on = ovc.querySelector('.xtc.on'); if (on) { const l = ovc.querySelector('.xtl'); l.scrollTop = Math.max(0, on.offsetTop - l.offsetTop - l.clientHeight/2 + on.offsetHeight/2); on.focus({ preventScroll:true }); }
 }
 function liveInvite(F, mode, back, pk, xt, xc){ const nb = () => back && back.ds ? back() : openFriend(F.p, back);
-  if ((mode === 'exp' || mode === 'trv') && atkN('d') < 1) { toast(atkNo('d')); return; }
+  { const tk = mode === 'trv' ? 't' : mode === 'exp' ? 'x' : null; if (tk && (pk ? !atkN(tk, pk) : !atkAny(tk))) { toast(atkNo(tk, pk)); return; } }
   if (mode === 'trv' && (st.tw || TWD.cur)) { toast('Une Traversée à deux est déjà en cours : reprends-la d’abord.'); return; }
   if (mode === 'exp' && xt != null && !xc && liveUp(F) && F && F.u) { const b = pk || top5(st.roster)[0]; if (b) return expClsPick([b], c => liveInvite(F, mode, back, b, xt, c ? c[0] : '-'), nb, `Duo avec <b>${esc(F.p)}</b> : choisis ta classe (vos classes se complètent) ou 🎲 Libre.`); }
   if (mode === 'exp' && xt == null && liveUp(F) && F && F.u && (pk || st.roster.filter(b => !b.inDun).length <= 1)) { const b = pk || top5(st.roster)[0]; if (b) return expTierPick(b, F, t => liveInvite(F, mode, back, b, t), nb); }
@@ -400,7 +400,7 @@ function liveRecv(ev, m){
     const no = why => liveTell(m.fu, 'decline', { id:m.id, why });
     if (m.v !== APP_VER.v) return no('version');
     if (busy || LIVE.inv || !st.roster.length || (m.mode === 'trv' && (st.tw || TWD.cur))) return no('busy');
-    if ((m.mode === 'exp' || m.mode === 'trv') && atkN('d') < 1) return no('tk');
+    if ((m.mode === 'exp' || m.mode === 'trv') && !atkAny(m.mode === 'trv' ? 't' : 'x')) return no('tk');
     const nB = top5(st.roster).length, n = m.mode === 'solo' || m.mode === 'exp' || m.mode === 'trv' ? 1 : Math.min(m.n, nB); if (n < liveNeed(m.mode)) return no('team');
     const I = LIVE.inv = { id:m.id, fu:m.fu, from:m.from, mode:m.mode, sd:m.sd, n, xt:Number.isInteger(m.xt) && EXPT[m.xt] ? m.xt : null, xcA:typeof m.xc === 'string' && m.xc.length < 40 && xcV(m.xc) ? m.xc : null, rk:Number.isInteger(m.rk) ? m.rk : null };
     I.tm = setTimeout(() => { if (LIVE.inv === I) { LIVE.inv = null; liveBarOff(); } }, 50000);
@@ -758,7 +758,7 @@ async function expRun(o){
   const cls = Array.isArray(o.cls) && o.cls.length === T.length && o.cls.every(xcV) && o.cls.some(k => XCLS[xcK(k)]) ? o.cls : null; if (cls) { T.forEach((c, i) => xcApply(c, cls[i])); xcTeam(T, cls); } const duo = !o.solo && !o.team, xo = duo ? [o.me | 0, 1 - (o.me | 0)] : null, xn = duo ? (o.me ? [nmo, 'Toi'] : ['Toi', nmo]) : null; if (duo) { E.T = T; E.pan = () => xpRowsHtml(T, xo, xn); } const xpUp = () => { if (duo) xpPanel(T, xo, xn); }; xpUp(); const st0 = expSt(nf), lib = i => !!cls && cls[i] === '-', mix = !!cls && cls.some(k => k === '-'); E.mix = mix; // 17/12 : classes = armes du style puis les mêmes cartes de départ que tout le monde ; « Libre » dans une équipe à classes : une carte de départ en plus (tour r = −st0, réservé aux libres)
   const mineB = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]; let won = 0, desync = false, late = false;
   const TB = o.team ? (o.pks || []).filter(b => st.roster.includes(b)) : [];
-  atkUse(o.solo || o.team ? 's' : 'd', 1); // 16/12 : 🧭 1 jeton d'aventure pour toute l'équipe, 🤝 1 jeton de duo pour chaque joueur (vérifié avant l'invitation)
+  if (o.team) TB.forEach(b => atkUse('x', b)); else atkUse('x', mineB); // 17/12 : 1 jeton d'expédition par cogneur engagé (vérifié avant)
   closeOv(); LOG = []; tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed; if (!o.solo) { liveSpd(true); skipBtn.disabled = true; }
   const round = async (r, sig) => { // r ≤ 0 : cartes de départ ; r ≥ 1 : après la vague r
     const offs = T.map((c, i) => r < 1 - st0 ? (lib(i) ? expSeed(o.sd, ':xwp' + r + ':' + i, () => expWOffs(c, r === -st0 ? 1 : 0)) : []) : expSeed(o.sd, ':xl' + r + ':' + i, () => { const L = expOffs(c, o.team || !o.solo); return r === 1 - st0 && cls && !lib(i) ? xcKeyIn(c, L, o.team || !o.solo) : L; })), me = o.solo ? 0 : o.me; let ch;
@@ -789,19 +789,19 @@ async function expRun(o){
 
 // ---- 15/12 : EXPÉDITION SOLO — mêmes paliers, deux de tes cogneurs côte à côte (ou un compagnon d'armes s'il n'y en a pas d'autre) ; hors ligne ; 2 jetons par cogneur engagé ; éclats ×0,5 (l'expédition entre amis reste plus rentable) ----
 const EXPS = { cost:2, sh:0.5, lv:[0.84, 0.86, 0.84, 0.95, 1, 1, 1, 1.03, 1.04, 1.07] }; // lv : facteur de niveau de l'adversaire par palier en solo (1 contre 1 ; bench/exp1.js : réussite 35-58 %)
-const expTeamOk = n => st.roster.filter(b => !b.inDun && !b.pending).sort((a, b) => (b.lvl || 1) - (a.lvl || 1));
+const expTeamOk = n => st.roster.filter(b => !b.inDun && !b.pending && atkN('x', b)).sort((a, b) => (b.lvl || 1) - (a.lvl || 1));
 function expTeam(n){ // équipe = tes n cogneurs disponibles les plus hauts (palier choisi d'après le plus haut)
   if (busy) return; const P = expTeamOk(n).slice(0, n), back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } };
-  if (P.length < n) { toast(`Il faut ${n} cogneurs disponibles.`); return; } if (atkN('s') < 1) { toast(atkNo('s')); return; }
+  if (P.length < n) { toast(`Il faut ${n} cogneurs avec un jeton 🧭 (${P.length} prêt${P.length > 1 ? 's' : ''}).`); return; }
   expTierPick(P[0], { p:'', solo:true, team:n, names:P.map(b => b.name) }, xt => expClsPick(P, cls => { const sd = fSeed(); expRun({ solo:true, team:n, id:'t' + sd, sd, A:P.map(snapOf), me:0, pName:'', pk:P[0], pks:P, xt, cls }); }, back), back);
 }
 function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
   const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN && /^\d+$/.test(k)).map(Number), done = top.length ? Math.max(...top) + 1 : 0;
   return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Expédition à deux</b><small>10 vagues en duo · ${EXPT.length} paliers${done ? ' · palier ' + done + ' réussi' : ''}</small></span></summary>
     <p class="small dim" style="margin:6px 0">👥 Avec un ami (ou un compagnon simulé), <b>de zéro</b>, avec ou sans <b>classe</b>. 🃏 1 carte par vague (dont 🤝 soutien). 🏆 ✨ éclats, pièce rare au bout.</p>
-    <div class="row atkrow"><button type="button" class="go" id="xsgo"${atkN('d') ? '' : ' disabled'}>🧭 Préparer l’expédition</button>${atkPill('d')}</div>${atkN('d') ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('d')}</p>`}
-    <p class="small dim" style="margin:10px 0 6px"><b>⚔️ En équipe</b> : 3 ou 5 de tes cogneurs, de zéro, chacun sa <b>classe</b> (variée = plus fort). 🃏 1 carte chacun par vague. 🧭 1 jeton d’aventure pour l’équipe.</p>
-    <div class="row atkrow">${[3, 5].map(n => `<button type="button" class="xstm" data-xtm="${n}"${expTeamOk(n).length >= n && atkN('s') ? '' : ' disabled'}>⚔️ ${n} contre ${n}</button>`).join('')}${atkPill('s')}</div>${!atkN('s') ? `<p class="small dim" style="margin:6px 0 0">${atkNo('s')}</p>` : [3, 5].some(n => expTeamOk(n).length < n) ? `<p class="small dim" style="margin:6px 0 0">Il faut ${expTeamOk(3).length < 3 ? '3' : '5'} cogneurs.</p>` : ''}</details>`;
+    <div class="row atkrow"><button type="button" class="go" id="xsgo"${atkAny('x') ? '' : ' disabled'}>🧭 Préparer l’expédition</button>${atkPill('x')}</div>${atkAny('x') ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('x')}</p>`}
+    <p class="small dim" style="margin:10px 0 6px"><b>⚔️ En équipe</b> : 3 ou 5 de tes cogneurs, de zéro, chacun sa <b>classe</b> (variée = plus fort). 🃏 1 carte chacun par vague. 🧭 1 jeton d’expédition par cogneur engagé.</p>
+    <div class="row atkrow">${[3, 5].map(n => `<button type="button" class="xstm" data-xtm="${n}"${expTeamOk(n).length >= n ? '' : ' disabled'}>⚔️ ${n} contre ${n}</button>`).join('')}${atkPill('x')}</div>${!atkAny('x') ? `<p class="small dim" style="margin:6px 0 0">${atkNo('x')}</p>` : [3, 5].some(n => expTeamOk(n).length < n) ? `<p class="small dim" style="margin:6px 0 0">Il faut ${expTeamOk(3).length < 3 ? '3' : '5'} cogneurs.</p>` : ''}</details>`;
 }
 
 // ---- 16/12 : AMI DE TEST (🤖) — un partenaire simulé dans le jeu même, pour essayer l'expédition à deux sans ami connecté : il accepte l'invitation, rejoint le salon et choisit ses cartes tout seul. Aucun réseau : ses messages passent directement par liveRecv. ----

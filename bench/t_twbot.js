@@ -19,6 +19,6 @@ const { chromium } = require('playwright');
    if (s.rel) { await shot('relic'); await pg.click('[data-trp]'); continue; } if (s.card) { await shot(/Départ/.test(s.ttl) ? 'start' : 'card'); await pg.click('[data-tro]'); continue; }
    if (s.ev) { await shot('event'); await pg.click('[data-tre]'); continue; } if (s.camp) { await shot('camp'); await pg.click('#trvtrain'); continue; }
    if (s.shop) { await shot('shop'); await pg.click('[data-trb].trvbb:not(.no)').catch(() => {}); await pg.waitForTimeout(100); await shot('shop2'); await pg.click('#trvok'); continue; } if (s.ok) { await shot('ok_' + s.ttl.replace(/[^a-zA-Zé]/g, '').slice(0, 10)); await pg.click('#trvok'); continue; } }
-  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:(st.trvH || [])[0], rk:[st.trvRk, st.trvRw], sh:st.roster.map(b => b.sh || 0), tw:!!st.tw, atk:st.atk && st.atk.d }))));
+  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:(st.trvH || [])[0], rk:[st.trvRk, st.trvRw], sh:st.roster.map(b => b.sh || 0), tw:!!st.tw, atk:st.roster.map(b => b.atk) }))));
   await pg.close(); }
  console.log('erreurs', errs.slice(0, 6)); await br.close(); })();

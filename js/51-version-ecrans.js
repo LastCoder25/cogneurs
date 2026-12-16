@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.565', b:'16/12 19:41' };
+const APP_VER = { v:'v1.566', b:'16/12 20:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1024,7 +1024,7 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
-      <li>🧭 <b>Aventure</b> (Traversée, expédition en équipe) et 🤝 <b>Duo</b> (expédition et Traversée à deux) : jetons à part, pour tout le compte, ${ATK.s.mx} max, 1 toutes les ${ATK.s.h} h. 🗝️ Donjons : des clés.</li>
+      <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. 🗝️ Donjons : des clés.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
@@ -1077,7 +1077,7 @@ function rulesHtml(){
       <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable) ; il te place au classement en ligne et permet de te défier. Modifiable plus tard depuis 🌐.</li>
       <li>🏅 <b>Prime de gardien</b> (Traversée, rangs 6 à 10) : chaque gardien vaincu avant la fin verse tout de suite des éclats ✨, même si la course échoue ensuite.</li>
       <li>🎭 <b>Costumes</b> : achetés en Boutique (par race et classe) avec la Renommée, mis depuis la fiche ; purement esthétiques, un seul cogneur par costume (« Prendre » le passe à un autre).</li>
-      <li>🎟️ <b>Jetons</b> : la Forge vend aussi des jetons 🧭 aventure et 🤝 duo en ✨ (2 par jour et par type, le 2ᵉ ×1,8 ; réserve max 5).</li>
+      <li>🎟️ <b>Jetons</b> : la Forge vend aussi des jetons 🧭 expédition et 🗺️ Traversée en ✨ (pour le cogneur, 2 par jour et par type, le 2ᵉ ×1,8 ; 1 en réserve en plus).</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
@@ -1089,7 +1089,7 @@ function rulesHtml(){
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Aucun bonus de puissance ; le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
-      <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
+      <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
       <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare à ton niveau si les gardiens tombent.</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
@@ -1097,12 +1097,12 @@ function rulesHtml(){
       <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
-      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🧭 1 jeton d’aventure par jour.</li>
+      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🗺️ 1 jeton de Traversée du cogneur.</li>
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
       <li>🤝 <b>À deux</b> : vous jouez le plus haut rang ouvert par vous deux.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
-      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🤝 1 jeton de duo.</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🗺️ 1 jeton de Traversée.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
       <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💗 3 vies pour le duo.</li>
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>

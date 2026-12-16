@@ -59,17 +59,21 @@ const canCreate = () => freeSlots() > 0;
 const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
-/* 16/12 : JETONS D'ACTIVITÉ du compte, séparés des jetons de combat (par cogneur) : 🧭 aventure (Traversée, expédition en équipe) et 🤝 duo (expédition à deux, Traversée à deux). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
-const ATK = { s:{ mx:3, bf:2, h:8, ic:'🧭', n:'aventure', l:'Jetons d’aventure' }, d:{ mx:3, bf:2, h:8, ic:'🤝', n:'duo', l:'Jetons de duo' } };
-function atk(k){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!st.atk || typeof st.atk !== 'object') st.atk = {}; let o = st.atk[k];
-  if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = st.atk[k] = { n:D.mx, t:null };
+/* 17/12 : JETONS D'ACTIVITÉ PAR COGNEUR (« chaque cogneur a son expérience de vie ») : 🧭 expédition (duo, équipe 3v3/5v5) et 🗺️ Traversée (seul, à deux), 1 chacun, 1 revient toutes les 8 h, 1 de plus achetable à la Forge (b.atk). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
+const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' } };
+function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.atk || typeof b.atk !== 'object') b.atk = {}; let o = b.atk[k];
+  if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
   if (o.n >= D.mx) { o.t = null; return o; } if (!o.t) o.t = now; while (o.n < D.mx && now - o.t >= ms) { o.n++; o.t += ms; } if (o.n >= D.mx) o.t = null; return o; }
-const atkN = k => atk(k).n;
-const atkNext = k => { const o = atk(k); return o.t ? Math.max(0, o.t + ATK[k].h*3600e3 - Date.now()) : 0; };
-function atkUse(k, n = 1){ const o = atk(k); if (o.n < n) return false; o.n -= n; if (!o.t) o.t = Date.now(); save(); return true; }
-const atkPill = k => { const D = ATK[k], n = atkN(k), nx = atkNext(k); return `<span class="atkp${n ? '' : ' none'}" title="${D.l} : ${n} (${D.mx} + ${D.bf} achetables à la Forge), 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${n > D.mx ? n + ' ✨' : n + '/' + D.mx}</b> <small>${D.n}${nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; };
-const atkNo = k => `Plus de ${ATK[k].ic} jeton ${ATK[k].n === 'duo' ? 'de duo' : 'd’aventure'} : le prochain revient dans ${dur(atkNext(k))}.`;
+const atkOk = b => !!b && !b.inDun && !b.pending;
+const atkN = (k, b) => b ? atk(k, b).n : 0;
+const atkAll = k => st.roster.filter(atkOk), atkReady = k => atkAll(k).filter(b => atkN(k, b) > 0);
+const atkAny = k => atkReady(k).length > 0;
+const atkNext = (k, b) => { if (b) { const o = atk(k, b); return o.t ? Math.max(0, o.t + ATK[k].h*3600e3 - Date.now()) : 0; } const L = atkAll(k).filter(c => !atkN(k, c)).map(c => atkNext(k, c)); return L.length ? Math.min(...L) : 0; };
+function atkUse(k, b, n = 1){ if (!b) return false; const o = atk(k, b); if (o.n < n) return false; o.n -= n; if (!o.t) o.t = Date.now(); save(); return true; }
+const atkPill = (k, b) => { const D = ATK[k], nx = atkNext(k, b); if (b) { const n = atkN(k, b); return `<span class="atkp${n ? '' : ' none'}" title="${D.l} de ${esc(b.name)} : ${n} (${D.mx} + ${D.bf} achetable à la Forge), 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${n > D.mx ? n + ' ✨' : n + '/' + D.mx}</b> <small>${esc(b.name)}${nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; }
+  const A = atkAll(k), r = atkReady(k).length; return `<span class="atkp${r ? '' : ' none'}" title="${D.l} : un par cogneur, 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${r}/${A.length}</b> <small>cogneur${A.length > 1 ? 's' : ''} prêt${r > 1 ? 's' : ''}${!r && nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; };
+const atkNo = (k, b) => { const nx = atkNext(k, b); return b ? `${esc(b.name)} n’a plus de ${ATK[k].ic} jeton de ${ATK[k].n} : le prochain revient dans ${dur(nx)}.` : `Plus de ${ATK[k].ic} jeton de ${ATK[k].n} : un cogneur en retrouve un dans ${dur(nx)}.`; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
 let st = fresh(), cur = 0, busy = false, demo = 0, baseSpeed = 2.5, tab = 'combat', special = null, LOG = [], tourOn = false;
