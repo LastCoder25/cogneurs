@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.539', b:'15/12 23:34' };
+const APP_VER = { v:'v1.540', b:'16/12 09:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1081,6 +1081,14 @@ function rulesHtml(){
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 🌀 Esquive, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage).</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🏆 ✨ Éclats à chaque vague, pièce rare si les gardiens tombent.</li>
+      </ul>`)}
+    ${sec('🗺️', 'La Traversée', `<ul class="rul2">
+      <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
+      <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
+      <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
+      <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
+      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🎟️ ${TRV.cost} jetons par jour.</li>
+      <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
       </ul>`)}
     ${sec('🌐', 'En ligne', `<ul class="rul2">
       <li>🌐 Choisis un <b>pseudo</b>, puis défie n’importe quel joueur : amical, ni XP ni jeton.</li>
