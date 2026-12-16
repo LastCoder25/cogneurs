@@ -57,3 +57,6 @@
 @media (prefers-reduced-motion:reduce){.xcxg i{transition:none}.xcxe.lit .xcxi{animation:none}}
 @media (max-width:360px){.xcxl{grid-template-columns:1fr}.xcxt{margin-left:0}.xcxi{width:36px;height:36px;font-size:20px}}
 @media (max-width:360px){.xcxs{gap:4px}.xcxsb{height:28px;padding:0 6px 0 4px;gap:2px;font-size:12px}.xcxsb i{font-size:13px}.xcxl1{gap:6px}.xcxl1>b{font-size:14px}.xcxgn{font-size:13px}.xcxlv{font-size:12px}.xcxe{gap:8px}}
+/* 17/12 : style déjà pris par un coéquipier (même classe, autre style seulement) */
+.xsty.tk{opacity:.5;filter:grayscale(.75);cursor:not-allowed;border-style:dashed}
+.xsty.tk small{color:#f0b38a;font-weight:700}

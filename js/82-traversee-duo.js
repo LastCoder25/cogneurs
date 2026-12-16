@@ -6,7 +6,7 @@
 // Carte : celle de la Traversée solo (3 jours, 7 étages, 4 chemins) ; la route se choisit chacun son tour (un étage sur deux).
 // Combats : vous deux contre 2-4 petits monstres (⚔️), un champion avec un pouvoir (💀), ou le gardien en deux phases (👑).
 // Monstres = cogneurs des autres races (squelettes, orcs, golems, esprits, automates), sans nouveau dessin.
-const TWD = { cur:null, ping:6000, gap:25000, pause:600000, lives:3 };
+const TWD = { rf:0.06, cur:null, ping:6000, gap:25000, pause:600000, lives:3 };
 const TWM = { fh:{ 2:0.85, 3:0.7, 4:0.6 }, mh:0.7, f:{ 2:0.88, 3:0.78, 4:0.7 }, fc:{ 2:0, 3:-1, 4:-2 }, x:1.12, xc:3, xh:2.2, b:0.95, bc:3, bh:1.2, m:0.8, mc:-1, p2:0.35, p2k:1.3, k0:0.68, kk:0.009, klo:0.7, khi:1.04, xhk:0.008, b0:0.7, bk:0.006, blo:0.72, bhi:1.25, h0:0.72, hk:0.011, hlo:0.7, hhi:1.7 }; // réglages des monstres (niveau, cartes, PV) — banc : bench/twsim.js
 const TWMON = { squelette:['Squelette pillard', 'Os-sec', 'Crâne hurleur', 'Squelette errant'], orc:['Orc maraudeur', 'Brute des collines', 'Pillard orc', 'Cogneur orc'], golem:['Golem de mousse', 'Roc errant', 'Colosse de pierre', 'Tas de cailloux'], elem:['Feu follet', 'Esprit des brumes', 'Âme errante', 'Souffle glacé'], robot:['Automate rouillé', 'Sentinelle de cuivre', 'Rouage fou'] };
 const TWBIO = [['squelette', 'orc', 'elem'], ['golem', 'orc', 'squelette'], ['elem', 'golem', 'robot']];
@@ -15,7 +15,8 @@ const twName = (p, R) => p === R.me ? 'Toi' : R.pn;
 /* ---------- monstres ---------- */
 function twMob(tag, race, L, nc, nm){ return expSeed(tag, '', () => { const sx = Math.random() < 0.4 ? 'f' : 'm', f0 = newFighter(nm, sx, undefined, race), b = expBlank(nm, Object.assign({}, f0.look, { race }), L, 1), th = EXPTH[Math.floor(Math.random()*EXPTH.length)];
   b.__th = th.k; b.__fo = 1; for (let t = 0; t < nc; t++) { const of = expOffs(b); if (!of.length) break; expAp(b, expThPick(b, of, th)); } b.hp = Math.max(1, Math.round(b.hp*Math.max(TWM.hlo, Math.min(TWM.hhi, TWM.h0 + TWM.hk*L)))); return b; }); }
-function twFoes(R, t, r, c, ph){ const rk = trvRkC(R.rk), F = twFoes0(R, t, r, c, ph, trvMods(rk)); F.forEach((m, j) => trvFoeK(m, rk, t === 'b' && !j)); return F; }
+/* rang à deux : les modificateurs du solo, plus +TWD.rf de PV et de dégâts par rang (à deux, on soigne et on se couvre : le solo seul ne suffisait pas, rang 10 ≈ 75 % de réussite au niv. 15) */
+function twFoes(R, t, r, c, ph){ const rk = trvRkC(R.rk), F = twFoes0(R, t, r, c, ph, trvMods(rk)), k = 1 + TWD.rf*(rk - 1); F.forEach((m, j) => { trvFoeK(m, rk, t === 'b' && !j); if (k !== 1) for (const q of ['hp', 'str', 'mag']) if ((m[q] || 0) > 0) m[q] = Math.max(1, Math.round(m[q]*k)); if (k !== 1 && m.hpNow) m.hpNow = Math.round(m.hpNow*k); }); return F; }
 function twFoes0(R, t, r, c, ph, M){ const d = R.d, L = R.L, base = L*TRV.lv[d]*Math.max(TWM.klo, Math.min(TWM.khi, TWM.k0 + TWM.kk*L)), nc = trvNc(d, Math.min(r, TRV.rows - 1), t === 'b' ? 'b' : t === 'x' ? 'x' : 'f') + M.nc + (t !== 'f' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), races = TWBIO[d % 3], tg = R.sd + ':tm' + d + ':' + r + ':' + c + (R.rk > 1 ? ':k' + R.rk : ''), Rn = seeded(hash(tg));
   const nmOf = (race, k) => { const N = TWMON[race]; return N[(Math.floor(Rn()*N.length) + k) % N.length]; }, rc = () => races[Math.floor(Rn()*races.length)];
   if (t === 'f') { const n = 2 + Math.floor(Rn()*Math.min(3, d + 2)), rr = rc(); return Array.from({ length:n }, (_, j) => twMob(tg + ':' + j, j && Rn() < 0.35 ? rc() : rr, Math.max(1, Math.round(base*TWM.f[n])), Math.max(0, nc + TWM.fc[n]), nmOf(rr, j))).map(m => { m.hp = Math.max(1, Math.round(m.hp*TWM.fh[n])); return m; }); }

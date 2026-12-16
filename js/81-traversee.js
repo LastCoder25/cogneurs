@@ -3,9 +3,9 @@
 // Chaque carte : 7 étages, 4 chemins de départ qui se croisent, puis un gardien. Les PV ne remontent pas d'un combat à l'autre :
 // il faut choisir sa route (combats, élites, coffres, rencontres, échoppe, bivouacs). Rien n'est perdu pour le vrai cogneur ;
 // il gagne des éclats ✨ et, s'il arrive au bout, une pièce d'équipement épique (légendaire sans perdre de vie).
-const TRV = { xk:0.5, xo:0.5, days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
+const TRV = { xk:0.5, xo:0.25, days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
   w:{ f:46, e:22, x:14, c:10, s:8 }, // poids des cases (hors étages fixes : 1er = combat, 4e = coffre, 7e = bivouac)
-  lv:[0.9, 0.95, 1], nc0:-1, ncr:0.3, ncd:2.8, ncx:2, ncb:3, lx:1.06, lb:1.1, // réglé au banc (16 courses par niveau, cartes au hasard, route simple) : 44/56/50/38 % de courses finies aux niv. 5/15/30/60 ; adversaires : niveau = niveau × lv[jour] (élite ×lx, gardien ×lb) ; cartes = nc0 + ncr·étage + ncd·jour (+ncx élite, +ncb gardien)
+  lv:[0.9, 0.95, 1], nc0:0, ncr:0.3, ncd:2.8, ncx:2, ncb:3, lx:1.06, lb:1.1, // réglé au banc (16 courses par niveau, cartes au hasard, route simple) : 44/56/50/38 % de courses finies aux niv. 5/15/30/60 ; 17/12 : nc0 −1 → 0 (tout le monde part désormais armé : classe ou 🎲 Libre) ; adversaires : niveau = niveau × lv[jour] (élite ×lx, gardien ×lb) ; cartes = nc0 + ncr·étage + ncd·jour (+ncx élite, +ncb gardien)
   ec:[13, 19], ecx:[30, 38], ecb:60, rest:0.35, boss:0.5, lose:0.4 }; // écus ; bivouac : +35 % PV ; après un gardien : +50 % des PV manquants ; défaite : on repart à 40 % PV
 const TRVN = { f:['⚔️', 'Combat', '#d9a066'], x:['💀', 'Élite', '#ff6b5c'], t:['🎁', 'Coffre', '#f2b33d'], e:['❓', 'Rencontre', '#7fd3ff'], s:['🛒', 'Échoppe', '#5fd068'], c:['🔥', 'Bivouac', '#ff9a3c'], b:['👑', 'Gardien', '#c58bff'] };
 const TRVD = [{ n:'La Lande', ic:'🌾', g:'Gardien de la Lande', bg:'#3a2c17' }, { n:'Les Gorges', ic:'⛰️', g:'Seigneur des Gorges', bg:'#2a2620' }, { n:'Le Pic', ic:'🏔️', g:'Maître du Pic', bg:'#1f2430' }];
@@ -116,7 +116,7 @@ const trvRelPick = (T, n = 1) => { const P = Object.keys(TRVR).filter(k => !T.re
 const trvPetOk = (c, x) => x && !(typeof petFullFor === 'function' && petFullFor(c, x));
 function trvOffsC(c, four, sup){ const L = (typeof expOffs === 'function' ? expOffs(c, sup) : (levelChoices(c, 3) || []).filter(x => trvPetOk(c, x))) || [];
   if (four && L.length) { const K = JSON.stringify, ex = (levelChoices(c, 6) || []).filter(x => trvPetOk(c, x) && !L.some(y => K(y) === K(x))); if (ex.length) L.push(ex[0]); } return L; }
-/* solo : l'orientation des offres par la classe ne joue qu'une fois sur deux (TRV.xo) : avec des PV qui ne remontent pas, les passifs défensifs du Tank (Peau de pierre, Colosse) écrasaient tout, et le Mage croulait sous les sorts */
+/* solo : l'orientation des offres par la classe ne joue qu'une fois sur quatre (TRV.xo) : avec des PV qui ne remontent pas, les passifs défensifs du Tank (Peau de pierre, Colosse) écrasaient tout, et le Mage croulait sous les sorts */
 const trvOffs = T => { try { const c = T.c, x = c.__xc; if (x && Math.random() >= TRV.xo) { c.__xc = undefined; try { return trvOffsC(c, trvHas('carte'), false); } finally { c.__xc = x; } } return trvOffsC(c, trvHas('carte'), false); } catch (e) { console.warn('offres de Traversée', e); return []; } };
 /* carte clé du style, proposée dans la 1re carte de départ ; en solo, une carte de soutien est remplacée par son équivalent de duel */
 const TRVKS = { soin:'potion', sgroupe:'potion', provoc:'contre', defi:'acro', hymne:'hargne', beni:'hargne', malediction:'poison', nova:'feu', neant:'ombre' };
