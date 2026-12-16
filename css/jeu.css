@@ -2181,3 +2181,6 @@ span.trkp{cursor:default}
 .dsal .dsopt{flex:1 0 auto;min-height:0;gap:4px;padding:7px 5px}.dsal .dsopt .dsplus,.dsal .dsbi{width:34px;height:34px;flex:none}.dsal .dsopt .dsplus{font-size:22px;animation:none}.dsal .dsbi{font-size:20px}
 .dsal .dsot b{font-size:13px}.dsal .dsot small{font-size:10.5px}
 .trvt .trvcl{align-self:flex-start;margin-top:3px}
+/* 17/12 : costumes de la boutique verrouillés tant que la race n'est pas débloquée */
+.shi.lkd .shsw,.shi.lkd .shn{opacity:.55;filter:grayscale(.6)}
+.shi .shb.buy{white-space:nowrap}

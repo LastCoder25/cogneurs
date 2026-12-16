@@ -511,3 +511,9 @@ Constat : éclats d'expédition plats par rapport au niveau (corrigé v1.557 : �
 - [ ] Récompenses de maîtrise : lot d'éclats par rang de Traversée, par palier 10/10, par niveau de classe ; bonus passif modeste au niv. 10 de classe.
 - [ ] Rang 11+ de la Traversée et/ou palier « Abîme » d'expédition au-delà du niveau 90 (prestige, éclats croissants).
 - [ ] Rangs 6-10 de la Traversée très durs (≈ 8 % au rang 10) : récompense intermédiaire avant la victoire ; remesurer les rangs 2-9 (interpolés) et les équipes 3v3/5v5 (paliers 8-10 / 2-8 non remesurés).
+
+## Règle permanente (17/12, demande du responsable) — documentation à jour
+À CHAQUE livraison qui ajoute ou change une fonctionnalité : vérifier qu'elle est intégrée dans le tuto d'accueil, le coach contextuel, les Règles (js/51), le Glossaire, les textes de cartes et les aides ; ne pas publier une nouveauté absente de ces textes.
+
+## Roadmap (17/12) — ajout
+- [ ] PASSE TUTOS / RÈGLES / AIDES (demande du 17/12) : remettre à jour tuto d'accueil, coach, Règles, Glossaire, textes de cartes selon tout ce qui a été ajouté récemment (classes et styles par race, Empoisonneur, maîtrise de classe, Boulon, rangs et classes de la Traversée, éclats par niveau, costumes de la boutique verrouillés par race, même classe/style différent en équipe…) ; relire chaque texte contre le code, captures 326/360/390.

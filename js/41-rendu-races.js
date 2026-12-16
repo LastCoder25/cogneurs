@@ -89,16 +89,17 @@ const RDRAW = {
   },
 };
 // ---------- Costumes de la boutique : des silhouettes inspirées des grands films fantastiques (archétypes, sans reprendre de personnage précis) ----------
+/* 17/12 : prix = objectif : ≈ 1,2× (1ᵉʳ costume) à 2× (2ᵉ) la Renommée cumulée qu'il fallait pour DÉBLOQUER la race (robot niv. 10 ≈ 6 000, squelette 15 ≈ 30 000, orc 20 ≈ 94 000, golem 25 ≈ 231 000, Esprit 30 ≈ 482 000) ; costume verrouillé tant que la race n'est pas débloquée ; humains : 3 costumes de 800 à 3 500 */
 const COSTUMES = [ // k, race, nom, prix en Renommée, icône, champs appliqués au cogneur
-  { k:'armure', race:'robot', n:'Armure rouge et or', p:600, i:'🦾', f:{ rv:6, rt:6, rh:6, hs:[0, 0, 0] } },
-  { k:'pirate', race:'humain', n:'Capitaine pirate', p:500, i:'🏴‍☠️', f:{ hair:'#1c120c', cloth:'#8a2323', pants:'#2a2018' } },
-  { k:'magicien', race:'humain', n:'Magicien gris', p:500, i:'🧙', f:{ hair:'#e9e6df', cloth:'#8d96a3', pants:'#5d6672', beard:true } },
-  { k:'apprenti', race:'humain', n:'Apprenti sorcier', p:500, i:'🪄', f:{ hair:'#1a1410', cloth:'#26324f', pants:'#1c2236' } },
-  { k:'blanc', race:'robot', n:'Compagnon blanc', p:300, i:'🤍', f:{ rv:3, rt:3, rh:3, hs:[0, 0, 0] } },
-  { k:'spectre', race:'squelette', n:'Capitaine spectral', p:400, i:'👻', f:{ hs:[0, 190, 170] } },
-  { k:'chef', race:'orc', n:'Chef de guerre', p:400, i:'⚔️', f:{ hs:[-14, 280, 0] } },
-  { k:'mousse', race:'golem', n:'Colosse de mousse', p:400, i:'🌿', f:{ rt:1, rh:2, hs:[0, 90, 90] } },
-  { k:'genie', race:'elem', n:'Génie bleu', p:400, i:'🧞', f:{ hs:[200, 200, 200] } },
+  { k:'armure', race:'robot', n:'Armure rouge et or', p:12000, i:'🦾', f:{ rv:6, rt:6, rh:6, hs:[0, 0, 0] } },
+  { k:'pirate', race:'humain', n:'Capitaine pirate', p:800, i:'🏴‍☠️', f:{ hair:'#1c120c', cloth:'#8a2323', pants:'#2a2018' } },
+  { k:'magicien', race:'humain', n:'Magicien gris', p:1800, i:'🧙', f:{ hair:'#e9e6df', cloth:'#8d96a3', pants:'#5d6672', beard:true } },
+  { k:'apprenti', race:'humain', n:'Apprenti sorcier', p:3500, i:'🪄', f:{ hair:'#1a1410', cloth:'#26324f', pants:'#1c2236' } },
+  { k:'blanc', race:'robot', n:'Compagnon blanc', p:7000, i:'🤍', f:{ rv:3, rt:3, rh:3, hs:[0, 0, 0] } },
+  { k:'spectre', race:'squelette', n:'Capitaine spectral', p:36000, i:'👻', f:{ hs:[0, 190, 170] } },
+  { k:'chef', race:'orc', n:'Chef de guerre', p:113000, i:'⚔️', f:{ hs:[-14, 280, 0] } },
+  { k:'mousse', race:'golem', n:'Colosse de mousse', p:277000, i:'🌿', f:{ rt:1, rh:2, hs:[0, 90, 90] } },
+  { k:'genie', race:'elem', n:'Génie bleu', p:578000, i:'🧞', f:{ hs:[200, 200, 200] } },
 ];
 const costumeOf = L => L.cs || (L.old ? 'armure' : null);
 const costumeWorn = (k, except) => st.roster.find(x => x !== except && costumeOf(x.look) === k); // un seul cogneur par costume
