@@ -837,7 +837,7 @@ function ficheHtml(){
   const V = [['stats', '<span class="fe" aria-hidden="true">📊</span> Stats'], ['skills', '<span class="fe" aria-hidden="true">🧰</span> Compétences'], ['more', '<span class="fe" aria-hidden="true">⚙️</span> Plus']];
   return `<div id="fichebody">
     <!-- apparence figée à la création : plus de retouche depuis la fiche -->
-    ${fTab !== 'equip' ? '' : (() => { const cur = costumeOf(b.look), L = COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]); return L.length ? `<div class="cstm">${L.map(c => `<button type="button" class="small" data-cs="${c.k}" aria-pressed="${cur === c.k}" >${c.i} ${cur === c.k ? 'Retirer' : costumeWorn(c.k, b) ? 'Prendre à ' + esc(costumeWorn(c.k, b).name) : 'Mettre'} : ${esc(c.n)}</button>`).join('')}</div>` : ''; })()}
+    ${fTab !== 'equip' ? '' : costumeFiche(b)}
     <div class="ftabs" role="tablist" aria-label="Sections de la fiche"><button type="button" role="tab" class="ftb${fTab === 'stats' ? ' on' : ''}" data-ftab="stats" aria-selected="${fTab === 'stats'}">📊 Statistiques</button><button type="button" role="tab" class="ftb${fTab === 'equip' ? ' on' : ''}" data-ftab="equip" aria-selected="${fTab === 'equip'}">🎒 Équipement</button></div>
     ${fTab === 'equip' ? `
     ${equipHtml(b)}

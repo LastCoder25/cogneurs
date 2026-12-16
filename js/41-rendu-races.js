@@ -153,11 +153,18 @@ const costumeOf = L => L.cs || (L.old ? 'armure' : null);
 const costumeWorn = (k, except) => st.roster.find(x => x !== except && costumeOf(x.look) === k); // un seul cogneur par costume
 let mkCs = null;
 function costumeNew(L, race, k){ const t = { look: L }; costumeApply(t, k); return L; }
-function csPick(){ // costumes débloqués pour la race en cours de création
-  const O = COSTUMES.filter(c => c.race === mkRace && shop().own['s_' + c.k]);
+const CSORD0 = ['tank', 'heal', 'melee', 'dist', 'mage', 'pois', 'fun'], csSort = L => L.slice().sort((a, b) => CSORD0.indexOf(a.cl) - CSORD0.indexOf(b.cl) || a.p - b.p);
+const csChip = c => { const q = CSCLS[c.cl] || CSCLS.fun; return `<span class="cscl cl-${c.cl}">${q[0]} ${q[1]}</span>`; };
+function csPick(){ /* costumes débloqués pour la race en cours de création, groupés par classe */
+  const O = csSort(COSTUMES.filter(c => c.race === mkRace && shop().own['s_' + c.k]));
   if (mkCs && !O.some(c => c.k === mkCs && !costumeWorn(c.k))) mkCs = null;
   if (!O.length) return '';
-  return `<div class="cstm" role="group" aria-label="Costume">${O.map(c => { const w = costumeWorn(c.k); return `<button type="button" class="small" data-mkcs="${c.k}" aria-pressed="${mkCs === c.k}" ${w ? 'disabled' : ''}>${c.i} ${esc(c.n)}${w ? ` : porté par ${esc(w.name)}` : ''}</button>`; }).join('')}</div>`;
+  return `<div class="cstm csf" role="group" aria-label="Costume">${O.map(c => { const w = costumeWorn(c.k); return `<button type="button" class="small csb" data-mkcs="${c.k}" aria-pressed="${mkCs === c.k}" ${w ? 'disabled' : ''}><span class="csbi">${c.i}</span><span class="csbt"><b>${esc(c.n)}</b>${w ? `<small>porté par ${esc(w.name)}</small>` : csChip(c)}</span></button>`; }).join('')}</div>`;
+}
+function costumeFiche(b){ /* choix du costume dans la fiche : costumes achetés pour la race du cogneur, groupés par classe */
+  const cur = costumeOf(b.look), L = csSort(COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]));
+  if (!L.length) return '';
+  return `<div class="cstm csf">${L.map(c => { const w = cur !== c.k && costumeWorn(c.k, b); return `<button type="button" class="small csb" data-cs="${c.k}" aria-pressed="${cur === c.k}"><span class="csbi">${c.i}</span><span class="csbt"><b>${esc(c.n)}</b>${w ? '<small>porté par ' + esc(w.name) + '</small>' : csChip(c)}</span><span class="csba">${cur === c.k ? 'Retirer' : w ? 'Prendre' : 'Mettre'}</span></button>`; }).join('')}</div>`;
 }
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
   const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;

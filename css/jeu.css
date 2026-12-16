@@ -2193,3 +2193,29 @@ span.trkp{cursor:default}
 .atbp{display:flex;gap:5px;margin-top:2px}.atbp i{width:18px;height:6px;border-radius:3px;background:#ffffff1f}.atbp i.on{background:#f2b33d}
 .atbc button{min-height:44px;min-width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.1}.atbc button small{font-weight:600;font-size:10.5px;opacity:.85}
 @media (max-width:360px){.atbc{grid-template-columns:38px 1fr auto;gap:8px;padding:8px}.atbi{width:38px;height:38px;font-size:20px}.atbc button{min-width:68px}}
+
+
+/* ---------- 17/12 : costumes (boutique par race et classe, choix dans la fiche et à la création) ---------- */
+.cscl{--cc:#b9a58f;display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.5;white-space:nowrap;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,transparent);border:1px solid color-mix(in srgb,var(--cc) 55%,transparent)}
+.cl-tank{--cc:#6fa5ee}.cl-heal{--cc:#4fdc7c}.cl-melee{--cc:#f06a5c}.cl-dist{--cc:#f0b24a}.cl-mage{--cc:#b58aff}.cl-pois{--cc:#9fe05a}.cl-fun{--cc:#ff8cc4}
+.csr{margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.csr>summary{display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:44px;cursor:pointer;list-style:none;font-size:15px}
+.csr>summary::-webkit-details-marker{display:none}
+.csr>summary::after{content:"›";margin-left:auto;font-size:20px;line-height:1;opacity:.7;transition:transform .15s}
+.csr[open]>summary::after{transform:rotate(90deg)}
+.csr>summary .csri{font-size:20px}.csr>summary .shlk{min-height:0}
+.csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:0 8px 10px}
+.csh{grid-column:1/-1;margin:6px 0 0;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;border-bottom:1px solid var(--line);padding-bottom:3px}
+.csi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid var(--line);border-top:3px solid var(--cc,#b9a58f);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.14));text-align:center;min-width:0}
+.csi.own{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.csi.lk .csp{filter:grayscale(.85) brightness(.7)}
+.csp{width:80px;height:102px;border-radius:9px;background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.1),transparent 70%),linear-gradient(180deg,#3c3346,#241d2c)}
+.csi .shn{min-height:30px;justify-content:center;font-size:12px}
+.csi .shb{width:100%;max-width:100%;padding:3px 6px;white-space:nowrap}
+.csf{gap:6px}
+.csb{display:flex;align-items:center;gap:8px;text-align:left;min-height:44px;padding:5px 10px;border-radius:12px;flex:1 1 140px;min-width:0}
+.csb[aria-pressed="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--panel2))}
+.csbi{flex:none;font-size:20px;line-height:1}
+.csbt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.csbt b{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}.csbt small{font-size:10.5px;opacity:.75}
+.csba{flex:none;font-size:11px;font-weight:800;color:var(--gold)}
+@media(max-width:360px){.csg{grid-template-columns:repeat(2,minmax(0,1fr))}.csp{width:76px;height:96px}}

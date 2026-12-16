@@ -49,8 +49,25 @@ function shopHtml(){
     <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
     <h4 class="skg">Salles d’attente <span class="dim">${roomPool().length}/${WROOM.length}</span></h4><p class="small dim" style="margin:0 0 6px">Chaque cogneur patiente dans l’une de tes salles, tirée au hasard.</p>
     <div class="shg"><div class="shi own"><span class="shsw shr">🪨</span><span class="shn">Vestiaire de pierre</span><span class="shown">✓ De base</span></div>${SHOP.filter(x => x[3] === 'r').map(tile).join('')}</div>
-    <h4 class="skg">Costumes <span class="dim">inspirés du cinéma fantastique</span></h4><p class="small dim" style="margin:0 0 6px">Une fois achetés, mets-les depuis la fiche d’un cogneur de la bonne race (et retire-les quand tu veux).</p>
-    <div class="shg">${SHOP.filter(x => x[3] === 's').map(tile).join('')}</div></div>`;
+    <h4 class="skg">Costumes <span class="dim">${COSTUMES.filter(c => own['s_' + c.k]).length}/${COSTUMES.length}</span></h4><p class="small dim" style="margin:0 0 6px">Achète-les ici, mets-les depuis la fiche d’un cogneur de la bonne race. Purement esthétique.</p>
+    ${costumeShopHtml(cash, own)}</div>`;
+}
+/* 17/12 : boutique des costumes, par race puis par classe, avec aperçu dessiné (calcul différé : csPaint) */
+const CSORD = ['tank', 'heal', 'melee', 'dist', 'mage', 'pois', 'fun'];
+const csPill = c => { const q = CSCLS[c.cl] || CSCLS.fun; return `<span class="cscl cl-${c.cl}" title="Thème : ${q[1]}">${q[0]} ${q[1]}</span>`; };
+function costumeShopHtml(cash, own){
+  const races = Object.keys(RACES).filter(k => COSTUMES.some(c => c.race === k)).sort((a, b) => (RACES[a].lvl || 0) - (RACES[b].lvl || 0));
+  return races.map(rk => { const R = RACES[rk], open = rk === 'humain' || unl('race_' + rk), L = COSTUMES.filter(c => c.race === rk).sort((a, b) => CSORD.indexOf(a.cl) - CSORD.indexOf(b.cl) || a.p - b.p), got = L.filter(c => own['s_' + c.k]).length, un = UNL.find(u => u[1] === 'race_' + rk);
+    let body = '';
+    for (const c of L) { const have = own['s_' + c.k];
+      body += `<div class="csi cl-${c.cl}${have ? ' own' : ''}${open ? '' : ' lk'}"><canvas class="csp" width="176" height="224" data-csp="${c.k}" aria-hidden="true"></canvas><span class="shn">${esc(c.n)}</span>${csPill(c)}${have ? '<span class="shown">✓ Acheté</span>' : !open ? `<span class="shlk">🔒 Race niv. ${un ? un[0] : '?'}</span>` : `<button type="button" class="shb buy" data-buy="s_${c.k}" ${cash >= c.p ? '' : 'disabled'} aria-label="Acheter ${esc(c.n)} : ${fr(c.p)} Renommée">🎖️ ${fr(c.p)}</button>`}</div>`; }
+    return `<details class="csr" ${open ? 'open' : ''}><summary><span class="csri">${R.i}</span><b>${R.n}</b><span class="small dim">${got}/${L.length}</span>${open ? '' : `<span class="shlk">🔒 Entraîneur niv. ${un ? un[0] : '?'}</span>`}</summary><div class="csg">${body}</div></details>`; }).join('');
+}
+const csStub = k => { const C = COSTUMES.find(c => c.k === k), L = lookFor('Aperçu', 'm', 'csprev-' + C.race, C.race); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); L.big = L.race ? 1 : 1; return { look:L, sk:[], hp:60, str:2, agi:2, spd:2 }; };
+function csPaint(root){ /* aperçus des costumes visibles, quelques-uns par image pour ne pas figer l'ouverture */
+  const todo = [...root.querySelectorAll('canvas[data-csp]')].filter(c => !c.dataset.done && c.closest('details[open]')); let i = 0;
+  const step = () => { const t0 = performance.now(); while (i < todo.length && performance.now() - t0 < 12) { const c = todo[i++]; if (!c.isConnected) continue; c.dataset.done = 1; try { portrait(c, csStub(c.dataset.csp), 1.7); } catch (e) {} } if (i < todo.length) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 function customHtml(){
   let h = '';
@@ -181,6 +198,7 @@ function bindProg(){
   ovc.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => { st.arena = b.dataset.arena || null; if (st.arena) arenaK = st.arena; save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-banc]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { c:+b.dataset.banc }); save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-bane]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { e:+b.dataset.bane }); save(); buildBg(); re(); }));
+  if (progV === 'shop') { csPaint(ovc); ovc.querySelectorAll('details.csr').forEach(d => d.addEventListener('toggle', () => csPaint(ovc))); }
   const bo = ovc.querySelector('#banoff'); if (bo) bo.addEventListener('click', () => { st.ban = null; save(); buildBg(); re(); });
 }
 function openInfo(k){
