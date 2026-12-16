@@ -443,7 +443,10 @@ const sageHtml = () => '';
 const potClone = b => ({ lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), wq:JSON.parse(JSON.stringify(b.wq || {})), wr:JSON.parse(JSON.stringify(b.wr || {})), wl:Object.assign({}, b.wl || {}), we:JSON.parse(JSON.stringify(b.we || {})), wsl:JSON.parse(JSON.stringify(b.wsl || {})), gear:b.gear, pq:JSON.parse(JSON.stringify(b.pq || {})), sq:JSON.parse(JSON.stringify(b.sq || {})), wp:JSON.parse(JSON.stringify(b.wp || {})), wsp:JSON.parse(JSON.stringify(b.wsp || {})), kn:JSON.parse(JSON.stringify(b.kn || [])), ar:JSON.parse(JSON.stringify(b.ar || [])), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), fus:JSON.parse(JSON.stringify(b.fus || {})), look:b.look, name:b.name });
 // aperçu d'une carte d'équipement : la pièce est équipée sur la copie (dans l'emplacement libre, sinon à la place de la plus faible) ; on ne touche jamais au coffre réel
 function gearPreview(c, it){ const ks = Object.keys(GSLOT).filter(k => gtype(k) === it.s); c.gear = Object.assign({}, c.gear); const k = ks.find(k => !c.gear[k]) || ks.slice().sort((a, z) => gearBud(c.gear[a]) - gearBud(c.gear[z]))[0]; if (k && (!c.gear[k] || gearBud(it) > gearBud(c.gear[k]))) c.gear[k] = it; return c; }
-function cardPw(b, o){ const c = potClone(b); if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); return power(c) - power(potClone(b)); }
+/* 16/12 : une AMÉLIORATION (rang, stat, rareté d'un sort/passif/familier/arme possédé) ne peut pas faire baisser la puissance : un écart négatif n'est que le bruit de la simulation → affiché ≥ 0 */
+const IMPT = new Set(['up', 'st', 'st2', 'sq', 'pa', 'pq']);
+const isImp = (b, o) => !!o && (IMPT.has(o.t) || (o.t === 'wq' && !wqTarget(b, o)));
+function cardPw(b, o){ const c = potClone(b); if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); const d = power(c) - power(potClone(b)); return isImp(b, o) ? Math.max(0, d) : d; }
 // capacités qui MULTIPLIENT une stat : leur gain suit la stat (% de puissance à peu près constant), donc « investissement » ; les cartes de donjon en % idem
 const MULTID = new Set(['hercule', 'arcane', 'felin', 'vif', 'colosse', 'immortel', 'maitre']);
 const isMult = o => !!o && (o.t === 'grk' || ((o.t === 'sk' || o.t === 'up') && !!o.id && !!SK[o.id] && !isWpn(o.id) && !isPet(o.id) && (MULTID.has(o.id) || !!SK[o.id].bst)));
@@ -453,7 +456,7 @@ const condOf = (b, o) => { if (!o || o.t !== 'sk' || !SK[o.id] || SK[o.id].k !==
 const condHtml = (b, o) => { const e = condOf(b, o); if (!e) return ''; const c = potClone(b); c.sk.push(e); const d = power((() => { const x = potClone(c); apply(x, o); return x; })()) - power(c); return `<span class="rxp cnd" title="Gain de puissance si ${esc(b.name)} avait aussi ce sort (mesuré par simulation)">${ELEM[e].ic} Avec un sort de ${ELEM[e].n} : ${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} ⚡</span>`; };
 function potDelta(b, o){
   const c = potClone(b);
-  if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); const d = potential(c) - potential(b); return o.t === 'up' || o.t === 'st' || o.t === 'st2' ? Math.max(0, d) : d; /* une amélioration ne peut pas faire baisser la puissance : un petit écart négatif n'est que le bruit des 500 combats simulés */
+  if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); const d = potential(c) - potential(b); return isImp(b, o) ? Math.max(0, d) : d; /* une amélioration ne peut pas faire baisser la puissance : un petit écart négatif n'est que le bruit des 500 combats simulés */
 }
 // Choix automatique : la carte qui fait le plus monter le potentiel (égalité : la première)
 function autoPick(b){

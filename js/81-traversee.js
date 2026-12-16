@@ -3,7 +3,7 @@
 // Chaque carte : 7 étages, 4 chemins de départ qui se croisent, puis un gardien. Les PV ne remontent pas d'un combat à l'autre :
 // il faut choisir sa route (combats, élites, coffres, rencontres, échoppe, bivouacs). Rien n'est perdu pour le vrai cogneur ;
 // il gagne des éclats ✨ et, s'il arrive au bout, une pièce d'équipement épique (légendaire sans perdre de vie).
-const TRV = { days:3, rows:7, cols:5, paths:4, cost:3, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
+const TRV = { days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:true, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
   w:{ f:46, e:22, x:14, c:10, s:8 }, // poids des cases (hors étages fixes : 1er = combat, 4e = coffre, 7e = bivouac)
   lv:[0.9, 0.95, 1], nc0:-1, ncr:0.3, ncd:2.8, ncx:2, ncb:3, lx:1.06, lb:1.1, // réglé au banc (16 courses par niveau, cartes au hasard, route simple) : 44/56/50/38 % de courses finies aux niv. 5/15/30/60 ; adversaires : niveau = niveau × lv[jour] (élite ×lx, gardien ×lb) ; cartes = nc0 + ncr·étage + ncd·jour (+ncx élite, +ncb gardien)
   ec:[13, 19], ecx:[30, 38], ecb:60, rest:0.35, boss:0.5, lose:0.4 }; // écus ; bivouac : +35 % PV ; après un gardien : +50 % des PV manquants ; défaite : on repart à 40 % PV
@@ -61,8 +61,8 @@ const trvRelPick = (T, n = 1) => { const P = Object.keys(TRVR).filter(k => !T.re
 const trvOffs = T => { try { return (levelChoices(T.c, trvHas('carte') ? 4 : 3) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(T.c, x))); } catch (e) { console.warn('offres de Traversée', e); return []; } };
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b){
-  if (!b || busy) return; if ((b.fights || 0) < TRV.cost) { toast(`Il faut ${TRV.cost} jetons à ${b.name} pour partir.`); return; }
-  b.fights -= TRV.cost; if (!b.ft) b.ft = Date.now(); const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl));
+  if (!b || busy) return; if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return; }
+  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl));
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], lv:TRV.lives, d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0), ev:{ k:'start', n:TRV.st0 }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
 }
@@ -135,10 +135,10 @@ function trvReward(){ const T = st.trv, ev = T.ev;
 function trvDayEnd(){ const T = st.trv, mx = trvMax(T); T.mx = Math.max(T.mx || 0, T.d + 1);
   if (T.d >= TRV.days - 1) { trvEnd('win'); return; }
   T.hp = Math.min(mx, Math.round(T.hp + (mx - T.hp)*TRV.boss)); T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d); T.dd = today(); save();
-  openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Fin du jour ${T.d}</h2>${trvHead(T)}<p>${esc(T.c.name)} soigne ses plaies au camp (+${Math.round(TRV.boss*100)} % des PV manquants).</p><p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : ${TRV.cost} jetons de ${esc(T.nm)} au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (${TRV.cost} jetons).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
+  openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Fin du jour ${T.d}</h2>${trvHead(T)}<p>${esc(T.c.name)} soigne ses plaies au camp (+${Math.round(TRV.boss*100)} % des PV manquants).</p><p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : 🧭 1 jeton d’aventure au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (🧭 1 jeton d’aventure).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
   ovc.querySelector('#trvok').addEventListener('click', () => trvOpen()); ovc.querySelector('#trvok').focus(); T.pay = 0; save(); }
 /* jetons : chaque jour après le premier se paie au premier pas sur la carte */
-const trvPayOk = T => { if (T.d === 0 || T.pay) return true; const b = trvRoster(T); if (!b || (b.fights || 0) < TRV.cost) { toast(`Il faut ${TRV.cost} jetons à ${T.nm} pour ce jour.`); return false; } b.fights -= TRV.cost; if (!b.ft) b.ft = Date.now(); T.pay = 1; save(); return true; };
+const trvPayOk = T => { if (T.d === 0 || T.pay) return true; if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return false; } T.pay = 1; save(); return true; };
 /* ---------- coffre, bivouac, échoppe ---------- */
 function trvChest(){ const T = st.trv, ev = T.ev; if (!ev.rel) { ev.rel = trvRelPick(T, 1); ev.ec = ev.rel.length ? 0 : 45; if (!ev.rel.length) T.ec += ev.ec; else trvApplyRel(T, ev.rel[0]); save(); }
   const k = ev.rel[0];
@@ -194,11 +194,11 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
 /* ---------- encart dans l'écran Donjons ---------- */
 function trvHtml(){ const T = st.trv;
   const sum = T ? `Jour ${T.d + 1}/${TRV.days} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 jours · 1 carte par jour${st.trvR ? ' · record ' + st.trvR + '/' + TRV.days : ''}`;
-  const P = st.roster.filter(b => b && !b.inDun && (b.fights || 0) >= TRV.cost);
+  const P = st.roster.filter(b => b && !b.inDun), ok = atkN('s') >= TRV.cost;
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') || T ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV qui ne remontent pas</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>
     ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button></div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`
-      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro. 🎟️ ${TRV.cost} jetons par jour. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🧭 Partir</button></div>${P.length ? '' : `<p class="small dim" style="margin:6px 0 0">Il faut un cogneur avec ${TRV.cost} jetons.</p>`}`}</details>`; }
+      : `<p class="small dim" style="margin:6px 0">Un double de ton cogneur part de zéro. 🧭 1 jeton d’aventure par jour. 🏆 ✨ éclats, pièce épique au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length && ok ? '' : ' disabled'}>🧭 Partir</button>${atkPill('s')}</div>${ok ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('s')}</p>`}`}</details>`; }
 function trvBind(root){ const bt = root.querySelector('#trvgo'); if (!bt) return; bt.addEventListener('click', () => { if (busy) return; root.classList.remove('wide');
-  if (st.trv) { trvResume(); return; } const P = st.roster.filter(b => b && !b.inDun && (b.fights || 0) >= TRV.cost); if (!P.length) return;
-  livePick('exp', 'Qui part en Traversée ?', `Un double de ton cogneur, de zéro, à son niveau. 🎟️ ${TRV.cost} jetons.`, b => trvStart(b), () => { closeOv(); try { openHome('donjons'); } catch (_) {} }, { pool:P, ic:'🗺️', sub:b => '🎟️ ' + (b.fights || 0) }); }); }
+  if (st.trv) { trvResume(); return; } const P = st.roster.filter(b => b && !b.inDun); if (!P.length) return; if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; }
+  livePick('exp', 'Qui part en Traversée ?', `Un double de ton cogneur, de zéro, à son niveau. 🧭 1 jeton d’aventure.`, b => trvStart(b), () => { closeOv(); try { openHome('donjons'); } catch (_) {} }, { pool:P, ic:'🗺️', sub:b => 'niv. ' + b.lvl }); }); }

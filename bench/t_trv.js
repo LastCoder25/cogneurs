@@ -19,6 +19,6 @@ const { chromium } = require('playwright');
    if (s.camp) { await shot('camp'); await pg.click('#trvrest'); continue; }
    if (s.shop && await pg.$('.trvbuy')) { await shot('shop'); await pg.click('#trvok'); continue; }
    if (s.ok) { await shot('ok_' + s.ttl.replace(/[^a-zA-Zé]/g, '').slice(0, 12)); await pg.click('#trvok'); continue; } }
-  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:st.trvH && st.trvH[0], r:st.roster.map(b => [b.name, b.fights, b.sh || 0]), trv:!!st.trv }))));
+  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:st.trvH && st.trvH[0], r:st.roster.map(b => [b.name, b.fights, b.sh || 0]), atk:st.atk, trv:!!st.trv }))));
   await pg.close(); }
  console.log('erreurs', errs.slice(0, 6)); await br.close(); })();

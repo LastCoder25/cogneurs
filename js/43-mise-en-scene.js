@@ -589,6 +589,10 @@ async function play(e){
     const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;
     stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0;
     text(Ls.x, chest(Ls) - 120, 'K.O. !', '#ff8a7a', 34, 1500);
+    Ls.daze = 1; // 16/12 : étoiles autour de la tête jusqu'à la fin
+    if (!kfast) { // il titube : genoux qui flanchent, buste qui roule, bras ballants, puis la chute
+      const x1 = Ls.x; await anim(720, u => { const w = Math.sin(u*Math.PI*3.2); Ls.lean = w*0.42*(0.6 + u*0.5); Ls.sq = 0.05*Math.abs(Math.sin(u*Math.PI*6)) + u*0.05; Ls.x = x1 + w*7 - Ls.dir*u*10; Ls.arm = 0.9 + w*0.6; Ls.armB = 1.2 - w*0.6; Ls.jump = 0; });
+      Ls.lean = 0; Ls.sq = 0; }
     Ls.arm = -1.5; Ls.armB = -1.1; Ls.lean = 0;
     await anim(560*kd, u => { Ls.down = 1.62*EASE.in(u); Ls.x = kx0 - Ls.dir*26*Math.sin(Math.PI*Math.min(1, u*1.25)) + Ls.dir*64*EASE.io(u); Ls.jump = Math.sin(Math.PI*Math.min(1, u*1.6))*38*(1 - u*0.6); });
     Ls.jump = 0; Ls.down = 1.62; sfx('hit');

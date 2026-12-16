@@ -1997,3 +1997,22 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 .trvmap{margin-bottom:0}.trvsc{margin-bottom:4px}
 .trvbb{display:block;width:100%;min-height:44px;margin:-2px 0 8px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#5a4114,#3a2a10);border:2px solid var(--gold);border-top:0;color:#ffe3a3;font-weight:900;font-size:14px}.trvbb.no{background:#2a1c15;border-color:#6b4a33;color:#a88b70}
 .trvft{justify-content:space-between;margin-top:10px;gap:8px}
+/* 16/12 : jetons d'activité du compte (🧭 aventure, 🤝 duo) */
+.atkrow{gap:8px;flex-wrap:wrap;align-items:center}
+.atkp{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:13px;line-height:1.1;white-space:nowrap}
+.atkp b{font-variant-numeric:tabular-nums;color:#ffd77a}
+.atkp small{opacity:.75;font-size:11px}
+.atkp.none{border-color:rgba(255,120,120,.35)}
+.atkp.none b{color:#ff9a9a}
+/* 16/12 : panneau des cartes du duo replié par défaut */
+.xpan:not(.xpov){padding:3px}
+.xpan:not(.open){max-width:none}
+.xptg{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border:0;background:none;color:#fff3d6;font-size:13px;cursor:pointer}
+.xptg small{opacity:.7;font-variant-numeric:tabular-nums}
+.xptg .xpch{display:inline-block;transition:transform .15s;color:var(--gold)}
+.xpan.open .xptg .xpch{transform:rotate(90deg)}
+.xpbody{display:flex;flex-direction:column;gap:3px;padding:2px 3px 3px}
+.xpdet{margin:0 0 8px}.xpdet>summary{cursor:pointer;padding:4px 0}
+/* 16/12 : pendant l'animation d'un combat (tous modes), plus de fiche, d'équipement ni de bouton Combattre sous l'arène : tout revient à la fin */
+@media(max-width:899px){body.fighting .side{display:none}}
+.xpbody[hidden]{display:none}

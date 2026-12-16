@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.541', b:'16/12 09:51' };
+const APP_VER = { v:'v1.542', b:'16/12 10:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -353,8 +353,8 @@ async function crowdSync(hpa, quick){
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
     if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
       if (!quick) { text(s.x, s.y - 150*s.k, 'K.O.', '#ff9a8a', 22, 1100); burst(s.x, s.y - 10, 16, 'dust', 3, 7, { up:0.6, max:600 }); sfx('hit'); }
-      tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
-    else if (s.hp > 0 && s.ko) { s.ko = false; tween(s, { down:0, alpha:1 }, 400); }
+      if (!quick) { s.daze = 1; setTimeout(() => { if (s.ko) tween(s, { daze:0 }, 900); }, 2600); } tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
+    else if (s.hp > 0 && s.ko) { s.ko = false; s.daze = 0; tween(s, { down:0, alpha:1 }, 400); }
   }
 }
 async function meleeFight(TA, TB, evs, names){
@@ -1024,6 +1024,7 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
+      <li>🧭 <b>Aventure</b> (Traversée, expédition en équipe) et 🤝 <b>Duo</b> (expédition à deux) : jetons à part, pour tout le compte, ${ATK.s.mx} max, 1 toutes les ${ATK.s.h} h. 🗝️ Donjons : des clés.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
@@ -1080,6 +1081,7 @@ function rulesHtml(){
       <li>👥 <b>À deux</b> : en direct avec un ami (ou 🤖 l’ami de test), <b>avec ou sans classe</b>. Le panneau en haut à gauche montre vos cartes.</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 🌀 Esquive, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage).</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
+      <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
       <li>🏆 ✨ Éclats à chaque vague, pièce rare si les gardiens tombent.</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
@@ -1087,7 +1089,7 @@ function rulesHtml(){
       <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
-      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🎟️ ${TRV.cost} jetons par jour.</li>
+      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🧭 1 jeton d’aventure par jour.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
       </ul>`)}
     ${sec('🌐', 'En ligne', `<ul class="rul2">

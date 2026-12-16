@@ -391,7 +391,8 @@ let WDEPTH = 0, WTWO = false; /* WTWO : l'arme dessinée (ou la variante qui l'a
 function drawWeaponA(id, col){
   const fam = typeof wfam === 'function' && SK[id] ? wfam(id) : null, halle = /^(v_w_halle|hallebarde)/.test(id);
   const big = fam === 'hache' && !halle ? 1.35 : fam === 'epee' && SK[id] && SK[id].two ? 1.3 : 1; /* haches et épées à deux mains : dessin agrandi, tenu au même endroit */
-  g.save(); if (big !== 1) { g.translate(0, 29); g.scale(big, big); g.translate(0, -29); }
+  const short = !WTWO && SK[id] && typeof artOf === 'function' && artOf(id) === 'lance' ? 0.72 : 1; /* 16/12 : une arme à une main dessinée en lance (lance courte, harpon, épieu, trident court…) est nettement plus courte qu'une lance à deux mains */
+  g.save(); if (big !== 1) { g.translate(0, 29); g.scale(big, big); g.translate(0, -29); } if (short !== 1) { g.translate(0, 29); g.scale(short + 0.1, short); g.translate(0, -29); }
   if (fam === 'hache' || id === 'hache') g.scale(-1, 1);
   drawWeaponB(id, col); g.restore();
 }
@@ -821,6 +822,7 @@ function necklace(fem, col){
 function skillFx(f){
   const h = id => f.sk && f.sk.includes(id) ? lvOf(f, id) : 0, o = {};
   for (const id of ['hercule','arcane','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
+  if (!o.bouclier && f.sk) { const sh = f.sk.find(id => isShield(id)); if (sh) o.bouclier = lvOf(f, sh) || 1; } // 16/12 : variantes de bouclier (cartes de départ, races) dessinées aussi
   try { o.laurel = f.lvl >= 20 && (f.own || st.roster.includes(f) || st.pantheon.includes(f)) && unl('neige'); } catch (_) {}
   return o;
 }

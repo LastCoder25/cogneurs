@@ -171,6 +171,7 @@ function render(now){
   for (const s of (crowd || fs)) for (const p of (s.pets || [])) drawPet(p, now);
   const front = false;
   for (const s of order) (front && s === fs[0] ? drawFront : drawFighter)(s, now);
+  for (const s of order) if (s.daze > 0.01) drawDaze(s, now);
   ctx.globalCompositeOperation = 'lighter';
   for (const p of PROJ) {
     const R = p.kind === 'meteor' ? 95 : p.kind === 'fire' || p.kind === 'ice' || p.kind === 'tox' ? 34 : 0; if (!R) continue;
@@ -310,3 +311,10 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 
+
+/* 16/12 : K.O. — étoiles qui tournent autour de la tête du vaincu (s.daze = opacité ; la tête suit la chute : pivot aux pieds, rotation −down) */
+function drawDaze(s, now){ const k = s.k || 1, a = -(s.down || 0) + (s.lean || 0)*0.4, H = 128, hx = s.x + (s.dir || 1)*k*H*Math.sin(a), hy = s.y - (s.jump || 0) - k*H*Math.cos(a) - 14*k, t = now*0.0042, g = ctx;
+  for (let i = 0; i < 3; i++) { const ph = t + i*2.094, x = hx + Math.cos(ph)*30*k, y = hy + Math.sin(ph)*9*k, fr = Math.sin(ph) > 0, r = (fr ? 9 : 6.5)*k;
+    g.save(); g.globalAlpha = s.daze*(fr ? 1 : 0.6)*(s.alpha ?? 1); g.translate(x, y); g.rotate(t*2 + i); g.beginPath();
+    for (let j = 0; j < 10; j++) { const rr = j % 2 ? r*0.45 : r, an = j*Math.PI/5 - Math.PI/2; g.lineTo(Math.cos(an)*rr, Math.sin(an)*rr); }
+    g.closePath(); g.fillStyle = '#ffe66b'; g.strokeStyle = '#a8740f'; g.lineWidth = 1.4*k; g.fill(); g.stroke(); g.restore(); } }

@@ -235,7 +235,7 @@ function drawFighter(s, now){
   const isBowW = w => !!w && (w === 'arc' || (typeof wfam === 'function' && wfam(w) === 'arc'));
   const isFistW = w => !!w && /^(poingam|v_w_poing)/.test(w); /* armes de poing : posées sur le poing, dans le sens du bras */
   const lanceArt = w => !!w && !!SK[w] && typeof artOf === 'function' && artOf(w) === 'lance' && !/poing|cestus|arbal/i.test(SK[w].n || ''); /* arme dessinée en lance (Martinet, Épieu, Foreuse…) */
-  const twoGrip = !!(s.weapon && SK[s.weapon] && hasHands(f) && !isBowW(s.weapon) && !isFistW(s.weapon) && (SK[s.weapon].two || (lanceArt(s.weapon) && !s.weapon2 && !fx.bouclier))); /* une arme à une main dessinée en lance se tient aussi à deux mains quand l'autre main est libre (ni seconde arme ni bouclier) */ /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
+  const twoGrip = !!(s.weapon && SK[s.weapon] && hasHands(f) && !isBowW(s.weapon) && !isFistW(s.weapon) && SK[s.weapon].two /* 16/12 : une lance à une main se tient d'une main (plus de prise à deux mains) */); /* une arme à une main dessinée en lance se tient aussi à deux mains quand l'autre main est libre (ni seconde arme ni bouclier) */ /* arme à deux mains (sauf l'arc) : tenue par les deux poings */
   const wl = twoGrip ? s.weapon : '', fam2 = wl ? wfam(wl) : null, polearm = twoGrip && (fam2 === 'lance' || lanceArt(wl) || /^(hallebarde|v_w_halle|lance|v_w_lguerre|v_w_pique|trident|v_w_trid|baton|v_w_bo|v_w_guerre|s_faux|e_baton)/.test(wl)), midgrip = twoGrip && !polearm && (fam2 === 'marteau' && !/^(gourdin|v_w_massue)/.test(wl) || fam2 === 'hache'), sepT = polearm ? 34 : midgrip ? 20 : 12;
   /* long manche : mains très écartées ; manche moyen (marteau, hache) : écart moyen ; épées et massues : mains rapprochées */
    /* hampe longue (lance, hallebarde, bâton…) : les mains sont plus écartées, celle de devant (côté caméra) tient plus bas */
@@ -850,6 +850,8 @@ function renderBadges(){
     if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); if (!busy) skillsAll(s.f); });
     box.querySelectorAll('.badge:not(.more)').forEach(bt => bt.addEventListener('click', () => {
       const k = bt.dataset.k, v = SK[k];
+      if (!btip.hidden && btip.dataset.k === i + ':' + k) { btip.hidden = true; btip.dataset.k = ''; clearTimeout(btipT); return; } /* 16/12 : retoucher l'icône referme l'info-bulle */
+      btip.dataset.k = i + ':' + k;
       const R = RAR[rarOf(k)];
       const lv = lvOf(s.f, k);
       btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${hasLv(k) ? ` niv. ${lv}${lvFull(s.f, k) ? " · MAX" : ""}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${kindShown(k)} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
@@ -877,7 +879,7 @@ hpills.addEventListener('click', ev => {
   const t = ev.target.closest('.hp'); if (!t) return; ev.stopPropagation();
   if (t.dataset.hp === 'tours') { if (!busy) openHome('tours'); return; }
   if (t.dataset.hp === 'loot') { const b = me(); if (b && !busy) lootOpen(b, () => { closeOv(); refresh(); }); return; }
-  btip.textContent = t.dataset.hp; btip.style.top = (hpills.offsetTop + hpills.offsetHeight + 4) + 'px'; btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 3500);
+  if (!btip.hidden && btip.dataset.k === 'hp:' + t.dataset.hp) { btip.hidden = true; btip.dataset.k = ''; clearTimeout(btipT); return; } btip.dataset.k = 'hp:' + t.dataset.hp; btip.textContent = t.dataset.hp; btip.style.top = (hpills.offsetTop + hpills.offsetHeight + 4) + 'px'; btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 3500);
 });
 function layout(){
   if (crowd) { layoutCrowd(); return; }
