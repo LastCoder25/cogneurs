@@ -153,27 +153,13 @@ Mesure (5 cas, mêmes cartes aux deux bras) : le gain des boosters BAISSE avec l
 ## Fait (v1.366) — techniques d'arme (CORRECTIONS_16.md)
 12 techniques (épée Taillade/Estoc, hache Fendre/Bourreau, arc Tir visé/Flèche empoisonnée, marteau Fracas/Brise-os, dague Coup bas/Feinte, lance Percée/Repousse), proposées seulement avec une arme de la famille ; +14 à +18,5 pts (N=1000), écart 4,5. Chapardage remesuré (N=300) : +16,1 (victime 1 arme), +13,1 (2 armes) : dans la cible, la note « 93 % » ci-dessus est PÉRIMÉE. Non vérifié : autres races, armes sans famille (shuriken, boomerang, bâton, fouet, poing américain), armes uniques d_*, mêlée 5v5 non équilibrée (≈ +23 pts, test grossier), rangs ≥ 3, textes Règles/tuto. Constat : le ⚡ affiché des techniques (−1/+1) ne reflète pas leur gain réel en victoires (+14 à +18 pts) : à revoir (power() ne les voit pas ?).
 
-## RÉSERVES À CORRIGER (roadmap, consolidées le 13/12 après v1.366) — à traiter avant la simulation finale
-Mesure / banc
-- [ ] Réparer le banc `bench/` (erreurs « lootKeep / st.gear / wch is not defined », ~600 erreurs par série : le butin n'y est pas simulé) puis remesurer niv. 10/30/50/70/90 : victoires, ⚡, poids de l'équipement.
-- [ ] Poids de l'équipement : 15–31 % (vies simulées, agent équipement) vs 1–7 % (4 cogneurs de sauvegarde, agent butin ; pièces non équipables à cause du niveau requis) ; cible 19–28 % ; niv. 30 un peu bas (15–16), niv. 90 un peu haut (27–31) ; intervalles ±3 à ±14.
-- [ ] Impact des blocs (niveau 0 = 70 %) : −15 pts de victoires au niv. 10 (N=8) avant le ×0,75 des seuils ; remesurer niv. 10/30/50.
-- [ ] Profil optimisateur non mesuré (équipement v2) ; vies réincarnées non mesurées ; rapport ⚡ cogneur/rival hors ±0,1 (1,34–1,47) ; panoplies 6/8 inatteignables ; sorts au-delà de 9 ; Coup d'avance / Filet dominants.
-Équilibrage
-- [ ] ⚡ des techniques (−1/+1 affiché) ne reflète pas leur gain réel (+14 à +18 pts) : corriger power() / affichage.
-- [ ] Prémisse « multiplicateur = investissement » fausse dans le simulateur (gain des boosters BAISSE avec les niveaux : hercule +4→+1, colosse +45→+2…) : rééquilibrer les boosters ou assumer ; trancher.
-- [ ] Mêlée 5 contre 5 : techniques d'arme ≈ +23 pts (test grossier 200 combats) ; équilibrer.
-- [ ] Explosion de gaz un peu dominante (+2,6 pts : ×1,3 possible) ; Intoxication quasi inutile (+0,2 : ×3 + durée, ou retirer) ; Feinte 14 en miroir / 23 contre autres armes ; Tir visé et Bourreau bas de fourchette (14).
-- [ ] Carte « Éclat de givre » peu commun très forte (71 % vs 34 % du givre de base) : dégâts k à revoir (≠ gel).
-- [ ] Coffre de 200 plein vers le niveau 25 sans recyclage (1,25 objet/victoire) : trancher LT.two 0,10 et/ou option « recycler les communs » (jamais par défaut).
-- [ ] Cri de guerre, Filet, Arrêt du temps, bouclier : restent à 3 niveaux sans blocs (à trancher).
-- [ ] Un 2ᵉ passif de même alias refusé (`blocked`) : remesurer le pool de cartes ; sauvegardes contenant déjà 2 passifs de même alias (non testé).
-Vérifications manquantes
-- [ ] Captures : mini-carrés d'arbre, infobulle des blocs, bilans tournoi/relais/mêlée/enchaînés, création (⚡ en %), vue coffre dédiée, bandeau « Paliers franchis » avec noms d'armes.
-- [ ] Migration : final/ux2/saves.json (extreme, sparse_old, v2_min) ; vraies sauvegardes joueur ; butin en attente.
-- [ ] tq1 obsolète (coffre partagé supprimé) : réécrire ou retirer ; tournois/relais/mêlée/boss/Tour rejoués de bout en bout ; équiper une arme depuis la carte de butin ; ⚡ des cartes repliées.
-- [ ] Non couverts : autres races (noms, techniques d'arme), armes sans famille (shuriken, boomerang, bâton, fouet, poing américain), armes uniques d_*, noms restants en « tige seule » (Paliers franchis, arbre d'évolution, « 🧬 activée », codex, texte volé), matières des pièces d'équipement (non appliquées), son des réactions/techniques, tuto d'accueil (réactions, blocs, techniques), textes Règles des techniques.
-- [ ] Affichage pliables/atypiques : patch en attente (agent sur copie), à appliquer + capturer.
+## Réserves du 13/12 (liste close le 16/12)
+Liste d'après v1.366, traitée dans les versions suivantes :
+- Banc réparé (v1.381, puis bench/ v1.497) ; remesures niv. 10-90, poids de l'équipement, blocs, optimisateur, vies réincarnées (v1.381-1.383, v1.513, v1.539).
+- ⚡ des techniques (v1.367-1.368, power() stable) ; boosters « investissement » tranché (v1.364 : affichage du gain d'aujourd'hui) ; techniques en mêlée, réactions (Gaz ×1,3), Éclat de givre (HSS, v1.367).
+- Coffre plein : option « Recycler les communs » (v1.381) + Tri auto (v1.475) ; Cri, Filet, Arrêt du temps, bouclier : laissés sans blocs ; 2ᵉ passif de même alias refusé (v1.365).
+- Captures, Règles, tuto, noms d'armes, pliables : passes v1.367, v1.413, v1.537.
+Encore ouverts, sans urgence : migration testée sur de vraies sauvegardes joueur, son des réactions/techniques, matières des pièces d'équipement (non appliquées).
 
 ## Décision (13/12) — découpage du projet en plusieurs fichiers (dès que les agents en cours ont fini)
 But : permettre à plusieurs agents de travailler EN PARALLÈLE sans copies isolées ni patchs. Séparer en autant de fichiers que nécessaire (css/, fonts/, js/ par domaine : données de cartes, moteur de combat, animations, interface, coffre/butin, tournois, Règles/tuto, etc.), scripts classiques `<script src>` dans l'ordre (pas de modules : les tests tournent en file://), sw.js mis à jour (liste des fichiers + clé de cache = version), stamp.sh/version.json adaptés, publish_files multi-fichiers, tests (syntaxe par fichier, copie instrumentée __E, t63/tev/tws/ttu) adaptés. CONDITION : aucun impact — comportement identique avant/après (mêmes résultats aux 4 régressions + une sauvegarde d'audit + captures identiques). Faire d'abord une copie de travail, valider, puis basculer. Ensuite : chaque agent se voit attribuer des fichiers.
