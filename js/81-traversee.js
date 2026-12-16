@@ -81,19 +81,99 @@ function trvHead(T){ const mx = trvMax(T), p = Math.max(0, Math.min(1, T.hp/mx))
     <div class="trvst"><span class="trvhp" title="Points de vie"><i style="width:${Math.round(p*100)}%;background:${p > 0.5 ? 'var(--ok)' : p > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(T.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${T.ec}</span><span class="trvpl" title="Vies de Traversée">${'💗'.repeat(T.lv)}<span class="dim">${'·'.repeat(Math.max(0, TRV.lives - T.lv))}</span></span></div>
     ${T.rel.length ? `<div class="trvrel">${T.rel.map(k => `<button type="button" class="trvri" data-trr="${k}" aria-label="${esc(TRVR[k].n)}">${TRVR[k].ic}</button>`).join('')}</div><p class="trvtip small" hidden></p>` : ''}</div>`; }
 const trvNext = T => T.r < 0 ? T.map[0].map((n, c) => n ? c : -1).filter(c => c >= 0) : T.r >= TRV.rows - 1 ? [] : T.map[T.r][T.col].nx.slice();
-function trvMapHtml(T){ const { rows:H, cols:W } = TRV, RH = 64, top = 96, hgt = top + H*RH + 8, X = (c, j) => 7 + ((c + 0.5 + (j || 0)*0.8)/W)*86, Y = r => top + (H - 1 - r)*RH + RH/2, nx = new Set(trvNext(T)), bossAv = T.r === H - 1, vis = new Set(T.path.map(([r, c]) => r + ':' + c));
-  let L = ''; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const n = T.map[r][c]; if (!n) continue; const x1 = X(c, n.j), y1 = Y(r);
-    if (r === H - 1) L += `<line x1="${x1}" y1="${y1}" x2="50" y2="48" class="${vis.has(r + ':' + c) ? 'on' : ''}"/>`;
-    else for (const k of n.nx) { const m = T.map[r + 1][k], on = vis.has(r + ':' + c) && vis.has((r + 1) + ':' + k); L += `<line x1="${x1}" y1="${y1}" x2="${X(k, m.j)}" y2="${Y(r + 1)}" class="${on ? 'on' : ''}"/>`; } }
+/* ---------- carte : paysage dessiné par jour, chemins courbes, médaillons ---------- */
+const TRVG = { RH:88, top:132, bot:78, span:91, jx:0.3, st:9 };
+const TRVBI = [ // palettes : la Lande (dorée), les Gorges (ocre), le Pic (enneigé)
+  { sky:['#2a1c34', '#5b3a3a', '#8a6334'], far:['#4b3448', '#3b2a3a'], hill:['#7a6530', '#6a5626', '#5a481f', '#4a3b19', '#3c3015'], gr:'#a08c44', tr:['#4f6a2b', '#5f7e33', '#3b5020'], wa:'#3f7486', wl:'#a6d6df', rk:'#7c705c', fog:'#ffe2a0', lair:'#24161c' },
+  { sky:['#22141a', '#4e2a22', '#7a4628'], far:['#5a3426', '#43271d'], hill:['#8a5636', '#7a4a2e', '#683f27', '#563320', '#45291a'], gr:'#a07a48', tr:['#6a5a2c', '#7c6a34', '#4e4220'], wa:'#3a6a78', wl:'#94c8d6', rk:'#9a7656', fog:'#ffc49a', lair:'#1e1012' },
+  { sky:['#0f1626', '#1f2c46', '#3a4c6c'], far:['#5a6e8e', '#44577a'], hill:['#5a6f8c', '#4c607c', '#41536d', '#36465e', '#2b394f'], gr:'#9fb3cc', tr:['#24433f', '#2f554f', '#1a322f'], wa:'#7fb0d8', wl:'#e6f4ff', rk:'#96a4b8', fog:'#d8ebff', lair:'#121a2a', snow:1 }];
+const trvXp = (c, j) => (100 - TRVG.span)/2 + ((c + 0.5 + (j || 0)*TRVG.jx)/TRV.cols)*TRVG.span;
+const trvYp = (r, c, j) => TRVG.top + (TRV.rows - 1 - r)*TRVG.RH + TRVG.RH/2 + (c % 2 ? TRVG.st : -TRVG.st) + (j || 0)*16;
+const trvHgt = () => TRVG.top + TRV.rows*TRVG.RH + TRVG.bot;
+const TRVBY = 60; // gardien
+const trvPoly = (n, R, r, rot = -Math.PI/2) => { const p = []; for (let i = 0; i < n*(r ? 2 : 1); i++) { const a = rot + i*Math.PI/(r ? n : n/2), q = r && i % 2 ? r : R; p.push(`${(30 + Math.cos(a)*q).toFixed(1)},${(30 + Math.sin(a)*q).toFixed(1)}`); } return `M${p.join('L')}Z`; };
+const TRVSH = { f:'M30 3a27 27 0 1 0 .01 0Z', x:trvPoly(12, 29.5, 23), t:'M13 5h34a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8V13a8 8 0 0 1 8-8Z', e:'M30 1.5 58.5 30 30 58.5 1.5 30Z', s:trvPoly(6, 29), c:'M30 2C38 13 55 22 55 37a25 21 0 0 1-50 0C5 22 22 13 30 2Z', b:trvPoly(16, 29.5, 25) };
+const trvFrame = t => { const d = TRVSH[t] || TRVSH.f, sc = k => `transform="translate(30 30) scale(${k}) translate(-30 -30)"`;
+  return `<svg class="trvf" viewBox="-3 -3 66 68" aria-hidden="true"><path d="${d}" transform="translate(0 3)" fill="#000" opacity=".45"/><path d="${d}" fill="#140b07" stroke="#140b07" stroke-width="4" stroke-linejoin="round"/><path class="rg" d="${d}"/><path d="${d}" ${sc(0.97)} fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/><path class="in" d="${d}" ${sc(0.76)}/><path d="${d}" ${sc(0.76)} fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/><ellipse cx="30" cy="19" rx="13" ry="6" fill="#fff" opacity=".13"/></svg>`; };
+function trvMapHtml(T){ const { rows:H, cols:W } = TRV, hgt = trvHgt(), nx = new Set(trvNext(T)), bossAv = T.r === H - 1, vis = new Set(T.path.map(([r, c]) => r + ':' + c)), ini = esc((T.c.name || '?').trim().charAt(0).toUpperCase());
   let B = ''; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const n = T.map[r][c]; if (!n) continue; const [ic, nm, col] = TRVN[n.t], here = T.r === r && T.col === c, av = (T.r + 1 === r && nx.has(c)) || (T.r < 0 && r === 0), cl = here ? 'here' : vis.has(r + ':' + c) ? 'vis' : av ? 'av' : r <= T.r ? 'past' : '';
-    B += `<button type="button" class="trvn ${cl}" style="left:${X(c, n.j)}%;top:${Y(r)}px;--nc:${col}" ${av ? `data-trn="${r}:${c}"` : 'tabindex="-1" aria-disabled="true"'} aria-label="${nm}, étage ${r + 1}${av ? ' (accessible)' : ''}"><span aria-hidden="true">${ic}</span></button>`; }
-  B += `<button type="button" class="trvn boss ${bossAv ? 'av' : ''}" style="left:50%;top:48px;--nc:${TRVN.b[2]}" ${bossAv ? 'data-trn="b"' : 'tabindex="-1" aria-disabled="true"'} aria-label="${esc(TRVD[T.d].g)}${bossAv ? ' (accessible)' : ''}"><span aria-hidden="true">👑</span><small>${esc(TRVD[T.d].g)}</small></button>`;
-  return `<div class="trvmap" style="height:${hgt}px;--tbg:${TRVD[T.d].bg}"><svg class="trvl" viewBox="0 0 100 ${hgt}" preserveAspectRatio="none" aria-hidden="true">${L}</svg>${B}</div>`; }
+    B += `<button type="button" class="trvn t-${n.t} ${cl}" style="left:${trvXp(c, n.j).toFixed(2)}%;top:${trvYp(r, c, n.j).toFixed(1)}px;--nc:${col}" ${av ? `data-trn="${r}:${c}"` : 'tabindex="-1" aria-disabled="true"'} aria-label="${nm}, étage ${r + 1}${here ? ' (tu es ici)' : av ? ' (accessible)' : ''}">${trvFrame(n.t)}<span class="ti" aria-hidden="true">${ic}</span>${here ? `<i class="trvme" aria-hidden="true">${ini}</i>` : ''}</button>`; }
+  B += `<button type="button" class="trvn boss t-b ${bossAv ? 'av' : ''}" style="left:50%;top:${TRVBY}px;--nc:${TRVN.b[2]}" ${bossAv ? 'data-trn="b"' : 'tabindex="-1" aria-disabled="true"'} aria-label="${esc(TRVD[T.d].g)}${bossAv ? ' (accessible)' : ''}">${trvFrame('b')}<span class="ti" aria-hidden="true">👑</span><small>${esc(TRVD[T.d].g)}</small></button>`;
+  B += `<div class="trvcamp" style="top:${hgt - 40}px" aria-hidden="true"><small>Départ</small>${T.r < 0 ? `<i class="trvme">${ini}</i>` : ''}</div>`;
+  return `<div class="trvmap" data-bi="${T.d % 3}" style="height:${hgt}px"><svg class="trvdec" aria-hidden="true" preserveAspectRatio="none"></svg>${B}</div>`; }
+/* décor : dessiné après l'ouverture, à la largeur réelle (pas de déformation) ; tirages propres (jamais Math.random) */
+function trvDecSvg(T, w){ const H = TRV.rows, W = TRV.cols, h = trvHgt(), P = TRVBI[T.d % 3], R = seeded(hash(T.sd + ':dec' + T.d)), rn = (a, b) => a + (b - a)*R(), f = v => v.toFixed(1);
+  const nodes = []; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const n = T.map[r][c]; if (n) nodes.push({ r, c, n, x:trvXp(c, n.j)/100*w, y:trvYp(r, c, n.j) }); }
+  const at = (r, c) => nodes.find(o => o.r === r && o.c === c), bx = w/2, cy = h - 40, vis = new Set(T.path.map(([r, c]) => r + ':' + c)), nxs = new Set(trvNext(T));
+  // segments (pour les chemins et pour écarter le décor)
+  const segs = []; for (const o of nodes) { if (o.r === H - 1) segs.push([o, { x:bx, y:TRVBY }, vis.has(o.r + ':' + o.c) ? 'on' : T.r === H - 1 && T.r === o.r && T.col === o.c ? 'nx' : '']);
+    else for (const k of o.n.nx) { const m = at(o.r + 1, k), on = vis.has(o.r + ':' + o.c) && vis.has(m.r + ':' + m.c), nx = T.r === o.r && T.col === o.c && nxs.has(k); segs.push([o, m, on ? 'on' : nx ? 'nx' : '']); } }
+  for (const o of nodes) if (o.r === 0) segs.push([{ x:bx, y:cy }, o, vis.has('0:' + o.c) ? 'on' : T.r < 0 ? 'nx' : 'st']);
+  const curve = (a, b) => { const m = (a.y - b.y)*0.5; return `M${f(a.x)} ${f(a.y)}C${f(a.x)} ${f(a.y - m)} ${f(b.x)} ${f(b.y + m)} ${f(b.x)} ${f(b.y)}`; };
+  const dseg = (px, py, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, L = vx*vx + vy*vy || 1, t = Math.max(0, Math.min(1, ((px - a.x)*vx + (py - a.y)*vy)/L)); return Math.hypot(px - a.x - t*vx, py - a.y - t*vy); };
+  const free = (x, y, rn0) => x > 6 && x < w - 6 && nodes.every(o => Math.hypot(o.x - x, o.y - y) > 34 + rn0) && Math.hypot(bx - x, TRVBY - y) > 60 + rn0 && Math.hypot(bx - x, cy - y) > 44 && segs.every(([a, b]) => dseg(x, y, a, b) > 13 + rn0*0.5);
+  let s = `<defs><linearGradient id="trvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[0]}"/><stop offset="${f(70/h)}" stop-color="${P.sky[1]}"/><stop offset="${f(125/h)}" stop-color="${P.sky[2]}"/><stop offset="${f(150/h)}" stop-color="${P.hill[0]}"/><stop offset="1" stop-color="${P.hill[4]}"/></linearGradient>
+    <radialGradient id="trvVig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="trvGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${P.fog}" stop-opacity=".45"/><stop offset="1" stop-color="${P.fog}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${w}" height="${h}" fill="url(#trvSky)"/>`;
+  // astre + nuages
+  s += `<circle cx="${f(w*0.82)}" cy="34" r="46" fill="url(#trvGlow)"/><circle cx="${f(w*0.82)}" cy="34" r="${P.snow ? 9 : 12}" fill="${P.snow ? '#eef4ff' : '#ffe6a8'}" opacity=".85"/>`;
+  for (let i = 0; i < 4; i++) { const x = rn(0, w), y = rn(14, 70), k = rn(0.7, 1.3); s += `<g opacity="${f(rn(0.06, 0.13))}" fill="#fff"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(30*k)}" ry="${f(7*k)}"/><ellipse cx="${f(x + 14*k)}" cy="${f(y - 5*k)}" rx="${f(16*k)}" ry="${f(7*k)}"/></g>`; }
+  // chaînes lointaines
+  const ridge = (y0, amp, n, col, snow) => { let d = `M0 ${h}L0 ${f(y0)}`, pk = []; for (let i = 0; i <= n; i++) { const x = w*i/n, y = y0 - (i % 2 ? rn(amp*0.5, amp) : rn(0, amp*0.3)); d += `L${f(x)} ${f(y)}`; if (i % 2) pk.push([x, y]); } d += `L${w} ${h}Z`; let o = `<path d="${d}" fill="${col}"/>`;
+    if (snow) for (const [x, y] of pk) o += `<path d="M${f(x)} ${f(y)}l${f(-amp*0.18)} ${f(amp*0.22)}l${f(amp*0.08)} -3l${f(amp*0.1)} 4l${f(amp*0.1)} -4l${f(amp*0.08)} ${f(amp*0.2)}Z" fill="#eef5ff" opacity=".85"/>`; return o; };
+  s += ridge(112, T.d === 0 ? 26 : 54, T.d === 0 ? 8 : 10, P.far[0], P.snow) + ridge(126, T.d === 0 ? 18 : 34, 12, P.far[1], P.snow);
+  // repaire du gardien, derrière le médaillon
+  const L = P.lair, win = '#ffcf6a'; let lair = '';
+  if (T.d % 3 === 0) lair = `<rect x="-30" y="-36" width="60" height="44" fill="${L}"/><rect x="-46" y="-58" width="18" height="66" fill="${L}"/><rect x="28" y="-58" width="18" height="66" fill="${L}"/><path d="M-49-58 -37-80 -25-58ZM25-58 37-80 49-58Z" fill="${L}"/><path d="M-30-36v-6h7v6h6v-6h7v6h6v-6h7v6h6v-6h7v6h6v-6h7v6" fill="${L}"/><path d="M-10 8v-16a10 10 0 0 1 20 0v16Z" fill="#0b0608"/><rect x="-40" y="-44" width="5" height="8" rx="2.5" fill="${win}"/><rect x="35" y="-44" width="5" height="8" rx="2.5" fill="${win}"/><path d="M37-80v-12l10 4-10 4" fill="#c58bff"/>`;
+  else if (T.d % 3 === 1) lair = `<path d="M-78 10-70-40-58-62-40-70-30-50-26 10ZM78 10 70-36 60-64 42-72 30-52 26 10Z" fill="${L}"/><path d="M-30-50Q0-86 30-52L26 10H-26Z" fill="${L}"/><path d="M-16 10V-14a16 16 0 0 1 32 0V10Z" fill="#090405"/><circle cx="-24" cy="-12" r="3.5" fill="${win}"/><circle cx="24" cy="-12" r="3.5" fill="${win}"/><path d="M-24-20q-4 6 0 8 4-2 0-8M24-20q-4 6 0 8 4-2 0-8" fill="#ff9a3c"/>`;
+  else lair = `<path d="M-90 12-30-56-14-46 0-70 14-46 30-56 90 12Z" fill="${L}"/><path d="M-14-46 0-70 14-46 6-50 0-44-6-50Z" fill="#eef5ff" opacity=".9"/><rect x="-6" y="-88" width="12" height="26" fill="${L}"/><path d="M-10-88 0-102 10-88Z" fill="${L}"/><rect x="-2" y="-82" width="4" height="7" rx="2" fill="#9fe0ff"/>`;
+  s += `<g transform="translate(${f(bx)} ${TRVBY + 34})" opacity=".92">${lair}</g>`;
+  // brume sous le repaire
+  s += `<ellipse cx="${f(bx)}" cy="${TRVBY + 46}" rx="${f(w*0.55)}" ry="16" fill="${P.fog}" opacity=".08"/>`;
+  // collines en couches (de loin à près)
+  const band = (y0, amp, col, op) => { const n = 5, p = []; for (let i = 0; i <= n; i++) p.push([w*i/n, y0 + rn(-amp, amp)]); let d = `M0 ${h}L${f(p[0][0])} ${f(p[0][1])}`; for (let i = 1; i < p.length; i++) { const mx = (p[i - 1][0] + p[i][0])/2, my = (p[i - 1][1] + p[i][1])/2; d += `Q${f(p[i - 1][0])} ${f(p[i - 1][1])} ${f(mx)} ${f(my)}`; } d += `L${w} ${f(p[n][1])}L${w} ${h}Z`; return `<path d="${d}" fill="${col}" opacity="${op}"/>`; };
+  for (let i = 0, y = 150; y < h - 60; i++, y += rn(120, 170)) s += band(y, 22, P.hill[Math.min(4, i + 1)], 0.9);
+  // falaises des Gorges
+  if (T.d % 3 === 1) for (const sd of [0, 1]) { let d = sd ? `M${w} 130` : 'M0 130', y = 130; while (y < h) { y += rn(30, 60); const x = rn(w*0.02, w*0.075); d += `L${f(sd ? w - x : x)} ${f(Math.min(h, y))}`; } d += sd ? `L${w} ${h}Z` : `L0 ${h}Z`; s += `<path d="${d}" fill="${P.rk}" opacity=".55"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`; }
+  // rivière (Lande, Gorges) ou lacs gelés (Pic)
+  if (!P.snow) { const ph = rn(0, 6), side = R() < 0.5 ? 0.16 : 0.84; let d = ''; for (let y = 140; y <= h + 10; y += 14) { const x = w*(side + 0.08*Math.sin(y/70 + ph)); d += (d ? 'L' : 'M') + f(x) + ' ' + f(y); }
+    s += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${P.wa}" stroke-width="11" stroke-linecap="round" opacity=".9"/><path d="${d}" fill="none" stroke="${P.wl}" stroke-width="1.6" stroke-dasharray="6 14" opacity=".55"/>`; }
+  else for (let i = 0, k = 0; i < 40 && k < 3; i++) { const x = rn(w*0.1, w*0.9), y = rn(200, h - 90), rx = rn(22, 34); if (!free(x, y, rx*0.6)) continue; k++; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx*0.38)}" fill="${P.wa}" opacity=".55"/><ellipse cx="${f(x - rx*0.2)}" cy="${f(y - 2)}" rx="${f(rx*0.5)}" ry="${f(rx*0.12)}" fill="${P.wl}" opacity=".5"/>`; }
+  // éléments de décor, du fond vers l'avant
+  const props = []; const tries = Math.round(w*h/900);
+  for (let i = 0; i < tries && props.length < w*h/3200; i++) { const x = rn(0, w), y = rn(150, h - 14), k = rn(0.75, 1.25); if (free(x, y, 10*k)) props.push([x, y, k, R()]); }
+  props.sort((a, b) => a[1] - b[1]);
+  const tree = (k, q) => P.snow ? `<ellipse cy="1" rx="${f(9*k)}" ry="${f(2.6*k)}" fill="#000" opacity=".25"/><rect x="-1.4" y="-6" width="2.8" height="7" fill="#2a1a10"/><path d="M0 ${f(-28*k)} ${f(-7*k)} ${f(-14*k)}H${f(7*k)}ZM0 ${f(-22*k)} ${f(-9*k)} ${f(-6*k)}H${f(9*k)}Z" fill="${P.tr[q < 0.5 ? 0 : 1]}"/><path d="M0 ${f(-28*k)} ${f(-3.5*k)} ${f(-21*k)}H${f(3.5*k)}Z" fill="#eef5ff" opacity=".9"/><path d="M${f(-9*k)} ${f(-6*k)}H${f(9*k)}L${f(6*k)} ${f(-9*k)}H${f(-6*k)}Z" fill="#eef5ff" opacity=".7"/>`
+      : `<ellipse cy="1" rx="${f(10*k)}" ry="${f(3*k)}" fill="#000" opacity=".25"/><rect x="-1.5" y="${f(-9*k)}" width="3" height="${f(10*k)}" fill="#3a2614"/><circle cy="${f(-15*k)}" r="${f(8.5*k)}" fill="${P.tr[2]}"/><circle cx="${f(-4.5*k)}" cy="${f(-12*k)}" r="${f(6*k)}" fill="${P.tr[0]}"/><circle cx="${f(4.5*k)}" cy="${f(-13*k)}" r="${f(6.5*k)}" fill="${P.tr[1]}"/><circle cx="${f(-2*k)}" cy="${f(-19*k)}" r="${f(3.5*k)}" fill="#fff" opacity=".14"/>`;
+  const rock = (k) => `<ellipse cy="1" rx="${f(9*k)}" ry="${f(2.4*k)}" fill="#000" opacity=".25"/><path d="M${f(-8*k)} 0 ${f(-6*k)} ${f(-7*k)} ${f(-1*k)} ${f(-10*k)} ${f(6*k)} ${f(-7*k)} ${f(8*k)} 0Z" fill="${P.rk}"/><path d="M${f(-6*k)} ${f(-7*k)} ${f(-1*k)} ${f(-10*k)} ${f(3*k)} ${f(-8*k)} ${f(-2*k)} ${f(-6*k)}Z" fill="#fff" opacity="${P.snow ? '.7' : '.18'}"/>`;
+  const tuft = (k) => `<path d="M${f(-4*k)} 0q1-5-1-8M0 0q0-6 1-10M${f(4*k)} 0q-1-5 1-7" stroke="${P.gr}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  const dead = (k) => `<path d="M0 0V${f(-16*k)}M0 ${f(-9*k)}l${f(-6*k)} ${f(-6*k)}M0 ${f(-12*k)}l${f(5*k)} ${f(-5*k)}" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const stones = (k) => `<rect x="${f(-7*k)}" y="${f(-13*k)}" width="${f(5*k)}" height="${f(13*k)}" rx="2" fill="${P.rk}"/><rect x="${f(2*k)}" y="${f(-10*k)}" width="${f(5*k)}" height="${f(10*k)}" rx="2" fill="${P.rk}" opacity=".85"/>`;
+  const flowers = () => { let o = ''; for (let i = 0; i < 4; i++) o += `<circle cx="${f(rn(-6, 6))}" cy="${f(rn(-4, 0))}" r="1.3" fill="${['#ffd86b', '#ff9ac1', '#f4f1e8', '#c9a2ff'][i]}"/>`; return o; };
+  for (const [x, y, k, q] of props) { const kind = T.d % 3 === 0 ? (q < 0.42 ? tree : q < 0.7 ? tuft : q < 0.85 ? flowers : q < 0.93 ? rock : stones) : T.d % 3 === 1 ? (q < 0.4 ? rock : q < 0.6 ? dead : q < 0.85 ? tuft : tree) : (q < 0.55 ? tree : q < 0.85 ? rock : tuft);
+    s += `<g transform="translate(${f(x)} ${f(y)})">${kind(k, q)}</g>`; }
+  // brume
+  for (let i = 0; i < 3; i++) s += `<ellipse cx="${f(rn(0, w))}" cy="${f(rn(220, h - 60))}" rx="${f(rn(w*0.35, w*0.6))}" ry="${f(rn(10, 18))}" fill="${P.fog}" opacity=".06"/>`;
+  // camp de départ
+  s += `<g transform="translate(${f(bx)} ${cy})"><ellipse cy="10" rx="34" ry="7" fill="#000" opacity=".3"/><path d="M-26 8-10-16 6 8Z" fill="#b9874f"/><path d="M-10-16-4 8H6Z" fill="#8a5f34"/><path d="M-12 8-10-4-8 8Z" fill="#2a1a10"/><circle cx="18" cy="6" r="9" fill="#ff9a3c" opacity=".18"/><path d="M14 8q4-12 4-6 2-6 4 6Z" fill="#ff9a3c"/><path d="M16 8q2-7 2-3 1-3 2 3Z" fill="#ffe08a"/></g>`;
+  // chemins : sous-trait, pointillés, parcouru en or, prochaines étapes animées
+  let pu = '', po = ''; for (const [a, b, k] of segs) { const d = curve(a, b); pu += `<path d="${d}"/>`; po += `<path d="${d}" class="${k}"/>`; }
+  s += `<g class="trvpu">${pu}</g><g class="trvpo">${po}</g>`;
+  // cadre de carte
+  s += `<rect width="${w}" height="${h}" fill="url(#trvVig)"/><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="10" fill="none" stroke="#f1d9a0" stroke-opacity=".28" stroke-width="1.4"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="7" fill="none" stroke="#f1d9a0" stroke-opacity=".14" stroke-dasharray="2 5"/>`;
+  // rose des vents
+  s += `<g transform="translate(${w - 30} ${h - 30})" opacity=".55"><circle r="13" fill="none" stroke="#f1d9a0" stroke-width="1"/><path d="M0-17 3-3 0 0-3-3ZM0 17-3 3 0 0 3 3Z" fill="#f1d9a0"/><path d="M-17 0-3 3 0 0-3-3ZM17 0 3-3 0 0 3 3Z" fill="#f1d9a0" opacity=".6"/><text y="-20" text-anchor="middle" font-size="8" font-weight="800" fill="#f1d9a0">N</text></g>`;
+  if (P.snow) { let sn = ''; for (let i = 0; i < Math.round(w*h/2600); i++) sn += `<circle cx="${f(rn(0, w))}" cy="${f(rn(0, h))}" r="${f(rn(0.6, 1.8))}"/>`; s += `<g class="trvsn" fill="#fff" opacity=".55">${sn}</g>`; }
+  return s; }
+function trvDecor(root, T){ const m = root.querySelector('.trvmap'), sv = m && m.querySelector('.trvdec'); if (!sv) return;
+  const draw = () => { const w = Math.round(m.clientWidth); if (!w || w === m._w) return; m._w = w; sv.setAttribute('viewBox', `0 0 ${w} ${trvHgt()}`); sv.innerHTML = trvDecSvg(T, w); };
+  draw(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!m.isConnected) { ro.disconnect(); return; } draw(); }); ro.observe(m); } }
 const trvLegend = () => `<div class="trvleg">${'fxtescb'.split('').map(k => `<span style="--nc:${TRVN[k][2]}"><i aria-hidden="true">${TRVN[k][0]}</i>${TRVN[k][1]}</span>`).join('')}</div>`;
 function trvOpen(){ const T = st.trv; if (!T) return; const open = trvDayOpen(T);
   openOv(`<div class="trvw"><h2 id="ovt" class="trvtt">🧭 La Traversée</h2>${trvHead(T)}${open ? '' : `<p class="trvwait">🌙 ${esc(T.c.name)} campe pour la nuit. <b>Le jour ${T.d + 1} s’ouvre demain.</b></p>`}<div class="trvsc">${trvMapHtml(T)}</div>${trvLegend()}
     <div class="row trvft"><button type="button" id="trvab" class="trvab">Abandonner</button><button type="button" class="go" id="trvx">← Retour</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } } });
-  trvRelBind(ovc);
+  trvRelBind(ovc); trvDecor(ovc, T);
   const sc = ovc.querySelector('.trvsc'), a = ovc.querySelector('.trvn.here') || ovc.querySelector('.trvn.av'); if (sc && a) requestAnimationFrame(() => { sc.scrollTop = Math.max(0, a.offsetTop - sc.clientHeight*0.6); });
   ovc.querySelectorAll('[data-trn]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (!trvDayOpen(T)) { toast(`Le jour ${T.d + 1} s’ouvre demain.`); return; } const v = bt.dataset.trn; if (v === 'b') trvGo(TRV.rows, -1, 'b'); else { const [r, c] = v.split(':').map(Number); trvGo(r, c, T.map[r][c].t); } }));
   ovc.querySelector('#trvx').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } });
