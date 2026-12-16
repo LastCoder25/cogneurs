@@ -13,7 +13,7 @@ const TWBIO = [['squelette', 'orc', 'elem'], ['golem', 'orc', 'squelette'], ['el
 const TWPOW = [['rage', '🔥', 'Enragé'], ['vampire', '🩸', 'Vampire'], ['colosse', '🗿', 'Colosse'], ['pierre', '🪨', 'Cuirassé'], ['phenix', '🔆', 'Immortel'], ['contre', '🔁', 'Riposteur']].filter(p => SK[p[0]]);
 const twName = (p, R) => p === R.me ? 'Toi' : R.pn;
 /* ---------- monstres ---------- */
-function twMob(tag, race, L, nc, nm){ return expSeed(tag, '', () => { const sx = Math.random() < 0.4 ? 'f' : 'm', f0 = newFighter(nm, sx, undefined, race), b = expBlank(nm, Object.assign({}, f0.look, { race }), L), th = EXPTH[Math.floor(Math.random()*EXPTH.length)];
+function twMob(tag, race, L, nc, nm){ return expSeed(tag, '', () => { const sx = Math.random() < 0.4 ? 'f' : 'm', f0 = newFighter(nm, sx, undefined, race), b = expBlank(nm, Object.assign({}, f0.look, { race }), L, 1), th = EXPTH[Math.floor(Math.random()*EXPTH.length)];
   b.__th = th.k; b.__fo = 1; for (let t = 0; t < nc; t++) { const of = expOffs(b); if (!of.length) break; expAp(b, expThPick(b, of, th)); } b.hp = Math.max(1, Math.round(b.hp*Math.max(TWM.hlo, Math.min(TWM.hhi, TWM.h0 + TWM.hk*L)))); return b; }); }
 function twFoes(R, t, r, c, ph){ const d = R.d, L = R.L, base = L*TRV.lv[d]*Math.max(TWM.klo, Math.min(TWM.khi, TWM.k0 + TWM.kk*L)), nc = trvNc(d, Math.min(r, TRV.rows - 1), t === 'b' ? 'b' : t === 'x' ? 'x' : 'f'), races = TWBIO[d % 3], tg = R.sd + ':tm' + d + ':' + r + ':' + c, Rn = seeded(hash(tg));
   const nmOf = (race, k) => { const N = TWMON[race]; return N[(Math.floor(Rn()*N.length) + k) % N.length]; }, rc = () => races[Math.floor(Rn()*races.length)];
