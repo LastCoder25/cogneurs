@@ -536,6 +536,8 @@ function xcRaceW(kit, race, fill){ const P = racePool(race), w = (kit || []).fil
   if (!h) { const a = P.find(id => SK[id] && isWpn(id) && !isShield(id) && handsOf(id) === 1 && !SK[id].evo && !SK[id].dun && !/^x_/.test(id)); if (a) { w.push(a); h = 1; } }
   if (h === 1) { const o = fill === 'w' ? P.find(id => SK[id] && isWpn(id) && !isShield(id) && handsOf(id) === 1 && !w.includes(id) && !SK[id].evo && !SK[id].dun && !/^x_/.test(id)) : null, sh = xcShield(race); if (o) w.push(o); else if (SK[sh]) w.push(sh); }
   return w; }
+/* 17/12 : à bas niveau, les stats sont de petits entiers : Agilité ×1,35 ne fait gagner qu'1 point (≈ +2,5 % d'esquive) au niv. 15, contre ≈ +20 % au niv. 75. Le style Esquive reçoit donc une esquive propre (dg) pleine jusqu'au niv. L0, nulle à partir de L1 (champ __xd, lu seulement par la mêlée d'expédition) */
+const XDG = { L0:20, L1:60 };
 const XSTYC = {};
 function xcStyles(k, race){ race = race || 'humain'; k = xcK(k); const ck = k + '|' + race; if (XSTYC[ck]) return XSTYC[ck]; const L = XSTY[k] || [];
   const R = race === 'humain' ? L : L.filter(S => S.rk && XCRK[race] && XCRK[race][S.rk]).map(S => { const kit = XCRK[race][S.rk], nw = kit.filter(id => SK[id] && !isWpn(id) && !isShield(id)); return Object.assign({}, S, { n:S.nr || S.n, w:xcRaceW(kit, race, S.fill), key:nw[0] || S.key, d:S.d }); });
@@ -550,6 +552,7 @@ const RACEPL = { humain:'humains', robot:'robots', squelette:'squelettes', orc:'
 function xcApply(c, x){ const k = xcK(x), C = XCLS[k], S = C && xcSt(x, raceOf(c)); if (!C || !S) return c; c.__xc = k + ':' + S.id;
   for (const q in S.st) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*S.st[q]));
   for (const id of S.w) if (SK[id] && !c.sk.includes(id)) c.sk.push(id); // les armes du style seulement (17/12 : plus de carte offerte)
+  if (S.dg) c.__xd = +(S.dg*Math.min(1, Math.max(0, (XDG.L1 - (c.lvl || 1))/(XDG.L1 - XDG.L0)))).toFixed(3); /* style Esquive : esquive de style aux bas niveaux, qui s'efface quand l'Agilité (×1,35) suffit (voir XDG) */
   c.wp = {}; return c; }
 const xcCS = c => { const x = c && c.__xc; return x ? [XCLS[xcK(x)], xcSt(x, raceOf(c))] : [null, null]; };
 // carte clé du style, proposée (pas offerte) dans la 1re récompense de départ

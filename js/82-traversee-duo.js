@@ -15,7 +15,8 @@ const twName = (p, R) => p === R.me ? 'Toi' : R.pn;
 /* ---------- monstres ---------- */
 function twMob(tag, race, L, nc, nm){ return expSeed(tag, '', () => { const sx = Math.random() < 0.4 ? 'f' : 'm', f0 = newFighter(nm, sx, undefined, race), b = expBlank(nm, Object.assign({}, f0.look, { race }), L, 1), th = EXPTH[Math.floor(Math.random()*EXPTH.length)];
   b.__th = th.k; b.__fo = 1; for (let t = 0; t < nc; t++) { const of = expOffs(b); if (!of.length) break; expAp(b, expThPick(b, of, th)); } b.hp = Math.max(1, Math.round(b.hp*Math.max(TWM.hlo, Math.min(TWM.hhi, TWM.h0 + TWM.hk*L)))); return b; }); }
-function twFoes(R, t, r, c, ph){ const d = R.d, L = R.L, base = L*TRV.lv[d]*Math.max(TWM.klo, Math.min(TWM.khi, TWM.k0 + TWM.kk*L)), nc = trvNc(d, Math.min(r, TRV.rows - 1), t === 'b' ? 'b' : t === 'x' ? 'x' : 'f'), races = TWBIO[d % 3], tg = R.sd + ':tm' + d + ':' + r + ':' + c, Rn = seeded(hash(tg));
+function twFoes(R, t, r, c, ph){ const rk = trvRkC(R.rk), F = twFoes0(R, t, r, c, ph, trvMods(rk)); F.forEach((m, j) => trvFoeK(m, rk, t === 'b' && !j)); return F; }
+function twFoes0(R, t, r, c, ph, M){ const d = R.d, L = R.L, base = L*TRV.lv[d]*Math.max(TWM.klo, Math.min(TWM.khi, TWM.k0 + TWM.kk*L)), nc = trvNc(d, Math.min(r, TRV.rows - 1), t === 'b' ? 'b' : t === 'x' ? 'x' : 'f') + M.nc + (t === 'b' ? M.bnc : 0), races = TWBIO[d % 3], tg = R.sd + ':tm' + d + ':' + r + ':' + c + (R.rk > 1 ? ':k' + R.rk : ''), Rn = seeded(hash(tg));
   const nmOf = (race, k) => { const N = TWMON[race]; return N[(Math.floor(Rn()*N.length) + k) % N.length]; }, rc = () => races[Math.floor(Rn()*races.length)];
   if (t === 'f') { const n = 2 + Math.floor(Rn()*Math.min(3, d + 2)), rr = rc(); return Array.from({ length:n }, (_, j) => twMob(tg + ':' + j, j && Rn() < 0.35 ? rc() : rr, Math.max(1, Math.round(base*TWM.f[n])), Math.max(0, nc + TWM.fc[n]), nmOf(rr, j))).map(m => { m.hp = Math.max(1, Math.round(m.hp*TWM.fh[n])); return m; }); }
   if (t === 'x') { const race = rc(), P = TWPOW[Math.floor(Rn()*TWPOW.length)], b = twMob(tg + ':x', race, Math.max(1, Math.round(base*TWM.x)), nc + TWM.xc, ''); b.name = `${P[1]} ${nmOf(race, 0)} ${P[2].toLowerCase()}`; if (!b.sk.includes(P[0])) b.sk.push(P[0]); b.hp = Math.round(b.hp*Math.max(1.3, TWM.xh - TWM.xhk*L)); b.__pow = P; return [b]; }
@@ -25,10 +26,11 @@ function twFoes(R, t, r, c, ph){ const d = R.d, L = R.L, base = L*TRV.lv[d]*Math
 /* ---------- état de la partie (rejoué depuis la graine et le journal) ---------- */
 function twInit(W, opt = {}){ const S = [W.A, W.B].map(cleanFoe), P = S.map((x, p) => ({ c:expSeed(W.sd, ':twc' + p, () => expBlank(x.name, x.look, x.lvl)), hp:0, ec:0, rel:[] }));
   P.forEach(x => { x.hp = trvMax(x); });
-  return { W, sd:W.sd, me:W.me, pn:W.pn, P, L:Math.round((S[0].lvl + S[1].lvl)/2), d:0, r:-1, col:-1, path:[], map:trvMap(W.sd, 0), lv:TWD.lives, won:0, el:0, i:0, hl:!!opt.hl, end:null, ho:{}, hs:{}, wait:null, seen:Date.now(), note:'' }; }
+  const rk = trvRkC(W.rk);
+  return { W, sd:W.sd, me:W.me, pn:W.pn, P, rk, lvM:trvLives(rk), L:Math.round((S[0].lvl + S[1].lvl)/2), d:0, r:-1, col:-1, path:[], map:trvMap(W.sd, 0, rk), lv:trvLives(rk), won:0, el:0, i:0, hl:!!opt.hl, end:null, ho:{}, hs:{}, wait:null, seen:Date.now(), note:'' }; }
 const twHas = (x, k) => x.rel.includes(k);
-const twHash = R => hash(JSON.stringify([R.d, R.r, R.col, R.lv, R.P.map(x => [Math.round(x.hp), x.ec, x.rel.length, x.c.sk.length])]));
-const twView = R => ({ sd:R.sd, d:R.d, r:R.r, col:R.col, path:R.path, map:R.map, c:R.P[R.me].c, pin:'👥' });
+const twHash = R => hash(JSON.stringify([R.rk, R.d, R.r, R.col, R.lv, R.P.map(x => [Math.round(x.hp), x.ec, x.rel.length, x.c.sk.length])]));
+const twView = R => ({ sd:R.sd, rk:R.rk, d:R.d, r:R.r, col:R.col, path:R.path, map:R.map, c:R.P[R.me].c, pin:'👥' });
 /* ---------- choix : moi (écran), le compagnon (message), ou le compagnon simulé ---------- */
 function twBot(R, p, kind, data, i){ return expSeed(R.sd, ':twb' + i + ':' + p, () => { const x = R.P[p], rnd = () => Math.random(), mx = trvMax(x);
   if (kind === 'card') { const L = data.O[p] || []; if (!L.length) return -1; const j = Math.floor(rnd()*L.length); return xPetFull(x.c, L[j]) ? j + 100 : j; }
@@ -36,7 +38,7 @@ function twBot(R, p, kind, data, i){ return expSeed(R.sd, ':twb' + i + ':' + p, 
   if (kind === 'cell') return data[Math.floor(rnd()*data.length)];
   if (kind === 'event') return Math.floor(rnd()*2);
   if (kind === 'camp') return x.hp < mx*0.6 ? 0 : 1;
-  if (kind === 'shop') { const cart = []; let ec = x.ec; if (x.hp < mx*0.6 && ec >= TRVP.heal) { cart.push('h'); ec -= TRVP.heal; } (data.O[p] || []).forEach((o, j) => { const pr = TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))]; if (ec >= pr && rnd() < 0.5 && !xPetFull(x.c, o)) { cart.push('c' + j); ec -= pr; } }); return cart; }
+  if (kind === 'shop') { const cart = []; let ec = x.ec; const pH = trvPrice(R.rk, TRVP.heal); if (x.hp < mx*0.6 && ec >= pH) { cart.push('h'); ec -= pH; } (data.O[p] || []).forEach((o, j) => { const pr = trvPrice(R.rk, TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))]); if (ec >= pr && rnd() < 0.5 && !xPetFull(x.c, o)) { cart.push('c' + j); ec -= pr; } }); return cart; }
   return 0; }); }
 function twSet(R, i, p, v){ const L = R.W.log[i] || (R.W.log[i] = [null, null]); if (L[p] == null) { L[p] = v; if (!R.hl) save(); } return L[p]; }
 async function twStep(R, who, kind, data, ui, wui){ // who : 'b' (les deux), ou 0 / 1 (un seul joueur choisit)
@@ -71,7 +73,7 @@ const twClean = v => typeof v === 'number' && isFinite(v) ? Math.round(v) : type
 /* ---------- écrans ---------- */
 function twHead(R){ const D = TRVD[R.d], row = p => { const x = R.P[p], mx = trvMax(x), q = Math.max(0, Math.min(1, x.hp/mx));
   return `<div class="twp${p === R.me ? ' me' : ''}"><span class="twn"><b>${esc(x.c.name)}</b><small>${p === R.me ? 'toi' : esc(R.pn)}${R.W.bot && p !== R.me ? ' 🤖' : ''}</small></span><span class="trvhp" title="Points de vie"><i style="width:${Math.round(q*100)}%;background:${q > 0.5 ? 'var(--ok)' : q > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(x.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${x.ec}</span>${x.rel.length ? `<span class="twrl">${x.rel.map(k => `<button type="button" class="trvri sm" data-trr="${k}" aria-label="${esc(TRVR[k].n)}">${TRVR[k].ic}</button>`).join('')}</span>` : ''}</div>`; };
-  return `<div class="trvh twh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${R.d + 1}/${TRV.days} · ${D.n}</b><small><span class="twlv" title="Vies du duo">${'💗'.repeat(R.lv)}<span class="dim">${'🤍'.repeat(Math.max(0, TWD.lives - R.lv))}</span></span> · avec ${esc(R.pn)}</small></span></div>${row(R.me)}${row(1 - R.me)}<p class="trvtip small" hidden></p></div>`; }
+  return `<div class="trvh twh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${R.d + 1}/${TRV.days} · ${D.n}</b><small><span class="twlv" title="Vies du duo">${'💗'.repeat(R.lv)}<span class="dim">${'🤍'.repeat(Math.max(0, R.lvM - R.lv))}</span></span> · avec ${esc(R.pn)}</small></span>${trvRkPill(R.rk)}</div>${row(R.me)}${row(1 - R.me)}<div class="trvtip small" hidden></div></div>`; }
 const twChooser = R => (R.r + 1 + R.d) % 2; // la route : un étage sur deux, chacun son tour (le premier étage du jour 1 : celui qui a invité)
 function twMapUi(R, mine){ return new Promise(res => { const ch = twChooser(R);
   openOv(`<div class="trvw"><h2 id="ovt" class="trvtt">👥 La Traversée à deux</h2>${twHead(R)}<p class="twturn ${mine ? 'me' : ''}">${mine ? '🧭 <b>À toi</b> de choisir la route' : `⏳ <b>${esc(R.pn)}</b> choisit la route…`}</p><div class="trvsc">${trvMapHtml(twView(R))}</div>${trvLegend()}
@@ -112,15 +114,15 @@ async function twNode(R, t, r, c){
     if (!win) { const mk = R.P.find(x => twHas(x, 'masque')); if (mk) mk.rel = mk.rel.filter(k => k !== 'masque'); else R.lv--; R.P.forEach(x => { x.hp = Math.max(1, Math.round(trvMax(x)*TRV.lose)); });
       if (r < TRV.rows) { R.path.pop(); const p = R.path.at(-1); R.r = p ? p[0] : -1; R.col = p ? p[1] : -1; } if (R.lv <= 0) { R.end = 'dead'; return; }
       await twInfo(R, '💔 Défaite', `<p>Votre duo est tombé. ${mk ? '🎭 Le Masque du revenant se brise : aucune vie perdue.' : `💗 Une vie perdue : <b>${R.lv}</b> restante${R.lv > 1 ? 's' : ''}.`} Vous repartez à ${Math.round(TRV.lose*100)} % de vos PV.</p>`, 'Voir la carte'); return; }
-    R.won++; if (t === 'x') R.el++; R.P.forEach(x => { const mx = trvMax(x); if (x.hp <= 0) x.hp = Math.round(mx*0.15); if (twHas(x, 'gourde')) x.hp = Math.min(mx, x.hp + Math.round(mx*0.08)); const g = t === 'b' ? TRV.ecb : expSeed(R.sd, ':twe' + R.i, () => ri(...(t === 'x' ? TRV.ecx : TRV.ec))); x.ec += Math.round(g*(twHas(x, 'bourse') ? 1.4 : 1)); });
+    R.won++; if (t === 'x') R.el++; R.P.forEach(x => { const mx = trvMax(x); if (x.hp <= 0) x.hp = Math.round(mx*0.15); if (twHas(x, 'gourde')) x.hp = Math.min(mx, x.hp + Math.round(mx*0.08)); const g = t === 'b' ? TRV.ecb : expSeed(R.sd, ':twe' + R.i, () => ri(...(t === 'x' ? TRV.ecx : TRV.ec))); x.ec += Math.round(g*(twHas(x, 'bourse') ? 1.4 : 1)*trvMods(R.rk).ec); });
     const ttl = t === 'b' ? '👑 Gardien vaincu !' : t === 'x' ? '💀 Élite vaincue !' : '⚔️ Victoire !';
     if (t !== 'f') await twRels(R, t === 'b' ? 3 : 1, ttl);
     await twCards(R, ttl, 'Choisis une carte pour <b>' + esc(R.P[R.me].c.name) + '</b>, ou passe.');
-    if (t === 'b') { if (R.d >= TRV.days - 1) { R.end = 'win'; return; } R.P.forEach(x => { const mx = trvMax(x); x.hp = Math.min(mx, Math.round(x.hp + (mx - x.hp)*TRV.boss)); }); R.d++; R.r = -1; R.col = -1; R.path = []; R.map = trvMap(R.sd, R.d);
-      await twInfo(R, `🌙 Fin du jour ${R.d}`, `<p>Le duo soigne ses plaies au camp (+${Math.round(TRV.boss*100)} % des PV manquants). En route vers ${TRVD[R.d].ic} <b>${TRVD[R.d].n}</b>.</p>`, 'Voir la carte'); }
+    if (t === 'b') { if (R.d >= TRV.days - 1) { R.end = 'win'; return; } const hk = trvMods(R.rk).heal; R.P.forEach(x => { const mx = trvMax(x); x.hp = Math.min(mx, Math.round(x.hp + (mx - x.hp)*TRV.boss*hk)); }); R.d++; R.r = -1; R.col = -1; R.path = []; R.map = trvMap(R.sd, R.d, R.rk);
+      await twInfo(R, `🌙 Fin du jour ${R.d}`, `<p>Le duo soigne ses plaies au camp (+${Math.round(TRV.boss*hk*100)} % des PV manquants). En route vers ${TRVD[R.d].ic} <b>${TRVD[R.d].n}</b>.</p>`, 'Voir la carte'); }
     return; }
   if (t === 't') return twRels(R, 1, '🎁 Coffre');
-  if (t === 'c') { const mx = p => trvMax(R.P[p]), h = p => Math.round(mx(p)*(twHas(R.P[p], 'braise') ? 0.55 : TRV.rest)), me = R.me;
+  if (t === 'c') { const mx = p => trvMax(R.P[p]), h = p => Math.round(mx(p)*(twHas(R.P[p], 'braise') ? 0.55 : TRV.rest)*trvMods(R.rk).heal), me = R.me;
     const v = await twStep(R, 'b', 'camp', 0, () => new Promise(res => { openOv(`<div class="trvw"><h2 id="ovt">🔥 Bivouac</h2>${twHead(R)}<p class="small dim">Une seule action chacun avant de repartir.</p><div class="trvch"><button type="button" class="trvop" id="trvrest"><span aria-hidden="true">😴</span><b>Se reposer</b><small>❤️ +${Math.min(h(me), mx(me) - Math.round(R.P[me].hp))} PV</small></button><button type="button" class="trvop" id="trvtrain"><span aria-hidden="true">🏋️</span><b>S’entraîner</b><small>🃏 Une carte parmi ${twHas(R.P[me], 'carte') ? 4 : 3}</small></button></div></div>`, { esc:() => {} });
       ovc.querySelector('#trvrest').addEventListener('click', () => res(0)); ovc.querySelector('#trvtrain').addEventListener('click', () => res(1)); ovc.querySelector('#trvrest').focus(); }), () => twInfo2(R, '🔥 Bivouac'));
     [0, 1].forEach(p => { if (!v[p]) R.P[p].hp = Math.min(mx(p), R.P[p].hp + h(p)); }); const tr = [0, 1].filter(p => v[p] === 1);
@@ -137,23 +139,24 @@ async function twNode(R, t, r, c){
     if (cardP.length) await twCards(R, `${E.ic} ${esc(E.n)}`, 'Choisis une carte pour <b>' + esc(R.P[R.me].c.name) + '</b>.', cardP); return; }
   if (t === 's') { const i0 = R.i, O = [0, 1].map(p => twOffs(R, p, i0).slice(0, 3)), RL = [0, 1].map(p => expSeed(R.sd, ':twr' + i0 + ':' + p, () => trvRelPick(R.P[p], 1)));
     const v = await twStep(R, 'b', 'shop', { O }, () => twShopUi(R, O[R.me], RL[R.me]), () => twInfo2(R, '🛒 Échoppe'));
-    [0, 1].forEach(p => { const x = R.P[p], cart = Array.isArray(v[p]) ? v[p] : []; for (const a of cart) { if (a === 'h') { if (x.ec >= TRVP.heal) { x.ec -= TRVP.heal; x.hp = Math.min(trvMax(x), x.hp + Math.round(trvMax(x)*0.3)); } }
-      else if (a === 'r') { if (RL[p][0] && x.ec >= TRVP.rel) { x.ec -= TRVP.rel; trvApplyRel(x, RL[p][0]); } }
-      else if (/^c\d+$/.test(a)) { const c = +a.slice(1), o = O[p][c % 100]; if (!o) continue; const pr = TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))]; if (x.ec < pr) continue; x.ec -= pr; const rp = c >= 100 ? petsOf(x.c)[Math.floor(c/100) - 1] : null; expSeed(R.sd, ':twa' + i0 + ':' + p + a, () => expAp(x.c, o, rp)); x.hp = Math.min(x.hp, trvMax(x)); } } }); return; } }
+    [0, 1].forEach(p => { const x = R.P[p], cart = Array.isArray(v[p]) ? v[p] : []; const pH = trvPrice(R.rk, TRVP.heal), pR = trvPrice(R.rk, TRVP.rel), hP = 0.3*trvMods(R.rk).heal; for (const a of cart) { if (a === 'h') { if (x.ec >= pH) { x.ec -= pH; x.hp = Math.min(trvMax(x), x.hp + Math.round(trvMax(x)*hP)); } }
+      else if (a === 'r') { if (RL[p][0] && x.ec >= pR) { x.ec -= pR; trvApplyRel(x, RL[p][0]); } }
+      else if (/^c\d+$/.test(a)) { const c = +a.slice(1), o = O[p][c % 100]; if (!o) continue; const pr = trvPrice(R.rk, TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))]); if (x.ec < pr) continue; x.ec -= pr; const rp = c >= 100 ? petsOf(x.c)[Math.floor(c/100) - 1] : null; expSeed(R.sd, ':twa' + i0 + ':' + p + a, () => expAp(x.c, o, rp)); x.hp = Math.min(x.hp, trvMax(x)); } } }); return; } }
 function twShopUi(R, offs, rl){ return new Promise(res => { const x = R.P[R.me], cart = []; let ec = x.ec, hp = x.hp; const sold = new Set();
-  const draw = () => { const price = o => TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))], can = p => ec >= p, y = ovEl.scrollTop;
+  const pRel = trvPrice(R.rk, TRVP.rel), pHeal = trvPrice(R.rk, TRVP.heal), hPot = Math.round(30*trvMods(R.rk).heal);
+  const draw = () => { const price = o => trvPrice(R.rk, TRVP.card[Math.max(0, Math.min(4, cardInfo(o).r | 0))]), can = p => ec >= p, y = ovEl.scrollTop;
     openOv(`<div class="trvw"><h2 id="ovt">🛒 Échoppe</h2>${twHead(R)}<p class="small dim">Tes achats, avec tes écus : il te reste <b>🪙 ${ec}</b>. <span class="twpar">${esc(R.pn)} fait les siens en même temps.</span></p><div class="lvx">${offs.map((o, j) => sold.has(j) ? `<p class="trvsold">✔ ${esc(cardInfo(o).n)} : acheté</p>` : `<div class="trvbuy">${cardHtml(x.c, o, j).replace('data-o="', 'data-trb="')}<button type="button" class="trvbb${can(price(o)) ? '' : ' no'}" data-trb="${j}">${can(price(o)) ? 'Acheter' : 'Trop cher'} · 🪙 ${price(o)}</button></div>`).join('')}</div>
-      <div class="trvch">${rl[0] && !sold.has('r') ? `<button type="button" class="trvop" id="trvbr"${can(TRVP.rel) ? '' : ' disabled'}><span aria-hidden="true">${TRVR[rl[0]].ic}</span><b>${esc(TRVR[rl[0]].n)}</b><small>${esc(TRVR[rl[0]].d)}</small><em>🪙 ${TRVP.rel}</em></button>` : ''}${sold.has('h') ? '' : `<button type="button" class="trvop" id="trvbh"${can(TRVP.heal) && hp < trvMax(x) ? '' : ' disabled'}><span aria-hidden="true">🧪</span><b>Potion</b><small>❤️ +30 % PV</small><em>🪙 ${TRVP.heal}</em></button>`}</div>
+      <div class="trvch">${rl[0] && !sold.has('r') ? `<button type="button" class="trvop" id="trvbr"${can(pRel) ? '' : ' disabled'}><span aria-hidden="true">${TRVR[rl[0]].ic}</span><b>${esc(TRVR[rl[0]].n)}</b><small>${esc(TRVR[rl[0]].d)}</small><em>🪙 ${pRel}</em></button>` : ''}${sold.has('h') ? '' : `<button type="button" class="trvop" id="trvbh"${can(pHeal) && hp < trvMax(x) ? '' : ' disabled'}><span aria-hidden="true">🧪</span><b>Potion</b><small>❤️ +${hPot} % PV</small><em>🪙 ${pHeal}</em></button>`}</div>
       <div class="row tsticky"><button type="button" class="go" id="trvok">Partir${cart.length ? ` (${cart.length} achat${cart.length > 1 ? 's' : ''})` : ''}</button></div></div>`, { esc:() => {} }); ovEl.scrollTop = y;
     ovc.querySelectorAll('[data-trb]').forEach(bt => bt.addEventListener('click', async () => { const j = +bt.dataset.trb, o = offs[j], p = price(o); if (!can(p)) { toast(`Il manque ${p - ec} écus.`); return; } let k = j; if (xPetFull(x.c, o)) { const rp = await xPetAsk(x.c, o); if (!rp) return; k = j + 100*(petsOf(x.c).indexOf(rp) + 1); } ec -= p; sold.add(j); cart.push('c' + k); sfx('pick'); draw(); }));
-    { const b = ovc.querySelector('#trvbr'); if (b) b.addEventListener('click', () => { if (!can(TRVP.rel)) return; ec -= TRVP.rel; sold.add('r'); cart.push('r'); sfx('rare'); draw(); }); }
-    { const b = ovc.querySelector('#trvbh'); if (b) b.addEventListener('click', () => { if (!can(TRVP.heal)) return; ec -= TRVP.heal; sold.add('h'); hp = Math.min(trvMax(x), hp + Math.round(trvMax(x)*0.3)); cart.push('h'); sfx('pick'); draw(); }); }
+    { const b = ovc.querySelector('#trvbr'); if (b) b.addEventListener('click', () => { if (!can(pRel)) return; ec -= pRel; sold.add('r'); cart.push('r'); sfx('rare'); draw(); }); }
+    { const b = ovc.querySelector('#trvbh'); if (b) b.addEventListener('click', () => { if (!can(pHeal)) return; ec -= pHeal; sold.add('h'); hp = Math.min(trvMax(x), hp + Math.round(trvMax(x)*hPot/100)); cart.push('h'); sfx('pick'); draw(); }); }
     ovc.querySelector('#trvok').addEventListener('click', () => res(cart.slice())); };
   draw(); }); }
 /* ---------- la partie ---------- */
 async function twCore(R){
-  await twCards(R, '🧭 Départ', 'Ton double repart de zéro. Carte 1/' + TRV.st0 + '.', null, true);
-  for (let k = 1; k < TRV.st0; k++) await twCards(R, '🧭 Départ', `Carte ${k + 1}/${TRV.st0}.`);
+  const n0 = trvSt0(R.rk); await twCards(R, '🧭 Départ', 'Ton double repart de zéro. Carte 1/' + n0 + '.', null, true);
+  for (let k = 1; k < n0; k++) await twCards(R, '🧭 Départ', `Carte ${k + 1}/${n0}.`);
   while (!R.end) { const ch = twChooser(R), H = TRV.rows, nx = R.r >= H - 1 ? ['b'] : trvNext(R).map(c => (R.r + 1) + ':' + c);
     const v = await twStep(R, ch, 'cell', nx, () => twMapUi(R, true), () => twMapUi(R, false)), s = String(v);
     const cell = nx.includes(s) ? s : nx[0]; if (cell === 'b') { R.note = ''; await twNode(R, 'b', H, -1); continue; }
@@ -166,17 +169,23 @@ async function twRun(W){ if (TWD.cur) return; const R = TWD.cur = twInit(W); let
   if (why === 'quit') return; twEnd(R, why); }
 function twQuit(R){ if (!R || R.end) return; twTell(R, 'tbye', {}); R.end = 'quit'; const w = R.wait; if (w) { clearInterval(w.iv); R.wait = null; } TWD.cur = null; twEnd(R, 'quit'); }
 function twEnd(R, why){ const W = st.tw; if (!W || W !== R.W) return; const b = st.roster.find(x => x && x.name === W.nm), days = why === 'win' ? TRV.days : R.d, L = R.P[R.me].c.lvl || 1;
-  const sh = why === 'desync' || why === 'err' ? 0 : Math.round((2 + L/15)*(R.won + 2*R.el) + 12*days*(1 + L/30)); let gift = null;
+  const rk = trvRkC(R.rk), sh = why === 'desync' || why === 'err' ? 0 : Math.round(((2 + L/15)*(R.won + 2*R.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
   if (b && sh) b.sh = (b.sh || 0) + sh;
-  if (why === 'win' && b && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = Lg < 6 ? 2 : R.lv >= TWD.lives && Lg >= 12 ? 4 : 3, it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée à deux', e); } }
-  st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:W.nm, d:days, w:R.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, p:W.pn }); st.trvH.length = Math.min(st.trvH.length, 20);
+  if (why === 'win') unl = trvRkWin(rk);
+  if (why === 'win' && b && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, R.lv >= R.lvM, rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée à deux', e); } }
+  st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:W.nm, d:days, w:R.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, p:W.pn, rk }); st.trvH.length = Math.min(st.trvH.length, 20);
   st.tw = null; save(); refresh();
   const ttl = why === 'win' ? '🏔️ Traversée réussie, à deux !' : why === 'dead' ? '💀 Fin de la Traversée' : why === 'quit' ? '🏳️ Traversée abandonnée' : why === 'desync' ? '⚠️ Partie interrompue' : '🧭 Traversée terminée';
-  openOv(`<div class="trvw"><h2 id="ovt" class="res ${why === 'win' ? 'win' : 'loss'}">${ttl}</h2><p>👥 Avec <b>${esc(W.pn)}</b> : ${days}/${TRV.days} jour${days > 1 ? 's' : ''} · ${R.won} victoire${R.won > 1 ? 's' : ''}${R.el ? ` dont ${R.el} élite${R.el > 1 ? 's' : ''}` : ''}.</p>${why === 'desync' ? '<p class="small dim">Les deux jeux ont divergé (versions différentes ?) : la partie s’arrête.</p>' : ''}${sh && b ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(b.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Trophée : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> ${gift.__eq ? '(équipé)' : '(au coffre)'}</p>` : ''}<div class="row tsticky"><button type="button" class="go" id="trvok">Continuer</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } } });
+  openOv(`<div class="trvw"><h2 id="ovt" class="res ${why === 'win' ? 'win' : 'loss'}">${ttl}</h2><p>👥 Avec <b>${esc(W.pn)}</b> : ${days}/${TRV.days} jour${days > 1 ? 's' : ''} · ${R.won} victoire${R.won > 1 ? 's' : ''}${R.el ? ` dont ${R.el} élite${R.el > 1 ? 's' : ''}` : ''}.</p>${why === 'desync' ? '<p class="small dim">Les deux jeux ont divergé (versions différentes ?) : la partie s’arrête.</p>' : ''}${sh && b ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(b.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Trophée : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> ${gift.__eq ? '(équipé)' : '(au coffre)'}</p>` : ''}<p class="trkend">${trvRkPill(rk, 1)}${unl ? `<span>${unl}</span>` : ''}</p>${why === 'win' && typeof achHtml === 'function' ? achHtml() : ''}<div class="row tsticky"><button type="button" class="go" id="trvok">Continuer</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } } });
   ovc.querySelector('#trvok').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }); ovc.querySelector('#trvok').focus(); if (why === 'win') sfx('rare'); }
+/* 17/12 : rang de difficulté à deux — appelés par js/80 (invite / accept / go et ami de test) :
+   l'invitant envoie son rang choisi (twRkInv), l'invité répond avec son plus haut rang ouvert (twRkMax),
+   on joue le plus bas des deux (twRkGo), transmis dans « go » puis twStart({ rk }). */
+const twRkInv = () => trvRkSelG(), twRkMax = () => trvRkTop();
+const twRkGo = (...a) => Math.min(...a.map(x => Number.isInteger(x) ? trvRkC(x) : 1));
 /* départ (après le salon d'attente), reprise */
 function twStart(o){ if (st.tw || TWD.cur) return; const b = o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0];
-  st.tw = { v:1, id:o.id, sd:o.sd, me:o.me, other:o.other, pn:o.pName, A:o.A[0], B:o.B[0], log:{}, bot:o.other === LBOT.u ? 1 : 0, nm:b ? b.name : '', t0:Date.now() };
+  st.tw = { v:1, id:o.id, sd:o.sd, me:o.me, other:o.other, pn:o.pName, A:o.A[0], B:o.B[0], log:{}, bot:o.other === LBOT.u ? 1 : 0, nm:b ? b.name : '', t0:Date.now(), rk:trvRkC(o.rk) };
   atkUse('d', 1); save(); twRun(st.tw); }
 function twResume(){ const W = st.tw; if (!W || TWD.cur || busy) return; if (!W.bot && !LIVE.up) { toast('Connexion en direct indisponible : réessaie dans un instant.'); return; } W.rej = 1; twRun(W); }
 /* encart (dans La Traversée) */
@@ -189,7 +198,7 @@ function twBind(root){ const q = s => root.querySelector(s);
   { const b = q('#twinv'); if (b) b.addEventListener('click', () => { if (busy) return; root.classList.remove('wide'); openFriends(() => openHome('donjons')); }); }
   { const b = q('#twbt'); if (b) b.addEventListener('click', () => { if (busy) return; root.classList.remove('wide'); liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, 'trv', () => { closeOv(); try { openHome('donjons'); } catch (_) {} }); }); } }
 /* banc : une partie complète sans écran ni réseau (les deux joueurs choisissent au hasard) */
-async function twSim(A, B, sd){ const W = { id:'sim', sd, me:0, other:'', pn:'Sim', A:snapOf(A), B:snapOf(B), log:{}, bot:1, nm:'' }, R = twInit(W, { hl:true }); let why; try { why = await twCore(R); } catch (e) { why = 'err:' + e.message; } return { why, d:R.d, won:R.won, el:R.el, lv:R.lv, fx:R.fx }; }
+async function twSim(A, B, sd, rk){ const W = { id:'sim', sd, me:0, other:'', pn:'Sim', A:snapOf(A), B:snapOf(B), log:{}, bot:1, nm:'', rk:trvRkC(rk) }, R = twInit(W, { hl:true }); let why; try { why = await twCore(R); } catch (e) { why = 'err:' + e.message; } return { why, d:R.d, won:R.won, el:R.el, lv:R.lv, fx:R.fx }; }
 /* au lancement : une Traversée à deux en cours se propose tout de suite (sans aller la chercher dans les donjons) */
 setTimeout(() => { try { const W = st.tw; if (!W || TWD.cur) return; liveBar(`<span class="lvtx"><span>👥 <b>Traversée à deux</b> en cours</span><small>avec ${esc(W.pn)}${W.bot ? ' (compagnon simulé)' : ' : reprends-la, ton ami te retrouve'}</small></span><span class="lvbx"><button type="button" class="go" id="twra">▶ Reprendre</button><button type="button" id="twrl">Plus tard</button></span>`, el => {
   el.querySelector('#twra').addEventListener('click', () => { liveBarOff(); twResume(); }); el.querySelector('#twrl').addEventListener('click', () => liveBarOff()); }); } catch (e) { console.warn('reprise de Traversée', e); } }, 4500);
@@ -198,7 +207,7 @@ setTimeout(() => { try { const W = st.tw; if (!W || TWD.cur) return; liveBar(`<s
    (Expédition : avec un compagnon simulé ; Traversée : seul). */
 const DSAL = { exp:{ ic:'🧭', n:'Expédition à deux', alone:'Sans ami : un compagnon simulé t’accompagne.', tk:'d', go:'Partir avec un compagnon' }, trv:{ ic:'🗺️', n:'La Traversée', alone:'Sans ami : tu pars seul (1 jour par jour réel).', tk:'s', go:'Partir seul' } };
 function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
-  let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], open = false;
+  let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], open = false, rk = trvRkSelG();
   const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => duoSalon(mode, pk); reopen.ds = 1;
   const live = !!LIVE.up, fr = st.friends || [];
   const draw = () => { openOv(`<div class="lobby dsal"><h2 id="ovt" class="lbh"><span aria-hidden="true">${D.ic}</span> ${D.n}</h2><p class="lbsub small dim">${mode === 'trv' ? 'Seul ou à deux : une carte, des chemins, un gardien par jour.' : 'De zéro, 10 vagues, 1 carte par vague.'}</p>
@@ -209,16 +218,16 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
       <div class="dsfl">${fr.map((p, i) => `<button type="button" class="dsf" data-dsf="${i}"${live ? '' : ' disabled'}><span class="dsfi" aria-hidden="true">${esc(String(p).slice(0, 1).toUpperCase())}</span><b>${esc(p)}</b><span aria-hidden="true">›</span></button>`).join('')}
       <button type="button" class="dsf bot" id="dsbot"><span class="dsfi" aria-hidden="true">🤖</span><b>Ami de test</b><small>simulé</small><span aria-hidden="true">›</span></button></div>
       <button type="button" class="dsmg" id="dsmg">👥 ${fr.length ? 'Gérer mes amis' : 'Ajouter des amis'}</button></div>
-    <p class="small dim dsal1">${D.alone}</p>
+    ${mode === 'trv' ? trvRkPicker(rk, trvRkTop()) : ''}<p class="small dim dsal1">${D.alone}</p>
     <div class="row lbbt"><button type="button" id="dsx">Retour</button><button type="button" class="go" id="dsgo"${atkN(D.tk) ? '' : ' disabled'}>${D.go}</button>${atkPill(D.tk)}</div>${atkN(D.tk) ? '' : `<p class="small dim">${atkNo(D.tk)}</p>`}</div>`, { esc:back });
     const q = s => ovc.querySelector(s); try { portrait(q('.lbcv'), pk, 0.62); } catch (_) {}
-    q('#dsx').addEventListener('click', back);
+    q('#dsx').addEventListener('click', back); if (mode === 'trv') trvRkBind(ovc, r => { rk = r; const y = ovEl.scrollTop; draw(); ovEl.scrollTop = y; const t = ovc.querySelector(`[data-trks="${r}"]`); if (t) t.focus({ preventScroll:true }); });
     q('#dsadd').addEventListener('click', () => { open = !open; draw(); if (open) { const f = ovc.querySelector('.dsf'); if (f) f.focus({ preventScroll:true }); } });
     const ch = q('#dsch'); if (ch) ch.addEventListener('click', () => livePick(mode, 'Qui part ?', `${D.ic} ${D.n}`, b => { pk = b; draw(); }, () => draw(), { pool:P, ic:D.ic, sub:b => 'niv. ' + b.lvl }));
     q('#dsmg').addEventListener('click', () => openFriends(reopen));
     q('#dsbot').addEventListener('click', () => liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, mode, reopen, pk));
     ovc.querySelectorAll('[data-dsf]').forEach(bt => bt.addEventListener('click', async () => { const p = fr[+bt.dataset.dsf]; bt.disabled = true; bt.querySelector('b').textContent = p + ' …';
       let F = null; try { F = await friendFetch(p); } catch (_) {} if (!F || !F.u) { toast(`${p} n’a pas encore d’écurie en ligne.`); bt.disabled = false; bt.querySelector('b').textContent = p; return; } liveInvite(F, mode, reopen, pk); }));
-    q('#dsgo').addEventListener('click', () => { if (mode === 'trv') { if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; } trvStart(pk); } else liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, 'exp', reopen, pk); });
+    q('#dsgo').addEventListener('click', () => { if (mode === 'trv') { if (atkN('s') < TRV.cost) { toast(atkNo('s')); return; } trvStart(pk, rk); } else liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, 'exp', reopen, pk); });
     q('#dsgo').focus({ preventScroll:true }); };
   draw(); }
