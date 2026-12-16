@@ -2229,3 +2229,7 @@ span.trkp{cursor:default}
 .pseudoask .pa-go{min-height:48px;font-size:17px}
 .pseudoask .pa-skip{min-height:44px;background:none;border:0;color:var(--dim,#b9a58c);text-decoration:underline;font:700 14px Nunito,sans-serif;cursor:pointer}
 .pseudoask .pa-note{margin:0;max-width:340px;font-size:12px}
+
+/* 17/12 : prime de gardien de la Traversée (rangs 6+) */
+.trvw .trvbs{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(179,136,255,.45);background:linear-gradient(90deg,rgba(179,136,255,.16),rgba(179,136,255,.04));font-size:13px;line-height:1.35}
+.trvw .trvbs b{color:#d9c2ff}

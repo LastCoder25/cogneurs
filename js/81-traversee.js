@@ -17,12 +17,12 @@ const TRVD = [{ n:'La Lande', ic:'🌾', g:'Gardien de la Lande', bg:'#3a2c17' }
 const TRK = [
   { ic:'🧭', n:'Traversée classique', d:'Les règles de base, sans modificateur.' },
   { ic:'💪', n:'Monstres aguerris', d:'Adversaires : +8 % de PV et de dégâts.', k:{ f:0.08 } },
-  { ic:'🪙', n:'Bourse légère', d:'Écus des combats et des coffres : −25 %.', k:{ ec:0.75 } },
-  { ic:'💀', n:'Terres hostiles', d:'Bien plus d’élites sur la carte.', k:{ xw:14 } },
+  { ic:'🪙', n:'Bourse légère', d:'Écus des combats et des coffres : −25 %. Adversaires +1 %.', k:{ ec:0.75, f:0.01 } },
+  { ic:'💀', n:'Terres hostiles', d:'Bien plus d’élites sur la carte. Adversaires +1 %.', k:{ xw:14, f:0.01 } },
   { ic:'🔥', n:'Feux maigres', d:'Bivouacs, potions et camp du soir soignent un tiers de moins.', k:{ heal:0.67 } },
-  { ic:'🃏', n:'Champions rusés', d:'Élites et gardiens : une carte de plus.', k:{ xnc:1 } },
-  { ic:'🛒', n:'Marchands avides', d:'Échoppe : prix +30 %.', k:{ pr:1.3 } },
-  { ic:'👑', n:'Gardiens redoutés', d:'Gardiens : +20 % de PV et de dégâts.', k:{ bf:0.2 } },
+  { ic:'🛒', n:'Marchands avides', d:'Échoppe : prix +30 %. Adversaires +1 %.', k:{ pr:1.3, f:0.01 } },
+  { ic:'🃏', n:'Champions rusés', d:'Élites : une carte de plus.', k:{ xnc:1 } },
+  { ic:'👑', n:'Gardiens redoutés', d:'Gardiens : +15 % de PV et de dégâts.', k:{ bf:0.15 } },
   { ic:'🦴', n:'Monstres endurcis', d:'Adversaires : encore +8 % de PV et de dégâts.', k:{ f:0.08 } },
   { ic:'💔', n:'Une vie de moins', d:'2 vies au lieu de 3.', k:{ lives:-1 } },
 ];
@@ -41,6 +41,9 @@ function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + 
 /* pièce de fin : épique (rare avant le niv. 6) ; légendaire dès le niv. 12 sans perdre de vie, ou à partir du rang 5 */
 const trvGiftQ = (Lg, noLoss, rk) => Lg < 6 ? 2 : Lg >= 12 && (noLoss || rk >= 5) ? 4 : 3;
 const trvShMul = rk => 1 + TRKR.sh*(trvRkC(rk) - 1);
+/* 17/12 : prime de gardien — rangs 6 à 10 : chaque gardien battu AVANT la victoire finale (jours 1 et 2) verse tout de suite des éclats ✨ (même si la course échoue ensuite) : 6 × (1 + niv./30) × (rang − 5) ; rang 10 niv. 30 : 60 par gardien */
+const TRKR2 = { b:6, from:6 };
+const trvBossSh = (L, rk) => { rk = trvRkC(rk); return rk >= TRKR2.from ? Math.round(TRKR2.b*(1 + (L || 1)/30)*(rk - TRKR2.from + 1)) : 0; };
 /* fin d'une course gagnée (solo ou duo) : rang suivant ouvert, succès ; renvoie le texte de déblocage */
 function trvRkWin(rk){ rk = trvRkC(rk); const top0 = trvRkTop(); st.trvRw = Math.max(st.trvRw || 0, rk); st.trvRk = Math.max(top0, Math.min(TRKN, rk + 1));
   if (st.trvRk > top0) st.trvSel = st.trvRk; try { checkAchX(); } catch (_) {}
@@ -100,7 +103,7 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 }
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
-function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t !== 'f' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0));
+function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0));
   trvFoeK(f, rk, t === 'b'); if (t === 'b') f.name = TRVD[d].g; else if (t === 'x') f.name = 'Élite · ' + f.name; return f; }
 /* ---------- état de la course (st.trv) ---------- */
 const trvMax = T => Math.max(1, maxHp(T.c));
@@ -288,8 +291,9 @@ function trvReward(){ const T = st.trv, ev = T.ev;
 }
 function trvDayEnd(){ const T = st.trv, mx = trvMax(T); T.mx = Math.max(T.mx || 0, T.d + 1);
   if (T.d >= TRV.days - 1) { trvEnd('win'); return; }
+  const pb = trvBossSh(T.c.lvl, T.rk), bb = pb ? trvRoster(T) : null; if (bb) { bb.sh = (bb.sh || 0) + pb; T.shE = (T.shE || 0) + pb; }
   T.hp = Math.min(mx, Math.round(T.hp + (mx - T.hp)*TRV.boss*trvMods(T.rk).heal)); T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d, T.rk); T.dd = today(); save();
-  openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Fin du jour ${T.d}</h2>${trvHead(T)}<p>${esc(T.c.name)} soigne ses plaies au camp (+${Math.round(TRV.boss*trvMods(T.rk).heal*100)} % des PV manquants).</p><p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : 🧭 1 jeton d’aventure au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (🧭 1 jeton d’aventure).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
+  openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Fin du jour ${T.d}</h2>${trvHead(T)}<p>${esc(T.c.name)} soigne ses plaies au camp (+${Math.round(TRV.boss*trvMods(T.rk).heal*100)} % des PV manquants).</p>${pb && bb ? `<p class="trvbs">✨ <b>+${pb}</b> éclats de forge : prime de gardien (rang ${trvRkC(T.rk)}).</p>` : ''}<p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : 🧭 1 jeton d’aventure au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (🧭 1 jeton d’aventure).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
   ovc.querySelector('#trvok').addEventListener('click', () => trvOpen()); ovc.querySelector('#trvok').focus(); T.pay = 0; save(); }
 /* jetons : chaque jour après le premier se paie au premier pas sur la carte */
 const trvPayOk = T => { if (T.d === 0 || T.pay) return true; if (!atkUse('s', TRV.cost)) { toast(atkNo('s')); return false; } T.pay = 1; save(); return true; };
@@ -344,7 +348,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:T.nm, d:days, w:T.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, rk }); st.trvH.length = Math.min(st.trvH.length, 20);
   st.trv = null; save(); refresh();
   const ttl = why === 'win' ? '🏔️ Traversée réussie !' : why === 'dead' ? '💀 Fin de la Traversée' : why === 'quit' ? '🏳️ Traversée abandonnée' : '🧭 Traversée terminée';
-  openOv(`<div class="trvw"><h2 id="ovt" class="res ${why === 'win' ? 'win' : 'loss'}">${ttl}</h2><p>${why === 'gone' ? 'Le cogneur de cette Traversée n’est plus dans ton écurie.' : `<b>${esc(T.c.name)}</b> : ${days}/${TRV.days} jour${days > 1 ? 's' : ''} · ${T.won} victoire${T.won > 1 ? 's' : ''}${T.el ? ` dont ${T.el} élite${T.el > 1 ? 's' : ''}` : ''}.`}</p>${sh && b ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(b.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Trophée : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> ${gift.__eq ? '(équipé)' : '(au coffre)'}</p>` : ''}${why === 'gone' ? '' : `<p class="trkend">${trvRkPill(rk, 1)}${unl ? `<span>${unl}</span>` : ''}</p>`}${why === 'win' && typeof achHtml === 'function' ? achHtml() : ''}<p class="small dim">Record : ${st.trvR}/${TRV.days} jours · rang le plus haut terminé : ${st.trvRw || '—'}.</p><div class="row tsticky"><button type="button" class="go" id="trvok">Continuer</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) {} } });
+  openOv(`<div class="trvw"><h2 id="ovt" class="res ${why === 'win' ? 'win' : 'loss'}">${ttl}</h2><p>${why === 'gone' ? 'Le cogneur de cette Traversée n’est plus dans ton écurie.' : `<b>${esc(T.c.name)}</b> : ${days}/${TRV.days} jour${days > 1 ? 's' : ''} · ${T.won} victoire${T.won > 1 ? 's' : ''}${T.el ? ` dont ${T.el} élite${T.el > 1 ? 's' : ''}` : ''}.`}</p>${sh && b ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(b.name)}${T.shE ? ` <small>(en plus : +${T.shE} de primes de gardien reçues en route)</small>` : ''}.</p>` : T.shE && b ? `<p>✨ <b>+${T.shE}</b> éclats de forge (primes de gardien) pour ${esc(b.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Trophée : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> ${gift.__eq ? '(équipé)' : '(au coffre)'}</p>` : ''}${why === 'gone' ? '' : `<p class="trkend">${trvRkPill(rk, 1)}${unl ? `<span>${unl}</span>` : ''}</p>`}${why === 'win' && typeof achHtml === 'function' ? achHtml() : ''}<p class="small dim">Record : ${st.trvR}/${TRV.days} jours · rang le plus haut terminé : ${st.trvRw || '—'}.</p><div class="row tsticky"><button type="button" class="go" id="trvok">Continuer</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) {} } });
   ovc.querySelector('#trvok').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }); ovc.querySelector('#trvok').focus(); if (why === 'win') sfx('rare'); }
 /* ---------- encart dans l'écran Donjons ---------- */
 function trvHtml(){ const T = st.trv;

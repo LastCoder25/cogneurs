@@ -5,6 +5,7 @@ const { chromium } = require('playwright');
   await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   await pg.goto('file://' + (process.env.REPO || '/home/user/cogneurs') + '/index.html'); await pg.waitForTimeout(1300); await pg.addScriptTag({ path:(process.env.REPO || '/home/user/cogneurs') + '/bench/lib.js' });
   await pg.evaluate(() => { Math.random = seeded(hash('twb')); const b = __B.player(30, 'hasard'); b.name = 'Brakka'; b.rivals = [makeRival(30, 'humain')]; st.roster.push(b); try { closeOv(); } catch (_) {} busy = false; refresh(); baseSpeed = 40; apSkipAll = true; st.trvRk = 3; st.trvSel = 3; DUNOPEN.add('trv'); openHome('donjons'); }); /* rang 3 ouvert et choisi */
+  if (process.env.RK) await pg.evaluate(r => { st.trvRk = st.trvSel = r; }, +process.env.RK); /* RK=7 : rang 7 (prime de gardien) */
   await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector('[data-dk="trv"]').scrollIntoView({ block:'center' })); await pg.screenshot({ path:`${out}/twb_box_${W}.png` });
   await pg.click('#trvgo'); await pg.waitForTimeout(300); await pg.click('#dsadd'); await pg.waitForTimeout(200); await pg.click('#dsbot'); await pg.waitForTimeout(400);
   if (await pg.$('#xcgo')) { await pg.screenshot({ path:`${out}/twb_cls_${W}.png` }); const XC = process.env.XC || (W === 326 ? '-' : 'heal'); await pg.click(`[data-xk="${XC}"]`); await pg.waitForTimeout(150); await pg.click('#xcgo'); } /* classe ou 🎲 Libre avant l'invitation */
@@ -18,6 +19,6 @@ const { chromium } = require('playwright');
    if (s.rel) { await shot('relic'); await pg.click('[data-trp]'); continue; } if (s.card) { await shot(/Départ/.test(s.ttl) ? 'start' : 'card'); await pg.click('[data-tro]'); continue; }
    if (s.ev) { await shot('event'); await pg.click('[data-tre]'); continue; } if (s.camp) { await shot('camp'); await pg.click('#trvtrain'); continue; }
    if (s.shop) { await shot('shop'); await pg.click('[data-trb].trvbb:not(.no)').catch(() => {}); await pg.waitForTimeout(100); await shot('shop2'); await pg.click('#trvok'); continue; } if (s.ok) { await shot('ok_' + s.ttl.replace(/[^a-zA-Zé]/g, '').slice(0, 10)); await pg.click('#trvok'); continue; } }
-  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:(st.trvH || [])[0], rk:[st.trvRk, st.trvRw], tw:!!st.tw, atk:st.atk && st.atk.d }))));
+  console.log(W, JSON.stringify(await pg.evaluate(() => ({ h:(st.trvH || [])[0], rk:[st.trvRk, st.trvRw], sh:st.roster.map(b => b.sh || 0), tw:!!st.tw, atk:st.atk && st.atk.d }))));
   await pg.close(); }
  console.log('erreurs', errs.slice(0, 6)); await br.close(); })();
