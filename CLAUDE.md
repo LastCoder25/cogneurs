@@ -504,3 +504,10 @@ Sur les cartes de récompense, des contours et des inscriptions (pastilles caté
 
 ## À vérifier (16/12, demande du responsable) — Traversée à deux avec des races différentes
 Après les classes/rangs de la Traversée : vérifier qu'en Traversée à deux (carte commune), chaque joueur peut partir avec un cogneur d'une race différente (ex. lui un golem, moi un Esprit/élémentaire) : choix du cogneur libre dans le salon, doubles « depuis zéro » de chaque race (bonus EXRB), classes/styles de chaque race, offres de cartes de la bonne race chez chacun, déterminisme (twHash identique des deux côtés), rendu des deux races sur la carte et en combat. Test 2 clients (t_tw) + ami de test avec une race différente.
+
+## Roadmap « durée de vie des modes » (17/12, analyse ab7a…, rapport dans le scratchpad vie/)
+Constat : éclats d'expédition plats par rapport au niveau (corrigé v1.557 : ×(1 + niv/60) par cogneur ; pièce des gardiens au niveau du cogneur) ; Traversée sans plafond ; Forge = seul puits (≈ 3 300 / 6 600 / 8 200 éclats pour « finir » un cogneur niv. 30/60/90) ; saturation ≈ 24-29 j pour 1 cogneur, ≈ 66-84 j pour 5, 400-500 j pour 30. À FAIRE (décidé le 17/12) :
+- [ ] 2ᵉ puits d'éclats : acheter des jetons 🧭/🤝 à coût croissant, rerolls, cosmétiques (cadres, titres).
+- [ ] Récompenses de maîtrise : lot d'éclats par rang de Traversée, par palier 10/10, par niveau de classe ; bonus passif modeste au niv. 10 de classe.
+- [ ] Rang 11+ de la Traversée et/ou palier « Abîme » d'expédition au-delà du niveau 90 (prestige, éclats croissants).
+- [ ] Rangs 6-10 de la Traversée très durs (≈ 8 % au rang 10) : récompense intermédiaire avant la victoire ; remesurer les rangs 2-9 (interpolés) et les équipes 3v3/5v5 (paliers 8-10 / 2-8 non remesurés).

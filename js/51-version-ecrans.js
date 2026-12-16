@@ -1086,7 +1086,7 @@ function rulesHtml(){
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Aucun bonus de puissance ; le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🤝 1 jeton de duo par joueur · 🧭 1 jeton d’aventure par équipe.</li>
-      <li>🏆 ✨ Éclats à chaque vague, pièce rare si les gardiens tombent.</li>
+      <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare à ton niveau si les gardiens tombent.</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
