@@ -41,9 +41,9 @@ const XSUP = {
   entrave:{ n:'Entrave', ic:'⛓️', r:1, tg:1, b:'malus', fx:'spd', sg:-1, d:'L’adversaire le plus dangereux perd {s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
   fissure:{ n:'Fissure', ic:'🪓', r:1, tg:1, b:'malus', fx:'in', sg:1, who:'hurt', d:'L’adversaire le plus blessé subit +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   // 16/12 : ATTAQUES d'expédition, en zone ou sur une cible : personne n'est à l'abri (elles passent la provocation et le garde du corps)
-  pluie:{ n:'Pluie de flèches', ic:'🏹', r:1, tg:'all', at:'z', el:'feu', d:'Toute l’équipe adverse perd {z} de sa vie maximale, même derrière un tank. Recharge 5 tours.' },
+  pluie:{ n:'Pluie de flèches', ic:'🏹', r:1, wn:'thr', tg:'all', at:'z', el:'feu', d:'Toute l’équipe adverse perd {z} de sa vie maximale, même derrière un tank. Recharge 5 tours.' },
   nova:{ n:'Nova arcanique', ic:'🌠', r:2, tg:'all', at:'z', el:'eclair', sl:1, d:'Toute l’équipe adverse perd {z} de sa vie maximale et perd 15 % de Vitesse pendant 3 tours. Recharge 5 tours.' },
-  traque:{ n:'Tir du traqueur', ic:'🎯', r:1, tg:1, at:'w', el:'feu', d:'L’adversaire le plus blessé, où qu’il soit, perd {u} de sa vie maximale (ni provocation ni garde du corps ne le protègent). Recharge 4 tours.' },
+  traque:{ n:'Tir du traqueur', ic:'🎯', r:1, wn:'thr', tg:1, at:'w', el:'feu', d:'L’adversaire le plus blessé, où qu’il soit, perd {u} de sa vie maximale (ni provocation ni garde du corps ne le protègent). Recharge 4 tours.' },
   neant:{ n:'Trait du néant', ic:'💫', r:2, tg:1, at:'p', el:'eclair', d:'L’adversaire le plus dangereux, où qu’il soit, perd {u} de sa vie maximale. Recharge 4 tours.' },
   // réactions (automatiques, sans prendre ton tour)
   garde:{ n:'Garde du corps', ic:'🫸', r:2, tg:1, d:'La moitié des coups qui visent un allié te visent à sa place, et tu encaisses −20 % de dégâts.' },
@@ -55,7 +55,8 @@ const XSUP = {
 /* heal/grp : soins ; bv : force d'un bonus/malus SUR UNE CIBLE (+40 %) ; sur une équipe de n : bv × (1 + grp·(n − 1)) ÷ n par personne ; bd : durée (tours de la cible) ; bc/bc1 : recharge (équipe / une cible) */
 const XSK = { heal:0.35, hpH:0.55, cdH:2, hpW:0.65, wall:3, cdW:3, cdP:2, pH:0.1, guard:0.5, gW:0.8, link:0.5, mark:0.35, markN:2, elan:0.8, coh:0.07, foc:0.85, grp:0.15, bv:0.55, bd:3, bc:5, bc1:4, cdG:3, gT:0.6, ord:0.5, bb:1.6, hot:0.12, hotT:3, hotH:0.75, cdR:3, cdA:5, tnA:2, tnA_in:-0.2, cdTA:5, tn1:3, tn1_out:-0.15, cdT1:5, tnH:0.35, cara:0.85, caraH:1.15, cohC:3, div:0.08, hf:0.15, hfm:0.35, atk:0.26, cdZ:5, cdU:4 };
 const xsGrp = (b, n) => b*(1 + XSK.grp*(Math.max(1, n || 1) - 1))/Math.max(1, n || 1); // effet de groupe PAR PERSONNE (plus fort sur 1 cible que sur 5)
-const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; const bm = (XSUP[k].b === 'buff' ? XSK.bb : 1)*(XSUP[k].k || 1); return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n)*bm)).replace('{s}', p(XSK.bv*bm)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))).replace('{z}', p(xsGrp(XSK.atk, n))).replace('{u}', p(XSK.atk)); }; // texte adapté au mode (taille d'équipe)
+const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; const bm = (XSUP[k].b === 'buff' ? XSK.bb : 1)*(XSUP[k].k || 1); return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n)*bm)).replace('{s}', p(XSK.bv*bm)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))).replace('{z}', p(xsGrp(XSK.atk, n))).replace('{u}', p(XSK.atk)) + (XSUP[k].wn ? ' Avec une arme à distance seulement (arc, boomerang…).' : ''); }; // texte adapté au mode (taille d'équipe)
+const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] && isWpn(w) && SK[w].thr); // 16/12 : cartes liées à une arme (Pluie de flèches, Tir du traqueur : arme à distance) proposées seulement si le cogneur la porte
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
