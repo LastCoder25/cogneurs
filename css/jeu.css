@@ -2344,3 +2344,5 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 .mkcust:not([open])>summary{display:none}.mkcust:not([open]){margin:0;border:0;background:none}
 .lkd .lkmod{background:var(--gold,#f2b33d);color:#2a1408;border-radius:999px;padding:0 6px;font-size:10px;margin-left:4px}
 .mkopt .lkd[hidden]{display:none}
+.dunf .dlhd{display:block;margin:2px 0 4px;font-size:12px}
+.dlv .dl:not(.lk){cursor:pointer}
