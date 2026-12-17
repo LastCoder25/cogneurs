@@ -230,8 +230,10 @@ const ultRg = (S, x, y, r, c, w, ms) => ring(x, y, r*S, c, w, ms);
 function ultSpot(A, D){
   if (typeof crowd === 'undefined' || !crowd) return () => {};
   const o = crowd.filter(x => x !== A && x !== D && !x.ko), a0 = o.map(x => x.alpha); o.forEach(x => tween(x, { alpha:Math.min(x.alpha, 0.38) }, 180));
-  return () => { o.forEach((x, i) => { if (!x.ko) tween(x, { alpha:a0[i] == null ? 1 : a0[i] }, 260); }); };
+  const back = () => { o.forEach((x, i) => { if (!x.ko) tween(x, { alpha:a0[i] == null ? 1 : a0[i] }, 260); }); ULTBACK = null; };
+  ULTBACK = back; return back;
 }
+let ULTBACK = null; /* rétablit les combattants estompés si une scène d'ultime échoue */
 let ULTSEEN = true;
 function ultOut(e, A, D, col){
   const h = e.h || {}; if (h.r === 'hit') { D.hp = e.hp[1 - e.a]; D.net = false; impact(D, A.dir, h.dmg, true, col); if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); } if (h.heal) healFx(A, h.heal); }
@@ -328,7 +330,7 @@ async function ultPrelude(e, A, D, uid){
 async function ultScene(e, A, D){
   const uid = e.ux; if (!SK[uid]) return false;
   try { if (e.k === 'smash') { await ultSmash(e, A, D, uid); return true; }
-    if (!ULTSEEN && ['melee', 'bolt', 'meteor', 'ice', 'fire', 'potion'].includes(e.k)) { ULTSEEN = true; await ultPrelude(e, A, D, uid); } } catch (err) { console.warn('ultime', err); }
+    if (!ULTSEEN && ['melee', 'bolt', 'meteor', 'ice', 'fire', 'potion'].includes(e.k)) { ULTSEEN = true; await ultPrelude(e, A, D, uid); } } catch (err) { console.warn('ultime', err); if (ULTBACK) ULTBACK(); }
   return false;
 }
 async function play(e){
