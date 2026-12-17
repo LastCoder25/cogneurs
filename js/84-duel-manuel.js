@@ -21,7 +21,7 @@ function manAsk(need, turn){
 const nameOf = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
 async function manDuel(b){
   if (busy || !b) return; closeOv();
-  const foe = makeRival(Math.max(1, b.lvl)); foe.name = LBOT.p;
+  let foe = makeRival(Math.max(1, b.lvl)); foe.name = LBOT.p; try { hint.textContent = 'Boulon se prépare…'; await wait(30); foe = calibrate(b, foe, 0.4); foe.name = LBOT.p; } catch (e) { console.warn('calibrage', e); } // Boulon est calibré sur ton niveau (le moteur te fait jouer « au hasard » : 40 % de victoires pour lui = un vrai défi quand tu choisis bien)
   const sd = 1 + Math.floor(Math.random()*2000000000), ch = []; let shown = 0, turn = 0, result = null;
   busy = true; skipNow = false; quiet = false; document.body.classList.add('fighting'); if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(b, foe);
   hint.textContent = `Duel manuel : ${b.name} contre ${foe.name}`; speed = baseSpeed;
@@ -42,4 +42,12 @@ async function manDuel(b){
   if (result == null) return;
   openOv(`<h2 id="ovt" class="res ${result ? 'win' : 'loss'}">${result ? 'Victoire !' : 'Défaite…'}</h2><p class="small dim">Duel manuel d’essai : ni XP ni jeton. ${ch.length} action${ch.length > 1 ? 's' : ''} choisie${ch.length > 1 ? 's' : ''}.</p><div class="row" style="gap:8px"><button type="button" class="go" id="mdr" data-autofocus>🥊 Rejouer</button><button type="button" id="mdc">Fermer</button></div>`);
   ovc.querySelector('#mdr').addEventListener('click', () => { closeOv(); manDuel(b); }); ovc.querySelector('#mdc').addEventListener('click', closeOv);
+}
+
+function duelsHtml(){ // encart « Duels » à part : bot (Boulon) et amis, sans jeton, sans XP
+  return `<details class="box dunbox" data-dk="duels" style="--ac:#e0674f"${DUNOPEN.has('duels') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🥊</span><span class="dtx"><b>Duels</b><small>Boulon ou un ami · sans jeton ni XP</small></span><span class="chev" aria-hidden="true">›</span></summary>
+    <p class="small dim" style="margin:6px 0">🥊 <b>Duel manuel</b> (essai) : tu choisis chaque action, Boulon se défend (calibré sur toi).</p>
+    <div class="row"><button type="button" class="xstm" id="xmdl">🥊 Duel manuel contre Boulon</button></div>
+    <p class="small dim" style="margin:10px 0 6px">👥 <b>Amis</b> : défis amicaux et duels en direct depuis leur fiche.</p>
+    <div class="row"><button type="button" class="xstm" id="xdfr">👥 Mes amis</button></div></details>`;
 }

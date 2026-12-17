@@ -326,6 +326,7 @@ function bindHome(){
   ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; askSure(bt, `Confirmer : ${x.name} affronte le boss, une seule tentative cette semaine`, () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }); }));
   { const xs = ovc.querySelector('#xsgo'); if (xs) xs.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); duoSalon('exp'); }); }
   { const xb = ovc.querySelector('#xsbot'); if (xb) xb.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); botExp(); }); }
+  { const xf = ovc.querySelector('#xdfr'); if (xf) xf.addEventListener('click', () => { if (typeof openFriends === 'function') openFriends(() => showHome('donjons')); }); }
   { const xm = ovc.querySelector('#xmdl'); if (xm) xm.addEventListener('click', () => { if (busy) return; const b = me(); if (!b) return; ovc.classList.remove('wide'); manDuel(b); }); }
   if (typeof trvBind === 'function') trvBind(ovc);
   ovc.querySelectorAll('[data-xtm]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); expTeam(+bt.dataset.xtm); }));
