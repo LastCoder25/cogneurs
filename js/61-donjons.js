@@ -92,10 +92,26 @@ const dpTag = (dk, x, i, L) => {
   const me = powerShown(x), c = me >= v*1.15 ? 2 : me >= v*0.9 ? 1 : 0;
   return `<span class="est e${c}" title="Puissance du gardien du donjon (la tienne : ${me}). Elle ne dit pas tout : les salles précédentes te fatiguent, et des compétences bien choisies peuvent renverser un combat.">⚡ gardien ${v}<span class="pvs"> · toi ${me}</span></span>`;
 };
+async function dpAsync(dk, b, L){ /* ⚡ du gardien et du cogneur sans bloquer l'écran (tranches de 10 ms) */
+  const key = dpKey(dk, b, L);
+  if (!DPW.has(key) || powerCached(b) == null) {
+    if (typeof toast === 'function') try { toast('⚡ Évaluation du gardien…'); } catch (_) {}
+    const g = (function* () { if (!DPW.has(key)) DPW.set(key, yield* powerG(dunFoes(dk, b, L).at(-1))); if (powerCached(b) == null) yield* powerG(b); })(); let r;
+    do { const t0 = performance.now(); do { r = g.next(); } while (!r.done && performance.now() - t0 < 10); if (!r.done) await new Promise(res => setTimeout(res, 0)); } while (!r.done);
+  }
+  return [DPW.get(key), powerShown(b)];
+}
+let dpG = null; // 17/12 : calcul de ⚡ (gardien du donjon, puis toi) COOPÉRATIF : 2 à 6 s d'un bloc sur un seul calcul = l'écran se figeait à l'ouverture des donjons
 function fillDp(){
-  const el = document.querySelector('.dpq'); if (!el) return; const [k, i, L] = el.dataset.dpk.split(':'), dk = DUN.find(d => d.k === k), x = st.roster[+i];
+  const el = document.querySelector('.dpq'); if (!el) { dpG = null; return; } const [k, i, L] = el.dataset.dpk.split(':'), dk = DUN.find(d => d.k === k), x = st.roster[+i];
   if (!dk || !x) { el.classList.remove('dpq'); return; }
-  dunPowV(dk, x, +L);
+  const key = dpKey(dk, x, +L);
+  if (!DPW.has(key) || powerCached(x) == null) {
+    if (!dpG || dpG.key !== key) { const foe = DPW.has(key) ? null : dunFoes(dk, x, +L).at(-1); dpG = { key, foe, g: (function* () { let v = DPW.get(key); if (foe) v = yield* powerG(foe); if (powerCached(x) == null) yield* powerG(x); return v; })() }; }
+    const t0 = performance.now(); let r; do { r = dpG.g.next(); } while (!r.done && performance.now() - t0 < 10);
+    if (!r.done) { setTimeout(fillDp, 0); return; }
+    DPW.set(key, r.value); dpG = null;
+  }
   el.outerHTML = dpTag(dk, x, +i, +L); setTimeout(fillDp, 20);
 }
 const dunEstTxt = v => `${v.n} · ${v.p >= 0.95 ? '≥ 95' : Math.round(v.p*100)} %`, dunEstCls = v => v.t >= 3 ? 'e2' : v.t === 2 ? 'e1' : 'e0';
@@ -642,6 +658,15 @@ function* pwrRateG(b, L, D = PW_DRAW){
 }
 const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
 const powerCached = b => PWR.get(pwrKey(b));
+/* 17/12 : calcul de puissance EN ARRIÈRE-PLAN (tranches de 10 ms, un cogneur à la fois) : fiche, tuiles, adversaires ne se figent plus 2 à 6 s après un niveau / une carte */
+function pwUi(b){ if (powerCached(b) != null) return powerShown(b); pwBg(b, () => { if (me() === b) document.querySelectorAll('.fbv,.mpv').forEach(e => { e.textContent = powerShown(b); }); }); return b.pwS ? b.pwS.v : '…'; } /* affichage : valeur connue, sinon la dernière + mise à jour en arrière-plan */
+const PWBQ = []; let PWBT = 0, PWBG = null;
+function pwBg(b, cb){ if (powerCached(b) != null) { try { cb(); } catch (_) {} return; } PWBQ.push([b, cb]); if (!PWBT) PWBT = setTimeout(pwBgRun, 0); }
+function pwBgRun(){ PWBT = 0; const t = PWBQ[0]; if (!t) return;
+  if (!PWBG) { if (powerCached(t[0]) != null) { PWBQ.shift(); try { t[1](); } catch (_) {} PWBT = setTimeout(pwBgRun, 0); return; } PWBG = powerG(t[0]); }
+  const t0 = performance.now(); let r; do { r = PWBG.next(); } while (!r.done && performance.now() - t0 < 10);
+  if (r.done) { PWBG = null; PWBQ.shift(); try { t[1](); } catch (_) {} }
+  PWBT = setTimeout(pwBgRun, 0); }
 // Estimateur STABLE (v1.368) : 1) recherche grossière du niveau où il gagne une fois sur deux (7 tirages par rival) ; 2) taux de victoires sur 7 niveaux voisins (mêmes dés, 14 tirages par rival) et DROITE de régression
 // victoires/niveau ; 3) puissance = niveau où la droite vaut 50 %. La pente est lissée sur les 7 niveaux et bornée (courbe plate : un seul combat de plus ou de moins ne fait plus sauter la puissance de 20–40 ⚡).
 // Deux cogneurs presque identiques partagent les mêmes niveaux et les mêmes dés : l'écart de ⚡ reste proportionnel à l'écart de victoires.
@@ -697,8 +722,8 @@ function overRate(b){
 }
 // étiquette de puissance d'un adversaire : sa puissance, l'écart avec la tienne, et une couleur (vert : plus faible de 18 % ou plus, bleu : proche, orange : plus fort de 8 % ou plus)
 const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.18 ? 2 : d >= 0.08 ? 0 : 1; };
-const pwTag = (b, r, i) => { const pm = powerShown(b), pr = powerCached(r); if (pr == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
-function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } power(r); el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
+const pwTag = (b, r, i) => { const pr = powerCached(r); if (pr == null || powerCached(b) == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const pm = powerShown(b); const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
+function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } const need = powerCached(b) == null ? b : powerCached(r) == null ? r : null; if (need) { if (!fillPw.q) { fillPw.q = 1; pwBg(need, () => { fillPw.q = 0; fillPw(); }); } return; } el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
 // ⚡ de chaque cogneur sur sa tuile : valeur déjà connue tout de suite, sinon calcul différé (un cogneur à la fois, sans bloquer l'affichage) ; le tri par puissance se réordonne une fois les calculs finis
@@ -713,9 +738,9 @@ const tpwKick = () => { if (!tpwT) tpwT = setTimeout(tpwRun, 60); };
 function tpwRun(){
   tpwT = 0; const el = document.querySelector('.tpw.q');
   if (!el) { if (homeOpen && homeView === 'ecurie' && st.rsort === 'pow') { const cur0 = [...document.querySelectorAll('.htile[data-play]')].map(x => x.dataset.play).join(), want = [...tilesHtml().matchAll(/data-play="(\d+)"/g)].map(m => m[1]).join(); if (cur0 !== want) { const y = ovEl.scrollTop; showHome('ecurie'); ovEl.scrollTop = y; } } return; }
-  const i = +el.dataset.pw, b = st.roster[i];
-  if (b) { powerShown(b); el.outerHTML = pwTile(b, i); } else el.classList.remove('q');
-  tpwKick();
+  let any = false; for (const e2 of document.querySelectorAll('.tpw.q')) { const i = +e2.dataset.pw, b = st.roster[i]; if (!b) { e2.classList.remove('q'); any = true; continue; }
+    if (powerCached(b) != null) { powerShown(b); e2.outerHTML = pwTile(b, i); any = true; } else if (!b.__pq) { b.__pq = 1; pwBg(b, () => { b.__pq = 0; tpwKick(); }); } }
+  if (any) tpwKick();
 }
 function tilesHtml(){
   const can = canCreate();

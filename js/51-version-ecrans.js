@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.577', b:'17/12 08:33' };
+const APP_VER = { v:'v1.578', b:'17/12 08:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -559,7 +559,7 @@ function renderSide(){
 }
 
 // contrôles de l'encart du héros : « Fiche › » (Arène), ‹ › (Fiche), ⚙ (réglages)
-function renderPwr(){ const el = document.getElementById('pwrb'); if (!el) return; const b = me(); if (!b || busy || tourOn || special) { el.hidden = true; return; } el.innerHTML = `<i aria-hidden="true">⚡</i><small>Puissance</small><b>${powerShown(b)}</b>`; el.hidden = false; }
+function renderPwr(){ const el = document.getElementById('pwrb'); if (!el) return; const b = me(); if (!b || busy || tourOn || special) { el.hidden = true; return; } el.innerHTML = `<i aria-hidden="true">⚡</i><small>Puissance</small><b class="fbv">${pwUi(b)}</b>`; el.hidden = false; }
 function renderHeroCtl(){
   const own = !!me() && !busy && !tourOn && !special && !!st.roster.length;
   const fb = document.getElementById('fbtn'), hn = document.getElementById('hnav');
@@ -594,7 +594,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = powerShown(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
+    ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
@@ -831,7 +831,7 @@ function formDots(b){
 function statusHtml(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `<b class="win">${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée</b>` : b.streak ? `<b class="loss">${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée</b>` : '', rc = raceOf(b);
   const l1 = [b.rc ? `${rcTag(b)} Vie n°${b.rc + 1}` : '', rcXm(b) > 1 ? xpmChip(b) : '', b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : '', troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''].filter(Boolean).join(' · ');
-  return `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b>${powerShown(b)}</b><small>Puissance</small></span></div>
+  return `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b class="fbv">${pwUi(b)}</b><small>Puissance</small></span></div>
     <div class="fbr">${l1 ? `<span class="fbl">${l1}</span>` : ''}<span class="fbs">${n ? `<b class="win">${b.w}</b> V · <b class="loss">${b.l}</b> D · <b>${pct} %</b>` : 'Pas encore de combat'}</span><span class="fbs dim">${rc !== 'humain' ? RACES[rc].i + ' ' + RACES[rc].n + ' · ' : ''}${styleOf(b)}${ser || b.bws ? ' · ' + [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : ''}</span><span class="ffl">${formDots(b)}</span></div>
     ${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
@@ -1069,6 +1069,7 @@ function rulesHtml(){
       <li>🎁 Victoire : <b>1 carte parmi 3</b>, exclusive aux donjons. Rejoue : la carte équipée monte <b>toujours</b> en rareté (ou une autre la remplace).</li>
       <li>💀 Défaite : la clé seulement.</li>
       <li>🌋 <b>Abîme des ultimes</b> : un ultime, plus fort qu’un ultime de base.</li>
+      <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
       <li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>

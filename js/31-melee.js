@@ -119,7 +119,9 @@ function simulateMelee(TA, TB){
   const target0 = a => { if ((a.f.__fo && rnd() < (a.f.__fo === 2 ? XSK.foc2 : XSK.foc)) || (xcnt(a.side, 'ordre') && rnd() < XSK.ord)) { const E = alive(1 - a.side); if (E.length) return E.reduce((p, q) => q.hp/q.max < p.hp/p.max ? q : p); } let E = alive(1 - a.side); if (!E.length) return null; if (!reach(a)) { const fr = E.filter(d => d.lane >= 3); if (fr.length && fr.length < E.length && rnd() < 0.75) E = fr; } const w = E.map(d => 1/(1 + Math.abs(d.lane - a.lane))**2), tot = w.reduce((p, q) => p + q, 0);
     let r = rnd()*tot; for (let j = 0; j < E.length; j++) { r -= w[j]; if (r <= 0) return E[j]; } return E.at(-1); };
   const near = (d, n) => alive(d.side).filter(x => x !== d).sort((p, q) => Math.abs(p.lane - d.lane) - Math.abs(q.lane - d.lane) || rnd() - 0.5).slice(0, n);
+  let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
   const push = e => {
+    if (ULX && e.k !== 'ult') e.ux = ULX;
     stamp(e); flush();
     for (let guard = 0; guard < 6; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
@@ -203,7 +205,7 @@ function simulateMelee(TA, TB){
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ultGo(a, du); a.uc = 0; a.ucl = 1; if (over()) break; if (a.hp <= 0) continue; } }
+    if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ULX = a.ul; ultGo(a, du); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; if (a.hp <= 0) continue; } }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
     if (a.xs.size) { for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
       if (al) {

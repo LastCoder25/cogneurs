@@ -113,7 +113,9 @@ function simulate(A, B){
   const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
     d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
+  let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
   const push = e => {
+    if (ULX && e.k !== 'ult') e.ux = ULX;
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
@@ -222,7 +224,7 @@ function simulate(A, B){
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
+    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
       a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
