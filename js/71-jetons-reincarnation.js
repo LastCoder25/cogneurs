@@ -78,9 +78,11 @@ function apBilan(){
   ovc.querySelector('#apok').addEventListener('click', () => { closeOv(); apBack = null; idle(); refresh(); }); bindAuto(ovc, apBilan);
   const mo = ovc.querySelector('#apmore'); if (mo) mo.addEventListener('click', () => playAll(st.roster.slice()));
 }
+let FSBACK = 0;
+setInterval(() => { try { if (FSBACK && Date.now() - FSBACK > 1500 && !busy && ovEl.hidden && !hubS && !lootAfter && !apRun) { const b = me(); FSBACK = 0; if (b && !b.inFight && !b.pending && tab === 'combat' && !special) { foesOpen = true; renderSide(); } } } catch (e) { FSBACK = 0; } }, 600);
 async function startFight(i){
   if (busy) return;
-  if (foesOpen) { foesOpen = false; document.body.classList.remove('foes'); }
+  if (foesOpen) { FSBACK = Date.now(); foesOpen = false; document.body.classList.remove('foes'); } /* 17/12 : la feuille des adversaires (et sa page) se rouvre à la fin du combat */
   if (refreshDay()) refresh();
   const b = me(); if (!b) return; const foe = b.rivals[i];
   if (!foe || b.fights <= 0 || b.pending) return;
