@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.584', b:'17/12 09:44' };
+const APP_VER = { v:'v1.585', b:'17/12 09:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -579,6 +579,7 @@ function setBarOp(o){ document.body.classList.toggle('barop', o); const g = docu
 function openFiche(){ if (busy || tourOn || special || !me()) return; if (tab !== 'combat') { tab = 'combat'; refresh(); } const f = bodyEl.querySelector('#fichebody'); if (f) f.scrollIntoView({ block:'start' }); }
 function nextFree(b){ return st.roster.findIndex(x => x !== b && (x.fights > 0 || x.pending)); }
 // pastille de risque (affichage seul) : mêmes seuils que l'étiquette ⚡ (vert ≤ −18 %, orange ≥ +8 %) ; jamais « Sûr » si la ligne dit qu'il est plus fort que toi
+const RVP1 = 3, RVPG = {}, rvPg = b => (b.rivals || []).some(r => r.lvl > b.lvl + RVP1) ? (RVPG[b.name] || 0) : 0, rvIn = (b, r) => rvPg(b) ? r.lvl > b.lvl + RVP1 : r.lvl <= b.lvl + RVP1 || !b.rivals.some(x => x.lvl > b.lvl + RVP1); /* 17/12 : liste en deux pages : jusqu'à +3 par défaut, puis « Plus hauts » */
 function foeRisk(b, r){ const pr = powerCached(r); if (pr == null) return null; const t = pwTier(powerShown(b), pr), up = /^plus (rapide|agile|de |résistant)/.test(matchNote(b, r));
   return t === 0 ? ['Risqué', 'rk0'] : t === 2 && !up ? ['Favorable', 'rk2'] : ['Serré', 'rk1']; }
 const RKT = 'Chance de victoire estimée par simulation. Même « Favorable » n’est jamais sûr : environ 1 combat sur 10 se perd quand même.';
@@ -605,7 +606,8 @@ function combatHtml(){
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 9 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
-    ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
+    ${(() => { const pg = rvPg(b), n2 = b.rivals.filter(r => r.lvl > b.lvl + RVP1).length; return n2 ? `<div class="rvpg" role="group" aria-label="Pages d’adversaires"><button type="button" data-rvp="0" aria-pressed="${!pg}">Niveaux ≤ +${RVP1}</button><button type="button" data-rvp="1" aria-pressed="${!!pg}">Plus hauts ▸ <small>${n2}</small></button></div>` : ''; })()}
+    ${b.rivals.map((r,i) => { if (!rvIn(b, r)) return ''; const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
@@ -1044,7 +1046,7 @@ function rulesHtml(){
   const sec = (ic, t, body, sub = '') => `<details class="rsec"><summary><span class="rsi" aria-hidden="true">${ic}</span><span class="rst">${t}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="rsb">${body}</div></details>`;
   const RP = [56, 27, 13, 3, 1], D = dow();
   return `<div class="rq">
-      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. Si tu es très fort, la liste monte plus haut en niveau (jusqu’à +17), avec un adversaire « Risqué » en plus pour tenter ta chance.</span></div>
+      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. La liste s’ouvre sur les niveaux jusqu’à +3 ; « Plus hauts » montre la suite (jusqu’à +17 si tu es très fort), avec un adversaire « Risqué » pour tenter ta chance.</span></div>
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
@@ -1199,6 +1201,7 @@ function rulesHtml(){
 
 function bindSide(R = bodyEl){
   const on = (q, f) => { const el = R.querySelector(q); if (el) el.addEventListener('click', f); };
+  R.querySelectorAll('[data-rvp]').forEach(bt => bt.addEventListener('click', () => { const b = me(); if (!b) return; RVPG[b.name] = +bt.dataset.rvp; refresh(); const f = document.getElementById('foesheet'); if (f) f.scrollTop = 0; }));
   R.querySelectorAll('button[data-f]').forEach(btn => btn.addEventListener('click', ev => { ev.stopPropagation(); if (!btn.disabled) startFight(+btn.dataset.f); }));
   R.querySelectorAll('.rival[data-rv]').forEach(row => {
     const tg = () => { const k = row.querySelector('.rsk'), h = row.querySelector('.ri'); if (!k) return; k.hidden = !k.hidden; row.classList.toggle('open', !k.hidden); h.setAttribute('aria-expanded', String(!k.hidden)); };
