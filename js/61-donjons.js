@@ -726,7 +726,7 @@ const PWBQ = []; let PWBT = 0, PWBG = null;
 function pwBg(b, cb){ if (powerCached(b) != null) { try { cb(); } catch (_) {} return; } PWBQ.push([b, cb]); if (!PWBT) PWBT = setTimeout(pwBgRun, 0); }
 function pwBgRun(){ PWBT = 0; const t = PWBQ[0]; if (!t) return;
   if (!PWBG) { if (powerCached(t[0]) != null) { PWBQ.shift(); try { t[1](); } catch (_) {} PWBT = setTimeout(pwBgRun, 0); return; } PWBG = powerG(t[0]); }
-  const t0 = performance.now(); let r; do { r = PWBG.next(); } while (!r.done && performance.now() - t0 < 10);
+  const t0 = performance.now(); let r; try { do { r = PWBG.next(); } while (!r.done && performance.now() - t0 < 10); } catch (err) { console.warn('puissance', err); r = { done:true }; } /* 17/12 : une erreur de calcul ne doit plus bloquer toute la file (seul le 1er cogneur se chargeait) */
   if (r.done) { PWBG = null; PWBQ.shift(); try { t[1](); } catch (_) {} }
   PWBT = setTimeout(pwBgRun, 0); }
 // Estimateur STABLE (v1.368) : 1) recherche grossière du niveau où il gagne une fois sur deux (7 tirages par rival) ; 2) taux de victoires sur 7 niveaux voisins (mêmes dés, 14 tirages par rival) et DROITE de régression
@@ -805,7 +805,7 @@ function tpwRun(){
   tpwT = 0; const el = document.querySelector('.tpw.q');
   if (!el) { if (homeOpen && homeView === 'ecurie' && st.rsort === 'pow') { const cur0 = [...document.querySelectorAll('.htile[data-play]')].map(x => x.dataset.play).join(), want = [...tilesHtml().matchAll(/data-play="(\d+)"/g)].map(m => m[1]).join(); if (cur0 !== want) { const y = ovEl.scrollTop; showHome('ecurie'); ovEl.scrollTop = y; } } return; }
   let any = false; for (const e2 of document.querySelectorAll('.tpw.q')) { const i = +e2.dataset.pw, b = st.roster[i]; if (!b) { e2.classList.remove('q'); any = true; continue; }
-    if (powerCached(b) != null) { powerShown(b); e2.outerHTML = pwTile(b, i); any = true; } else if (!b.__pq) { b.__pq = 1; pwBg(b, () => { b.__pq = 0; tpwKick(); }); } }
+    if (powerCached(b) != null) { powerShown(b); e2.outerHTML = pwTile(b, i); any = true; } else if (!b.__pq || !PWBQ.some(z => z[0] === b)) { b.__pq = 1; pwBg(b, () => { b.__pq = 0; tpwKick(); }); } }
   if (any) tpwKick();
 }
 function tilesHtml(){

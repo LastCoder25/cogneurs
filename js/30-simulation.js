@@ -66,6 +66,15 @@ function wtBlow(X, a, d, id, w){
   return [r1, r2];
 }
 const frz = (d, a, rx) => { if (d.fimm) return false; if (rx && a) rx(a, d, 'givre'); if (!d.frozen) d.cond = false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi ; sur une cible qui brûle : Choc thermique
+// Duel manuel (prototype) : MANU = { side, ch:[choix], pos, need } ; tuiles d'action du cogneur manuel
+let MANU = null;
+function manTiles(a, d, acts, pool){
+  const T = [{ id:'atk', t:'atk', ok:true }], sk = a.f.sk;
+  for (const s of sk) if (WT[s]) { const cd = (a.tcd && a.tcd[s]) || 0, once = WT[s].once && a.used.has(s), rd = wtReady(a, d, s, pool); T.push({ id:s, t:'wt', ok:!cd && !once && rd, cd, why:once ? 'déjà utilisé' : !rd ? 'arme requise' : '' }); }
+  for (const s of sk) if (ACT.includes(s) && !WT[s]) { const cd = (a.scd && a.scd[s]) || 0, once = ONCE.includes(s) && a.used.has(s), blk = (s === 'chaparde' && !pool.length) || (s === 'filet' && (a.fcd > 0 || d.net > 0)); T.push({ id:s, t:'sp', ok:!cd && !once && !blk && acts.includes(s), cd, why:once ? 'déjà utilisé' : blk ? 'impossible' : '' }); }
+  if (a.ul) T.push({ id:'ult', t:'ult', ok:a.uc >= UCH.full, pc:Math.min(100, Math.round(a.uc/UCH.full*100)), u:a.ul });
+  return T;
+}
 function simulate(A, B){
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
@@ -225,15 +234,22 @@ function simulate(A, B){
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
+    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0 && !(MANU && MANU.side === a.i)) { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
       a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
     }
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
-    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) { a.used.add(move); addCh(a, UCH.spell); }
-    const tm0 = !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
+    let mc = null; // duel manuel : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix)
+    if (MANU && MANU.side === a.i) {
+      const c = MANU.ch[MANU.pos];
+      if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
+      MANU.pos++; mc = c;
+      if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; continue; }
+    }
+    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && SPELL1.includes(mc)) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) { a.used.add(move); addCh(a, UCH.spell); }
+    const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
       if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
@@ -347,6 +363,7 @@ function simulate(A, B){
     a.t += cost*(a.tempo - 1);
     if (!F[0].hp || !F[1].hp) break;
   }
+  if (MANU && MANU.need) return ev;
   const win = F[0].hp / F[0].max >= F[1].hp / F[1].max ? 0 : 1;
   ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1) });
   return ev;

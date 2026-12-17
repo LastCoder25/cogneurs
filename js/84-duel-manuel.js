@@ -1,0 +1,45 @@
+// ---- 17/12 : DUEL MANUEL (prototype) — tu choisis chaque action de ton cogneur (tuiles), l'adversaire (Boulon) est piloté par le moteur. Hors ligne.
+// Principe : le moteur est déterministe (graine fixe) ; à chaque nouveau choix on le REJOUE avec la liste des choix déjà faits (MANU.ch) ; il s'arrête à la prochaine décision (événement « need ») et on n'anime que les nouveaux événements.
+const MDK = { atk:['Arme', '#e8b04a'], wt:['Technique', '#e07a3a'], sp:['Sort', '#6aa8ff'], ult:['Ultime', '#c070ff'] };
+function manPanel(need, turn){
+  document.getElementById('mdp')?.remove();
+  const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Tes actions');
+  const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
+  const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : (ICO[t.id] || '✨');
+  const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? 'Prêt' : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
+  el.innerHTML = `<div class="mdh"><b>Tour ${turn} · à toi !</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
+  document.body.appendChild(el); return el;
+}
+function manAsk(need, turn){
+  return new Promise(res => {
+    const el = manPanel(need, turn);
+    el.querySelectorAll('.mdt').forEach(bt => bt.addEventListener('click', () => { const t = need.tiles[+bt.dataset.i]; if (!t.ok) { toast(t.cd ? `${nameOf(t)} : encore ${t.cd} tour${t.cd > 1 ? 's' : ''} de recharge.` : `${nameOf(t)} : ${t.why || 'pas disponible'}.`); return; } el.remove(); res(t.id); }));
+    el.querySelector('#mdq').addEventListener('click', () => { el.remove(); res(null); });
+    const f = el.querySelector('.mdt:not(.off)'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
+  });
+}
+const nameOf = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
+async function manDuel(b){
+  if (busy || !b) return; closeOv();
+  const foe = makeRival(Math.max(1, b.lvl)); foe.name = LBOT.p;
+  const sd = 1 + Math.floor(Math.random()*2000000000), ch = []; let shown = 0, turn = 0, result = null;
+  busy = true; skipNow = false; quiet = false; document.body.classList.add('fighting'); if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(b, foe);
+  hint.textContent = `Duel manuel : ${b.name} contre ${foe.name}`; speed = baseSpeed;
+  try {
+    await wait(900);
+    for (;;) {
+      const orig = Math.random; Math.random = seeded(sd); MANU = { side:0, ch:ch.slice(), pos:0, need:null }; let evs, need;
+      try { evs = simulate(b, foe); } finally { Math.random = orig; need = MANU.need; MANU = null; }
+      for (let j = shown; j < evs.length; j++) { const e = evs[j]; if (e.k === 'need') break; await play(e); await wait(170); shown = j + 1; }
+      const last = evs[evs.length - 1];
+      if (last.k === 'end') { result = last.win === 0; break; }
+      turn = ch.length + 1;
+      const c = await manAsk(last, turn); if (c == null) break; ch.push(c);
+    }
+  } catch (err) { console.warn('duel manuel', err && err.stack); }
+  finally { MANU = null; document.getElementById('mdp')?.remove(); busy = false; document.body.classList.remove('fighting'); }
+  idle(); refresh();
+  if (result == null) return;
+  openOv(`<h2 id="ovt" class="res ${result ? 'win' : 'loss'}">${result ? 'Victoire !' : 'Défaite…'}</h2><p class="small dim">Duel manuel d’essai : ni XP ni jeton. ${ch.length} action${ch.length > 1 ? 's' : ''} choisie${ch.length > 1 ? 's' : ''}.</p><div class="row" style="gap:8px"><button type="button" class="go" id="mdr" data-autofocus>🥊 Rejouer</button><button type="button" id="mdc">Fermer</button></div>`);
+  ovc.querySelector('#mdr').addEventListener('click', () => { closeOv(); manDuel(b); }); ovc.querySelector('#mdc').addEventListener('click', closeOv);
+}
