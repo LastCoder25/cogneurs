@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.575', b:'17/12 08:12' };
+const APP_VER = { v:'v1.576', b:'17/12 08:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1058,7 +1058,7 @@ function rulesHtml(){
     ${sec('🕳️', 'Donjons', `<ul class="rul2">
       <li>🔑 <b>1 clé par jour</b>, par cogneur et par donjon. ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
-      <li>🎁 Victoire : <b>1 carte parmi 3</b>, exclusive aux donjons. La suivante remplace (ou améliore) la précédente.</li>
+      <li>🎁 Victoire : <b>1 carte parmi 3</b>, exclusive aux donjons. Rejoue : la carte équipée monte <b>toujours</b> en rareté (ou une autre la remplace).</li>
       <li>💀 Défaite : la clé seulement.</li>
       <li>🌋 <b>Abîme des ultimes</b> : un ultime, plus fort qu’un ultime de base.</li>
       </ul>`)}

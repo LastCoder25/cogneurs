@@ -113,6 +113,9 @@ function dunChest(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 3; i++) { let o = dunDraw(b, dk, L, taken); for (let k = 0; k < 6 && o.t === 'st' && offers.some(x => x.t === 'st' && x.s === o.s); k++) o = dunDraw(b, dk, L, taken); /* pas deux cartes de statistique identiques */ if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && cardUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
+  if (rep && !dk.ult && sqOf(b, rep) < 4) { /* 17/12 : rejouer un donjon améliore la carte de donjon équipée : toujours proposé (rareté +1, +2 possible dès le niveau 6 du donjon ; épique dès le niv. 6 du cogneur, légendaire dès le niv. 12) */
+    const lv = b.lvl || 1, ok = q => !((q === 4 && lv < 12) || (q === 3 && lv < 6)), c0 = sqOf(b, rep); let q = Math.min(4, c0 + (L >= 6 && Math.random() < 0.4 ? 2 : 1)); while (q > c0 && !ok(q)) q--;
+    if (q > c0) offers[2] = { t:'sq', id:rep, q, from:c0 }; }
   if (dk.k === 'arme' && hasHands(b) && Math.random() < 0.5) { /* farm ciblé (14/12) : le Donjon des armes peut offrir l'amélioration de rareté d'une arme portée (une rareté au-dessus, deux au niveau 6+ du donjon) */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
     if (w) { let q = Math.min(4, wq(b, w) + (L >= 6 && Math.random() < 0.4 ? 2 : 1)); while (q > wq(b, w) + 1 && ((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6))) q--; if (!((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)) && q > wq(b, w)) offers[0] = { t:'wq', id:w, q, from:wq(b, w) }; } }
