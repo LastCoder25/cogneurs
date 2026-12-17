@@ -275,7 +275,7 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
-const RIV_LV = [-1, 0, 0, 1, 1, 2, 3], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24]; /* 17/12 : 7 adversaires, jusqu’à niveau +3 */
+const RIV_LV = [-1, 0, 0, 1, 1, 2, 3, 4, 5], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24, 0.2, 0.16]; /* 17/12 : 9 adversaires, jusqu’à niveau +5 */
 function quickP(b, r, n){
   const orig = Math.random; let w = 0;
   try { for (let k = 0; k < n; k++) { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } }
