@@ -617,7 +617,7 @@ function toursHtml(){
   const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday(), cupOn0 = (!!E.size || !!E.solo) && unl(E.u);
   let tsel = TOURSEL.i; if (!st.roster[tsel]) tsel = st.roster.findIndex(x => !x.pending && ((okL(x, 'jour') && !tjDone(x)) || (cupOn0 && okL(x, E.id) && !evDone(E, x)))); if (tsel < 0) tsel = Math.min(cur, st.roster.length - 1); if (tsel < 0) tsel = 0;
   const chips = (kind, okF) => `<div class="tchs">${RS.filter(r => r[1] === tsel).map(([x, i]) => { const why = x.pending ? 'récompense en attente' : okF(x); return `<button type="button" class="tch" data-tin="${kind}:${i}" ${why ? `disabled title="${esc(why)}"` : ''}><b>${esc(x.name)}</b><small>${why ? esc(why) : 'niv. ' + x.lvl}</small></button>`; }).join('')}</div>`;
-  let h = '', hm = '', hr = '';
+  let h = '', hm = '', hr = '', hs = '', infoH = '';
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
   const cupTxt = x => { if (E.solo) return enduTxt(x); if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${catOf(x).n} pris par ${rp.name}` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
@@ -627,11 +627,9 @@ function toursHtml(){
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
     const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = wr(RS.filter(r => r[1] === tsel));
-    h += `<div class="tcard solo"><h3>🏆 Tournois individuels <span class="tday">${(() => { const sp = tourSplit(), pd = st.roster.filter(x => x.pending).length; return `${sp.n ? `${sp.n} à jouer${sp.man ? ` · +${sp.man} à lancer à la main` : ''}` : sp.man ? `${sp.man} à lancer à la main` : 'tout est fait'}${pd ? ` · 🎁 ${pd} récompense${pd > 1 ? 's' : ''} à choisir` : ''}`; })()}</span></h3>
-      <p class="trule"><span>Règle du jour</span><b>${R.n}</b></p><div class="tgain" role="note"><span class="tg1"><b>🏆 Du jour</b><i>✨ jusqu’à 3 × niv.</i><i>🥇 +35 % XP</i><i>📦 butin par adversaire</i></span>${cupOn && E.size ? `<span class="tg1"><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b><i>✨ par tour gagné</i><i>🥇 +${E.size >= 32 ? 80 : 60} % XP</i><i>📦 butin par adversaire</i></span>` : ''}<small>✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) : au vainqueur. 🎒 Butin : un tirage par adversaire battu.</small></div>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
-      ${(() => { const q = tourQueueAll();
-        return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}
-      ${rows}</div>`; }
+    infoH = `<div class="tinfo" role="note"><p class="trule"><span>Règle du jour</span><b>${R.n}</b></p><div class="tgn"><span><b>🏆 Du jour</b> ✨ 3×niv. · 🥇 +35 % XP</span>${cupOn && E.size ? `<span><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b> ✨ par tour · 🥇 +${E.size >= 32 ? 80 : 60} % XP</span>` : ''}</div><details class="fdet"><summary>ℹ️ Détails</summary><p class="small dim" style="margin:4px 0">✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) au vainqueur. 📦 Un tirage de butin par adversaire battu.${cupOn ? `<br>${E.i} ${E.n} : ${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}` : ''}</p></details></div>`;
+    hs = `<div class="tcard solo">${(() => { const q = tourQueueAll();
+        return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}${rows}</div>`; }
   { const lk = !unl(E.u), lv = (UNL.find(u => u[1] === E.u) || [0])[0];
     let body;
     if (lk) body = `<p class="small">🔒 Se débloque au niveau ${lv} d’entraîneur.</p>`;
@@ -671,7 +669,7 @@ function toursHtml(){
   const tpick = cogPick('tpk', tsel, x => { const z = RS.find(r => r[0] === x); return x.pending ? false : !((okL(x, 'jour') && !tjDone(x)) || (cupOn0 && okL(x, E.id) && !evDone(E, x))); }, '🏆', 'rien à jouer');
   const panel = (k, body) => `<div class="tpanel" data-tp="${k}" role="tabpanel"${tourTab === k ? '' : ' hidden'}>${body}</div>`;
   return `<div class="ttabs" role="tablist" aria-label="Sections des tournois">${TT.map(([k, ic, n, sub, c]) => `<button type="button" role="tab" class="ttab${tourTab === k ? ' on' : ''}" data-tt="${k}" aria-selected="${tourTab === k}"><span class="tti" aria-hidden="true">${ic}</span><b>${n}</b><small>${sub}</small>${c ? `<i class="ttb" aria-hidden="true">${c}</i>` : ''}</button>`).join('')}</div>
-    ${panel('jour', `${tpick}<div class="tcards">${h}</div>`)}${panel('sem', plan)}${panel('mois', `${tpick}<div class="tcards">${hm}</div>`)}${panel('res', `<div class="tcards">${hr}</div>`)}`;
+    ${panel('jour', `${infoH}${tpick}<div class="tcards tsolo">${hs}</div><div class="tcards">${h}</div>`)}${panel('sem', plan)}${panel('mois', `${tpick}<div class="tcards">${hm}</div>`)}${panel('res', `<div class="tcards">${hr}</div>`)}`;
 }
 let tourTab = 'jour';
 function homeHtml(){
