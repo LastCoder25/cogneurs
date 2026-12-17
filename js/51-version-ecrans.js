@@ -1108,17 +1108,18 @@ function rulesHtml(){
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
-      <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
+      <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
-      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Aucun bonus de puissance ; le 🎲 Libre n’en gagne pas.</li>
+      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
       <li>🎼 <b>Combo de duo</b> : deux cogneurs qui se complètent (2 armes, 2 sorts, 2 meutes…) reçoivent une carte bonus pour toute l’expédition.</li>
       <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare à ton niveau si les gardiens tombent.</li>
+      <li>🌀 <b>Abîme</b> (palier 11, niv. 100) : ✨ ×1,5 par vague ; chaque réussite 10/10 verse une prime qui grandit.</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
@@ -1131,6 +1132,7 @@ function rulesHtml(){
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
       <li>🤝 <b>À deux</b> : vous jouez le plus haut rang ouvert par vous deux.</li>
       <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
+      <li>🏅 <b>Prime de rang</b> : la 1ʳᵉ fois qu’un cogneur finit un rang, ✨ en plus (plus haut = plus d’éclats, selon son niveau).</li>
       <li>🏅 <b>Prime de gardien</b> (rangs 6 à 10) : chaque gardien vaincu verse tout de suite des éclats, même si la course échoue ensuite.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🗺️ 1 jeton de Traversée.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>

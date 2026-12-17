@@ -6,6 +6,10 @@
    Branché par enrobage des fonctions globales (expRun, trvEnd, twEnd, expSoloHtml, repair) et un observateur de la fenêtre (écran de classe, salon) : aucune modification de js/80-82. */
 const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, tr:0.05, n0:150, nk:30, max:10, cap:99999 };
 /* courbe : passer du niv. n au niv. n+1 coûte n0 + nk·(n−1) XP → niv. 10 à 2 430 XP ≈ 30 expéditions (≈ 6,5 vagues, palier moyen) ou ≈ 10 Traversées réussies */
+/* 17/12 : récompenses de maîtrise. (1) éclats ✨ à chaque niveau de classe gagné : XCX.sh × niveau atteint × (1 + niv. du cogneur/60), versés au(x) cogneur(s) qui jouent la classe ; (2) niveau 10 (Maître) : petit bonus de départ XCX.mb (+3 % PV, Force, Magie du double), seulement hors ligne (Traversée solo, expédition d'équipe 3v3/5v5) : en duo/en direct les deux jeux doivent rester identiques (twHash), aucun bonus n'y est appliqué */
+XCX.sh = 10; XCX.mb = 1.03;
+const xcxMasterB = (c, x) => { try { const k = xcxKeyOf(x); if (k && c && xcxOf(k).n >= XCX.max) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*XCX.mb)); c.__xm = 1; } } catch (_) {} return c; };
+const xcxShards = (R, bs, keys) => { const out = []; if (!R.length || !bs) return out; for (const r of R) { if (r.b.n <= r.a.n) continue; let t = 0; bs.forEach((b, i) => { if (!b || xcxKeyOf(keys[i]) !== r.k) return; let s = 0; for (let n = r.a.n + 1; n <= r.b.n; n++) s += Math.ceil(XCX.sh*n*(1 + (b.lvl || 1)/60)); if (s) { b.sh = (b.sh || 0) + s; t += s; } }); if (t) r.sh = t; } if (R.some(r => r.sh)) save(); return R; };
 const xcxNeed = n => XCX.n0 + XCX.nk*(n - 1);
 const xcxKeys = () => (typeof XCLS !== 'undefined' ? Object.keys(XCLS) : []);
 function xcxLv(xp){ xp = Math.max(0, +xp || 0); let n = 1, base = 0; while (n < XCX.max && xp >= base + xcxNeed(n)) { base += xcxNeed(n); n++; }
@@ -47,7 +51,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.classL
 /* bloc de fin (Expédition, Traversée) : une ligne par classe jouée, barre qui se remplit */
 function xcxEndHtml(R){ if (!R.length) return '';
   return `<div class="xcxend"><p class="xcxh small">🎖️ Maîtrise de classe</p>${R.map((r, i) => { const C = XCLS[r.k], up = r.b.n > r.a.n, T = XCXT[xcxTier(r.b.n)], nt = xcxTier(r.b.n) > xcxTier(r.a.n);
-    return `<div class="xcxe${up ? ' up' : ''}" data-xcxe="${i}" style="--xr:${xcxCol(r.k)};--tc:${T.c}"><span class="xcxi" aria-hidden="true">${C.ic}</span><span class="xcxm"><span class="xcxl1"><b>${esc(C.s)}</b><span class="xcxgn">+${r.g} XP</span><span class="xcxlv">niv. ${r.a.n}${up ? ` <i aria-hidden="true">→</i> <b>${r.b.n}</b>` : ''}</span></span><span class="xcxg" role="img" aria-label="${r.b.need ? `${r.b.in} sur ${r.b.need} XP` : 'Maîtrise maximale'}"><i style="width:${Math.round(r.a.p*100)}%"></i></span>${nt ? `<small class="xcxnt">✨ Nouveau titre : <b>${esc(xcxTitle(r.k, r.b.n))}</b></small>` : up ? `<small class="xcxnt">⬆️ Maîtrise ${r.b.n}</small>` : ''}</span></div>`; }).join('')}</div>`; }
+    return `<div class="xcxe${up ? ' up' : ''}" data-xcxe="${i}" style="--xr:${xcxCol(r.k)};--tc:${T.c}"><span class="xcxi" aria-hidden="true">${C.ic}</span><span class="xcxm"><span class="xcxl1"><b>${esc(C.s)}</b><span class="xcxgn">+${r.g} XP</span><span class="xcxlv">niv. ${r.a.n}${up ? ` <i aria-hidden="true">→</i> <b>${r.b.n}</b>` : ''}</span></span><span class="xcxg" role="img" aria-label="${r.b.need ? `${r.b.in} sur ${r.b.need} XP` : 'Maîtrise maximale'}"><i style="width:${Math.round(r.a.p*100)}%"></i></span>${r.sh ? `<small class="xcxnt">✨ +${r.sh} éclats de forge (maîtrise)</small>` : ''}${nt ? `<small class="xcxnt">✨ Nouveau titre : <b>${esc(xcxTitle(r.k, r.b.n))}</b></small>` : up ? `<small class="xcxnt">⬆️ Maîtrise ${r.b.n}</small>` : ''}</span></div>`; }).join('')}</div>`; }
 /* animation : la barre part de l'ancien niveau, se remplit (et repart de zéro à chaque niveau gagné) */
 function xcxAnim(root, R){ R.forEach((r, i) => { const row = root.querySelector(`[data-xcxe="${i}"]`), bar = row && row.querySelector('.xcxg i'); if (!bar) return; const steps = [];
   for (let n = r.a.n; n < r.b.n; n++) steps.push(100, 0); steps.push(Math.round(r.b.p*100)); let j = 0;
@@ -58,12 +62,12 @@ function xcxShow(R){ if (!R.length || typeof ovc === 'undefined') return; const 
 /* Expédition : fin de partie → classes jouées par CE joueur (équipe : toutes ; duo : la sienne) */
 { const _run = expRun; expRun = async function(o){ const t0 = Date.now(), h0 = (st.expH || [])[0]; const r = await _run.apply(this, arguments);
   try { const h = (st.expH || [])[0]; if (o && h && h !== h0 && h.t >= t0 && Array.isArray(o.cls)) { const mine = o.team ? o.cls : o.solo ? [o.cls[0]] : [o.cls[o.me | 0]], K = mine.map(xcxKeyOf).filter(Boolean);
-    if (K.length) xcxShow(xcxGive(K, xcxExpG(h.w | 0, o.xt))); } } catch (e) { console.warn('XP de classe (expédition)', e); } return r; }; }
+    if (K.length) { const R = xcxGive(K, xcxExpG(h.w | 0, o.xt)), bs = o.team ? (o.pks || []).filter(b => st.roster.includes(b)) : [o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]]; xcxShow(xcxShards(R, bs, o.team ? o.cls : mine)); } } } catch (e) { console.warn('XP de classe (expédition)', e); } return r; }; }
 /* Traversée seule : T.xc ; à deux : W.cls[R.me] */
-{ const _end = trvEnd; trvEnd = function(why){ const T = st.trv; const r = _end.apply(this, arguments);
-  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) xcxShow(xcxGive([k], xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk))); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
-{ const _end = twEnd; twEnd = function(R, why){ const W = st.tw; const r = _end.apply(this, arguments);
-  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) xcxShow(xcxGive([k], xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk))); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
+{ const _end = trvEnd; trvEnd = function(why){ const T = st.trv, b0 = T && trvRoster(T); const r = _end.apply(this, arguments);
+  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) xcxShow(xcxShards(xcxGive([k], xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), [b0], [T.xc])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
+{ const _end = twEnd; twEnd = function(R, why){ const W = st.tw, bd = W && st.roster.find(x => x && x.name === W.nm); const r = _end.apply(this, arguments);
+  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) xcxShow(xcxShards(xcxGive([k], xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk)), [bd], [W.cls[R.me | 0]])); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
 /* écran de classe (expClsPick) et salon (duoSalon) : décorés après coup — pastille de niveau + barre sur chaque classe, titre et cadre de rang du cogneur */
 function xcxDeco(){ if (typeof ovc === 'undefined' || !ovc) return;
   ovc.querySelectorAll('.xcrow:not([data-xcx])').forEach(row => { row.dataset.xcx = 1;
