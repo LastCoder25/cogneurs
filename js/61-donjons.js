@@ -135,16 +135,18 @@ function curBox(b, rep){
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
 const dunRepOf = (b, id) => { const c = id && SK[id] && SK[id].dun, cur = c && b.dunC && b.dunC[c]; return dunCanRep(b, cur) ? cur : null; };
+/* 17/12 (retour du responsable) : une amélioration de rareté n'est PAS garantie : elle suit la rareté de la cible au niveau du cogneur, comme un tirage de carte (chance d'avoir au moins 1 carte de cette rareté parmi 3 tirages) ; niv. 12 : épique ≈ 13 %, légendaire ≈ 6 % ; niv. 30 : 26 % et 12 % */
+const rarUpP = (b, q) => { const W = rarW(b.lvl || 1), t = W.reduce((a, v) => a + v, 0), sh = W[Math.max(0, Math.min(4, q))]/t; return 1 - Math.pow(1 - sh, 3); };
 const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)); // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
 function dunChest(b, dk, L){
   if (!dk.grand) return dunChestOld(b, dk, L);
   const taken = new Set(), offers = [], cats = shuf(DUNCAT.slice()), eq = DUNCAT.map(c => b.dunC && b.dunC[c]).filter(id => dunCanRep(b, id));
-  for (let i = 0; i < 3; i++) { const o = dunDrawG(b, L, taken, cats.slice(i % 5).concat(cats.slice(0, i % 5))); if (o.id) taken.add(o.id); if (o.t === 'sk') { const r = dunRepOf(b, o.id); if (r) o.rep = r; } offers.push(o); }
+  for (let i = 0; i < 3; i++) { const o = dunDrawG(b, L, taken, cats.slice(i % 5).concat(cats.slice(0, i % 5))); if (o.id) taken.add(o.id); if (o.t === 'sk') { const r = dunRepOf(b, o.id); if (r) { o.rep = r; o.dunRep = 1; } else o.dunNew = 1; } offers.push(o); }
   const up = eq.filter(id => cardUp(id) && lvOf(b, id) < maxLv(id)); if (up.length && Math.random() < 0.3) offers[1] = { t:'up', id:up[(Math.random()*up.length) | 0], to:0 }, offers[1].to = lvOf(b, offers[1].id) + 1;
   const sqc = eq.filter(id => sqOf(b, id) < 4 && dunQok(b, sqOf(b, id) + 1)); // amélioration de rareté d'une carte de donjon équipée : toujours proposée, +1 seulement
-  if (sqc.length) { const id = sqc[(Math.random()*sqc.length) | 0], c0 = sqOf(b, id); offers[2] = { t:'sq', id, q:c0 + 1, from:c0 }; }
-  if (hasHands(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
-  { const el = dbEligible(b); if (el.length && Math.random() < DBP) { /* renfort : le niveau du cogneur borne la rareté (comme partout), +1 seulement */ const id = el[(Math.random()*el.length) | 0], c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (dunQok(b, q)) offers[1] = { t:'boost', id, q, from:c0 < 0 ? null : c0 }; } }
+  if (sqc.length) { const id = sqc[(Math.random()*sqc.length) | 0], c0 = sqOf(b, id); if (Math.random() < rarUpP(b, c0 + 1)) offers[2] = { t:'sq', id, q:c0 + 1, from:c0 }; }
+  if (hasHands(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
+  { const el = dbEligible(b); if (el.length && Math.random() < DBP) { /* renfort : le niveau du cogneur borne la rareté (comme partout), +1 seulement */ const id = el[(Math.random()*el.length) | 0], c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (dunQok(b, q) && Math.random() < rarUpP(b, q)) offers[1] = { t:'boost', id, q, from:c0 < 0 ? null : c0 }; } }
   if (L >= DUNULV && b.lvl >= DUNLU[0]) { b.dup = (b.dup || 0) + 1; if (Math.random() < DUNPUL || b.dup >= DUNPITY) { const u = dunDraw(b, DUNCATS.find(d => d.ult), L, taken); if (u && (u.t === 'ult' || u.t === 'sk' || u.t === 'up')) { offers[1] = u; b.dup = 0; } } }
   return dunChestUi(b, dk, L, offers, eq);
 }
@@ -160,7 +162,7 @@ function dunChestOld(b, dk, L){
     if (w) { let q = Math.min(4, wq(b, w) + 1); while (q > wq(b, w) + 1 && ((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6))) q--; if (!((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)) && q > wq(b, w)) offers[0] = { t:'wq', id:w, q, from:wq(b, w) }; } }
   if (dk.k === 'arme' && hasHands(b) && offers.every(o => o.t === 'st' || o.t === 'st2')) { /* plus aucun passif d'arme à gagner : plutôt que deux cartes de statistiques, on propose l'amélioration de rareté d'une arme portée */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && !((wq(b, k) + 1 === 4 && (b.lvl || 1) < 12) || (wq(b, k) + 1 === 3 && (b.lvl || 1) < 6))), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
-    if (w) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
+    if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return dunChestUi(b, dk, L, offers, rep ? [rep] : []);
 }
