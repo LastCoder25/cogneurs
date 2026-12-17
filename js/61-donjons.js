@@ -45,7 +45,7 @@ function dunDraw(b, dk, L, taken){
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
-    const pool = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)), t = wr(sh(DUNT[L - 1]));
+    const pool0 = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)); const rec = new Set((b.dcent || []).map(dunFx)), pool1 = pool0.filter(id => !rec.has(dunFx(id))), pool = pool1.length >= 3 ? pool1 : pool0, t = wr(sh(DUNT[L - 1])); /* 17/12 : pas les effets vus dans les derniers coffres (b.dcent) tant qu'il reste du choix */
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -130,15 +130,16 @@ function dunChest(b, dk, L){
   for (let i = 0; i < 3; i++) { let o = dunDraw(b, dk, L, taken); for (let k = 0; k < 6 && o.t === 'st' && offers.some(x => x.t === 'st' && x.s === o.s); k++) o = dunDraw(b, dk, L, taken); /* pas deux cartes de statistique identiques */ if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && cardUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
   if (rep && !dk.ult && sqOf(b, rep) < 4) { /* 17/12 : rejouer un donjon améliore la carte de donjon équipée : toujours proposé (rareté +1, +2 possible dès le niveau 6 du donjon ; épique dès le niv. 6 du cogneur, légendaire dès le niv. 12) */
-    const lv = b.lvl || 1, ok = q => !((q === 4 && lv < 12) || (q === 3 && lv < 6)), c0 = sqOf(b, rep); let q = Math.min(4, c0 + (L >= 6 && Math.random() < 0.4 ? 2 : 1)); while (q > c0 && !ok(q)) q--;
+    const lv = b.lvl || 1, ok = q => !((q === 4 && lv < 12) || (q === 3 && lv < 6)), c0 = sqOf(b, rep); let q = Math.min(4, c0 + 1); /* 17/12 : seulement la rareté juste au-dessus */ while (q > c0 && !ok(q)) q--;
     if (q > c0) offers[2] = { t:'sq', id:rep, q, from:c0 }; }
   if (dk.k === 'arme' && hasHands(b) && Math.random() < 0.5) { /* farm ciblé (14/12) : le Donjon des armes peut offrir l'amélioration de rareté d'une arme portée (une rareté au-dessus, deux au niveau 6+ du donjon) */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
-    if (w) { let q = Math.min(4, wq(b, w) + (L >= 6 && Math.random() < 0.4 ? 2 : 1)); while (q > wq(b, w) + 1 && ((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6))) q--; if (!((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)) && q > wq(b, w)) offers[0] = { t:'wq', id:w, q, from:wq(b, w) }; } }
+    if (w) { let q = Math.min(4, wq(b, w) + 1); while (q > wq(b, w) + 1 && ((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6))) q--; if (!((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)) && q > wq(b, w)) offers[0] = { t:'wq', id:w, q, from:wq(b, w) }; } }
   if (dk.k === 'arme' && hasHands(b) && offers.every(o => o.t === 'st' || o.t === 'st2')) { /* plus aucun passif d'arme à gagner : plutôt que deux cartes de statistiques, on propose l'amélioration de rareté d'une arme portée */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && !((wq(b, k) + 1 === 4 && (b.lvl || 1) < 12) || (wq(b, k) + 1 === 3 && (b.lvl || 1) < 6))), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
     if (w) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
+  b.dcent = (b.dcent || []).concat(offers.filter(o => o.t === 'sk' && o.id).map(o => o.id)).slice(-8);
   return new Promise(res => {
     openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> carte pour <strong>${esc(b.name)}</strong>, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });

@@ -269,7 +269,7 @@ const DUNX = [
   { dk:'bete', kind:'p', id:'d_cerbere',  n:'Cerbère',                w:0.5, col:'#7a5a5a', role:'D', pet:{ hp:70, dmg:11, agi:3, spd:4 }, k:0.9,  t:'bear', cl:'#3a2a2a', big:true, bon:{ hp:10, str:2 }, ico:'🐺', d:'Le gardien des enfers : il encaisse tout et mord comme trois.' },
 ];
 // Cartes de donjon générées : 3 cartes par rareté, par catégorie et par race (les cartes écrites à la main ci-dessus sont celles de l’humain)
-const DUNW = [[40, 34, 30], [18, 14, 11], [8, 5, 3.5], [2.5, 1.6, 1.1], [0.8, 0.5, 0.3]]; // poids : la rareté est lue sur le poids
+const DUNW = [[40, 34, 30, 32], [18, 14, 11, 12], [8, 5, 3.5, 4], [2.5, 1.6, 1.1, 1.2], [0.8, 0.5, 0.3, 0.4]]; // poids : la rareté est lue sur le poids
 const DUNRC = {
   humain:    { ep:['de recrue', 'de vétéran', 'de capitaine', 'de champion', 'de légende'], col:'#c79a63',
     W:[['Glaive', 5, 1, { crit:.05, parry:.05 }], ['Poignard', 2.5, .75, { crit:.08 }], ['Bâton ferré', 3, .9, { parry:.12 }], ['Épieu', 5, 1, { reach:true }], ['Masse', 7, 1.15, { stun:.1 }], ['Cognée', 9, 1.15, { crit:.04 }], ['Martinet', 4, 1, { reach:true, crit:.08, two:true }], ['Chaîne lestée', 6, 1.05, { pierce:true }], ['Harpon', 6, 1, { reach:true, acc:.1 }]],
@@ -296,9 +296,10 @@ const DUNRC = {
     S:[['Nova', 'bolt', 'bolt', { sn:.2 }], ['Prisme', 'ice', 'ice', { fz:1 }], ['Braise', 'fire', 'fire', { bn:1 }], ['Tempête', 'tornado', 'bolt', { sn:.3, pets:[5, 9] }], ['Poison astral', 'bomb', 'tox', { tx:1 }], ['Comète', 'meteor', null, { sn:.3 }]],
     P:{ A:[['Feu follet', 'cat'], ['Loup de foudre', 'wolf']], D:[['Ondine', 'boar'], ['Golem d’eau', 'bear']], S:[['Sylphe', 'deer'], ['Esprit follet', 'cat']] }, ic:{ A:'🕯️', D:'💧', S:'🍃' }, bw:['mag', 'agi', 'spd'], bc:['hp', 'mag', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1, noFist:1 }
 };
+const DUNPX = ['souffle', 'aiguise', 'hargne', 'pyro', 'vampire']; /* 17/12 : un passif de plus par rareté (variété du Donjon des compétences : 12 effets distincts → 17 chez l'humain) ; les anciens ids ne bougent pas */
 const DUNPA = [['pierre', 'acro', 'bouclier'], ['contre', 'premier', 'rage'], ['vampire', 'maitre', 'pyro'], ['premier', 'second', 'sang'], ['phenix', 'brise', 'rage']]; // effets de passif par rareté
-const DUNHN = { pierre:'Peau de granit', acro:'Pas de l’ombre', bouclier:'Rempart des profondeurs', contre:'Riposte de l’arène', poings:'Poigne de fer', rage:'Furie des profondeurs', vampire:'Soif des abysses', maitre:'Lame du maître d’armes', pyro:'Cœur de brasier', premier:'Instinct du chasseur', second:'Souffle des catacombes', sang:'Frénésie sanglante', phenix:'Renaissance des cendres', brise:'Fracasse-garde' }; // 16/12 : passifs de donjon humains = noms EXCLUSIFS (avant : le nom du passif ordinaire, la carte semblait la même)
-const DUNPN = { pierre:['Peau', '🛡️'], acro:['Esquive', '👣'], bouclier:['Garde', '🔰'], contre:['Riposte', '🔁'], poings:['Poigne', '👊'], rage:['Fureur', '😠'], vampire:['Soif', '🩸'], maitre:['Maîtrise', '🎯'], pyro:['Flamme', '🔥'], premier:['Initiative', '⚡'], second:['Résilience', '💚'], sang:['Frénésie', '💢'], phenix:['Renaissance', '🕯️'], brise:['Brise-garde', '🏴'] };
+const DUNHN = { souffle:'Respiration des cachots', aiguise:'Regard du traqueur', hargne:'Hargne des profondeurs', pierre:'Peau de granit', acro:'Pas de l’ombre', bouclier:'Rempart des profondeurs', contre:'Riposte de l’arène', poings:'Poigne de fer', rage:'Furie des profondeurs', vampire:'Soif des abysses', maitre:'Lame du maître d’armes', pyro:'Cœur de brasier', premier:'Instinct du chasseur', second:'Souffle des catacombes', sang:'Frénésie sanglante', phenix:'Renaissance des cendres', brise:'Fracasse-garde' }; // 16/12 : passifs de donjon humains = noms EXCLUSIFS (avant : le nom du passif ordinaire, la carte semblait la même)
+const DUNPN = { souffle:['Souffle', '🌬️'], aiguise:['Œil', '👁️'], hargne:['Hargne', '💪'], pierre:['Peau', '🛡️'], acro:['Esquive', '👣'], bouclier:['Garde', '🔰'], contre:['Riposte', '🔁'], poings:['Poigne', '👊'], rage:['Fureur', '😠'], vampire:['Soif', '🩸'], maitre:['Maîtrise', '🎯'], pyro:['Flamme', '🔥'], premier:['Initiative', '⚡'], second:['Résilience', '💚'], sang:['Frénésie', '💢'], phenix:['Renaissance', '🕯️'], brise:['Brise-garde', '🏴'] };
 const pcs = v => Math.round(v*100) + ' %';
 function dunGen(){
   const have = {}; for (const r of DUNX) { r.dr = r.dr || 'humain'; const k = r.dr + r.dk + (r.w >= 30 ? 0 : r.w >= 10 ? 1 : r.w >= 3 ? 2 : r.w >= 1 ? 3 : 4); have[k] = (have[k] || 0) + 1; }
@@ -316,8 +317,8 @@ function dunGen(){
         r.d = `+${r.dmg} dégâts, ${tempoW(tp)}${ds.length ? ' : ' + ds.join(', ') : ''}.`; r.ico = { '1.3': '🔨' }[tp] || (fl.reach ? '🔱' : fl.pierce ? '🪓' : fl.stun ? '🔨' : fl.crit ? '🗡️' : '⚔️'); out.push(r);
       }
       // passifs
-      for (let i = 0; i < need('comp'); i++) {
-        let al = DUNPA[t][(i + (race === 'humain' ? 1 : 0)) % 3]; if (R.noVamp && al === 'vampire') al = 'acro'; if (R.noFist && (al === 'poings' || al === 'maitre')) al = 'premier';
+      for (let i = 0, n0 = need('comp'); i < n0 + 1; i++) {
+        let al = i < n0 ? DUNPA[t][(i + (race === 'humain' ? 1 : 0)) % 3] : DUNPX[t]; if (R.noVamp && al === 'vampire') al = 'acro'; if (R.noFist && (al === 'poings' || al === 'maitre')) al = 'premier';
         const [nn, ic] = DUNPN[al], r = { dk:'comp', kind:'c', dr:race, id:`g_${race}_c${t}${i}`, n:race === 'humain' ? (DUNHN[al] || SK[al].n) : `${nn} ${ep}`, w:DUNW[t][i], col:'#f2b33d', alias:al, bon:bon(race, R.bc, t, i), ico:ic, d:SK[al].d }; out.push(r);
       }
       // sorts
