@@ -60,7 +60,7 @@ const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 /* 17/12 : JETONS D'ACTIVITÉ PAR COGNEUR (« chaque cogneur a son expérience de vie ») : 🧭 expédition (duo, équipe 3v3/5v5) et 🗺️ Traversée (seul, à deux), 1 chacun, 1 revient toutes les 8 h, 1 de plus achetable à la Forge (b.atk). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
-const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' } };
+const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:3, bf:0, h:8, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
 function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.atk || typeof b.atk !== 'object') b.atk = {}; let o = b.atk[k];
   if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
@@ -135,7 +135,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
-  [1, 'donjons', 'Donjons', 'Six donjons (armes, compétences, sorts, animaux, équipements, ultimes), une clé par jour, par cogneur et par donjon : à la fin, un coffre de 2 cartes.'],
+  [1, 'donjons', 'Donjons', 'Le Grand donjon : 3 clés par cogneur (1 revient toutes les 8 h). À la fin, un coffre de 3 cartes : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement, et parfois un ultime.'],
   [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
@@ -444,6 +444,7 @@ function repair(x){
     for (const k of Object.keys(b.lv)) { const n = Math.round(Number(b.lv[k])); if (!b.sk.includes(k) || !(n > 1)) delete b.lv[k]; else b.lv[k] = Math.min(isWpn(k) ? 10 : 3, n); }
     b.timb = cleanTimb(b.timb, b.sk); b.pevo = cleanPevo(b.pevo, b.sk); b.qevo = cleanQevo(b.qevo, b.sk); for (const fk of ['wx', 'wsl', 'wsx']) if (b[fk]) { const x2 = {}; for (const k of Object.keys(b[fk])) if (b.sk.includes(k) && Number(b[fk][k]) > 0) x2[k] = Math.round(b[fk][k]); if (Object.keys(x2).length) b[fk] = x2; else delete b[fk]; }
     if (b.pfu) { const x2 = {}; if (typeof b.pfu === 'object' && !Array.isArray(b.pfu)) for (const k of Object.keys(b.pfu)) if (b.sk.includes(k) && isPet(k) && Array.isArray(b.pfu[k])) { const fu = b.pfu[k].filter(v => petForms(k) && petForms(k)[v]); if (fu.length) x2[k] = fu; } if (Object.keys(x2).length) b.pfu = x2; else delete b.pfu; }
+    if (b.dboost) { const x4 = {}; if (typeof b.dboost === 'object' && !Array.isArray(b.dboost)) for (const k of Object.keys(b.dboost)) if (b.sk.includes(k) && Number.isFinite(+b.dboost[k]) && b.dboost[k] >= 0 && b.dboost[k] <= 4) x4[k] = Math.round(b.dboost[k]); if (Object.keys(x4).length) b.dboost = x4; else delete b.dboost; }
     if (b.sq) { const x3 = {}; if (typeof b.sq === 'object' && !Array.isArray(b.sq)) for (const k of Object.keys(b.sq)) if (b.sk.includes(k) && SQS.has(k) || b.sk.includes(k) && sEv(k)) if (Number.isFinite(+b.sq[k]) && b.sq[k] >= 0 && b.sq[k] <= 4) x3[k] = Math.round(b.sq[k]); if (Object.keys(x3).length) b.sq = x3; else delete b.sq; }
     if (b.ssrc) { const x4 = {}; if (typeof b.ssrc === 'object' && !Array.isArray(b.ssrc)) for (const k of Object.keys(b.ssrc)) if (b.sk.some(e => SK[e] && SK[e].evo === k && sEv(e)) && Number.isFinite(+b.ssrc[k]) && b.ssrc[k] >= 0 && b.ssrc[k] <= 4) x4[k] = Math.round(b.ssrc[k]); if (Object.keys(x4).length) b.ssrc = x4; else delete b.ssrc; }
     if (b.pq) { const x2 = {}; if (typeof b.pq === 'object' && !Array.isArray(b.pq)) for (const k of Object.keys(b.pq)) if (b.sk.includes(k) && isPet(k) && Number.isFinite(+b.pq[k]) && b.pq[k] >= 0 && b.pq[k] <= 4) x2[k] = Math.round(b.pq[k]); if (Object.keys(x2).length) b.pq = x2; else delete b.pq; }

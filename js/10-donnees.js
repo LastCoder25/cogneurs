@@ -411,6 +411,8 @@ const wReq = e => e && e.l ? Math.max(1, e.l - 2) : 0, // niveau requis = niveau
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
 function wJetBar(r){ return ''; }
 
+// 17/12 renfort de donjon : pastille posée juste à côté de la carte source (arbres d'armes et de familiers, fiche d'une compétence)
+const dbPill = (b, id) => { if (!b || !b.dboost || b.dboost[id] == null) return ''; const q = b.dboost[id], R = RAR[q]; return `<span class="dbr" style="--rc:${R.c}" title="Renfort de donjon (${R.n}) : l’effet de cette carte monte de ${Math.round(DBQ[q]*100)} %"><span class="dbi" aria-hidden="true">⚙️</span><span class="dbt"><b>Renfort</b><small>${R.n} · +${Math.round(DBQ[q]*100)} %</small></span></span>`; };
 function spellSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), RB = RAR[rarOf(root)], bank = wch(b).map((e, i) => ({ e, i }));
   const kids = Object.keys(SK).filter(k => SK[k].evo === root && sEv(k));
@@ -466,7 +468,7 @@ function weaponSource(b, id, back, sel){
   const nodeSq = (k, o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.unl ? ' unl' : ''}${o.full ? ' full' : ''}${o.pick && o.pick === sel ? ' wsel' : ''}"${o.pick ? ` data-wsel="${o.pick}" role="button" tabindex="0"` : ''} style="--lc:${wFlav(k)};--rc:${o.rc}" title="${esc(SK[k].n)}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[k] || '🗡️'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(SK[k].n.replace(' (2)', ''))}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
   const lvl = (ids, par) => `<div class="wtstem" style="--lc:${par ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${ids.length}">${ids.join('')}</div>`;
   const nlv = (L, M, X, N, on) => `<span class="wtl">${L >= M ? 'niv. max' : 'niv. ' + L + '/' + M}</span>${bar(L, M, X, N, on)}`;
-  let tree = `<div class="wtr root">${nodeSq(root, { on:true, rc:R.c, sub:esc(R.n), full:!blkState(b, id, true).nx, lv:blkMini(blkState(b, id, true)) })}</div>`;
+  let tree = `<div class="wtr root">${nodeSq(root, { on:true, rc:R.c, sub:esc(R.n), full:!blkState(b, id, true).nx, lv:blkMini(blkState(b, id, true)) })}${dbPill(b, id)}</div>`;
   let par = root, d = 0;
   while (d < 4) { const ks = kids(par); if (!ks.length) break; const pick = worn[d];
     tree += lvl(ks.map(k => { const U = evuOf(b, k);
@@ -635,7 +637,7 @@ function petTree(b, id, back, sel){
   const node = (o) => `<div class="wtq${o.on ? ' on' : ''}${o.lock ? ' lock' : ''}${o.unl ? ' unl' : ''}${o.full ? ' full' : ''}${o.pick && o.pick === sel ? ' wsel' : ''}"${o.pick ? ` data-ptsel="${o.pick}" role="button" tabindex="0"` : ''} style="--lc:${SK[base].c};--rc:${o.rc}"><div class="wtb"><span class="wti" aria-hidden="true">${ICO[base] || '🐾'}</span>${o.full ? '<span class="wtst">★</span>' : ''}</div><b class="wtn2">${esc(o.n)}</b><span class="wts" style="color:${o.on ? o.rc : 'inherit'}">${o.sub}</span>${o.lv || ''}</div>`;
   const kids = ks.map((k, i) => { const on = pe.f === k, nm = (PFNAME[base] && PFNAME[base][i]) || F[k][0];
     const un = pfUnl(b, id).includes(k); return node({ pick:k, n:nm, on, lock:!on && !un, unl:!on && un, rc:on ? RQ.c : '#8a7a6a', sub:on ? 'active' : un ? '<span style="color:var(--gold)">débloquée</span>' : pe.f ? 'verrouillée' : 'au niv. ' + EVOMIN }); });
-  const tree = `<div class="wtr root">${node({ n:SK[id].n, on:true, rc:RQ.c, sub:esc(q >= 0 ? RQ.n : 'Familier') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : ''), full:blkFull(b, id), lv:blkMini(blkState(b, id, false)) })}</div><div class="wtstem" style="--lc:${pe.f ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${kids.length}">${kids.join('')}</div>`;
+  const tree = `<div class="wtr root">${node({ n:SK[id].n, on:true, rc:RQ.c, sub:esc(q >= 0 ? RQ.n : 'Familier') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : ''), full:blkFull(b, id), lv:blkMini(blkState(b, id, false)) })}${dbPill(b, id)}</div><div class="wtstem" style="--lc:${pe.f ? 'var(--gold)' : '#6b5a4a'}"></div><div class="wtr n${kids.length}">${kids.join('')}</div>`;
   const ro = PETROLE[id], steps = PSTEP.slice(1).map(([k, lv]) => { const got = !!pe[k], nm = k === 'af' ? 'Affinage' : k === 'e' ? 'Élément' : k === 's' ? 'Signature' : 'Apex', d = k === 'af' ? 'Renforce l’effet de la forme (×1,5).' : k === 'e' ? 'Infuse les coups d’un élément.' : k === 's' ? (PSIG[ro] ? PSIG[ro].a[0] + ' ou ' + PSIG[ro].b[0] : '') : (PAPEX[ro] ? PAPEX[ro][0] + ' : ' + PAPEX[ro][1] : '');
     return `<div class="wbk" style="--rc:${got ? RQ.c : '#8a7a6a'};${got ? '' : 'opacity:.7'}"><span class="wbi" aria-hidden="true">${got ? '✅' : '🔒'}</span><div class="wbm"><b>${nm}</b><span class="small dim">${got ? 'obtenu' : 'niveau ' + lv + ' du cogneur'} · ${esc(d)}</span></div></div>`; }).join('');
   let selBox = `<div class="box"><p class="small dim" style="margin:0">Touche une forme pour son effet. 1ʳᵉ forme : carte d’évolution (dès le niv. ${EVOMIN}). Les deux débloquées : change librement, rangs gardés.</p></div>`;
@@ -724,8 +726,8 @@ const PSPD = { k:0.5, s:0 }; /* 16/12 : la vitesse d'un familier suit celle de s
 const PCMP = { on:true, k:0.3, e:0.5 }, petRef = (b, e) => Math.max(1, (3 + atwOf(b, e)*1.2 + petWpn(b))*hitLv(b.lvl || 1)), petCmp = (b, e, raw) => { if (!PCMP.on) return raw; const ref = petRef(b, e); return ref*PCMP.k*Math.pow(Math.max(0, raw)/ref, PCMP.e); };
 function petStats(b, id, L){
   const p = SK[id].pet, e = eff(b), ps = petShare(b, e, id, L), pbH = 1 + bstP(b, 'h'), pb = 1 + bstP(b, 'm'), pm = petMod(b, id), h0 = Math.round(petHp(b, id)*pm.h);
-  const hp = pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h, d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1))*pm.d;
-  const dmg = petCmp(b, e, (d0 + ps.d)*pb);
+  const dbm = dbM(b, id), hp = Math.round((pbH > 1 ? Math.max(h0 + ps.h, Math.round((h0 + ps.h)*pbH)) : h0 + ps.h)*dbm), d0 = p.dmg*(1 + 0.012*((b.lvl || 1) - 1))*pm.d;
+  const dmg = petCmp(b, e, (d0 + ps.d)*pb)*dbm;
   return { rk:Math.round(100*dmg/petRef(b, e)), spd:p.spd + pm.spd + petSpdUp(e), hp, dmg:Math.round(dmg*10)/10, h0, d0:Math.round(d0*10)/10, ph:ps.ph, pd:ps.pd, bh:ps.h, bd:Math.round(ps.d*10)/10, mag:petMag(b), boost:pbH > 1 || pb > 1 };
 }
 // fiche chiffrée d'un familier : vitesse (comme une arme), agilité, DPS, et ses compétences selon son niveau

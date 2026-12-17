@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.601', b:'17/12 11:57' };
+const APP_VER = { v:'v1.602', b:'17/12 12:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -790,7 +790,7 @@ function skTipHtml(b, id){
   const lv = lvOf(b, id), up = canUp(id);
   return `<button type="button" class="kx" aria-label="Fermer">×</button><strong style="color:${v.c}">${ICO[id] || ''} ${esc(v.n)}${up ? ` <span class="lvs">niv. ${hasPot(id) ? blkLv(blkState(b, id, false)) : lv}</span>` : ''}</strong> <span class="bt-r" style="color:${R.c}">${v.k} · ${R.n}</span>
     <p style="margin-top:4px">${isWpn(id) ? wLine(id) + '. ' : ''}${esc(v.d)}</p>
-    ${up ? skLvHtml(b, id, lv) : ''}
+    ${dbPill(b, id)}${up ? skLvHtml(b, id, lv) : ''}
     ${rkMax(id) ? (() => { const n = rkSteps(b, id), nx = rkNext(b, id), pk = gPicks(b, id), cat = gCat(id), nm = [...(SK[id].evo ? ['Évolution'] : []), ...(b.timb && b.timb[id] ? [techName(id, b.timb[id])] : []), ...(b.pevo && b.pevo[id] ? [petName(id, b.pevo[id])] : []), ...(b.qevo && b.qevo[id] ? [qName(id, b.qevo[id])] : []), ...pk.split('').map((c, i) => grm(id, cat, i, c)[0])].filter(Boolean);
       return `<div class="rkrow2"><b>Rang ${Math.min(5, n)} sur 5</b> ${rkPips(b, id)}${nm.length ? `<p class="kfoot">${nm.map(esc).join(' · ')}</p>` : ''}<p class="kfoot">${nx == null ? (n >= 5 ? 'Chaîne complète.' : 'Pas d’autre rang pour cette carte.') : lv < mxl(b, id) ? `Prochain rang : carte au niveau maximum et cogneur niveau ${nx}.` : b.lvl >= nx ? 'Prochain rang : peut être proposé à chaque passage de niveau.' : `Prochain rang au niveau ${nx} du cogneur.`}</p></div>`; })() : ''}
     ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
@@ -1072,17 +1072,18 @@ function rulesHtml(){
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main).</li>
       <li>⏱️ Les combats durent ~5-6 actions à tous les niveaux : les fiches montrent les dégâts réels.</li>
       <li>💎 <b>Rareté</b> :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n}</span>`).join('')}</span> Plus rare = plus fort. Elle suit ton niveau.</li>
-      <li>🌟 <b>Ultimes</b> : gagnés à l’🌋 Abîme. La barre se remplit en frappant et en encaissant, plus lentement qu’avant : l’ultime est plus rare mais écrase l’adversaire.</li>
+      <li>🌟 <b>Ultimes</b> : gagnés dans le 🕳️ Grand donjon. La barre se remplit en frappant et en encaissant, plus lentement qu’avant : l’ultime est plus rare mais écrase l’adversaire.</li>
       <li>↩️ <b>Annuler</b> sa dernière carte : 1 fois par jour, avant de recombattre.</li>
       </ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">⚡ +N sur une carte = ce qu’elle ajoute à ta puissance (estimation).</p>`)}
-    ${sec('🕳️', 'Donjons', `<ul class="rul2">
-      <li>🔑 <b>1 clé par jour</b>, par cogneur et par donjon. ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
+    ${sec('🕳️', 'Grand donjon', `<ul class="rul2">
+      <li>🔑 <b>3 clés</b> par cogneur, 1 revient toutes les 8 h (rien ne se perd). ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
-      <li>🎁 Victoire : <b>1 carte parmi 3</b>, exclusive aux donjons. Rejoue : la carte équipée monte <b>toujours</b> en rareté (ou une autre la remplace).</li>
+      <li>🎁 Victoire : <b>1 carte parmi 3</b> (armes, compétences, sorts, animaux, équipement), exclusives au donjon : une par catégorie reste équipée. Chaque coffre propose d’améliorer une carte équipée d’une rareté (jamais plus que ton niveau ne le permet).</li>
+      <li>⚙️ <b>Renfort</b> : un coffre peut renforcer une arme, un passif ou un animal que tu portes (+5 % à +25 % d’effet selon la rareté, +1 rareté à la fois). Il s’affiche à côté de la carte, dans son arbre. Il s’ajoute aux maîtrises.</li>
       <li>💀 Défaite : la clé seulement.</li>
-      <li>🌋 <b>Abîme des ultimes</b> : un ultime, plus fort qu’un ultime de base.</li>
+      <li>🌋 <b>Ultimes</b> : un coffre peut en offrir un (≈ 1 sur 16, garanti au 20ᵉ coffre), plus fort qu’un ultime de base.</li>
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
@@ -1621,8 +1622,8 @@ const ACHX = [
   ['dk1', 'Premier donjon', 'Réussir un donjon', 0, () => DUN.some(d => dunBest(d.k) >= 1)], ['dk10', 'Spéléologue', 'Tenter 10 donjons', 0, () => gst('dun') >= 10],
   ['dk50', 'Explorateur des profondeurs', 'Tenter 50 donjons', 1, () => gst('dun') >= 50], ['dk200', 'Seigneur des cellules', 'Tenter 200 donjons', 2, () => gst('dun') >= 200],
   ['dh1', 'Niveau supérieur', 'Réussir un donjon de niveau 5 ou plus', 1, () => gst('dun5') >= 1], ['dh10', 'Têtes brûlées', 'Réussir 10 donjons de niveau 5 ou plus', 2, () => gst('dun5') >= 10],
-  ...[['arme', 'des armes', 'Donjon des armes'], ['comp', 'des compétences', 'Donjon des compétences'], ['sort', 'des sorts', 'Donjon des sorts'], ['bete', 'des animaux', 'Donjon des animaux'], ['ult', 'de l’Abîme', 'Abîme des ultimes']].map(([k, a, n]) => ['dm' + k, k === 'ult' ? 'Maître de l’Abîme' : 'Maître du donjon ' + a, 'Réussir ' + (k === 'ult' ? 'l’' : 'le ') + n.replace(/^Donjon/, 'donjon') + ' au niveau ' + (k === 'ult' ? 4 : 5) + ' ou plus', 1, () => dunBest(k) >= (k === 'ult' ? 4 : 5)]),
-  ['dall', 'Tour du propriétaire', 'Réussir chacun des 6 donjons au moins une fois (avec n’importe quel cogneur)', 1, () => DUN.every(d => dunBest(d.k) >= 1)],
+  ['dmgrand', 'Maître du Grand donjon', 'Réussir le Grand donjon au niveau 5 ou plus', 1, () => dunBest('grand') >= 5 || ['arme', 'comp', 'sort', 'bete', 'equip'].some(k => dunBest(k) >= 5)],
+  ['dall', 'Tour du propriétaire', 'Réussir le Grand donjon au niveau 10', 1, () => dunBest('grand') >= 10 || dunBest('ult') >= 4],
   ['dc25', 'Pilleur', 'Obtenir 25 cartes de donjon différentes', 0, () => gotN(id => DUNIDS.includes(id)) >= 25], ['dc100', 'Butin colossal', 'Obtenir 100 cartes de donjon différentes', 1, () => gotN(id => DUNIDS.includes(id)) >= 100],
   ['dc300', 'Dragon sur son trésor', 'Obtenir 300 cartes de donjon différentes', 2, () => gotN(id => DUNIDS.includes(id)) >= 300],
   ['cu25', 'Collectionneur', 'Découvrir 25 % de toutes les cartes du Codex', 0, () => cxUniverse().filter(id => st.got[id]).length * 4 >= cxUniverse().length],

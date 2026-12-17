@@ -2294,3 +2294,8 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 
 /* 17/12 : calcul des adversaires en tâche de fond */
 .rvwait{display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 16px;margin:8px 0;border-radius:14px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 96px,transparent 96px 108px),rgba(20,16,12,.5);border:1px solid rgba(242,193,78,.18);text-align:center;color:#f3e6c8}.rvwait .ldsp{width:44px;height:44px;border-width:5px}.rvwait b{font-weight:800;font-size:16px}.rvwait small{opacity:.7;font-size:12px}
+
+/* 17/12 : renfort de donjon, pastille à côté de la carte source */
+.dbr{display:inline-flex;align-items:center;gap:6px;align-self:center;padding:5px 9px 5px 6px;border-radius:12px;border:2px solid var(--rc,#c9a227);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.25));box-shadow:0 0 10px color-mix(in srgb,var(--rc,#c9a227) 35%,transparent);line-height:1.15;max-width:132px}
+.dbr .dbi{font-size:18px}.dbr .dbt{display:flex;flex-direction:column;min-width:0}.dbr .dbt b{font-size:12px;color:#fff}.dbr .dbt small{font-size:11px;color:var(--rc,#c9a227);font-weight:700;white-space:nowrap}
+.wtr.root .dbr{margin-left:2px}

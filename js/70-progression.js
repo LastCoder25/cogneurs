@@ -92,7 +92,7 @@ function achPage(){
 const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_') || (!SK[id].dup && !id.endsWith(DUPW)))])].filter(id => SK[id] && !id.endsWith(DUPW)); /* tout le jeu, sauf les jumeaux « #2 » (évolutions de sorts et d'armes comprises) */
 function cxAll(tile){
   const rn = k => k && RACES[k] ? `${RACES[k].i} ${RACES[k].n}` : 'Général', det = (ic, ttl, L, body, ac) => { const g = L.filter(id => st.got[id]).length; return `<details class="cxd" style="--ac:${ac}"><summary><span class="cxdi">${ic}</span><span class="cxdt"><b>${ttl}</b><small>${g} / ${L.length}</small></span><span class="cxdp">${Math.round(100 * g / (L.length || 1))} %</span></summary><div class="cxdb">${body}</div></details>`; };
-  const D = DUN.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
+  const D = DUNCATS.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
     return det(d.i, d.n, L, rs.map(r => { const M = L.filter(id => (DUNX.find(x => x.id === id).dr || '') === r); return `<h4 class="skg">${rn(r)} <span class="dim">${M.filter(id => st.got[id]).length}/${M.length}</span></h4><div class="cdx">${M.map(tile).join('')}</div>`; }).join(''), d.k === 'ult' ? '#e06a4a' : '#c9a227'); }).join('');
   const F = Object.keys(SK).filter(id => id.startsWith('f_'));
   return `<h3 class="kd">🕳️ Cartes de donjon <span class="small dim">${DUNIDS.filter(id => st.got[id]).length}/${DUNIDS.length}</span></h3>${D}${F.length ? `<h3 class="kd">🔥 Fusions et imprégnations <span class="small dim">${F.filter(id => st.got[id]).length}/${F.length}</span></h3><div class="cdx">${F.map(tile).join('')}</div>` : ''}`;
@@ -237,7 +237,7 @@ const WELC_ALL = () => [
   !unl('auto5') ? ['🎖️', 'Niveau d’entraîneur', 'Il monte en jouant (🎖️ en haut) et débloque vitesses, automatismes et tournois.'] : ['⚡', 'Enchaîner les combats', '<b>Jouer les jetons</b> enchaîne les combats. <b>Prudent</b> : le plus facile. <b>Rentable</b> : le plus d’XP.'],
   ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
   ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
-  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Donjons</b> (1 clé par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
+  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (3 clés), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
   ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];

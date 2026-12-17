@@ -1,9 +1,9 @@
-// ================== DONJONS : 6 donjons, une clé par jour et par donjon, 10 niveaux de donjon (cogneurs niv. 5 à 100), coffre de 2 cartes ==================
+// ================== GRAND DONJON : un seul donjon (ex-5 donjons + Abîme), 3 clés par cogneur (+1 / 8 h), 10 niveaux de donjon (cogneurs niv. 5 à 90), coffre de 3 cartes ==================
 const DUNLV = [5, 10, 15, 20, 30, 40, 50, 60, 75, 90], DUNLU = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]; // niveau de cogneur requis pour chaque niveau de donjon
 const DUNT = [[75,25,0,0,0],[45,40,15,0,0],[20,38,32,10,0],[8,25,40,24,3],[2,14,38,38,8],[0,6,30,45,19],[0,2,20,50,28],[0,0,10,50,40],[0,0,5,45,50],[0,0,0,40,60]], DUNU = [[75,25,0],[50,40,10],[25,50,25],[10,40,50],[0,25,75],[0,10,90],[0,5,95],[0,0,100],[0,0,100],[0,0,100]];
 const DUNN = dk => 10, dunRooms = L => Math.min(7, L + 2), dunNums = dk => Array.from({ length:DUNN(dk) }, (_, i) => i + 1); // 10 niveaux de donjon (couvrent les niveaux de cogneur 1 à 100) ; 7 salles au maximum
 const dunOk = id => !!SK[id] && !!SK[id].dun; // les donjons n'offrent que leurs cartes exclusives
-const DUN = [
+const DUNCATS = [
   { k:'arme', ac:'#e07a5f', sh:'Passifs qui renforcent les armes', i:'🗡️', n:'Donjon des armes', d:'Des gardiens en armes. Butin : uniquement des passifs qui renforcent toutes tes armes (dégâts, critiques, cadence de frappe). Les armes viennent des victoires (butin) ; leurs niveaux, de l’usage.', f:id => SK[id].dun === 'arme' },
   { k:'comp', ac:'#f2b33d', sh:'Passif unique', i:'📜', n:'Donjon des compétences', d:'Des duellistes. Butin : un passif unique.', f:id => SK[id].dun === 'comp' },
   { k:'sort', ac:'#a78bfa', sh:'Passifs qui renforcent les sorts', i:'🔮', n:'Donjon des sorts', d:'Des mages. Butin : uniquement des passifs qui renforcent tous tes sorts (dégâts, brûlures et poisons, gel). Les sorts et leurs évolutions viennent des niveaux du cogneur.', f:id => SK[id].dun === 'sort' },
@@ -11,7 +11,12 @@ const DUN = [
   { k:'equip', ac:'#7fb0d8', sh:'Passifs qui renforcent l’équipement', i:'🛡️', n:'Donjon des équipements', d:'Des gardes en armure. Butin : uniquement des passifs qui renforcent tes pièces d’équipement et tes bonus de panoplie. Les pièces elles-mêmes viennent des victoires (butin).', f:id => SK[id].dun === 'equip' },
   { k:'ult', ac:'#ff7a2f', sh:'Le plus dur · un ultime', i:'🌋', n:'Abîme des ultimes', d:'Le plus dur. Un ultime propre à la classe de ton cogneur, de rareté variable. Il peut aussi faire monter ton ultime d’un niveau (3 max) : environ 1 coffre sur 12.', ult:true }
 ];
-const dunUsed = (b, dk) => !st.test && !!b.dunK && b.dunK[dk.k] === today(); // une clé par cogneur et par donjon, par jour
+const DUNCAT = ['arme', 'comp', 'sort', 'bete', 'equip'], DUNCATD = Object.fromEntries(DUNCATS.map(d => [d.k, d]));
+// 17/12 (responsable, option B) : UN SEUL Grand donjon (les 5 anciens donjons deviennent des catégories de cartes dans son coffre ; l'Abîme des ultimes est intégré : ultime rare dans le coffre, garanti après DUNPITY coffres)
+const DUN = [{ k:'grand', ac:'#f2b33d', sh:'Tout en un · cartes de donjon et ultimes', i:'🕳️', n:'Grand donjon', d:'Un seul donjon, 3 clés par cogneur (1 revient toutes les 8 h). Coffre : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement… et, parfois, un ultime.', f:id => true, grand:true }];
+const DBP = 0.4, DUNPUL = 0.055, DUNPITY = 20, DUNULV = 3; // chance d'un ultime par coffre (niveau de donjon ≥ DUNULV), garanti au DUNPITY-ième coffre sans ultime
+
+const dunUsed = (b, dk) => !st.test && !atkN('d', b); // 3 clés par cogneur (stock), 1 revient toutes les 8 h
 const dunTop = (dk, b) => { let t = 0; for (let L = 1; L <= DUNN(dk); L++) if (b && b.lvl >= dunReq(dk, L)) t = L; return t; }; // plus haut niveau de donjon dont l'exigence de niveau est atteinte
 const dunMax = (dk, b) => Math.min(DUNN(dk), Math.max(Math.max(0, Math.floor(+(b && b.dunP && b.dunP[dk.k]) || 0)) + 1, dunTop(dk, b))); // plus haut niveau ouvert : la progression (niveau gagné + 1, propre à chaque cogneur) OU le niveau du cogneur (le niveau d'un donjon dont il remplit l'exigence est ouvert d'emblée)
 const dunOkL = (dk, b, L) => L <= dunMax(dk, b) && (st.test || b.lvl >= dunReq(dk, L));
@@ -25,13 +30,17 @@ const dunReq = (dk, L) => (dk.ult ? DUNLU : DUNLV)[L - 1];
 function dunInfo(dk, b){
   const L = dunLvl(dk, b), fl = dunReq(dk, L);
   if (!unl('donjons')) return { L, why:'verrouillé' };
-  if (dunUsed(b, dk)) return { L, why:'clé utilisée' };
+  if (dunUsed(b, dk)) return { L, why:'plus de clé' };
   if (b.pending) return { L, why:'récompense en attente' };
   if (b.lvl < fl && !st.test) return { L, why:`niv. ${fl} requis` };
   return { L, why:'' };
 }
 const dunFx = id => { const v = SK[id] || {}; return v.alias || v.eng || id; }, dunDn = id => ((SK[id] && SK[id].d) || '').replace(/\s*Récompense de maître\.?/, '').trim(); // deux cartes au même effet (même moteur ou même texte) ne sont jamais proposées ensemble
+function dunDrawG(b, L, taken, cats){ // Grand donjon : une catégorie après l'autre jusqu'à trouver une carte
+  let o = null; for (const c of cats) { o = dunDraw(b, DUNCATD[c], L, taken); if (o && o.t !== 'st') { o.cat = c; return o; } } return o || singleStat(b);
+}
 function dunDraw(b, dk, L, taken){
+  if (dk.grand) return dunDrawG(b, L, taken, shuf(DUNCAT.slice()));
   const rc = raceOf(b); RB = st.roster.includes(b) ? domLv('rel') : 0; DUNOK = true;
   const sh = a => a.map((v, i) => v*(1 + 0.3*RB*i)), wr = ws => { let r = rnd()*ws.reduce((a, v) => a + v, 0); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; };
   const wp = L => { let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1]; };
@@ -125,7 +134,21 @@ function curBox(b, rep){
 }
 const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
+const dunRepOf = (b, id) => { const c = id && SK[id] && SK[id].dun, cur = c && b.dunC && b.dunC[c]; return dunCanRep(b, cur) ? cur : null; };
+const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)); // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
 function dunChest(b, dk, L){
+  if (!dk.grand) return dunChestOld(b, dk, L);
+  const taken = new Set(), offers = [], cats = shuf(DUNCAT.slice()), eq = DUNCAT.map(c => b.dunC && b.dunC[c]).filter(id => dunCanRep(b, id));
+  for (let i = 0; i < 3; i++) { const o = dunDrawG(b, L, taken, cats.slice(i % 5).concat(cats.slice(0, i % 5))); if (o.id) taken.add(o.id); if (o.t === 'sk') { const r = dunRepOf(b, o.id); if (r) o.rep = r; } offers.push(o); }
+  const up = eq.filter(id => cardUp(id) && lvOf(b, id) < maxLv(id)); if (up.length && Math.random() < 0.3) offers[1] = { t:'up', id:up[(Math.random()*up.length) | 0], to:0 }, offers[1].to = lvOf(b, offers[1].id) + 1;
+  const sqc = eq.filter(id => sqOf(b, id) < 4 && dunQok(b, sqOf(b, id) + 1)); // amélioration de rareté d'une carte de donjon équipée : toujours proposée, +1 seulement
+  if (sqc.length) { const id = sqc[(Math.random()*sqc.length) | 0], c0 = sqOf(b, id); offers[2] = { t:'sq', id, q:c0 + 1, from:c0 }; }
+  if (hasHands(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
+  { const el = dbEligible(b); if (el.length && Math.random() < DBP) { /* renfort : le niveau du cogneur borne la rareté (comme partout), +1 seulement */ const id = el[(Math.random()*el.length) | 0], c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (dunQok(b, q)) offers[1] = { t:'boost', id, q, from:c0 < 0 ? null : c0 }; } }
+  if (L >= DUNULV && b.lvl >= DUNLU[0]) { b.dup = (b.dup || 0) + 1; if (Math.random() < DUNPUL || b.dup >= DUNPITY) { const u = dunDraw(b, DUNCATS.find(d => d.ult), L, taken); if (u && (u.t === 'ult' || u.t === 'sk' || u.t === 'up')) { offers[1] = u; b.dup = 0; } } }
+  return dunChestUi(b, dk, L, offers, eq);
+}
+function dunChestOld(b, dk, L){
   const taken = new Set(), offers = [], cur = !dk.ult && b.dunC && b.dunC[dk.k], rep = dunCanRep(b, cur) ? cur : null;
   for (let i = 0; i < 3; i++) { let o = dunDraw(b, dk, L, taken); for (let k = 0; k < 6 && o.t === 'st' && offers.some(x => x.t === 'st' && x.s === o.s); k++) o = dunDraw(b, dk, L, taken); /* pas deux cartes de statistique identiques */ if (o.id) taken.add(o.id); if (rep && o.t === 'sk') o.rep = rep; offers.push(o); }
   if (rep && cardUp(rep) && lvOf(b, rep) < maxLv(rep) && Math.random() < 0.6) offers[1] = { t:'up', id:rep, to:lvOf(b, rep) + 1 };
@@ -139,11 +162,15 @@ function dunChest(b, dk, L){
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && !((wq(b, k) + 1 === 4 && (b.lvl || 1) < 12) || (wq(b, k) + 1 === 3 && (b.lvl || 1) < 6))), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
     if (w) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
+  return dunChestUi(b, dk, L, offers, rep ? [rep] : []);
+}
+function dunChestUi(b, dk, L, offers, eq){
+  const rep = eq.length === 1 && !dk.grand ? eq[0] : null;
   b.dcent = (b.dcent || []).concat(offers.filter(o => o.t === 'sk' && o.id).map(o => o.id)).slice(-8);
   return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> carte pour <strong>${esc(b.name)}</strong>, ou aucune.${rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> carte pour <strong>${esc(b.name)}</strong>, ou aucune.${dk.grand ? '<br><span class="small dim">Une nouvelle carte remplace celle de sa catégorie, ou l’améliore.</span>' : rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${dk.grand ? (eq.length ? `<details class="lvdet"><summary class="small dim">📌 Tes cartes de donjon équipées (${eq.length})</summary>${eq.map(id => curBox(b, id)).join('')}</details>` : '') : curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
-    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1, pq:o.q != null ? o.q : undefined, pu:0 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (!dk.ult && o.t === 'sk') { b.dunC = Object.assign({}, b.dunC); b.dunC[dk.k] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
+    ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1, pq:o.q != null ? o.q : undefined, pu:0 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (o.t === 'sk' && SK[o.id] && DUNCAT.includes(SK[o.id].dun)) { b.dunC = Object.assign({}, b.dunC); b.dunC[SK[o.id].dun] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
 }
 // « Tous les donjons » : enchaîne chaque donjon disponible pour chaque cogneur, au plus haut niveau permis par le niveau maximum choisi et la chance de réussite minimale
@@ -180,7 +207,7 @@ async function dunAllRun(){
 async function playDungeon(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
-  const L = I.L, n = dunRooms(L); b.dunK = Object.assign({}, b.dunK); b.dunK[dk.k] = today(); b.inDun = { k:dk.k, L }; stat('dun'); save();
+  const L = I.L, n = dunRooms(L); if (!st.test) atkUse('d', b); b.inDun = { k:dk.k, L }; stat('dun'); save();
   const foes = dunFoes(dk, b, L), dd = clamp(2*dunReq(dk, L)/Math.max(1, b.lvl), 0.25, 1); // un donjon bien en dessous du niveau du cogneur rapporte moins d'XP et de Renommée (jusqu'à ÷4)
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), log = []; let hp = mx, uc = 0, k = 0, xp = 0;
@@ -224,7 +251,7 @@ function dunPenalty(b){ return; // 16/12 : sanction retirée (décision du respo
 }
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now); let hid = 0;
-  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé par cogneur, donjon et jour. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">3 clés par cogneur, 1 revient toutes les 8 h. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
     const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk) || (dk.ult && !st.test && x.lvl < dunReq(dk, I.L))) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : dpTag(dk, x, i, I.L)}</button>${pills}</div>`; }).join('');
@@ -232,7 +259,7 @@ function dunHtml(){
     const nIn = st.roster.filter(x => !dunInfo(dk, x).why).length, nRe = st.roster.filter(x => x.dunRe && x.dunRe[dk.k] && !x.pending).length, nAv = nIn + nRe;
     if (st.dunHide && !nAv) { hid++; return ''; }
     return `<details class="box dunbox${free || nAv ? '' : ' done'}" data-dk="${dk.k}" style="--ac:${dk.ac}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><span class="dic" aria-hidden="true">${dk.i}</span><span class="dtx"><b>${esc(dk.n)}</b><small>${dk.sh} · 🔑 ${nIn}/${st.roster.length}</small></span>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}<span class="chev" aria-hidden="true">›</span></summary><p class="small">${esc(dk.d)}</p>
-      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${chips.trim() ? `<div class="tchs">${chips}</div>` : '<p class="small dim">🔑 Plus aucune clé aujourd’hui : tous tes cogneurs ont joué ce donjon. Retour demain.</p>'}</details>`;
+      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details><div class="atkr">${st.roster.map(x => atkPill('d', x)).join('')}</div>${chips.trim() ? `<div class="tchs">${chips}</div>` : `<p class="small dim">🔑 Plus aucune clé : le prochain jeton revient dans ${dur(atkNext('d', null))}.</p>`}</details>`;
   }).join('') + (hid ? `<p class="small dim" id="dunhidn">${hid} donjon${hid > 1 ? 's' : ''} masqué${hid > 1 ? 's' : ''} : aucun cogneur disponible.</p>` : '');
 }
 // ---------- La Tour infinie : une ascension par cogneur et par jour, d'étage en étage jusqu'à la première défaite ----------
@@ -466,9 +493,12 @@ const dunBonus = b => new Set(Object.values(b.dunC || {}));
 // Les donjons ont changé : les anciennes cartes de donjon (cartes communes) sont retirées, et le cogneur peut choisir à nouveau une récompense exclusive par donjon déjà réussi
 function dunMigrate(){
   for (const b of st.roster) {
-    if ((b.dunMg || 0) >= 6) continue;
+    if ((b.dunMg || 0) >= 7) continue;
+    if ((b.dunMg || 0) >= 6) { // version 7 (Grand donjon, 17/12) : les 5 donjons et l'Abîme deviennent un seul donjon ; progression = la meilleure ; coffres en attente fusionnés ; cartes de donjon équipées gardées (par catégorie)
+      b.dunMg = 7; const mx = o => Math.max(0, ...DUNCAT.concat('ult').map(k => +(o && o[k]) || 0)); b.dunP = { grand:Math.min(10, Math.max(+(b.dunP && b.dunP.grand) || 0, mx(b.dunP))) }; b.dunSel = { grand:Math.min(10, mx(b.dunSel)) || undefined }; if (!b.dunSel.grand) b.dunSel = {};
+      const r = mx(b.dunRe); b.dunRe = r ? { grand:Math.min(10, r) } : {}; b.dunK = {}; if (b.inDun) b.inDun.k = 'grand'; if (b.dunC) { b.dunC = Object.assign({}, b.dunC); delete b.dunC.ult; } continue; }
     if ((b.dunMg || 0) >= 5) { // version 6 (Abîme des ultimes refondu) : ultimes retirés, clé et progression de l’Abîme remises à zéro
-      b.dunMg = 6; b.sk = b.sk.filter(x => !(SK[x] && SK[x].ult)); if (b.lv) for (const k of Object.keys(b.lv)) if (SK[k] && SK[k].ult) delete b.lv[k];
+      b.dunMg = 7; b.sk = b.sk.filter(x => !(SK[x] && SK[x].ult)); if (b.lv) for (const k of Object.keys(b.lv)) if (SK[k] && SK[k].ult) delete b.lv[k];
       for (const o of ['dunP', 'dunSel', 'dunK', 'dunRe']) if (b[o]) { b[o] = Object.assign({}, b[o]); delete b[o].ult; }
       if (!b.sk.length) b.sk.push('epee'); continue; }
     if ((b.dunMg || 0) < 3) { b.dunMg = 3; // version 3 (passifs de catégorie) : toutes les cartes de donjon déjà choisies sont retirées, pour rechoisir
@@ -481,7 +511,7 @@ function dunMigrate(){
     }
     b.dunC = dc; if (!b.sk.length) b.sk.push('epee'); }
     // version 5 (difficulté recalée, niveaux 6 à 8) : clés rendues, récompenses de donjon retirées (et coffres gratuits en attente), progression remise au niveau 1 de chaque donjon
-    b.dunMg = 6; b.dunP = {}; b.dunSel = {};
+    b.dunMg = 7; b.dunP = {}; b.dunSel = {};
     for (const k of Object.keys(b.dunC || {})) { const id = b.dunC[k]; if (id && SK[id] && dunCanRep(b, id)) { b.sk = b.sk.filter(x => x !== id); if (b.lv) delete b.lv[id]; if (b.imb) delete b.imb[id]; if (b.pimb) delete b.pimb[id]; } }
     b.dunC = {}; b.dunRe = {}; b.dunK = {}; if (b.noRg > Date.now()) b.noRg = 0; if (!b.sk.length) b.sk.push('epee');
   }
@@ -627,7 +657,7 @@ function homeHtml(){
   const top = (t, sub = '') => `<div class="row hpg">${subV() ? '<button type="button" id="hback">← Domaine</button>' : (homeView === 'donjons' || homeView === 'tours' || homeView === 'domaine') ? '<button type="button" id="hback">← Retour</button>' : ''}<h2 id="ovt" style="margin:0">${t}${sub}</h2>${homeView === 'donjons' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Règles des donjons" title="1 clé par cogneur, donjon et jour. Niveau au choix. Défaite : clé perdue.">i</button>' : homeView === 'domaine' ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Comment marche le Domaine" title="1 point par niveau d’entraîneur à partir du niveau 5, +2 par chapitre terminé. Niveau N d’un bâtiment : N + 1 points. Tout reprendre est gratuit.">i</button>' : ''}</div>`;
   if (homeView === 'tours') return top('🏆 Tournois') + fh('tours', '🏆', 'Un tournoi par jour : inscris un cogneur du bon niveau.') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Dépense tes <b>points de Domaine</b> : les bonus valent pour <b>tous</b> tes cogneurs.') + domHtml();
-  if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b> : plus le niveau est haut, meilleure elle est, mais plus c’est risqué. <b>1 clé par jour</b>.') + dunHtml() + (typeof trvHtml === 'function' ? trvHtml() : '') + expSoloHtml() + towerHtml();
+  if (homeView === 'donjons') return top('🕳️ Donjons') + fh('dun', '🕳️', 'Un donjon offre une <b>carte spéciale</b> : plus le niveau est haut, meilleure elle est, mais plus c’est risqué. <b>3 clés</b>, 1 revient toutes les 8 h.') + dunHtml() + (typeof trvHtml === 'function' ? trvHtml() : '') + expSoloHtml() + towerHtml();
   if (homeView === 'forge') return (forgeSel != null && st.roster[forgeSel] ? top('🔥 Forge des sorts').replace(/<button type="button" id="hback">[^<]*<\/button>/, '') : top('🔥 Forge des sorts')) + forgeHtml();
   const seL = st.roster.length ? seasonLine() : '', seBtn = seL ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Saison de la semaine" title="Saison de la semaine">i</button>' : ''; /* la saison tient dans une bulle d'info au bout de la ligne de titre (plus d'encart) */
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`).replace(/<\/div>$/, seBtn + '</div>') + `${seL ? `<div class="dunintro" id="dinfop" hidden><p class="small" style="margin:0">${seL}</p></div>` : ''}
@@ -657,7 +687,7 @@ function* pwrRateG(b, L, D = PW_DRAW){
     if (performance.now() - t0 > PWY) { yield 0; t0 = performance.now(); } }
   return w/(PW_REF*D);
 }
-const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
+const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.dboost || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
 const powerCached = b => PWR.get(pwrKey(b));
 /* 17/12 : calcul de puissance EN ARRIÈRE-PLAN (tranches de 10 ms, un cogneur à la fois) : fiche, tuiles, adversaires ne se figent plus 2 à 6 s après un niveau / une carte */
 function pwUi(b){ if (powerCached(b) != null) return powerShown(b); pwBg(b, () => { if (me() === b) document.querySelectorAll('.fbv,.mpv').forEach(e => { e.textContent = powerShown(b); }); }); return b.pwS ? b.pwS.v : '…'; } /* affichage : valeur connue, sinon la dernière + mise à jour en arrière-plan */

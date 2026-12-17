@@ -18,7 +18,7 @@ async function sbSession(){
 }
 const snapOf = b => ({ name:b.name, lvl:b.lvl, hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), imb:JSON.parse(JSON.stringify(b.imb || {})), pimb:JSON.parse(JSON.stringify(b.pimb || {})), timb:JSON.parse(JSON.stringify(b.timb || {})), pevo:JSON.parse(JSON.stringify(b.pevo || {})), qevo:JSON.parse(JSON.stringify(b.qevo || {})), rk:cleanRk(b.rk), look:JSON.parse(JSON.stringify(b.look)), w:b.w, l:b.l, ...JSON.parse(JSON.stringify(Object.fromEntries(SNAPX.map(k => [k, b[k]]).filter(([, v]) => v != null)))) });
 // 16/12 : le cogneur COMPLET part chez l'ami (équipement, raretés d'exemplaire, blocs de développement, évolutions d'armes) ; mesuré : sans ces champs, 24 combats sur 24 différaient (victoires 18 → 7 sur 24)
-const SNAPX = ['wq', 'wl', 'wp', 'pq', 'sq', 'ssrc', 'wsp', 'wsl', 'wsx', 'wx', 'evu', 'we', 'pfu', 'gear'];
+const SNAPX = ['wq', 'wl', 'wp', 'pq', 'sq', 'ssrc', 'wsp', 'wsl', 'wsx', 'wx', 'evu', 'we', 'pfu', 'gear', 'dboost'];
 const SNOK = k => typeof k === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
 const snNum = (o, lo, hi) => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) { const x = +v; if (SNOK(k) && isFinite(x)) r[k] = Math.max(lo, Math.min(hi, x)); } return r; };
 const snObj = (o, f) => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (SNOK(k) && v && typeof v === 'object') { const y = f(v); if (y) r[k] = y; } return r; };
@@ -27,7 +27,7 @@ const snGearIt = it => { if (!it || typeof it !== 'object' || !GTYPES[it.s]) ret
   if (r.set && !GSETS[r.set]) delete r.set; r.q = Math.max(0, Math.min(9, Math.round(r.q || 0))); r.l = Math.max(1, Math.min(200, Math.round(r.l || 1)));
   if (it.g && typeof it.g === 'object') { r.g = {}; for (const st of ['hp', 'str', 'agi', 'spd', 'mag']) { const x = +it.g[st]; if (isFinite(x) && x) r.g[st] = Math.max(0, Math.min(2000, x)); } } return r; };
 function cleanFull(c){ // champs complémentaires du cogneur complet, venus d'un autre joueur : nombres bornés, clés simples, pièces d'équipement connues
-  const r = { wq:snNum(c.wq, 0, 5), wl:snNum(c.wl, 0, 200), wp:snNum(c.wp, 0, 9), pq:snNum(c.pq, 0, 5), sq:snNum(c.sq, 0, 5), ssrc:snNum(c.ssrc, 0, 5), wsp:snNum(c.wsp, 0, 9), wsl:snNum(c.wsl, 0, 200), wsx:snNum(c.wsx, 0, 1e6), wx:snNum(c.wx, 0, 1e6),
+  const r = { wq:snNum(c.wq, 0, 5), wl:snNum(c.wl, 0, 200), wp:snNum(c.wp, 0, 9), pq:snNum(c.pq, 0, 5), sq:snNum(c.sq, 0, 5), dboost:snNum(c.dboost, 0, 4), ssrc:snNum(c.ssrc, 0, 5), wsp:snNum(c.wsp, 0, 9), wsl:snNum(c.wsl, 0, 200), wsx:snNum(c.wsx, 0, 1e6), wx:snNum(c.wx, 0, 1e6),
     evu:snObj(c.evu, v => ({ q:Math.max(0, Math.min(5, Math.round(+v.q || 0))), l:Math.max(1, Math.min(200, Math.round(+v.l || 1))) })), we:snObj(c.we, v => ({ q:Math.max(0, Math.min(5, Math.round(+v.q || 0))) })),
     pfu:Object.fromEntries(Object.entries(c.pfu && typeof c.pfu === 'object' ? c.pfu : {}).filter(([k, v]) => SNOK(k) && Array.isArray(v)).map(([k, v]) => [k, v.filter(SNOK).slice(0, 6)])), gear:{} };
   if (c.gear && typeof c.gear === 'object') for (const k of Object.keys(GSLOT)) { const it = snGearIt(c.gear[k]); if (it) r.gear[k] = it; }
