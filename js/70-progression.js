@@ -1,11 +1,12 @@
 // ---------- Progression : Renommée, succès, Codex ----------
 let progV = 'ren';
 let pFrom = null;
-function openProg(v){ if (busy && st.roster.length) return; if (v) progV = v; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
+function openProg(v){ if (busy && st.roster.length) return; if (v) progV = v; else if (progV === 'shop') progV = 'ren'; if (homeOpen) pFrom = subV() ? 'domaine' : homeView; else if (!ovEl.hidden) { /* déjà dans la progression : on garde l'origine */ } else pFrom = null; openOv(progHtml(), { esc:() => st.roster.length ? openHome(pFrom || undefined) : closeOv() }); ovc.classList.add('wide'); bindProg(); topLive(); }
 function progHtml(){
-  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Glossaire'],['stats','Stats'],['shop','Boutique']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
-  return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ta progression</h2></div>
-    <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : progV === 'stats' ? statsPage() : progV === 'shop' ? customHtml() : renPage()}`;
+  if (progV === 'shop') return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🛍️ Boutique</h2></div>${customHtml()}`;
+  const seg = [['ren','Rang'],['chap','Chapitres'],['ach','Succès'],['codex','Glossaire'],['stats','Stats'],['pan','Panthéon'],['regles','Règles']].map(([k, n]) => `<button type="button" data-pv="${k}" aria-pressed="${progV === k}">${n}</button>`).join('');
+  return `<div class="row hpg"><button type="button" id="pclose">${st.roster.length ? '← Retour' : 'Fermer'}</button><h2 id="ovt" style="margin:0">🎖️ Ton profil</h2></div>
+    <div class="seg pseg" role="group" aria-label="Rubrique">${seg}</div>${progV === 'chap' ? chapPage() : progV === 'ach' ? achPage() : progV === 'codex' ? codexPage() : progV === 'stats' ? statsPage() : progV === 'pan' ? `<div class="ibody">${pantheonHtml()}</div>` : progV === 'regles' ? `<div class="ibody">${installHtml() + rulesHtml()}</div>` : renPage()}`;
 }
 function chapPage(){
   chapCheck(); const cur = CHAP.findIndex((c, i) => !(st.chap || {})[i]);
@@ -26,8 +27,7 @@ function renPage(){
       <li>Paliers de niveau 10, 20, 30, 40, 50 : 50, 150, 300, 500, 800.</li>
       <li>Succès : 25, 75 ou 200. Tournois : chaque tour gagné. Départ au Panthéon : 5 × le meilleur niveau.</li></ul></details>
     ${(() => { const li = ([lv, k, t, d]) => `<li class="${unl(k) ? 'on' : ''}"><details><summary><span class="ulv">${unl(k) ? '✅' : '🔒'} ${lv}</span><b>${esc(t)}</b></summary><p class="small dim">${esc(d)}</p></details></li>`, got = UNL.filter(u => unl(u[1])), nx0 = UNL.find(u => !unl(u[1])), todo = UNL.filter(u => !unl(u[1]) && !(nx0 && u[0] === nx0[0]));
-      return `<div class="box"><h3>Ensuite <span class="small dim">· niveau d’entraîneur</span></h3>${todo.length ? `<ul class="unl">${todo.slice(0, 4).map(li).join('')}</ul>${todo.length > 4 ? `<details><summary class="small">Voir les ${todo.length - 4} suivants</summary><ul class="unl">${todo.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="small dim">Tout est débloqué !</p>'}${got.length ? `<details><summary class="small">Déjà débloqué (${got.length})</summary><ul class="unl">${got.map(li).join('')}</ul></details>` : ''}</div>`; })()}
-    <button type="button" class="shlink" data-pv="shop">🛍️ <b>Boutique</b> · ${shopCash().toLocaleString('fr-FR')} Renommée dépensable <span aria-hidden="true">›</span></button>`;
+      return `<div class="box"><h3>Ensuite <span class="small dim">· niveau d’entraîneur</span></h3>${todo.length ? `<ul class="unl">${todo.slice(0, 4).map(li).join('')}</ul>${todo.length > 4 ? `<details><summary class="small">Voir les ${todo.length - 4} suivants</summary><ul class="unl">${todo.slice(4).map(li).join('')}</ul></details>` : ''}` : '<p class="small dim">Tout est débloqué !</p>'}${got.length ? `<details><summary class="small">Déjà débloqué (${got.length})</summary><ul class="unl">${got.map(li).join('')}</ul></details>` : ''}</div>`; })()}`;
 }
 const SHOP = [ // [clé, nom, prix en Renommée, famille]
   ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
@@ -43,7 +43,7 @@ function shopHtml(){
     const act = have ? (f === 'a' ? `<button type="button" class="shb${fix === k.slice(2) ? ' on' : ''}" data-arena="${k.slice(2)}" aria-pressed="${fix === k.slice(2)}">${fix === k.slice(2) ? '✓ Fixé' : 'Fixer'}</button>` : '<span class="shown">✓ Acheté</span>')
       : lk ? `<span class="shlk">🔒 Entraîneur niv. ${UNL.find(u => u[1] === ARENA[k.slice(2)].lock)[0]}</span>` : `<button type="button" class="shb buy" data-buy="${k}" ${ok ? '' : 'disabled'}>🎖️ ${price}</button>`;
     return `<div class="shi${have ? ' own' : ''}">${sw}<span class="shn">${n}</span>${act}</div>`; };
-  return `<div class="box shop"><h3>🛍️ Boutique</h3><div class="shcash"><b class="num">${cash.toLocaleString('fr-FR')}</b><span>Renommée dépensable<small>Dépenser ne baisse pas ton niveau d’entraîneur.</small></span></div>
+  return `<div class="box shop"><div class="shcash"><b class="num">${cash.toLocaleString('fr-FR')}</b><span>Renommée dépensable<small>Dépenser ne baisse pas ton niveau d’entraîneur.</small></span></div>
     <h4 class="skg">Décors d’arène <span class="dim">${P.length}/${Object.keys(ARENA).length}</span></h4>
     <div class="arn" role="group" aria-label="Décor de l’arène"><button type="button" data-arena="" aria-pressed="${!fix}">🎲 Au hasard parmi mes décors</button></div>
     <div class="shg"><div class="shi own"><span class="shsw" style="${prev('base')}"></span><span class="shn">Arène de pierre</span><button type="button" class="shb${fix === 'base' ? ' on' : ''}" data-arena="base" aria-pressed="${fix === 'base'}">${fix === 'base' ? '✓ Fixé' : 'Fixer'}</button></div>${SHOP.filter(x => x[3] === 'a').map(tile).join('')}</div>
@@ -69,10 +69,14 @@ function csPaint(root){ /* aperçus des costumes visibles, quelques-uns par imag
   const step = () => { const t0 = performance.now(); while (i < todo.length && performance.now() - t0 < 12) { const c = todo[i++]; if (!c.isConnected) continue; c.dataset.done = 1; try { portrait(c, csStub(c.dataset.csp), 1.7); } catch (e) {} } if (i < todo.length) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+let shV = 'a'; // onglet de la boutique : a décors · r salles · c costumes · b bannière
 function customHtml(){
   let h = '';
-  h += shopHtml();
-  if (unl('banniere')) { const B = st.ban || { c:-1, e:-1 };
+  { const full = shopHtml(), iA = full.indexOf('<h4 class="skg">Décors'), iR = full.indexOf('<h4 class="skg">Salles'), iC = full.indexOf('<h4 class="skg">Costumes'), end = full.lastIndexOf('</div>');
+    const tabs = [['a', '🏞️', 'Décors'], ['r', '🏠', 'Salles'], ['c', '🎭', 'Costumes']]; if (unl('banniere')) tabs.push(['b', '🚩', 'Bannière']); if (!tabs.some(t => t[0] === shV)) shV = 'a';
+    const bar = `<div class="seg shseg" role="group" aria-label="Catégorie d’achat">${tabs.map(([k, i, n]) => `<button type="button" data-shv="${k}" aria-pressed="${shV === k}"><span aria-hidden="true">${i}</span> ${n}</button>`).join('')}</div>`;
+    h += full.slice(0, iA) + bar + (shV === 'a' ? full.slice(iA, iR) : shV === 'r' ? full.slice(iR, iC) : shV === 'c' ? full.slice(iC, end) : '') + '</div>'; }
+  if (unl('banniere') && shV === 'b') { const B = st.ban || { c:-1, e:-1 };
     h += `<div class="box"><h3>Bannière de l’écurie</h3>
       <div class="bans" role="group" aria-label="Couleur">${BANC.map((c, i) => `<button type="button" class="banc" data-banc="${i}" aria-pressed="${B.c === i}" style="--bc:${c}" aria-label="Couleur ${i + 1}"></button>`).join('')}</div>
       <div class="bans" role="group" aria-label="Emblème">${BANE.map((e, i) => `<button type="button" class="bane" data-bane="${i}" aria-pressed="${B.e === i}">${e}</button>`).join('')}</div>
@@ -216,18 +220,12 @@ function bindProg(){
   ovc.querySelectorAll('[data-arena]').forEach(b => b.addEventListener('click', () => { st.arena = b.dataset.arena || null; if (st.arena) arenaK = st.arena; save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-banc]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { c:+b.dataset.banc }); save(); buildBg(); re(); }));
   ovc.querySelectorAll('[data-bane]').forEach(b => b.addEventListener('click', () => { st.ban = Object.assign({ c:0, e:0 }, st.ban || {}, { e:+b.dataset.bane }); save(); buildBg(); re(); }));
+  ovc.querySelectorAll('[data-shv]').forEach(b => b.addEventListener('click', () => { shV = b.dataset.shv; const y = ovEl.scrollTop; ovc.innerHTML = progHtml(); bindProg(); ovEl.scrollTop = y; }));
+  if (progV === 'pan' || progV === 'regles') { paint(ovc); bindSide(ovc); const b = ovc.querySelector('#pwab'); if (b) b.addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; b.hidden = true; }); }
   if (progV === 'shop') { csPaint(ovc); ovc.querySelectorAll('details.csr').forEach(d => d.addEventListener('toggle', () => csPaint(ovc))); }
   const bo = ovc.querySelector('#banoff'); if (bo) bo.addEventListener('click', () => { st.ban = null; save(); buildBg(); re(); });
 }
-function openInfo(k){
-  if (busy && st.roster.length) return;
-  const pan = k === 'pan', html = `<div class="row sp stk" style="gap:8px"><h2 id="ovt" style="margin:0">${pan ? '🏛️ Panthéon' : '📜 Règles'}</h2><button type="button" id="iback">← Retour</button></div><div class="ibody">${pan ? pantheonHtml() : installHtml() + rulesHtml()}</div>`;
-  const from = homeOpen ? (subV() ? 'domaine' : homeView) : null;
-  const back = () => { if (st.roster.length) openHome(from || undefined); else closeOv(); };
-  openOv(html, { esc:back }); ovc.classList.add('wide'); paint(ovc); bindSide(ovc); topLive();
-  ovc.querySelector('#iback').addEventListener('click', back);
-  { const b = ovc.querySelector('#pwab'); if (b) b.addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; b.hidden = true; }); }
-}
+function openInfo(k){ if (busy && st.roster.length) return; openProg(k === 'pan' ? 'pan' : 'regles'); } /* 17/12 : Panthéon et Règles sont dans le profil (progression) */
 // ——— tutoriel du premier lancement ———
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
 const WELC_ALL = () => [
@@ -239,11 +237,11 @@ const WELC_ALL = () => [
   !unl('auto5') ? ['🎖️', 'Niveau d’entraîneur', 'Il monte en jouant (🎖️ en haut) et débloque vitesses, automatismes et tournois.'] : ['⚡', 'Enchaîner les combats', '<b>Jouer les jetons</b> enchaîne les combats. <b>Prudent</b> : le plus facile. <b>Rentable</b> : le plus d’XP.'],
   ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
   ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
-  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Donjons</b> (1 clé par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 📜 Règles.'],
+  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Donjons</b> (1 clé par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
   ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];
-// première ouverture : 1 écran (bienvenue + jetons) ; le reste se lit dans 📜 Règles, ou en revoyant le tuto complet
+// première ouverture : 1 écran (bienvenue + jetons) ; le reste se lit dans 🎖️ profil › Règles, ou en revoyant le tuto complet
 const WELC = replay => { if (replay) return WELC_ALL(); const w = WELC_ALL()[0]; return [[w[0], w[1], w[2] + ' 🎟️ 1 combat = 1 jeton, il en revient 1 toutes les 2 h.']]; }; // 14/12 : un seul écran à la première ouverture (le coach contextuel explique le reste)
 let welcI = 0;
 function welcHtml(replay){
@@ -255,7 +253,7 @@ function welcHtml(replay){
 }
 function openWelcome(replay){
   welcI = 0;
-  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) lockToast(0, 'Tu peux revoir le tuto dans 📜 Règles.', 1); if (!st.test && !st.pseudoAsked && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function') setTimeout(openPseudoAsk, 250); } };
+  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) lockToast(0, 'Tu peux revoir le tuto dans 🎖️ profil › Règles.', 1); if (!st.test && !st.pseudoAsked && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function') setTimeout(openPseudoAsk, 250); } };
   const bind = () => {
     ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC(replay).length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
     const pv = ovc.querySelector('#wprev'); if (pv) pv.addEventListener('click', () => { welcI--; ovc.innerHTML = welcHtml(replay); bind(); });

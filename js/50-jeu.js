@@ -275,7 +275,7 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
-const RIV_LV = [-1, 0, 0, 1, 1, 2], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3];
+const RIV_LV = [-1, 0, 0, 1, 1, 2, 3], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24]; /* 17/12 : 7 adversaires, jusqu’à niveau +3 */
 function quickP(b, r, n){
   const orig = Math.random; let w = 0;
   try { for (let k = 0; k < n; k++) { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } }
@@ -382,7 +382,7 @@ function prep(b){
     if (b.pending && (!b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || o.t === 'gear' || SK[o.id])) || (st.roster.includes(b) && b.pending.some(oldCard)))) { b.pending = levelChoices(b, st.cards); b.sage = null; } }
   if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
   if (b.ft != null && (!Number.isFinite(b.ft) || b.ft > Date.now() + regenH(b)*3600e3)) b.ft = Date.now();
-  if (!b.rivals || b.rivals.length < 6 || b.rivals.some(r => !r || !r.sk || r.lvl <= b.lvl - 2)) b.rivals = rivalsFor(b);
+  if (!b.rivals || b.rivals.length < RIV_LV.length || b.rivals.some(r => !r || !r.sk || r.lvl <= b.lvl - 2)) b.rivals = rivalsFor(b);
   return b;
 }
 // MIGRATION v1.360 : le potentiel (usages cumulés) devient des blocs (0..3) ; niveau et XP en cours restent. On arrondit TOUJOURS au bloc supérieur : aucune stat n'est perdue (au pire quelques % de bonus).

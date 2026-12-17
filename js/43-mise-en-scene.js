@@ -280,6 +280,31 @@ async function ultSmash(e, A, D, uid){
   if (!fast) tween(G, { dark:0 }, 260);
   A.sq = 0; A.arm = 0.35; A.armB = 0.2; A.lean = 0; A.jump = 0; await runTo(A, home, true);
 }
+/* 17/12 : mise en scène propre à chaque ultime (en plus de la mise en place générique) */
+function ultFlair(eng, A, D, col, Z){
+  const dir = A.dir, wt = (f, ms) => setTimeout(f, ms*Z);
+  if (eng === 'u_jugement') { /* pilier de lumière + foudre sur la cible */
+    for (let i = 0; i < 70; i++) wt(() => part({ x:D.x + (rnd()-0.5)*26, y:GY - rnd()*LH, vx:(rnd()-0.5)*0.6, vy:-1 - rnd()*2, size:5 + rnd()*5, max:520, kind:'elec', drag:1 }), i*7);
+    wt(() => { ring(D.x, GY + 4, 150, '#ffffff', 9, 520); ring(D.x, GY + 4, 230, col, 7, 700); screenFlash('#fff6c0', 0.6); shake(1); burst(D.x, chest(D), 40, 'spark', 10, 4, { max:520 }); }, 420);
+  } else if (eng === 'u_pluie') { /* averse de météores sur tout l'écran */
+    for (let i = 0; i < 26; i++) wt(() => { const x = D.x + (rnd()-0.5)*340; for (let k = 0; k < 9; k++) part({ x:x - k*7, y:-20 - k*9, vx:2.4 + rnd(), vy:7 + rnd()*2, size:9 - k*0.6, max:520, kind:'fire', drag:1 }); wt(() => { burst(x + 160, GY, 10, 'dust', 5, 6, { ang:-Math.PI/2, spread:2.6, max:420, g:0.1 }); ring(x + 160, GY + 4, 60, col, 5, 380); shake(0.35); }, 420); }, i*38);
+  } else if (eng === 'u_zero') { /* éruption de cristaux de givre */
+    for (let i = 0; i < 9; i++) wt(() => { const x = D.x + (i - 4)*30; burst(x, GY, 8, 'shard', 7, 7, { ang:-Math.PI/2, spread:0.9, max:700, g:0.18 }); burst(x, GY - 20, 6, 'snow', 3, 2, { max:900 }); }, i*45);
+    wt(() => { ring(D.x, GY + 4, 220, '#bfeaff', 8, 700); ring(D.x, chest(D), 140, col, 6, 600); screenFlash('#cfeeff', 0.5); shake(0.7); }, 300);
+  } else if (eng === 'u_phenix') { /* ailes de flammes */
+    for (let i = 0; i < 40; i++) wt(() => { const sd = i % 2 ? 1 : -1; part({ x:A.x + sd*8, y:chest(A) - rnd()*20, vx:sd*(2 + rnd()*3.5), vy:-2 - rnd()*3, size:8 + rnd()*7, max:700, kind:'fire', drag:1 }); }, i*14);
+    wt(() => { ring(A.x, chest(A), 170, '#ffb44a', 8, 650); screenFlash('#ff9a3c', 0.4); }, 200);
+  } else if (eng === 'u_mur') { /* plaques d'acier qui se referment */
+    for (let i = 0; i < 6; i++) wt(() => { const a = (i/6)*Math.PI*2; burst(A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 6, 'shard', 4, 3, { max:520 }); ring(A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 36, '#e6edf5', 4, 400); }, i*60);
+    wt(() => { ring(A.x, chest(A), 120, col, 9, 700); shake(0.5); }, 380);
+  } else if (eng === 'u_meute') { /* ruée de poussière jusqu'à la cible */
+    for (let i = 0; i < 46; i++) wt(() => { const u = i/45; part({ x:A.x + (D.x - A.x)*u, y:GY + 2, vx:dir*1.5, vy:-rnd()*1.4, size:6 + rnd()*6, max:520, kind:'dust' }); if (i % 6 === 0) shake(0.25); }, i*16);
+  } else if (eng === 'u_fureur') { /* aura rouge qui bat */
+    for (let i = 0; i < 4; i++) wt(() => ring(A.x, chest(A), 100 + i*30, '#ff4a4a', 7, 620), i*160);
+    for (let i = 0; i < 40; i++) wt(() => part({ x:A.x + (rnd()-0.5)*50, y:A.y, vx:(rnd()-0.5)*0.8, vy:-1.5 - rnd()*2.5, size:5 + rnd()*5, max:700, kind:'ember', drag:1 }), i*14);
+    wt(() => { screenFlash('#ff2a2a', 0.45); shake(0.6); }, 150);
+  }
+}
 async function ultPrelude(e, A, D, uid){
   const col = SK[uid].c || '#ffd36b', fast = kfastU(), Z = fast ? 0.35 : 1; e.fn = SK[uid].n;
   screenFlash(col, 0.4); shake(0.5); if (!fast) tween(G, { dark:0.45 }, 200);
@@ -287,6 +312,7 @@ async function ultPrelude(e, A, D, uid){
   for (const [r, c, w, d] of [[120, '#ffffff', 6, 0], [190, col, 8, 120], [270, col, 5, 260]]) setTimeout(() => ring(A.x, A.y - 60*A.k, r, c, w, 600), d*Z);
   burst(A.x, A.y - 4, 40, 'spark', 7, 4, { ang:-Math.PI/2, spread:2.6, max:700, jx:40 });
   tween(A, { jump:30, sq:-0.06, arm:-2.7, armB:-2.7 }, 220*Z).then(() => tween(A, { jump:0, sq:0 }, 200*Z, 'in'));
+  ultFlair(SK[uid].eng || uid, A, D, col, Z);
   await charge({ x:A.x, y:A.y - 150*A.k }, 'spark', 520*Z, true);
 }
 async function ultScene(e, A, D){
@@ -637,6 +663,7 @@ async function play(e){
     const uc = SK[e.id].c, sc = SIDEC[e.a] || uc; A.uc = 0; A.ucs = 0; sfx('ult');
     screenFlash(sc, 0.4); shake(0.6); stop(kfastU() ? 40 : 140);
     burst(A.x, A.y - 70, 50, 'spark', 8, 4, { max:800 }); ring(A.x, A.y, 170, sc, 8, 650); ring(A.x, A.y, 260, uc, 5, 850); ring(A.x, A.y, 120, '#ffffff', 4, 500);
+    { const eg = SK[e.id].eng || e.id; if (['u_mur', 'u_meute', 'u_fureur'].includes(eg)) ultFlair(eg, A, D, uc, kfastU() ? 0.35 : 1); }
     const fast = kfastU(), box = pbuffEl();
     if (!fast) tween(G, { dark:0.55 }, 220);
     box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'ULTIME')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;

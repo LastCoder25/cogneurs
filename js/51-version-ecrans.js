@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.579', b:'17/12 09:03' };
+const APP_VER = { v:'v1.580', b:'17/12 09:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -360,16 +360,20 @@ async function crowdSync(hpa, quick){
 /* 17/12 : BANDE D'ORDRE d'action (mêlée, expéditions, Traversée) : portraits des prochains à jouer, lus dans la liste d'événements déjà calculée ; le premier = celui qui agit */
 const ORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'spell', 'ult', 'bolt', 'heal', 'xatk', 'xfx', 'bomb', 'net', 'rain', 'cry', 'pet']);
 let ordB = null;
-function ordOpen(C, cls){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb' + (cls ? ' ' + cls : ''); el.setAttribute('aria-hidden', 'true'); v.appendChild(el);
+function ordOpen(C, cls){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb' + (cls ? ' ' + cls : ''); el.setAttribute('aria-hidden', 'true'); if (cls === 'duel' && v.parentElement) v.after(el); else v.appendChild(el);
   const img = C.map(x => { try { const c = document.createElement('canvas'); c.width = c.height = 64; portrait(c, x.f, 3); return c.toDataURL(); } catch (_) { return ''; } }); ordB = { el, img, C }; }
 function ordClose(){ if (ordB) { ordB.el.remove(); ordB = null; } }
 function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = -1;
   for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a < 0 || a === last || !C[a]) continue; q.push(a); last = a; }
+  /* ne pas spoiler la fin : si le combat se termine dans la fenêtre, la file est prolongée en répétant le motif (jamais d'indice sur le vainqueur) */
+  for (const P = q.length; q.length && q.length < n; ) q.push(q[q.length - Math.min(P, 4)]);
   el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
 /* 17/12 : bande d'ordre aussi pour le DUEL : l'ordre des prochains actes (cogneur ou familier 🐾) lu dans les événements déjà calculés */
 const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 'fire', 'ice', 'bomb', 'net', 'tornado', 'meteor', 'combo', 'timestop', 'toxic', 'potion', 'pet']);
 function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(8, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = '';
   for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet']); last = key; }
+  /* ne pas spoiler la fin du combat : on prolonge la file en alternant les deux derniers acteurs */
+  while (q.length && q.length < n) { const l = q.at(-1), o = q.length > 1 ? q.at(-2) : [1 - l[0], 0]; q.push(o[0] === l[0] && o[1] === l[1] ? [1 - l[0], 0] : o); }
   el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
 async function meleeFight(TA, TB, evs, names){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
@@ -491,14 +495,17 @@ function portrait(c, b, k){
   s.x = 0; s.y = 0; k = Math.min(k, (c.height - 10)/(182*s.k)); pg.setTransform(k, 0, 0, k, c.width/2 - 2, c.height - 6);
   g = pg; drawFighter(s, 0); g = ctx;
 }
-function bigPortrait(c, b){
-  const pg = c.getContext('2d'), s = stateFor(b, 0), k = Math.min(c.height/230, (c.height - 16)/(186*s.k));
+function bigPortrait(c, b){ /* 17/12 : cogneur CENTRÉ, familiers autour de lui : 1er devant (premier plan), 2e derrière, 3e sur le côté au premier plan */
+  const pg = c.getContext('2d'), s = stateFor(b, 0), np = s.pets.length, k = Math.min(c.height/230, (c.height - 16)/(186*s.k))*(np ? 0.88 : 1);
   pg.setTransform(1,0,0,1,0,0); pg.clearRect(0, 0, c.width, c.height);
   s.x = 0; s.y = 0; setKit(s, b);
-  pg.setTransform(k, 0, 0, k, c.width*(s.pets.length ? 0.6 : 0.5), c.height - 10);
+  pg.setTransform(k, 0, 0, k, c.width*0.5, c.height - 10 - (np ? 20*k : 0));
   g = pg;
-  let off = 60; for (const q of s.pets) { off += BIGP.has(q.id) ? 14 : 0; q.x = -off; q.y = 0; off += BIGP.has(q.id) ? 50 : q.id === 'chat' ? 26 : 32; drawPet(q, 0); }
-  drawFighter(s, 0); g = ctx;
+  const SL = [{ x:50, y:20, fg:1 }, { x:-36, y:-12, fg:0 }, { x:-66, y:20, fg:1 }], P = s.pets.slice(0, 3).map((q, i) => { const o = SL[i], big = BIGP.has(q.id); q.x = o.x + (big ? Math.sign(o.x)*16 : 0); q.y = o.y; return [q, o.fg]; });
+  for (const [q, fg] of P) if (!fg) drawPet(q, 0);
+  drawFighter(s, 0);
+  for (const [q, fg] of P) if (fg) drawPet(q, 0);
+  g = ctx;
 }
 function paint(root){
   root.querySelectorAll('canvas[data-home]').forEach(c => bigPortrait(c, st.roster[+c.dataset.home]));
@@ -522,8 +529,9 @@ cv.addEventListener('click', ev => {
 function renderTop(){
   const hb = $('#ecu'); hb.disabled = !!(busy && st.roster.length);
   const L = renLv();
-  tkEl.innerHTML = `<button type="button" class="tic" data-info="pan" aria-label="Panthéon : ${st.pantheon.length} souvenir${st.pantheon.length > 1 ? 's' : ''}" title="Panthéon">🏛️</button><button type="button" class="tic" data-info="regles" aria-label="Règles du jeu" title="Règles">📜</button><button type="button" class="tic" id="onb" aria-label="Classement en ligne" title="Classement en ligne">🌐</button><button type="button" class="trn" id="trn" aria-label="Entraîneur niveau ${L.n}, ${L.into} sur ${L.need} de Renommée. Voir ta progression, tes succès et le Codex" title="Niveau d’entraîneur : Renommée, succès, Codex"><span class="trl"><span class="trv"><small>Entraîneur</small><span class="nvw">Niveau</span></span><b class="num">${L.n}</b></span><i class="trb"><i style="width:${Math.round(100*L.into/L.need)}%"></i></i></button>${st.test ? '<span class="small">Mode dév.</span>' : ''}`;
+  tkEl.innerHTML = `<button type="button" class="tic" id="onb" aria-label="Classement en ligne" title="Classement en ligne">🌐</button><button type="button" class="tic" id="shpb" aria-label="Boutique" title="Boutique : décors, salles, costumes">🛍️</button><button type="button" class="trn" id="trn" aria-label="Entraîneur niveau ${L.n}, ${L.into} sur ${L.need} de Renommée. Voir ta progression, tes succès et le Codex" title="Niveau d’entraîneur : Renommée, succès, Codex"><span class="trl"><span class="trv"><small>Entraîneur</small><span class="nvw">Niveau</span></span><b class="num">${L.n}</b></span><i class="trb"><i style="width:${Math.round(100*L.into/L.need)}%"></i></i></button>${st.test ? '<span class="small">Mode dév.</span>' : ''}`;
   tkEl.querySelector('#trn').addEventListener('click', () => { if (!busy || !st.roster.length) openProg(); });
+  tkEl.querySelector('#shpb').addEventListener('click', () => { if (!busy || !st.roster.length) openProg('shop'); });
   tkEl.querySelector('#onb').addEventListener('click', () => { if (!busy || !st.roster.length) openOnline(); });
   tkEl.querySelectorAll('[data-info]').forEach(bt => bt.addEventListener('click', () => { if (!busy || !st.roster.length) openInfo(bt.dataset.info); }));
 }
@@ -1051,7 +1059,9 @@ function rulesHtml(){
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
     ${sec('🃏', 'Cartes et combat', `<ul class="rul2">
       <li>⭐ <b>Conseillé</b> : la carte qui fait le plus monter ⚡ pour CE cogneur (estimation). Sur le butin : « équipe-le » ou « garde la tienne ».</li>
-      <li>👥 En combat, la bande <b>ordre</b> montre qui agit ensuite (🐾 = familier) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
+      <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
+      <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
+      <li>⏳ Une carte (récompense, butin) s’affiche <b>quand sa puissance ⚡ est calculée</b> ; d’ici là, un voile « Calcul » la remplace.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, puis ⏳ recharge) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
@@ -1128,7 +1138,7 @@ function rulesHtml(){
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>
       </ul>`)}
     ${sec('🎭', 'Costumes', `<ul class="rul2">
-      <li>🛍️ <b>Boutique</b> : costumes par race et par classe, payés en Renommée. Une race se débloque d’abord (🔒 sinon).</li>
+      <li>🛍️ <b>Boutique</b> (en haut à droite, près de ton niveau) : décors, salles, costumes par race et par classe, bannière, payés en Renommée. Une race se débloque d’abord (🔒 sinon).</li>
       <li>👗 Mets-le depuis la <b>fiche</b> (Équipement) : purement esthétique, aucun bonus.</li>
       <li>1️⃣ <b>Un seul porteur</b> par costume : « Prendre » le passe à un autre cogneur, et l’ancien retrouve son apparence d’origine.</li>
       <li>🔁 Retirer le costume rend l’apparence de création (elle ne se retouche pas).</li>

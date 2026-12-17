@@ -2270,4 +2270,10 @@ span.trkp{cursor:default}
 .pwc.wait,.pdl.wait{opacity:.85}
 @media (prefers-reduced-motion:reduce){.pwb.wait::before,.pwc.wait::before,.pdl.wait::before,.dpq::before{animation-duration:2.4s}}
 .ordc .ordp{position:absolute;right:-1px;bottom:-1px;font:400 11px/1 system-ui;background:#000a;border-radius:50%;padding:1px 2px}.ordc.pet{border-style:dashed}
-.ordb.duel{top:102px;background:rgba(10,12,22,.8)}.ordb.duel .ordc{width:28px;height:28px}.ordb.duel .ordc.now{width:36px;height:36px}.ordb.duel:before{display:none}
+.ordb.duel{position:relative;top:auto;left:auto;transform:none;margin:4px auto 2px;flex:none;background:rgba(10,12,22,.8)}.ordb.duel .ordc{width:28px;height:28px}.ordb.duel .ordc.now{width:36px;height:36px}.ordb.duel:before{display:none}
+/* 17/12 : voile de chargement des cartes (récompenses, butin) tant que leurs ⚡ ne sont pas calculés */
+.ld{position:relative}.ld>*:not(.ldo){visibility:hidden}
+.ldo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:inherit;background:linear-gradient(100deg,rgba(255,255,255,.03) 20%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.03) 60%) 0 0/250% 100%,rgba(20,16,12,.55);animation:ldsh 1.4s linear infinite;visibility:visible;pointer-events:auto;color:var(--dim,#c9b99a);font:800 13px/1 Nunito,system-ui,sans-serif}
+.ldo b{font-weight:800}.ldsp{width:18px;height:18px;border-radius:50%;border:3px solid rgba(242,193,78,.25);border-top-color:#f2c14e;animation:cgspin .8s linear infinite}
+@keyframes ldsh{to{background-position:-150% 0,0 0}}
+@media(prefers-reduced-motion:reduce){.ldo{animation:none}}
