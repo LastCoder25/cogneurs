@@ -521,7 +521,7 @@ const xpScaleC = l => Math.max(1, xpNeed(l)/54); /* 14/12 : l'XP de combat suit 
 const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)*(b && b.lvl >= 20 ? 1.5 : 1)*(b ? xpScaleC(b.lvl) : 1)); // 14/12 : XP de combat ×1,5 dès le niveau 20 (coût des niveaux aplati ×3 → ×1,5) // XP affichée et gagnée en combat classé
 function xpGain0(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
-  if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4, sl = st.roster.includes(b) ? domLv('sal') : 0;
+  if (win) { const g = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4 + Math.min(d - 2, 12), /* 17/12 : +1 XP par niveau d'écart au-delà de +2 (plafond +14) */ sl = st.roster.includes(b) ? domLv('sal') : 0;
     return Math.max(0, g + rx + (g > 0 && b.lvl < 30 ? parRk('xp') : 0) + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0)); }
   const sl = st.roster.includes(b) ? domLv('sal') : 0; return (d < 0 ? 0 : 1) + rx + (sl >= 4 && d >= 1 ? 1 : 0);
 }

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.581', b:'17/12 09:28' };
+const APP_VER = { v:'v1.582', b:'17/12 09:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -600,7 +600,7 @@ function combatHtml(){
   const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">1ʳᵉ victoire : XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
-    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 6 combattre · Espace passer · V vitesse</p>' : ''}
+    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 9 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
     ${b.rivals.map((r,i) => { const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
@@ -1042,7 +1042,7 @@ function rulesHtml(){
   const sec = (ic, t, body, sub = '') => `<details class="rsec"><summary><span class="rsi" aria-hidden="true">${ic}</span><span class="rst">${t}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="rsb">${body}</div></details>`;
   const RP = [56, 27, 13, 3, 1], D = dow();
   return `<div class="rq">
-      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte.</span></div>
+      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. Si tu es très fort, la liste monte plus haut en niveau (jusqu’à +14).</span></div>
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
@@ -1053,7 +1053,7 @@ function rulesHtml(){
         <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
-      <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr></table>
+      <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (jusqu’à 16)</td><td>1</td></tr></table>
       <ul class="rul2"><li>☀️ <b>1ʳᵉ victoire du jour : ×2.</b></li>
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
