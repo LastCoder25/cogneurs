@@ -366,9 +366,11 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
 })();
 
 const DUNIDS = DUNX.map(r => r.id);
+/* 17/12 : l'effet exclusif des passifs du Donjon des compétences (×DUNXM) est appliqué DIRECTEMENT aux pourcentages affichés (pas aux seuils « sous 40 % de vie ») */
+const dunXd = t => t.replace(/(sous |moins de |plus de |au-dessus de )?(\d+(?:,\d+)?)(\s?)%/gi, (m, pre, n, sp) => pre ? m : `${+(parseFloat(n.replace(',', '.'))*DUNXM).toFixed(1)}`.replace('.', ',') + sp + '%').replace(/×(\d+(?:,\d+)?)/g, (m, n) => '×' + `${+(1 + (parseFloat(n.replace(',', '.')) - 1)*DUNXM).toFixed(2)}`.replace('.', ','));
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${n} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
 for (const r of DUNX) {
-  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.dk === 'comp' && r.alias ? `Exclusif : effet +${Math.round((DUNXM - 1)*100)} %. ` : ''}${r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
+  const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.dk === 'comp' && r.alias ? dunXd(r.d) : r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
   if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.ef || r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }
   if (r.kind === 'w') { SK[r.id] = Object.assign(base, { k:'Arme', dmg:r.dmg, tempo:r.tempo }); for (const q of ['crit', 'parry', 'stun', 'reach', 'pierce', 'acc', 'two']) if (r[q]) SK[r.id][q] = r[q]; }
   else if (r.kind === 'c') { SK[r.id] = Object.assign(base, { k:'Passif', alias:r.alias }); UPG[r.id] = UPG[r.alias]; }
