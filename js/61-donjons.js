@@ -709,7 +709,7 @@ function refRival(i, lvl){
 // Puissance : « niveau de référence équivalent » × 10. On cherche à quel niveau un adversaire de référence (les mêmes que pour le Potentiel)
 // est battu une fois sur deux : un cogneur de puissance 340 tient tête à des cogneurs de référence de niveau 34. Mesuré par simulation (mêmes dés à chaque calcul),
 // donc il tient compte de tout (statistiques, cartes, armes, familiers, combos) et se compare directement d'un cogneur à l'autre, adversaires compris.
-const PWR = new Map(), PW_REF = 12, PW_DRAW = 14, PW_CO = 7, PW_PTS = 7;
+const PWR = new Map(); let PW_REF = 12, PW_DRAW = 14, PW_CO = 7, PW_PTS = 7; // let : réglables au banc (bench/pwprec.js)
 /* 17/12 : le calcul de ⚡ (≈ 1 500 combats simulés : 1 à 3 s sur PC, bien plus sur téléphone) est COOPÉRATIF : générateur qui rend la main toutes les ~8 ms (PWY), piloté par pdRun pour les affichages différés (butin, cartes) → la page ne se fige plus ; power() synchrone (tournois, création…) le mène jusqu'au bout. Mêmes graines, mêmes résultats. */
 let PWQ = 0; const PWY = 8; class PwNeed { constructor(b){ this.b = b; } }
 function* pwrRateG(b, L, D = PW_DRAW){
