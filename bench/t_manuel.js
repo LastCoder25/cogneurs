@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
    try { await pg.waitForSelector('#mdp .mdt, h2.res', { timeout: 70000 }); } catch (e) { console.log('STUCK', turns, await pg.evaluate(() => [busy, !!document.getElementById('mdp'), ovEl.hidden, hint.textContent, ovc.textContent.slice(0,80), MANU])); await pg.screenshot({ path:'/tmp/mdstuck.png' }); break; }
    if (await pg.$('h2.res')) break;
    if (turns === 1) await pg.screenshot({ path:'/tmp/md'+W+'.png' });
-   const r = await pg.evaluate(() => { const T = [...document.querySelectorAll('#mdp .mdt')]; const ok = T.filter(t => !t.classList.contains('off')); const pick = ok[ok.length > 1 ? 1 + (Math.random()*(ok.length-1)|0) : 0]; const info = T.map(t => t.textContent.replace(/\s+/g,' ')+(t.classList.contains('off')?' [off]':'')); pick.click(); return info; });
+   const r = await pg.evaluate(() => { const T = [...document.querySelectorAll('#mdp .mdt')]; const ok = T.filter(t => !t.classList.contains('off')); const pick = ok[ok.length > 1 ? 1 + (Math.random()*(ok.length-1)|0) : 0]; const info = T.map(t => t.textContent.replace(/\s+/g,' ')+(t.classList.contains('off')?' [off]':'')); pick.click(); if (document.getElementById("mdgo")) document.getElementById("mdgo").click(); return info; });
    if (turns < 3) console.log(r.join(' | ')); turns++;
    await pg.waitForTimeout(300);
  }

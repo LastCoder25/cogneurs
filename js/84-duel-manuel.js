@@ -7,18 +7,34 @@ function manPanel(need, turn){
   const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
   const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : (ICO[t.id] || '✨');
   const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? 'Prêt' : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
-  el.innerHTML = `<div class="mdh"><b>Tour ${turn} · à toi !</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
+  el.innerHTML = `<div class="mdh"><b>Tour ${turn} · à toi !</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour voir ce qu’elle fait.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
   document.body.appendChild(el); return el;
 }
 function manAsk(need, turn){
   return new Promise(res => {
     const el = manPanel(need, turn);
-    el.querySelectorAll('.mdt').forEach(bt => bt.addEventListener('click', () => { const t = need.tiles[+bt.dataset.i]; if (!t.ok) { toast(t.cd ? `${nameOf(t)} : encore ${t.cd} tour${t.cd > 1 ? 's' : ''} de recharge.` : `${nameOf(t)} : ${t.why || 'pas disponible'}.`); return; } el.remove(); res(t.id); }));
+    const dd = el.querySelector('#mdd'); let sel = -1;
+    const descOf = t => t.t === 'atk' ? 'Ton coup d’arme normal (tes deux armes frappent à tour de rôle si tu en portes deux).' : (SK[t.t === 'ult' ? t.u : t.id] || {}).d || '';
+    el.querySelectorAll('.mdt').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.i, t = need.tiles[i];
+      if (sel === i && t.ok) { el.remove(); res(t.id); return; } /* 2ᵉ toucher (ou bouton Lancer) = confirmer */
+      sel = i; el.querySelectorAll('.mdt').forEach(x => x.classList.toggle('sel', x === bt));
+      const why = t.ok ? '' : `<p class="mdw">${t.cd ? `⏳ Encore ${t.cd} tour${t.cd > 1 ? 's' : ''} de recharge.` : esc(t.why || 'Pas disponible.')}</p>`;
+      dd.innerHTML = `<b>${esc(nameOf(t))}</b><span>${esc(descOf(t))}</span>${why}${t.ok ? '<button type="button" class="go mdgo" id="mdgo">▶ Lancer</button>' : ''}`; dd.classList.add('on');
+      const g = dd.querySelector('#mdgo'); if (g) g.addEventListener('click', () => { el.remove(); res(t.id); }); }));
     el.querySelector('#mdq').addEventListener('click', () => { el.remove(); res(null); });
     const f = el.querySelector('.mdt:not(.off)'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
   });
 }
 const nameOf = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
+/* décompte 5-4-3-2-1 puis « FIGHT ! » avant le 1er coup (le bot n'attaque plus d'emblée) */
+async function manCountdown(b, foe){
+  const o = document.createElement('div'); o.id = 'mcd'; o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'assertive');
+  o.innerHTML = `<div class="mcdv"><span>${esc(b.name)}</span><i>VS</i><span>${esc(foe.name)}</span></div><div class="mcdn" id="mcdn">5</div>`; document.body.appendChild(o);
+  const n = o.querySelector('#mcdn');
+  for (let i = 5; i >= 1; i--) { n.textContent = i; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); try { sfx('tick'); } catch (_) {} await new Promise(r => setTimeout(r, 1000)); }
+  n.textContent = 'FIGHT !'; n.classList.remove('pop'); n.classList.add('fight'); void n.offsetWidth; try { sfx('rare'); } catch (_) {}
+  await new Promise(r => setTimeout(r, 900)); o.classList.add('out'); await new Promise(r => setTimeout(r, 250)); o.remove();
+}
 async function manDuel(b){
   if (busy || !b) return; closeOv();
   let foe = makeRival(Math.max(1, b.lvl)); foe.name = LBOT.p; try { hint.textContent = 'Boulon se prépare…'; await wait(30); foe = calibrate(b, foe, 0.4); foe.name = LBOT.p; } catch (e) { console.warn('calibrage', e); } // Boulon est calibré sur ton niveau (le moteur te fait jouer « au hasard » : 40 % de victoires pour lui = un vrai défi quand tu choisis bien)
@@ -26,7 +42,7 @@ async function manDuel(b){
   busy = true; skipNow = false; quiet = false; document.body.classList.add('fighting'); if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(b, foe);
   hint.textContent = `Duel manuel : ${b.name} contre ${foe.name}`; speed = baseSpeed;
   try {
-    await wait(900);
+    await manCountdown(b, foe);
     for (;;) {
       const orig = Math.random; Math.random = seeded(sd); MANU = { side:0, ch:ch.slice(), pos:0, need:null }; let evs, need;
       try { evs = simulate(b, foe); } finally { Math.random = orig; need = MANU.need; MANU = null; }
