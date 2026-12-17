@@ -309,6 +309,15 @@ function twAsk(b, F, ren, xp, foe, gift){
     ovc.querySelector('#twstop').addEventListener('click', () => { closeOv(); res(false); });
   });
 }
+/* 17/12 (retour joueur : niv. 17 arrivé à l'étage 30+) : un rival « brut » de niveau F est bien plus faible qu'un cogneur optimisé de niveau F ; chaque étage est donc recalé sur le cogneur (jamais plus faible que le rival brut) : chance visée 1,02 − 0,04·(F − niveau + 6) (plafond 0,95, plancher 0,08), boss ×0,85 ; étages ≤ niveau − 6 : brut. Résultat : on s’arrête vers niveau + 2 à + 5 selon le build. */
+const twTarget = (b, F) => Math.max(0.08, Math.min(0.95, 1.02 - 0.04*(F - (b.lvl || 1) + 6))*(twBoss(F) ? 0.85 : 1));
+async function twCal(b, foe, F){
+  if (F <= (b.lvl || 1) - 6) return foe;
+  const g = calibrateG(b, foe, twTarget(b, F)); let s;
+  for (;;) { const t0 = performance.now(); do { s = g.next(); } while (!s.done && performance.now() - t0 < 10); if (s.done) break; await new Promise(r => setTimeout(r, 0)); }
+  const c = s.value; if (!c || c.hp < foe.hp) return foe; /* jamais plus faible que le rival brut */
+  c.name = foe.name; c.look = foe.look; c.tw = F; return c;
+}
 async function playTower(b){
   if (!b || busy || b.pending || b.lvl < TOWLV || twDone(b)) return;
   const T = tzInit(b), F0 = T.cp || 0;
@@ -318,7 +327,7 @@ async function playTower(b){
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   let F = F0, xp = 0, ren = 0; const log = []; let lost = null, gifts = 0;
   for (;;) {
-    F++; const foe = towerFoe(b, F);
+    F++; let foe = towerFoe(b, F); hint.textContent = `🗼 Étage ${F} : préparation…`; foe = await twCal(b, foe, F);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🗼 Étage ${F} : ${b.name} contre ${foe.name}`; banner(twBoss(F) ? `Étage ${F} · ${foe.name}` : `Étage ${F}`, twBoss(F) ? '#ff5c7a' : '#8fd0ff');
     const quick = F <= b.lvl - 6 && !twBoss(F), /* étage très en dessous de ton niveau : résolu sans animation, sans question */ evs = quick ? simulate(ruled(b, null), foe) : await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
     skipBtn.disabled = true; speed = baseSpeed;
@@ -375,7 +384,7 @@ function towerHtml(){
   const hi = st.roster.some(x => x.lvl >= TOWLV), wbHi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
   const rows = st.roster.map((x, i) => x.lvl < TOWLV ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending || (x.tw.cp || 0) >= TWMAX ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'} · départ ${(x.tw.cp || 0) >= TWMAX ? 'terminée' : 'étage ' + tzStart(x)}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
   return `<details class="box dunbox${hi ? '' : ' lkt'}" data-dk="tour" style="--ac:#8fd0ff"${DUNOPEN.has('tour') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `100 étages · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWLV}</small></span>${hi ? '' : '<span class="dlk" role="img" aria-label="Verrouillée">🔒</span>'}</summary>
-    ${hi ? fh('tour', '🗼', '<b>La Tour</b> : étage = niveau de l’adversaire. 👑 Un boss tous les 10 étages = un <b>palier</b> : tombé au 14, tu repars du 11. 🎁 Une pièce par palier. XP et Renommée : 1ʳᵉ fois seulement. ⏩ Les étages s’enchaînent seuls jusqu’à la chute.') : ''}${st.tips.f_tour ? '<p class="small dim" style="margin:6px 0">🗼 Étage = niveau de l’adversaire · 👑 boss tous les 10 étages = palier</p>' : ''}${hi ? `<div class="tchs">${rows}</div>` : ''}${wbHi ? `
+    ${hi ? fh('tour', '🗼', '<b>La Tour</b> : étage = niveau de l’adversaire, ajusté à ta force. 👑 Un boss tous les 10 étages = un <b>palier</b> : tombé au 14, tu repars du 11. 🎁 Une pièce par palier. XP et Renommée : 1ʳᵉ fois seulement. ⏩ Les étages s’enchaînent seuls jusqu’à la chute.') : ''}${st.tips.f_tour ? '<p class="small dim" style="margin:6px 0">🗼 Étage = niveau de l’adversaire · 👑 boss tous les 10 étages = palier</p>' : ''}${hi ? `<div class="tchs">${rows}</div>` : ''}${wbHi ? `
     <p class="small dim" style="margin:10px 0 4px">🌍 <b>Boss du monde</b> de la semaine : <b>${esc(TWBOSS[wbIdx()])}</b>. 1 combat par semaine, très dur. Victoire : Renommée, XP, 1 point de Paragon.</p>
     <div class="tchs">${st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-wb="${i}"${wbDone() || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl}${x.wb ? ' · ' + x.wb + ' boss terrassé' + (x.wb > 1 ? 's' : '') : ''}${wbDone() ? ' · déjà tenté' : ''}</small></button>`).join('')}</div>` : ''}</details>`;
 }

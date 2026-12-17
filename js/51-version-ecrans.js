@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.627', b:'17/12 19:04' };
+const APP_VER = { v:'v1.628', b:'17/12 19:19' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1206,7 +1206,7 @@ function rulesHtml(){
       <li>⚖️ Les adversaires ont autant de vies que toi : les combats restent équilibrés.</li>
       </ul>`)}
     ${sec('🗼', 'Fin de partie', `<ul class="rul2">
-      <li>🗼 <b>La Tour</b> (niv. ${TOWLV}) : 100 étages, étage = niveau de l’adversaire (mêmes vies que toi). Monte jusqu’à ta 1ʳᵉ défaite, 1 fois par jour ; boss tous les 10 étages = palier (tu repars du dernier franchi).</li>
+      <li>🗼 <b>La Tour</b> (niv. ${TOWLV}) : 100 étages, étage = niveau de l’adversaire, ajusté à ta force (mêmes vies que toi). Monte jusqu’à ta 1ʳᵉ défaite, 1 fois par jour ; boss tous les 10 étages = palier (tu repars du dernier franchi).</li>
       <li>🎁 Tour : XP et Renommée à la 1ʳᵉ fois seulement ; une pièce d’équipement par palier, de plus en plus rare.</li>
       <li>🌍 <b>Boss du monde</b> : 1 combat par semaine, 1 point de Paragon.</li>
       <li>🌟 <b>Apothéose</b> (niv. 100) : le cogneur entre au Panthéon, points de Paragon.</li>
