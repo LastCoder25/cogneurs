@@ -181,7 +181,7 @@ function reincarnate(b, keep){
   const card = S >= 1 && keep && keep.card && b.sk.includes(keep.card) ? keep.card : null, pet = S >= 4 && keep && keep.pet && b.sk.includes(keep.pet) ? keep.pet : null;
   const old = { lv:b.lv || {}, timb:b.timb || {}, qevo:b.qevo || {}, pevo:b.pevo || {}, pimb:b.pimb || {} };
   for (const id of petsOf(b)) if (id !== pet) petStash(b, id); // les autres familiers rejoignent le Chenil
-  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, wl:undefined, wp:Object.assign({}, f.wp), wsp:undefined, wsl:undefined, wsx:undefined, wx:undefined, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, ar:undefined, fus:undefined, evu:undefined, evp:undefined, we:undefined, gear:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined, gf:undefined,
+  const nb = Object.assign({}, b, { lvl:1, xp:0, sk:f.sk.slice(), lv:{}, wl:undefined, wp:Object.assign({}, f.wp), wsp:undefined, wsl:undefined, wsx:undefined, wx:undefined, imb:{}, pimb:{}, timb:{}, pevo:{}, qevo:{}, rk:{}, ar:undefined, fus:undefined, evu:undefined, evp:undefined, we:undefined, gear:undefined, pending:null, lvq:0, rivals:null, ws:0, streak:0, noRg:0, hpNow:undefined, gf:undefined, tw:b.tw && b.tw.v ? Object.assign({}, b.tw, { lb:0, cp:0, lp:0 }) : b.tw, // la Tour repart de l'étage 1 à chaque vie (records, titres et Renommée déjà gagnée gardés)
     hp:f.hp + (RT = (b.rbon || 0) + B)*3, rbon:RT, hpb:undefined, xb:S >= 5 ? 1 : 0, rc:(b.rc || 0) + 1, rt:Date.now(), lives:[...(b.lives || []), { lvl:lvl0, date:today(), n:b.sk.length }] });
   for (const q of ['str', 'agi', 'spd']) nb[q] = no.includes(q) ? 0 : f[q] + RT;
   nb.mag = no.includes('mag') ? 0 : f.mag + RT;

@@ -272,56 +272,67 @@ function dunHtml(){
       ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${picker}<div class="atkr">${atkPill('d', st.roster[sel])}</div>${chips.trim() ? `<div class="tchs">${chips}</div>` : `<p class="small dim">🔑 Plus aucune clé : le prochain jeton revient dans ${dur(atkNext('d', null))}.</p>`}</details>`;
   }).join('') + (hid ? `<p class="small dim" id="dunhidn">${hid} donjon${hid > 1 ? 's' : ''} masqué${hid > 1 ? 's' : ''} : aucun cogneur disponible.</p>` : '');
 }
-// ---------- La Tour infinie : une ascension par cogneur et par jour, d'étage en étage jusqu'à la première défaite ----------
-// Les adversaires sont des cogneurs de plus en plus réincarnés, calibrés sur ton cogneur réel : l'étage atteint mesure sa vraie force.
-// Un boss garde chaque dixième étage.
-const TOWMIN = 50, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
-const twDone = x => x.twDay === today() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0, twBest = x => (x.tw && x.tw.best) || 0;
-const twP = F => Math.max(0.04, 0.82*Math.pow(0.94, F - 1))*(twBoss(F) ? 0.7 : 1); // chances visées à l'étage F
-const twRen = F => 8*F + (twBoss(F) ? 40*F : 0);
+// ---------- La Tour : 100 étages, l'adversaire de l'étage F est de niveau F (17/12, refonte décidée avec le responsable) ----------
+// Mêmes réincarnations que ton cogneur (comme les rivaux de l'arène), PAS de calibrage : l'étage atteint mesure la force du build.
+// Un boss garde chaque dixième étage = un PALIER : tu repars du dernier palier franchi (jamais en dessous). 1 ascension par cogneur et par jour,
+// soin complet entre les étages. XP et Renommée seulement la 1re fois qu'un étage est franchi ; une pièce d'équipement à chaque palier (1re fois).
+const TOWMIN = 50 /* boss du monde */, TOWLV = 5 /* niveau d'accès à la Tour */, TWMAX = 100, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
+const TWQ = [0, 1, 1, 2, 2, 3, 3, 3, 4, 4]; // rareté de la pièce du palier 10, 20… 100 (épique dès le niv. 6, légendaire dès le niv. 12 : tourQ)
+const twDone = x => x.twDay === today() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0;
+const tzInit = x => { if (!x) return null; if (!x.tw || !x.tw.v) x.tw = { v:1, best:0, lb:0, cp:0, lp:0, runs:(x.tw && x.tw.runs) || 0, boss:(x.tw && x.tw.boss) || 0 }; return x.tw; }; // v1 (Tour infinie) : records remis à zéro, titres gardés
+const twBest = x => (x.tw && x.tw.v && x.tw.best) || 0, tzStart = x => (tzInit(x).cp || 0) + 1;
+const twRen = F => 2*F + (twBoss(F) ? 10*F : 0); // 1re fois seulement : ≈ 15 600 au total pour les 100 étages d’un cogneur
 function towerFoe(b, F){
   const orig = Math.random, boss = twBoss(F); let m;
-  try { Math.random = seeded(hash('tour' + b.name + ':' + F + ':' + today()));
-    const lv = b.lvl + Math.floor(F/6); m = makeRival(lv);
-    const rc = Math.min(clamp(1 + Math.floor(F/5), 1, 9), lv >= 50 ? 9 : 1 + Math.floor(lv/12)), more = rc - (m.rc || 0);
-    if (more > 0) { const T = more*rBonus(lv >= 50 ? Math.max(55, lv - 5) : lv), no = (RACES[raceOf(m)] || {}).no || []; for (const q of ['str', 'agi', 'spd', 'mag']) if (m[q] != null && !no.includes(q)) m[q] += T; m.hp += T*3; }
-    m.rc = rc;
-    if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['bouclier', 'sang', 'rage', 'phenix'].slice(0, Math.min(4, 1 + Math.floor(F/15)))) if (!m.sk.includes(q)) m.sk.push(q); m.name = k + (F > 100 ? ' ' + ROM[Math.min(5, Math.floor(F/100))] : ''); m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
-    const nm = m.name; m = calibrate(b, m, twP(F)); m.name = nm; m.rc = rc; m.tw = F;
+  try { Math.random = seeded(hash('tour' + b.name + ':' + F + ':' + (b.rc || 0)));
+    m = makeRival(F, undefined, b.rc || 0);
+    if (boss) { const k = TWBOSS[(F/10 - 1) % TWBOSS.length]; for (const q of ['bouclier', 'sang', 'rage', 'phenix'].slice(0, Math.min(4, 1 + Math.floor(F/30)))) if (!m.sk.includes(q)) m.sk.push(q); m.name = k; m.look = Object.assign(lookFor(k, 'm'), { hair:'#d8c8ff' }); }
+    m.tw = F;
   } finally { Math.random = orig; }
   return m;
 }
-function twAsk(b, F, ren, foe){
+function twAsk(b, F, ren, xp, foe, gift){
   return new Promise(res => {
     openOv(`<div class="row sp"><span class="res win" id="ovt">Étage ${F} franchi !</span><span class="dim small">🗼 La Tour</span></div>
-      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. <b>+${ren} Renommée</b>.<br>Prochain étage : le ${F + 1}ᵉ${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
+      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. ${ren || xp ? `<b>${ren ? '+' + ren + ' Renommée' : ''}${ren && xp ? ' · ' : ''}${xp ? '+' + xp + ' XP' : ''}</b>` : '<span class="dim">Étage déjà franchi : rien à gagner.</span>'}${gift ? `<br>🎁 <b>Palier ${F} :</b> une pièce ${esc(RAR[gift.q] ? RAR[gift.q].n.toLowerCase() : '')} au coffre.` : ''}${twBoss(F) ? `<br>🚩 Palier franchi : tu repartiras de l’étage ${F + 1}.` : ''}<br>Prochain étage : le ${F + 1}ᵉ${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
       <div class="row tsticky"><button class="go" type="button" id="twgo">⬆️ Monter à l’étage ${F + 1}</button><button type="button" id="twstop">🚪 S’arrêter ici</button></div>`, { esc:() => { closeOv(); res(false); } });
     ovc.querySelector('#twgo').addEventListener('click', () => { closeOv(); res(true); });
     ovc.querySelector('#twstop').addEventListener('click', () => { closeOv(); res(false); });
   });
 }
 async function playTower(b){
-  if (!b || busy || b.pending || b.lvl < TOWMIN || twDone(b)) return;
-  b.twN = (b.twDay === today() ? (b.twN || 1) : 0) + 1; b.twDay = today(); b.tw = Object.assign({ best:0, runs:0, boss:0 }, b.tw); b.tw.runs++; stat('tower'); save();
+  if (!b || busy || b.pending || b.lvl < TOWLV || twDone(b)) return;
+  const T = tzInit(b), F0 = T.cp || 0;
+  if (F0 >= TWMAX) { toast('🗼 Tu as déjà gravi la Tour en entier.'); return; }
+  if (!lootCanTake(b)) { toast('🗼 Coffre plein : fais de la place avant de monter (un palier donne une pièce).'); return; }
+  b.twN = (b.twDay === today() ? (b.twN || 1) : 0) + 1; b.twDay = today(); T.runs++; stat('tower'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
-  let F = 0, xp = 0, ren = 0; const log = []; let lost = null;
+  let F = F0, xp = 0, ren = 0; const log = []; let lost = null, gifts = 0;
   for (;;) {
     F++; const foe = towerFoe(b, F);
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🗼 Étage ${F} : ${b.name} contre ${foe.name}`; banner(twBoss(F) ? `Étage ${F} · ${foe.name}` : `Étage ${F}`, twBoss(F) ? '#ff5c7a' : '#8fd0ff');
-    const evs = await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
+    const quick = F <= b.lvl - 6 && !twBoss(F), /* étage très en dessous de ton niveau : résolu sans animation, sans question */ evs = quick ? simulate(ruled(b, null), foe) : await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
     skipBtn.disabled = true; speed = baseSpeed;
     if (!win) { lost = foe; F--; break; }
-    const r = twRen(F), gx0 = Math.min(10, xpGain0(b, foe, true)); ren += r; xp += gx0; addRen(r, 'la Tour');
-    log.push(`Étage ${F} : ${esc(foe.name)}${twBoss(F) ? ' (boss)' : ''} battu`); b.tw.best = Math.max(b.tw.best, F); lootFoe(b, foe);
-    if (twBoss(F) && b.tw.boss < F/10) { b.tw.boss = F/10; const bx = lvXp(b, 1.5); xp += bx; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé, +${bx} XP`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
-    save(); await wait(300);
-    if (!(await twAsk(b, F, r, foe))) break;
+    const newX = F > T.lb, newR = F > T.best, r = newR ? twRen(F) : 0, gx = newX ? Math.round(xpGain0(b, foe, true)*(b.lvl >= 20 ? 1.5 : 1)*xpScaleC(b.lvl)) : 0;
+    ren += r; xp += gx; if (r) addRen(r, 'la Tour'); T.lb = Math.max(T.lb, F); T.best = Math.max(T.best, F);
+    log.push(`Étage ${F} : ${esc(foe.name)}${twBoss(F) ? ' (boss)' : ''} battu${newX ? '' : ' (déjà franchi)'}`);
+    let gift = null;
+    if (twBoss(F)) {
+      T.cp = Math.max(T.cp, F);
+      if (F > T.lp) { T.lp = F; try { const q = tourQ(b, TWQ[Math.min(9, F/10 - 1)]), it = gearMake(b, Math.max(1, Math.min(F, (b.lvl || 1) + 2)), q); TOURLOOT.push(lootStore(b, { t:'g', it }, lootAutoOn(b))); gift = { q }; gifts++; log.push(`🎁 Palier ${F} : une pièce ${RAR[q].n.toLowerCase()}`); } catch (e) { console.warn('pièce de palier', e); } }
+      if (T.boss < F/10) { T.boss = F/10; const bx = lvXp(b, 1.5); xp += bx; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé, +${bx} XP`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
+    }
+    save(); if (!quick) await wait(300);
+    if (F >= TWMAX) { log.push('🏆 Sommet de la Tour atteint !'); break; }
+    if (!quick && (newX || twBoss(F))) { if (!(await twAsk(b, F, r, gx, foe, gift))) break; }
   }
   if (xp) { giveXp(b, xp); xp = giveXp.last; }
   if (lost) log.push(`Étage ${F + 1} : battu par ${esc(lost.name)}`);
   histAdd(b, { t:'La Tour', i:'🗼', n:F, w:false });
   await wait(300);
-  tourEnd(b, 'La Tour', F ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${b.tw.best}. <b>+${ren} Renommée${xp ? `, +${xp} XP` : ''}</b>.` : `${esc(b.name)} chute dès le premier étage. Reviens demain, plus fort.`, { champ:F > 0, title:F ? (lost ? `Étage ${F} atteint` : `Étage ${F}`) : 'Défaite', tone:F && !lost ? 'win' : 'loss', log });
+  const up = F > F0, nxt = (T.cp || 0) + 1;
+  tourEnd(b, 'La Tour', up ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${T.best}. <b>${ren ? '+' + ren + ' Renommée' : 'Rien de nouveau'}${xp ? `, +${xp} XP` : ''}</b>. Demain, départ à l’étage ${Math.min(nxt, TWMAX)}.` : `${esc(b.name)} chute dès l’étage ${F + 1}. Demain, départ à l’étage ${Math.min(nxt, TWMAX)}.`, { champ:up, title:up ? (lost ? `Étage ${F} atteint` : `Étage ${F}`) : 'Défaite', tone:up && !lost ? 'win' : 'loss', log });
 }
 // ---------- Boss du monde : un seul boss par semaine pour toute l'écurie, plus dur que ceux de la Tour ----------
 const wbIdx = () => Math.abs(hash('wb' + weekKey())) % TWBOSS.length, wbDone = () => st.wbWk === weekKey();
@@ -351,10 +362,11 @@ async function playWorld(b){
   tourEnd(b, 'Boss du monde', win ? `<strong>${esc(b.name)}</strong> terrasse <b>${esc(boss.name)}</b> ! <b>+${ren} Renommée, +${xp} XP, +${pt} point de Paragon</b>.` : `${esc(boss.name)} résiste. <b>+${ren} Renommée</b> pour le courage. Un nouveau boss arrive la semaine prochaine.`, { champ:win, log:[`${esc(b.name)} contre ${esc(boss.name)} (niv. ${boss.lvl}) : ${win ? '<b class="win">gagné</b>' : '<b class="loss">perdu</b>'}`] });
 }
 function towerHtml(){
-  const hi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
-  const rows = st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
-  return `<details class="box dunbox${hi ? '' : ' lkt'}" style="--ac:#8fd0ff"${hi ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `Infinie · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWMIN}</small></span>${hi ? '' : '<span class="dlk" role="img" aria-label="Verrouillée">🔒</span>'}</summary>
-    <p class="small dim" style="margin:6px 0">🗼 Monte jusqu’à ta 1ʳᵉ défaite. 👑 Un <b>boss</b> tous les 10 étages. Chaque étage = Renommée.</p>${hi ? `<div class="tchs">${rows}</div>
+  st.roster.forEach(tzInit);
+  const hi = st.roster.some(x => x.lvl >= TOWLV), wbHi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
+  const rows = st.roster.map((x, i) => x.lvl < TOWLV ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending || (x.tw.cp || 0) >= TWMAX ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'} · départ ${(x.tw.cp || 0) >= TWMAX ? 'terminée' : 'étage ' + tzStart(x)}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
+  return `<details class="box dunbox${hi ? '' : ' lkt'}" style="--ac:#8fd0ff"${hi ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `100 étages · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWLV}</small></span>${hi ? '' : '<span class="dlk" role="img" aria-label="Verrouillée">🔒</span>'}</summary>
+    <p class="small dim" style="margin:6px 0">🗼 Étage = niveau de l’adversaire. 👑 Un <b>boss</b> tous les 10 étages = un <b>palier</b> : si tu tombes au 14, tu repars du 11. 🎁 Une pièce par palier. XP et Renommée : 1ʳᵉ fois seulement.</p>${hi ? `<div class="tchs">${rows}</div>` : ''}${wbHi ? `
     <p class="small dim" style="margin:10px 0 4px">🌍 <b>Boss du monde</b> de la semaine : <b>${esc(TWBOSS[wbIdx()])}</b>. 1 combat par semaine, très dur. Victoire : Renommée, XP, 1 point de Paragon.</p>
     <div class="tchs">${st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-wb="${i}"${wbDone() || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl}${x.wb ? ' · ' + x.wb + ' boss terrassé' + (x.wb > 1 ? 's' : '') : ''}${wbDone() ? ' · déjà tenté' : ''}</small></button>`).join('')}</div>` : ''}</details>`;
 }
