@@ -275,7 +275,7 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
-const RIV_VER = 3; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
+const RIV_VER = 4; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
 const RIV_LV = [0, 0, 0, 1, 1, 2, 3, 4, 5], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24, 0.2, 0.16]; /* 17/12 : 9 adversaires, jusqu’à niveau +5 */
 function quickP(b, r, n){
   const orig = Math.random; let w = 0;
@@ -351,7 +351,7 @@ function rivalsFor(b){
   for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
   /* 17/12 : liste ADAPTATIVE : si le plus haut adversaire reste « à ta mesure » ou plus faible (cogneur bien au-dessus de la courbe), on ajoute des niveaux plus hauts (+8, +11, +14…), calibrés sur TON cogneur, jusqu'au premier « Risqué » puis un de plus (plafond +17). */
-  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 3, k = 0; d <= 32 && k < 6; d += 3 + k, k++) { const t = estimate(b, L.at(-1)).t; if (t === 0 && over++ >= 1) break; L.push(calibrate(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter ; pas de +3, +4, +5… (jusqu'à +32) */
+  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 1, k = 0; d <= 32 && k < 16; d += d < 12 ? 1 : 2, k++) { const t = estimate(b, L.at(-1)).t; if (t === 0 && over++ >= 1) break; L.push(calibrate(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter ; tous les niveaux +6, +7… puis de 2 en 2 après +12 (jusqu'à +32) */
   if (st.roster.includes(b)) b.rvv = RIV_VER;
   return L;
 }
