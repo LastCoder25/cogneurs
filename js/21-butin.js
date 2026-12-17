@@ -52,7 +52,7 @@ const gearLoot = (b, L) => { const q = gearRoll(L); return gearMake(b, q === GSE
 // Le nombre d'objets par adversaire (1, ou 2 avec LT.two) est tiré par lootGive.
 function lootDrop(b, foe, win){
   if (!win || !b) return null;
-  const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1) + wBump(), (b.lvl || 1) + 4)); /* 17/12 : jamais plus de 4 niveaux au-dessus du cogneur (sinon objet inéquipable) */
+  const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1) + wBump(), (b.lvl || 1) + 2)); /* 17/12 : jamais plus de 2 niveaux au-dessus du cogneur : niveau requis = niveau d’objet − 2, donc toujours équipable tout de suite */
   const x = rnd();
   if (x < LT.w && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
   else if (x < LT.w + LT.v*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬

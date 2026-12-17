@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.585', b:'17/12 09:46' };
+const APP_VER = { v:'v1.586', b:'17/12 09:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1096,7 +1096,7 @@ function rulesHtml(){
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). 🛡️ Le bouclier prend 1 main et pare.</li>
       <li>🗡️ Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1). Le nom dit la rareté : de base → des dieux.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
-      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 4 niveaux au-dessus de toi).</li>
+      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces.</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
       </ul>`)}
