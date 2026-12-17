@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.614', b:'17/12 16:15' };
+const APP_VER = { v:'v1.615', b:'17/12 16:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -686,6 +686,7 @@ function combatHtml2(b){
   if (par || bat) L.push(['Parade', pc(par) + (bat ? ` (${pc(par + 0.12)} bâton en main)` : ''), [par ? `${pc(par)} Bouclier` : '', bat ? '+12 % Bâton en main' : ''].filter(Boolean).join(' ')]);
   if (has('pierre')) L.push(['Dégâts subis', `−${pc(1 - U('pierre'))}`, 'Peau de pierre']);
   if (has('vampire')) L.push(['Vol de vie', has('rage') ? `${pc(U('vampire'))} (${pc(U('vampire')*2)} en rage)` : pc(U('vampire')), 'Vampirisme' + (has('rage') ? ' + Frénésie' : '')]);
+  if (has('epines')) L.push(['Épines', `${pc(U('epines'))} des coups reçus renvoyés`, 'Épines']);
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
   if (has('aiguise')) L.push(['Critique', `+${pc(U('aiguise'))} de chance`, 'Œil aiguisé']);
   if (has('souffle')) L.push(['Soin par tour', pc(U('souffle')) + ' de la vie max', 'Bon souffle']);

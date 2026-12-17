@@ -39,6 +39,7 @@ const SK = {
   rage:    { n:'Rage', k:'Passif', w:13, c:'#f2b33d', d:'+80 % de dégâts quand il te reste moins de 40 % de vie.' },
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'45 % de chance de riposter quand on te frappe.' },
   bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'Pare des coups (−25 % contre 2 mains). Un coup de bouclier peut suivre le tien : dégâts, étourdit.' },
+  epines:  { n:'Épines', k:'Passif', w:14, rar:1, c:'#9bd36a', d:'Renvoie 70 % des dégâts de chaque coup reçu au corps à corps.' },
   hargne:  { n:'Hargne', k:'Passif', w:18, rar:0, c:'#f2b33d', d:'+20 % de dégâts sur tous tes coups.' },
   souffle: { n:'Bon souffle', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Tu récupères 7 % de ta vie maximale à chaque tour.' },
   aiguise: { n:'Œil aiguisé', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'+20 % de chance de coup critique.' },
@@ -139,7 +140,7 @@ for (const id in WT) { const T = WT[id]; SK[id] = { n:T.n, k:'Technique', w:T.w,
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
 const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wfam(k) === WT[id].fam); // le cogneur porte-t-il une arme de la famille ?
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
-  pierre:'🪨', hargne:'💢', souffle:'🌬️', aiguise:'🎯', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
+  pierre:'🪨', epines:'🌵', hargne:'💢', souffle:'🌬️', aiguise:'🎯', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
@@ -778,7 +779,7 @@ const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
   bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1, 1.25, 1.5],
   pierre:[0.83, 0.79, 0.73], acro:[0.15, 0.2, 0.25], rage:[1.8, 2.1, 2.4], contre:[0.45, 0.55, 0.65], bouclier:[0.22, 0.32, 0.4],
-  hargne:[1.2, 1.28, 1.36], souffle:[0.07, 0.09, 0.11], aiguise:[0.2, 0.25, 0.3],
+  epines:[0.7, 0.85, 1], hargne:[1.2, 1.28, 1.36], souffle:[0.07, 0.09, 0.11], aiguise:[0.2, 0.25, 0.3],
   vampire:[0.3, 0.4, 0.5], pyro:[0.4, 0.5, 0.6], phenix:[0.12, 0.15, 0.18],
   cri:[0.7, 0.62, 0.55], sang:[0.2, 0.25, 0.3], second:[0.2, 0.27, 0.35], brise:[1.05, 1.1, 1.15] };
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
