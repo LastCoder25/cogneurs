@@ -478,10 +478,13 @@ async function playEndurance(){
       const go = await new Promise(res => {
         openOv(`<h2 id="ovt">🔥 ${k + 1} adversaire${k ? 's' : ''} battu${k ? 's' : ''}</h2>
           <p class="msg"><strong>${esc(b.name)}</strong> a <b>${hp}/${mx} PV</b>. Prochain : ${esc(f2.name)}, niveau ${f2.lvl} <span class="dim">(⚡ ${t2})</span>.</p>
-          <p class="small">S’arrêter maintenant : tu gardes <b>+${xs} XP</b>. Continuer : plus d’XP à chaque victoire, mais une défaite n’en laisse que la moitié.</p>
+          <p class="small">S’arrêter maintenant : tu gardes <b>+${xs} XP</b>. Sinon le combat suivant démarre tout seul dans 3 s : plus d’XP à chaque victoire, mais une défaite n’en laisse que la moitié.</p>
           <div class="row"><button type="button" class="go" id="encont" data-autofocus>▶ Continuer</button><button type="button" id="enstop">✋ S’arrêter et encaisser</button></div>`, { esc:() => { closeOv(); res(false); } });
-        ovc.querySelector('#encont').addEventListener('click', () => { closeOv(); res(true); });
-        ovc.querySelector('#enstop').addEventListener('click', () => { closeOv(); res(false); });
+        /* 18/12 : les combats s'enchaînent tout seuls : compte à rebours de 3 s, « S'arrêter » reste possible */
+        let n3 = 3, tm = 0; const eb = ovc.querySelector('#encont'), fin = v => { clearInterval(tm); closeOv(); res(v); };
+        eb.textContent = `▶ Continuer (${n3})`; tm = setInterval(() => { if (!document.body.contains(eb)) { clearInterval(tm); return; } if (--n3 <= 0) fin(true); else eb.textContent = `▶ Continuer (${n3})`; }, 1000);
+        eb.addEventListener('click', () => fin(true));
+        ovc.querySelector('#enstop').addEventListener('click', () => fin(false));
       });
       if (!go) { k++; stop = true; log.push(`${esc(b.name)} s’arrête et encaisse.`); break; }
     }
