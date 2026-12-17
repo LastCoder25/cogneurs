@@ -802,13 +802,14 @@ function start(data){
 
 /* 17/12 : une carte (récompense de niveau, butin, coffre) n'est AFFICHÉE que quand tous ses calculs de ⚡ sont finis : jusque-là un voile « Calcul en cours » la remplace (voile levé au bout de 25 s au pire) */
 (function(){
-  const SEL = '.offer, details.ltc, div.ltc, details.lcd', mk = () => { const o = document.createElement('span'); o.className = 'ldo'; o.setAttribute('role', 'status'); o.innerHTML = '<i class="ldsp" aria-hidden="true"></i><b>Calcul de la puissance…</b>'; return o; };
+  const SEL = '.offer, details.ltc, div.ltc, details.lcd, .rvlist', mk = c => { const o = document.createElement('span'); o.className = 'ldo'; o.setAttribute('role', 'status'); o.innerHTML = '<i class="ldsp" aria-hidden="true"></i><b>' + (c.classList.contains('rvlist') ? '<span class="ldt">Calcul des adversaires…</span>' : 'Calcul de la puissance…') + '</b>'; return o; };
   setInterval(() => {
     if (document.hidden) return;
     for (const c of document.querySelectorAll(SEL)) {
       if (c.dataset.ldx) continue;
-      const w = c.querySelector('.wait');
-      if (w) { if (!c.classList.contains('ld')) { c.classList.add('ld'); c.__ld = Date.now(); c.appendChild(mk()); } else if (Date.now() - c.__ld > 25000) { c.dataset.ldx = 1; c.classList.remove('ld'); const o = c.querySelector(':scope > .ldo'); if (o) o.remove(); } }
+      const w = c.querySelector(c.classList.contains('rvlist') ? '.pwq, .rkq[hidden], .wait' : '.wait');
+      if (w && c.classList.contains('rvlist')) { const tot = c.querySelectorAll('.rival').length, left = c.querySelectorAll('.pwq, .rkq[hidden]').length, t = c.querySelector(':scope > .ldo .ldt'); if (t && tot) t.textContent = 'Calcul des adversaires… ' + Math.max(0, tot - Math.min(tot, left)) + '/' + tot; }
+      if (w) { if (!c.classList.contains('ld')) { c.classList.add('ld'); c.__ld = Date.now(); c.appendChild(mk(c)); } else if (Date.now() - c.__ld > 25000) { c.dataset.ldx = 1; c.classList.remove('ld'); const o = c.querySelector(':scope > .ldo'); if (o) o.remove(); } }
       else if (c.classList.contains('ld')) { c.classList.remove('ld'); const o = c.querySelector(':scope > .ldo'); if (o) o.remove(); }
     }
   }, 120);
