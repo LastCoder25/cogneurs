@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.633', b:'18/12 00:23' };
+const APP_VER = { v:'v1.634', b:'18/12 00:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -694,6 +694,7 @@ function combatHtml2(b){
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
   if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
   if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
+  if (has('r_cible')) L.push(['Dégâts', `+${pc(U('r_cible'))} contre une cible sous 50 % de vie`, 'Visée d’achèvement']);
   if (has('r_analyse')) L.push(['Dégâts', `+${pc(U('r_analyse'))} par action sur la même cible (5 au plus)`, 'Analyse']);
   if (has('r_cond')) L.push(['Puissance des sorts', `+${pc(U('r_cond'))}`, 'Condensateur']);
   if (has('r_servo')) L.push(['Agilité et Vitesse', `+${U('r_servo')} chacune`, 'Servomoteurs']);

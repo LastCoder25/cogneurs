@@ -49,6 +49,7 @@ const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), 
   { id:'r_surcad', race:'robot', up:[0.08, 0.1, 0.12], n:'Surchauffe',  w:8,  c:'#ff7a4a', ico:'🌡️', d:'Chaque action chauffe le châssis : dégâts en hausse. À la 5ᵉ, il surchauffe et perd un tour.' },
   { id:'r_analyse', race:'robot', up:[0.05, 0.06, 0.07], n:'Analyse',  w:10,  c:'#7fe3ff', ico:'🔍', d:'Chaque action affine ta visée sur la cible : dégâts en hausse, armes et sorts (5 fois au plus).' },
   { id:'r_cond', race:'robot', up:[0.15, 0.2, 0.25], n:'Condensateur', w:30, c:'#ffd34a', ico:'🔋', d:'Un condensateur surdimensionné : tes sorts frappent plus fort.' },
+  { id:'r_cible', race:'robot', up:[0.6, 0.8, 1], n:'Visée d’achèvement', w:12, c:'#ff8a7a', ico:'🎯', d:'Le télémètre repère la faille : dégâts en hausse contre une cible sous 50 % de vie.' },
   { id:'r_servo', race:'robot', up:[1, 2, 3], n:'Servomoteurs', w:12, c:'#b8c7d6', ico:'🦾', d:'Des articulations survitaminées : de l’Agilité et de la Vitesse en plus.' },
   { id:'r_para', race:'robot', up:[0.08, 0.1, 0.12], n:'Parasites', w:5, c:'#7fe3ff', ico:'📡', d:'Des interférences : à chaque action, une chance de faire perdre son tour à l’adversaire.' },
   { id:'r_nano', race:'robot', up:[0.05, 0.06, 0.07], n:'Nanobots',  w:30,  c:'#9be15d', ico:'🧬', d:'Sous la moitié de sa vie, des nanobots réparent le châssis à chaque tour.' },
@@ -377,7 +378,7 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
 })();
 
 const DUNIDS = DUNX.map(r => r.id);
-/* 17/12 : l'effet exclusif des passifs du Donjon des compétences (×DUNXM) est appliqué DIRECTEMENT aux pourcentages affichés (pas aux seuils « sous 40 % de vie ») */
+/* 17/12 : l'effet exclusif des passifs du Donjon des compétences (×DUNXM) est appliqué DIRECTEMENT aux pourcentages affichés (pas aux seuils « sous 50 % de vie ») */
 const dunXd = t => t.replace(/(sous |moins de |plus de |au-dessus de )?(\d+(?:,\d+)?)(\s?)%/gi, (m, pre, n, sp) => pre ? m : `${+(parseFloat(n.replace(',', '.'))*DUNXM).toFixed(1)}`.replace('.', ',') + sp + '%').replace(/×(\d+(?:,\d+)?)/g, (m, n) => '×' + `${+(1 + (parseFloat(n.replace(',', '.')) - 1)*DUNXM).toFixed(2)}`.replace('.', ','));
 const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${n} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
 for (const r of DUNX) {

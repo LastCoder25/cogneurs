@@ -197,7 +197,7 @@ const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') retu
 // Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
 const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
-const PASSK = { epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
+const PASSK = { epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
@@ -340,6 +340,7 @@ function lvText0(id, L){
     case 'epines': return `${pc(u)} des dégâts renvoyés`;
     case 'r_blind': return `${u} plaques (50 % d’un coup chacune)`;
     case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;
+    case 'r_cible': return `+${pc(u)} de dégâts contre une cible sous 50 % de vie`;
     case 'r_analyse': return `+${pc(u)} de dégâts par action sur la même cible (5 au plus)`;
     case 'r_cond': return `+${pc(u)} de puissance des sorts`;
     case 'r_servo': return `+${u} Agilité et Vitesse`;
@@ -347,7 +348,7 @@ function lvText0(id, L){
     case 'r_nano': return `${pc(u)} de vie par tour sous 50 %`;
     case 'souffle': return `${pc(u)} de vie par tour`;
     case 'aiguise': return `+${pc(u)} de critiques`;
-    case 'rage': return `dégâts ×${fr(u, 2)} sous 40 % de vie`;
+    case 'rage': return `dégâts ×${fr(u, 2)} sous 50 % de vie`;
     case 'contre': return `${pc(u)} de riposte`;
     case 'bouclier': return `${pc(u)} de blocage`;
     case 'vampire': return `${pc(u)} de vol de vie`;

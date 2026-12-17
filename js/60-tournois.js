@@ -15,7 +15,7 @@ const EVW = [
   { d:1, id:'nue', i:'✊', n:'Coupe à mains nues', u:'hebdo', size:16, rule:'nue', desc:'16 cogneurs, aucune arme : poings, sorts et animaux.' },
   { d:2, id:'equipe', i:'🔗', n:'Tournoi relais', u:'equipe', team:3, desc:'8 équipes. Chaque rencontre se joue en relais : le gagnant reste en piste avec la vie qu’il lui reste (+10 % entre deux combats) et affronte le suivant.' },
   { d:3, id:'menag', i:'🐾', n:'Coupe de la ménagerie', u:'hebdo', size:16, rule:'menag', desc:'16 cogneurs, les animaux mordent 50 % plus fort.' },
-  { d:4, id:'endur', i:'🔥', n:'Épreuve d’endurance', u:'endur', solo:true, desc:'Un cogneur enchaîne jusqu’à 10 adversaires de plus en plus forts, avec la vie qui lui reste (+30 % entre deux combats). Après chaque victoire : s’arrêter et garder son gain, ou continuer (une défaite en coûte la moitié). Une fois par semaine et par cogneur.' },
+  { d:4, id:'endur', i:'🔥', n:'Épreuve d’endurance', u:'endur', solo:true, desc:'Un cogneur enchaîne jusqu’à 10 adversaires de plus en plus forts, avec la vie qui lui reste (+30 % entre deux combats). Les combats s’enchaînent tout seuls jusqu’à la défaite (ou les 10 adversaires). Pas d’XP : Renommée, record et succès. Une fois par semaine et par cogneur.' },
   { d:5, id:'grand', i:'👑', n:'Grand tournoi', u:'hebdo', size:32, desc:'32 cogneurs, des seizièmes à la finale. Le plus gros tableau.' },
   { d:6, id:'cat', i:'🏅', n:'Coupes par catégorie', u:'cat', size:16, desc:'16 cogneurs par catégorie : Espoirs (niv. 3 à 9), Confirmés (10 à 19), Élite (20 et plus). Un seul représentant de l’écurie par catégorie : choisis le meilleur.' },
 ];
@@ -473,28 +473,13 @@ async function playEndurance(){
     uc = ucOf(e, 0); hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + ENDREG*mx))); addRen(b.lvl*0.5, 'épreuve d’endurance');
     if (k + 1 === best0 + 1 && best0) banner('Nouveau record !', '#5fd068');
     await wait(700);
-    if (k + 1 < ENDN) {
-      const f2 = foes[k + 1], t2 = await powerAsync(f2), xs = lvXp(b, 0.07*(k + 1));
-      const go = await new Promise(res => {
-        openOv(`<h2 id="ovt">🔥 ${k + 1} adversaire${k ? 's' : ''} battu${k ? 's' : ''}</h2>
-          <p class="msg"><strong>${esc(b.name)}</strong> a <b>${hp}/${mx} PV</b>. Prochain : ${esc(f2.name)}, niveau ${f2.lvl} <span class="dim">(⚡ ${t2})</span>.</p>
-          <p class="small">S’arrêter maintenant : tu gardes <b>+${xs} XP</b>. Sinon le combat suivant démarre tout seul dans 3 s : plus d’XP à chaque victoire, mais une défaite n’en laisse que la moitié.</p>
-          <div class="row"><button type="button" class="go" id="encont" data-autofocus>▶ Continuer</button><button type="button" id="enstop">✋ S’arrêter et encaisser</button></div>`, { esc:() => { closeOv(); res(false); } });
-        /* 18/12 : les combats s'enchaînent tout seuls : compte à rebours de 3 s, « S'arrêter » reste possible */
-        let n3 = 3, tm = 0; const eb = ovc.querySelector('#encont'), fin = v => { clearInterval(tm); closeOv(); res(v); };
-        eb.textContent = `▶ Continuer (${n3})`; tm = setInterval(() => { if (!document.body.contains(eb)) { clearInterval(tm); return; } if (--n3 <= 0) fin(true); else eb.textContent = `▶ Continuer (${n3})`; }, 1000);
-        eb.addEventListener('click', () => fin(true));
-        ovc.querySelector('#enstop').addEventListener('click', () => fin(false));
-      });
-      if (!go) { k++; stop = true; log.push(`${esc(b.name)} s’arrête et encaisse.`); break; }
-    }
   }
   const n = k, lost = !stop && n < ENDN; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
-  let xp = n ? Math.max(1, Math.round(lvXp(b, 0.07*n + (n >= ENDN ? 0.3 : 0))*(lost ? 0.5 : 1))) : 0; if (xp) { giveXp(b, xp); xp = giveXp.last; }
+  const xp = 0; /* 18/12 : l'épreuve ne donne plus d'XP (comme la Tour) : Renommée par victoire, record, succès */
   b.enduBest = Math.max(best0, n); b.enduRes = { wk, n }; if (n >= ENDN) { unlock('endu'); stat('tourW'); }
   histAdd(b, { t:'Épreuve d’endurance', i:'🔥', w:n >= ENDN, n });
   await wait(400);
-  tourEnd(b, 'Épreuve d’endurance', `<strong>${esc(b.name)}</strong> ${n >= ENDN ? `a battu les ${ENDN} adversaires : épreuve réussie !` : stop ? `s’arrête après ${n} victoire${n > 1 ? 's' : ''} et encaisse tout son gain.` : `tient ${n} combat${n > 1 ? 's' : ''} avant de tomber${n ? ' : la moitié de l’XP est perdue' : ''}.`}${n > best0 ? ` <b>${best0 ? `Nouveau record</b> (ancien : ${best0}).` : 'Premier record</b>.'}` : ` Record : ${best0}.`}${xp ? ` <b>+${xp} XP</b>.` : ''}`, { champ:n >= ENDN, log, title:n >= ENDN ? 'Épreuve réussie !' : n > best0 ? 'Nouveau record !' : 'Épreuve terminée', tone:n >= ENDN || n > best0 ? 'win' : 'mid' });
+  tourEnd(b, 'Épreuve d’endurance', `<strong>${esc(b.name)}</strong> ${n >= ENDN ? `a battu les ${ENDN} adversaires : épreuve réussie !` : `tient ${n} combat${n > 1 ? 's' : ''} avant de tomber.`}${n > best0 ? ` <b>${best0 ? `Nouveau record</b> (ancien : ${best0}).` : 'Premier record</b>.'}` : ` Record : ${best0}.`}${xp ? ` <b>+${xp} XP</b>.` : ''}`, { champ:n >= ENDN, log, title:n >= ENDN ? 'Épreuve réussie !' : n > best0 ? 'Nouveau record !' : 'Épreuve terminée', tone:n >= ENDN || n > best0 ? 'win' : 'mid' });
 }
 const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.ttl || '🔥 Épreuve d’endurance'}</h3><div class="enl">${E.foes.map((f, j) => `<i class="${j < E.k ? 'out' : j === E.k ? 'cur' : ''}" title="${esc(f.name)}, niveau ${f.lvl}">${j + 1}</i>`).join('')}</div>
   <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
