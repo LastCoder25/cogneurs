@@ -701,9 +701,18 @@ function rivalDepth(b){
 }
 // les adversaires portent eux aussi de l'équipement (invisible), adapté à leur niveau : l'équipement du joueur est un atout, pas un déséquilibre
 function rivalGear(b){
-  const L = b.lvl, n = L < 8 ? 0 : L < 30 ? 3 : L < 60 ? 5 : 6; if (!n) return; // un peu plus de pièces et de rareté qu'avant : les paliers de rareté valent au moins +1, l'équipement du joueur pèse plus
+  const L = b.lvl, n = L < 4 ? 0 : L < 10 ? 2 : L < 20 ? 4 : L < 35 ? 6 : L < 60 ? 7 : 8; if (!n) return; /* 17/12 : équipé comme un joueur « normal » (un peu moins assidu) : 2 pièces dès le niv. 4, 4 vers 10, 6 vers 20, 7 vers 35, tout l'équipement vers 60 ; avant 0/3/5/6 */ // un peu plus de pièces et de rareté qu'avant : les paliers de rareté valent au moins +1, l'équipement du joueur pèse plus
   const q0 = L < 20 ? 1 : L < 40 ? 2 : L < 70 ? 3 : 3, sl = shuf(Object.keys(GSLOT)).slice(0, n), fam = GFAM3; b.gear = {};
   for (const s of sl) b.gear[s] = gearFill({ s:gtype(s), f:'rem', q:Math.max(0, q0 - (rnd() < 0.3 ? 1 : 0)), l:L, id:'r' + s, rv:1 }, b, true); // équipement v2 : mêmes règles que les pièces du joueur (échelle GEQ.rv)
+  rivalDun(b);
+}
+/* 17/12 : passifs de donjon des adversaires : un joueur normal en a pris quelques-uns (1 vers le niv. 10, 2 vers 25, 3 vers 45, 4 vers 70) */
+function rivalDun(b){
+  const L = b.lvl, n = L < 10 ? 0 : L < 25 ? 1 : L < 45 ? 2 : L < 70 ? 3 : 4; if (!n || typeof DUNIDS === 'undefined') return; const r = raceOf(b);
+  DUNOK = true;
+  try { const P = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === r && !SK[id].bst && !SK[id].ult && !b.sk.includes(id) && !blocked(b, id));
+    for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + (SK[k].w || 1), 0), j = 0; for (; j < P.length - 1; j++) { q -= (SK[P[j]].w || 1); if (q <= 0) break; } b.sk.push(P[j]); P.splice(j, 1); } }
+  finally { DUNOK = false; }
 }
 // À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
 // les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
