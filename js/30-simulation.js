@@ -80,7 +80,7 @@ function simulate(A, B){
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); { const cd = F.map(x => x.scd ? Object.keys(x.scd).filter(k => x.scd[k] > 0).map(k => [k, x.scd[k]]) : []); if (cd[0].length || cd[1].length) e.cd = cd; } ev.push(e); }; // cd : sorts en recharge [id, tours avant de pouvoir le relancer] (affichés dans le HUD)
-  const addCh = (x, v) => { if (x.ul && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
+  const addCh = (x, v) => { if (x.ul && !x.ucl && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   for (const x of F) {
     if (both(x,'grizzly','colosse')) announce(x,'Force de la nature');
     if (both(x,'chat','acro')) { for (const p of x.pets) if (p.id === 'chat') p.agi += 8; announce(x,'Agilité féline'); }
@@ -147,7 +147,7 @@ function simulate(A, B){
     const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.2 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
     const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
-    if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); addCh(d, UCH.taken); }
+    if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); d.ucl = 0; addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }
     let stc = (w ? wxv(a.f, w, 'stun') : 0) + (w ? mfx(a.f, w, 'stun') : 0);
     if (w === 'gourdin' && both(a,'gourdin','rage') && a.hp < a.max*0.4) { stc = 0.33; announce(a,'Colère du gourdin'); }
@@ -219,10 +219,10 @@ function simulate(A, B){
     if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
     if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
     if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); if (a.td > 0) { a.td--; push({ k:'tox', t:a.i, dmg:hurt(a, a.tdD), left:a.td }); if (a.hp <= 0) break; } continue; }
-    a.fimm = false; a.sonne = false;
+    a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
+    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0) { ultGo(a, d); a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
       a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
