@@ -334,7 +334,7 @@ function simulate(A, B){
             if (o.r === 'hit' && has(d,'contre') && rnd() < U(d,'contre')*rm) go = true;
             if (o.r === 'block' && both(d,'bouclier','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Riposte parfaite'); }
             if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
-            if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
+            if (go) { cw = weapon(d); c = hit(d, a, RIPK, cw, { w2:true }); }
           }
           E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) };
         }

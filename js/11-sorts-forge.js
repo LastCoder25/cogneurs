@@ -519,3 +519,4 @@ const techOffer = b => {
   }
   return null;
 };
+let RIPK = 0.8; // coup de riposte (part d'un coup normal)

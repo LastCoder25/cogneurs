@@ -2341,3 +2341,6 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 
 .shseg{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;width:100%}
 .shseg button{min-height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.mkcust:not([open])>summary{display:none}.mkcust:not([open]){margin:0;border:0;background:none}
+.lkd .lkmod{background:var(--gold,#f2b33d);color:#2a1408;border-radius:999px;padding:0 6px;font-size:10px;margin-left:4px}
+.mkopt .lkd[hidden]{display:none}

@@ -806,9 +806,9 @@ function start(data){
 
 /* 17/12 : une carte (récompense de niveau, butin, coffre) n'est AFFICHÉE que quand tous ses calculs de ⚡ sont finis : jusque-là un voile « Calcul en cours » la remplace (voile levé au bout de 25 s au pire) */
 (function(){
-  const SEL = '.offer, details.ltc, div.ltc, details.lcd, .rvlist', mk = c => { const o = document.createElement('span'); o.className = 'ldo'; o.setAttribute('role', 'status'); o.innerHTML = '<i class="ldsp" aria-hidden="true"></i><b>' + (c.classList.contains('rvlist') ? '<span class="ldt">Calcul des adversaires…</span>' : 'Calcul de la puissance…') + '</b>'; return o; };
+  const VEIL = false, SEL = '.offer, details.ltc, div.ltc, details.lcd, .rvlist', mk = c => { const o = document.createElement('span'); o.className = 'ldo'; o.setAttribute('role', 'status'); o.innerHTML = '<i class="ldsp" aria-hidden="true"></i><b>' + (c.classList.contains('rvlist') ? '<span class="ldt">Calcul des adversaires…</span>' : 'Calcul de la puissance…') + '</b>'; return o; };
   setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || !VEIL) return; // 17/12 : voile retiré (cartes et liste affichées tout de suite, ⚡ et % en spinner)
     for (const c of document.querySelectorAll(SEL)) {
       if (c.dataset.ldx) continue;
       const w = c.querySelector(c.classList.contains('rvlist') ? '.pwq, .rkq[hidden], .wait' : '.wait');

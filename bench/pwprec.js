@@ -5,7 +5,7 @@ const [,, levels = '12,30,60', n = '10', out = '/tmp/pwprec.json'] = process.arg
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(1500); await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
  const res = await pg.evaluate(({ levels, n }) => {
-  const S = { ref:[12,14,7,7], A:[12,8,7,7], B:[12,8,4,5], C:[8,8,4,5], D:[12,6,4,5], E:[8,6,4,5], F:[6,4,3,3] }, R = {};
+  const S = { ref:[12,14,7,7], B:[12,8,4,5], E:[8,6,4,5] }, R = {};
   Math.random = seeded(hash('pwprec'));
   const cases = []; for (const L of levels.split(',').map(Number)) for (let i = 0; i < +n; i++) { const b = __B.player(L, ['hasard','armes2','sorts2','tank','familiers2'][i % 5]); b.name = 'p'; const offs = levelChoices(b, 3); cases.push({ L, b, offs }); }
   for (const [k, v] of Object.entries(S)) { [PW_REF, PW_DRAW, PW_CO, PW_PTS] = v; PWR.clear(); const t0 = performance.now(); R[k] = { g:[], t:0 };

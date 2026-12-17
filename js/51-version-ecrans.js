@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.613', b:'17/12 16:05' };
+const APP_VER = { v:'v1.614', b:'17/12 16:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1042,6 +1042,7 @@ function createHtml(){
     <div class="mkrow"><canvas id="mkpv" width="200" height="220" aria-hidden="true"></canvas>
       <div class="mkopt"><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
+      <button type="button" id="lkcust" class="lkd" hidden>🎨 Personnaliser</button>
       <div id="cspan">${csPick()}</div>
       <p class="small dim" id="mkhint" hidden></p></div></div>
     <div id="custslot"></div>
@@ -1338,7 +1339,7 @@ function bindSide(R = bodyEl){
   };
   const custRender = () => {
     const slot = R.querySelector('#custslot'); if (!slot) return;
-    if (mkRace !== 'humain') { slot.innerHTML = `<div class="mkcust cu-box">${tintRow(mkLk && mkLk.tint || 0)}</div>`; slot.querySelectorAll('[data-tint]').forEach(btn => btn.addEventListener('click', () => { const h = +btn.dataset.tint; mkLk = mkLk || {}; if (h) mkLk.tint = h; else delete mkLk.tint; if (!Object.keys(mkLk).length) mkLk = null; custRender(); preview(); })); return; }
+    if (mkRace !== 'humain') { { const cb = R.querySelector('#lkcust'); if (cb) cb.hidden = true; } slot.innerHTML = `<div class="mkcust cu-box">${tintRow(mkLk && mkLk.tint || 0)}</div>`; slot.querySelectorAll('[data-tint]').forEach(btn => btn.addEventListener('click', () => { const h = +btn.dataset.tint; mkLk = mkLk || {}; if (h) mkLk.tint = h; else delete mkLk.tint; if (!Object.keys(mkLk).length) mkLk = null; custRender(); preview(); })); return; }
     const L = mkApply(lookFor('Cogneur', sexOf(), mkSeed, mkRace)), D = L.d, fem = L.fem;
     const bi = CUSTSZ.reduce((b, v, i) => Math.abs(v - L.big) < Math.abs(CUSTSZ[b] - L.big) ? i : b, 0);
     { const pd = slot.querySelector('details'); if (pd) mkCustOpen = pd.open; }
@@ -1346,7 +1347,8 @@ function bindSide(R = bodyEl){
     slot.innerHTML = `<details class="mkcust"${mkCustOpen ? ' open' : ''}><summary><canvas id="mkmini" width="200" height="220" aria-hidden="true"></canvas><span class="cu-ti">Personnaliser l’apparence${mkLk ? ' <small>modifiée</small>' : ''}</span></summary>
       ${custBody(L)}
       <button type="button" class="cu-reset" data-cu="reset:0"${mkLk ? '' : ' disabled'}>↺ Revenir au tirage de départ</button></details>`;
-    const dt = slot.querySelector('details'); dt.addEventListener('toggle', () => { mkCustOpen = dt.open; preview(); if (!dt.open) { const pv0 = R.querySelector('#mkpv'); if (pv0 && pv0.getBoundingClientRect().top < 0) pv0.scrollIntoView({ block:'center' }); } });
+    const dt = slot.querySelector('details'); { const cb = R.querySelector('#lkcust'); if (cb) { cb.hidden = false; cb.innerHTML = '🎨 Personnaliser' + (mkLk ? ' <small class="lkmod">modifiée</small>' : ''); cb.onclick = () => { dt.open = !dt.open; if (dt.open) dt.scrollIntoView({ block:'nearest', behavior:'smooth' }); }; } }
+    dt.addEventListener('toggle', () => { mkCustOpen = dt.open; preview(); if (!dt.open) { const pv0 = R.querySelector('#mkpv'); if (pv0 && pv0.getBoundingClientRect().top < 0) pv0.scrollIntoView({ block:'center' }); } });
     if (sc0) sc0.scrollTop = y0; slot.style.minHeight = '';
     slot.querySelectorAll('[data-cu]').forEach(btn => btn.addEventListener('click', () => {
       const [key, dd] = btn.dataset.cu.split(':'), d = +dd; if (key === 'reset') { mkLk = null; custRender(); preview(); return; }
