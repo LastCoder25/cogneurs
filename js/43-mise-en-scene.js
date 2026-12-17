@@ -222,6 +222,16 @@ async function playWT(e, A, D){
 }
 /* 17/12 : ULTIMES — animations propres (les événements produits par un ultime portent ux = id de l'ultime). Smash (Titan, Marée de sang et variantes) : une scène par style ; autres : une grande mise en place (aura, ondes, particules) avant l'animation du sort. */
 const ULTSTY = { u_h_uppercut:'upper', u_o_botte:'kick', u_o_sanglier:'ram', u_g_belier:'ram', u_r_verin:'punch', u_r_rail:'rail', u_s_crane:'skull', u_g_local:'quake', u_g_titan:'quake', u_s_liche:'quake' };
+/* 17/12 : en mêlée (crowd) les mêmes scènes servent : échelle S selon la taille des personnages (≈ 0,5-1), sol propre à chaque combattant (rangs), textes ramenés dans l'arène */
+const ultK = A => (typeof crowd !== 'undefined' && crowd) ? Math.max(0.5, Math.min(1, (A.k || 1)/1.1)) : 1;
+const ultTx = (S, x, y, s, c, sz, ms) => text(Math.min(LW - 72, Math.max(72, x)), y, s, c, S < 1 ? Math.max(17, Math.round(sz*(0.62 + 0.38*S))) : sz, ms);
+const ultRg = (S, x, y, r, c, w, ms) => ring(x, y, r*S, c, w, ms);
+/* mêlée : les autres combattants s'effacent le temps de la scène (projecteur sur le lanceur et sa cible) ; rend la fonction qui les rétablit */
+function ultSpot(A, D){
+  if (typeof crowd === 'undefined' || !crowd) return () => {};
+  const o = crowd.filter(x => x !== A && x !== D && !x.ko), a0 = o.map(x => x.alpha); o.forEach(x => tween(x, { alpha:Math.min(x.alpha, 0.38) }, 180));
+  return () => { o.forEach((x, i) => { if (!x.ko) tween(x, { alpha:a0[i] == null ? 1 : a0[i] }, 260); }); };
+}
 let ULTSEEN = true;
 function ultOut(e, A, D, col){
   const h = e.h || {}; if (h.r === 'hit') { D.hp = e.hp[1 - e.a]; D.net = false; impact(D, A.dir, h.dmg, true, col); if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); } if (h.heal) healFx(A, h.heal); }
@@ -230,88 +240,88 @@ function ultOut(e, A, D, col){
 async function ultSmash(e, A, D, uid){
   const eng = SK[uid].eng || uid, nm = SK[uid].n, col = SK[uid].c || '#ffd36b', fast = kfastU(), Z = fast ? 0.35 : 1, wt = ms => wait(ms*Z), tw = (o, ms, ez) => tween(A, o, Math.max(1, ms*Z), ez);
   let sty = ULTSTY[uid] || (eng === 'u_sang' ? 'drain' : 'slam'); if (eng === 'u_sang' && ULTSTY[uid]) sty = ULTSTY[uid];
-  const home = A.home ?? homeX(e.a), x0 = A.x, dir = A.dir, gap = sty === 'upper' ? 44 : sty === 'ram' ? 40 : 54, tx = D.x - dir*gap;
-  holdHand(A, e.w, 0);
+  const S = ultK(A), gD = D.y, home = A.home ?? homeX(e.a), x0 = A.x, dir = A.dir, gap = sty === 'upper' ? 44 : sty === 'ram' ? 40 : 54, tx = D.x - dir*gap;
+  holdHand(A, e.w, 0); const unspot = ultSpot(A, D);
   if (!fast) tween(G, { dark:0.5 }, 200);
   screenFlash(col, 0.35); CIRC.push({ x:A.x, y:A.y + 2, c:col, r:90*A.k, life:0, max:1400 });
-  text(Math.min(LW - 95, Math.max(95, A.x)), Math.max(A.y - 178*A.k, HUD_END + 40 - OY), nm.toUpperCase() + ' !', col, nm.length > 12 ? 24 : 30, 1400);
+  ultTx(S, Math.min(LW - 95, Math.max(95, A.x)), Math.max(A.y - 178*A.k, HUD_END + 40 - OY), nm.toUpperCase() + ' !', col, nm.length > 12 ? 24 : 30, 1400);
   const pcol = sty === 'drain' ? '#d4304a' : col;
   if (sty === 'upper' || sty === 'kick' || sty === 'punch') {
     await tw({ sq:0.34, arm:sty === 'kick' ? 0.4 : 2.5, armB:2.2, lean:0.25 }, 380); charge({ x:A.x + dir*18, y:A.y - (sty === 'kick' ? 30 : 46*A.k) }, 'spark', 360*Z, true);
-    sfx('swing'); await anim(240*Z, u => { A.x = x0 + (tx - x0)*EASE.out(u); if (rnd() < 0.9) part({ x:A.x - dir*14, y:GY + 2, vx:-dir*(1 + rnd()*2), vy:-rnd()*1.2, size:4 + rnd()*4, max:380, kind:'dust' }); if (rnd() < 0.6) part({ x:A.x - dir*20, y:chest(A) + (rnd()-0.5)*30, vx:-dir*(3 + rnd()*3), vy:0, size:2.5, max:260, kind:'spark' }); });
-    ring(tx + dir*10, chest(D), 130, '#ffffff', 8, 420); ring(tx + dir*10, chest(D), 90, col, 6, 520);
-    if (sty === 'upper') { A.sq = -0.12; A.arm = -2.7; A.armB = -2.4; A.lean = -0.15; tween(A, { jump:46 }, 130*Z);
-      burst(tx + dir*18, chest(D) - 20, 40, 'spark', 9, 4, { ang:-Math.PI/2, spread:1.6, max:420 }); burst(tx + dir*18, GY, 16, 'dust', 5, 8, { ang:-Math.PI/2, spread:2.4, max:520, g:0.1 });
+    sfx('swing'); await anim(240*Z, u => { A.x = x0 + (tx - x0)*EASE.out(u); if (rnd() < 0.9) part({ x:A.x - dir*14, y:gD + 2, vx:-dir*(1 + rnd()*2), vy:-rnd()*1.2, size:4 + rnd()*4, max:380, kind:'dust' }); if (rnd() < 0.6) part({ x:A.x - dir*20, y:chest(A) + (rnd()-0.5)*30, vx:-dir*(3 + rnd()*3), vy:0, size:2.5, max:260, kind:'spark' }); });
+    ultRg(S, tx + dir*10, chest(D), 130, '#ffffff', 8, 420); ultRg(S, tx + dir*10, chest(D), 90, col, 6, 520);
+    if (sty === 'upper') { A.sq = -0.12; A.arm = -2.7; A.armB = -2.4; A.lean = -0.15; tween(A, { jump:46*S }, 130*Z);
+      burst(tx + dir*18, chest(D) - 20, 40, 'spark', 9, 4, { ang:-Math.PI/2, spread:1.6, max:420 }); burst(tx + dir*18, gD, 16, 'dust', 5, 8, { ang:-Math.PI/2, spread:2.4, max:520, g:0.1 });
       shake(0.9); stop(Math.max(60, 190*Z)); screenFlash('#ffffff', 0.55);
-      tween(D, { jump:210, lean:-1.2 }, 340*Z, 'out'); await wt(300);
-      ultOut(e, A, D, col); text(D.x, chest(D) - 130, 'UPPERCUT !', '#ffe66b', 32, 900); ring(D.x, chest(D), 170, col, 8, 500);
-      await wt(160); await tween(D, { jump:0, lean:0 }, 280*Z, 'in'); burst(D.x, GY, 26, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:700, g:0.12 }); shake(0.6); ring(D.x, GY + 4, 110, '#ffe2b0', 6, 400); }
+      tween(D, { jump:210*S, lean:-1.2 }, 340*Z, 'out'); await wt(300);
+      ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 130, 'UPPERCUT !', '#ffe66b', 32, 900); ultRg(S, D.x, chest(D), 170, col, 8, 500);
+      await wt(160); await tween(D, { jump:0, lean:0 }, 280*Z, 'in'); burst(D.x, gD, 26, 'dust', 6, 9, { ang:-Math.PI/2, spread:3, max:700, g:0.12 }); shake(0.6); ultRg(S, D.x, gD + 4, 110, '#ffe2b0', 6, 400); }
     else { if (sty === 'kick') { A.arm = 0.2; tween(A, { lean:-0.35, sq:-0.05 }, 110*Z); } else { A.arm = 1.6; A.armB = 1.4; A.sq = 0.1; tween(A, { lean:-0.3 }, 110*Z); }
       burst(tx + dir*24, chest(D), 44, 'spark', 10, 4, { ang:dir > 0 ? 0 : Math.PI, spread:1.6, max:420 }); shake(1); stop(Math.max(60, 170*Z)); screenFlash('#ffffff', 0.5);
-      ultOut(e, A, D, col); text(D.x, chest(D) - 124, sty === 'kick' ? 'COUP DE BOTTE !' : 'PISTON !', '#ffe66b', 28, 900); const dx = D.x; tween(D, { x:dx + dir*120, lean:-0.9, jump:30 }, 260*Z, 'out'); await wt(300); tween(D, { x:dx, lean:0, jump:0 }, 360*Z, 'io'); await wt(200); }
+      ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 124, sty === 'kick' ? 'COUP DE BOTTE !' : 'PISTON !', '#ffe66b', 28, 900); const dx = D.x; tween(D, { x:dx + dir*120*S, lean:-0.9, jump:30*S }, 260*Z, 'out'); await wt(300); tween(D, { x:dx, lean:0, jump:0 }, 360*Z, 'io'); await wt(200); }
   } else if (sty === 'ram') {
     await tw({ sq:0.3, arm:1.2, armB:1.2, lean:0.35 }, 320); sfx('swing');
-    await anim(620*Z, u => { A.x = x0 + (tx - x0)*EASE.io(u); A.lean = 0.35 + 0.15*Math.sin(u*20); if (rnd() < 0.95) part({ x:A.x - dir*18, y:GY + 2, vx:-dir*(2 + rnd()*3), vy:-rnd()*1.6, size:5 + rnd()*5, max:450, kind:'dust' }); });
-    burst(tx + dir*22, chest(D), 50, 'spark', 10, 5, { ang:dir > 0 ? 0 : Math.PI, spread:2, max:450 }); ring(tx + dir*20, chest(D), 150, '#ffffff', 9, 450); ring(tx + dir*20, GY + 4, 180, col, 7, 600);
-    shake(1.1); stop(Math.max(60, 190*Z)); screenFlash(col, 0.5); ultOut(e, A, D, col); text(D.x, chest(D) - 124, 'CHARGE !', '#ffe66b', 30, 900);
-    const dx = D.x; tween(D, { x:dx + dir*170, lean:-1.1, jump:50 }, 300*Z, 'out'); await wt(340); tween(D, { x:dx, lean:0, jump:0 }, 420*Z, 'io'); await wt(240);
+    await anim(620*Z, u => { A.x = x0 + (tx - x0)*EASE.io(u); A.lean = 0.35 + 0.15*Math.sin(u*20); if (rnd() < 0.95) part({ x:A.x - dir*18, y:gD + 2, vx:-dir*(2 + rnd()*3), vy:-rnd()*1.6, size:5 + rnd()*5, max:450, kind:'dust' }); });
+    burst(tx + dir*22, chest(D), 50, 'spark', 10, 5, { ang:dir > 0 ? 0 : Math.PI, spread:2, max:450 }); ultRg(S, tx + dir*20, chest(D), 150, '#ffffff', 9, 450); ultRg(S, tx + dir*20, gD + 4, 180, col, 7, 600);
+    shake(1.1); stop(Math.max(60, 190*Z)); screenFlash(col, 0.5); ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 124, 'CHARGE !', '#ffe66b', 30, 900);
+    const dx = D.x; tween(D, { x:dx + dir*170*S, lean:-1.1, jump:50 }, 300*Z, 'out'); await wt(340); tween(D, { x:dx, lean:0, jump:0 }, 420*Z, 'io'); await wt(240);
   } else if (sty === 'rail' || sty === 'skull') {
     await tw({ arm:-1.4, armB:-1.2, sq:0.12, lean:0.15 }, 300); await charge({ x:A.x + dir*30, y:chest(A) }, sty === 'rail' ? 'elec' : 'smoke', 560*Z, true);
     sfx(sty === 'rail' ? 'bolt' : 'swing'); const y0 = chest(A), y1 = chest(D);
-    if (sty === 'rail') { for (let i = 0; i < 60; i++) { const u = i/59; part({ x:A.x + dir*30 + (D.x - A.x - dir*30)*u, y:y0 + (y1 - y0)*u, vx:0, vy:(rnd()-0.5)*0.6, size:6 + rnd()*5, max:360 + rnd()*200, kind:'elec', drag:1 }); } screenFlash('#e8f6ff', 0.7); ring(A.x + dir*30, y0, 90, col, 8, 380); shake(0.5); await wt(110); }
+    if (sty === 'rail') { for (let i = 0; i < 60; i++) { const u = i/59; part({ x:A.x + dir*30 + (D.x - A.x - dir*30)*u, y:y0 + (y1 - y0)*u, vx:0, vy:(rnd()-0.5)*0.6, size:6 + rnd()*5, max:360 + rnd()*200, kind:'elec', drag:1 }); } screenFlash('#e8f6ff', 0.7); ultRg(S, A.x + dir*30, y0, 90, col, 8, 380); shake(0.5); await wt(110); }
     else { const p = { kind:'shot', st:'missile', c:col, pk:'smoke', x:A.x + dir*30, y:y0, dir }; PROJ.push(p); await tween(p, { x:D.x - dir*14, y:y1 - 6 }, 380*Z); PROJ.splice(PROJ.indexOf(p), 1); }
-    burst(D.x, y1, 60, 'spark', 11, 4, { max:520 }); ring(D.x, y1, 160, '#ffffff', 9, 450); ring(D.x, y1, 120, col, 7, 560); shake(1); stop(Math.max(60, 170*Z)); screenFlash(col, 0.5);
-    ultOut(e, A, D, col); text(D.x, chest(D) - 124, sty === 'rail' ? 'TIR À RAIL !' : 'CRÂNE-BOULET !', '#ffe66b', 28, 900); const dx = D.x; tween(D, { x:dx + dir*130, lean:-0.9 }, 260*Z, 'out'); await wt(300); tween(D, { x:dx, lean:0 }, 340*Z, 'io'); await wt(200);
+    burst(D.x, y1, 60, 'spark', 11, 4, { max:520 }); ultRg(S, D.x, y1, 160, '#ffffff', 9, 450); ultRg(S, D.x, y1, 120, col, 7, 560); shake(1); stop(Math.max(60, 170*Z)); screenFlash(col, 0.5);
+    ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 124, sty === 'rail' ? 'TIR À RAIL !' : 'CRÂNE-BOULET !', '#ffe66b', 28, 900); const dx = D.x; tween(D, { x:dx + dir*130*S, lean:-0.9 }, 260*Z, 'out'); await wt(300); tween(D, { x:dx, lean:0 }, 340*Z, 'io'); await wt(200);
   } else if (sty === 'drain') {
     await tw({ sq:0.28, arm:1.0, armB:1.0, lean:0.3 }, 320); sfx('swing');
     await anim(260*Z, u => { A.x = x0 + (tx - x0)*EASE.out(u); if (rnd() < 0.8) part({ x:A.x - dir*16, y:chest(A) + (rnd()-0.5)*40, vx:-dir*(2 + rnd()*3), vy:0, size:3, max:300, kind:'blood' }); });
-    A.arm = 1.6; A.armB = 1.4; tween(A, { lean:-0.3 }, 100*Z); burst(D.x, chest(D), 50, 'blood', 9, 5, { max:700 }); burst(D.x, chest(D), 30, 'spark', 8, 4, { max:400 }); ring(D.x, chest(D), 140, pcol, 9, 520); shake(0.9); stop(Math.max(60, 170*Z)); screenFlash(pcol, 0.5);
-    ultOut(e, A, D, col); text(D.x, chest(D) - 124, 'SAIGNÉE !', '#ff8a8a', 30, 900);
+    A.arm = 1.6; A.armB = 1.4; tween(A, { lean:-0.3 }, 100*Z); burst(D.x, chest(D), 50, 'blood', 9, 5, { max:700 }); burst(D.x, chest(D), 30, 'spark', 8, 4, { max:400 }); ultRg(S, D.x, chest(D), 140, pcol, 9, 520); shake(0.9); stop(Math.max(60, 170*Z)); screenFlash(pcol, 0.5);
+    ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 124, 'SAIGNÉE !', '#ff8a8a', 30, 900);
     for (let i = 0; i < 34; i++) { const u = rnd(); part({ x:D.x, y:chest(D) + (rnd()-0.5)*30, vx:(A.x - D.x)/26 + (rnd()-0.5)*1.5, vy:(chest(A) - chest(D))/26 + (rnd()-0.5)*1.5, size:3 + rnd()*3, max:520 + rnd()*200, kind:'blood', drag:1 }); } await wt(520);
   } else { /* slam / quake : bond colossal, onde de choc, éboulis */
     const big = sty === 'quake'; await tw({ sq:0.22, arm:-2.9, armB:-2.9 }, 380); await charge({ x:A.x, y:A.y - 170*A.k }, big ? 'smoke' : 'fire', 460*Z, true); sfx('swing');
-    A.sq = -0.12; await anim(560*Z, u => { A.x = x0 + (tx - x0)*EASE.io(u); A.jump = Math.sin(Math.PI*u)*(big ? 260 : 210); if (rnd() < 0.5) part({ x:A.x - dir*10, y:A.y - A.jump + 20, vx:-dir*1.5, vy:1, size:5, max:300, kind:'fire' }); });
+    A.sq = -0.12; await anim(560*Z, u => { A.x = x0 + (tx - x0)*EASE.io(u); A.jump = Math.sin(Math.PI*u)*(big ? 260 : 210)*S; if (rnd() < 0.5) part({ x:A.x - dir*10, y:A.y - A.jump + 20, vx:-dir*1.5, vy:1, size:5, max:300, kind:'fire' }); });
     A.jump = 0; A.sq = 0.24; A.arm = 1.6; A.armB = 1.2;
-    for (const [r, c, w] of [[big ? 330 : 240, '#ffffff', 11], [big ? 250 : 180, col, 9], [140, '#ffe2b0', 7]]) ring(tx + dir*20, GY + 4, r, c, w, 700);
-    burst(tx + dir*20, GY, 70, 'dust', 8, 11, { ang:-Math.PI/2, spread:3.2, max:900, g:0.12 }); burst(tx + dir*20, GY, 36, 'shard', 10, 6, { ang:-Math.PI/2, spread:3, g:0.22, max:900 });
-    for (let i = 1; i <= 6; i++) { const d2 = i*34; burst(tx + dir*20 + d2, GY, 5, 'dust', 4, 7, { ang:-Math.PI/2, spread:2.5, max:520, g:0.1 }); burst(tx + dir*20 - d2, GY, 5, 'dust', 4, 7, { ang:-Math.PI/2, spread:2.5, max:520, g:0.1 }); await wt(28); }
-    shake(big ? 1.6 : 1.2); stop(Math.max(80, 230*Z)); screenFlash(col, 0.65); ultOut(e, A, D, col); text(D.x, chest(D) - 130, big ? 'SÉISME !' : 'ÉCRASEMENT !', '#ffe66b', 32, 900); tween(D, { jump:46 }, 140*Z).then(() => tween(D, { jump:0 }, 200*Z, 'in')); await wt(560);
+    for (const [r, c, w] of [[big ? 330 : 240, '#ffffff', 11], [big ? 250 : 180, col, 9], [140, '#ffe2b0', 7]]) ultRg(S, tx + dir*20, gD + 4, r, c, w, 700);
+    burst(tx + dir*20, gD, 70, 'dust', 8, 11, { ang:-Math.PI/2, spread:3.2, max:900, g:0.12 }); burst(tx + dir*20, gD, 36, 'shard', 10, 6, { ang:-Math.PI/2, spread:3, g:0.22, max:900 });
+    for (let i = 1; i <= 6; i++) { const d2 = i*34*S; burst(tx + dir*20 + d2, gD, 5, 'dust', 4, 7, { ang:-Math.PI/2, spread:2.5, max:520, g:0.1 }); burst(tx + dir*20 - d2, gD, 5, 'dust', 4, 7, { ang:-Math.PI/2, spread:2.5, max:520, g:0.1 }); await wt(28); }
+    shake(big ? 1.6 : 1.2); stop(Math.max(80, 230*Z)); screenFlash(col, 0.65); ultOut(e, A, D, col); ultTx(S, D.x, chest(D) - 130, big ? 'SÉISME !' : 'ÉCRASEMENT !', '#ffe66b', 32, 900); tween(D, { jump:46*S }, 140*Z).then(() => tween(D, { jump:0 }, 200*Z, 'in')); await wt(560);
   }
-  if (!fast) tween(G, { dark:0 }, 260);
+  if (!fast) tween(G, { dark:0 }, 260); unspot();
   A.sq = 0; A.arm = 0.35; A.armB = 0.2; A.lean = 0; A.jump = 0; await runTo(A, home, true);
 }
 /* 17/12 : mise en scène propre à chaque ultime (en plus de la mise en place générique) */
 function ultFlair(eng, A, D, col, Z){
-  const dir = A.dir, wt = (f, ms) => setTimeout(f, ms*Z);
+  const S = ultK(A), gD = D.y, gA = A.y, dir = A.dir, wt = (f, ms) => setTimeout(f, ms*Z);
   if (eng === 'u_jugement') { /* pilier de lumière + foudre sur la cible */
-    for (let i = 0; i < 70; i++) wt(() => part({ x:D.x + (rnd()-0.5)*26, y:GY - rnd()*LH, vx:(rnd()-0.5)*0.6, vy:-1 - rnd()*2, size:5 + rnd()*5, max:520, kind:'elec', drag:1 }), i*7);
-    wt(() => { ring(D.x, GY + 4, 150, '#ffffff', 9, 520); ring(D.x, GY + 4, 230, col, 7, 700); screenFlash('#fff6c0', 0.6); shake(1); burst(D.x, chest(D), 40, 'spark', 10, 4, { max:520 }); }, 420);
+    for (let i = 0; i < 70; i++) wt(() => part({ x:D.x + (rnd()-0.5)*26*S, y:gD - rnd()*LH, vx:(rnd()-0.5)*0.6, vy:-1 - rnd()*2, size:5 + rnd()*5, max:520, kind:'elec', drag:1 }), i*7);
+    wt(() => { ultRg(S, D.x, gD + 4, 150, '#ffffff', 9, 520); ultRg(S, D.x, gD + 4, 230, col, 7, 700); screenFlash('#fff6c0', 0.6); shake(1); burst(D.x, chest(D), 40, 'spark', 10, 4, { max:520 }); }, 420);
   } else if (eng === 'u_pluie') { /* averse de météores sur tout l'écran */
-    for (let i = 0; i < 26; i++) wt(() => { const x = D.x + (rnd()-0.5)*340; for (let k = 0; k < 9; k++) part({ x:x - k*7, y:-20 - k*9, vx:2.4 + rnd(), vy:7 + rnd()*2, size:9 - k*0.6, max:520, kind:'fire', drag:1 }); wt(() => { burst(x + 160, GY, 10, 'dust', 5, 6, { ang:-Math.PI/2, spread:2.6, max:420, g:0.1 }); ring(x + 160, GY + 4, 60, col, 5, 380); shake(0.35); }, 420); }, i*38);
+    for (let i = 0; i < 26; i++) wt(() => { const x = D.x + (rnd()-0.5)*340*S; for (let k = 0; k < 9; k++) part({ x:x - k*7, y:-20 - k*9, vx:2.4 + rnd(), vy:7 + rnd()*2, size:9 - k*0.6, max:520, kind:'fire', drag:1 }); wt(() => { burst(x + 160, gD, 10, 'dust', 5, 6, { ang:-Math.PI/2, spread:2.6, max:420, g:0.1 }); ultRg(S, x + 160, gD + 4, 60, col, 5, 380); shake(0.35); }, 420); }, i*38);
   } else if (eng === 'u_zero') { /* éruption de cristaux de givre */
-    for (let i = 0; i < 9; i++) wt(() => { const x = D.x + (i - 4)*30; burst(x, GY, 8, 'shard', 7, 7, { ang:-Math.PI/2, spread:0.9, max:700, g:0.18 }); burst(x, GY - 20, 6, 'snow', 3, 2, { max:900 }); }, i*45);
-    wt(() => { ring(D.x, GY + 4, 220, '#bfeaff', 8, 700); ring(D.x, chest(D), 140, col, 6, 600); screenFlash('#cfeeff', 0.5); shake(0.7); }, 300);
+    for (let i = 0; i < 9; i++) wt(() => { const x = D.x + (i - 4)*30*S; burst(x, gD, 8, 'shard', 7, 7, { ang:-Math.PI/2, spread:0.9, max:700, g:0.18 }); burst(x, gD - 20, 6, 'snow', 3, 2, { max:900 }); }, i*45);
+    wt(() => { ultRg(S, D.x, gD + 4, 220, '#bfeaff', 8, 700); ultRg(S, D.x, chest(D), 140, col, 6, 600); screenFlash('#cfeeff', 0.5); shake(0.7); }, 300);
   } else if (eng === 'u_phenix') { /* ailes de flammes */
     for (let i = 0; i < 40; i++) wt(() => { const sd = i % 2 ? 1 : -1; part({ x:A.x + sd*8, y:chest(A) - rnd()*20, vx:sd*(2 + rnd()*3.5), vy:-2 - rnd()*3, size:8 + rnd()*7, max:700, kind:'fire', drag:1 }); }, i*14);
-    wt(() => { ring(A.x, chest(A), 170, '#ffb44a', 8, 650); screenFlash('#ff9a3c', 0.4); }, 200);
+    wt(() => { ultRg(S, A.x, chest(A), 170, '#ffb44a', 8, 650); screenFlash('#ff9a3c', 0.4); }, 200);
   } else if (eng === 'u_mur') { /* plaques d'acier qui se referment */
-    for (let i = 0; i < 6; i++) wt(() => { const a = (i/6)*Math.PI*2; burst(A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 6, 'shard', 4, 3, { max:520 }); ring(A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 36, '#e6edf5', 4, 400); }, i*60);
-    wt(() => { ring(A.x, chest(A), 120, col, 9, 700); shake(0.5); }, 380);
+    for (let i = 0; i < 6; i++) wt(() => { const a = (i/6)*Math.PI*2; burst(A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 6, 'shard', 4, 3, { max:520 }); ultRg(S, A.x + Math.cos(a)*46*A.k, chest(A) + Math.sin(a)*52*A.k, 36, '#e6edf5', 4, 400); }, i*60);
+    wt(() => { ultRg(S, A.x, chest(A), 120, col, 9, 700); shake(0.5); }, 380);
   } else if (eng === 'u_meute') { /* ruée de poussière jusqu'à la cible */
-    for (let i = 0; i < 46; i++) wt(() => { const u = i/45; part({ x:A.x + (D.x - A.x)*u, y:GY + 2, vx:dir*1.5, vy:-rnd()*1.4, size:6 + rnd()*6, max:520, kind:'dust' }); if (i % 6 === 0) shake(0.25); }, i*16);
+    for (let i = 0; i < 46; i++) wt(() => { const u = i/45; part({ x:A.x + (D.x - A.x)*u, y:gA + 2, vx:dir*1.5, vy:-rnd()*1.4, size:6 + rnd()*6, max:520, kind:'dust' }); if (i % 6 === 0) shake(0.25); }, i*16);
   } else if (eng === 'u_fureur') { /* aura rouge qui bat */
-    for (let i = 0; i < 4; i++) wt(() => ring(A.x, chest(A), 100 + i*30, '#ff4a4a', 7, 620), i*160);
+    for (let i = 0; i < 4; i++) wt(() => ultRg(S, A.x, chest(A), 100 + i*30, '#ff4a4a', 7, 620), i*160);
     for (let i = 0; i < 40; i++) wt(() => part({ x:A.x + (rnd()-0.5)*50, y:A.y, vx:(rnd()-0.5)*0.8, vy:-1.5 - rnd()*2.5, size:5 + rnd()*5, max:700, kind:'ember', drag:1 }), i*14);
     wt(() => { screenFlash('#ff2a2a', 0.45); shake(0.6); }, 150);
   }
 }
 async function ultPrelude(e, A, D, uid){
-  const col = SK[uid].c || '#ffd36b', fast = kfastU(), Z = fast ? 0.35 : 1; e.fn = SK[uid].n;
-  screenFlash(col, 0.4); shake(0.5); if (!fast) tween(G, { dark:0.45 }, 200);
+  const S = ultK(A), col = SK[uid].c || '#ffd36b', fast = kfastU(), Z = fast ? 0.35 : 1; e.fn = SK[uid].n;
+  screenFlash(col, 0.4); shake(0.5); if (!fast) tween(G, { dark:0.45 }, 200); const unspot = ultSpot(A, D); setTimeout(unspot, 1700*Z);
   CIRC.push({ x:A.x, y:A.y + 2, c:col, r:110*A.k, life:0, max:1500 });
-  for (const [r, c, w, d] of [[120, '#ffffff', 6, 0], [190, col, 8, 120], [270, col, 5, 260]]) setTimeout(() => ring(A.x, A.y - 60*A.k, r, c, w, 600), d*Z);
+  for (const [r, c, w, d] of [[120, '#ffffff', 6, 0], [190, col, 8, 120], [270, col, 5, 260]]) setTimeout(() => ultRg(S, A.x, A.y - 60*A.k, r, c, w, 600), d*Z);
   burst(A.x, A.y - 4, 40, 'spark', 7, 4, { ang:-Math.PI/2, spread:2.6, max:700, jx:40 });
-  tween(A, { jump:30, sq:-0.06, arm:-2.7, armB:-2.7 }, 220*Z).then(() => tween(A, { jump:0, sq:0 }, 200*Z, 'in'));
+  tween(A, { jump:30*S, sq:-0.06, arm:-2.7, armB:-2.7 }, 220*Z).then(() => tween(A, { jump:0, sq:0 }, 200*Z, 'in'));
   ultFlair(SK[uid].eng || uid, A, D, col, Z);
   await charge({ x:A.x, y:A.y - 150*A.k }, 'spark', 520*Z, true);
 }
