@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.625', b:'17/12 18:46' };
+const APP_VER = { v:'v1.626', b:'17/12 18:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -410,13 +410,14 @@ function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = M
   /* ne pas spoiler la fin du combat : on prolonge la file en alternant les deux derniers acteurs */
   while (q.length && q.length < n) { const l = q.at(-1), o = q.length > 1 ? q.at(-2) : [1 - l[0], 0]; q.push(o[0] === l[0] && o[1] === l[1] ? [1 - l[0], 0] : o); }
   el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
-async function meleeFight(TA, TB, evs, names){
+async function meleeFight(TA, TB, evs, names, drv){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
   setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; } if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
-  if (aSkip()) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
+  if (aSkip() && !drv) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1500); // laisse l’écran s’installer avant le premier coup
     for (let j = 0; j < evs.length; j++) { const e = evs[j];
+      if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { const nn = e.hpa.map((h, i) => i < TA.length ? 0 : h); evs = evs.slice(0, j).concat([{ k:'end', win:1, hpa:nn, to:false }]); } else evs = n; j--; continue; }
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
       ordShow(evs, j); try { await playMelee(e); } catch (err) { console.warn('animation de mêlée', err); try { await crowdSync(e.hpa, true); } catch (_) {} } await wait(110);
@@ -434,17 +435,18 @@ async function meleeFight(TA, TB, evs, names){
 // journal d'une action passée (« Passer ») : on ne garde que le texte
 function logHookM(e){ try { const C = crowd; if (e.t != null) { const V = C[e.t]; fs = V.side ? [C.find(y => y.side !== V.side), V] : [V, C.find(y => y.side !== V.side)]; logHook({ ...e, t:V.side, hp:fs.map(x => e.hpa[C.indexOf(x)]) }); }
   else { const A = C[e.a], D = e.d != null ? C[e.d] : C.find(y => y.side !== A.side); fs = A.side ? [D, A] : [A, D]; logHook({ ...e, a:A.side, hp:fs.map(x => e.hpa[C.indexOf(x)]) }); } } catch (_) {} }
-async function fight(A, B, tok, auto){
+async function fight(A, B, tok, auto, drv){
   busy = true; skipNow = false; quiet = tok != null; if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(A, B);
-  if ((tok == null || auto) && aSkip()) { skipNow = true; speed = 14; } // « Toujours passer »
+  if ((tok == null || auto) && aSkip() && !drv) { skipNow = true; speed = 14; } // « Toujours passer »
   if (tok == null || Array.isArray(tok)) document.body.classList.add('fighting');
-  const evs = Array.isArray(tok) ? (quiet = false, tok) : simulate(A, B);
+  let evs = Array.isArray(tok) ? (quiet = false, tok) : drv ? drv.evs : simulate(A, B);
   if (Array.isArray(tok)) tok = null;
   try {
     if (!quiet && !skipNow) try { ordOpen([{ f:A, side:0 }, { f:B, side:1 }], 'duel'); } catch (_) { ordB = null; }
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
+      if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { evs = evs.slice(0, j).concat([{ k:'end', win:1, hp:[0, e.hp ? e.hp[1] : 1], php:e.php, uc:e.uc }]); j--; continue; } evs = n; j--; continue; }
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
@@ -1172,7 +1174,7 @@ function rulesHtml(){
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
-      <li>❤️ Les <b>PV ne remontent pas</b> entre les combats. 💗 3 vies : une défaite en coûte une.</li>
+      <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💗 3 vies : une défaite en coûte une.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🗺️ 1 jeton de Traversée du cogneur.</li>
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>

@@ -2382,3 +2382,22 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 .mdd.on{border-style:solid;border-color:#e8b04a}.mdd b{color:#ffd666;font-size:13.5px}.mdd .mdw{margin:0;color:#ff9b8a;font-weight:700}
 .mdd .mdgo{align-self:stretch;min-height:44px;margin-top:3px}
 .mdt.sel{outline:3px solid #ffd666;outline-offset:1px;transform:translateY(-2px)}
+
+/* 17/12 : interrupteur Auto / Manuel */
+.mdtog{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:6px 0;padding:6px 12px;border-radius:12px;border:2px solid #4b5870;background:rgba(20,26,40,.8);color:#cfd8e8;font:inherit;text-align:left;cursor:pointer}
+.mdtog span{font-size:20px}.mdtog b{color:#ffd666}.mdtog small{margin-left:auto;font-size:11px;opacity:.8;text-align:right}
+.mdtog.on{border-color:#e8b04a;background:rgba(80,55,15,.55)}
+/* 17/12 : panneau d'actions compact (description + Lancer sur une ligne), jamais plus haut que la moitié de l'écran */
+.mdp{max-height:50vh;overflow:auto;overscroll-behavior:contain}
+.mdp .mdg{max-height:none;overflow:visible}
+.mdd{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.mdd b{flex:1 1 100%}.mdd span{flex:1 1 55%;min-width:0;font-size:12px}.mdd .mdw{flex:1 1 100%}
+.mdd .mdgo{flex:0 0 auto;align-self:center;min-height:44px;margin:0;padding:0 16px}
+@media (max-height:700px){.mdp .mdt{min-height:58px}.mdp .mdh{margin-bottom:3px}}
+
+/* 17/12 : Traversée déjà en cours pour le cogneur choisi (salon) */
+.dsrun{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:2px solid #e8b04a;background:linear-gradient(90deg,rgba(90,60,10,.65),rgba(40,30,10,.55))}
+.dsrun .dsri{font-size:24px}.dsrun .dsrt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.dsrun .dsrt b{color:#ffd666;font-size:14px}.dsrun .dsrt small{font-size:12px;opacity:.9}
+.dsrun .go{min-height:44px;white-space:nowrap}
+.dsal button[disabled].dsopt{opacity:.45}
+@media (max-width:360px){.dsrun{flex-wrap:wrap}.dsrun .go{flex:1 1 100%}}

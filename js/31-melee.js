@@ -59,6 +59,8 @@ const xsGrp = (b, n) => b*(1 + XSK.grp*(Math.max(1, n || 1) - 1))/Math.max(1, n 
 const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(100*x) + ' %'; const bm = (XSUP[k].b === 'buff' ? XSK.bb : 1)*(XSUP[k].k || 1); return XSUP[k].d.replace('{a}', p(xsGrp(XSK.bv, n)*bm)).replace('{s}', p(XSK.bv*bm)).replace('{g}', p(xsGrp(XSK.heal, n))).replace('{h}', p(xsGrp(XSK.hot, n))).replace('{z}', p(xsGrp(XSK.atk, n))).replace('{u}', p(XSK.atk)) + (XSUP[k].wn ? ' Avec une arme à distance seulement (arc, boomerang…).' : ''); }; // texte adapté au mode (taille d'équipe)
 const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] && isWpn(w) && (SK[w].thr || (SK[w].reach && SK[w].race && SK[w].race !== 'humain' && /canon|rail|tomahawk|lance d’os|^pic /i.test(SK[w].n)))); /* 17/12 : armes de tir/jet des autres races (Bras-canon, Lance-rail, Tomahawk, Lance d’os, Pic de terre) = armes à distance ; pas les fouets ni les hallebardes */ // 16/12 : cartes liées à une arme (Pluie de flèches, Tir du traqueur : arme à distance) proposées seulement si le cogneur la porte
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
+/* mêlée manuelle : MANU = { who:Set des cogneurs (objets f) pilotés, ch, pos, need } ; a.f est le cogneur après rAl : on compare par nom */
+const mcOn = a => !!(MANU && MANU.who && a.side === 0 && MANU.who.has(a.f.name));
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
   TA = TA.map(rAl); TB = TB.map(rAl);
@@ -206,7 +208,7 @@ function simulateMelee(TA, TB){
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length) { const du = target(a); if (du) { ULX = a.ul; ultGo(a, du); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; if (a.hp <= 0) continue; } }
+    if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length && !mcOn(a)) { const du = target(a); if (du) { ULX = a.ul; ultGo(a, du); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; if (a.hp <= 0) continue; } }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
     if (a.xs.size) { for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
       if (al) {
@@ -233,8 +235,12 @@ function simulateMelee(TA, TB){
     const d = target(a); if (!d) break;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
-    const rp = RXPREF && rxPick(d, acts), move = rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (move) a.used.add(move);
-    const tm0 = !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
+    let mc = null; /* mêlée manuelle : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix) */
+    if (mcOn(a)) { const c = MANU.ch[MANU.pos];
+      if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, d:d.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
+      MANU.pos++; mc = c; if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; continue; } }
+    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) a.used.add(move);
+    const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     const E = { a:a.i, d:d.i };
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
@@ -344,6 +350,7 @@ function simulateMelee(TA, TB){
       push({ k:'pet', pid:mp.uid, a:a.i, d:dd.i, p:mp.j, h }); if (over()) break; }
     a.t += cost*(a.tempo - 1);
   }
+  if (MANU && MANU.need) return ev;
   const ratio = side => F.filter(x => x.side === side).reduce((p, x) => p + x.hp/x.max, 0);
   const win = !alive(1).length ? 0 : !alive(0).length ? 1 : ratio(0) >= ratio(1) ? 0 : 1;
   ev.push({ k:'end', win, hpa:F.map(x => x.hp), to:!!(alive(0).length && alive(1).length) });

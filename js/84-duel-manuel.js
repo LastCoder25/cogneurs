@@ -7,7 +7,7 @@ function manPanel(need, turn){
   const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
   const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : (ICO[t.id] || '✨');
   const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? 'Prêt' : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
-  el.innerHTML = `<div class="mdh"><b>Tour ${turn} · à toi !</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour voir ce qu’elle fait.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
+  el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'Tour ' + turn + ' · à toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour voir ce qu’elle fait.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
   document.body.appendChild(el); return el;
 }
 function manAsk(need, turn){
@@ -67,3 +67,18 @@ function duelsHtml(){ // encart « Duels » à part : bot (Boulon) et amis, sans
     <p class="small dim" style="margin:10px 0 6px">👥 <b>Amis</b> : défis amicaux et duels en direct depuis leur fiche.</p>
     <div class="row"><button type="button" class="xstm" id="xdfr">👥 Mes amis</button></div></details>`;
 }
+
+/* ---------- 17/12 : combat MANUEL en plus de l'auto (Traversée solo, expéditions) ---------- */
+/* pilote : rejoue le moteur (graine fixe) avec les choix déjà faits ; fight / meleeFight l'appellent à chaque événement « need » */
+function manDrv(sim, sd, mk, lab){
+  const ch = [], run = () => { const o = Math.random; Math.random = seeded(sd); MANU = mk(ch.slice()); try { return sim(); } finally { Math.random = o; MANU = null; } };
+  return { ch, evs:run(), next: async e => { const c = await manAsk(e, lab(e)); document.getElementById('mdp')?.remove(); if (c == null) return null; ch.push(c); return run(); } };
+}
+const manOn = () => !!st.man;
+/* duel (Traversée solo) */
+const manDrvDuel = (A, B, sd) => manDrv(() => simulate(A, B), sd || (1 + Math.floor(Math.random()*2000000000)), ch => ({ side:0, ch, pos:0, need:null }), e => 'À toi de jouer !');
+/* mêlée (expéditions) : who = noms des cogneurs pilotés (équipe 0) */
+const manDrvMelee = (TS, foes, sd, who) => manDrv(() => simulateMelee(TS, foes), sd, ch => ({ who:new Set(who), ch, pos:0, need:null }), e => { const n = TS[e.a] && TS[e.a].name; return n ? n + ' · à toi !' : 'À toi !'; });
+/* interrupteur Auto / Manuel (encarts Traversée et Expédition) */
+const manToggleHtml = () => `<button type="button" class="mdtog${st.man ? ' on' : ''}" data-mantog="1" aria-pressed="${st.man ? 'true' : 'false'}"><span aria-hidden="true">${st.man ? '🎮' : '🤖'}</span> Combats : <b>${st.man ? 'manuel' : 'auto'}</b><small>${st.man ? 'tu choisis chaque action' : 'touche pour jouer toi-même'}</small></button>`;
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-mantog]'); if (!t || busy) return; st.man = !st.man; save(); document.querySelectorAll('[data-mantog]').forEach(x => { x.outerHTML = manToggleHtml(); }); });
