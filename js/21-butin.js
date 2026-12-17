@@ -689,20 +689,33 @@ function cardInfo(o){
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && o.dunRep && SK[o.rep]) r.d = `↔ Remplace ${SK[o.rep].n}. ` + r.d; else if (o && o.t === 'sk' && o.dunNew) r.d = '✚ Nouvelle carte de donjon (case libre). ' + r.d; return r; }; } // coffre de donjon : on dit si la carte remplace celle de sa catégorie ou occupe une case libre
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
+/* 17/12 : un adversaire choisit ses cartes COMME UN JOUEUR qui joue bien (retour : un rival brut de niveau N valait ≈ la moitié d'un cogneur optimisé) : passifs et maîtrises d'abord, puis évolutions et améliorations, puis le reste ; tirage pondéré (pas de choix déterministe) */
+const RIVP = { on:false, w:{ sk:1.5, grk:3.2, up:2, qev:2.6, pev:2.4, tev:2.4, sq:1.8, pa:2.2, pq:1.8, wq:1.6, wev:2, st:1, st2:1.1 }, pas:3.2 };
+function rivalPickCard(b, c){
+  const ws = c.map(o => { let w = RIVP.w[o.t] || 1; if (o.t === 'sk' && SK[o.id]) { const k = SK[o.id].k; if (k === 'Passif' || PASSK[o.id]) w = RIVP.pas; else if (isPet(o.id)) w = 1.8; else if (isWpn(o.id)) w = (SK[o.id].dmg || 0) > ((b.sk.filter(isWpn).map(x => SK[x].dmg || 0).sort((x, y) => y - x)[0]) || 0) ? 1.8 : 0.4; } return w*(1 + 0.15*(o.q || 0)); });
+  let q = rnd()*ws.reduce((a, x) => a + x, 0); for (let i = 0; i < c.length; i++) { q -= ws[i]; if (q <= 0) return c[i]; } return c[0];
+}
+/* 17/12 : un adversaire est « un vrai cogneur » : rangs de maîtrise et évolutions (RIVD), renforts de donjon sur ses cartes et un 2ᵉ jeu de passifs de donjon (mesuré : ⚡ brut d'un rival niv. 12/24/40 = 135/250/437 → 157/311/488, au niveau d'un cogneur de banc « hasard » 167/285/494) */
+const RIVB = { on:true };
+function rivalBoost(b){
+  if (b.lvl < 10) return; const q = Math.max(0, Math.min(4, Math.floor(b.lvl/15)) - 1);
+  b.dboost = {}; for (const id of dbEligible(b)) b.dboost[id] = q;
+  rivalDun(b);
+}
 function makeRival(lvl, race, prc){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   for (let i = 1; i < lvl; i++) { b.lvl = i + 1; const c = levelChoices(b, 2); // le niveau atteint compte (paliers de 5, armes améliorables…), comme pour un cogneur du joueur
-    apply(b, c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
+    apply(b, RIVP.on ? rivalPickCard(b, c) : c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
   if (lvl >= EVOMIN) for (const base of b.sk.filter(k => isWpn(k) && SK[k].dmg && !SK[k].evo)) { // les évolutions d'armes ne sont plus des cartes : on évolue les armes des rivaux comme avant (≈ 19 % des armes à 10, 28 % à 20, 32 % dès 30 ; une branche)
     if (rnd() >= Math.min(0.9, 0.3 + 0.0075*lvl)) continue; const c = WEVO.filter(r => r.evo === base && (raceOf(b) === 'humain' || SK[base].race === raceOf(b)));
     if (c.length) apply(b, { t:'sk', id:pick(c).id, rep:base }); }
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
-  b.lvl = lvl; rivalDepth(b); rivalGear(b); rivalReinc(b, prc); return b;
+  b.lvl = lvl; rivalDepth(b); rivalGear(b); if (RIVB.on) rivalBoost(b); rivalReinc(b, prc); return b;
 }
 /* APPROFONDISSEMENT des adversaires (15/12) : un joueur investit dans ses cartes (rangs de maîtrise aux niveaux 10/30/50/70/90, évolutions de sorts, techniques, familiers, passifs) ; les rivaux aussi, à un rythme moyen qui suit leur niveau (RIVD.k rangs par niveau, concentrés sur quelques cartes), sinon la profondeur du joueur n'est jamais mesurée contre un adversaire comparable. */
-const RIVD = { on:false, k:1/6, ev:1/14 };
+const RIVD = { on:true, k:1/6, ev:1/14 };
 function rivalDepth(b){
   if (!RIVD.on) return; const L = b.lvl;
   let nr = Math.round(L*RIVD.k*(0.8 + rnd()*0.4)), guard = 0;

@@ -59,7 +59,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.99, 1.21, 1.12, 1.21, 1.26, 1.61, 1.55, .99, .66, .72], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.95, 1.12, 1, .9, 1.07, 1.48, 1.12, .54, .46, .31], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -796,7 +796,8 @@ function overRate(b){
   const v = w/60; OVR.set(key, v); return v;
 }
 // étiquette de puissance d'un adversaire : sa puissance, l'écart avec la tienne, et une couleur (vert : plus faible de 18 % ou plus, bleu : proche, orange : plus fort de 8 % ou plus)
-const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.18 ? 2 : d >= 0.08 ? 0 : 1; };
+/* 17/12 : seuils recalés sur la mesure (le combat est très tranché : rapport ⚡ 1,1 → 80-95 % de victoires, 1,03 → 65 %, 0,94 → 0 %) ; avant −18 % / +8 % */
+const pwTier = (pm, pr) => { const d = (pr - pm)/Math.max(pm, 1); return d <= -0.11 ? 2 : d >= 0.03 ? 0 : 1; };
 const pwTag = (b, r, i) => { const pr = powerCached(r); if (pr == null || powerCached(b) == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const pm = powerShown(b); const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
 function fillPw(){ const b = me(); const el = document.querySelector('.pwq'); if (!b || !b.rivals || !el) return; const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) { el.classList.remove('pwq'); return; } const need = powerCached(b) == null ? b : powerCached(r) == null ? r : null; if (need) { if (!fillPw.q) { fillPw.q = 1; pwBg(need, () => { fillPw.q = 0; fillPw(); }); } return; } el.outerHTML = pwTag(b, r, i); setTimeout(fillPw, 15); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
