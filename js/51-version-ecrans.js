@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.596', b:'17/12 11:08' };
+const APP_VER = { v:'v1.597', b:'17/12 11:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1095,6 +1095,7 @@ function rulesHtml(){
     ${sec('🛡️', 'Armes et équipement', `<ul class="rul2">
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). 🛡️ Le bouclier prend 1 main et pare.</li>
       <li>🗡️ Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1). Le nom dit la rareté : de base → des dieux.</li>
+      <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
       <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces.</li>

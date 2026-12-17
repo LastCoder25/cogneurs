@@ -138,10 +138,13 @@ function lootWorse(b, d){
   if (d.t === 'g') { const it = d.it; if (it.set || !gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !!cur && lootGv(b, it) <= lootGv(b, cur)*0.98; }
   const e = d.e; return lootOwns(b, e.id) && !wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }); /* arme du même type déjà portée, d'une rareté au moins égale */
 }
-const lootCount = () => rnd() < LT.two ? 2 : 1;
+/* 17/12 : rythme du butin des combats à jetons selon le niveau du cogneur : 0,6 objet par victoire sous le niv. 20 (0 ou 1), montée jusqu'à 1,25 au niv. 30 (1, ou 2 avec LT.two) */
+const lootMean = L => L < 20 ? 0.6 : L < 30 ? 0.6 + 0.065*(L - 20) : 1 + LT.two;
+const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); return f + (rnd() < m - f ? 1 : 0); };
+const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n){
   const out = []; if (!b || !st.roster.includes(b)) return out;
-  for (let i = 0, N = n || lootCount(); i < N; i++) {
+  for (let i = 0, N = n != null ? n : lootCount(b); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
     else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
@@ -185,7 +188,7 @@ function lootVerdict(b, d, dl, id){
 const lootPwBadge = (d, pm, b, it) => b && it ? lootVerdict(b, it, d) : (d == null || !d ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}${Math.abs(d) < PWF ? ' sm' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`);
 // ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »
 let TOURLOOT = []; // butins gagnés pendant un tournoi, un donjon, un boss ou la Tour : cartes de butin de l'écran de fin
-const lootFoe = (b, foe) => { try { const r = lootGive(b, foe); TOURLOOT.push(...r); return r; } catch (err) { console.error(err); return []; } }; // un adversaire vaincu = un tirage (1 ou 2 objets)
+const lootFoe = (b, foe) => { try { const r = lootGive(b, foe, lootCount2()); TOURLOOT.push(...r); return r; } catch (err) { console.error(err); return []; } }; // un adversaire vaincu = un tirage (1 ou 2 objets)
 const LOOT_DUN = false; /* 17/12 (responsable) : plus de butin d'équipement dans les donjons ni les tournois (donjon = la compétence à faire évoluer ; tournoi = Renommée, XP et trophée) ; combats à jetons, boss, Tour, expéditions : inchangés */
 /* 17/12 (responsable) : tournois = UNE pièce d'équipement par cogneur et par tournoi, à son niveau, rareté fixée par le tournoi (Q) et le parcours : champion Q, demi-finaliste Q−1, éliminé plus tôt Q−2 (plancher commun ; épique dès le niv. 6, légendaire dès le niv. 12). Rien d'autre n'est tiré pendant le tournoi. */
 const tourQ = (b, Q) => { let q = Q; if (q >= 4 && (b.lvl || 1) < 12) q = 3; if (q >= 3 && (b.lvl || 1) < 6) q = 2; return q; };
