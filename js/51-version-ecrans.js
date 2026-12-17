@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.602', b:'17/12 12:15' };
+const APP_VER = { v:'v1.603', b:'17/12 12:24' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1081,7 +1081,7 @@ function rulesHtml(){
       <li>🔑 <b>3 clés</b> par cogneur, 1 revient toutes les 8 h (rien ne se perd). ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
       <li>🎁 Victoire : <b>1 carte parmi 3</b> (armes, compétences, sorts, animaux, équipement), exclusives au donjon : une par catégorie reste équipée. Chaque coffre propose d’améliorer une carte équipée d’une rareté (jamais plus que ton niveau ne le permet).</li>
-      <li>⚙️ <b>Renfort</b> : un coffre peut renforcer une arme, un passif ou un animal que tu portes (+5 % à +25 % d’effet selon la rareté, +1 rareté à la fois). Il s’affiche à côté de la carte, dans son arbre. Il s’ajoute aux maîtrises.</li>
+      <li>⚙️ <b>Renfort</b> : un coffre peut renforcer une arme, un passif ou un animal que tu portes (+5 % à +25 % d’effet selon la rareté, un peu plus pour un animal, +1 rareté à la fois). Il s’affiche à côté de la carte, dans son arbre. Il s’ajoute aux maîtrises.</li>
       <li>💀 Défaite : la clé seulement.</li>
       <li>🌋 <b>Ultimes</b> : un coffre peut en offrir un (≈ 1 sur 16, garanti au 20ᵉ coffre), plus fort qu’un ultime de base.</li>
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>

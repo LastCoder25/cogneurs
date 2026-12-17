@@ -79,8 +79,8 @@ function simulateMelee(TA, TB){
   // Mêlée : pas d'animaux sur le terrain, leurs rôles passent en effets sur le maître
   for (const x of F) {
     x.pl = { A:0, D:0, chat:0, biche:0, ad:0 };
-    x.mp = x.f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid, r = PETROLE[id]; return { uid, j, d:petCmp(x.f, x.s, (SK[uid].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, uid).d)*(1 + bstP(x.f, 'm')))*(r === 'A' ? 1 : MPET.s) }; });
-    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, petCmp(x.f, x.s, (SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, id).d)*(1 + bstP(x.f, 'm')))); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
+    x.mp = x.f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid, r = PETROLE[id]; return { uid, j, d:petCmp(x.f, x.s, (SK[uid].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, uid).d)*(1 + bstP(x.f, 'm')))*dbM(x.f, uid)*(r === 'A' ? 1 : MPET.s) }; });
+    for (const id of x.f.sk) if (isPet(id)) { const L = lvOf(x.f, id), r = PETROLE[id]; if (r === 'A') { x.pl.A = Math.max(x.pl.A, L); x.pl.ad = Math.max(x.pl.ad, petCmp(x.f, x.s, (SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1)) + petShare(x.f, x.s, id).d)*(1 + bstP(x.f, 'm')))*dbM(x.f, id)); } else if (r === 'D') x.pl.D = Math.max(x.pl.D, L); else x.pl[PBEH[id] || id] = L; { const pi = x.f.pimb && x.f.pimb[id]; if (pi && (!x.pl.pi || pi.l > x.pl.pi.l)) x.pl.pi = { e:pi.e, l:pi.l, d:Math.max(3, SK[id].pet.dmg*(1 + 0.012*((x.f.lvl || 1) - 1))) }; } }
     if (x.pl.chat === 3) x.s.agi += 1;
     for (const id of Object.keys(x.f.qevo || {})) { const q = hasQ(x.f.sk, id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }

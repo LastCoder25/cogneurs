@@ -412,7 +412,7 @@ const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 
 function wJetBar(r){ return ''; }
 
 // 17/12 renfort de donjon : pastille posée juste à côté de la carte source (arbres d'armes et de familiers, fiche d'une compétence)
-const dbPill = (b, id) => { if (!b || !b.dboost || b.dboost[id] == null) return ''; const q = b.dboost[id], R = RAR[q]; return `<span class="dbr" style="--rc:${R.c}" title="Renfort de donjon (${R.n}) : l’effet de cette carte monte de ${Math.round(DBQ[q]*100)} %"><span class="dbi" aria-hidden="true">⚙️</span><span class="dbt"><b>Renfort</b><small>${R.n} · +${Math.round(DBQ[q]*100)} %</small></span></span>`; };
+const dbPill = (b, id) => { if (!b || !b.dboost || b.dboost[id] == null) return ''; const q = b.dboost[id], R = RAR[q]; return `<span class="dbr" style="--rc:${R.c}" title="Renfort de donjon (${R.n}) : l’effet de cette carte monte de ${dbPct(id, q)} %"><span class="dbi" aria-hidden="true">⚙️</span><span class="dbt"><b>Renfort</b><small>${R.n} · +${dbPct(id, q)} %</small></span></span>`; };
 function spellSource(b, id, back, sel){
   const root = wRoot(id), ev = wEv(id), RB = RAR[rarOf(root)], bank = wch(b).map((e, i) => ({ e, i }));
   const kids = Object.keys(SK).filter(k => SK[k].evo === root && sEv(k));
