@@ -332,14 +332,14 @@ async function playTower(b){
     const quick = F <= b.lvl - 6 && !twBoss(F), /* étage très en dessous de ton niveau : résolu sans animation, sans question */ evs = quick ? simulate(ruled(b, null), foe) : await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
     skipBtn.disabled = true; speed = baseSpeed;
     if (!win) { lost = foe; F--; break; }
-    const newX = F > T.lb, newR = F > T.best, r = newR ? twRen(F) : 0, gx = newX ? Math.round(xpGain0(b, foe, true)*(b.lvl >= 20 ? 1.5 : 1)*xpScaleC(b.lvl)) : 0;
+    const newX = F > T.lb, newR = F > T.best, r = newR ? twRen(F) : 0, gx = 0; /* 18/12 : la Tour ne donne plus d'XP (Renommée, titres et pièces de palier seulement) */
     ren += r; xp += gx; if (r) addRen(r, 'la Tour'); T.lb = Math.max(T.lb, F); T.best = Math.max(T.best, F);
     log.push(`Étage ${F} : ${esc(foe.name)}${twBoss(F) ? ' (boss)' : ''} battu${newX ? '' : ' (déjà franchi)'}`);
     let gift = null;
     if (twBoss(F)) {
       T.cp = Math.max(T.cp, F);
       if (F > T.lp) { T.lp = F; try { const k = Math.min(9, F/10 - 1), q = prizeQ(b, 4*k, TWQ[k]), it = gearMake(b, Math.max(1, Math.min(F, (b.lvl || 1) + 2)), q); TOURLOOT.push(lootStore(b, { t:'g', it }, lootAutoOn(b))); gift = { q }; gifts++; log.push(`🎁 Palier ${F} : une pièce ${RAR[q].n.toLowerCase()}`); } catch (e) { console.warn('pièce de palier', e); } }
-      if (T.boss < F/10) { T.boss = F/10; const bx = lvXp(b, 1.5); xp += bx; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé, +${bx} XP`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
+      if (T.boss < F/10) { T.boss = F/10; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
     }
     save(); if (!quick) await wait(300);
     if (F >= TWMAX) { log.push('🏆 Sommet de la Tour atteint !'); break; }
@@ -384,7 +384,7 @@ function towerHtml(){
   const hi = st.roster.some(x => x.lvl >= TOWLV), wbHi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
   const rows = st.roster.map((x, i) => x.lvl < TOWLV ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending || (x.tw.cp || 0) >= TWMAX ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'} · départ ${(x.tw.cp || 0) >= TWMAX ? 'terminée' : 'étage ' + tzStart(x)}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
   return `<details class="box dunbox${hi ? '' : ' lkt'}" data-dk="tour" style="--ac:#8fd0ff"${DUNOPEN.has('tour') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗼</span><span class="dtx"><b>La Tour</b><small>${hi ? `100 étages · record ${best ? 'étage ' + best : '–'} · 1 ascension par cogneur et par jour` : 'Réservée aux cogneurs de niveau ' + TOWLV}</small></span>${hi ? '' : '<span class="dlk" role="img" aria-label="Verrouillée">🔒</span>'}</summary>
-    ${hi ? fh('tour', '🗼', '<b>La Tour</b> : étage = niveau de l’adversaire, ajusté à ta force. 👑 Un boss tous les 10 étages = un <b>palier</b> : tombé au 14, tu repars du 11. 🎁 Une pièce par palier. XP et Renommée : 1ʳᵉ fois seulement. ⏩ Les étages s’enchaînent seuls jusqu’à la chute.') : ''}${st.tips.f_tour ? '<p class="small dim" style="margin:6px 0">🗼 Étage = niveau de l’adversaire · 👑 boss tous les 10 étages = palier</p>' : ''}${hi ? `<div class="tchs">${rows}</div>` : ''}${wbHi ? `
+    ${hi ? fh('tour', '🗼', '<b>La Tour</b> : étage = niveau de l’adversaire, ajusté à ta force. 👑 Un boss tous les 10 étages = un <b>palier</b> : tombé au 14, tu repars du 11. 🎁 Une pièce par palier. Renommée : 1ʳᵉ fois seulement, pas d’XP. ⏩ Les étages s’enchaînent seuls jusqu’à la chute.') : ''}${st.tips.f_tour ? '<p class="small dim" style="margin:6px 0">🗼 Étage = niveau de l’adversaire · 👑 boss tous les 10 étages = palier</p>' : ''}${hi ? `<div class="tchs">${rows}</div>` : ''}${wbHi ? `
     <p class="small dim" style="margin:10px 0 4px">🌍 <b>Boss du monde</b> de la semaine : <b>${esc(TWBOSS[wbIdx()])}</b>. 1 combat par semaine, très dur. Victoire : Renommée, XP, 1 point de Paragon.</p>
     <div class="tchs">${st.roster.map((x, i) => x.lvl < TOWMIN ? '' : `<button type="button" class="tch" data-wb="${i}"${wbDone() || x.pending ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl}${x.wb ? ' · ' + x.wb + ' boss terrassé' + (x.wb > 1 ? 's' : '') : ''}${wbDone() ? ' · déjà tenté' : ''}</small></button>`).join('')}</div>` : ''}</details>`;
 }

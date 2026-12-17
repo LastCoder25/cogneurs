@@ -197,7 +197,7 @@ const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') retu
 // Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
 const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
-const PASSK = { epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob' };
+const PASSK = { epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
@@ -258,6 +258,8 @@ function turnV(a, acts, U){ try { const f = a.f, spl = acts.filter(s => SPELL1.i
 const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [GIVP.a, GIVP.k] : s === 'eclair' ? [ECLP.a, ECLP.k] : s === 'poison' ? [3, 0.5] : s === 'meteore' ? [12, SPLP.mk] : s === 'bombe' ? [9, 1.2] : FUSD[s] ? [FUSD[s].c, FUSD[s].k] : (SK[s] && SK[s].evo && FUSD[s]) ? [FUSD[s].c, FUSD[s].k] : [6, 0.8];
 /* INVESTISSEMENT (16/12) : la branche magie sort plus souvent quand le cogneur a investi dans ses sorts plutôt que dans ses armes/techniques (points de spécialisation avec profondeur : cartes, niveaux, raretés, rangs, évolutions) ; x = (sorts − armes)/(sorts + armes), de −1 à +1 ; chance décalée de TURN.iv·x, bornée [TURN.lo2, TURN.hi2]. Calculée une fois par combat. */
 function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = SPEC.dw, ww = SPEC.ww, xm = /^(mage|heal|pois)\b/.test(a.f.__xc || ''); SPEC.dw = TURN.dw; if (xm) SPEC.ww = 1; let p; try { p = specPts(a.f); } finally { SPEC.dw = dw; SPEC.ww = ww; } /* 17/12 : en expédition, l'arme d'un Mage / Soigneur (bâton…) ne l'éloigne pas de la magie (compte ×1 au lieu de ×4) */ const t = p.s + p.w; if (t < 1) return pm; const x = (p.s - p.w)/t; return Math.min(TURN.hi2, Math.max(TURN.lo2, pm + TURN.iv*x)); }
+/* 18/12 : mécaniques exclusives du robot (Plaques, Surchauffe, Analyse, Nanobots, sorts de Ciblage / Brouillage / plaques) */
+const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
 function turnPick(a, acts, U){
   const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s));
@@ -336,6 +338,13 @@ function lvText0(id, L){
     case 'acro': return `+${pc(u)} d’esquive`;
     case 'hargne': return `dégâts ×${fr(u, 2)}`;
     case 'epines': return `${pc(u)} des dégâts renvoyés`;
+    case 'r_blind': return `${u} plaques (50 % d’un coup chacune)`;
+    case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;
+    case 'r_analyse': return `+${pc(u)} de dégâts par action sur la même cible (5 au plus)`;
+    case 'r_cond': return `+${pc(u)} de puissance des sorts`;
+    case 'r_servo': return `+${u} Agilité et Vitesse`;
+    case 'r_para': return `${pc(u)} par action de lui faire perdre son tour`;
+    case 'r_nano': return `${pc(u)} de vie par tour sous 50 %`;
     case 'souffle': return `${pc(u)} de vie par tour`;
     case 'aiguise': return `+${pc(u)} de critiques`;
     case 'rage': return `dégâts ×${fr(u, 2)} sous 40 % de vie`;

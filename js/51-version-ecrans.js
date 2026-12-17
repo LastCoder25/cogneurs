@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.629', b:'17/12 19:46' };
+const APP_VER = { v:'v1.630', b:'18/12 00:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -692,6 +692,13 @@ function combatHtml2(b){
   if (has('vampire')) L.push(['Vol de vie', has('rage') ? `${pc(U('vampire'))} (${pc(U('vampire')*2)} en rage)` : pc(U('vampire')), 'Vampirisme' + (has('rage') ? ' + Frénésie' : '')]);
   if (has('epines')) L.push(['Épines', `${pc(U('epines'))} des coups reçus renvoyés`, 'Épines']);
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
+  if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
+  if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
+  if (has('r_analyse')) L.push(['Dégâts', `+${pc(U('r_analyse'))} par action sur la même cible (5 au plus)`, 'Analyse']);
+  if (has('r_cond')) L.push(['Puissance des sorts', `+${pc(U('r_cond'))}`, 'Condensateur']);
+  if (has('r_servo')) L.push(['Agilité et Vitesse', `+${U('r_servo')} chacune`, 'Servomoteurs']);
+  if (has('r_para')) L.push(['Parasites', `${pc(U('r_para'))} par action de lui faire perdre son tour`, 'Parasites']);
+  if (has('r_nano')) L.push(['Soin par tour', pc(U('r_nano')) + ' de la vie max sous 50 %', 'Nanobots']);
   if (has('aiguise')) L.push(['Critique', `+${pc(U('aiguise'))} de chance`, 'Œil aiguisé']);
   if (has('souffle')) L.push(['Soin par tour', pc(U('souffle')) + ' de la vie max', 'Bon souffle']);
   if (has('rage')) L.push(['Rage', `+${pc(U('rage') - 1)} de dégâts`, 'sous 40 % de vie']);
@@ -1164,6 +1171,7 @@ function rulesHtml(){
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
+      <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
@@ -1209,7 +1217,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗼', 'Fin de partie', `<ul class="rul2">
       <li>🗼 <b>La Tour</b> (niv. ${TOWLV}) : 100 étages, étage = niveau de l’adversaire, ajusté à ta force (mêmes vies que toi). Monte jusqu’à ta 1ʳᵉ défaite, 1 fois par jour ; boss tous les 10 étages = palier (tu repars du dernier franchi).</li>
-      <li>🎁 Tour : XP et Renommée à la 1ʳᵉ fois seulement ; une pièce d’équipement par palier, de plus en plus rare.</li>
+      <li>🎁 Tour : Renommée à la 1ʳᵉ fois seulement, pas d’XP ; une pièce d’équipement par palier, de plus en plus rare.</li>
       <li>🌍 <b>Boss du monde</b> : 1 combat par semaine, 1 point de Paragon.</li>
       <li>🌟 <b>Apothéose</b> (niv. 100) : le cogneur entre au Panthéon, points de Paragon.</li>
       </ul>`)}

@@ -88,6 +88,8 @@ function simulate(A, B){
   const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
+  /* 18/12 robot : Plaques (une plaque amortit 60 % d'un coup), Analyse (critiques qui montent sur la même cible) */
+  const platesF = (d, o) => { if (o.ult) return 1; if (d.pl === undefined) d.pl = has(d,'r_blind') ? Math.max(1, Math.round(U(d,'r_blind'))) : 0; if (d.pl > 0) { d.pl--; d.plN = 0; announce(d,'Plaque'); return RBK.pf; } return 1; };
   const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); { const cd = F.map(x => x.scd ? Object.keys(x.scd).filter(k => x.scd[k] > 0).map(k => [k, x.scd[k]]) : []); if (cd[0].length || cd[1].length) e.cd = cd; } ev.push(e); }; // cd : sorts en recharge [id, tours avant de pouvoir le relancer] (affichés dans le HUD)
   const addCh = (x, v) => { if (x.ul && !x.ucl && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   for (const x of F) {
@@ -102,6 +104,7 @@ function simulate(A, B){
     }
     { const ld = x.pets.reduce((q, p) => Math.max(q, petMod(x.f, p.uid || p.id).lead), 0); if (ld) { x.s[isArc(x.f) ? 'mag' : 'str'] += Math.ceil(ld); x.s.agi += Math.ceil(ld); for (const p of x.pets) if (!petMod(x.f, p.id).lead) p.dmg *= 1 + 0.15*ld; } }
     for (const id of Object.keys(x.f.qevo || {})) { const q = hasQ(x.f.sk, id) && qe(x.f, id); if (q && q.st) for (const k of Object.keys(q.st)) x.s[k] += q.st[k]; }
+    if (hasS(x.f.sk, 'r_servo')) { x.s.agi += upv(x.f, 'r_servo'); x.s.spd += upv(x.f, 'r_servo'); } // robot : Servomoteurs
     if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
   }
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
@@ -137,7 +140,7 @@ function simulate(A, B){
   };
   const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
-  const mul = (a,d) => { let m = (a.nt === 1 && a.f && a.f.sk && a.f.sk.includes('premier') ? PREM.k : 1)*a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); return m; };
+  const mul = (a,d) => { let m = (a.nt === 1 && a.f && a.f.sk && a.f.sk.includes('premier') ? PREM.k : 1)*a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); if (has(a,'r_surcad')) m *= 1 + U(a,'r_surcad')*(a.ht || 0); if (has(a,'r_analyse')) m *= 1 + U(a,'r_analyse')*((a.an && a.an[d.i]) || 0); return m; };
   const heal = (a,v) => {
     if ((!has(a,'vampire') && !(a.fury > 0)) || a.hp <= 0) return 0;
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
@@ -157,7 +160,7 @@ function simulate(A, B){
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.2 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
-    const dmg = hurt(d, base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
+    const dmg = hurt(d, platesF(d, o)*base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (has(d,'epines') && !o.ult && !(W && W.thr) && dmg > 0 && a.hp > 0) { hurt(a, dmg*DV*U(d,'epines')); r.th = true; announce(d,'Épines'); }
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); d.ucl = 0; addCh(d, UCH.taken); }
@@ -230,7 +233,11 @@ function simulate(A, B){
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
     if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox, bl:bl || undefined }); /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) break; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) break; }
-    { const h0 = a.hp; const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle')))); if (a.hp > h0) push({ k:'potion', a:a.i, heal:a.hp - h0, src:'regen' }); } /* 17/12 : régénération passive annoncée */
+    if (has(a,'r_analyse')) { a.an = a.an || {}; a.an[d.i] = Math.min(RBK.an, (a.an[d.i] || 0) + 1); } /* robot : chaque action affine la visée sur cette cible */
+    if (has(a,'r_para') && d.hp > 0 && !d.stun && rnd() < U(a,'r_para')) { d.stun = true; announce(a,'Parasites'); } /* robot : interférences, l'adversaire perd son tour */
+    if (has(a,'r_surcad')) { if ((a.ht || 0) >= RBK.heat) { a.ht = 0; a.stun = true; announce(a,'Surchauffe'); } else a.ht = (a.ht || 0) + 1; } /* robot : l'action chauffe le châssis, la 5ᵉ le fait surchauffer (tour perdu) */
+    if (has(a,'r_blind') && a.pl !== undefined) { const mx = Math.round(U(a,'r_blind')); if (a.pl < mx && (a.plN = (a.plN || 0) + 1) >= RBK.regen) { a.pl++; a.plN = 0; } } /* une plaque se remet toutes les 4 actions */
+    { const h0 = a.hp; const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle')))); if (has(a,'r_nano') && a.hp > 0 && a.hp < a.max*0.5) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'r_nano')))); if (a.hp > h0) push({ k:'potion', a:a.i, heal:a.hp - h0, src:'regen' }); } /* 17/12 : régénération passive annoncée */
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
     if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
     if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
@@ -303,6 +310,7 @@ function simulate(A, B){
       const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1])); if (F0.pets) { if (bn) pdot(d, 'burn'); if (tx) pdot(d, 'tox'); }
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
+      if (F0.vl && d.hp > 0) { d.vuln = Math.max(d.vuln || 0, 3); d.vulnV = Math.max(d.vulnV || 0, F0.vl); announce(a,'Ciblage'); } if (F0.jam && d.hp > 0) { for (const s of (d.f.sk || [])) if (ACT.includes(s) && !WT[s]) (d.scd ||= {})[s] = Math.max(d.scd[s] || 0, F0.jam + 1); announce(a,'Brouillage'); } if (F0.pl) { a.pl = Math.min(RBK.plMax, (a.pl === undefined ? (has(a,'r_blind') ? Math.round(U(a,'r_blind')) : 0) : a.pl) + F0.pl); announce(a,'Plaque'); } /* robot : sorts de Ciblage, Brouillage, plaques */
       push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
       if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }
       if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ k:'shout', a:a.i, v:d.weak }); }

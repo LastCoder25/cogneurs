@@ -23,7 +23,7 @@ const RCOMMON0 = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').conc
 const RCOMMON = new Set(Object.keys(SK).filter(k => SK[k].k === 'Booster').concat(['bond','rafale','filet'])); // les races n'ont plus d'armes ni de passifs génériques : elles ont les leurs
 const RSP = [ // sorts et techniques exclusifs : même moteur que les fusions
   { id:'r_laser',   race:'robot', n:'Rayon laser',       ev:'bolt', fx:'fire', c:16, k:2.3, col:'#ff5a5a', w:9, ico:'🔴', d:'Un rayon rouge perfore l’adversaire : gros dégâts.' },
-  { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.5, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 50 % de chance d’assommer l’adversaire, et ses animaux encaissent.' },
+  { id:'r_emp',     race:'robot', n:'Impulsion EMP',     ev:'bomb', fx:'bolt', c:10, k:1.6, sn:0.3, jam:3, pets:[5, 9], col:'#7fe3ff', w:6, ico:'📡', d:'Une onde électromagnétique : 30 % de chance d’assommer, brouille ses sorts (recharge +3), et ses animaux encaissent.' },
   { id:'r_missile', race:'robot', n:'Salve de missiles', ev:'bomb', fx:'fire', c:17, k:2.15, bn:1, pets:[4, 8], col:'#ffb04a', w:3, ico:'🚀', d:'Une salve de missiles : dégâts, brûlure, et ses animaux sont malmenés.' },
 ];
 RSP.push(
@@ -45,8 +45,13 @@ RSP.push(
   { id:'g_magma',      race:'golem', n:'Jet de magma',     ev:'fire', fx:'fire', c:16, k:2.4, bn:1, col:'#ff7a1a', w:8, ico:'🌋', d:'De la lave en fusion : dégâts et brûlure.' },
 );
 const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), sous un autre nom
-  { id:'r_blind',  race:'robot', alias:'pierre', n:'Blindage',    w:10, c:'#9db3c7', ico:'🛡️', d:'Plaques d’acier : −17 % de dégâts sur tous les coups reçus.' },
-  { id:'r_surcad', race:'robot', alias:'rage',   n:'Surcadence',  w:8,  c:'#ff7a4a', ico:'⚙️', d:'Sous 40 % de vie, le processeur s’emballe : dégâts ×1,8.' },
+  { id:'r_blind',  race:'robot', up:[2, 3, 4], n:'Plaques',    w:10, c:'#9db3c7', ico:'🛡️', d:'Des plaques d’acier : chacune amortit 50 % d’un coup reçu, puis tombe. Une se remet toutes les 4 actions.' },
+  { id:'r_surcad', race:'robot', up:[0.08, 0.1, 0.12], n:'Surchauffe',  w:8,  c:'#ff7a4a', ico:'🌡️', d:'Chaque action chauffe le châssis : dégâts en hausse. À la 5ᵉ, il surchauffe et perd un tour.' },
+  { id:'r_analyse', race:'robot', up:[0.05, 0.06, 0.07], n:'Analyse',  w:10,  c:'#7fe3ff', ico:'🔍', d:'Chaque action affine ta visée sur la cible : dégâts en hausse, armes et sorts (5 fois au plus).' },
+  { id:'r_cond', race:'robot', up:[0.15, 0.2, 0.25], n:'Condensateur', w:30, c:'#ffd34a', ico:'🔋', d:'Un condensateur surdimensionné : tes sorts frappent plus fort.' },
+  { id:'r_servo', race:'robot', up:[1, 2, 3], n:'Servomoteurs', w:12, c:'#b8c7d6', ico:'🦾', d:'Des articulations survitaminées : de l’Agilité et de la Vitesse en plus.' },
+  { id:'r_para', race:'robot', up:[0.08, 0.1, 0.12], n:'Parasites', w:5, c:'#7fe3ff', ico:'📡', d:'Des interférences : à chaque action, une chance de faire perdre son tour à l’adversaire.' },
+  { id:'r_nano', race:'robot', up:[0.05, 0.06, 0.07], n:'Nanobots',  w:30,  c:'#9be15d', ico:'🧬', d:'Sous la moitié de sa vie, des nanobots réparent le châssis à chaque tour.' },
   { id:'r_reboot', race:'robot', alias:'phenix', n:'Redémarrage', w:0.5,  c:'#7fe3ff', ico:'🔄', d:'Une fois par combat, redémarre avec 12 % de vie, mais étourdi un tour.' },
   { id:'s_armure',  race:'squelette', alias:'pierre', n:'Armure d’os',     w:10, c:'#e8e0c8', ico:'🦴', d:'Une carapace d’os : −17 % de dégâts sur tous les coups reçus.' },
   { id:'s_fureur',  race:'squelette', alias:'rage',   n:'Fureur macabre',  w:8,  c:'#c8b8ff', ico:'☠️', d:'Sous 40 % de vie, les morts se déchaînent : dégâts ×1,8.' },
@@ -238,7 +243,7 @@ const RULT3 = [
 for (const [id, race, rar, n, ico, eng, c, fl] of RULT3) RULT2.push({ id, race, rar, n, ico, eng, c, d:`${fl} : ${ENGD[eng]}` });
 for (const r of RULT2) if (r.eng === 'u_pluie' && !/étourdi/.test(r.d)) r.d = r.d.replace(/\.$/, '') + ', étourdit souvent.'; // 16/12 : la pluie étourdit (ULTP.pst)
 for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
-for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, alias:r.alias, d:r.d }; UPG[r.id] = UPG[r.alias]; ICO[r.id] = r.ico; }
+for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, d:r.d }; if (r.alias) SK[r.id].alias = r.alias; UPG[r.id] = r.alias ? UPG[r.alias] : r.up; ICO[r.id] = r.ico; }
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
 const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };
@@ -282,7 +287,7 @@ const DUNRC = {
     P:{ A:[['Mâtin', 'dog'], ['Loup gris', 'wolf']], D:[['Bélier', 'goat'], ['Verrat', 'boar']], S:[['Matou', 'cat'], ['Faon', 'deer']] }, ic:{ A:'🐕', D:'🐗', S:'🐈' }, bw:['str', 'agi', 'spd'], bc:['hp', 'str', 'agi', 'spd'], bs:['mag', 'hp'], bp:['hp', 'str', 'spd'] },
   robot:     { ep:['de série', 'd’atelier', 'de combat', 'd’élite', 'du prototype'], col:'#7fe3ff',
     W:[['Scie', 3, .7, { crit:.1 }], ['Clé', 5, 1, { parry:.1 }], ['Pince', 8, 1.15, { stun:.18 }], ['Bras-canon', 6, 1.1, { reach:true }], ['Taser', 3, .85, { stun:.15, crit:.05 }], ['Foreuse', 7, 1.1, { pierce:true }], ['Lame vibrante', 5, .9, { crit:.12, acc:.05 }], ['Lance-rail', 7, 1.1, { reach:true, acc:.1 }], ['Pic hydraulique', 9, 1.2, { pierce:true, stun:.05 }]],
-    S:[['Rayon', 'bolt', 'fire', {}], ['Missile', 'bomb', 'fire', { bn:1, pets:[4, 8] }], ['Impulsion', 'bomb', 'bolt', { sn:.5, pets:[5, 9] }], ['Arc électrique', 'bolt', 'bolt', { sn:.3 }], ['Plasma', 'bolt', 'fire', { bn:1, sn:.2 }], ['Salve', 'bomb', 'fire', { pets:[4, 8] }]],
+    S:[['Ciblage', 'bolt', 'fire', { vl:.35 }], ['Missile', 'bomb', 'fire', { bn:1, pets:[4, 8] }], ['Brouillage', 'bomb', 'bolt', { jam:3, pets:[5, 9] }], ['Arc électrique', 'bolt', 'bolt', { sn:.3 }], ['Plasma', 'bolt', 'fire', { vl:.3, bn:1 }], ['Salve couvrante', 'bomb', 'fire', { pl:2, pets:[4, 8] }]],
     P:{ A:[['Chien mécanique', 'dog'], ['Drone d’assaut', 'wolf']], D:[['Blindé', 'boar'], ['Drone bouclier', 'boar']], S:[['Drone tactique', 'cat'], ['Drone sonde', 'deer']] }, ic:{ A:'🤖', D:'🔰', S:'🎯' }, bw:['str', 'agi', 'mag'], bc:['hp', 'agi', 'mag', 'spd'], bs:['mag', 'hp'], bp:['hp', 'mag', 'spd'], noVamp:1 },
   squelette: { ep:['d’os', 'de crypte', 'de nécromant', 'de l’ossuaire', 'du roi mort'], col:'#e8e0c8',
     W:[['Fémur', 4, .85, { parry:.08 }], ['Sabre', 5, .9, { crit:.12 }], ['Faux', 9, 1.2, { pierce:true }], ['Crâne', 6, 1.1, { stun:.2 }], ['Dague d’os', 2.5, .75, { crit:.1 }], ['Lance d’os', 5, 1, { reach:true }], ['Chaîne', 5, 1, { reach:true, stun:.08 }], ['Hallebarde', 9, 1.15, { reach:true }], ['Épée rouillée', 6, 1, { crit:.06, parry:.06 }]],
@@ -330,7 +335,7 @@ function dunGen(){
       for (let i = 0; i < need('sort'); i++) {
         const [nn, ev, fx, fl] = R.S[(t*3 + i + (race === 'humain' ? 1 : 0)) % R.S.length], met = ev === 'meteor', r = { dk:'sort', kind:'s', dr:race, id:`g_${race}_s${t}${i}`, n:nm(nn), w:DUNW[t][i], ev, c:Math.round(12 + 2.5*t + (met ? 8 : 0)), k:+(2.1 + 0.35*t + (met ? 0.9 : 0)).toFixed(2), col:R.col, bon:bon(race, R.bs, t, i), ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
         if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.04*t).toFixed(2)) : fl[q]; if (met) r.once = 1; if (r.fz && t < 4) { r.fzp = [0.3, 0.4, 0.6, 0.8][t]; delete r.fz; } 
-        if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
+        if (r.vl) ds.push(`adversaire vulnérable (+${pcs(r.vl)} de dégâts reçus, 2 tours)`); if (r.jam) ds.push(`brouille ses sorts (recharge +${r.jam})`); if (r.pl) ds.push('+1 plaque'); if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
         r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; out.push(r);
       }
       // compagnons : une attaque, une défense, un soutien
@@ -404,7 +409,7 @@ for (const race in DUNRC) {
         const [nn, ic] = DUNPN[al]; RGEN.push({ kind:'c', id:`${id}c${t}${i}`, n:hm ? SK[al].n : `${nn} ${ep[t]}`, w, alias:al, ico:ic, d:SK[al].d }); }
       { const [nn, ev, fx, fl] = R.S[(t*3 + i + 3) % R.S.length], met = ev === 'meteor', r = { kind:'s', id:`${id}s${t}${i}`, n:nm(nn, t), w, ev, c:Math.round((11 + 2*t + (met ? 8 : 0))*(hm ? HSS[t] : 1)), k:+((1.9 + 0.3*t + (met ? 0.9 : 0))*(hm ? HSS[t] : 1)).toFixed(2), col:R.col, ico:{ fire:'🔥', ice:'❄️', bomb:'💣', bolt:'⚡', tornado:'🌪️', meteor:'☄️' }[ev] }, ds = [];
         if (fx) r.fx = fx; for (const q in fl) r[q] = q === 'sn' ? Math.min(0.6, +(fl[q] + 0.03*t).toFixed(2)) : fl[q]; if (met) r.once = 1; if (r.fz && t < 4) { r.fzp = [0.3, 0.4, 0.6, 0.8][t]; delete r.fz; } 
-        if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
+        if (r.vl) ds.push(`adversaire vulnérable (+${pcs(r.vl)} de dégâts reçus, 2 tours)`); if (r.jam) ds.push(`brouille ses sorts (recharge +${r.jam})`); if (r.pl) ds.push('+1 plaque'); if (r.bn) ds.push('brûlure'); if (r.fz) ds.push('gel garanti'); if (r.fzp) ds.push(`${pcs(r.fzp)} de gel`); if (r.tx) ds.push('poison'); if (r.sn) ds.push(`${pcs(r.sn)} d’assommer`); if (r.pets) ds.push('ses animaux souffrent');
         r.d = `${t >= 3 ? 'Gros' : t >= 1 ? 'Beaux' : 'Petits'} dégâts${ds.length ? ' : ' + ds.join(', ') : ''}.${r.once ? ' Une fois par combat.' : ''}`; RGEN.push(r); }
       { const role = 'ADS'[i], [nn, tt] = R.P[role][(t + 1) % 2], f = 1 + 0.38*t, g = 1 + 0.35*t, B = { A:[11, 4, 6, 6], D:[24, 3, 2, 3], S:[9, 2, 9, 7] }[role], pet = { hp:Math.round(B[0]*f), dmg:Math.round(B[1]*g), agi:Math.min(14, B[2] + (t >= 3 ? 1 : 0)), spd:Math.min(10, B[3] + (t >= 3 ? 1 : 0)) },
           r = { kind:'p', id:`${id}p${t}${i}`, n:nm(nn, t), w, role, pet, k:{ A:0.58, D:0.8, S:0.46 }[role], t:tt, cl:R.col, col:R.col, ico:R.ic[role], d:`${{ A:'Il attaque l’adversaire', D:'Il encaisse des coups à ta place', S:'Il te soutient en combat' }[role]} (${pet.hp} PV).` };
@@ -421,6 +426,8 @@ for (const r of RGEN) {
   else { SK[r.id] = Object.assign(base, { k:r.race === 'robot' ? 'Drone' : r.race === 'humain' ? 'Animal' : 'Compagnon', pet:r.pet }); PETROLE[r.id] = r.role; if (r.big) BIGP.add(r.id); if (r.beh) PBEH[r.id] = r.beh; UPG[r.id] = [1, 2, 3]; }
   ICO[r.id] = r.ico;
 }
+/* 18/12 : le robot a ses propres passifs (Plaques, Surchauffe, Analyse, Nanobots) : ses 15 passifs générés (alias des passifs humains) ne sont plus proposés ; les cogneurs qui les portent les gardent (rareté figée) */
+for (const r of RGEN) if (r.kind === 'c' && r.race === 'robot') { SK[r.id].rar = rarOf(r.id); SK[r.id].w = 0; }
 for (const id of Object.keys(SK)) if (/^[gx]_humain_w\d/.test(id)) { const v = SK[id]; v.wst = v.n; Object.defineProperty(v, 'n', { get(){ return `${this.wst} ${WQL[rarOf(id)]}`; }, enumerable:true, configurable:true }); } // armes générées de l'humain : « Cognée de base »… selon la rareté de la carte
 // Évolutions des sorts de base de chaque race : même mécanique que l'humain (au niveau 3 du sort, deux branches qui remplacent le sort)
 const REVOW = { robot:['turbo', 'oméga'], squelette:['funeste', 'macabre'], orc:['féroce', 'barbare'], golem:['titanesque', 'granitique'], elem:['prismatique', 'cosmique'] };
