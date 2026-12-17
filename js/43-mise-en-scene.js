@@ -590,6 +590,12 @@ async function play(e){
     A.dir *= -1; A.x = home;
     burst(A.x, chest(A), 30, 'shadow', 3, 10, { max:800, up:0.4, jx:30, jy:80 });
     await tween(A, { alpha:1 }, 160);
+  } else if (e.k === 'potion' && e.src) {
+    /* soin d'un effet continu (Renouveau, régénération passive) : discret, sans geste de potion */
+    const nm = e.src === 'hot' ? '🌱 Renouveau' : '🌿 Régénération';
+    A.hp = e.hp ? e.hp[e.a] : A.hp; text(A.x, chest(A) - 70, nm, '#9dffb0', 20, 700);
+    part({ x:A.x, y:A.y - 10, vx:0, vy:-1.4, size:4, max:700, kind:'heal', drag:0.99 }); ring(A.x, chest(A), 60, '#7dff9a', 4, 380);
+    text(A.x, chest(A) - 40, '+' + e.heal, '#7dff9a', 24, 800); await wait(320);
   } else if (e.k === 'potion') {
     text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Potion !', '#7dff9a', 28, 1200);
     await tween(A, { arm:-2.2, lean:-0.25 }, 220);
