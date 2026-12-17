@@ -112,6 +112,8 @@ function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math
 const trvMax = T => Math.max(1, maxHp(T.c));
 const trvRuns = () => [st.trv].concat(st.trvP || []).filter(Boolean); /* toutes les Traversées en cours (une par cogneur) */
 function trvSwitch(i){ const P = st.trvP || []; const T = P[i]; if (!T || busy) return; P.splice(i, 1); if (st.trv) P.push(st.trv); st.trv = T; save(); trvResume(); }
+/* courses fantômes (cogneur disparu ou 3 jours déjà finis) : retirées avant tout test « déjà en cours » */
+function trvPurge(){ const ok = T => T && T.nm && T.d < TRV.days && st.roster.some(b => b && b.name === T.nm); if (st.trv && !ok(st.trv)) st.trv = null; if (st.trvP) st.trvP = st.trvP.filter(ok); }
 const trvRoster = T => st.roster.find(b => b && b.name === T.nm) || null;
 const trvDayOpen = T => !TRV.gate || !T.dd || today() > T.dd;
 function trvApplyRel(T, k){ const R = TRVR[k]; if (!R || T.rel.includes(k)) return; const m0 = trvMax(T); T.rel.push(k);
@@ -138,7 +140,7 @@ const trvCls = x => typeof XCLS !== 'undefined' && x && x !== '-' && !!XCLS[xcK(
 const trvCardH = (c, o, j) => o && o.t === 'xs' && typeof xsCardHtml === 'function' ? xsCardHtml(c, o, j).replace('data-xp="', 'data-tro="') : cardHtml(c, o, j).replace('data-o="', 'data-tro="');
 const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b, rk, xc){
-  if (!b || busy) return; if (trvRuns().some(T => T.nm === b.name)) { toast(b.name + ' a déjà une Traversée en cours.'); return; } rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
+  if (!b || busy) return; trvPurge(); { const T0 = trvRuns().find(T => T.nm === b.name); if (T0) { toast(b.name + ' avait une Traversée en cours : on la reprend.'); if (T0 === st.trv) trvResume(); else trvSwitch((st.trvP || []).indexOf(T0)); return; } } rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
   if (st.trv) { (st.trvP ||= []).push(st.trv); st.trv = null; } /* 17/12 : une Traversée par cogneur : l'en-cours est mise de côté */
   const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (cl) { trvXc(c, xc); if (typeof xcxMasterB === 'function') xcxMasterB(c, xc); }
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
@@ -357,7 +359,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   openOv(`<div class="trvw"><h2 id="ovt" class="res ${why === 'win' ? 'win' : 'loss'}">${ttl}</h2><p>${why === 'gone' ? 'Le cogneur de cette Traversée n’est plus dans ton écurie.' : `<b>${esc(T.c.name)}</b> : ${days}/${TRV.days} jour${days > 1 ? 's' : ''} · ${T.won} victoire${T.won > 1 ? 's' : ''}${T.el ? ` dont ${T.el} élite${T.el > 1 ? 's' : ''}` : ''}.`}</p>${sh && b ? `<p>✨ <b>+${sh}</b> éclats de forge pour ${esc(b.name)}${T.shE ? ` <small>(en plus : +${T.shE} de primes de gardien reçues en route)</small>` : ''}.</p>` : T.shE && b ? `<p>✨ <b>+${T.shE}</b> éclats de forge (primes de gardien) pour ${esc(b.name)}.</p>` : ''}${gift ? `<p class="xgift" style="--rc:${GRAR[gQ(gift)].c}"><span aria-hidden="true">${GTYPES[gift.s][1]}</span> Trophée : <b style="color:${GRAR[gQ(gift)].c}">${esc(gearName(gift))}</b> ${gift.__eq ? '(équipé)' : '(au coffre)'}</p>` : ''}${why === 'gone' ? '' : `${rpz ? `<p class="trvbs">🏅 <b>Rang ${rk} terminé pour la 1ʳᵉ fois</b> avec ${esc(b.name)} : ✨ +${rpz} éclats</p>` : ''}<p class="trkend">${trvRkPill(rk, 1)}${unl ? `<span>${unl}</span>` : ''}</p>`}${why === 'win' && typeof achHtml === 'function' ? achHtml() : ''}<p class="small dim">Record : ${st.trvR}/${TRV.days} jours · rang le plus haut terminé : ${st.trvRw || '—'}.</p><div class="row tsticky"><button type="button" class="go" id="trvok">Continuer</button></div></div>`, { esc:() => { closeOv(); try { openHome('donjons'); } catch (_) {} } });
   ovc.querySelector('#trvok').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }); ovc.querySelector('#trvok').focus(); if (why === 'win') sfx('rare'); }
 /* ---------- encart dans l'écran Donjons ---------- */
-function trvHtml(){ const T = st.trv;
+function trvHtml(){ trvPurge(); const T = st.trv;
   const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 jours · 1 carte par jour · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
   const P = st.roster.filter(b => b && !b.inDun), ok = atkAny('t');
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
