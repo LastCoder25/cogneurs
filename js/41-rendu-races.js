@@ -1136,6 +1136,7 @@ function stateFor(f, i){
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, nick:petNick(f, uid) || petNick(f, id), side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }
 function setFighters(A, B){
+  if (typeof meleeOn !== 'undefined' && meleeOn) return; /* 17/12 : un idle() tardif ne doit jamais effacer la mêlée en cours (animation coupée, victoire sans mort) */
   crowd = null;
   if (arguments.length === 1 && A && st.roster.includes(A)) { waitF = A; const sg = waitF ? [waitF.name, waitF.sk.join(','), JSON.stringify(waitF.lv || {}), waitF.lvl, Math.round(LW), Math.round(LH)].join('|') : '', ch = sg !== waitSig; waitSig = sg; if (!arenaFresh) { arenaFresh = true; rollArena(); } else if (ch) buildWait(); }
   try { cv.setAttribute('aria-label', (arguments.length === 1 && A && st.roster.includes(A) ? roomOf(A).n + ' : ' : 'Arène : ') + [...arguments].filter(Boolean).map(f => `${f.name}, niveau ${f.lvl}`).join(' contre ')); } catch (_) {} fs = [A, B].filter(Boolean).map(stateFor); layout(); renderBadges(); renderHeroPills(); }

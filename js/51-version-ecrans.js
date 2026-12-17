@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.603', b:'17/12 12:24' };
+const APP_VER = { v:'v1.604', b:'17/12 14:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -334,6 +334,7 @@ function crowdSnd(kind, t){
 const MOVERS = new Set(['melee','smash','shadow','steal','wt']);
 async function playMelee(e){
   const C = crowd, foeOf = x => C.find(y => y.side !== x.side && !y.ko) || C.find(y => y.side !== x.side);
+  try { feedAdd(e, C); } catch (_) {}
   let A = null, D = null, e2;
   if (e.k === 'xatk' || e.k === 'xfx') { logHookM(e); try { await xsPlay(e); } catch (err) { console.warn('animation de soutien', err); } await crowdSync(e.hpa); return; } // cartes d'expédition : attaques et effets sur plusieurs cibles
   if (e.t != null) { const V = C[e.t], O = foeOf(V); fs = V.side ? [O, V] : [V, O]; e2 = { ...e, t:V.side }; }
@@ -348,7 +349,41 @@ async function playMelee(e){
   if (e.also && A) for (const [i, dmg] of e.also) { const V = C[i]; V.hp = e.hpa[i]; knock(V, A.dir, 12); impact(V, A.dir, dmg, false, '#ffb347'); await wait(110); }
   await crowdSync(e.hpa);
 }
+
+/* 17/12 : JOURNAL DES COUPS sous l'arène (expéditions, Traversée à deux) : qui frappe, avec quoi, combien ; seulement l'équipe du joueur (cogneurs et familiers), les 4 dernières lignes */
+let cfeed = null, meleeOn = false;
+function feedOpen(){ feedClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'cfeed'; el.setAttribute('aria-hidden', 'true'); v.after(el); cfeed = el; }
+function feedClose(){ if (cfeed) { cfeed.remove(); cfeed = null; } }
+const FEEDN = { bolt:'Éclair', fire:'Boule de feu', ice:'Souffle de givre', bomb:'Bombe', meteor:'Météore', tornado:'Tornade', toxic:'Nuage toxique', smash:'Bond écrasant', shadow:'Frappe de l’ombre', steal:'Chapardage' };
+let cfeedP = null;
+function feedRow(A, C, ic, lab, res, fx, miss, kind, fxc){ const col = ['#ffd27a', '#7fd8ff', '#c8a2ff', '#9fe39a', '#ff9fb1'][Math.max(0, C.filter(x => x.side === 0).indexOf(A)) % 5], own = (() => { try { return isOwn(A); } catch (_) { return false; } })();
+  const li = document.createElement('div'); li.className = 'cf' + (miss ? ' miss' : '');
+  li.innerHTML = `<div class="cft"><b style="color:${col};border-color:${col}">${own ? '★ ' : ''}${esc(A.f.name)}</b>${kind ? `<i class="cfk k${kind[0]}">${kind[1]}</i>` : ''}<span>${ic} ${esc(lab)}</span>${res ? `<em>${res}</em>` : ''}</div>${fx ? `<div class="cfx${fxc ? ' ' + fxc : ''}">${fx}</div>` : ''}`;
+  cfeed.appendChild(li); while (cfeed.children.length > 4) cfeed.firstChild.remove(); return li; }
+const feedFx = (id, nT, names) => { try { let d = xsDesc(id, nT).replace(/\s*Recharge[^.]*\./, '').replace(/^(Ton allié le plus \w+|L’adversaire le plus \w+|Toute (ton|l’)équipe( adverse)?)\s*/, ''); return (names ? '<u>' + esc(names) + '</u> ' : '') + esc(d.charAt(0).toLowerCase() + d.slice(1)); } catch (_) { return ''; } };
+function feedAdd(e, C){ if (!cfeed || e.a == null) return; const A = C[e.a]; if (!A || A.side !== 0) { if (e.k !== 'potion') cfeedP = null; return; }
+  /* soins : « combo » = le soigneur annonce, puis un événement potion par soigné (a = le soigné) */
+  if (e.k === 'potion') { if (e.src) return; if (cfeedP && cfeedP.t > Date.now() - 1500) { cfeedP.v.push(`${esc(A.f.name)} <b>+${e.heal}</b>`); cfeedP.li.querySelector('.cfx').innerHTML = '💚 ' + cfeedP.v.join(' · ') + ' PV'; return; } feedRow(A, C, '🧪', 'Potion', '', `se soigne <b>+${e.heal}</b> PV`, 0, ['s', 'Sort'], 'cfh'); return; }
+  if (e.k === 'second') { feedRow(A, C, '💨', 'Second souffle', '', `reprend son souffle <b>+${e.heal}</b> PV`, 0, ['p', 'Passif'], 'cfh'); return; }
+  if (e.k === 'combo') { const li = feedRow(A, C, '', e.n, '', '<span></span>', 0, ['u', 'Soutien'], 'cfh'); cfeedP = { li, v:[], t:Date.now() }; li.querySelector('.cfx').innerHTML = ''; return; }
+  cfeedP = null;
+  if (e.k === 'xfx') { const nm = (e.tg || []).map(i => C[i] ? C[i].f.name : '').filter(Boolean), nT = (e.tg || []).length, X = XSUP[e.id]; if (!X) return; feedRow(A, C, X.ic, X.n, '', feedFx(e.id, Math.max(2, nT), nT > 2 ? '' : nm.join(' + ')) || '', 0, ['u', 'Soutien'], X.b === 'malus' ? 'cfd' : X.b === 'buff' ? 'cfb' : 'cfh'); return; }
+  const hs = e.hits || (e.h ? [e.h] : []); let tot = 0, crit = false, any = false, dodge = 0, fx = '';
+  for (const h of hs) { if (!h || typeof h !== 'object' || Array.isArray(h)) continue; any = true; if (h.r === 'hit') { tot += h.dmg | 0; if (h.crit) crit = true; } else dodge++; }
+  if (e.k === 'xatk') { tot = (e.hits || []).reduce((n, h) => n + (h[1] | 0), 0); any = true; fx = `touche ${esc((e.hits || []).map(h => C[h[0]] ? C[h[0]].f.name : '').filter(Boolean).slice(0, 3).join(', '))}`; } else if (e.dmg) { tot += e.dmg | 0; any = true; }
+  const D = e.d != null && C[e.d] ? esc(C[e.d].f.name) : '';
+  let lab, ic = '⚔️', kd = ['a', 'Arme'], fxc = '';
+  if (e.k === 'pet') { const p = A.pets && A.pets[e.p]; lab = p ? (p.nick || SK[p.id].n) : 'Familier'; ic = '🐾'; fx = D ? `mord ${D}` : ''; kd = ['f', 'Familier']; }
+  else if (e.k === 'wt') { lab = (WT[e.tn] || {}).n || 'Technique'; ic = '⚔️'; fx = D ? `sur ${D}` : ''; kd = ['t', 'Technique']; }
+  else if (e.k === 'ult') { lab = SK[e.id] ? SK[e.id].n : 'Ultime'; ic = '🌟'; any = true; fx = 'déchaîne son ultime !'; kd = ['x', 'Ultime']; }
+  else if (e.k === 'xatk') { lab = XSUP[e.id] ? XSUP[e.id].n : 'Soutien'; ic = XSUP[e.id] ? XSUP[e.id].ic : '✨'; kd = ['u', 'Soutien']; }
+  else if (FEEDN[e.k]) { lab = e.fn || FEEDN[e.k]; ic = '✨'; kd = ['s', ['smash', 'shadow', 'steal'].includes(e.k) ? 'Technique' : 'Sort']; if (kd[1] === 'Technique') kd[0] = 't'; const V = { fire:`brûle ${D}`, ice:`givre ${D}${e.freeze ? ' · gelé !' : ''}`, bolt:`foudroie ${D}`, toxic:`empoisonne ${D}`, bomb:`explose sur ${D}`, meteor:`écrase ${D}`, tornado:`balaie ${D}`, smash:`écrase ${D}`, shadow:`frappe ${D} dans l’ombre`, steal:`vole l’arme de ${D}` }; fx = D ? V[e.k] : ''; }
+  else if (e.k === 'melee') { lab = e.fast ? 'Rafale' : e.w && SK[e.w] ? SK[e.w].n : 'Coup'; fx = D ? `frappe ${D}` : ''; }
+  else return;
+  if (!any) return;
+  feedRow(A, C, ic, lab, tot > 0 ? `−${tot}${crit ? ' ★' : ''}` : dodge ? 'esquivé' : 'paré', fx, tot <= 0, kd, fxc); }
 async function crowdSync(hpa, quick){
+  if (!crowd) return;
   for (const [i, s] of crowd.entries()) {
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
     if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
@@ -377,14 +412,14 @@ function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = M
   el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
 async function meleeFight(TA, TB, evs, names){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
-  setCrowd(TA, TB, names); document.body.classList.add('fighting'); if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; }
+  setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; } if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
   if (aSkip()) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1500); // laisse l’écran s’installer avant le premier coup
     for (let j = 0; j < evs.length; j++) { const e = evs[j];
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
-      ordShow(evs, j); await playMelee(e); await wait(110);
+      ordShow(evs, j); try { await playMelee(e); } catch (err) { console.warn('animation de mêlée', err); try { await crowdSync(e.hpa, true); } catch (_) {} } await wait(110);
     }
     const end = evs.at(-1); await crowdSync(end.hpa, skipNow);
     const W = crowd.filter(x => x.side === end.win && !x.ko);
@@ -393,7 +428,7 @@ async function meleeFight(TA, TB, evs, names){
     await wait(skipNow ? 400 : 1300);
     for (const s of W) { s.cheer = false; s.arm = 0.35; }
   } catch (err) { console.warn('mêlée interrompue', err); }
-  finally { ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { meleeOn = false; ordClose(); feedClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 // journal d'une action passée (« Passer ») : on ne garde que le texte
@@ -1116,6 +1151,7 @@ function rulesHtml(){
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
+      <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>

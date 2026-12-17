@@ -80,7 +80,7 @@ function dunFoes(dk, b, L){
   return foes;
 }
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
-const DUNEST = new Map(), DUNESTN = 24, DUNOPEN = new Set(); // DUNOPEN : donjons dépliés dans l'écran
+const DUNEST = new Map(), DUNESTN = 24, DUNOPEN = new Set(), DUNSELF = { i:-1 }; // DUNOPEN : donjons dépliés dans l'écran
 function dunEst(dk, b, L){
   const key = JSON.stringify([today(), dk.k, L, b.name, b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
   if (DUNEST.has(key)) return DUNEST.get(key);
@@ -249,17 +249,27 @@ function dunPenalty(b){ return; // 16/12 : sanction retirée (décision du respo
   b.noRg = Math.max(actif ? b.noRg : 0, now + DUNPEN);
   if (b.fights < maxF(b)) b.ft = b.noRg - b.ftp;
 }
+/* 17/12 : ligne d'icônes de cogneurs (humains, puis autres races) ; attr = data-attribut du clic ; off(x) = grisé ; bub = contenu de la petite bulle du coin */
+function cogPick(attr, sel, off, bub, tip){
+  const pk = (x, i) => { const nk = off(x); return `<button type="button" class="dpk${i === sel ? ' on' : ''}${nk ? ' nk' : ''}" data-${attr}="${i}" aria-pressed="${i === sel}" title="${esc(x.name)}${nk ? ' : ' + tip : ''}"><canvas data-s="${i}" width="64" height="64" aria-hidden="true"></canvas><b>${esc(x.name)}</b><i class="dkb" aria-hidden="true">${bub}</i></button>`; };
+  const hI = [], oI = []; st.roster.forEach((x, i) => (raceOf(x) === 'humain' ? hI : oI).push(i));
+  return st.roster.length > 1 ? `<div class="dpick"><div class="dpr">${hI.map(i => pk(st.roster[i], i)).join('')}</div>${oI.length ? `<div class="dpr">${oI.map(i => pk(st.roster[i], i)).join('')}</div>` : ''}</div>` : '';
+}
+const TOURSEL = { i:-1 };
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now); let hid = 0;
   return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">3 clés par cogneur, 1 revient toutes les 8 h. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}<label class="dunhide"><input type="checkbox" id="dunhide"${st.dunHide ? ' checked' : ''}> Masquer les donjons sans cogneur disponible</label>${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
-    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (dunUsed(x, dk) || (dk.ult && !st.test && x.lvl < dunReq(dk, I.L))) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : dpTag(dk, x, i, I.L)}</button>${pills}</div>`; }).join('');
+    /* 17/12 : UNE ligne d'icônes de cogneurs (humains, puis autres races) ; toucher un cogneur affiche SES salles seulement ; sans clé = grisé */
+    let sel = DUNSELF.i; if (!st.roster[sel]) sel = st.roster.findIndex(x => !dunUsed(x, dk)); if (sel < 0) sel = Math.min(cur, st.roster.length - 1); if (sel < 0) sel = 0;
+    const picker = cogPick('dpk', sel, x => dunUsed(x, dk), '🔑', 'plus de clé');
+    const chips = st.roster.map((x, i) => { const I = dunInfo(dk, x); if (i !== sel || dunUsed(x, dk) || (dk.ult && !st.test && x.lvl < dunReq(dk, I.L))) return ''; const mx = dunMax(dk, x), pills = `<div class="dlv" role="group" aria-label="Niveau du donjon">${dunNums(dk).map(L => { const ok = dunOkL(dk, x, L), why = ok ? '' : [L > mx ? `gagne d’abord le niveau ${L - 1} de ce donjon avec ${x.name}` : '', !st.test && x.lvl < dunReq(dk, L) ? `${x.name} doit être niveau ${dunReq(dk, L)} (il est niveau ${x.lvl})` : ''].filter(Boolean).join(' et '); return `<button type="button" class="dl${L === I.L ? ' on' : ''}${ok ? '' : ' lk'}" data-dsel="${dk.k}:${i}:${L}"${ok ? '' : ` data-why="${esc(`🔒 Niveau ${L} : ${why}`)}" aria-disabled="true"`} title="${ok ? `Niveau ${L} : cogneur niv. ${dunReq(dk, L)} requis` : esc(`Niveau ${L} : ${why}`)}">${L}<i class="dq">${dunReq(dk, L)}+</i></button>`; }).join('')}</div>`; return `<div class="dunf"><button type="button" class="tch" data-dun="${dk.k}:${i}" ${I.why ? `disabled title="${esc(I.why)}"` : ''}><b>${esc(x.name)}</b><small>${I.why ? esc(I.why) : `niv. ${x.lvl} · donjon ${I.L}${I.L < mx ? ' (rejoué)' : ''}`}</small>${I.why ? '' : dpTag(dk, x, i, I.L)}</button>${pills}</div>`; }).join('');
     const rec = st.roster.map((x, i) => x.dunRe && x.dunRe[dk.k] && !x.pending ? `<button type="button" class="tch" data-dre="${dk.k}:${i}"><b>🎁 ${esc(x.name)}</b><small>Choisir · niv. ${x.dunRe[dk.k]}</small></button>` : '').join('');
     const nIn = st.roster.filter(x => !dunInfo(dk, x).why).length, nRe = st.roster.filter(x => x.dunRe && x.dunRe[dk.k] && !x.pending).length, nAv = nIn + nRe;
     if (st.dunHide && !nAv) { hid++; return ''; }
     return `<details class="box dunbox${free || nAv ? '' : ' done'}" data-dk="${dk.k}" style="--ac:${dk.ac}"${DUNOPEN.has(dk.k) ? ' open' : ''}><summary><span class="dic" aria-hidden="true">${dk.i}</span><span class="dtx"><b>${esc(dk.n)}</b><small>${dk.sh} · 🔑 ${nIn}/${st.roster.length}</small></span>${nAv ? `<span class="dnb" title="${nIn} cogneur${nIn > 1 ? 's' : ''} peu${nIn > 1 ? 'vent' : 't'} entrer, ${nRe} récompense${nRe > 1 ? 's' : ''} à choisir">${nAv}</span>` : ''}<span class="chev" aria-hidden="true">›</span></summary><p class="small">${esc(dk.d)}</p>
-      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details><div class="atkr">${st.roster.map(x => atkPill('d', x)).join('')}</div>${chips.trim() ? `<div class="tchs">${chips}</div>` : `<p class="small dim">🔑 Plus aucune clé : le prochain jeton revient dans ${dur(atkNext('d', null))}.</p>`}</details>`;
+      ${rec ? `<p class="small" style="color:var(--gold)">🎁 Nouvelle récompense à choisir (sans clé).</p><div class="tchs">${rec}</div>` : ''}<details class="fdet"><summary>Raretés par niveau</summary><ul class="small rul2">${rows}</ul></details>${picker}<div class="atkr">${atkPill('d', st.roster[sel])}</div>${chips.trim() ? `<div class="tchs">${chips}</div>` : `<p class="small dim">🔑 Plus aucune clé : le prochain jeton revient dans ${dur(atkNext('d', null))}.</p>`}</details>`;
   }).join('') + (hid ? `<p class="small dim" id="dunhidn">${hid} donjon${hid > 1 ? 's' : ''} masqué${hid > 1 ? 's' : ''} : aucun cogneur disponible.</p>` : '');
 }
 // ---------- La Tour infinie : une ascension par cogneur et par jour, d'étage en étage jusqu'à la première défaite ----------
@@ -592,8 +602,9 @@ function remRestore(){
     delete b.rem; }
 }
 function toursHtml(){
-  const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday();
-  const chips = (kind, okF) => `<div class="tchs">${RS.map(([x, i]) => { const why = x.pending ? 'récompense en attente' : okF(x); return `<button type="button" class="tch" data-tin="${kind}:${i}" ${why ? `disabled title="${esc(why)}"` : ''}><b>${esc(x.name)}</b><small>${why ? esc(why) : 'niv. ' + x.lvl}</small></button>`; }).join('')}</div>`;
+  const R = dayRule(), RS = st.roster.map((x, i) => [x, i]), D = dow(), E = evToday(), cupOn0 = (!!E.size || !!E.solo) && unl(E.u);
+  let tsel = TOURSEL.i; if (!st.roster[tsel]) tsel = st.roster.findIndex(x => !x.pending && ((okL(x, 'jour') && !tjDone(x)) || (cupOn0 && okL(x, E.id) && !evDone(E, x)))); if (tsel < 0) tsel = Math.min(cur, st.roster.length - 1); if (tsel < 0) tsel = 0;
+  const chips = (kind, okF) => `<div class="tchs">${RS.filter(r => r[1] === tsel).map(([x, i]) => { const why = x.pending ? 'récompense en attente' : okF(x); return `<button type="button" class="tch" data-tin="${kind}:${i}" ${why ? `disabled title="${esc(why)}"` : ''}><b>${esc(x.name)}</b><small>${why ? esc(why) : 'niv. ' + x.lvl}</small></button>`; }).join('')}</div>`;
   let h = '', hm = '', hr = '';
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
@@ -603,7 +614,7 @@ function toursHtml(){
     const rowOf = ([x, i]) => `<div class="trow sc${cols}"><span class="tnm"><b>${esc(x.name)}</b><small>niv. ${x.lvl}${cupOn && E.id === 'cat' && okL(x, 'cat') ? ` · ${catOf(x).n}` : ''}${cupOn && E.solo && x.enduBest ? ` · record ${x.enduBest}` : ''}</small></span>${cell('jour', i, x, tjDone(x), tjTxt(x))}${cupOn ? cell(ck, i, x, evDone(E, x), cupTxt(x)) : ''}</div>`;
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
-    const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = (rA.length ? wr(rA) : '') + (rB.length ? (rA.length ? `<details class="fdet"><summary>Déjà joués ou verrouillés (${rB.length})</summary>${wr(rB)}</details>` : wr(rB)) : '');
+    const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = wr(RS.filter(r => r[1] === tsel));
     h += `<div class="tcard solo"><h3>🏆 Tournois individuels <span class="tday">${(() => { const sp = tourSplit(), pd = st.roster.filter(x => x.pending).length; return `${sp.n ? `${sp.n} à jouer${sp.man ? ` · +${sp.man} à lancer à la main` : ''}` : sp.man ? `${sp.man} à lancer à la main` : 'tout est fait'}${pd ? ` · 🎁 ${pd} récompense${pd > 1 ? 's' : ''} à choisir` : ''}`; })()}</span></h3>
       <p class="trule"><span>Règle du jour</span><b>${R.n}</b></p><div class="tgain" role="note"><span class="tg1"><b>🏆 Du jour</b><i>✨ jusqu’à 3 × niv.</i><i>🥇 +35 % XP</i><i>📦 butin par adversaire</i></span>${cupOn && E.size ? `<span class="tg1"><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b><i>✨ par tour gagné</i><i>🥇 +${E.size >= 32 ? 80 : 60} % XP</i><i>📦 butin par adversaire</i></span>` : ''}<small>✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) : au vainqueur. 🎒 Butin : un tirage par adversaire battu.</small></div>${cupOn ? `<details class="fdet"><summary>ℹ️ ${E.i} ${E.n} : règle</summary><p class="small dim">${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}</p></details>` : ''}
       ${(() => { const q = tourQueueAll();
@@ -645,9 +656,10 @@ function toursHtml(){
     ['mois', '📆', 'Chaque mois', anyOn ? 'aujourd’hui !' : nm ? `${nm.getDate()} ${HMOIS[nm.getMonth()]}` : '—', anyOn ? 1 : 0],
     ['res', '📜', 'Résultats', st.roster.some(x => (x.tHist || []).length) ? 'derniers' : 'aucun', 0]];
   if (!TT.some(t => t[0] === tourTab)) tourTab = 'jour';
+  const tpick = cogPick('tpk', tsel, x => { const z = RS.find(r => r[0] === x); return x.pending ? false : !((okL(x, 'jour') && !tjDone(x)) || (cupOn0 && okL(x, E.id) && !evDone(E, x))); }, '🏆', 'rien à jouer');
   const panel = (k, body) => `<div class="tpanel" data-tp="${k}" role="tabpanel"${tourTab === k ? '' : ' hidden'}>${body}</div>`;
   return `<div class="ttabs" role="tablist" aria-label="Sections des tournois">${TT.map(([k, ic, n, sub, c]) => `<button type="button" role="tab" class="ttab${tourTab === k ? ' on' : ''}" data-tt="${k}" aria-selected="${tourTab === k}"><span class="tti" aria-hidden="true">${ic}</span><b>${n}</b><small>${sub}</small>${c ? `<i class="ttb" aria-hidden="true">${c}</i>` : ''}</button>`).join('')}</div>
-    ${panel('jour', `<div class="tcards">${h}</div>`)}${panel('sem', plan)}${panel('mois', `<div class="tcards">${hm}</div>`)}${panel('res', `<div class="tcards">${hr}</div>`)}`;
+    ${panel('jour', `${tpick}<div class="tcards">${h}</div>`)}${panel('sem', plan)}${panel('mois', `${tpick}<div class="tcards">${hm}</div>`)}${panel('res', `<div class="tcards">${hr}</div>`)}`;
 }
 let tourTab = 'jour';
 function homeHtml(){
