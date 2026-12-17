@@ -500,16 +500,17 @@ function refMates(lvl, rc = 0){ // cogneurs de référence : MÊME nombre de vie
   const key = lvl + ':' + rc; if (!REFM.has(key)) { const orig = Math.random, L = []; try { for (let i = 0; i < 3; i++) { Math.random = seeded(hash('refmate' + lvl + ':' + i)); L.push(makeRival(lvl, undefined, rc)); } } finally { Math.random = orig; } REFM.set(key, L); }
   return REFM.get(key);
 }
-function calibrateRef(refs, r, target){
-  const q = c => refs.reduce((a, m) => a + quickP(m, c, 6), 0)/refs.length;
-  let best = r, bd = Math.abs(q(r) - target), lo = 0.5, hi = CAL.refHi;
+function* calibrateRefG(refs, r, target){
+  const q = function* (c) { let a = 0; for (const m of refs) a += yield* quickPG(m, c, 6); return a/refs.length; };
+  let best = r, bd = Math.abs((yield* q(r)) - target), lo = 0.5, hi = CAL.refHi;
   for (let it = 0; it < (CAL.refHi > 2 ? 6 : 5) && bd > 0.08; it++) {
-    const m = CAL.refHi > 2 ? Math.sqrt(lo*hi) : (lo + hi)/2, c = scaleRival(r, m), v = q(c), d = Math.abs(v - target);
+    const m = CAL.refHi > 2 ? Math.sqrt(lo*hi) : (lo + hi)/2, c = scaleRival(r, m), v = yield* q(c), d = Math.abs(v - target);
     if (d < bd) { bd = d; best = c; }
     if (v > target) lo = m; else hi = m;
   }
   return best;
 }
+const calibrateRef = (refs, r, target) => drive(calibrateRefG(refs, r, target));
 // mélange : 65 % de la force « courbe de référence », 35 % de la force ajustée au cogneur (les faibles ne sont pas écrasés, les forts sont récompensés)
 const calRamp = b => clamp((((b && b.lvl) || 1) - 10)/15, 0, 1); // les nouveaux réglages de difficulté montent progressivement du niveau 10 au niveau 25 (débutants inchangés)
 function blendRival(a, c, rp = 1){

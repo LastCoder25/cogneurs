@@ -155,7 +155,7 @@ UNL.sort((a, b) => a[0] - b[0]);
 const nOk = id => st.roster.filter(x => !x.pending && okL(x, id)).length;
 // ---------- Domaine de l'écurie : des bâtiments achetés avec des points d'entraîneur (1 par niveau à partir du 5) ----------
 const DOM = [
-  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 XP.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 XP.', 'Toute victoire qui rapporte de l’XP en donne +1.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 XP.', 'Une victoire contre un cogneur plus fort rapporte +2 XP.'] },
+  { k:'sal', ac:'#ff8a3c', i:'🏋️', n:'Salle d’entraînement', d:['Une victoire contre un cogneur plus fort rapporte +1 d’XP de base, qui grandit avec ton niveau.', 'Une victoire contre un cogneur de ton niveau ou plus fort rapporte +1 d’XP de base, qui grandit avec ton niveau.', 'Toute victoire qui rapporte de l’XP en donne +1 d’XP de base, qui grandit avec ton niveau.', 'Une défaite contre un cogneur plus fort rapporte aussi +1 d’XP de base, qui grandit avec ton niveau.', 'Une victoire contre un cogneur plus fort rapporte +2 d’XP de base, qui grandit avec ton niveau.'] },
   { k:'dor', ac:'#7fb2ff', i:'🛏️', n:'Dortoir', d:[1, 2, 3, 4, 5].map(n => `Les jetons reviennent ${5*n} % plus vite (${dur(2*3600e3*(1 - 0.05*n))} au lieu de 2 h) : plus de combats pour tous tes cogneurs.`) },
   { k:'for', ac:'#ff5a3c', i:'🔥', n:'Forge des sorts', d:['Fusions de cartes communes et peu communes : feu, éclair, givre, poison, armes simples, chat, chien.', 'Débloque aussi les cartes rares : tornade, bombe, marteau, hache, shuriken, biche…', 'Débloque aussi les cartes épiques : météore, fouet, hallebarde, loup, sanglier…', 'Débloque aussi les cartes légendaires : ours, cloche de vache, poulet en caoutchouc…', 'Les fusions gagnent un niveau de plus, et les armes et animaux imprégnés montent d’un niveau.'] },
   { k:'rel', ac:'#b57bff', i:'💎', n:'Reliquaire', d:['Les récompenses de niveau sont plus souvent rares : 24 % de cartes rares ou mieux (au lieu de 17 %), 1,8 % de légendaires (au lieu de 1 %).', '29 % de cartes rares ou mieux ; les cartes communes passent de 56 % à 40 %.', '33 % de cartes rares ou mieux, 2,9 % de légendaires.', '36 % de cartes rares ou mieux, 3,2 % de légendaires.', '38 % de cartes rares ou mieux, 3,5 % de légendaires ; seulement 28 % de cartes communes.'] },
@@ -248,7 +248,7 @@ function giveXp(b, n){
     if (b.lvl >= PROT && b.lvl - ups < PROT) b.streak = 0;
     b.best = Math.max(b.best || 1, b.lvl); milestones(b);
     if (b.pending) b.lvq = (b.lvq || 0) + ups; else { b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; }
-    b.rivals = rivalsFor(b);
+    rivalsBg(b, () => rvDone(b));
   }
   return ups;
 }
@@ -277,12 +277,14 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
 const RIV_VER = 4; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
 const RIV_LV = [0, 0, 0, 1, 1, 2, 3, 4, 5], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24, 0.2, 0.16]; /* 17/12 : 9 adversaires, jusqu’à niveau +5 */
-function quickP(b, r, n){
-  const orig = Math.random; let w = 0;
-  try { for (let k = 0; k < n; k++) { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } }
-  finally { Math.random = orig; }
+/* 17/12 : calculs lourds (adversaires) en GÉNÉRATEURS : `drive` les exécute d'un trait (même résultat qu'avant), `rivalsBg` les découpe en tranches de 10 ms pour ne plus figer l'écran */
+const drive = g => { let s; while (!(s = g.next()).done); return s.value; };
+function* quickPG(b, r, n){
+  let w = 0;
+  for (let k = 0; k < n; k++) { const orig = Math.random; try { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } finally { Math.random = orig; } yield; }
   return w/n;
 }
+const quickP = (b, r, n) => drive(quickPG(b, r, n));
 function scaleRival(base, m){
   const r = JSON.parse(JSON.stringify(base));
   for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(base[k]*m));
@@ -290,15 +292,16 @@ function scaleRival(base, m){
   r.hp = Math.max(20, Math.round(base.hp*m)); return r;
 }
 const CAL = { hi:16, it:7, tol:0.1, wUp:0.6, wDn:0.6, refHi:16, refD:0.55, refS:0.3, rL0:70, rL1:90 }; /* v1.525 : écart supplémentaire refS du niv. 70 au 90 (le niv. 90 montait à 82 % de victoires) */ /* v1.524 : références à la même vie que le cogneur (refMates), écart 0,55 constant, plafond ×16 : moyenne ≈ 55-57 % du niv. 10 au 70 pour un cogneur ordinaire équipé (74 % au niv. 90, cogneur plus équipé que les références) */ // calibrage des rivaux : plafond de l'échelle (hi), itérations, part de la force « sur mesure » dans le mélange (wUp : quand le cogneur dépasse la courbe de référence, wDn : quand il est en dessous) ; refHi : plafond de l'échelle de la courbe de référence ; refD : on vise refD chances de moins contre les cogneurs de référence (refS s'y ajoute linéairement du niveau 40 au niveau 70) : la courbe monte, les rivaux ne sont plus inférieurs aux cogneurs ordinaires. Mesuré : cogneur moyen ≈ 57 % de victoires, optimisé 65 à 73 %, du niveau 30 au 90
-function calibrate(b, r, target){
-  let best = r, bd = Math.abs(quickP(b, r, 16) - target), lo = 0.5, hi = CAL.hi;
+function* calibrateG(b, r, target){
+  let best = r, bd = Math.abs((yield* quickPG(b, r, 16)) - target), lo = 0.5, hi = CAL.hi;
   for (let it = 0; it < CAL.it && bd > CAL.tol; it++) {
-    const m = CAL.hi > 2 ? Math.sqrt(lo*hi) : (lo + hi)/2, c = scaleRival(r, m), q = quickP(b, c, 16), d = Math.abs(q - target);
+    const m = CAL.hi > 2 ? Math.sqrt(lo*hi) : (lo + hi)/2, c = scaleRival(r, m), q = yield* quickPG(b, c, 16), d = Math.abs(q - target);
     if (d < bd) { bd = d; best = c; }
     if (q > target) lo = m; else hi = m;
   }
   return best;
 }
+const calibrate = (b, r, target) => drive(calibrateG(b, r, target));
 const RIV_JURE = 0.6; // chances visées contre le rival juré (jamais une victoire acquise)
 const JURE_WINS = 3; // victoires pour le vaincre pour de bon
 function jureFor(b){
@@ -312,22 +315,24 @@ function jureFor(b){
 /* Style = ce qui pèse le plus dans ses dégâts, mesuré par simulation (5 combats contre les rivaux de référence, mêmes dés) : armes, familiers ou sorts (magie + brûlure/poison/réactions).
    Le nombre de cartes ne départage plus à haut niveau. Seuils calés pour que les 4 styles existent à chaque niveau ; aucun ne dépasse son seuil → « Équilibré ». */
 const STYC = new WeakMap(), STYS = [['⚔️ Guerrier', 0.66], ['🐾 Dresseur', 0.2], ['🔮 Mage', 0.4]];
-function dmgShares(r){
-  let ph = 0, pt = 0, mg = 0; const orig = Math.random;
-  try { for (let i = 0; i < 5; i++) { Math.random = seeded(hash('sty' + i)); for (const e of simulate(r, refRival(i, r.lvl))) { const n = e.dmg;
-    if (e.k === 'melee' || e.k === 'smash' || e.k === 'shadow' || e.k === 'steal') { if (e.a === 0) for (const h of (e.hits || (e.h ? [e.h] : []))) ph += (h && h.dmg) || 0; }
-    else if (e.k === 'pet') { if (e.a === 0 && e.h) pt += e.h.dmg || 0; }
-    else if (e.k === 'burn' || e.k === 'tox') { if (e.t === 1) mg += n || 0; }
-    else if (e.k === 'react') { if (e.by === 0) mg += n || 0; }
-    else if (typeof n === 'number' && e.a === 0) mg += n; } } }
-  finally { Math.random = orig; }
+function* dmgSharesG(r){
+  let ph = 0, pt = 0, mg = 0;
+  for (let i = 0; i < 5; i++) { const orig = Math.random; let evs; try { Math.random = seeded(hash('sty' + i)); evs = simulate(r, refRival(i, r.lvl)); } finally { Math.random = orig; }
+    for (const e of evs) { const n = e.dmg;
+      if (e.k === 'melee' || e.k === 'smash' || e.k === 'shadow' || e.k === 'steal') { if (e.a === 0) for (const h of (e.hits || (e.h ? [e.h] : []))) ph += (h && h.dmg) || 0; }
+      else if (e.k === 'pet') { if (e.a === 0 && e.h) pt += e.h.dmg || 0; }
+      else if (e.k === 'burn' || e.k === 'tox') { if (e.t === 1) mg += n || 0; }
+      else if (e.k === 'react') { if (e.by === 0) mg += n || 0; }
+      else if (typeof n === 'number' && e.a === 0) mg += n; }
+    yield; }
   const T = ph + pt + mg || 1; return [ph/T, pt/T, mg/T];
 }
-function foeKind(r){
+function* foeKindG(r){
   let k = STYC.get(r);
-  if (!k) { let q = [0, 0, 0]; try { q = dmgShares(r).map((x, j) => x/STYS[j][1]); } catch (e) { q = [1, 0, 0]; } const mx = Math.max(...q); k = mx < 1 ? '⚖️ Équilibré' : STYS[q.indexOf(mx)][0]; STYC.set(r, k); }
+  if (!k) { let q = [0, 0, 0]; try { q = (yield* dmgSharesG(r)).map((x, j) => x/STYS[j][1]); } catch (e) { q = [1, 0, 0]; } const mx = Math.max(...q); k = mx < 1 ? '⚖️ Équilibré' : STYS[q.indexOf(mx)][0]; STYC.set(r, k); }
   return k;
 }
+const foeKind = r => drive(foeKindG(r));
 // stats d'un adversaire d'un coup d'œil : rouge = plus fort que ton cogneur, vert = plus faible
 function statLine(r, b){
   const E = eff(r), M = b ? eff(b) : null;
@@ -344,17 +349,34 @@ function matchNote(b, r){
 // couleur du niveau d'un adversaire selon l'écart avec le cogneur : vert = plus faible, or = égal, orange puis rouge = plus fort
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
 const lvTt = (d, l) => `Niveau ${l} : ${d === 0 ? 'le tien' : d > 0 ? `${d} niveau${d > 1 ? 'x' : ''} de plus que toi` : `${-d} niveau${-d > 1 ? 'x' : ''} de moins que toi`}`;
-function rivalsFor(b){
-  const refs = refMates(b.lvl, b.rc || 0), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = RIV_LV.map((d, i) => { const r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace(), b.rc || 0); // la race la plus récente est proposée au moins une fois
-    return blendRival(calibrateRef(refs, r0, Math.max(0.05, RIV_P[i] - (CAL.refD + CAL.refS*clamp((b.lvl - (CAL.rL0 || 40))/((CAL.rL1 || 70) - (CAL.rL0 || 40)), 0, 1))*calRamp(b))), calibrate(b, r0, RIV_P[i]), calRamp(b)); });
+function* rivalsG(b, warm){
+  const refs = refMates(b.lvl, b.rc || 0), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = [];
+  for (let i = 0; i < RIV_LV.length; i++) { const d = RIV_LV[i], r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace(), b.rc || 0); // la race la plus récente est proposée au moins une fois
+    L.push(blendRival(yield* calibrateRefG(refs, r0, Math.max(0.05, RIV_P[i] - (CAL.refD + CAL.refS*clamp((b.lvl - (CAL.rL0 || 40))/((CAL.rL1 || 70) - (CAL.rL0 || 40)), 0, 1))*calRamp(b))), yield* calibrateG(b, r0, RIV_P[i]), calRamp(b))); }
   // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
-  for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
-  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
+  for (let m = 0.85, k = 0; k < 10; k++, m *= 0.85) { let ok = false; for (const r of L) if ((yield* estimateG(b, r)).t === 2) { ok = true; break; } if (ok) break; L[0] = scaleRival(L[0], m); }
+  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
   /* 17/12 : liste ADAPTATIVE : si le plus haut adversaire reste « à ta mesure » ou plus faible (cogneur bien au-dessus de la courbe), on ajoute des niveaux plus hauts (+8, +11, +14…), calibrés sur TON cogneur, jusqu'au premier « Risqué » puis un de plus (plafond +17). */
-  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 1, k = 0; d <= 32 && k < 16; d += d < 12 ? 1 : 2, k++) { const t = estimate(b, L.at(-1)).t; if (t === 0 && over++ >= 1) break; L.push(calibrate(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter ; tous les niveaux +6, +7… puis de 2 en 2 après +12 (jusqu'à +32) */
-  if (st.roster.includes(b)) b.rvv = RIV_VER;
+  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 1, k = 0; d <= 32 && k < 16; d += d < 12 ? 1 : 2, k++) { const t = (yield* estimateG(b, L.at(-1))).t; if (t === 0 && over++ >= 1) break; L.push(yield* calibrateG(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter ; tous les niveaux +6, +7… puis de 2 en 2 après +12 (jusqu'à +32) */
+  if (warm) for (const r of L) { yield* estimateG(b, r); yield* foeKindG(r); } // l'affichage de la liste ne recalcule plus rien
   return L;
 }
+function rivalsFor(b){ const L = drive(rivalsG(b)); if (st.roster.includes(b)) b.rvv = RIV_VER; return L; }
+/* liste d'adversaires calculée EN TÂCHE DE FOND (tranches de 10 ms) : l'ancienne liste reste en place jusqu'à la fin, `rivalsBusy` sert à afficher un voile ; `done` est rappelé à la fin */
+const RVBG = new WeakMap(), rivalsBusy = b => RVBG.has(b);
+function rivalsBg(b, done){
+  const tok = {}, g = rivalsG(b, true); RVBG.set(b, tok);
+  const step = () => { if (RVBG.get(b) !== tok) return;
+    const t0 = performance.now(); let s;
+    try { do { s = g.next(); } while (!s.done && performance.now() - t0 < 10); }
+    catch (e) { console.error(e); RVBG.delete(b); try { b.rivals = rivalsFor(b); } catch (_) {} if (done) done(); return; }
+    if (s.done) { RVBG.delete(b); if (st.roster.includes(b)) { b.rivals = s.value; b.rvv = RIV_VER; } if (done) done(); return; }
+    setTimeout(step, 0); };
+  setTimeout(step, 0);
+}
+/* liste prête : on redessine l'écran des adversaires si c'est ce cogneur qui est à l'écran */
+const rvDone = b => { try { if (typeof me === 'function' && me() === b && typeof renderSide === 'function' && !busy) renderSide(); } catch (_) {} };
+function rivalsNow(b){ if (rivalsBusy(b)) { RVBG.delete(b); b.rivals = rivalsFor(b); } } /* un mode automatique a besoin de la liste tout de suite : calcul d'un trait */
 // Évolutions d'armes : un objet resté dans un coffre (ancienne sauvegarde) est déverrouillé dans l'arbre à sa rareté et son niveau d'objet, sans perte ; les évolutions déjà portées sont inscrites au codex. Appelé à chaque chargement.
 function evMigrate(b){
   const okK = k => SK[k] && SK[k].evo && SK[k].dmg && !SK[k].dup;

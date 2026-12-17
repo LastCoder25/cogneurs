@@ -1,5 +1,6 @@
 // ---------- Jouer tous les jetons : combats enchaînés sans animation, arrêt sur les décisions ----------
 function apPick(b, mode){
+  rivalsNow(b);
   const L = b.rivals.map((r, i) => { const e = estimate(b, r); return { i, p:e.p, ev:e.p*xpGain(b, r, true) + (1 - e.p)*xpGain(b, r, false) }; });
   const safe = mode === 'safe' || (retZ(b) && b.streak >= 2);
   const pool = safe ? L : L.filter(x => x.p >= 0.45);
@@ -9,6 +10,7 @@ function apPick(b, mode){
 let apRun = false, apStopReq = false, apBack = null, apLast = null;
 const apBlocked = x => retZ(x) && x.streak >= RETN - 1;
 async function apAnim(b, i, label){
+  rivalsNow(b);
   const foe = b.rivals[i], E0 = estimate(b, foe), tier = E0.t, lvl0 = b.lvl, streak0 = b.streak;
   cur = st.roster.indexOf(b); tab = 'combat'; special = null; toastEl.hidden = true; LOG = [];
   b.fights--; if (!b.ft) b.ft = Date.now(); b.last = null; b.sage = null; stat('fights'); stat('autoF'); tutoStep(2, 3); save();
@@ -84,7 +86,7 @@ async function startFight(i){
   if (busy) return;
   if (foesOpen) { FSBACK = Date.now(); foesOpen = false; document.body.classList.remove('foes'); } /* 17/12 : la feuille des adversaires (et sa page) se rouvre à la fin du combat */
   if (refreshDay()) refresh();
-  const b = me(); if (!b) return; const foe = b.rivals[i];
+  const b = me(); if (!b) return; rivalsNow(b); const foe = b.rivals[i];
   if (!foe || b.fights <= 0 || b.pending) return;
   { const fr = raceOf(foe); if (fr !== 'humain' && !wd()['f_' + fr]) { wd()['f_' + fr] = 1; save(); if (!apRun) { busy = true; const go = await raceIntro(foe, fr); busy = false; if (!go) { refresh(); return; } } } }
   const E0 = estimate(b, foe), tier = E0.t, lvl0 = b.lvl, streak0 = b.streak;
@@ -129,7 +131,7 @@ function resolveFight(b){
         if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.rj = null; st.jv = (st.jv || 0) + 1; } }
       else { b.rj.l++; jr = { win:0, w:b.rj.w, l:b.rj.l, n:foe.name }; }
     }
-    b.rivals = rivalsFor(b);
+    rivalsBg(b, () => rvDone(b));
   }
   for (const e of evs) if (e.k === 'combo' && e.a === 0) st.combos[e.n] = 1;
   const sum = fightSummary(evs, b, foe), mx0 = eff(snapA).hp;

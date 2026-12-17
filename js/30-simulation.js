@@ -174,18 +174,18 @@ function simulate(A, B){
     return r;
   }
   const ultGo = (a, d) => {
-    const uid = a.ul, id = SK[uid].eng || uid, L = U(a, uid), O = { ult:true, sure:true };
+    const uid = a.ul, id = SK[uid].eng || uid, L = U(a, uid), Ld = L*ULTP.dm, O = { ult:true, sure:true };
     a.uc = 0; if (id === 'u_mur') a.wall = L > 1.4 ? 3 : 2; if (id === 'u_fureur') a.fury = ULTP.fd; push({ k:'ult', a:a.i, id:uid });
-    if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*L, w, Object.assign({ crit:true }, O)); if (o.r === 'hit' && d.hp > 0 && rnd() < ULTP.tst) d.stun = true; push({ k:'smash', a:a.i, w, h:o }); }
-    else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < ULTP.tn && d.hp > 0; i++) hits.push(hit(a, d, ULTP.tk*L, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
-    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
-    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.65 + d.max*0.3)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { burn(a, d); if (rnd() < ULTP.pst) d.stun = true; } push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
-    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
+    if (id === 'u_titan') { const w = weapon(a), o = hit(a, d, 0.5*Ld, w, Object.assign({ crit:true }, O)); if (o.r === 'hit' && d.hp > 0 && rnd() < ULTP.tst) d.stun = true; push({ k:'smash', a:a.i, w, h:o }); }
+    else if (id === 'u_tempete') { const w = weapon(a), hits = []; for (let i = 0; i < ULTP.tn && d.hp > 0; i++) hits.push(hit(a, d, ULTP.tk*Ld, w, { ult:true })); push({ k:'melee', a:a.i, w, hits, fast:true }); }
+    else if (id === 'u_jugement') { const dmg = hurt(d, (3 + spw(a)*0.45 + d.max*0.2)*Ld*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup:false, heal:0 }); }
+    else if (id === 'u_pluie') { const dmg = hurt(d, (4 + spw(a)*0.65 + d.max*0.3)*Ld*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) { burn(a, d); if (rnd() < ULTP.pst) d.stun = true; } push({ k:'meteor', a:a.i, dmg, apo:false, heal:0 }); }
+    else if (id === 'u_phenix') { const v = Math.min(a.max - a.hp, Math.round(a.max*0.14*L)); a.hp += v; push({ k:'potion', a:a.i, heal:v }); const dmg = hurt(d, (1 + spw(a)*0.2 + d.max*0.12)*Ld*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0) burn(a, d); push({ k:'fire', a:a.i, dmg, thermal:false, heal:0 }); }
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
-    else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*L*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', pid:p.uid || p.id, a:a.i, p:a.pets.indexOf(p), h }); } }
-    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*L*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:!!d.frozen, heal:0 }); }
+    else if (id === 'u_meute') { for (let r = 0; r < 2; r++) for (const p of a.pets) { if (p.hp <= 0 || d.hp <= 0) continue; const h = { r:'hit', dmg:hurt(d, p.dmg*1.9*Ld*(0.85 + rnd()*0.3)*a.weak), crit:false }; push({ k:'pet', pid:p.uid || p.id, a:a.i, p:a.pets.indexOf(p), h }); } }
+    else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*Ld*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, dmg, freeze:!!d.frozen, heal:0 }); }
     else if (id === 'u_fureur') { a.fury = ULTP.fd; }
-    else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, ULTP.sk*L, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
+    else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, ULTP.sk*Ld, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, w, h:o }); }
   };
   // soutiens : chaque compagnon qui apporte un bonus annonce son renfort au début du combat (animation avec pause)
   for (const x of F) x.pets.forEach((p, pi) => { const bf = petBuffOf(x, p); if (bf) stamp({ k:'petbuff', a:x.i, p:pi, id:p.id, n:bf.n, t:bf.t }); });

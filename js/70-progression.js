@@ -351,7 +351,7 @@ function bindHome(){
 }
 function selectSlot(i){
   if (busy || !st.roster[i]) return; cur = i; toastEl.hidden = true; idle(); save();
-  { const b = st.roster[i]; if (b.rvv !== RIV_VER) b.rivals = rivalsFor(b); } /* 17/12 : liste d'adversaires d'une ancienne forme : refaite une fois à la sélection */
+  { const b = st.roster[i]; if (b.rvv !== RIV_VER && !rivalsBusy(b)) rivalsBg(b, () => rvDone(b)); } /* 17/12 : liste d'adversaires d'une ancienne forme : refaite une fois à la sélection */
   special = null; if (tab === 'journal' || !ovEl.hidden) tab = 'combat'; // depuis la liste des cogneurs : on revient à l'arène, pas à la fiche
   refresh(); closeOv(); if (me().pending) openLevel();
 }

@@ -204,7 +204,7 @@ async function playDungeon(dk){
   histAdd(b, { t:dk.n + ' niv. ' + L, i:dk.i, w:won, n:k });
   save(); await wait(400);
   { const rooms = foes.map((f, q) => ({ n:f.name, lvl:f.lvl, boss:q === n - 1, st:q < k ? 'win' : q === k && !won ? 'loss' : 'todo' })), chips = [];
-    if (won) { if (xp) chips.push(`✨ +${xp} XP`); { const gp = (await dpAsync(dk, b, L))[0]; chips.push(`⚡ Gardien ${gp}`); } chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
+    if (won) { if (xp) chips.push(`✨ +${xp} XP`); { const gp = DPW.get(dpKey(dk, b, L)); if (gp != null) chips.push(`⚡ Gardien ${gp}`); } /* 17/12 : plus de calcul bloquant en fin de donjon (il se figeait après un gain de niveau) : la pastille n'apparaît que si le ⚡ est déjà connu */ chips.push(L < DUNN(dk) ? `🔓 Niveau ${L + 1}${dunReq(dk, L + 1) > b.lvl ? ` · dès le niv. ${dunReq(dk, L + 1)}` : ''}` : '👑 Niveau maximal'); }
     else { chips.push('🔑 Clé perdue'); if (xp) chips.push(`✨ +${xp} XP`); }
     let got = null;
     if (won) { b.dunRe = Object.assign({}, b.dunRe); b.dunRe[dk.k] = L; save(); const o = await dunChest(b, dk, L); b.dunRe = Object.assign({}, b.dunRe); delete b.dunRe[dk.k]; save(); got = o ? cardInfo(o).n : null; chips.push(o ? `🎁 ${esc(cardInfo(o).n)}` : '🎁 Aucune carte prise'); }

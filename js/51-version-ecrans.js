@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.598', b:'17/12 11:26' };
+const APP_VER = { v:'v1.599', b:'17/12 11:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -607,7 +607,7 @@ function combatHtml(){
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
     ${(() => { const pg = rvPg(b), n2 = b.rivals.filter(r => r.lvl > b.lvl + RVP1).length; return n2 ? `<div class="rvpg" role="group" aria-label="Pages d’adversaires"><button type="button" data-rvp="0" aria-pressed="${!pg}">Niveaux ≤ +${RVP1}</button><button type="button" data-rvp="1" aria-pressed="${!!pg}">Plus hauts ▸ <small>${n2}</small></button></div>` : ''; })()}
-    <div class="rvlist">${b.rivals.map((r,i) => { if (!rvIn(b, r)) return ''; const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
+    ${rivalsBusy(b) ? '<div class="rvwait" role="status"><i class="ldsp" aria-hidden="true"></i><b>Calcul des adversaires…</b><small>Ça peut prendre quelques secondes</small></div>' : ''}<div class="rvlist"${rivalsBusy(b) ? ' hidden' : ''}>${b.rivals.map((r,i) => { if (!rvIn(b, r)) return ''; const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
       const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
@@ -1072,7 +1072,7 @@ function rulesHtml(){
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main).</li>
       <li>⏱️ Les combats durent ~5-6 actions à tous les niveaux : les fiches montrent les dégâts réels.</li>
       <li>💎 <b>Rareté</b> :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n}</span>`).join('')}</span> Plus rare = plus fort. Elle suit ton niveau.</li>
-      <li>🌟 <b>Ultimes</b> : gagnés à l’🌋 Abîme. La barre se remplit en frappant et en encaissant.</li>
+      <li>🌟 <b>Ultimes</b> : gagnés à l’🌋 Abîme. La barre se remplit en frappant et en encaissant, plus lentement qu’avant : l’ultime est plus rare mais écrase l’adversaire.</li>
       <li>↩️ <b>Annuler</b> sa dernière carte : 1 fois par jour, avant de recombattre.</li>
       </ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
@@ -1214,7 +1214,7 @@ function bindSide(R = bodyEl){
   });
   on('#fsopen', () => { if (busy) return; foesOpen = true; renderSide(); requestAnimationFrame(() => { fitRem(); requestAnimationFrame(fitRem); const x = document.getElementById('fsclose'); if (x) x.focus({ preventScroll:true }); }); const c = R.querySelector('.foesheet'); if (c) c.scrollTop = 0; });
   on('#fsclose', () => { foesOpen = false; renderSide(); const x = document.getElementById('fsopen'); if (x) x.focus({ preventScroll:true }); });
-  on('#reroll', () => { const b = me(); if (!b || busy || (!st.test && b.rrDay === today() && (b.rrN || 1) >= (unl('rr2') ? 2 : 1))) return; if (b.rrDay === today()) b.rrN = (b.rrN || 1) + 1; else { b.rrDay = today(); b.rrN = 1; } b.rivals = rivalsFor(b); stat('rerolls'); save(); renderSide(); });
+  on('#reroll', () => { const b = me(); if (!b || busy || (!st.test && b.rrDay === today() && (b.rrN || 1) >= (unl('rr2') ? 2 : 1))) return; if (b.rrDay === today()) b.rrN = (b.rrN || 1) + 1; else { b.rrDay = today(); b.rrN = 1; } rivalsBg(b, () => { save(); rvDone(b); }); stat('rerolls'); save(); renderSide(); });
   on('#playnext', () => selectSlot(+R.querySelector('#playnext').dataset.nx));
   R.querySelectorAll('[data-tuto]').forEach(btn => btn.addEventListener('click', () => { if (btn.dataset.tuto === 'skip') st.tuto = 'done'; else tutoStep(3, 4); save(); renderSide(); }));
   R.querySelectorAll('[data-apm]').forEach(btn => btn.addEventListener('click', () => { st.apMode = btn.dataset.apm; modeOpen = false; save(); renderSide(); const m = document.getElementById('apmode'); if (m) m.focus({ preventScroll:true }); }));
@@ -1434,15 +1434,15 @@ function bindLegacy(){
 // ---------- estimation, bilan, succès, codes ----------
 const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Favorable'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
-function estimate(b, r){
+function* estimateG(b, r){
   const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
   if (EST.has(key)) return EST.get(key);
   if (EST.size > 400) EST.clear();
-  const orig = Math.random; let w = 0;
-  try { for (let k = 0; k < ESTN; k++) { Math.random = seeded(hash('est' + r.name + ':' + r.lvl + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } }
-  finally { Math.random = orig; }
+  let w = 0;
+  for (let k = 0; k < ESTN; k++) { const orig = Math.random; try { Math.random = seeded(hash('est' + r.name + ':' + r.lvl + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } finally { Math.random = orig; } yield; }
   const p = w/ESTN, v = { p, t:p >= 0.75 ? 2 : p >= 0.4 ? 1 : 0 }; EST.set(key, v); return v;
 }
+const estimate = (b, r) => drive(estimateG(b, r));
 // Bilan de fin de combat en trois lignes
 function fightSummary(evs, A, B){
   const dmg = [{}, {}], dodge = [0, 0], block = [0, 0], tot = [0, 0];
