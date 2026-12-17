@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.630', b:'18/12 00:04' };
+const APP_VER = { v:'v1.631', b:'18/12 00:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1491,11 +1491,11 @@ const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Favorable'], ESTN = 80, pc
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
 function* estimateG(b, r){
   const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
-  if (EST.has(key)) return EST.get(key);
+  if (EST.has(key)) { const c = EST.get(key); r.__p = c.p; return c; }
   if (EST.size > 400) EST.clear();
   let w = 0;
   for (let k = 0; k < ESTN; k++) { const orig = Math.random; try { Math.random = seeded(hash('est' + r.name + ':' + r.lvl + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } finally { Math.random = orig; } yield; }
-  const p = w/ESTN, v = { p, t:p >= 0.75 ? 2 : p >= 0.4 ? 1 : 0 }; EST.set(key, v); return v;
+  const p = w/ESTN, v = { p, t:p >= 0.75 ? 2 : p >= 0.4 ? 1 : 0 }; EST.set(key, v); r.__p = p; return v;
 }
 const estimate = (b, r) => drive(estimateG(b, r));
 // Bilan de fin de combat en trois lignes
