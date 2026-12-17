@@ -2336,3 +2336,8 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 
 .dcwas{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:-4px 0 10px;padding:6px 10px;border-radius:0 0 12px 12px;background:var(--panel2);border:1px dashed var(--rc,var(--line));border-top:0;font-size:12px}
 .dcwas .dcw1{opacity:.75}
+
+.dlnx{display:block;margin-top:3px;font-size:11px}
+
+.shseg{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.shseg button{min-height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}

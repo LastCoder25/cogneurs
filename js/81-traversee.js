@@ -360,7 +360,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
 function trvHtml(){ const T = st.trv;
   const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 jours · 1 carte par jour · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
   const P = st.roster.filter(b => b && !b.inDun), ok = atkAny('t');
-  return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') || T ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
+  return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     ${fh('trvx', '🗺️', '<b>3 jours, 1 carte par jour.</b> Ton double repart de zéro : choisis ta route et garde tes PV. 🗺️ 1 jeton <b>par cogneur</b>.')}
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV qui ne remontent pas</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>
     ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button>${atkAny('t') ? '<button type="button" id="trvnew">➕ Autre cogneur</button>' : ''}</div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`

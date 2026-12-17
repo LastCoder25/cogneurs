@@ -275,8 +275,9 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
-const RIV_VER = 4; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
-const RIV_LV = [0, 0, 0, 1, 1, 2, 3, 4, 5], RIV_P = [0.86, 0.7, 0.52, 0.5, 0.36, 0.3, 0.24, 0.2, 0.16]; /* 17/12 : 9 adversaires, jusqu’à niveau +5 */
+const RIV_VER = 5; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
+/* 17/12 : liste CENTRÉE SUR LA PUISSANCE ⚡ : 9 adversaires de ⚡ = ton ⚡ × ratio (de plus faible à plus fort). Un adversaire « typique » de niveau L vaut ≈ 10·L ⚡ (la puissance est définie ainsi), donc son niveau = ⚡ visée ÷ (10·RIV_K) : plus de calibrage par simulation, la liste apparaît tout de suite ; les pastilles se remplissent ensuite en arrière-plan. */
+const RIV_R = [0.55, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.9], RIV_P = [0.95, 0.88, 0.78, 0.66, 0.5, 0.4, 0.3, 0.2, 0.12], RIV_K = 1.05, RIV_MAXL = 150, RIV_LV = RIV_R;
 /* 17/12 : calculs lourds (adversaires) en GÉNÉRATEURS : `drive` les exécute d'un trait (même résultat qu'avant), `rivalsBg` les découpe en tranches de 10 ms pour ne plus figer l'écran */
 const drive = g => { let s; while (!(s = g.next()).done); return s.value; };
 function* quickPG(b, r, n){
@@ -350,15 +351,15 @@ function matchNote(b, r){
 const lvCl = d => d <= -2 ? 'lw2' : d === -1 ? 'lw1' : d === 0 ? 'l0' : d === 1 ? 'ls1' : 'ls2';
 const lvTt = (d, l) => `Niveau ${l} : ${d === 0 ? 'le tien' : d > 0 ? `${d} niveau${d > 1 ? 'x' : ''} de plus que toi` : `${-d} niveau${-d > 1 ? 'x' : ''} de moins que toi`}`;
 function* rivalsG(b, warm){
-  const refs = refMates(b.lvl, b.rc || 0), nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = [];
-  for (let i = 0; i < RIV_LV.length; i++) { const d = RIV_LV[i], r0 = makeRival(Math.max(1, b.lvl + d), i === fi ? nw : rivalRace(), b.rc || 0); // la race la plus récente est proposée au moins une fois
-    L.push(blendRival(yield* calibrateRefG(refs, r0, Math.max(0.05, RIV_P[i] - (CAL.refD + CAL.refS*clamp((b.lvl - (CAL.rL0 || 40))/((CAL.rL1 || 70) - (CAL.rL0 || 40)), 0, 1))*calRamp(b))), yield* calibrateG(b, r0, RIV_P[i]), calRamp(b))); }
-  // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
-  for (let m = 0.85, k = 0; k < 10; k++, m *= 0.85) { let ok = false; for (const r of L) if ((yield* estimateG(b, r)).t === 2) { ok = true; break; } if (ok) break; L[0] = scaleRival(L[0], m); }
-  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
-  /* 17/12 : liste ADAPTATIVE : si le plus haut adversaire reste « à ta mesure » ou plus faible (cogneur bien au-dessus de la courbe), on ajoute des niveaux plus hauts (+8, +11, +14…), calibrés sur TON cogneur, jusqu'au premier « Risqué » puis un de plus (plafond +17). */
-  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 1, k = 0; d <= 32 && k < 16; d += d < 12 ? 1 : 2, k++) { const t = (yield* estimateG(b, L.at(-1))).t; if (t === 0 && over++ >= 1) break; L.push(yield* calibrateG(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter ; tous les niveaux +6, +7… puis de 2 en 2 après +12 (jusqu'à +32) */
-  if (warm) for (const r of L) { yield* estimateG(b, r); yield* foeKindG(r); } // l'affichage de la liste ne recalcule plus rien
+  const nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1, L = [];
+  const P = powerCached(b) != null ? powerShown(b) : (yield* powerG(b), powerShown(b)); // ton ⚡ (déjà connu dans la plupart des cas)
+  for (let i = 0; i < RIV_R.length; i++) {
+    // niveau de départ d'après le ⚡ visé, puis QUELQUES combats courts pour trouver le niveau dont la chance de victoire vaut la cible (le NIVEAU change, pas les statistiques : à chance égale, l'adversaire est plus haut que toi si ton build est fort)
+    const race = i === fi ? nw : rivalRace(), mk = lv => { const o = Math.random; Math.random = seeded(hash('rv' + b.name + ':' + i + ':' + (b.rc || 0))); try { return makeRival(lv, race, b.rc || 0); } finally { Math.random = o; } };
+    let g = clamp(Math.round(P*RIV_R[i]/(10*RIV_K)), 1, RIV_MAXL), lo = Math.max(1, Math.floor(g*0.35)), hi = Math.min(RIV_MAXL, Math.ceil(g*2.8)), best = null, bd = 9;
+    for (let it = 0; it < 5 && bd > 0.1; it++) { const lv = it ? clamp(Math.round(Math.sqrt(lo*hi)), 1, RIV_MAXL) : g, r = mk(lv), q = yield* quickPG(b, r, 12), d = Math.abs(q - RIV_P[i]); if (d < bd) { bd = d; best = r; } if (q > RIV_P[i]) lo = Math.max(lo, lv + 1); else hi = Math.min(hi, lv - 1); if (lo > hi) break; }
+    L.push(best || mk(g)); }
+  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
   return L;
 }
 function rivalsFor(b){ const L = drive(rivalsG(b)); if (st.roster.includes(b)) b.rvv = RIV_VER; return L; }
@@ -408,7 +409,7 @@ function prep(b){
     if (b.pending && (!b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || o.t === 'gear' || SK[o.id])) || (st.roster.includes(b) && b.pending.some(oldCard)))) { b.pending = levelChoices(b, st.cards); b.sage = null; } }
   if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
   if (b.ft != null && (!Number.isFinite(b.ft) || b.ft > Date.now() + regenH(b)*3600e3)) b.ft = Date.now();
-  if (!b.rivals || b.rivals.length < RIV_LV.length || b.rivals.some(r => !r || !r.sk || r.lvl <= b.lvl - 2)) b.rivals = rivalsFor(b);
+  if (!b.rivals || b.rivals.length < RIV_R.length || b.rivals.some(r => !r || !r.sk)) b.rivals = rivalsFor(b);
   return b;
 }
 // MIGRATION v1.360 : le potentiel (usages cumulés) devient des blocs (0..3) ; niveau et XP en cours restent. On arrondit TOUJOURS au bloc supérieur : aucune stat n'est perdue (au pire quelques % de bonus).

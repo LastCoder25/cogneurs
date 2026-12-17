@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.612', b:'17/12 15:17' };
+const APP_VER = { v:'v1.613', b:'17/12 16:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -614,7 +614,7 @@ function setBarOp(o){ document.body.classList.toggle('barop', o); const g = docu
 function openFiche(){ if (busy || tourOn || special || !me()) return; if (tab !== 'combat') { tab = 'combat'; refresh(); } const f = bodyEl.querySelector('#fichebody'); if (f) f.scrollIntoView({ block:'start' }); }
 function nextFree(b){ return st.roster.findIndex(x => x !== b && (x.fights > 0 || x.pending)); }
 // pastille de risque (affichage seul) : mêmes seuils que l'étiquette ⚡ (vert ≤ −18 %, orange ≥ +8 %) ; jamais « Sûr » si la ligne dit qu'il est plus fort que toi
-const RVP1 = 3, RVPG = {}, rvPg = b => (b.rivals || []).some(r => r.lvl > b.lvl + RVP1) ? (RVPG[b.name] || 0) : 0, rvIn = (b, r) => rvPg(b) ? r.lvl > b.lvl + RVP1 : r.lvl <= b.lvl + RVP1 || !b.rivals.some(x => x.lvl > b.lvl + RVP1); /* 17/12 : liste en deux pages : jusqu'à +3 par défaut, puis « Plus hauts » */
+const RVP1 = 1e9, RVPG = {}, rvPg = b => (b.rivals || []).some(r => r.lvl > b.lvl + RVP1) ? (RVPG[b.name] || 0) : 0, rvIn = (b, r) => rvPg(b) ? r.lvl > b.lvl + RVP1 : r.lvl <= b.lvl + RVP1 || !b.rivals.some(x => x.lvl > b.lvl + RVP1); /* 17/12 : liste en deux pages : jusqu'à +3 par défaut, puis « Plus hauts » */
 function foeRisk(b, r){ const pr = powerCached(r); if (pr == null) return null; const t = pwTier(powerShown(b), pr), up = /^plus (rapide|agile|de |résistant)/.test(matchNote(b, r));
   return t === 0 ? ['Risqué', 'rk0'] : t === 2 && !up ? ['Favorable', 'rk2'] : ['Serré', 'rk1']; }
 const RKT = 'Chance de victoire estimée par simulation. Même « Favorable » n’est jamais sûr : environ 1 combat sur 10 se perd quand même.';
