@@ -317,6 +317,15 @@ function statGains(b, o){
 }
 /* nom d'un choix pour le journal : pour une carte de stat, le gain RÉEL (comme sur la carte) ; à appeler AVANT apply(b, o) */
 function pickName(b, o){ try { if (o && (o.t === 'st' || o.t === 'st2')) return statGains(b, o).map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); } catch (e) {} return cardInfo(o).n; }
+/* 17/12 : « ⭐ Conseillé » sur la carte qui fait le plus monter ⚡ pour CE cogneur parmi les cartes d'un même choix. Aucun calcul en plus : lit les ⚡ déjà mesurés (data-d), seulement quand tous sont arrivés ; jamais sur un gain nul ou une égalité. */
+function adviseOffers(){
+  const groups = new Map(); for (const c of document.querySelectorAll('.offer')) { const p = c.parentElement; if (p) (groups.get(p) || groups.set(p, []).get(p)).push(c); }
+  for (const [, cs] of groups) { if (cs.length < 2 || cs.some(c => c.querySelector('.pwb.wait') || c.querySelector('.advb'))) continue;
+    const vs = cs.map(c => { const e = c.querySelector('.pwb[data-d]'); return e ? +e.dataset.d : null; }); const ok = vs.filter(v => v != null); if (ok.length < 2) continue;
+    const best = Math.max(...ok); if (best < 2 || ok.filter(v => v === best).length > 1) continue;
+    const c = cs[vs.indexOf(best)], top = c.querySelector('.otop'); if (!top) continue; c.classList.add('adv');
+    top.insertAdjacentHTML('afterend', '<span class="advb" title="Parmi ces cartes, celle qui fait le plus monter la puissance ⚡ de CE cogneur (estimation par simulation : ses stats et ses cartes comptent). À toi de choisir !">⭐ Conseillé</span>'); }
+}
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null, rx = rxFor(b, cardEls(o));
   if (o.t === 'st' || o.t === 'st2') { const g = statGains(b, o), dif = g.filter(x => x.real !== x.base); c.n = g.map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); c.d = dif.map(x => `${g.length > 1 ? STATN[x.k] + ' : ' : ''}+${x.base} de base${x.base > 0 && x.real > 0 ? ' ×' + String(+(x.real/x.base).toFixed(1)).replace('.', ',') : ''}`).join(' · '); } /* le chiffre annoncé est le gain réel ; l'écart avec la base vient des multiplicateurs */

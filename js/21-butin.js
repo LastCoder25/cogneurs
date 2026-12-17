@@ -176,11 +176,11 @@ function lootVerdict(b, d, dl, id){
   let k = null; try { k = lootVerdictKind(b, d); } catch (_) { k = null; }
   if (!k) return '';
   const ia = id ? ` id="${id}"` : '', num = dl && Math.abs(dl) > LVQ ? `<small>⚡ ${dl > 0 ? '+' : '−'}${Math.abs(dl)}</small>` : '' /* sous le bruit de mesure (±2) : pas de chiffre, il contredirait « Équivalent » */, tip = dl != null ? ` title="${esc(pwTip(dl, powerShown(b)))}"` : '';
-  if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel emplacement${num ? ' ' + num : ''}</span>`;
+  if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel emplacement${num ? ' ' + num : ''} <em class="lcad">· équipe-le</em></span>`;
   if (dl == null) return id ? `<span class="ltb"${ia} hidden></span>` : '';
   let dom = false; try { dom = Math.abs(dl) <= LVQ && lootDom(b, d); } catch (_) {} /* sous le bruit de mesure mais mieux en tout point (aucune stat en baisse) : ▲ Mieux */
   const c = dom ? 'up' : Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn';
-  return `<span class="lcvd ${c}"${ia}${tip}>${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}${num ? ' ' + num : ''}</span>`;
+  return `<span class="lcvd ${c}"${ia}${tip}>${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}${num ? ' ' + num : ''}${c === 'up' ? ' <em class="lcad">· équipe-le</em>' : c === 'dn' ? ' <em class="lcad">· garde la tienne</em>' : ''}</span>`;
 }
 const lootPwBadge = (d, pm, b, it) => b && it ? lootVerdict(b, it, d) : (d == null || !d ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}${Math.abs(d) < PWF ? ' sm' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`);
 // ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »

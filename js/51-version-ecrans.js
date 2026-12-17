@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.576', b:'17/12 08:20' };
+const APP_VER = { v:'v1.577', b:'17/12 08:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -360,12 +360,17 @@ async function crowdSync(hpa, quick){
 /* 17/12 : BANDE D'ORDRE d'action (mêlée, expéditions, Traversée) : portraits des prochains à jouer, lus dans la liste d'événements déjà calculée ; le premier = celui qui agit */
 const ORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'spell', 'ult', 'bolt', 'heal', 'xatk', 'xfx', 'bomb', 'net', 'rain', 'cry', 'pet']);
 let ordB = null;
-function ordOpen(C){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb'; el.setAttribute('aria-hidden', 'true'); v.appendChild(el);
+function ordOpen(C, cls){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb' + (cls ? ' ' + cls : ''); el.setAttribute('aria-hidden', 'true'); v.appendChild(el);
   const img = C.map(x => { try { const c = document.createElement('canvas'); c.width = c.height = 64; portrait(c, x.f, 3); return c.toDataURL(); } catch (_) { return ''; } }); ordB = { el, img, C }; }
 function ordClose(){ if (ordB) { ordB.el.remove(); ordB = null; } }
 function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = -1;
   for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a < 0 || a === last || !C[a]) continue; q.push(a); last = a; }
   el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
+/* 17/12 : bande d'ordre aussi pour le DUEL : l'ordre des prochains actes (cogneur ou familier 🐾) lu dans les événements déjà calculés */
+const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 'fire', 'ice', 'bomb', 'net', 'tornado', 'meteor', 'combo', 'timestop', 'toxic', 'potion', 'pet']);
+function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(8, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = '';
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet']); last = key; }
+  el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
 async function meleeFight(TA, TB, evs, names){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
   setCrowd(TA, TB, names); document.body.classList.add('fighting'); if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; }
@@ -397,16 +402,17 @@ async function fight(A, B, tok, auto){
   const evs = Array.isArray(tok) ? (quiet = false, tok) : simulate(A, B);
   if (Array.isArray(tok)) tok = null;
   try {
+    if (!quiet && !skipNow) try { ordOpen([{ f:A, side:0 }, { f:B, side:1 }], 'duel'); } catch (_) { ordB = null; }
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
-      await play(e); await wait(170);
+      if (!quiet) ordShowD(evs, j); await play(e); await wait(170);
     }
   } catch (err) { console.warn('combat interrompu', err); }
-  finally { busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 async function demoLoop(){
@@ -1044,6 +1050,8 @@ function rulesHtml(){
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
     ${sec('🃏', 'Cartes et combat', `<ul class="rul2">
+      <li>⭐ <b>Conseillé</b> : la carte qui fait le plus monter ⚡ pour CE cogneur (estimation). Sur le butin : « équipe-le » ou « garde la tienne ».</li>
+      <li>👥 En combat, la bande <b>ordre</b> montre qui agit ensuite (🐾 = familier) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, puis ⏳ recharge) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>

@@ -1215,6 +1215,8 @@ function layout(){
     setKit(s); s.pets.forEach(p => { p.y = GY; p.sq = 0; p.sleep = false; }); }
   fs.forEach((s,i) => {
     s.x = fs.length === 1 ? Math.max(LW*0.5, 14 + Math.min(LW*0.5, Math.min(230, LW*0.38)*1.4) + 70) : (i ? LW*0.73 : LW*0.27); s.px = s.x;
+    if (fs.length === 2) { /* 17/12 : duel : les familiers au PREMIER PLAN, au pied du cogneur, alignés le long de son profil : 1er devant lui, 2e devant le 1er, 3e derrière le 1er */
+      const DY = [14, 28, 2, 40]; s.pets.forEach((p, j) => { p.x = p.hx = p.px = s.x + s.dir*(BIGP.has(p.id) ? 40 : 34); p.y = Math.min(LH - 6, GY + (DY[j] != null ? DY[j] : 4 + 10*j)); p.hy = p.y; }); return; }
     let off = 58; for (const p of s.pets) { off += BIGP.has(p.id) ? 14 : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32; }
   });
 }

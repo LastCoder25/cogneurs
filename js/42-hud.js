@@ -168,9 +168,11 @@ function render(now){
   ctx.globalCompositeOperation = 'source-over';
   drawParticles(false);
   const order = (crowd || fs).slice().sort((a,b) => (b.down ? 1 : 0) - (a.down ? 1 : 0) || a.y - b.y);
-  for (const s of (crowd || fs)) for (const p of (s.pets || [])) drawPet(p, now);
+  const duel = !crowd && fs.length === 2; /* duel : les familiers qui sont devant leur maître (y plus grand) se dessinent APRÈS lui */
+  for (const s of (crowd || fs)) for (const p of (s.pets || [])) if (!duel || p.y <= s.y + 1) drawPet(p, now);
   const front = false;
   for (const s of order) (front && s === fs[0] ? drawFront : drawFighter)(s, now);
+  if (duel) for (const s of fs) for (const p of (s.pets || []).slice().sort((a, b) => a.y - b.y)) if (p.y > s.y + 1) drawPet(p, now);
   for (const s of order) if (s.daze > 0.01) drawDaze(s, now);
   ctx.globalCompositeOperation = 'lighter';
   for (const p of PROJ) {

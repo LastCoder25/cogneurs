@@ -2259,3 +2259,15 @@ span.trkp{cursor:default}
 .cxpcs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
 .cxpc{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.08)}
 .cxpc.up{color:#7fe08f}.cxpc.dn{color:#ff9a8a}
+
+/* 17/12 : carte conseillée */
+.offer.adv{box-shadow:0 0 0 2px #f2c14e,0 0 14px #f2c14e66}.offer .advb{display:inline-block;align-self:flex-start;width:auto;margin:14px 0 -6px 12px;font:800 12px/1 Nunito,sans-serif;padding:5px 10px;border-radius:999px;background:#f2c14e;color:#3a2a05;border:2px solid #0008;box-shadow:0 2px 6px #0006;pointer-events:none;white-space:nowrap}
+.lcvd .lcad{font:800 .8em Nunito,sans-serif;font-style:normal;opacity:.9;margin-left:2px}
+/* 17/12 : calcul en cours = petit anneau qui tourne (⚡ des cartes, du butin, des comparaisons) */
+@keyframes cgspin{to{transform:rotate(360deg)}}
+.pwb.wait,.pwc.wait,.pdl.wait,.dpq{display:inline-flex;align-items:center;gap:6px}
+.pwb.wait::before,.pwc.wait::before,.pdl.wait::before,.dpq::before{content:"";width:.85em;height:.85em;border-radius:50%;border:2.5px solid #f2c14e55;border-top-color:#f2c14e;animation:cgspin .8s linear infinite;flex:none}
+.pwc.wait,.pdl.wait{opacity:.85}
+@media (prefers-reduced-motion:reduce){.pwb.wait::before,.pwc.wait::before,.pdl.wait::before,.dpq::before{animation-duration:2.4s}}
+.ordc .ordp{position:absolute;right:-1px;bottom:-1px;font:400 11px/1 system-ui;background:#000a;border-radius:50%;padding:1px 2px}.ordc.pet{border-style:dashed}
+.ordb.duel{top:102px;background:rgba(10,12,22,.8)}.ordb.duel .ordc{width:28px;height:28px}.ordb.duel .ordc.now{width:36px;height:36px}.ordb.duel:before{display:none}
