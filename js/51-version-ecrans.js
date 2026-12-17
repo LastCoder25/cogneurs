@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.582', b:'17/12 09:38' };
+const APP_VER = { v:'v1.583', b:'17/12 09:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1042,7 +1042,7 @@ function rulesHtml(){
   const sec = (ic, t, body, sub = '') => `<details class="rsec"><summary><span class="rsi" aria-hidden="true">${ic}</span><span class="rst">${t}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="rsb">${body}</div></details>`;
   const RP = [56, 27, 13, 3, 1], D = dow();
   return `<div class="rq">
-      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. Si tu es très fort, la liste monte plus haut en niveau (jusqu’à +14).</span></div>
+      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. Si tu es très fort, la liste monte plus haut en niveau (jusqu’à +17), avec un adversaire « Risqué » en plus pour tenter ta chance.</span></div>
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
@@ -1092,7 +1092,7 @@ function rulesHtml(){
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). 🛡️ Le bouclier prend 1 main et pare.</li>
       <li>🗡️ Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1). Le nom dit la rareté : de base → des dieux.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
-      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2.</li>
+      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 4 niveaux au-dessus de toi).</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces.</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
       </ul>`)}

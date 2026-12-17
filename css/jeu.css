@@ -2277,3 +2277,6 @@ span.trkp{cursor:default}
 .ldo b{font-weight:800}.ldsp{width:18px;height:18px;border-radius:50%;border:3px solid rgba(242,193,78,.25);border-top-color:#f2c14e;animation:cgspin .8s linear infinite}
 @keyframes ldsh{to{background-position:-150% 0,0 0}}
 @media(prefers-reduced-motion:reduce){.ldo{animation:none}}
+/* 17/12 : dans la liste des adversaires, le bandeau « Ta puissance » reste affiché (compact) sous la barre pendant le défilement */
+body.foes .mypw{position:sticky;top:44px;z-index:2;margin:0 0 8px;padding:5px 10px;gap:8px;box-shadow:0 6px 10px -6px rgba(0,0,0,.7)}
+body.foes .mypw .mpx{display:none}

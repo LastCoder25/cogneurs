@@ -349,8 +349,8 @@ function rivalsFor(b){
   // toujours au moins un vrai Facile (75 % ou plus, mesuré comme l'étiquette affichée)
   for (let m = 0.85, k = 0; k < 10 && !L.some(r => estimate(b, r).t === 2); k++, m *= 0.85) L[0] = scaleRival(L[0], m);
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = calibrate(b, jureFor(b), RIV_JURE); // même nom, même niveau (+1), mêmes compétences : seules ses statistiques sont ajustées, comme les autres rivaux (cible « Équilibré »)
-  /* 17/12 : liste ADAPTATIVE : si le plus haut adversaire reste « à ta mesure » ou plus faible (cogneur bien au-dessus de la courbe), on ajoute des niveaux plus hauts (+8, +11, +14…), calibrés sur TON cogneur, jusqu'au premier « Risqué » (plafond +14). */
-  if (st.roster.includes(b)) for (let d = RIV_LV.at(-1) + 3, k = 0; d <= 14 && k < 4 && estimate(b, L.at(-1)).t > 0; d += 3, k++) L.push(calibrate(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16));
+  /* 17/12 : liste ADAPTATIVE : si le plus haut adversaire reste « à ta mesure » ou plus faible (cogneur bien au-dessus de la courbe), on ajoute des niveaux plus hauts (+8, +11, +14…), calibrés sur TON cogneur, jusqu'au premier « Risqué » puis un de plus (plafond +17). */
+  if (st.roster.includes(b)) { let over = 0; for (let d = RIV_LV.at(-1) + 3, k = 0; d <= 17 && k < 5; d += 3, k++) { const t = estimate(b, L.at(-1)).t; if (t === 0 && over++ >= 1) break; L.push(calibrate(b, makeRival(Math.max(1, b.lvl + d), rivalRace(), b.rc || 0), 0.16)); } } /* … puis UN niveau « Risqué » de plus pour ceux qui aiment tenter */
   return L;
 }
 // Évolutions d'armes : un objet resté dans un coffre (ancienne sauvegarde) est déverrouillé dans l'arbre à sa rareté et son niveau d'objet, sans perte ; les évolutions déjà portées sont inscrites au codex. Appelé à chaque chargement.
