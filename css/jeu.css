@@ -2288,3 +2288,6 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 .rvlist.ld{background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 96px,transparent 96px 108px);border-radius:14px}
 .rvlist.ld .ldo{flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding-top:70px;background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.09) 40%,rgba(255,255,255,0) 60%) 0 0/250% 100%;font-size:16px}
 .rvlist.ld .ldsp{width:44px;height:44px;border-width:5px}
+/* 17/12 : « Équiper + recycler l'ancienne » : ligne pleine largeur sous les trois boutons habituels */
+.lcbt .lcer{grid-column:1/-1;order:5;font-size:13px;white-space:normal;color:#e6f7d6;border-color:#7dff9a;background:linear-gradient(180deg,rgba(43,138,62,.34),rgba(43,138,62,.16))}
+.lcbt:has(.lcer) .lcch{order:2}.lcbt:has(.lcer) .lcrc{order:3}
