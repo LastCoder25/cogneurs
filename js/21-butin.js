@@ -186,7 +186,8 @@ const lootPwBadge = (d, pm, b, it) => b && it ? lootVerdict(b, it, d) : (d == nu
 // ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »
 let TOURLOOT = []; // butins gagnés pendant un tournoi, un donjon, un boss ou la Tour : cartes de butin de l'écran de fin
 const lootFoe = (b, foe) => { try { const r = lootGive(b, foe); TOURLOOT.push(...r); return r; } catch (err) { console.error(err); return []; } }; // un adversaire vaincu = un tirage (1 ou 2 objets)
-const lootBeat = (xs, res) => { for (const f of (res && res.beat) || []) for (const x of [].concat(xs)) lootFoe(x, f); }; // tournoi : un tirage par adversaire battu (par cogneur en équipe, chacun dans son coffre)
+const LOOT_TOUR = false, LOOT_DUN = false; /* 17/12 (responsable) : plus de butin d'équipement dans les donjons ni les tournois (donjon = la compétence à faire évoluer ; tournoi = Renommée, XP et trophée) ; combats à jetons, boss, Tour, expéditions : inchangés */
+const lootBeat = (xs, res) => { if (!LOOT_TOUR) return; for (const f of (res && res.beat) || []) for (const x of [].concat(xs)) lootFoe(x, f); }; // tournoi : un tirage par adversaire battu (par cogneur en équipe, chacun dans son coffre)
 function lootRecLine(x, named){
   const nm0 = y => named ? esc(y.b.name) + ' · ' : '';
   const d = x.d, nm = named ? esc(x.b.name) + ' · ' : '', bi = st.roster.indexOf(x.b), open = `<button type="button" class="ltopen" data-loot="1" data-lb="${bi}">Ouvrir le coffre</button>`, N = lootN(x.b);

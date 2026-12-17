@@ -192,7 +192,7 @@ async function playDungeon(dk){
     fhAdd(b, { k:'t', t:dk.n, l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
     log.push(`${k === n - 1 ? 'Gardien' : 'Salle ' + (k + 1)} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
     if (!win) break;
-    lootFoe(b, f);
+    if (LOOT_DUN) lootFoe(b, f);
     uc = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); addRen(b.lvl*0.4*dd, 'donjon'); xp += dunXpRoom(b, f, k === n - 1); /* XP cumulée en décimal (arrondie une fois en fin de donjon) : elle suit le niveau de l'adversaire tué (plus celui du cogneur) ; le gardien compte double */ b.inDun.xp = xp; b.inDun.r = k + 1; save(); /* progression sauvegardée salle par salle : butin et XP déjà gagnés survivent à une page fermée */
     await wait(700);
   }

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.591', b:'17/12 10:19' };
+const APP_VER = { v:'v1.592', b:'17/12 10:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1101,7 +1101,7 @@ function rulesHtml(){
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
       </ul>`)}
     ${sec('🎒', 'Butin et coffre', `<ul class="rul2">
-      <li>🎁 Chaque adversaire battu : <b>1 pièce</b> (parfois 2). Donjon, tournoi, équipe : 1 par adversaire et par cogneur.</li>
+      <li>🎁 Chaque adversaire battu : <b>1 pièce</b> (parfois 2). Pas de pièce en donjon ni en tournoi : le donjon donne une compétence à faire évoluer, le tournoi de la Renommée, de l’XP et un trophée.</li>
       <li>👆 À toi de jouer : <b>Équiper</b>, <b>Au coffre</b> ou <b>♻️ Recycler</b>.</li>
       <li>📦 <b>Coffre de 200</b> par cogneur. 🔒 Verrou = jamais recyclé.</li>
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
