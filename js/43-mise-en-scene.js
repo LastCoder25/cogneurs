@@ -656,6 +656,11 @@ async function play(e){
     T.flash = 0.7; tween(T, { flash:0 }, 220);
     text(T.x, chest(T) - 60, String(e.dmg), fire ? '#ff9a3c' : bl ? '#ff5a5a' : '#9be15d', 24); shake(0.18);
     await wait(520);
+  } else if (e.k === 'petdot') { // dégâts sur la durée d'un familier (à son action)
+    const T = fs[e.a].pets[e.p]; if (!T) return; const fire = e.t === 'burn', bl = !fire && !!e.bl; if (e.php) T.hp = e.php[e.a][e.p] ?? T.hp;
+    burst(T.x, chest(T), 14, fire ? 'fire' : bl ? 'blood' : 'tox', fire ? 3 : 2, fire ? 7 : 5, { up:fire ? 1.2 : 0.6, max:500, jx:20, jy:30 });
+    T.flash = 0.7; tween(T, { flash:0 }, 220); text(T.x, chest(T) - 40, String(e.dmg), fire ? '#ff9a3c' : bl ? '#ff5a5a' : '#9be15d', 20);
+    await wait(380);
   } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
     const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';
     if (e.rx === 'shock') T.burn = 0; if (e.rx === 'gas') T.tox = 0; T.hp = e.hp[e.t];

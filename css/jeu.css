@@ -2358,3 +2358,9 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 .mdt.off{filter:grayscale(1);opacity:.45;border-color:#5a6577}.mdt.off em{background:#5a6577}
 .mdt:not(.off):active{transform:scale(.96)}
 @media (min-width:700px){.mdp .mdg{grid-template-columns:repeat(6,1fr)}}
+/* 17/12 : en-tête — icônes (langue, boutique, niveau) calées en haut à droite, nom de l'appli centré sur leur hauteur (la version passe dessous sans pousser le titre) */
+.top{align-items:center;justify-content:space-between}
+.brandw{position:relative;flex-direction:row;align-items:center}
+.brandw .ver{position:absolute;left:2px;top:100%;margin-top:-4px;padding:2px 4px 0 2px;white-space:nowrap}
+.top .stable:empty{display:none}
+.tk{margin-left:auto}

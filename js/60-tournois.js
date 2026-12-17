@@ -208,6 +208,7 @@ function runTourQueue(){
   const q = tourQueue.shift(); if (!q) return;
   ovc.classList.remove('wide'); selectSlot(+q[1]);
   if (aCards() && me() && me().pending) autoPick(me());
+  if (me() && me().pending && !busy) { tourQueue.unshift(q); lvBack = true; openLevel(); return; } // récompense en attente : on la choisit, puis la file reprend
   if (busy || !me() || me().pending) { tourQueue = []; routineOn = false; openHome('tours'); return; }
   backTours = true; (q[0] === 'cup' ? playCup(evToday().id) : playTournament()).catch(err => { console.error(err); tourQueue = []; routineOn = false; refresh(); });
 }
@@ -229,7 +230,7 @@ function tourEnd(b, head, msg, res, daily, team){
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }
   if (daily) questProgress({ tour:true, b }); checkAch({ b }); save(); idle(); refresh();
-  const next = () => { closeOv(); if (tourQueue.length && !team) { runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { const bt = backTours; backTours = false; openHome(bt === 'dun' ? 'donjons' : 'tours'); if (bt === 'dun') ovEl.scrollTop = dunY; } };
+  const next = () => { closeOv(); if (tourQueue.length && !team) { if (me() && me().pending && !aCards()) { lvBack = true; openLevel(); return; } /* récompense de niveau à choisir d'abord : la file reprend ensuite (avant, le cogneur suivant partait et la récompense restait « allumée ») */ runTourQueue(); return; } tourQueue = []; if (routineOn && !team) { routineOn = false; backTours = false; if (aCards()) st.roster.forEach(x => { if (x.pending) autoPick(x); }); playAll(st.roster.slice(), true); return; } if (me() && me().pending) { lvBack = backTours; backTours = false; openLevel(); } else if (backTours) { const bt = backTours; backTours = false; openHome(bt === 'dun' ? 'donjons' : 'tours'); if (bt === 'dun') ovEl.scrollTop = dunY; } };
   // en routine, une victoire sans décision à prendre (ni niveau à choisir, ni succès à lire) enchaîne seule ; défaite, finale perdue et niveau gagné gardent leur écran
   if (routineOn && !team && me() && (!me().pending || aCards()) && !achNew.length && !questNew.length && !renUps.length) { if (res.champ && !tl) { hint.textContent = `🏆 ${b.name} gagne : ${head.toLowerCase()}`; next(); return; } hint.textContent = `${b.name} s’arrête là : ${head.toLowerCase()}. Suite de la routine…`; setTimeout(() => { if (routineOn) next(); }, 1500); return; } // une défaite n'arrête plus la routine : elle passe au tournoi suivant, le bilan final récapitule tout
   const lootH = lootStackHtml(TL, { fold:true, named:!!team || new Set(TL.map(x => x.b)).size > 1 }) + blkStripHtml(TB), pgs0 = lootH; /* calculé avant la page : en donjon, le butin entre dans la frise */

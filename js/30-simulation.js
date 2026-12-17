@@ -121,6 +121,7 @@ function simulate(A, B){
   const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
   const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
     d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
+  const pdot = (d, kind) => { for (const p of d.pets) if (p.hp > 0) { if (kind === 'burn' && d.burn > 0) { p.bn = 3; p.bnD = Math.max(1, d.burnD); } else if (kind === 'tox' && d.tox > 0) { p.tx = Math.max(2, d.tox); p.txD = Math.max(1, d.toxD); p.bl = !d.pois; } } }; // zone : le feu / le poison / le saignement se propagent aux familiers adverses, et courent à LEUR tour (voir la boucle des animaux)
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
   const push = e => {
@@ -206,6 +207,9 @@ function simulate(A, B){
       // un animal attaque
       const p = act, d = F[1 - p.side];
       p.t += 10/(p.spd + 3)*(0.9 + rnd()*0.2);
+      { const pi = F[p.side].pets.indexOf(p); // brûlure / poison / saignement : à l'action du familier (pas à celle de son maître)
+        if (p.bn > 0) { p.bn--; p.hp = Math.max(0, p.hp - p.bnD); push({ k:'petdot', a:p.side, p:pi, t:'burn', dmg:p.bnD, left:p.bn }); if (p.hp <= 0) continue; }
+        if (p.tx > 0) { p.tx--; p.hp = Math.max(0, p.hp - p.txD); push({ k:'petdot', a:p.side, p:pi, t:'tox', bl:p.bl || undefined, dmg:p.txD, left:p.tx }); if (p.hp <= 0) continue; } }
       let h;
       if (rnd() < clamp(0.06 + (d.s.agi - p.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + gfx(d.f, 'dodge'), 0.01, 0.45)) h = { r:'dodge' };
       else if (rnd() < parry(d)) h = { r:'block' };
@@ -268,7 +272,7 @@ function simulate(A, B){
     } else if (move === 'meteore') {
       let v = (12 + spw(a)*SPLP.mk) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
       if (apo) { v *= 1.4; announce(a,'Apocalypse'); }
-      const dmg = hurt(d, v); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); if (spHi(a, 'meteore')) { d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); } if (apo) d.stun = true; }
+      const dmg = hurt(d, v); for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(8, 12)); if (d.hp > 0) { burn(a, d, 1 + 0.25*(lvOf(a.f, 'meteore') - 1)); pdot(d, 'burn'); if (spHi(a, 'meteore')) { d.mg = SPLP.mn; d.mgD = Math.max(1, Math.round(d.max*SPLP.mg)); } if (apo) d.stun = true; }
       push({ k:'meteor', a:a.i, dmg, apo, heal:heal(a,dmg) });
     } else if (move === 'filet') {
       d.net = Math.max(1, Math.round(U(a,'filet'))); a.fcd = d.net + 3; const trap = both(a,'filet','bond'); if (trap) announce(a,'Piège');
@@ -280,7 +284,7 @@ function simulate(A, B){
       const dmg = hurt(d, (9 + spw(a)*1.2) * U(a,'bombe') * (0.9 + rnd()*0.2) * mul(a,d)); const art = both(a,'bombe','pyro');
       if (art && d.hp > 0) { burn(a,d); announce(a,'Artificier'); }
       { const te = a.f.timb && a.f.timb.bombe; if (te && d.hp > 0) { const x = tfx(a,d); if (te.e) techApply(x, a, d, 'bombe', {}, { sureFx:true }, te); if (te.f === 'retard') a.bombD = dmg*(0.6 + 0.2*(te.af ? 1 : 0)); if (te.f === 'frag') x.pets(5 + 3*(te.af ? 1 : 0)); techApex(x, a, d, 'bombe', te, dmg); } }
-      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8));
+      for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(4,8)); if (art) pdot(d, 'burn');
       push({ k:'bomb', a:a.i, dmg, art, heal:heal(a,dmg) });
     } else if (move === 'ombre') {
       const to = a.f.timb && a.f.timb.ombre, w = weapon(a), o = hit(a, d, U(a,'ombre')*(all3(a, ['ombre','poison','dague']) ? 1.2 : 1), w, { sure:true, crit:true, tech:'ombre' });
@@ -297,7 +301,7 @@ function simulate(A, B){
       const F0 = FUSD[move], dmg = hurt(d, (F0.c + spw(a)*F0.k) * spx(a) * U(a,move) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp)), sn = al && !!F0.sn && rnd() < F0.sn, bn = al && !!F0.bn, tx = al && !!F0.tx;
       const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) poison(a,d,F0.tm || 1);
-      if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1]));
+      if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1])); if (F0.pets) { if (bn) pdot(d, 'burn'); if (tx) pdot(d, 'tox'); }
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
       if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }

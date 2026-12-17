@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.620', b:'17/12 17:52' };
+const APP_VER = { v:'v1.621', b:'17/12 18:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1146,6 +1146,7 @@ function rulesHtml(){
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
+      <li>🌪️ <b>Zone</b> : en duel, Météore, Bombe, Tornade et certaines fusions touchent aussi les familiers adverses ; brûlure, poison et saignement de zone s’y propagent et courent à <b>leur</b> tour d’action.</li>
       <li>🐾 <b>Familiers en équipe</b> : en mêlée, expédition et Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>

@@ -748,6 +748,7 @@ async function chooseOffer(i){
   const follow = () => {
     if (b.pending) setTimeout(() => { if (!busy && me() === b && b.pending && ovEl.hidden) openLevel(); }, 1100);
     else if (apBack) { const f = apBack; apBack = null; setTimeout(() => { if (!busy && ovEl.hidden) f(); }, 900); }
+    else if (lvBack && typeof tourQueue !== 'undefined' && tourQueue.length) { lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) runTourQueue(); }, 900); }
     else if (lvBack) { const lb = lvBack; lvBack = false; setTimeout(() => { if (!busy && ovEl.hidden) openHome(lb === 'dun' ? 'donjons' : 'tours'); if (lb === 'dun') ovEl.scrollTop = dunY; }, 1100); }
     else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
   };
