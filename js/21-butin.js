@@ -19,6 +19,8 @@ const SHB = [1, 3, 8, 20, 50, 30], lootShards = d => Math.max(1, Math.round(SHB[
 function lootRecycle(b, ds){ let sh = 0, n = 0; const L = lootBin(b); for (const d of ds) { if (lootLocked(d)) continue; const i = L.indexOf(d); if (i < 0) continue; L.splice(i, 1); sh += lootShards(d); n++; } if (sh) b.sh = (b.sh || 0) + sh; lootPump(b); return { n, sh }; }
 function lootRecyclePend(b, d){ const i = (b.lp || []).indexOf(d); if (i < 0 || lootLocked(d)) return { n:0, sh:0 }; b.lp.splice(i, 1); if (!b.lp.length) delete b.lp; const sh = lootShards(d); b.sh = (b.sh || 0) + sh; lootPump(b); return { n:1, sh }; }
 const wBump = () => { const x = rnd(); return x < 0.1 ? -2 : x < 0.3 ? -1 : x < 0.7 ? 0 : x < 0.9 ? 1 : 2; }; // niveau d'objet : le plus souvent celui de l'ADVERSAIRE vaincu (40 %), sinon ±1 (40 %) ou ±2 (20 %)
+/* 17/12 (responsable) : les PRIX d'événements sont des pièces d'ÉQUIPEMENT (remplaçables) : leur rareté suit la courbe d'un niveau VIRTUEL plus haut que celui du cogneur (le niveau d'objet ne change pas), avec un plancher par événement. Les cartes (armes, sorts, passifs, familiers) ne bénéficient d'aucun décalage. */
+const prizeQ = (b, bonus, floor = 0) => Math.max(floor, lootRar(Math.max(1, Math.round((b.lvl || 1) + bonus))));
 const lootRar = L => { const w = rarW(L).slice(); if (L < 6) w[3] = 0; if (L < 12) w[4] = 0; let r = rnd()*w.reduce((a, v) => a + v, 0), q = 0; for (; q < 4; q++) { r -= w[q]; if (r <= 0) break; } return q; }; // même courbe que les cartes
 function weaponLoot(b, L){ // type d'arme UNIFORME parmi toutes les armes jouables par la race (le joueur range tout pour changer de build) ; aucun filtre « doublon » : une arme déjà portée ne bloque pas le butin
   if (!hasHands(b)) return null;
@@ -194,7 +196,7 @@ const LOOT_DUN = false; /* 17/12 (responsable) : plus de butin d'équipement dan
 const tourQ = (b, Q) => { let q = Q; if (q >= 4 && (b.lvl || 1) < 12) q = 3; if (q >= 3 && (b.lvl || 1) < 6) q = 2; return q; };
 const lootBeat = (xs, res, Q) => { if (!Q) return; for (const x of [].concat(xs)) { try {
   if (!x || !st.roster.includes(x) || !lootCanTake(x)) continue;
-  const q = tourQ(x, Math.max(0, Q - (res.champ ? 0 : res.reached >= 2 ? 1 : 2))), d = { t:'g', it:gearMake(x, Math.max(1, x.lvl || 1), q) };
+  const q = prizeQ(x, ({ 2:5, 3:10, 4:15 }[Q] || 0)*(res.champ ? 1 : res.reached >= 2 ? 0.5 : 0), res.champ ? Math.max(0, Q - 2) : 0), d = { t:'g', it:gearMake(x, Math.max(1, x.lvl || 1), q) };
   TOURLOOT.push(lootStore(x, d, lootAutoOn(x))); } catch (err) { console.error(err); } } };
 function lootRecLine(x, named){
   const nm0 = y => named ? esc(y.b.name) + ' · ' : '';

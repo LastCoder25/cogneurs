@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.609', b:'17/12 15:04' };
+const APP_VER = { v:'v1.611', b:'17/12 15:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1160,7 +1160,7 @@ function rulesHtml(){
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
       <li>🎼 <b>Combo de duo</b> : deux cogneurs qui se complètent (2 armes, 2 sorts, 2 meutes…) reçoivent une carte bonus pour toute l’expédition.</li>
-      <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare à ton niveau si les gardiens tombent.</li>
+      <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare ou mieux à ton niveau si les gardiens tombent.</li>
       <li>🌀 <b>Abîme</b> (palier 11, niv. 100) : ✨ ×1,5 par vague ; chaque réussite 10/10 verse une prime qui grandit.</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
@@ -1173,7 +1173,7 @@ function rulesHtml(){
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
       <li>🤝 <b>À deux</b> : vous jouez le plus haut rang ouvert par vous deux.</li>
-      <li>🏆 ✨ Éclats ; pièce <b>épique</b> au bout (légendaire sans perdre de vie, dès le niv. 12).</li>
+      <li>🏆 ✨ Éclats ; pièce <b>rare ou mieux</b> au bout (épique, légendaire possibles : plus de chances sans perdre de vie et à haut rang).</li>
       <li>🏅 <b>Prime de rang</b> : la 1ʳᵉ fois qu’un cogneur finit un rang, ✨ en plus (plus haut = plus d’éclats, selon son niveau).</li>
       <li>🏅 <b>Prime de gardien</b> (rangs 6 à 10) : chaque gardien vaincu verse tout de suite des éclats, même si la course échoue ensuite.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🗺️ 1 jeton de Traversée.</li>
@@ -1214,7 +1214,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li>🆓 <b>Gratuits</b> : ni jeton, ni défaite.</li>
-      <li>🎁 <b>Prix</b> : une pièce d’équipement à ton niveau par tournoi. Champion = rareté du tournoi (rare au jour, épique en Coupe, légendaire au Grand tournoi et au Championnat), un cran en moins en demi-finale, deux en moins avant.</li>
+      <li>🎁 <b>Prix</b> : une pièce d’équipement à ton niveau par tournoi. La rareté suit la courbe de drop, avec un bonus de « niveaux virtuels » selon le tournoi (jour +5, Coupe +10, Grand tournoi et Championnat +15), plein pour le champion, moitié en demi-finale. Le niveau de la pièce ne change pas.</li>
       <li>📅 <b>Tournoi du jour</b> (dès le niv. ${minL('jour')}) et un tournoi spécial par jour :</li></ul>
       <table class="rcal">${EVW.map(E => `<tr${E.d === D ? ' class="tod"' : ''}><td>${DAYN[E.d]}</td><td>${E.i} ${esc(E.n)}${E.d === D ? ' <b class="rtod">aujourd’hui</b>' : ''}</td></tr>`).join('')}</table>
       <ul class="rul2"><li>🗓️ Chaque mois : ${MEV.map(M => `${M.i} <b>${esc(M.n)}</b> ${M.when}`).join(' · ')}.</li>

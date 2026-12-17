@@ -166,11 +166,18 @@ function dunChestOld(b, dk, L){
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
   return dunChestUi(b, dk, L, offers, rep ? [rep] : []);
 }
+// rappel sous une offre : la carte équipée qu'elle remplace (ou améliore)
+function dcWas(b, o){
+  const id = o.t === 'sk' && SK[o.id] && o.dunRep ? (b.dunC || {})[SK[o.id].dun] : (o.t === 'sq' || o.t === 'boost') ? o.id : null;
+  if (!id || !SK[id]) return '';
+  const R = RAR[rarOf(id)], q = o.t === 'sk' ? 'Tu as actuellement' : 'Carte concernée';
+  return `<div class="dcwas" style="--rc:${R.c}"><span class="dcw1">↔ ${q}</span><b style="color:${R.c}">${ICO[id] || '✨'} ${esc(SK[id].n)}</b><span class="small dim">${esc(R.n || '')}</span></div>`;
+}
 function dunChestUi(b, dk, L, offers, eq){
   const rep = eq.length === 1 && !dk.grand ? eq[0] : null;
   b.dcent = (b.dcent || []).concat(offers.filter(o => o.t === 'sk' && o.id).map(o => o.id)).slice(-8);
   return new Promise(res => {
-    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> carte pour <strong>${esc(b.name)}</strong>, ou aucune.${dk.grand ? '<br><span class="small dim">Une nouvelle carte remplace celle de sa catégorie, ou l’améliore.</span>' : rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${dk.grand ? (eq.length ? `<details class="lvdet"><summary class="small dim">📌 Tes cartes de donjon équipées (${eq.length})</summary>${eq.map(id => curBox(b, id)).join('')}</details>` : '') : curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
+    openOv(`<h2 id="ovt">🎁 Coffre du niveau ${L}</h2><p class="msg">${dk.i} ${esc(dk.n)} terminé : choisis <b>une</b> carte pour <strong>${esc(b.name)}</strong>, ou aucune.${dk.grand ? '<br><span class="small dim">Une nouvelle carte remplace celle de sa catégorie, ou l’améliore.</span>' : rep ? `<br><span class="small dim">Bonus de donjon : une nouvelle carte remplace ${esc(SK[rep].n)}, ou l’améliore.</span>` : ''}</p><div class="lvx">${dk.grand ? (eq.length ? `<details class="lvdet" open><summary class="small dim">📌 Tes cartes de donjon équipées (${eq.length})</summary>${eq.map(id => curBox(b, id)).join('')}</details>` : '') : curBox(b, rep)}${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${offers.map((o, i) => cardHtml(b, o, i).replace('data-o="', 'data-dc="') + dcWas(b, o)).join('')}</div><div class="row" style="margin-top:10px"><button type="button" id="dcnone">✋ Ne rien prendre${rep ? ` (garder ${esc(SK[rep].n)})` : ''}</button></div>`, { esc:() => {} });
     ovc.querySelector('#dcnone').addEventListener('click', () => { fhAdd(b, { k:'t', t:'Coffre : rien pris', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(null); });
     ovc.querySelectorAll('[data-dc]').forEach(el => el.addEventListener('click', async () => { const o = offers[+el.dataset.dc]; if (o.t === 'sk' && isPet(o.id) && petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Plus de place : remplacer lequel ?', `${SK[o.id].n} arrive. Le familier remplacé part au Chenil, avec son niveau et ses évolutions.`, `Envoyer ${SK[o.id].n} au Chenil`); if (!out) return; if (out === '#store') { b.kn = (b.kn || []).filter(x => x.id !== o.id); b.kn.push({ id:o.id, lv:o.lv > 1 ? o.lv : 1, pq:o.q != null ? o.q : undefined, pu:0 }); if (b.kn.length > 12) b.kn.shift(); fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n + ' (au Chenil)', l:b.lvl, o:0, n:dk.n, w:1 }); save(); closeOv(); res(o); return; } petStash(b, out); } apply(b, o); if (o.t === 'sk' && SK[o.id] && DUNCAT.includes(SK[o.id].dun)) { b.dunC = Object.assign({}, b.dunC); b.dunC[SK[o.id].dun] = o.id; } fhAdd(b, { k:'t', t:'Coffre : ' + cardInfo(o).n, l:b.lvl, o:0, n:dk.n, w:1 }); checkAch({ b }); save(); closeOv(); res(o); }));
   });
@@ -279,7 +286,7 @@ function dunHtml(){
 // Un boss garde chaque dixième étage = un PALIER : tu repars du dernier palier franchi (jamais en dessous). 1 ascension par cogneur et par jour,
 // soin complet entre les étages. XP et Renommée seulement la 1re fois qu'un étage est franchi ; une pièce d'équipement à chaque palier (1re fois).
 const TOWMIN = 50 /* boss du monde */, TOWLV = 5 /* niveau d'accès à la Tour */, TWMAX = 100, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
-const TWQ = [0, 1, 1, 2, 2, 3, 3, 3, 4, 4]; // rareté de la pièce du palier 10, 20… 100 (épique dès le niv. 6, légendaire dès le niv. 12 : tourQ)
+const TWQ = [0, 0, 0, 1, 1, 1, 2, 2, 2, 2]; // rareté MINIMALE de la pièce du palier 10, 20… 100 ; au-dessus, la courbe d'un niveau virtuel (niveau du cogneur + 4 par palier au-delà du 1er : prizeQ)
 const twDone = x => x.twDay === today() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0;
 const tzInit = x => { if (!x) return null; if (!x.tw || !x.tw.v) x.tw = { v:1, best:0, lb:0, cp:0, lp:0, runs:(x.tw && x.tw.runs) || 0, boss:(x.tw && x.tw.boss) || 0 }; return x.tw; }; // v1 (Tour infinie) : records remis à zéro, titres gardés
 const twBest = x => (x.tw && x.tw.v && x.tw.best) || 0, tzStart = x => (tzInit(x).cp || 0) + 1;
@@ -322,7 +329,7 @@ async function playTower(b){
     let gift = null;
     if (twBoss(F)) {
       T.cp = Math.max(T.cp, F);
-      if (F > T.lp) { T.lp = F; try { const q = tourQ(b, TWQ[Math.min(9, F/10 - 1)]), it = gearMake(b, Math.max(1, Math.min(F, (b.lvl || 1) + 2)), q); TOURLOOT.push(lootStore(b, { t:'g', it }, lootAutoOn(b))); gift = { q }; gifts++; log.push(`🎁 Palier ${F} : une pièce ${RAR[q].n.toLowerCase()}`); } catch (e) { console.warn('pièce de palier', e); } }
+      if (F > T.lp) { T.lp = F; try { const k = Math.min(9, F/10 - 1), q = prizeQ(b, 4*k, TWQ[k]), it = gearMake(b, Math.max(1, Math.min(F, (b.lvl || 1) + 2)), q); TOURLOOT.push(lootStore(b, { t:'g', it }, lootAutoOn(b))); gift = { q }; gifts++; log.push(`🎁 Palier ${F} : une pièce ${RAR[q].n.toLowerCase()}`); } catch (e) { console.warn('pièce de palier', e); } }
       if (T.boss < F/10) { T.boss = F/10; const bx = lvXp(b, 1.5); xp += bx; log.push(`Première victoire sur ${esc(foe.name)} : titre gravé, +${bx} XP`); toast(`🏅 ${b.name} : ${tbTitle(F/10)}`); }
     }
     save(); if (!quick) await wait(300);
