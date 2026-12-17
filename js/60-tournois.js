@@ -473,7 +473,7 @@ async function playEndurance(){
     if (k + 1 === best0 + 1 && best0) banner('Nouveau record !', '#5fd068');
     await wait(700);
     if (k + 1 < ENDN) {
-      const f2 = foes[k + 1], t2 = power(f2), xs = lvXp(b, 0.07*(k + 1));
+      const f2 = foes[k + 1], t2 = await powerAsync(f2), xs = lvXp(b, 0.07*(k + 1));
       const go = await new Promise(res => {
         openOv(`<h2 id="ovt">🔥 ${k + 1} adversaire${k ? 's' : ''} battu${k ? 's' : ''}</h2>
           <p class="msg"><strong>${esc(b.name)}</strong> a <b>${hp}/${mx} PV</b>. Prochain : ${esc(f2.name)}, niveau ${f2.lvl} <span class="dim">(⚡ ${t2})</span>.</p>

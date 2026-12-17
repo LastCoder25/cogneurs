@@ -690,6 +690,10 @@ function power(b){
   if (PWQ) throw new PwNeed(b); // calcul différé en cours : on réclame la valeur, pdRun la calcule par tranches puis rejoue la tâche
   const g = powerG(b); let r; while (!(r = g.next()).done); return r.value;
 }
+async function powerAsync(b){ /* ⚡ sans bloquer l'écran (tranches de 10 ms) */
+  if (powerCached(b) == null) { const g = powerG(b); let r; do { const t0 = performance.now(); do { r = g.next(); } while (!r.done && performance.now() - t0 < 10); if (!r.done) await new Promise(res => setTimeout(res, 0)); } while (!r.done); }
+  return power(b);
+}
 // puissance AFFICHÉE du joueur : elle ne baisse pas quand le cogneur s'est renforcé (niveau, cartes, améliorations, statistiques) ; la mesure par simulation peut varier de quelques points, on garde la meilleure valeur tant que l'investissement augmente
 const invOf = b => Math.round(b.lvl*100 + Object.values(b.lv || {}).reduce((a, v) => a + (+v || 0), 0)*10 + b.sk.length*10 + (b.hp || 0)/3 + (b.str || 0) + (b.agi || 0) + (b.spd || 0) + (b.mag || 0) + Object.values(b.wq || {}).reduce((a, v) => a + (+v || 0), 0)*5);
 // k = clé de puissance au moment du calcul : même état = même valeur affichée (avant, le garde-fou ne tenait qu'un appel : 625 puis 623 sans rien changer)
