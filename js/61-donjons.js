@@ -54,7 +54,7 @@ function dunDraw(b, dk, L, taken){
       return b.sk.includes(id) ? { t:'up', id, from:lvOf(b, id), to:lv } : ul ? { t:'ult', id, old:ul, lv } : { t:'sk', id, lv };
     }
     const hasC = dk.k === 'arme' ? b.sk.some(isWpn) : dk.k === 'sort' ? b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))) : true;
-    const pool0 = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)); const rec = new Set((b.dcent || []).map(dunFx)), pool1 = pool0.filter(id => !rec.has(dunFx(id))), pool = pool1.length >= 3 ? pool1 : pool0, t = wr(sh(DUNT[L - 1])); /* 17/12 : pas les effets vus dans les derniers coffres (b.dcent) tant qu'il reste du choix */
+    const pool0 = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === rc && dk.f(id) && !taken.has(id) && ![...taken].some(t => SK[t] && (dunDn(t) === dunDn(id) || dunFx(t) === dunFx(id))) && !((dk.k === 'arme' || dk.k === 'sort' || dk.k === 'equip') && !SK[id].bst) && !blocked(b, id) && (dk.k === 'bete' ? !!SK[id].bst : !SK[id].bst || hasC)); const rec = new Set((b.dcent || []).map(dunFx)), pool1 = pool0.filter(id => !rec.has(dunFx(id))), pool = pool1.length >= 3 ? pool1 : pool0; let t = wr(sh(DUNT[L - 1])); while (t > 0 && !dunQok(b, t)) t--; /* pas de légendaire avant le niv. 30 */  /* 17/12 : pas les effets vus dans les derniers coffres (b.dcent) tant qu'il reste du choix */
     for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(id => rarOf(id) === u); if (C.length) return { t:'sk', id:wp(C) }; }
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
@@ -136,8 +136,8 @@ const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l�
 // Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
 const dunRepOf = (b, id) => { const c = id && SK[id] && SK[id].dun, cur = c && b.dunC && b.dunC[c]; return dunCanRep(b, cur) ? cur : null; };
 /* 17/12 (retour du responsable) : une amélioration de rareté n'est PAS garantie : elle suit la rareté de la cible au niveau du cogneur, comme un tirage de carte (chance d'avoir au moins 1 carte de cette rareté parmi 3 tirages) ; niv. 12 : épique ≈ 13 %, légendaire ≈ 6 % ; niv. 30 : 26 % et 12 % */
-const rarUpP = (b, q) => { const W = rarW(b.lvl || 1), t = W.reduce((a, v) => a + v, 0), sh = W[Math.max(0, Math.min(4, q))]/t; return 1 - Math.pow(1 - sh, 3); };
-const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)); // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
+const rarUpP = (b, q) => { const W = rarWc(b.lvl || 1), t = W.reduce((a, v) => a + v, 0), sh = W[Math.max(0, Math.min(4, q))]/t; return 1 - Math.pow(1 - sh, 3); };
+const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 30) || (q === 3 && (b.lvl || 1) < 6)); // carte (sans niveau d'objet) : légendaire dès le niv. 30, épique dès le 6 // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
 function dunChest(b, dk, L){
   if (!dk.grand) return dunChestOld(b, dk, L);
   const taken = new Set(), offers = [], cats = shuf(DUNCAT.slice()), eq = DUNCAT.map(c => b.dunC && b.dunC[c]).filter(id => dunCanRep(b, id));

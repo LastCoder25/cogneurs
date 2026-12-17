@@ -150,7 +150,10 @@ const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
 // Courbe de rareté selon le niveau (la même pour l'équipement, les cartes, les armes et les familiers) : le niveau 1 voit surtout du commun ; le commun disparaît vers le niveau 50, le peu commun s'amenuise, le rare, l'épique et le légendaire gagnent du poids
 const rarW = L => [100*Math.max(0, 1 - L/50), 40*Math.max(0.1, 1 - L/80), 14*(1 + L/40), 4*(1 + L/20), 1.5*(1 + L/15)];
 let RL = 0; // niveau du cogneur pendant un tirage (0 = pas de courbe : donjons, boutique…)
-const rarF = i => RL ? ((i === 4 && RL < 12) || (i === 3 && RL < 6) ? 0 : rarW(RL)[i]/rarW(0)[i]) : 1; // pas d'épique avant le niveau 6 ni de légendaire avant le 12
+/* 17/12 (responsable) : une CARTE (arme, sort, passif, familier) n'a pas de niveau d'objet : une légendaire obtenue tôt ne se remplace jamais jusqu'au niveau 100. Épique : très rare vers 6-15 puis monte jusqu'au niveau 42 ; légendaire : aucune avant le niveau 30, puis monte jusqu'au niveau 73 (les pièces d'équipement, remplaçables, gardent leurs seuils 6 / 12). */
+const rarRamp = (i, L) => i === 4 ? Math.max(0, Math.min(1, (L - 28)/45)) : i === 3 ? (L < 6 ? 0 : Math.min(1, 0.15 + (L - 6)/36)) : 1;
+const rarWc = L => rarW(L).map((v, i) => v*rarRamp(i, L)); // poids de rareté d'une carte au niveau L
+const rarF = i => RL ? rarW(RL)[i]/rarW(0)[i]*rarRamp(i, RL) : 1;
 // Récompenses de maître : n'entrent dans les tirages qu'à partir du niveau d'entraîneur 7
 const MSK = new Set(['cri','sang','second','brise']);
 let MON = false;
