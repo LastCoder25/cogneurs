@@ -253,7 +253,7 @@ async function playTournament(){
     addRen(L*res.reached, 'tournoi du jour');
     histAdd(b, { t:'Tournoi du jour', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); xp = giveXp.last; }
-    lootBeat(b, res);
+    lootBeat(b, res, 2);
     if (res.reached >= 2) unlock('fin');
     st.tourRes = { name:b.name, reached:res.reached, fem:!!b.look.fem }; b.tjRes = res.reached; questProgress({ tour:true, b }); save(); } });
   await wait(400);
@@ -269,7 +269,7 @@ async function playCup(id){
     addRen((E.size >= 32 ? 3 : 2)*L*res.reached, E.n.toLowerCase());
     histAdd(b, { t:T, i:E.i, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.troW = (b.troW || 0) + 1; stat('tourW'); unlock(id === 'grand' ? 'grand' : 'hebdo'); xp = lvXp(b, E.size >= 32 ? 0.8 : 0.6); giveXp(b, xp); xp = giveXp.last; }
-    lootBeat(b, res);
+    lootBeat(b, res, (E.size >= 32 ? 4 : 3));
     st.cupBest = st.cupBest && st.cupBest.wk === wk ? st.cupBest : { wk };
     b.cupRes = { id, wk, reached:res.reached, R:res.R };
     const cb = st.cupBest[id]; if (!cb || res.reached > cb.reached) st.cupBest[id] = { name:b.name, reached:res.reached, R:res.R };
@@ -390,7 +390,7 @@ async function playRelay(team){
       return { win:P.win, anim:async () => { await relayAnim(team, foe.members, foe.name, P, t => setStep('Tournoi relais', RN.map((nm, k) => ({ n:nm, s:k < rr ? 'win' : k === rr ? 'cur' : 'next' })), `${lab} · ${t}`)); await wait(600); tourView.relay = null; idle(); } }; },
     settle:res => {
       if (res.champ) { for (const x of team) { x.troE = (x.troE || 0) + 1; giveXp(x, lvXp(x, 0.4)); } stat('tourW'); unlock('equipe'); }
-      lootBeat(team, res);
+      lootBeat(team, res, 3);
       for (const x of team) histAdd(x, { t:'Tournoi relais', i:'🔗', tm:1, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
       st.eqRes = res.champ ? `victoire avec ${team.map(x => x.name).join(', ')} 🔗` : `éliminés en ${res.RL[res.reached].toLowerCase()}`; save(); } });
   const bs = best[0] ? ` Meilleure série : <strong>${esc(best[0].name)}</strong>, ${best[1]} adversaire${best[1] > 1 ? 's' : ''} éliminé${best[1] > 1 ? 's' : ''} d’affilée.` : '';
@@ -441,7 +441,7 @@ async function playMeleeCup(team){
       return { win, anim:async () => { hint.textContent = `Grande mêlée · ${lab} : ton écurie contre ${foe.name} (leur première ligne : ${foe.members.slice(-2).reverse().map(x => x.name).join(', ')})`; await meleeFight(snap, foe.members, evs, ['Ton écurie', foe.name]); crowd = null; idle(); } }; },
     settle:res => {
       if (res.champ) { for (const x of team) { x.troM = (x.troM || 0) + 1; giveXp(x, lvXp(x, 0.4)); } stat('tourW'); unlock('melee'); }
-      lootBeat(team, res);
+      lootBeat(team, res, 3);
       for (const x of team) histAdd(x, { t:'Grande mêlée', i:'⚔️', tm:1, w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
       st.meleeRes = res.champ ? `victoire avec ${team.map(x => x.name).join(', ')} ⚔️` : `éliminés en ${res.RL[res.reached].toLowerCase()}`; save(); } });
   await wait(400);

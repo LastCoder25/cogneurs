@@ -331,7 +331,7 @@ async function playChamp(){
     addRen(4*L*res.reached, 'championnat du mois');
     histAdd(b, { t:'Championnat du mois', i:'👑', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.troC = [...(b.troC || []), lab]; stat('tourW'); unlock('champm'); xp = lvXp(b, 1.2); giveXp(b, xp); xp = giveXp.last; }
-    lootBeat(b, res);
+    lootBeat(b, res, 4);
     st.champBest = { mo, name:b.name, reached:res.reached, R:res.R }; st.champRes = res.champ ? `${b.name} est ${gx(b, 'champion', 'championne')} du mois 👑` : `${b.name} a représenté l’écurie : ${res.RL[res.reached].toLowerCase()}`; save(); } });
   await wait(400);
   tourEnd(b, 'Championnat du mois', res.champ ? `<strong>${esc(b.name)}</strong> est ${gx(b, 'champion', 'championne')} de ${lab} ! Le titre est gravé dans sa fiche, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> s’arrête en ${res.RL[res.reached].toLowerCase()}. Un seul cogneur par écurie et par mois : rendez-vous le mois prochain.`, res);
