@@ -230,7 +230,7 @@ function openInfo(k){ if (busy && st.roster.length) return; openProg(k === 'pan'
 // st.tuto : absent = jamais vu · 1 créer · 2 combattre · 3 jetons/XP · 4 accueil · 'done'
 const WELC_ALL = () => [
   ['🥊', 'Bienvenue dans Les Cogneurs !', 'Tes cogneurs se battent <b>tout seuls</b>. Toi, tu fais les choix qui comptent.'],
-  ['⚔️', 'Choisis tes adversaires', '⚡ = sa puissance face à la tienne : <b>vert</b> Sûr, <b>doré</b> Serré, <b>rouge</b> Risqué.'],
+  ['⚔️', 'Choisis tes adversaires', '⚡ = sa puissance face à la tienne : <b>vert</b> Favorable, <b>doré</b> Serré, <b>rouge</b> Risqué (avec ta chance de victoire).'],
   ['🥊', 'Ta liste de cogneurs', 'Touche un cogneur pour ouvrir sa fenêtre. <b>✕</b> la ferme. En bas : Cogneurs, Tournois, Domaine, Donjons.'],
   ['🃏', 'Monte de niveau', '1 niveau = <b>1 carte</b> au choix. <b>⚡ +N</b> = ce qu’elle t’apporte. Le butin 🎁 va au <b>coffre 📦</b>.'],
   ['🎟️', 'Des jetons', `<b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les 2 h. Plus de jetons ? Passe à un autre cogneur.`],
@@ -268,7 +268,7 @@ function coachHtml(where){
   if (!tutoOn() || where === 'level') return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
     1: where === 'create' && '🎲 Change l’apparence ou le nom si tu veux, puis touche <b>Créer</b>.',
-    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : vert = Sûr, rouge = Risqué. Puis <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis un adversaire (vert = Sûr, rouge = Risqué).')),
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : vert = Favorable, rouge = Risqué. Puis <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis un adversaire (vert = Sûr, rouge = Risqué).')),
     3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` 1 revient toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. Chaque niveau = 1 carte.`),
     4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>.`)
   }[n];

@@ -80,7 +80,7 @@ function dunEst(dk, b, L){
   try { for (let t = 0; t < DUNESTN; t++) { Math.random = seeded(hash('dest' + dk.k + b.name + ':' + t)); let hp = mx, ok = true;
     let uc0 = 0; for (const f of foes) { const e = simulate(Object.assign({}, b, { hpNow:hp, ucNow:uc0 }), f).at(-1); if (e.win !== 0) { ok = false; break; } uc0 = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); }
     if (ok) w++; } } finally { Math.random = orig; }
-  const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Serré', 'Sûr'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
+  const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Serré', 'Favorable'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
   DUNEST.set(key, v); return v;
 }
 // puissance requise d'un donjon : celle de son gardien (le plus fort adversaire), à comparer à la puissance du cogneur ; calculée à la demande, une salle à la fois

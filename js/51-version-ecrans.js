@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.583', b:'17/12 09:41' };
+const APP_VER = { v:'v1.584', b:'17/12 09:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -580,9 +580,11 @@ function openFiche(){ if (busy || tourOn || special || !me()) return; if (tab !=
 function nextFree(b){ return st.roster.findIndex(x => x !== b && (x.fights > 0 || x.pending)); }
 // pastille de risque (affichage seul) : mêmes seuils que l'étiquette ⚡ (vert ≤ −18 %, orange ≥ +8 %) ; jamais « Sûr » si la ligne dit qu'il est plus fort que toi
 function foeRisk(b, r){ const pr = powerCached(r); if (pr == null) return null; const t = pwTier(powerShown(b), pr), up = /^plus (rapide|agile|de |résistant)/.test(matchNote(b, r));
-  return t === 0 ? ['Risqué', 'rk0'] : t === 2 && !up ? ['Sûr', 'rk2'] : ['Serré', 'rk1']; }
-function foeRiskHtml(b, r, i){ const k = foeRisk(b, r); return k ? `<span class="rkp ${k[1]}" title="Risque estimé du combat, d’après la puissance ⚡ et les statistiques">${k[0]}</span>` : `<span class="rkp rkq" data-rki="${i}" hidden></span>`; }
-function fillRisk(n){ const b = me(); if (!b || !b.rivals) return; let rest = 0; document.querySelectorAll('.rkq').forEach(el => { const r = b.rivals[+el.dataset.rki], k = r && foeRisk(b, r); if (k) { el.className = 'rkp ' + k[1]; el.textContent = k[0]; el.hidden = false; el.title = 'Risque estimé du combat, d’après la puissance ⚡ et les statistiques'; } else rest++; }); if (rest && (n || 0) < 60) setTimeout(() => fillRisk((n || 0) + 1), 150); }
+  return t === 0 ? ['Risqué', 'rk0'] : t === 2 && !up ? ['Favorable', 'rk2'] : ['Serré', 'rk1']; }
+const RKT = 'Chance de victoire estimée par simulation. Même « Favorable » n’est jamais sûr : environ 1 combat sur 10 se perd quand même.';
+const rkTxt = (b, r, k) => { let c = ''; try { const q = Math.round(100*estimate(b, r).p); c = ' · ' + (q >= 95 ? '95 %+' : q <= 5 ? '≤ 5 %' : q + ' %'); } catch (_) {} return k[0] + c; };
+function foeRiskHtml(b, r, i){ const k = foeRisk(b, r); return k ? `<span class="rkp ${k[1]}" title="${RKT}">${rkTxt(b, r, k)}</span>` : `<span class="rkp rkq" data-rki="${i}" hidden></span>`; }
+function fillRisk(n){ const b = me(); if (!b || !b.rivals) return; let rest = 0; document.querySelectorAll('.rkq').forEach(el => { const r = b.rivals[+el.dataset.rki], k = r && foeRisk(b, r); if (k) { el.className = 'rkp ' + k[1]; el.textContent = rkTxt(b, r, k); el.hidden = false; el.title = RKT; } else rest++; }); if (rest && (n || 0) < 60) setTimeout(() => fillRisk((n || 0) + 1), 150); }
 // rangée compacte d'icônes (ligne repliée) : armes, sorts puis familiers (pas de passifs) ; décorative (l'aria-label du bouton liste déjà tout)
 function rikHtml(ids){ const rk = id => isPet(id) ? 2 : isWpn(id) || SK[id].k === 'Arme' ? 0 : /^(Sort|Technique|Ultime)$/.test(SK[id].k) ? 1 : 9, o = ids.map((id, i) => [rk(id), i, id]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]), n = o.length; if (!n) return '';
   return `<div class="rik" aria-hidden="true">${o.slice(0, 7).map((id, i) => `<i${i > 4 ? ' class="rx6"' : ''}>${ICO[id] || '•'}</i>`).join('')}${n > 5 && n < 8 ? `<em class="rmo n5">+${n - 5}</em>` : ''}${n > 7 ? `<em class="rmo n5">+${n - 5}</em><em class="rmo n7">+${n - 7}</em>` : ''}</div>`; }
@@ -1050,7 +1052,7 @@ function rulesHtml(){
       <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. Pas de jeton ? ⚒️ La Forge en vend (✨, 2 par jour et par type, le 2ᵉ ×1,8). 🗝️ Donjons : des clés.</li>
       <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Lance-en une autre avec « ➕ Autre cogneur » : la première reste en pause, reprends-la quand tu veux.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
-        <span class="rchips"><span class="est e2">Sûr</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
+        <span class="rchips"><span class="est e2">Favorable</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
       <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (jusqu’à 16)</td><td>1</td></tr></table>
@@ -1423,7 +1425,7 @@ function bindLegacy(){
 }
 
 // ---------- estimation, bilan, succès, codes ----------
-const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Sûr'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
+const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Favorable'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
 function estimate(b, r){
   const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
