@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.624', b:'17/12 18:42' };
+const APP_VER = { v:'v1.625', b:'17/12 18:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1218,7 +1218,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li>🆓 <b>Gratuits</b> : ni jeton, ni défaite.</li>
-      <li>🎁 <b>Prix</b> : une pièce d’équipement à ton niveau par tournoi. La rareté suit la courbe de drop, avec un bonus de « niveaux virtuels » selon le tournoi (jour +5, Coupe +10, Grand tournoi et Championnat +15), plein pour le champion, moitié en demi-finale. Le niveau de la pièce ne change pas.</li>
+      <li>🎁 <b>Prix</b> : une pièce d’équipement à ton niveau, <b>au champion seulement</b> (en équipe : à chaque membre de l’équipe gagnante). La rareté suit la courbe de drop, avec un bonus de « niveaux virtuels » selon le tournoi (jour +5, Coupe +10, Grand tournoi et Championnat +15). Le niveau de la pièce ne change pas.</li>
       <li>📅 <b>Tournoi du jour</b> (dès le niv. ${minL('jour')}) et un tournoi spécial par jour :</li></ul>
       <table class="rcal">${EVW.map(E => `<tr${E.d === D ? ' class="tod"' : ''}><td>${DAYN[E.d]}</td><td>${E.i} ${esc(E.n)}${E.d === D ? ' <b class="rtod">aujourd’hui</b>' : ''}</td></tr>`).join('')}</table>
       <ul class="rul2"><li>🗓️ Chaque mois : ${MEV.map(M => `${M.i} <b>${esc(M.n)}</b> ${M.when}`).join(' · ')}.</li>

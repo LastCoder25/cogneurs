@@ -195,7 +195,7 @@ const LOOT_DUN = false; /* 17/12 (responsable) : plus de butin d'équipement dan
 /* 17/12 (responsable) : tournois = UNE pièce d'équipement par cogneur et par tournoi, à son niveau, rareté fixée par le tournoi (Q) et le parcours : champion Q, demi-finaliste Q−1, éliminé plus tôt Q−2 (plancher commun ; épique dès le niv. 6, légendaire dès le niv. 12). Rien d'autre n'est tiré pendant le tournoi. */
 const tourQ = (b, Q) => { let q = Q; if (q >= 4 && (b.lvl || 1) < 12) q = 3; if (q >= 3 && (b.lvl || 1) < 6) q = 2; return q; };
 const lootBeat = (xs, res, Q) => { if (!Q) return; for (const x of [].concat(xs)) { try {
-  if (!x || !st.roster.includes(x) || !lootCanTake(x)) continue;
+  if (!res.champ || !x || !st.roster.includes(x) || !lootCanTake(x)) continue; /* 17/12 : prix au champion seulement */
   const q = prizeQ(x, ({ 2:5, 3:10, 4:15 }[Q] || 0)*(res.champ ? 1 : res.reached >= 2 ? 0.5 : 0), res.champ ? Math.max(0, Q - 2) : 0), d = { t:'g', it:gearMake(x, Math.max(1, x.lvl || 1), q) };
   TOURLOOT.push(lootStore(x, d, lootAutoOn(x))); } catch (err) { console.error(err); } } };
 function lootRecLine(x, named){
