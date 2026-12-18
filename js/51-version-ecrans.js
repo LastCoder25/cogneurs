@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.635', b:'18/12 07:38' };
+const APP_VER = { v:'v1.636', b:'18/12 08:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -694,6 +694,8 @@ function combatHtml2(b){
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
   if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
   if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
+  if (has('r_surt')) L.push(['Dégâts', `+${pc(U('r_surt'))} contre une cible immobilisée`, 'Surtension']);
+  if (has('r_gyro')) L.push(['Dégâts', `+${pc(U('r_gyro'))} au-dessus de 80 % de vie`, 'Gyroscope']);
   if (has('r_cible')) L.push(['Dégâts', `+${pc(U('r_cible'))} contre une cible sous 50 % de vie`, 'Visée d’achèvement']);
   if (has('r_analyse')) L.push(['Dégâts', `+${pc(U('r_analyse'))} par action sur la même cible (5 au plus)`, 'Analyse']);
   if (has('r_cond')) L.push(['Puissance des sorts', `+${pc(U('r_cond'))}`, 'Condensateur']);
@@ -1166,7 +1168,7 @@ function rulesHtml(){
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
-      <li>🥊 <b>Duel manuel</b> (essai, encart Expédition) : tu choisis chaque action en touchant une tuile (arme, technique, sort, ultime) ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
+      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; pas en duo en direct) : tu choisis chaque action en touchant une tuile (arme, technique, sort, ultime) ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
