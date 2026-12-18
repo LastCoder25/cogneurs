@@ -2492,3 +2492,7 @@ body.fighting #xbar{display:none}
 @media (max-width:400px){.mdtog small{flex-basis:100%;margin-left:28px;text-align:left}.mdtog{padding:4px 10px}}
 /* 18/12 : cibles tactiles ≥ 44 px sans changer l'aspect (zone de clic invisible) sur écrans tactiles */
 @media (pointer:coarse){.dsal .dsch,.chhb,.dinfo{position:relative}.dsal .dsch::after,.chhb::after,.dinfo::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}}
+
+.xcnx{margin:4px 0 0;padding:3px 8px;border-radius:8px;background:rgba(242,179,61,.1);border:1px dashed rgba(242,179,61,.4)}.xcnx b{color:var(--gold)}
+.xcd:has(.xcnx){border-top:0;padding-top:0}.xcnx{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.xcnx i{font-style:normal;font-weight:800;padding:0 8px;border-radius:99px;background:rgba(242,179,61,.18);border:1px solid rgba(242,179,61,.5);color:#ffe9b0;font-size:12.5px}
+.xcls-l{margin-top:0}
