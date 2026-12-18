@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.640', b:'18/12 09:24' };
+const APP_VER = { v:'v1.641', b:'18/12 09:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -618,11 +618,11 @@ function nextFree(b){ return st.roster.findIndex(x => x !== b && (x.fights > 0 |
 // pastille de risque (affichage seul) : étiquette selon la chance simulée (≥ 80 % Favorable, ≤ 35 % Risqué) ; jamais « Sûr » si la ligne dit qu'il est plus fort que toi
 const RVP1 = 1e9, RVPG = {}, rvPg = b => (b.rivals || []).some(r => r.lvl > b.lvl + RVP1) ? (RVPG[b.name] || 0) : 0, rvIn = (b, r) => rvPg(b) ? r.lvl > b.lvl + RVP1 : r.lvl <= b.lvl + RVP1 || !b.rivals.some(x => x.lvl > b.lvl + RVP1); /* 17/12 : liste en deux pages : jusqu'à +3 par défaut, puis « Plus hauts » */
 function foeRisk(b, r){ const pr = powerCached(r); if (pr == null) return null; /* 17/12 : l'étiquette suit la CHANCE simulée (la même que le pourcentage affiché) ; la puissance ⚡ ne sert que de repli */
-  let q = null; try { q = estimate(b, r).p; } catch (_) {}
+  let q = null; try { const c = estimateC(b, r); if (!c) return null; q = c.p; } catch (_) {}
   if (q != null) return q >= 0.8 ? ['Favorable', 'rk2'] : q <= 0.35 ? ['Risqué', 'rk0'] : ['Serré', 'rk1'];
   const t = pwTier(powerShown(b), pr); return t === 0 ? ['Risqué', 'rk0'] : t === 2 ? ['Favorable', 'rk2'] : ['Serré', 'rk1']; }
 const RKT = 'Chance de victoire estimée par simulation. Même « Favorable » n’est jamais sûr : environ 1 combat sur 10 se perd quand même.';
-const rkTxt = (b, r, k) => { let c = ''; try { const q = Math.round(100*estimate(b, r).p); c = ' · ' + (q >= 95 ? '95 %+' : q <= 5 ? '≤ 5 %' : q + ' %'); } catch (_) {} return k[0] + c; };
+const rkTxt = (b, r, k) => k[0]; /* 18/12 : plus de pourcentage de victoire dans la liste, seulement l'étiquette et la puissance */
 function foeRiskHtml(b, r, i){ const k = foeRisk(b, r); return k ? `<span class="rkp ${k[1]}" title="${RKT}">${rkTxt(b, r, k)}</span>` : `<span class="rkp rkq" data-rki="${i}" hidden></span>`; }
 function fillRisk(n){ const b = me(); if (!b || !b.rivals) return; let rest = 0; document.querySelectorAll('.rkq').forEach(el => { const r = b.rivals[+el.dataset.rki], k = r && foeRisk(b, r); if (k) { el.className = 'rkp ' + k[1]; el.textContent = rkTxt(b, r, k); el.hidden = false; el.title = RKT; } else rest++; }); if (rest && (n || 0) < 60) setTimeout(() => fillRisk((n || 0) + 1), 150); }
 // rangée compacte d'icônes (ligne repliée) : armes, sorts puis familiers (pas de passifs) ; décorative (l'aria-label du bouton liste déjà tout)
@@ -646,12 +646,12 @@ function combatHtml(){
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
     ${(() => { const pg = rvPg(b), n2 = b.rivals.filter(r => r.lvl > b.lvl + RVP1).length; return n2 ? `<div class="rvpg" role="group" aria-label="Pages d’adversaires"><button type="button" data-rvp="0" aria-pressed="${!pg}">Niveaux ≤ +${RVP1}</button><button type="button" data-rvp="1" aria-pressed="${!!pg}">Plus hauts ▸ <small>${n2}</small></button></div>` : ''; })()}
-    ${rivalsBusy(b) ? '<div class="rvwait" role="status"><i class="ldsp" aria-hidden="true"></i><b>Calcul des adversaires…</b><small>Ça peut prendre quelques secondes</small></div>' : ''}<div class="rvlist"${rivalsBusy(b) ? ' hidden' : ''}>${b.rivals.map((r,i) => { if (!rvIn(b, r)) return ''; const E = estimate(b, r), xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
+    ${rivalsBusy(b) ? '<div class="rvwait" role="status"><i class="ldsp" aria-hidden="true"></i><b>Calcul des adversaires…</b><small>Ça peut prendre quelques secondes</small></div>' : ''}<div class="rvlist"${rivalsBusy(b) ? ' hidden' : ''}>${b.rivals.map((r,i) => { if (!rvIn(b, r)) return ''; const xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
-      const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKind(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
+      const lab = `Combattre ${r.name}, niveau ${r.lvl}${`, puissance ${powerCached(r) ?? 'en calcul'}`}, ${xw ? `+${xw*m} XP si victoire` : 'aucune XP'}, ${foeKindC(r)}, ${matchNote(b, r)}${foeRisk(b, r) ? `, risque ${foeRisk(b, r)[0].toLowerCase()}` : ''}${r.jure ? `, rival juré ${r.jw} sur ${JURE_WINS}` : ''}. Compétences : ${list}`;
       return `<div class="rival${r.jure ? ' jure' : ''}" data-rv="${i}"><span class="rpt"><canvas data-r="${i}" width="120" height="120"></canvas><span class="rlv ${lvCl(r.lvl - b.lvl)}" aria-hidden="true" title="${lvTt(r.lvl - b.lvl, r.lvl)}">${r.lvl - b.lvl > 0 ? '▲' : r.lvl - b.lvl < 0 ? '▼' : ''}niv.${r.lvl}</span></span>
       <div class="ri" role="button" tabindex="0" aria-expanded="false" aria-label="${esc(r.name)}, niveau ${r.lvl} : voir ou cacher ses compétences, ses statistiques et son équipement"><div class="rnm"><h3>${r.jure ? '⚔️ ' : ''}${esc(r.name)}${r.rc ? ' ' + rcTag(r) : ''}</h3>${pwTag(b, r, i)}<span class="rch" aria-hidden="true">▾</span></div>
-        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${rcGap(b, r) ? ` (${rcGap(b, r) > 0 ? '+' : '−'}${Math.abs(rcGap(b, r))} XP : il a ${rcGap(b, r) > 0 ? 'plus' : 'moins'} de réincarnations que toi)` : ''}` : 'Trop faible : aucune XP'}">${foeRiskHtml(b, r, i)}<span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty" title="Style : ce qui pèse le plus dans ses dégâts (armes, familiers ou sorts), mesuré par simulation. Équilibré : rien ne domine.">${foeKind(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>${rikHtml(ids)}
+        <div class="small rm" title="${xw ? `Victoire +${xw*m} XP, défaite +${xl} XP${rcGap(b, r) ? ` (${rcGap(b, r) > 0 ? '+' : '−'}${Math.abs(rcGap(b, r))} XP : il a ${rcGap(b, r) > 0 ? 'plus' : 'moins'} de réincarnations que toi)` : ''}` : 'Trop faible : aucune XP'}">${foeRiskHtml(b, r, i)}<span class="xpg${xw ? '' : ' none'}">${xw ? `+${xw*m} XP` : '0 XP'}</span>${raceOf(r) !== 'humain' ? `<span class="rrace">${RACES[raceOf(r)].i} ${esc(RACES[raceOf(r)].n)}</span>` : ''}<span class="sty" title="Style : ce qui pèse le plus dans ses dégâts (armes, familiers ou sorts), mesuré par simulation. Équilibré : rien ne domine.">${foeKindC(r)} · ${matchNote(b, r)}</span>${r.jure ? `<span class="jtag" title="${r.jw} victoire${r.jw > 1 ? 's' : ''} sur ${JURE_WINS}">Rival juré · ${r.jw}/${JURE_WINS}</span>` : ''}</div>${rikHtml(ids)}
         </div>
       <button type="button" class="go atk" data-f="${i}"${can ? '' : ' disabled'} aria-label="${esc(lab)}" title="Attaquer ${esc(r.name)}"><span class="ai">⚔️</span><span class="at">Attaquer</span></button>
       <div class="chips rsk" hidden><div class="rdet" style="flex-basis:100%">${statLine(r, b)}${gearOf(r).length ? `<ul class="rgear small" style="list-style:none;margin:4px 0 2px;padding:0">${gearOf(r).map(it => `<li>${gearHtml(it)}</li>`).join('')}</ul>` : '<p class="small dim" style="margin:4px 0 2px">Aucun équipement.</p>'}</div>${ids.map(id => chip(id, lvOf(r, id), r)).join('')}</div></div>`; }).join('')}</div></div>`;
@@ -696,6 +696,9 @@ function combatHtml2(b){
   if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
   if (has('s_rancune')) L.push(['Dégâts', `jusqu’à +${pc(U('s_rancune'))} selon les PV perdus`, 'Rancœur']);
   if (has('s_ossuaire')) L.push(['Dégâts', `+${pc(U('s_ossuaire'))} par compagnon debout (3 au plus)`, 'Chœur des os']);
+  if (has('g_strate')) L.push(['Défense', `−${pc(U('g_strate'))} par coup reçu (5 au plus)`, 'Strates']);
+  if (has('g_secousse')) L.push(['Étourdir', `${pc(U('g_secousse'))} de chances par action`, 'Secousse']);
+  if (has('g_revanche')) L.push(['Dégâts', `+${pc(U('g_revanche'))} si tu as moins de vie que lui`, 'Revanche de pierre']);
   if (has('o_frenesie')) L.push(['Dégâts', `+${pc(U('o_frenesie'))} par coup reçu (5 au plus)`, 'Frénésie']);
   if (has('o_hurle')) L.push(['Terreur', `${pc(U('o_hurle'))} de chances par action`, 'Hurlement']);
   if (has('o_fracas')) L.push(['Affaiblir', `${pc(U('o_fracas'))} de chances par coup`, 'Fracasseur']);
@@ -1499,8 +1502,9 @@ function bindLegacy(){
 // ---------- estimation, bilan, succès, codes ----------
 const EST = new Map(), EST_N = ['Risqué', 'Serré', 'Favorable'], ESTN = 80, pcE = E => Math.round(100*E.p) + ' %';
 // Estimation grossière et volontairement floue : 40 combats simulés, toujours les mêmes dés pour un même adversaire
+const estKey = (b, r) => JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
 function* estimateG(b, r){
-  const key = JSON.stringify([b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.wq || 0, b.wp || 0, b.pevo || 0, b.qevo || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0, r.name, r.lvl, r.sk, r.lv || 0, r.hp, r.str, r.agi, r.spd, r.mag]);
+  const key = estKey(b, r);
   if (EST.has(key)) { const c = EST.get(key); r.__p = c.p; return c; }
   if (EST.size > 400) EST.clear();
   let w = 0;
@@ -1508,6 +1512,8 @@ function* estimateG(b, r){
   const p = w/ESTN, v = { p, t:p >= 0.75 ? 2 : p >= 0.4 ? 1 : 0 }; EST.set(key, v); r.__p = p; return v;
 }
 const estimate = (b, r) => drive(estimateG(b, r));
+/* 18/12 : à l'affichage on ne calcule plus (gel) : valeur en cache, sinon calcul en tâche de fond */
+function estimateC(b, r){ const c = EST.get(estKey(b, r)); if (c) return c; bgAdd('est' + r.name + r.lvl, () => estimateG(b, r)); return null; }
 // Bilan de fin de combat en trois lignes
 function fightSummary(evs, A, B){
   const dmg = [{}, {}], dodge = [0, 0], block = [0, 0], tot = [0, 0];

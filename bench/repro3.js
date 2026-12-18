@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{width:390,height:844} });
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500);
+ console.log(await pg.evaluate(async () => { const out = [];
+  const b = newFighter('Test', 'm', undefined, 'humain'); st.roster.push(b); prep(b); selectSlot(st.roster.length - 1);
+  await new Promise(r => setTimeout(r, 3000));
+  const wrap = n => { const f = window[n]; if (typeof f !== 'function') return; window[n] = function () { const t = performance.now(); const r = f.apply(this, arguments); (wrap.T[n] = (wrap.T[n] || 0) + performance.now() - t); wrap.C[n] = (wrap.C[n] || 0) + 1; return r; }; };
+  wrap.T = {}; wrap.C = {}; const ST = {}; const os = window.simulate; window.simulate = function(){ const k = new Error().stack.split('\n').slice(2,9).map(x=>x.trim().split(' ')[1]).join('<'); ST[k] = (ST[k]||0)+1; return os.apply(this, arguments); }; window.__ST = ST;
+  for (const n of ['foeRisk','matchNote','foeKind','rikHtml','estimate','powerCached','power','xpFor','rcGap','simulate','foeRiskHtml','pwTier','calibrate','makeRival','rivalsFor','rivalsBg','drive']) wrap(n);
+  foesOpen = true; const t = performance.now(); renderSide(); out.push('total ' + Math.round(performance.now() - t));
+  for (const n in wrap.T) out.push(n + ' ' + wrap.C[n] + ' x ' + Math.round(wrap.T[n]) + ' ms');
+  out.push(JSON.stringify(window.__ST)); return out.join('\n'); }));
+ await br.close(); })();
