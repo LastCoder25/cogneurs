@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.644', b:'18/12 09:58' };
+const APP_VER = { v:'v1.645', b:'18/12 10:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1045,7 +1045,7 @@ const mkSex = () => { if (st.sex !== 'f' && st.sex !== 'm') { st.sex = rnd() < 0
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 const rcSt = [['hp', 'Vie'], ['str', 'Force'], ['agi', 'Agilité'], ['spd', 'Vitesse'], ['mag', 'Magie']];
 function racePanel(k){
-  const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
+  const r = RACES[k], ex = RSKL.filter(id => SK[id].race === k && !isFus(id)), grp = [['Sort', 'Sorts', x => FUSD[x] && !SK[x].alias], ['Passif', 'Passifs', x => !!SK[x].alias || SK[x].k === 'Passif'], ['Arme', 'Armes', x => isWpn(x)], ['Drone', 'Compagnons', x => isPet(x)]];
   const bars = rcSt.map(([q, n]) => { const bq = r.bon && r.bon[q], v = (r.st && r.st[q]) || (bq ? [bq/4, (bq > 0 ? '+' : '−') + Math.abs(bq)] : null); return `<div class="rbr"><span class="rbl">${n}</span><span class="rbt"><i class="${v ? (v[0] < 0 ? 'neg' : 'pos') : ''}" style="${v ? (v[0] < 0 ? `right:50%;width:${Math.round(-v[0]*50)}%` : `left:50%;width:${Math.round(v[0]*50)}%`) : ''}"></i></span><span class="rbv${v ? (v[0] < 0 ? ' neg' : ' pos') : ''}">${v ? v[1] : '='}</span></div>`; }).join('');
   const cards = k === 'humain' ? '' : `<details class="fdet rcdet"><summary>Cartes de cette race (${ex.length})</summary><div class="rcd">${grp.map(([, n, f]) => { const L = ex.filter(f); return L.length ? `<div class="rcg"><span class="small dim">${n}</span><span class="rct">${L.map(id => `<button type="button" class="rtl" data-rc="${id}" aria-label="${esc(SK[id].n)}" style="--rc:${SK[id].c}"><span aria-hidden="true">${ICO[id]}</span></button>`).join('')}</span></div>` : ''; }).join('')}<p class="small dim rcdesc" id="rcdesc">Touche une carte pour la découvrir.</p></div></details>`;
   return `<div class="rpan">${raceOpen(k) ? '' : `<p class="rlock">🔒 Se débloque au niveau d’entraîneur <b>${r.lvl}</b> (le tien : ${tLv()}). Aperçu seulement.</p>`}<p class="rh"><b>${r.i} ${r.n}</b> <span class="small dim">${esc(r.d)}</span></p>
