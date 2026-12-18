@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:390, height:844 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e) + ' @ ' + String(e.stack||'').split('\n').slice(1,6).join(' | ')));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(2000); await pg.evaluate(() => { ovEl.hidden = true; });
+ await pg.addScriptTag({ path: __dirname + '/lib.js' });
+ await pg.evaluate(() => { const b = __B.player(30, 'hasard'); b.name = 'Brakka'; st.roster.length = 0; st.roster.push(b); st.sel = 0; b.fights = 10; st.test = 1; speed = 8; baseSpeed = 8; save(); });
+ const r = await pg.evaluate(async () => { try { await playDungeon(DUN[0]); return 'fini'; } catch (e) { return 'ERR ' + e.message + '\n' + String(e.stack).split('\n').slice(0, 6).join('\n'); } });
+ console.log(r); await pg.waitForTimeout(3000);
+ console.log('ov', await pg.evaluate(() => (document.querySelector('#ovc,.ovc')||{}).innerText?.slice(0, 200)));
+ console.log('erreurs', errs); await pg.screenshot({ path: '/tmp/dunend2.png' }); await br.close(); })();

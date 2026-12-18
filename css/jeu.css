@@ -2445,7 +2445,7 @@ body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transit
 .gtab .gtd{font-size:12px;font-weight:900}.gtab .gtd.up{color:#7dff9a;background:rgba(43,138,62,.18)}.gtab .gtd.dn{color:#ff9a8a;background:rgba(184,58,46,.18)}
 
 /* 18/12 : salon Multijoueur */
-button.mptile{margin:0!important;border:0;border-left:5px solid var(--ac);display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.mptile{margin:0!important;border-left:5px solid var(--ac);display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}
 button.mptile .chev{margin-left:auto}
 .mps .mppar{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:8px 6px;border-radius:13px;background:#1b110b;border:1.5px solid #5c3e27;width:100%}.mps .mppar.bot{border-style:dashed}.mps .mppar b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mps .mppar small{color:var(--dim);font-size:11.5px}
 .mps .mpacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
@@ -2504,3 +2504,5 @@ body.fighting #xbar{display:none}
 .qstreak{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 8px;padding:6px 8px;border-radius:10px;background:rgba(255,154,60,.12)}.qstreak .qsn{font-size:15px;color:#ffd9a0;margin-right:2px}.qstreak .qsc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.28);color:#f3e3b5;white-space:nowrap}.qstreak .qsc.go{background:#b8672a;color:#fff}
 /* 18/12 : pastille « Nouveau » de la barre du bas (1re apparition d'une entrée débloquée) */
 .bnav .bc.new{left:auto;right:2px;top:-3px;background:#1f9d3a;color:#fff;font-size:11px;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+button.mptile{justify-content:flex-start;text-align:left;font-weight:inherit;line-height:normal;letter-spacing:normal;text-transform:none}button.mptile .dtx{align-items:flex-start;text-align:left}button.mptile .dtx b{font-weight:800}button.mptile .dtx small{font-weight:600}button.mptile .dic{margin:0}
+button.mptile>*{margin:0!important}button.mptile .chev{margin-left:auto!important}button.mptile{padding:12px}

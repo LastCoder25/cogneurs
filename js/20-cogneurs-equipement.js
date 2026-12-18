@@ -26,6 +26,7 @@ function blocked(b, id){
   if (v.alias && b.sk.some(k => SK[k] && SK[k].alias === v.alias)) return true; // deux passifs au même effet (même nom) ne se cumulent pas : une seule carte, la rareté suit le butin
   if (b.sk.some(k => SK[k] && SK[k].alias === id)) return true;
   if (b.sk.some(k => SK[k] && SK[k].evo === id)) return true;
+  if (v.n && !v.ult && b.sk.some(k => k !== id && SK[k] && SK[k].n === v.n && SK[k].k === v.k)) return true; /* 18/12 : une carte du même nom et du même type qu'une carte possédée (« Foudre » commune quand tu as la rare) n'est jamais proposée : la rareté se gagne par les cartes d'amélioration */
   if (hasHands(b) && handsOf(id) && handsUsed(b) + handsOf(id) > 2) return true; // deux mains : une arme à deux mains, ou deux armes à une main (le bouclier compte pour une)
   if (v.need && !b.sk.includes(v.need)) return true;
   if (BOOST.includes(id)) {
