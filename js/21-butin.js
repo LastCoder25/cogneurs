@@ -121,7 +121,7 @@ function lootDom(b, d){
 }
 function lootStore(b, d, auto){
   const rec = { d, how:'chest', b };
-  if (d.t === 'g' && !st.lhint && !b.lauto && ((st.lseen = (st.lseen | 0) + 1) >= 3)) { st.lhint = 1; setTimeout(() => { try { toast('💡 Trop de butin à trier ? Le 🤖 Tri auto du coffre équipe ce qui est mieux et recycle le reste.'); } catch (_) {} }, 2500); } /* 18/12 : astuce unique après le 3e butin (conseil UX) */
+  if (d.t === 'g' && !st.lhint && !b.lauto && ((st.lseen = (st.lseen | 0) + 1) >= 3)) { st.lhint = 1; setTimeout(() => { try { lootHintSnack(b); } catch (_) {} }, 2500); } /* 18/12 : astuce unique après le 3e butin (conseil UX) */
   if (d.t === 'v') { rec.how = 'ev'; rec.ev = evGain(b, d.e); return rec; } // évolution d'arme : jamais au coffre
   if (auto && lootBetter(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.bt = !!auto; return rec; } /* 16/12 (responsable) : hors mode auto, plus rien n'est équipé d'office, même sur un emplacement vide : le joueur équipe lui-même (découverte de l'inventaire) */ // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
   rec.how = lootPlace(b, d, true); return rec;
@@ -902,3 +902,9 @@ function etaTarget(b){ return b.lvl < 50 ? 50 : b.lvl < LVMAX ? LVMAX : 0; }
 function etaDays(b){ const T = etaTarget(b); if (!T) return null; let xp = 0;
   for (let l = b.lvl; l < T; l++) { const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { lvl:l }), g = xpGain(c, { lvl:l }, true)*ETAWIN + xpGain(c, { lvl:l }, false)*(1 - ETAWIN); if (g <= 0) return null; xp += (xpNeed(l) - (l === b.lvl ? (b.xp || 0) : 0))/g; }
   return { t:T, d:Math.max(1, Math.ceil(xp/FIGHTS)), n:Math.round(xp) }; }
+
+/* 18/12 : astuce du Tri auto avec action en 1 tap (bandeau persistant, conseil UX) */
+function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; const d = document.createElement('div'); d.id = 'lhsnk'; d.setAttribute('role', 'status');
+  d.innerHTML = `<span class="lhs-t">💡&nbsp;<b>Trop de butin ?</b> Le Tri auto de ${esc(b.name)} équipe le mieux et recycle le reste.</span><span class="lhs-b"><button type="button" class="go" data-lh="on">🤖 Activer</button><button type="button" data-lh="no">Plus tard</button></span>`;
+  d.addEventListener('click', e => { const k = e.target.closest('[data-lh]'); if (!k) return; if (k.dataset.lh === 'on') { b.lauto = true; try { save(); } catch (_) {} try { toast('🤖 Tri auto activé pour ' + b.name + ' (réglable dans le coffre).'); } catch (_) {} } d.remove(); });
+  document.body.appendChild(d); }
