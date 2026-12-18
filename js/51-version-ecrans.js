@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.702', b:'18/12 22:36' };
+const APP_VER = { v:'v1.703', b:'18/12 22:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -109,7 +109,7 @@ function toast(msg){ lockToast(0, msg); }
 function lockToast(n, msg, top){ n = +n;
   let t = document.getElementById('lktoast');
   if (!t) { t = document.createElement('div'); t.id = 'lktoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.classList.toggle('top', !!top); t.textContent = msg || `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, msg ? (msg.length <= 45 ? 2200 : Math.min(12000, Math.max(4200, msg.length*40))) : 2600);
+  t.classList.toggle('top', !!top); t.textContent = msg || `Se débloque au niveau ${n} d’entraîneur (tu es niveau ${tLv()})`; t.hidden = false; clearTimeout(lkT); lkT = setTimeout(() => { t.hidden = true; }, msg ? (msg.length <= 45 ? 3200 : Math.min(14000, Math.max(5500, msg.length*55))) : 3200);
 }
 document.addEventListener('pointerdown', () => { const t = document.getElementById('lktoast'); if (t && !t.hidden) { t.hidden = true; clearTimeout(lkT); } }, true); /* un toucher ferme l'annonce */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lk]'); if (b) lockToast(+b.dataset.lk); });
@@ -1148,7 +1148,7 @@ function rulesHtml(){
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">⚡ +N sur une carte = ce qu’elle ajoute à ta puissance (estimation).</p>`)}
     ${sec('🕳️', 'Grand donjon', `<ul class="rul2">
-      <li>🔑 <b>3 clés</b> par cogneur, 1 revient toutes les 8 h (rien ne se perd). ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
+      <li>🔑 <b>1 donjon par jour</b> et par cogneur (1 clé, qui revient en 24 h). Les cartes de donjon s’ajoutent <b>sans limite</b>. ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
       <li>🎁 Victoire : <b>1 carte parmi 3</b> (armes, compétences, sorts, animaux, équipement), exclusives au donjon : une par catégorie reste équipée. Chaque coffre propose d’améliorer une carte équipée d’une rareté (jamais plus que ton niveau ne le permet).</li>
       <li>⚙️ <b>Renfort</b> : un coffre peut renforcer une arme, un passif ou un animal que tu portes (+5 % à +25 % d’effet selon la rareté, un peu plus pour un animal, +1 rareté à la fois). Il s’affiche à côté de la carte, dans son arbre. Il s’ajoute aux maîtrises.</li>

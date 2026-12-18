@@ -238,7 +238,7 @@ const WELC_ALL = () => [
   !unl('auto5') ? ['🎖️', 'Niveau d’entraîneur', 'Il monte en jouant (🎖️ en haut) et débloque vitesses, automatismes et tournois.'] : ['⚡', 'Enchaîner les combats', '<b>Jouer les jetons</b> enchaîne les combats. <b>Prudent</b> : le plus facile. <b>Rentable</b> : le plus d’XP.'],
   ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
   ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
-  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (3 clés), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
+  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (1 par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
   ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];

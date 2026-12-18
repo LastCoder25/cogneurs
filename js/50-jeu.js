@@ -60,7 +60,7 @@ const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 /* 17/12 : JETONS D'ACTIVITÉ PAR COGNEUR (« chaque cogneur a son expérience de vie ») : 🧭 expédition (duo, équipe 3v3/5v5) et 🗺️ Traversée (seul, à deux), 1 chacun, 1 revient toutes les 8 h, 1 de plus achetable à la Forge (b.atk). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
-const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:3, bf:0, h:8, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
+const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:1, bf:0, h:24, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
 function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.atk || typeof b.atk !== 'object') b.atk = {}; let o = b.atk[k];
   if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
@@ -135,7 +135,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'equipe', 'Tournoi relais', 'Le mercredi, engage 3 cogneurs (niveau 5 ou plus) dans un tournoi en relais.'],
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
-  [1, 'donjons', 'Aventures', 'Le Grand donjon : 3 clés par cogneur (1 revient toutes les 8 h). À la fin, un coffre de 3 cartes : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement, et parfois un ultime.'],
+  [1, 'donjons', 'Aventures', 'Le Grand donjon : 1 donjon par jour et par cogneur. À la fin, un coffre de 3 cartes : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement, et parfois un ultime.'],
   [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
