@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.641', b:'18/12 09:35' };
+const APP_VER = { v:'v1.642', b:'18/12 09:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -698,7 +698,7 @@ function combatHtml2(b){
   if (has('s_ossuaire')) L.push(['Dégâts', `+${pc(U('s_ossuaire'))} par compagnon debout (3 au plus)`, 'Chœur des os']);
   if (has('e_ether')) L.push(['Esquive', `+${pc(U('e_ether'))} (intangible)`, 'Forme éthérée']);
   if (has('e_flux')) L.push(['Dégâts', `+${pc(U('e_flux'))} par action (5 au plus)`, 'Flux']);
-  if (has('e_echo')) L.push(['Écho', `${pc(U('e_echo'))} de répéter un coup (×0,5)`, 'Écho']);
+  if (has('e_faille')) L.push(['Vulnérable', `${pc(U('e_faille'))} par action (+25 % subis)`, 'Faille arcanique']);
   if (has('g_strate')) L.push(['Défense', `−${pc(U('g_strate'))} par coup reçu (5 au plus)`, 'Strates']);
   if (has('g_secousse')) L.push(['Étourdir', `${pc(U('g_secousse'))} de chances par action`, 'Secousse']);
   if (has('g_revanche')) L.push(['Dégâts', `+${pc(U('g_revanche'))} si tu as moins de vie que lui`, 'Revanche de pierre']);

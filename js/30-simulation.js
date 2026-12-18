@@ -165,7 +165,6 @@ function simulate(A, B){
     const dmg = hurt(d, platesF(d, o)*base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (has(d,'e_flux') && dmg > 0) d.fl = Math.max(0, (d.fl || 0) - 2);
-    if (has(a,'e_echo') && !o.ult && dmg > 0 && d.hp > 0 && rnd() < U(a,'e_echo')) { hurt(d, dmg*DV*0.5); r.echo = true; announce(a,'Écho'); }
     if (has(d,'g_strate') && dmg > 0) d.gs = Math.min(5, (d.gs || 0) + 1);
     if (has(d,'o_frenesie') && dmg > 0) d.oc = Math.min(5, (d.oc || 0) + 1);
     if (has(a,'o_fracas') && !o.ult && dmg > 0 && d.hp > 0 && rnd() < U(a,'o_fracas')) { d.wk2 = 0.5; d.wk2n = 4; announce(a,'Fracasseur'); }
@@ -241,6 +240,7 @@ function simulate(A, B){
     if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox, bl:bl || undefined }); /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) break; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) break; }
     if (has(a,'g_secousse') && d.hp > 0 && !d.stun && rnd() < U(a,'g_secousse')) { d.stun = true; announce(a,'Secousse'); } /* golem */
+    if (has(a,'e_faille') && d.hp > 0 && rnd() < U(a,'e_faille')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.25); announce(a,'Faille'); } /* esprit */
     if (has(a,'o_hurle') && d.hp > 0 && rnd() < U(a,'o_hurle')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.3); announce(a,'Hurlement'); } /* orc */
     if (has(a,'s_miasme') && d.hp > 0 && rnd() < U(a,'s_miasme')) { poison(a, d, 2); announce(a,'Miasme'); } /* squelette : miasme de tombe */
     if (has(a,'e_flux')) a.fl = Math.min(5, (a.fl || 0) + 1);
