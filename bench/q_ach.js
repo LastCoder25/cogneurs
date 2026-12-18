@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(), er = []; const pg = await br.newPage(); pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500);
+ console.log(JSON.stringify(await pg.evaluate(() => { const ids = ['rq5','rq4','ps1','ps5','psall','co1','co10','coall','xc6'], g = () => ids.filter(i => ACHX.find(a => a[0] === i)[4]());
+  const r = { n: ACHX.length, dup: ACH.length - new Set(ACH.map(a => a[0])).size, inACH: ids.every(i => ACH.some(a => a[0] === i)), before: g() };
+  st.gotQ = { a: 15 }; r.q4 = g(); st.gotQ.b = 16; r.q5 = g();
+  st.gotSet = {}; const S = Object.keys(GSETS); S.slice(0, 5).forEach(k => st.gotSet[k] = 1); r.s5 = g(); S.forEach(k => st.gotSet[k] = 1); r.sall = g();
+  const sh = shop(); sh.own = sh.own || {}; COSTUMES.slice(0, 10).forEach(c => sh.own['s_' + c.k] = 1); r.c10 = g(); COSTUMES.forEach(c => sh.own['s_' + c.k] = 1); r.call = g();
+  st.xcx = {}; Object.keys(XCLS).slice(0, 5).forEach(k => st.xcx[k] = 10); r.x5 = g(); st.xcx[Object.keys(XCLS)[5]] = 1; r.x6 = g();
+  r.nx = Object.keys(XCLS).length; checkAchX(); r.unlocked = ids.filter(i => st.ach[i]); return r; }), null, 1)); console.log('erreurs', er); await br.close(); })();

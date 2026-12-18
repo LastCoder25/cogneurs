@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.705', b:'18/12 22:58' };
+const APP_VER = { v:'v1.706', b:'18/12 23:03' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1736,6 +1736,15 @@ const ACHX = [
   ['abime', 'Au bord de l’Abîme', 'Réussir l’expédition de l’Abîme (palier 11)', 2, () => (st.expAb | 0) >= 1],
   ['qs60', 'Série de 60 jours', 'Une série de défis de 60 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 60],
   ['qs365', 'Un an de défis', 'Une série de défis de 365 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 365],
+  ['rq5', 'Toutes les raretés', 'Posséder une carte de chaque rareté', 1, () => { let m = 0; for (const k in (st.gotQ || {})) m |= st.gotQ[k] | 0; return (m & 31) === 31; }],
+  ['rq4', 'Éclat légendaire', 'Posséder une carte légendaire', 1, () => Object.values(st.gotQ || {}).some(m => (m | 0) & 16)],
+  ['ps1', 'Première panoplie', 'Découvrir une panoplie', 0, () => Object.keys(GSETS).filter(k => (st.gotSet || {})[k]).length >= 1],
+  ['ps5', 'Garde-robe de guerre', 'Découvrir 5 panoplies', 1, () => Object.keys(GSETS).filter(k => (st.gotSet || {})[k]).length >= 5],
+  ['psall', 'Arsenal complet', 'Découvrir toutes les panoplies', 2, () => Object.keys(GSETS).every(k => (st.gotSet || {})[k])],
+  ['co1', 'Première tenue', 'Acheter un costume', 0, () => COSTUMES.some(c => (shop().own || {})['s_' + c.k])],
+  ['co10', 'Dandy', 'Acheter 10 costumes', 1, () => COSTUMES.filter(c => (shop().own || {})['s_' + c.k]).length >= 10],
+  ['coall', 'Penderie complète', 'Acheter tous les costumes', 2, () => COSTUMES.every(c => (shop().own || {})['s_' + c.k])],
+  ['xc6', 'Toutes les classes', 'Jouer chaque classe d’expédition', 1, () => Object.keys(XCLS).every(k => ((st.xcx || {})[k] | 0) > 0)],
   ['tl20', 'Entraîneur légendaire', 'Atteindre le niveau 20 d’entraîneur', 2, () => tLv() >= 20],
 ];
 ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
