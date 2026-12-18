@@ -113,7 +113,7 @@ function simulate(A, B){
   // Second souffle : le soin s'applique au moment où son événement est montré (après le coup qui l'a déclenché)
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const DV = ttkDiv(((A.lvl || 1) + (B.lvl || 1))/2);
-  const hurt = (d,v,c) => { v /= DV; if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && !d.s8 && set8(d.f) === 'rem') { d.s8 = 1; d.hp = 1; } if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
+  const hurt = (d,v,c) => { v /= DV; if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); d.hp = Math.max(0, d.hp - v); if (!d.hp && !d.s8 && set8(d.f) === 'rem') { d.s8 = 1; d.hp = 1; try { announce(d, 'Dernier rempart'); } catch (_) {} } if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
     return v; };
   const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
@@ -156,14 +156,14 @@ function simulate(A, B){
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + gfx(d.f, 'dodge') - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
-      if (rnd() < dodge) { addCh(d, UCH.avoid); if (set8(d.f) === 'omb') d.dnc = Math.max(d.dnc || 0, 1); { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
+      if (rnd() < dodge) { addCh(d, UCH.avoid); if (set8(d.f) === 'omb') { d.dnc = Math.max(d.dnc || 0, 1); announce(d, 'Riposte fantôme'); } { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
       if (gd && rnd() < (gd.lv === 3 ? 0.35 : 0.25) + (gd.gb || 0)) { { const gdv = Math.max(1, Math.round(base(a,w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(gd.lv === 3 ? 0.6 : 1))); gd.hp = Math.max(0, gd.hp - gdv); if (gd.rep) hurt(a, Math.max(1, Math.round(gdv*gd.rep))); } return { r:'block', guard:true }; }
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)*(w && twoH(a.f, w) ? W2P : 1)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
     let fc = o.crit; if (!fc && w) { const pf = mfx(a.f, w, 'perf'); if (pf && (a.pc = (a.pc || 0) + 1) % pf === 0) fc = true; } if (d.net > 0 && all3(a, ['filet','trident','bouclier'])) { fc = true; announce(a,'Rétiaire'); }
     const crit = fc || rnd() < (o.cb || 0) + 0.08 + critAg(a.s.agi) + (W && W.crit || 0) + (w ? bst(a.f, 'wc') : 0) + (w ? mfx(a.f, w, 'crit') + 0.06*wlv(a.f, w) : 0) + (has(a,'sang') ? 0.2 : 0) + (has(a,'aiguise') ? U(a,'aiguise') : 0);
-    const dmg = hurt(d, platesF(d, o)*base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && !o.ult && set8(a.f) === 'bru' && (a.b8 = (a.b8 || 0) + 1) % 4 === 0 ? 2 : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
+    const dmg = hurt(d, platesF(d, o)*base(a, w)*k2*(0.85 + rnd()*0.3)*m*mul(a,d)*(crit ? 1.8 : 1)*(w && !o.ult && set8(a.f) === 'bru' && (a.b8 = (a.b8 || 0) + 1) % 4 === 0 ? (announce(a, 'Coup de grâce'), 2) : 1)*(w && FORGE.includes(w) && all3(a, FORGE) ? 1.2 : 1)*(w && a.f.trvT && !o.ult && (a.tvc = (a.tvc || 0) + 1) % a.f.trvT === 0 ? 2 : 1)*imbM(a.f, w)*(1 + (w ? mfx(a.f, w, 'dm') + ((assoc(a.f) || {}).dm || 0) : 0)));
     const r = { r:'hit', dmg, crit };
     if (has(d,'e_flux') && dmg > 0) d.fl = Math.max(0, (d.fl || 0) - 2);
     if (has(d,'g_strate') && dmg > 0) d.gs = Math.min(5, (d.gs || 0) + 1);
