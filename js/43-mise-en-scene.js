@@ -717,27 +717,24 @@ async function play(e){
     stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0;
     text(Ls.x, chest(Ls) - 120, 'K.O. !', '#ff8a7a', 34, 1500);
     Ls.daze = 1; // 16/12 : étoiles autour de la tête jusqu'à la fin
-    if (!kfast) { // il titube : genoux qui flanchent, buste qui roule, bras ballants, puis la chute
-      const x1 = Ls.x; await anim(720, u => { const w = Math.sin(u*Math.PI*3.2); Ls.lean = w*0.42*(0.6 + u*0.5); Ls.sq = 0.05*Math.abs(Math.sin(u*Math.PI*6)) + u*0.05; Ls.x = x1 + w*7 - Ls.dir*u*10; Ls.arm = 0.9 + w*0.6; Ls.armB = 1.2 - w*0.6; Ls.jump = 0; });
-      Ls.lean = 0; Ls.sq = 0; }
-    Ls.arm = -1.5; Ls.armB = -1.1; Ls.lean = 0;
-    { // 18/12 : il lâche son arme (ou ses deux armes) : elle vole derrière lui, tournoie, rebondit au sol et y reste
+    // 18/12 : il s'affaisse vers l'AVANT : les genoux lâchent, il tombe à genoux, l'arme lui échappe des mains, puis il finit de tomber face contre terre
+    { const x1 = Ls.x, k0 = Ls.k; Ls.arm = 0.5; Ls.armB = 0.7;
+      await anim(kfast ? 260 : 560, u => { const w = Math.sin(u*Math.PI*2.5)*(1 - u); Ls.lean = 0.12 + 0.5*EASE.io(u) + w*0.12; Ls.sq = 0.2*EASE.io(u); Ls.x = x1 + Ls.dir*10*EASE.io(u); Ls.jump = 0; Ls.arm = 0.5 + 0.5*u; Ls.armB = 0.7 + 0.4*u; });
+      sfx('hit'); burst(Ls.x, Ls.y, 8, 'dust', 3, 5, { max:500, g:0.1 }); shake(0.25);
       const hd = handOf(Ls), okW = w => !!w && !/^(poingam|v_w_poing)/.test(w), drops = [Ls.weapon, Ls.weapon2].filter(okW).slice(0, 2); if (okW(Ls.weapon)) Ls.weapon = null; if (okW(Ls.weapon2)) Ls.weapon2 = null;
-      drops.forEach(async (w, i) => {
-        const p = { kind:'wdrop', w, x:hd.x + Ls.dir*20*Ls.k, y:hd.y - 6 - i*10, dir:Ls.dir, r:0, a:1 }; PROJ.push(p);
-        const gx = kx0 - Ls.dir*(120 + i*46), gy = Ls.y + 6 - i*3, up = (110 + i*30)*kd;
-        const ax = tween(p, { x:gx }, 640*kd, 'io'), ar = tween(p, { r:Ls.dir*(5.3 + i*0.9) }, 640*kd), ay = tween(p, { y:gy - up }, 300*kd, 'out').then(() => tween(p, { y:gy }, 340*kd, 'in'));
-        await Promise.all([ax, ar, ay]); sfx('hit'); burst(p.x, Ls.y, 8, 'dust', 3, 5, { max:500, g:0.1 });
-        await tween(p, { y:gy - 20*kd }, 110*kd, 'out'); await tween(p, { y:gy, r:Ls.dir*(1.45 + i*0.35) }, 130*kd, 'in'); burst(p.x, Ls.y, 5, 'spark', 2, 3, { max:400 });
-      });
-    }
-    await anim(560*kd, u => { Ls.down = 1.62*EASE.in(u); Ls.x = kx0 - Ls.dir*26*Math.sin(Math.PI*Math.min(1, u*1.25)) + Ls.dir*64*EASE.io(u); Ls.jump = Math.sin(Math.PI*Math.min(1, u*1.6))*38*(1 - u*0.6); });
-    Ls.jump = 0; Ls.down = 1.62; sfx('hit');
-    burst(Ls.x - Ls.dir*50, Ls.y, 30, 'dust', 5, 10, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); ring(Ls.x - Ls.dir*40, GY + 4, 120, '#ffe2b0', 6, 420); shake(0.65);
-    await tween(Ls, { down:1.3, jump:16 }, 130*kd);
-    await tween(Ls, { down:1.5, jump:0 }, 170*kd, 'in');
-    burst(Ls.x - Ls.dir*50, Ls.y, 10, 'dust', 3, 6, { ang:-Math.PI/2, spread:3, max:500, g:0.1 });
-    tween(Ls, { arm:0.9, armB:1.3 }, 320*kd);
+      drops.forEach(async (w, i) => { // l'arme glisse des doigts, tombe devant lui, rebondit et reste au sol
+        const p = { kind:'wdrop', w, x:hd.x + Ls.dir*12*Ls.k, y:hd.y - i*8, dir:Ls.dir, r:0, a:1 }; PROJ.push(p);
+        const gx = x1 + Ls.dir*(74 + i*40), gy = Ls.y + 6 - i*3, kk = kfast ? 0.6 : 1;
+        await Promise.all([tween(p, { x:gx }, 520*kk, 'out'), tween(p, { r:Ls.dir*(2.1 + i*0.6) }, 520*kk), tween(p, { y:gy - 26*kk }, 230*kk, 'out').then(() => tween(p, { y:gy }, 230*kk, 'in'))]);
+        sfx('hit'); burst(p.x, Ls.y, 6, 'dust', 3, 4, { max:420, g:0.1 }); await tween(p, { y:gy - 12 }, 90*kk, 'out'); await tween(p, { y:gy, r:Ls.dir*(1.55 + i*0.3) }, 110*kk, 'in'); });
+      await wait(kfast ? 80 : 260);
+      Ls.arm = 1.3; Ls.armB = 1.2;
+      await anim((kfast ? 300 : 520), u => { Ls.down = -1.58*EASE.in(u); Ls.lean = 0.62*(1 - EASE.in(u)); Ls.sq = 0.2*(1 - u); Ls.x = x1 + Ls.dir*(10 + 46*EASE.io(u)); Ls.jump = 0; });
+      Ls.down = -1.58; Ls.lean = 0; Ls.sq = 0; sfx('hit');
+      burst(Ls.x + Ls.dir*40, Ls.y, 30, 'dust', 5, 10, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); ring(Ls.x + Ls.dir*30, GY + 4, 120, '#ffe2b0', 6, 420); shake(0.65);
+      await tween(Ls, { down:-1.42, jump:10 }, 110*(kfast ? 0.6 : 1)); await tween(Ls, { down:-1.58, jump:0 }, 150*(kfast ? 0.6 : 1), 'in');
+      burst(Ls.x + Ls.dir*40, Ls.y, 10, 'dust', 3, 6, { ang:-Math.PI/2, spread:3, max:500, g:0.1 }); }
+    if (!kfast) { burst(Ls.x + Ls.dir*60, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x + Ls.dir*60, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     if (!kfast) { burst(Ls.x - Ls.dir*70, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x - Ls.dir*70, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);
     banner('Victoire de ' + Wn.f.name, '#f2b33d');

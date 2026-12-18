@@ -983,7 +983,7 @@ function maleHead(L, D, s, col, skin, skinD, zapOn){
   if (D.acc === 1) headband(col(L.band || L.cloth), cx/19.5, cy/19.5);
   if (!L.beard) { g.fillStyle = 'rgba(40,20,10,.16)'; ell(jx + 3, jy + 3, jrx - 2.5, jry*0.6); g.fill(); }
   else if (D.bt !== 2) piece('barbe', D.bt, () => beard(D.bt, col(L.hair), jx, jy, jrx, jry));
-  const hurt = s.flash > 0.3 || s.down > 0.5 || zapOn;
+  const hurt = s.flash > 0.3 || Math.abs(s.down) > 0.5 || zapOn;
   if (hurt) { g.lineWidth = 2.5; for (const [x,w] of [[5,3],[15,4]]) { g.beginPath(); g.moveTo(x - w,-6); g.lineTo(x + w,-3); g.lineTo(x - w,0); g.stroke(); } }
   else piece('yeux', D.eye, () => maleEyes(D.eye, skin));
   if (D.acc === 2) eyePatch(15, -3);
@@ -1029,7 +1029,7 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
   // boucle d'oreille
   g.lineWidth = 2; g.strokeStyle = col('#f2c14e'); g.beginPath(); g.arc(-11,14,2.8,0,Math.PI*2); g.stroke(); g.strokeStyle = INK;
   // yeux
-  const hurt = s.flash > 0.3 || s.down > 0.5 || zapOn;
+  const hurt = s.flash > 0.3 || Math.abs(s.down) > 0.5 || zapOn;
   if (hurt) { g.lineWidth = 2.5; for (const [x,w] of [[5,3],[15.5,4]]) { g.beginPath(); g.moveTo(x - w,-5); g.lineTo(x + w,-2); g.lineTo(x - w,1); g.stroke(); } }
   else {
     g.lineWidth = 1.6; g.fillStyle = '#ffffff';

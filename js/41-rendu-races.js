@@ -522,7 +522,7 @@ function drawFighter(s, now){
       gr.addColorStop(0, `rgba(255,50,30,${fl})`); gr.addColorStop(0.6, `rgba(255,40,20,${fl*0.6})`); gr.addColorStop(1, 'rgba(255,40,20,0)'); g.globalAlpha = s.alpha; g.fillStyle = gr; ell(s.x, s.y - 80*k, 100*k, 110*k); g.fill(); g.restore(); }
   }
   g.globalAlpha = s.alpha*0.32; g.fillStyle = '#000000';
-  ell(s.x, s.y - 3*k + (s.down ? 3*k : 0), 32*k*(1 - Math.min(0.6, s.jump/250)) + s.down*24*k, 7*k); g.fill();
+  ell(s.x, s.y - 3*k + (s.down ? 3*k : 0), 32*k*(1 - Math.min(0.6, s.jump/250)) + Math.abs(s.down)*24*k, 7*k); g.fill();
   if (s.net) netDrape(s, k, false);
   g.globalAlpha = s.alpha;
   g.translate(s.x, s.y - s.jump); g.scale(s.dir*k, k);
