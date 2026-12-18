@@ -2433,3 +2433,13 @@ body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transit
 .chrl{min-width:44px}
 .chrel{margin-left:6px}
 .chrel b{background:var(--gold);color:#000;border-radius:9px;padding:0 6px;margin-left:3px}
+
+/* 18/12 : tableau des stats d'une pièce (5 colonnes fixes, alignées d'une carte à l'autre) */
+.gtab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 3px;margin:4px 0 2px;width:100%;max-width:340px;text-align:center}
+.gtab .gth{font:800 10px/1 Nunito,sans-serif;letter-spacing:.04em;color:#cdbfae;opacity:.5;padding-bottom:1px;border-bottom:1px solid rgba(255,255,255,.12)}.gtab .gth.on{opacity:.9}
+.gtab .gtv,.gtab .gtd{font-style:normal;font:900 13px/1.35 Nunito,sans-serif;border-radius:7px;padding:0 2px;white-space:nowrap}
+.gtab .gtv small{font:800 9px/1 Nunito,sans-serif;opacity:.7;margin-left:1px}
+.gtab .gtv.gp{color:#fff3d6;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,transparent),color-mix(in srgb,var(--gold) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 60%,transparent)}
+.gtab .gtv.g2{color:#cdbfae;font-weight:800;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.gtab .gtv.no,.gtab .gtd.z{color:#fff;opacity:.2;font-weight:700}
+.gtab .gtd{font-size:12px;font-weight:900}.gtab .gtd.up{color:#7dff9a;background:rgba(43,138,62,.18)}.gtab .gtd.dn{color:#ff9a8a;background:rgba(184,58,46,.18)}
