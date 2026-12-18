@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.706', b:'18/12 23:03' };
+const APP_VER = { v:'v1.707', b:'18/12 23:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -909,7 +909,8 @@ function formDots(b){
 function statusHtml(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `<b class="win">${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée</b>` : b.streak ? `<b class="loss">${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée</b>` : '', rc = raceOf(b);
   const l1 = [b.rc ? `${rcTag(b)} Vie n°${b.rc + 1}` : '', rcXm(b) > 1 ? xpmChip(b) : '', b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : '', troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''].filter(Boolean).join(' · ');
-  return `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b class="fbv">${pwUi(b)}</b><small>Puissance</small></span></div>
+  const idn = cosFrame(b) || cosTitle(b) ? `<div class="fid"><canvas data-home="${cur}" width="240" height="240" class="${cosFrCl(b).trim()}" aria-hidden="true"></canvas><span class="fin"><b>${esc(b.name)}</b>${cosTitle(b) ? `<small class="ttl">${esc(cosTitle(b).n)}</small>` : ''}</span></div>` : '';
+  return idn + `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b class="fbv">${pwUi(b)}</b><small>Puissance</small></span></div>
     <div class="fbr">${l1 ? `<span class="fbl">${l1}</span>` : ''}<span class="fbs">${n ? `<b class="win">${b.w}</b> V · <b class="loss">${b.l}</b> D · <b>${pct} %</b>` : 'Pas encore de combat'}</span><span class="fbs dim">${rc !== 'humain' ? RACES[rc].i + ' ' + RACES[rc].n + ' · ' : ''}${styleOf(b)}${ser || b.bws ? ' · ' + [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : ''}</span><span class="ffl">${formDots(b)}</span></div>
     ${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
@@ -1183,6 +1184,7 @@ function rulesHtml(){
       <li>🌪️ <b>Zone</b> : en duel, Météore, Bombe, Tornade et certaines fusions touchent aussi les familiers adverses ; brûlure, poison et saignement de zone s’y propagent et courent à <b>leur</b> tour d’action.</li>
       <li>🐾 <b>Familiers en équipe</b> : en mêlée, expédition et Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
       <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
+      <li>🎨 <b>Atelier</b> (⚒️ Forge) : <b>cadres</b> de portrait et <b>titres</b>, pur style ; achat unique par cogneur, +15 % à chaque achat.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">

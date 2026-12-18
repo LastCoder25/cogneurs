@@ -841,6 +841,33 @@ function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null;
   b.sh -= p.cost; if (!b.sh) delete b.sh; o[atbKey(k)] = (o[atbKey(k)] || 0) + 1; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
 function atbHtml(b){ return ['x'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
   return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'Traversée' ? 'de Traversée' : 'd’expédition'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (b.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
+// ---- 🎨 Atelier de prestige (18/12) : 2ᵉ puits d'éclats, purement cosmétique. b.cos = { own:{id:1}, frame:id|null, title:id|null } ; achat unique par cogneur, éclats détruits, +15 % par achat successif. ----
+const COSF = [['bronze', 'Bronze', '#cd7f32', 300], ['argent', 'Argent', '#cfd6dd', 600], ['or', 'Or', '#ffc93c', 1200], ['rubis', 'Rubis', '#e0314b', 2400], ['prisme', 'Prisme', '#b57bff', 4800]];
+const COST = [['t_app', 'Apprenti brutal', 400], ['t_gueule', 'Gueule cassée', 500], ['t_poing', 'Poing d’acier', 650], ['t_terreur', 'Terreur du ring', 800], ['t_briseur', 'Briseur d’os', 1000], ['t_tete', 'Tête dure', 1250], ['t_pitie', 'Sans pitié', 1500], ['t_ecum', 'Écumeur d’arènes', 1800], ['t_maitre', 'Maître cogneur', 2100], ['t_legende', 'Légende vivante', 2400], ['t_fleau', 'Fléau des champions', 2700], ['t_roi', 'Roi de la baston', 3000]];
+const COSK = { f:{ L:COSF.map(x => ({ id:'f_' + x[0], n:x[1], c:x[2], p:x[3] })) }, t:{ L:COST.map(x => ({ id:x[0], n:x[1], p:x[2] })) } }, COSALL = [...COSK.f.L, ...COSK.t.L], COSUP = 1.15;
+const cosOf = b => (b && b.cos && typeof b.cos === 'object') ? b.cos : null;
+const cosHas = (b, id) => !!(cosOf(b) && b.cos.own && b.cos.own[id]);
+const cosN = b => cosOf(b) && b.cos.own ? Object.keys(b.cos.own).length : 0;
+const cosPrice = (b, id) => { const d = COSALL.find(x => x.id === id); return d ? Math.round(d.p*(1 + ((b && b.lvl) || 1)/60)*Math.pow(COSUP, cosN(b))) : 0; };
+function cosClean(c){ if (!c || typeof c !== 'object' || Array.isArray(c)) return undefined; const ok = new Set(COSALL.map(x => x.id)), own = {};
+  if (c.own && typeof c.own === 'object') for (const k of Object.keys(c.own)) if (ok.has(k) && c.own[k]) own[k] = 1;
+  const r = { own }; r.frame = typeof c.frame === 'string' && c.frame.startsWith('f_') && own[c.frame] ? c.frame : null; r.title = typeof c.title === 'string' && c.title.startsWith('t_') && own[c.title] ? c.title : null; return r; }
+function cosBuy(b, id){ const d = COSALL.find(x => x.id === id); if (!d || cosHas(b, id)) return null; const p = cosPrice(b, id); if ((b.sh || 0) < p) return null;
+  b.sh -= p; if (!b.sh) delete b.sh; b.cos = cosClean(b.cos) || { own:{}, frame:null, title:null }; b.cos.own[id] = 1; b.cos[id[0] === 'f' ? 'frame' : 'title'] = id; save(); return { cost:p, d }; }
+function cosEq(b, id){ if (!cosHas(b, id)) return false; const k = id[0] === 'f' ? 'frame' : 'title'; b.cos[k] = b.cos[k] === id ? null : id; save(); return true; }
+const cosFrame = b => { const c = cosOf(b); return c && c.frame ? COSK.f.L.find(x => x.id === c.frame) || null : null; };
+const cosTitle = b => { const c = cosOf(b); return c && c.title ? COSK.t.L.find(x => x.id === c.title) || null : null; };
+const cosFrCl = b => { const f = cosFrame(b); return f ? ' cfr ' + f.id : ''; };
+function cosHtml(b){ const sh = b.sh || 0, c = cosOf(b) || {};
+  const row = (d, kind) => { const own = cosHas(b, d.id), on = kind === 'f' ? c.frame === d.id : c.title === d.id, pr = cosPrice(b, d.id), can = sh >= pr;
+    const pv = kind === 'f' ? `<span class="cpv cfr ${d.id}" aria-hidden="true"><i></i></span>` : `<span class="cpv ctt" aria-hidden="true">🏷️</span>`;
+    const act = own ? `<button type="button" class="${on ? '' : 'go'}" data-ce="${d.id}" aria-pressed="${on}">${on ? 'Retirer' : 'Équiper'}</button>` : `<button type="button" class="${can ? 'go' : ''}" data-cb="${d.id}"${can ? '' : ' disabled'} aria-label="Acheter ${esc(d.n)} pour ${pr} éclats">✨ ${pr}</button>`;
+    return `<div class="cos${on ? ' on' : ''}${own ? ' own' : ''}">${pv}<span class="cn"><b${kind === 'f' ? ` style="color:${d.c}"` : ''}>${esc(d.n)}</b>${own ? `<small>${on ? 'Équipé' : 'Possédé'}</small>` : can ? '' : `<small>Il manque ${pr - sh} ✨</small>`}</span>${act}</div>`; };
+  const cat = (key, ic, nm, K, kind) => { const own = K.L.filter(d => cosHas(b, d.id)).length, eqd = K.L.find(d => kind === 'f' ? c.frame === d.id : c.title === d.id);
+    return `<details class="atc" data-atc="${key}"${FGS['c' + key] != null ? (FGS['c' + key] ? ' open' : '') : (key === 'f' ? ' open' : '')}><summary><span aria-hidden="true">${ic}</span> <b>${nm}</b> <small>${own}/${K.L.length}${eqd ? ' · ' + esc(eqd.n) : ''}</small></summary><div class="cosl">${K.L.map(d => row(d, kind)).join('')}</div></details>`; };
+  return `<details class="atel" id="atel"${FGS.at ? ' open' : ''}><summary><span aria-hidden="true">🎨</span> <b>Atelier</b> <small title="Pur style : les éclats dépensés sont détruits. Chaque achat renchérit le suivant de 15 %.">${cosN(b)}/${COSALL.length}</small></summary>
+    ${cat('f', '🖼️', 'Cadres', COSK.f, 'f')}${cat('t', '🏷️', 'Titres', COSK.t, 't')}
+    <p class="small dim cosn">Pur style, éclats détruits · +15 % par achat.</p></details>`; }
 let FGS = { i:null };
 function frgOpen(b, back){
   const rows = [...Object.keys(GSLOT).map(k => b.gear && b.gear[k]).filter(Boolean).map(it => ({ it, eq:1 })), ...lootBin(b).filter(d => d.t === 'g').map(d => ({ it:d.it, eq:0 })).sort((x, y) => gearWorth(y.it) - gearWorth(x.it))].filter(r => frgOk(r.it)).slice(0, 40);
@@ -868,10 +895,13 @@ function frgOpen(b, back){
       ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}</div>` : ''}</div>`; };
   openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
     <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage, en expédition et en Traversée</span></div>
-    ${fh('frg', '⚒️', '<b>Les éclats ✨ de ce cogneur</b> servent ici : améliorer une pièce, enchanter une arme, ou acheter un jeton.')}
+    ${fh('frg', '⚒️', '<b>Les éclats ✨ de ce cogneur</b> servent ici : améliorer une pièce, enchanter une arme, acheter un jeton ou se faire beau (🎨 Atelier).')}
     ${wps.length ? `<h3 class="fgh3">🗡️ Enchanter une arme</h3><div class="fgl">${wps.map(wcard).join('')}</div><h3 class="fgh3">🧥 Équipement</h3>` : ''}
     ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}
-    <h3 class="fgh3">🎟️ Jetons d’activité</h3><div class="atbl">${atbHtml(b)}</div><p class="small dim fgintro">Un jeton coûte plus qu’une expédition ne rapporte : c’est un coup de pouce, pas une martingale.</p>`, { esc:() => back && back() });
+    <h3 class="fgh3">🎟️ Jetons d’activité</h3><div class="atbl">${atbHtml(b)}</div><p class="small dim fgintro">Un jeton coûte plus qu’une expédition ne rapporte : c’est un coup de pouce, pas une martingale.</p>${cosHtml(b)}`, { esc:() => back && back() });
+  const atl = ovc.querySelector('#atel'); if (atl) atl.addEventListener('toggle', e => { if (e.target === atl) FGS.at = atl.open; }); ovc.querySelectorAll('.atc').forEach(d => d.addEventListener('toggle', () => { FGS['c' + d.dataset.atc] = d.open; }));
+  ovc.querySelectorAll('[data-cb]').forEach(bt => bt.addEventListener('click', () => { const r = cosBuy(b, bt.dataset.cb); if (!r) return; stat('forge'); refresh(); try { sfx('rare'); } catch (_) {} again(`🎨 ${r.d.n} acheté (−${r.cost} ✨) et équipé`); }));
+  ovc.querySelectorAll('[data-ce]').forEach(bt => bt.addEventListener('click', () => { if (cosEq(b, bt.dataset.ce)) { refresh(); again(); } }));
   ovc.querySelector('#fgback').addEventListener('click', () => back && back());
   ovc.querySelectorAll('[data-atb]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.atb, p = atbBuy(b, k); if (!p) return; stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ATK[k].ic} +1 jeton ${ATK[k].n} · −${p.cost} ✨`); }));
   ovc.querySelectorAll('[data-fw]').forEach(bt => bt.addEventListener('click', () => { const w = bt.dataset.fw; FGS.w = FGS.w === w ? null : w; FGS.i = null; again(); }));

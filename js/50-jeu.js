@@ -417,6 +417,7 @@ function prep(b){
   evMigrate(b);
   for (const k of ['lt', 'lp']) if (b[k] != null) { b[k] = Array.isArray(b[k]) ? b[k].filter(lootValid).slice(0, LOOTMAX) : []; for (const d of b[k]) if (d.t === 'g') gearClean(d.it); if (!b[k].length) delete b[k]; }
   if (b.sh != null) { b.sh = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; if (!b.sh) delete b.sh; }
+  if (b.cos != null) { b.cos = cosClean(b.cos); if (!b.cos || !Object.keys(b.cos.own).length) delete b.cos; }
   if (b.lp) lootPump(b); // un objet en attente entre dès qu'il y a de la place
   if (b.gf != null && (typeof b.gf !== 'object' || Array.isArray(b.gf))) delete b.gf;
   // sauvegardes d'avant la refonte : des cartes d'arme, d'équipement ou de statistique en attente sont retirées et retirées au sort (plus de telles cartes pour l'écurie)
