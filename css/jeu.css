@@ -2503,4 +2503,4 @@ body.fighting #xbar{display:none}
 .mypw .mpe{flex:1 1 100%;font-size:13px;line-height:1.25;color:#f3e3b5;font-weight:700;margin-top:2px}
 .qstreak{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 8px;padding:6px 8px;border-radius:10px;background:rgba(255,154,60,.12)}.qstreak .qsn{font-size:15px;color:#ffd9a0;margin-right:2px}.qstreak .qsc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.28);color:#f3e3b5;white-space:nowrap}.qstreak .qsc.go{background:#b8672a;color:#fff}
 /* 18/12 : pastille « Nouveau » de la barre du bas (1re apparition d'une entrée débloquée) */
-.bnav .bc.new{left:auto;right:2px;top:-3px;background:#1f9d3a;color:#fff;font-size:10px;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.bnav .bc.new{left:auto;right:2px;top:-3px;background:#1f9d3a;color:#fff;font-size:11px;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.45)}
