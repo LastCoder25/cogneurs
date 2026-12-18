@@ -197,7 +197,7 @@ const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') retu
 // Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
 const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
-const PASSK = { s_rancune:'prob', s_ossuaire:'prob', s_miasme:'prob', r_surt:'prob', r_gyro:'prob', epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
+const PASSK = { s_rancune:'prob', s_ossuaire:'prob', s_miasme:'prob', o_frenesie:'prob', o_hurle:'prob', o_fracas:'prob', r_surt:'prob', r_gyro:'prob', epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
@@ -342,6 +342,9 @@ function lvText0(id, L){
     case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;
     case 's_rancune': return `+${pc(u)} de dégâts à 0 % de vie (selon les PV perdus)`;
     case 's_ossuaire': return `+${pc(u)} de dégâts par compagnon debout`;
+    case 'o_frenesie': return `+${pc(u)} de dégâts par coup reçu (5 au plus)`;
+    case 'o_hurle': return `${pc(u)} de chances de terrifier à chaque action`;
+    case 'o_fracas': return `${pc(u)} de chances d’affaiblir sur un coup`;
     case 's_miasme': return `${pc(u)} de chances d’empoisonner à chaque action`;
     case 'r_surt': return `+${pc(u)} de dégâts contre une cible immobilisée`;
     case 'r_gyro': return `+${pc(u)} de dégâts au-dessus de 80 % de vie`;
