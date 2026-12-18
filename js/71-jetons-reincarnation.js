@@ -519,7 +519,7 @@ function renderNav(){
   const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
   if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : nwb('domaine')]);
   else I.push(['domlock', '🔒', 'Domaine', '']);
-  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', (dunReN() || DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why))) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : nwb('donjons')] : ['donlock', '🔒', 'Donjons', '']);
+  I.push(unl('donjons') ? ['donjons', '🧭', 'Aventures', (dunReN() || DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why))) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : nwb('donjons')] : ['donlock', '🔒', 'Aventures', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
   const fk = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
   nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k || (act === 'game' && k === 'ecurie') ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');

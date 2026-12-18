@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.699', b:'18/12 22:22' };
+const APP_VER = { v:'v1.700', b:'18/12 22:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1209,7 +1209,7 @@ function rulesHtml(){
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
-      <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💗 3 vies : une défaite en coûte une.</li>
+      <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💀 Une seule vie : une défaite met fin à la Traversée.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée.</li>
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
@@ -1219,7 +1219,7 @@ function rulesHtml(){
       <li>🏅 <b>Prime de gardien</b> (rangs 6 à 10) : chaque gardien vaincu verse tout de suite des éclats, même si la course échoue ensuite.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🗺️ 1 jeton de Traversée.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
-      <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💗 3 vies pour le duo.</li>
+      <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💀 Une seule vie pour le duo.</li>
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>
       </ul>`)}
     ${sec('🎭', 'Costumes', `<ul class="rul2">

@@ -6,7 +6,7 @@
 // Carte : celle de la Traversée solo (3 jours, 7 étages, 4 chemins) ; la route se choisit chacun son tour (un étage sur deux).
 // Combats : vous deux contre 2-4 petits monstres (⚔️), un champion avec un pouvoir (💀), ou le gardien en deux phases (👑).
 // Monstres = cogneurs des autres races (squelettes, orcs, golems, esprits, automates), sans nouveau dessin.
-const TWD = { rf:0.03, cur:null, ping:6000, gap:25000, pause:600000, lives:3 };
+const TWD = { rf:0.03, cur:null, ping:6000, gap:25000, pause:600000, lives:1 };
 const TWM = { g:1.04, ga:0.2, cl:1, fh:{ 2:0.85, 3:0.7, 4:0.6 }, mh:0.7, f:{ 2:0.88, 3:0.78, 4:0.7 }, fc:{ 2:0, 3:-1, 4:-2 }, x:1.12, xc:3, xh:2.9, b:0.95, bc:3, bh:1.6, m:0.8, mc:-1, p2:0.35, p2k:1.3, k0:0.68, kk:0.009, klo:0.7, khi:1.04, xhk:0.008, b0:0.7, bk:0.006, blo:0.72, bhi:1.25, h0:0.72, hk:0.011, hlo:0.7, hhi:1.7 }; // réglages des monstres (niveau, cartes, PV) — banc : bench/twsim.js
 const TWMON = { squelette:['Squelette pillard', 'Os-sec', 'Crâne hurleur', 'Squelette errant'], orc:['Orc maraudeur', 'Brute des collines', 'Pillard orc', 'Cogneur orc'], golem:['Golem de mousse', 'Roc errant', 'Colosse de pierre', 'Tas de cailloux'], elem:['Feu follet', 'Esprit des brumes', 'Âme errante', 'Souffle glacé'], robot:['Automate rouillé', 'Sentinelle de cuivre', 'Rouage fou'] };
 const TWBIO = [['squelette', 'orc', 'elem'], ['golem', 'orc', 'squelette'], ['elem', 'golem', 'robot']];

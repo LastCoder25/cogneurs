@@ -3,7 +3,7 @@
 // Chaque carte : 7 étages, 4 chemins de départ qui se croisent, puis un gardien. Les PV ne remontent pas d'un combat à l'autre :
 // il faut choisir sa route (combats, élites, coffres, rencontres, échoppe, bivouacs). Rien n'est perdu pour le vrai cogneur ;
 // il gagne des éclats ✨ et, s'il arrive au bout, une pièce d'équipement épique (légendaire sans perdre de vie).
-const TRV = { xk:0.5, xo:0.25, days:3, rows:7, cols:5, paths:4, cost:1, lives:3, gate:false, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
+const TRV = { xk:0.5, xo:0.25, days:3, rows:7, cols:5, paths:4, cost:1, lives:1, gate:false, st0:3, // st0 : cartes au départ ; gate : un jour réel entre deux cartes
   w:{ f:46, e:22, x:14, c:10, s:8 }, // poids des cases (hors étages fixes : 1er = combat, 4e = coffre, 7e = bivouac)
   lv:[0.9, 0.95, 1], nc0:0, ncr:0.3, ncd:2.8, ncx:2, ncb:3, lx:1.06, lb:1.1, // réglé au banc (16 courses par niveau, cartes au hasard, route simple) : 44/56/50/38 % de courses finies aux niv. 5/15/30/60 ; 17/12 : nc0 −1 → 0 (tout le monde part désormais armé : classe ou 🎲 Libre) ; adversaires : niveau = niveau × lv[jour] (élite ×lx, gardien ×lb) ; cartes = nc0 + ncr·étage + ncd·jour (+ncx élite, +ncb gardien)
   ec:[13, 19], ecx:[30, 38], ecb:60, rest:0.35, boss:0.5, lose:0.4 }; // écus ; bivouac : +35 % PV ; après un gardien : +50 % des PV manquants ; défaite : on repart à 40 % PV
@@ -24,7 +24,7 @@ const TRK = [
   { ic:'🃏', n:'Champions rusés', d:'Élites : une carte de plus.', k:{ xnc:1 } },
   { ic:'👑', n:'Gardiens redoutés', d:'Gardiens : +15 % de PV et de dégâts.', k:{ bf:0.15 } },
   { ic:'🦴', n:'Monstres endurcis', d:'Adversaires : encore +8 % de PV et de dégâts.', k:{ f:0.08 } },
-  { ic:'💔', n:'Une vie de moins', d:'2 vies au lieu de 3.', k:{ lives:-1 } },
+  { ic:'💔', n:'Mort subite', d:'Adversaires : +6 % de PV et de dégâts.', k:{ f:0.06 } },
 ];
 const TRKN = TRK.length, TRKR = { sh:0.08 }; /* récompense : éclats ×(1 + 0,08 par rang au-dessus du 1er) ; pièce de fin : voir trvGiftQ */
 const trvRkC = r => Math.max(1, Math.min(TRKN, Math.round(+r) || 1));
@@ -33,7 +33,7 @@ const trvRkSelG = () => Math.min(trvRkTop(), trvRkC(st.trvSel || trvRkTop()));
 function trvMods(rk){ const M = { f:0, ec:1, xw:0, heal:1, nc:0, xnc:0, pr:1, bf:0, bnc:0, st0:0, lives:0 };
   for (let i = 1; i < trvRkC(rk); i++) { const k = TRK[i].k || {}; for (const q in k) { if (q === 'ec' || q === 'heal' || q === 'pr') M[q] *= k[q]; else M[q] += k[q]; } } return M; }
 const trvRkOf = T => trvRkC(T && T.rk); /* anciennes courses sans rang : rang 1 */
-const trvLives = rk => TRV.lives + trvMods(rk).lives, trvSt0 = rk => Math.max(1, TRV.st0 + trvMods(rk).st0);
+const trvLives = rk => Math.max(1, TRV.lives + trvMods(rk).lives), trvSt0 = rk => Math.max(1, TRV.st0 + trvMods(rk).st0);
 const trvPrice = (rk, p) => Math.round(p*trvMods(rk).pr);
 /* durcit un adversaire selon le rang (PV, Force, Magie ; gardien en plus) — même calcul chez les deux joueurs */
 function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + M.bf : 1); if (k === 1 || !f) return f;
