@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.687', b:'18/12 19:48' };
+const APP_VER = { v:'v1.688', b:'18/12 20:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1126,6 +1126,7 @@ function rulesHtml(){
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
       <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (moins si la victoire est quasi acquise)</td><td>1</td></tr></table>
       <ul class="rul2"><li>☀️ <b>1ʳᵉ victoire du jour : ×2.</b></li>
+      <li>🔥 <b>Adversaire Risqué</b> battu : <b>XP ×1,5</b>.</li>
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
     ${sec('🃏', 'Cartes et combat', `<ul class="rul2">
