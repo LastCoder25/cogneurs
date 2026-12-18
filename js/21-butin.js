@@ -251,7 +251,8 @@ function lcPw(x){
 function lcBody(x, pw){
   const b = x.b, d = x.d, eq = x.how === 'equip', ei = lootEqInfo(b, d), lock = b.lvl < lootReq(d), nm = esc(lootNm(d)), canBack = eq && d.t === 'g' && x.sw;
   const chips = d.t === 'g' ? gearChips(d.it, eq ? null : (b.gear || {})[lootSlot(b, d.it)], 0, b) : lootStatChips(b, d);
-  return `<span class="small dim ltso">${eq ? (x.sw && x.sw.old ? 'L’ancienne pièce est au coffre' : '') : ei.sub}</span>${chips}<span class="ltpw">${pw || ''}</span>
+  let scm = ''; if (d.t === 'g' && d.it.set) { const sl = eq ? Object.keys(b.gear || {}).find(k => b.gear[k] === d.it) : lootSlot(b, d.it); if (sl) scm = setCmpHtml(b, d.it, eq ? (x.sw && x.sw.old) : (b.gear || {})[sl], sl); } else if (d.t === 'g' && !eq) { const sl = lootSlot(b, d.it), o = (b.gear || {})[sl]; if (o && o.set) scm = setCmpHtml(b, d.it, o, sl); }
+  return `<span class="small dim ltso">${eq ? (x.sw && x.sw.old ? 'L’ancienne pièce est au coffre' : '') : ei.sub}</span>${chips}${scm}<span class="ltpw">${pw || ''}</span>
     ${eq ? (canBack ? `<div class="lcbt" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lcch back" data-lca="ch:${x.lc}">↩ Remettre au coffre</button>${x.sw.old && !lootLocked({ t:'g', it:x.sw.old }) ? `<button type="button" class="lcrc" data-lca="ro:${x.lc}" title="Recycler l’ancienne pièce en éclats de forge" aria-label="Recycler l’ancienne pièce : +${lootShards({ t:'g', it:x.sw.old })} éclats">♻️ Recycler l’ancienne · +${lootShards({ t:'g', it:x.sw.old })} ✨</button>` : ''}</div>` : '') : `<div class="lcbt${x.how === 'box' ? ' bx' : ''}" role="group" aria-label="Que faire de ${nm} ?"><button type="button" class="lceq" data-lca="eq:${x.lc}" aria-pressed="false"${ei.can ? '' : ' disabled'}${!ei.can ? ` title="${lock ? 'Niveau ' + lootReq(d) + ' requis' : 'Impossible à équiper maintenant'}"` : ''}>Équiper</button>${d.t === 'g' && ei.can && x.how !== 'box' && (b.gear || {})[lootSlot(b, d.it)] && !lootLocked({ t:'g', it:(b.gear || {})[lootSlot(b, d.it)] }) ? `<button type="button" class="lceq lcer" data-lca="er:${x.lc}" title="Équiper cette pièce et recycler l’ancienne en éclats de forge" aria-label="Équiper et recycler l’ancienne pièce : +${lootShards({ t:'g', it:(b.gear || {})[lootSlot(b, d.it)] })} éclats">Équiper + ♻️ l’ancienne · +${lootShards({ t:'g', it:(b.gear || {})[lootSlot(b, d.it)] })} ✨</button>` : ''}${x.how === 'box' ? '' : `<button type="button" class="lcch" data-lca="ch:${x.lc}" aria-pressed="true">${x.how === 'pend' ? '⏳ En attente' : 'Au coffre'}</button>`}${lootLocked(d) ? '' : `<button type="button" class="lcrc" data-lca="rc:${x.lc}" title="Recycler en éclats de forge" aria-label="Recycler ${nm} : +${lootShards(d)} éclats">♻️ Recycler · +${lootShards(d)} ✨</button>`}</div>`}`;
 }
 /* verdict d'une pièce DÉJÀ équipée : face à l'ancienne pièce (⚡ connu si mesuré à l'équipement ; équipement automatique = forcément mieux) */
@@ -341,7 +342,7 @@ function lootStatChips(b, d){
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
 const CHS = { op:new Set(), fo:0, ax:0, q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };
 const CHT = [['all', 'Tous les types'], ['w', '🗡️ Armes'], ['e', '🧬 Évolutions'], ['g', '🛡️ Pièces (toutes)'], ...Object.keys(GTYPES).map(k => ['g:' + k, GTYPES[k][1] + ' ' + GTYPES[k][0]])];
-const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
+const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['set', '🧩 Panoplie (regrouper)'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
 const CHSF = [['', 'Toutes les stats'], ...GST5.map(k => [k, 'a ' + GKEY[k]]), ...GST5.map(k => [k + '!', GKEY[k] + ' en principale'])]; // filtre par stat : présente (a Force) ou principale (Force en principale)
 const chEvo = d => d.t === 'w' && !!SK[d.e.id].evo;
 const lootRN = d => d.t === 'w' ? RAR[d.e.q].n : GRAR[gQ(d.it)].n;
@@ -349,10 +350,11 @@ function chMatch(d){
   if (CHS.q >= 0 && lootQ(d) !== CHS.q) return false;
   const t = CHS.t; if (t === 'w' && !(d.t === 'w' && !chEvo(d))) return false; if (t === 'e' && !chEvo(d)) return false; if (t === 'g' && d.t !== 'g') return false; if (t.startsWith('g:') && !(d.t === 'g' && d.it.s === t.slice(2))) return false;
   if (CHS.lk === 'on' && !lootLocked(d)) return false; if (CHS.lk === 'off' && lootLocked(d)) return false;
+  if (CHS.ps) { if (d.t !== 'g' || !d.it.set) return false; const G = GSETS[d.it.set]; if (CHS.ps !== 'any' && CHS.ps !== d.it.set && CHS.ps !== 'y:' + G.sty) return false; }
   if (CHS.st) { if (d.t !== 'g') return false; const k = CHS.st.replace('!', ''), r = gearRows(d.it).find(x => x.k === k); if (!r || (CHS.st.endsWith('!') && !r.p)) return false; }
   const L = lootLv(d); if (CHS.lo !== '' && L < +CHS.lo) return false; if (CHS.hi !== '' && L > +CHS.hi) return false; return true;
 }
-const chActive = () => CHS.q >= 0 || CHS.t !== 'all' || CHS.lk !== 'all' || CHS.st !== '' || CHS.lo !== '' || CHS.hi !== '';
+const chActive = () => CHS.q >= 0 || CHS.t !== 'all' || CHS.lk !== 'all' || CHS.st !== '' || !!CHS.ps || CHS.lo !== '' || CHS.hi !== '';
 // gain estimé SANS simulation (sert au tri) : écart relatif de valeur de la pièce, ou de DPS de l'arme, avec ce qu'elle remplacerait ; -9 = inutilisable pour l'instant. Le vrai ⚡ (simulé) s'affiche sur les cartes.
 function lootEst(b, d){
   try {
@@ -367,8 +369,9 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   const col = lootCol(d), req = lootReq(d), lock = b.lvl < req, better = mode === 'c' && lootBetter(b, d), g = d.t === 'g', lk = lootLocked(d), evo = chEvo(d), sh = lootShards(d), N = lootN(b);
   const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
   if (withPw && !lock && !evo) { badge = lootVerdict(b, d, lootCheap(b, d)); }
-  let sub, eqb = '';
-  if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
+  let sub, eqb = '', setCh = '', setCmp = '';
+  if (g && d.it.set) { const G = GSETS[d.it.set], sc = GSYC[G.sty], nW = gearOf(b).filter(x => x.set === d.it.set).length; setCh = `<i class="chset" style="--sc:${sc}" title="Panoplie ${esc(G.n)} · style ${GSTYN[G.sty]} : ${nW} pièce${nW > 1 ? 's' : ''} portée${nW > 1 ? 's' : ''} sur 8">🧩 ${esc(G.n.replace(/^(du |de la |de l’|de )/, ''))} <b>${nW}/8</b></i>`; }
+  if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; setCmp = setCmpHtml(b, d.it, cur, k); sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
   else if (evo) { sub = SK[d.e.id].dmg ? 'Évolution d’arme : se place depuis l’arbre de l’arme (🧬 Source & évolutions)' : 'Évolution de sort : sert de source pour évoluer un sort (🧬 Forge)'; }
   else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
@@ -380,21 +383,22 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   const get = mode === 'p' ? `<button type="button" class="go" data-lq="pg:${key}"${N >= LOOTCAP ? ' disabled title="Libère une place"' : ''}>Récupérer</button>` : '';
   if (mode === 'c' && chCompact()) { /* lot 4 : mode liste compacte (une ligne par objet ; le détail se déplie au toucher). Mêmes boutons data-lq que la carte, jamais en double. */
     const can = !!eqb && !/ disabled/.test(eqb), main = (can ? eqb : rc).replace('>Prendre sa place<', '>Échanger<').replace(/^<button /, '<button title="Action rapide" '), rest = can ? lkb + rc : lkb + eqb;
-    return `<details class="ltc ltk${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}" data-k="${key}"${CHS.op.has(d) ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}</span>
-      <span class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="ltk2"><i class="chq" style="--qc:${col}">${esc(lootRN(d))} · niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">requis ${req}</i>` : ''}${lk ? '<i class="chl chlkb">🔒</i>' : ''}${badge}</span></span><span class="ltkm">${main}</span><u class="ltkc" aria-hidden="true">›</u></summary>
-      <div class="ltkb"><span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}<div class="lta">${rest}</div></div></details>`; }
-  return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
+    return `<details class="ltc ltk${g && d.it.set ? ' chsetc' : ''}${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}${g && d.it.set ? ';--sc:' + GSYC[GSETS[d.it.set].sty] : ''}" data-k="${key}"${CHS.op.has(d) ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}</span>
+      <span class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="ltk2"><i class="chq" style="--qc:${col}">${esc(lootRN(d))} · niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">requis ${req}</i>` : ''}${lk ? '<i class="chl chlkb">🔒</i>' : ''}${setCh}${badge}</span></span><span class="ltkm">${main}</span><u class="ltkc" aria-hidden="true">›</u></summary>
+      <div class="ltkb"><span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${setCmp}${pw ? `<span class="ltpw">${pw}</span>` : ''}<div class="lta">${rest}</div></div></details>`; }
+  return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}${g && d.it.set ? ' chsetc' : ''}" style="--rc:${col}${g && d.it.set ? ';--sc:' + GSYC[GSETS[d.it.set].sty] : ''}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
     <div class="ltm">${badge}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}</span>
-    <span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
+    <span class="small dim ltso">${sub}</span>${setCh}${lootStatChips(b, d)}${setCmp}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
     <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
 }
 function lootOpen(b, back, o = {}){
-  if (!o.keep) { Object.assign(CHS, { op:new Set(), q:-1, t:o.type || 'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); }
+  if (!o.keep) { Object.assign(CHS, { op:new Set(), q:-1, t:o.type || 'all', lk:'all', st:'', ps:'', lo:'', hi:'', n:20, cf:null }); }
   lootPump(b);
   const L = lootBin(b), P = b.lp || [], bk = () => back ? back() : closeOv(), N = L.length, full = N >= LOOTCAP, warn = lootWarn(b), nm = esc(b.name);
   const est = new Map(); if (CHS.so === 'pw') for (const d of L) est.set(d, lootEst(b, d));
   const sv = CHS.so.startsWith('st:') ? CHS.so.slice(3) : null, svo = d => d.t === 'g' ? (gearPts(d.it, b)[sv] || 0) : -1; // tri par la valeur d'une stat : les pièces qui ne l'ont pas, puis les armes, à la fin
-  const cmp = sv ? (x, y) => (svo(y) - svo(x)) || (lootRank(y) - lootRank(x)) : { pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
+  const setO = d => d.t === 'g' && d.it.set ? Object.keys(GSETS).indexOf(d.it.set) : 99;
+  const cmp = sv ? (x, y) => (svo(y) - svo(x)) || (lootRank(y) - lootRank(x)) : { set:(x, y) => (setO(x) - setO(y)) || (lootRank(y) - lootRank(x)), pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
   const view = L.map((d, i) => ({ d, i })).filter(x => chMatch(x.d)).sort((x, y) => cmp(x.d, y.d)), act = chActive();
   const nBet = L.filter(d => lootBetter(b, d)).length, nAll = L.filter(d => !lootLocked(d)).length, nFil = view.filter(x => !lootLocked(x.d)).length, nLk = L.filter(lootLocked).length;
   const cnt = [0, 0, 0, 0, 0, 0]; for (const d of L) cnt[Math.min(5, lootQ(d))]++;
@@ -405,6 +409,7 @@ function lootOpen(b, back, o = {}){
   const pend = P.length ? `<div class="box chpend"><h3 style="margin:0 0 4px">⏳ Butin en attente <span class="dim small">${P.length} / ${LOOTQ}</span></h3><p class="small dim" style="margin:0 0 4px">${full ? 'Libère une place (recycle) : le premier entre tout seul. Tu peux aussi le recycler directement.' : 'Une place est libre : il entre dans le coffre.'}</p>${P.map((d, i) => chCard(b, d, i, 'p', false)).join('')}</div>` : '';
   const chips = [-1, 0, 1, 2, 3, 4, 5].map(q => `<button type="button" class="chc${CHS.q === q ? ' on' : ''}" data-chq="${q}" aria-pressed="${CHS.q === q}" style="--qc:${q < 0 ? 'var(--gold)' : GRAR[q].c}">${q < 0 ? 'Toutes' : GRAR[q].n}${q >= 0 ? ` <small>${cnt[q]}</small>` : ''}</button>`).join('');
   const sel = (id, lab, opts, v, wide) => `<label class="chf${wide ? ' chw2' : ''}"><span>${lab}</span><select id="${id}">${opts.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const inChest = [...new Set(L.filter(d => d.t === 'g' && d.it.set).map(d => d.it.set))].sort((x, y) => Object.keys(GSETS).indexOf(x) - Object.keys(GSETS).indexOf(y)), psOpts = [['', 'Toutes les pièces'], ['any', '🧩 Toutes les panoplies'], ...Object.keys(GSTYN).map(y => ['y:' + y, '● Style ' + GSTYN[y]]), ...inChest.map(k => [k, '🧩 ' + GSETS[k].n + ' (' + GSTYN[GSETS[k].sty] + ')'])];
   const page = view.slice(0, CHS.n);
   openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
     <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
@@ -412,7 +417,7 @@ function lootOpen(b, back, o = {}){
       <p class="small dim chnote" id="chnote" hidden>✨ Pour la ⚒️ Forge (remonter, réorienter, rareté +1). Viennent du ♻️ recyclage et des 🧭 expéditions. Gardés à la réincarnation (pas le coffre).</p></div>
     ${pend}
     <details class="box chfb"${CHS.fo || act ? ' open' : ''}><summary><b>🔎 Filtres et tri</b><span class="dim small">${view.length} objet${view.length > 1 ? 's' : ''}${act ? ' · filtres actifs' : ''}</span></summary><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
-      <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
+      <div class="chgrid">${sel('cht', 'Type', CHT, CHS.t)}${sel('chps', 'Panoplie', psOpts, CHS.ps || '')}${sel('chlk', 'Verrou', [['all', 'Tous'], ['on', '🔒 Verrouillés'], ['off', '🔓 Non verrouillés']], CHS.lk)}
         ${sel('chst', 'Stat', CHSF, CHS.st, 1)}${sel('chso', 'Trier par', CHSO, CHS.so, 1)}<label class="chf chlv"><span>Niveau d’objet</span><span class="chlr"><input id="chlo" type="number" inputmode="numeric" min="1" max="999" placeholder="min" value="${CHS.lo}" aria-label="Niveau d’objet minimum"><i aria-hidden="true">à</i><input id="chhi" type="number" inputmode="numeric" min="1" max="999" placeholder="max" value="${CHS.hi}" aria-label="Niveau d’objet maximum"></span></label></div>
       <p class="chlg dim"><i class="gp">principale</i> <i class="g2">secondaire</i> · <span class="up">▲</span>/<span class="dnx">▼</span> : écart avec la pièce équipée</p>
       <div class="chcount"><span><b>${view.length}</b> objet${view.length > 1 ? 's' : ''}${act ? ` sur ${N}` : ''}${nLk ? ` · 🔒 ${nLk}` : ''}</span>${act ? '<button type="button" id="chreset" class="chlink">Effacer les filtres</button>' : ''}</div></details>
@@ -426,7 +431,7 @@ function lootOpen(b, back, o = {}){
   ovc.querySelector('#ltback').addEventListener('click', bk);
   const again = (msg) => { save(); refresh(); const y = ovEl.scrollTop; lootOpen(b, back, { keep:true }); ovEl.scrollTop = y; if (msg) toast(msg); };
   ovc.querySelectorAll('[data-chq]').forEach(bt => bt.addEventListener('click', () => { CHS.q = +bt.dataset.chq; CHS.n = 20; CHS.cf = null; again(); }));
-  for (const [id, k] of [['cht', 't'], ['chst', 'st'], ['chlk', 'lk'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
+  for (const [id, k] of [['cht', 't'], ['chst', 'st'], ['chlk', 'lk'], ['chps', 'ps'], ['chso', 'so'], ['chlo', 'lo'], ['chhi', 'hi']]) { const el = ovc.querySelector('#' + id); if (el) el.addEventListener('change', () => { CHS[k] = el.value; CHS.n = 20; CHS.cf = null; again(); }); }
   const rs = ovc.querySelector('#chreset'); if (rs) rs.addEventListener('click', () => { Object.assign(CHS, { q:-1, t:'all', lk:'all', st:'', lo:'', hi:'', n:20, cf:null }); again(); });
   ovc.querySelectorAll('[data-chv]').forEach(bt => bt.addEventListener('click', () => { st.chv = bt.dataset.chv === 'c' ? 'c' : 'l'; again(); }));
   { const hb = ovc.querySelector('#chhelp'), hn = ovc.querySelector('#chnote'); if (hb && hn) hb.addEventListener('click', () => { hn.hidden = !hn.hidden; hb.setAttribute('aria-expanded', String(!hn.hidden)); }); }
