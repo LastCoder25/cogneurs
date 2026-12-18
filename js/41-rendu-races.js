@@ -675,24 +675,40 @@ function drawFighter(s, now){
   if (s.burn > 0 && now && !s.frozen) { const fl = 0.75 + 0.15*Math.sin(now*0.02 + s.ph) + 0.1*Math.sin(now*0.047); g.save(); g.globalCompositeOperation = 'lighter';
     const gl = g.createRadialGradient(s.x, s.y - 70*k, 10, s.x, s.y - 70*k, 110*k); gl.addColorStop(0, `rgba(255,150,60,${0.32*fl})`); gl.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gl; ell(s.x, s.y - 70*k, 110*k, 110*k); g.fill();
     const gg = g.createRadialGradient(s.x, s.y + 2, 4, s.x, s.y + 2, 70*k); gg.addColorStop(0, `rgba(255,170,70,${0.4*fl})`); gg.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gg; ell(s.x, s.y + 2, 70*k, 16*k); g.fill(); g.restore(); }
-  if (s.frozen) {
-    const w = 40*k, h = 166*k;
-    const x0 = s.x - w, y0 = s.y - h, ig = g.createLinearGradient(x0, y0, x0 + w*2, s.y);
-    ig.addColorStop(0, 'rgba(236,251,255,.62)'); ig.addColorStop(0.5, 'rgba(150,215,250,.42)'); ig.addColorStop(1, 'rgba(70,150,220,.55)');
-    g.globalAlpha = s.alpha; g.fillStyle = ig; g.beginPath(); g.moveTo(x0 + 6, y0 + 14); g.lineTo(x0 + w*0.7, y0); g.lineTo(x0 + w*1.5, y0 + 6); g.lineTo(x0 + w*2, y0 + 24); g.lineTo(x0 + w*2 - 2, s.y + 6); g.lineTo(x0 + 2, s.y + 6); g.closePath(); g.fill();
-    g.strokeStyle = '#ecfbff'; g.lineWidth = 2.2; g.stroke();
-    g.save(); g.clip(); g.globalAlpha = 0.5*s.alpha; g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath();
-    g.moveTo(x0 + w*0.7, y0); g.lineTo(x0 + w*0.9, y0 + h*0.35); g.lineTo(x0 + w*2, y0 + h*0.42); g.moveTo(x0 + w*0.9, y0 + h*0.35); g.lineTo(x0 + w*0.5, y0 + h*0.7); g.lineTo(x0 + 2, y0 + h*0.62); g.moveTo(x0 + w*0.5, y0 + h*0.7); g.lineTo(x0 + w*1.3, s.y + 6); g.stroke();
-    if (now && !reduce) { const u = ((now*0.0006 + s.ph) % 1.6) - 0.3, sx = x0 + u*w*3; const sg = g.createLinearGradient(sx - 20, 0, sx + 20, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.globalAlpha = s.alpha; g.fillStyle = sg; g.beginPath(); g.moveTo(sx - 20, s.y + 10); g.lineTo(sx + 10, y0 - 4); g.lineTo(sx + 30, y0 - 4); g.lineTo(sx, s.y + 10); g.closePath(); g.fill(); }
-    g.restore();
-    g.globalAlpha = 0.85*s.alpha; g.fillStyle = '#dff6ff'; g.strokeStyle = '#ffffff'; g.lineWidth = 1.2;
-    for (const [dx, l] of [[0.25, 9], [0.55, 14], [0.8, 7], [1.15, 12], [1.5, 8], [1.75, 11]]) { const ix = x0 + w*dx; g.beginPath(); g.moveTo(ix - 3, y0 + 2 + (dx > 1 ? 4 : 0)); g.lineTo(ix, y0 + l + (dx > 1 ? 4 : 0)); g.lineTo(ix + 3, y0 + 2 + (dx > 1 ? 4 : 0)); g.closePath(); g.fill(); }
-    g.globalAlpha = 0.35*s.alpha; g.fillStyle = '#e6f7ff'; ell(s.x, s.y + 6, w*1.3, 7); g.fill();
-    g.globalAlpha = 1;
-  }
+  if (s.frozen) iceGlacier(s, k, now);
   if (s.net) netDrape(s, k, true);
   if (s.stun) { for (let i = 0; i < 3; i++) { const a = now*0.006 + i*2.1; star(s.x + Math.cos(a)*22, s.y - 172*k + Math.sin(a)*6, 6); } }
+}
+// ---------- cogneur gelé : un petit glacier (éclats de cristal, socle d'iceberg, givre) ----------
+const ICEB = [[-1.05, 0.95, -0.35, 15], [1.05, 0.88, 0.4, 14], [-0.72, 0.62, -0.2, 12], [0.74, 0.7, 0.25, 13], [-1.3, 0.42, -0.6, 10], [1.32, 0.4, 0.6, 10], [-0.3, 0.38, -0.12, 11], [0.32, 0.3, 0.1, 9], [0, 0.52, 0.02, 12]];
+function iceGlacier(s, k, now){
+  const w = 40*k, h = 166*k, y = s.y + 5, al = s.alpha;
+  g.save(); g.globalAlpha = al;
+  const glow = g.createRadialGradient(s.x, s.y - h*0.45, 8, s.x, s.y - h*0.45, h*0.75); glow.addColorStop(0, 'rgba(190,235,255,.28)'); glow.addColorStop(1, 'rgba(120,200,255,0)');
+  g.fillStyle = glow; ell(s.x, s.y - h*0.45, h*0.75, h*0.75); g.fill();
+  // socle d'iceberg : bloc irrégulier à facettes
+  const sock = [[-1.55, 0], [-1.35, -0.1], [-0.95, -0.06], [-0.6, -0.17], [-0.2, -0.1], [0.25, -0.2], [0.7, -0.09], [1.1, -0.15], [1.4, -0.05], [1.58, 0]];
+  g.beginPath(); g.moveTo(s.x + sock[0][0]*w, y + 4*k); for (const [dx, dy] of sock) g.lineTo(s.x + dx*w, y + dy*h*0.3); g.lineTo(s.x + 1.5*w, y + 8*k); g.lineTo(s.x - 1.5*w, y + 8*k); g.closePath();
+  const sg = g.createLinearGradient(s.x, y - 0.2*h*0.3, s.x, y + 8*k); sg.addColorStop(0, 'rgba(230,248,255,.85)'); sg.addColorStop(1, 'rgba(90,170,230,.8)');
+  g.fillStyle = sg; g.fill(); g.strokeStyle = '#f2fcff'; g.lineWidth = 1.6; g.stroke();
+  // éclats : chaque cristal = deux faces (claire à gauche, sombre à droite) + arête brillante
+  for (const [dx, hf, lean, bwp] of ICEB) {
+    const bx = s.x + dx*w, bw = bwp*k*1.15, tx = bx + lean*w*0.9, ty = y - hf*h, my = y - hf*h*0.55, kx = lean*w*0.28;
+    const front = Math.abs(dx) < 0.5;
+    g.globalAlpha = al*(front ? 0.62 : 0.8);
+    g.beginPath(); g.moveTo(bx - bw, y); g.lineTo(bx - bw - 3*k + kx, my); g.lineTo(tx, ty); g.lineTo(bx, y); g.closePath();
+    const lg = g.createLinearGradient(bx - bw, ty, bx, y); lg.addColorStop(0, 'rgba(245,253,255,.95)'); lg.addColorStop(1, 'rgba(160,220,250,.7)'); g.fillStyle = lg; g.fill();
+    g.beginPath(); g.moveTo(bx, y); g.lineTo(tx, ty); g.lineTo(bx + bw + 3*k + kx, my); g.lineTo(bx + bw, y); g.closePath();
+    const dg = g.createLinearGradient(bx, ty, bx + bw, y); dg.addColorStop(0, 'rgba(150,212,248,.85)'); dg.addColorStop(1, 'rgba(50,125,205,.8)'); g.fillStyle = dg; g.fill();
+    g.beginPath(); g.moveTo(bx - bw, y); g.lineTo(bx - bw - 3*k + kx, my); g.lineTo(tx, ty); g.lineTo(bx + bw + 3*k + kx, my); g.lineTo(bx + bw, y);
+    g.strokeStyle = '#effbff'; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx, y); g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 1; g.stroke();
+  }
+  // givre sur le corps : voile bleuté + paillettes qui scintillent
+  g.globalAlpha = al*0.22; g.fillStyle = '#bfe8ff'; g.beginPath(); g.moveTo(s.x - w*0.7, y); g.lineTo(s.x - w*0.6, s.y - h*0.75); g.lineTo(s.x - w*0.1, s.y - h*0.98); g.lineTo(s.x + w*0.55, s.y - h*0.8); g.lineTo(s.x + w*0.7, y); g.closePath(); g.fill();
+  if (now && !reduce) for (let i = 0; i < 7; i++) { const t = (now*0.0013 + s.ph + i*0.37) % 1, a = Math.sin(t*Math.PI); if (a < 0.2) continue; const px = s.x + Math.sin(i*2.7 + s.ph)*w*1.15, py = s.y - h*(0.08 + 0.85*((i*0.41 + s.ph) % 1));
+    g.globalAlpha = al*a; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px - 5*k, py); g.lineTo(px, py - 1.2*k); g.lineTo(px + 5*k, py); g.lineTo(px, py + 1.2*k); g.closePath(); g.fill(); g.beginPath(); g.moveTo(px, py - 5*k); g.lineTo(px + 1.2*k, py); g.lineTo(px, py + 5*k); g.lineTo(px - 1.2*k, py); g.closePath(); g.fill(); }
+  g.restore();
 }
 // ---------- le cogneur vu de face (loge) : sans arme, poings sur les hanches ----------
 function cap(x1, y1, x2, y2, w, fill){
