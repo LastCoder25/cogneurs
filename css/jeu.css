@@ -2453,3 +2453,8 @@ button.mptile .chev{margin-left:auto}
 .mps .mpact:hover:not([disabled]){border-color:#f2b33d;transform:translateY(-2px)}.mps .mpact[disabled]{opacity:.45;cursor:not-allowed}
 .mps .mpai{font-size:28px;line-height:1}.mps .mpact b{font-size:14px}.mps .mpact small{font-size:11px;color:var(--dim);line-height:1.2}
 .mps .mdtog{width:100%;margin-top:2px}.mps .mpnote{margin:6px 0}
+
+/* 18/12 : encarts séparés du butin (Statistiques, Panoplie, Différentiel, Total) */
+.lpn{display:block;margin:8px 0;padding:6px 9px 8px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 10%,rgba(0,0,0,.25)),rgba(0,0,0,.22))}
+.lph{margin:0 0 6px;display:flex;align-items:center;gap:6px;font:900 11.5px/1.2 Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--pc);padding-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--pc) 35%,transparent)}.lph i{font-style:normal;font-size:14px}
+.scmp .lpn{margin:0}.lpn .gdl{border-top:0;margin-top:0;padding-top:0}.lpn .scl{margin-top:5px}.lpn .scl:first-of-type{margin-top:0}
