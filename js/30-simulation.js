@@ -257,7 +257,7 @@ function simulate(A, B){
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
-    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0 && !(MANU && MANU.side === a.i)) { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
+    if (a.ul && a.uc >= UCH.full && d.hp > 0 && a.hp > 0 && !(MANU && (MANU.both || MANU.side === a.i))) { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) {
       a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw);
       push({ k:'potion', a:a.i, heal:v }); // boire ne coûte plus le tour
@@ -265,7 +265,7 @@ function simulate(A, B){
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     let mc = null; // duel manuel : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix)
-    if (MANU && MANU.side === a.i) {
+    if (MANU && (MANU.both || MANU.side === a.i)) {
       const c = MANU.ch[MANU.pos];
       if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
       MANU.pos++; mc = c;

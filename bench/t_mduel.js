@@ -1,0 +1,22 @@
+// Test de bout en bout de l'expédition à deux : deux contextes de navigateur, un faux serveur Realtime (protocole Phoenix 1.0.0) en local. Aucun accès au vrai réseau.
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(); const errs = []; const subs = new Map(); // topic -> Set(ws)
+ const broker = ws => { ws.onMessage(raw => { let m; try { m = JSON.parse(raw); } catch (_) { return; }
+   if (m.event === 'phx_join') { (subs.get(m.topic) || subs.set(m.topic, new Set()).get(m.topic)).add(ws); ws.send(JSON.stringify({ topic:m.topic, event:'phx_reply', payload:{ status:'ok', response:{} }, ref:m.ref })); }
+   else if (m.event === 'broadcast') { for (const o of subs.get(m.topic) || []) if (o !== ws) o.send(JSON.stringify({ topic:m.topic, event:'broadcast', payload:m.payload })); }
+   else if (m.event === 'heartbeat') ws.send(JSON.stringify({ topic:'phoenix', event:'phx_reply', payload:{ status:'ok' }, ref:m.ref })); }); };
+ const mk = async (uid, pseudo, seed) => { const cx = await br.newContext({ viewport:{ width:+(process.env.VW||390), height:760 } }); await cx.routeWebSocket(/realtime/, broker);
+  await cx.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await cx.addInitScript(([u]) => localStorage.setItem('cogneurs-sb', JSON.stringify({ at:'x', rt:'y', exp:4e9, uid:u })), [uid]);
+  const pg = await cx.newPage(); pg.on('pageerror', e => errs.push(pseudo + ': ' + e)); await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:'/home/user/cogneurs/bench/lib.js' });
+  await pg.evaluate(([p, s]) => { Math.random = seeded(hash(s)); window.__DEVP = 1; LIVEV.s = 14; const b = __B.player(30, 'hasard'); b.name = p + 'X'; b.rivals = [0, 1, 2].map(() => makeRival(30, 'humain')); st.roster.push(b); const b2 = __B.player(20, 'hasard'); b2.name = p + 'Y'; b2.rivals = b.rivals; st.roster.push(b2); st.online = { pseudo:p }; apSkipAll = true; try { closeOv(); } catch (_) {} busy = false; liveStart(); }, [pseudo, seed]);
+  await pg.waitForFunction(() => LIVE.up, null, { timeout:10000 }); return pg; };
+ const A = await mk('aaaaaaaa-0000-0000-0000-000000000001', 'Alice', 's1'), B = await mk('bbbbbbbb-0000-0000-0000-000000000002', 'Bob', 's2');
+ await A.evaluate(() => { st.man = true; }); await A.evaluate(() => liveInvite({ p:'Bob', u:'bbbbbbbb-0000-0000-0000-000000000002', T:[] }, 'solo', () => {}));
+ const pk = async pg => { try { await pg.waitForSelector('.lpc', { timeout:3000 }); await pg.click('.lpc:not(.on)').catch(() => {}); await pg.click('.lpc.on').catch(() => {}); } catch (_) {} };
+ await pk(A); await B.waitForSelector('#lva', { timeout:10000 }); await B.click('#lva'); await pk(B);
+ const ck = {A:0,B:0}; const t0 = Date.now(); let shot = 0;
+ while (Date.now() - t0 < 200000) { for (const [pg, nm] of [[A, 'A'], [B, 'B']]) { const t = await pg.$$('#mdp .mdt:not(.off)'); if (t.length) { ck[nm]++; if (shot < 2 && ck[nm] > 2) { shot++; await pg.screenshot({ path:process.argv[2] + '/md_' + nm + shot + '.png' }); } await t[Math.floor(Math.random()*t.length)].click().catch(() => {}); } }
+  const ra = await A.evaluate(() => { const e = document.querySelector('#ovt.res'); return e ? e.textContent : ''; }), rb = await B.evaluate(() => { const e = document.querySelector('#ovt.res'); return e ? e.textContent : ''; });
+  if (ra && rb) { console.log('résultats', ra, '|', rb, ck); break; } await A.waitForTimeout(250); }
+ console.log('erreurs', errs.slice(0, 5), Math.round((Date.now() - t0)/1000)); await br.close(); })();

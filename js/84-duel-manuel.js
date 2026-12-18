@@ -24,7 +24,12 @@ function manAskTgt(need, turn){
     const f = el.querySelector('.mdc'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
   });
 }
-function manAsk(need, turn){
+/* délai de réflexion (combat en direct : l'ami attend) : passé 45 s, action automatique (attaque / cible automatique) ; le décompte s'affiche sous 15 s */
+function manAsk(need, turn, secs){
+  const p = manAsk0(need, turn); if (!secs) return p;
+  return new Promise(res => { let left = secs; const iv = setInterval(() => { left--; const h = document.querySelector('#mdp .mdh b'); if (h && left <= 15 && left > 0) { h.dataset.b = h.dataset.b || h.textContent; h.textContent = h.dataset.b + ' · ⏱ ' + left + ' s'; } if (left <= 0) { clearInterval(iv); document.getElementById('mdp')?.remove(); res(need.tgt ? 't' + need.d : 'atk'); } }, 1000); p.then(c => { clearInterval(iv); res(c); }); });
+}
+function manAsk0(need, turn){
   if (need.tgt) return manAskTgt(need, turn);
   return new Promise(res => {
     const el = manPanel(need, turn);
@@ -84,15 +89,43 @@ function duelsHtml(){ // encart « Duels » à part : bot (Boulon) et amis, sans
 
 /* ---------- 17/12 : combat MANUEL en plus de l'auto (Traversée solo, expéditions) ---------- */
 /* pilote : rejoue le moteur (graine fixe) avec les choix déjà faits ; fight / meleeFight l'appellent à chaque événement « need » */
-function manDrv(sim, sd, mk, lab){
-  const ch = [], run = () => { const o = Math.random; Math.random = seeded(sd); MANU = mk(ch.slice()); try { return sim(); } finally { Math.random = o; MANU = null; } };
-  return { ch, evs:run(), next: async e => { const c = await manAsk(e, lab(e)); document.getElementById('mdp')?.remove(); if (c == null) return null; if (c === '<') ch.pop(); else ch.push(c); return run(); } };
+function manDrv(sim, sd, mk, lab, rem){
+  const ch = rem && rem.ch0 ? rem.ch0.slice() : [], run = () => { const o = Math.random; Math.random = seeded(sd); MANU = mk(ch.slice()); try { return sim(); } finally { Math.random = o; MANU = null; } };
+  const d = { ch, lw:null, evs:null, next: async e => {
+    let c;
+    if (rem && !rem.mine(e)) { c = await manWaitRemote(rem, ch, e); if (c == null) { d.lw = rem.them; return null; } } /* l'ami s'est retiré ou n'a pas joué à temps : défaite de son côté */
+    else { c = await manAsk(e, lab(e), rem ? 45 : 0); document.getElementById('mdp')?.remove(); if (rem) rem.send(ch.length, c); if (c == null) { d.lw = rem ? rem.me : null; return null; } }
+    if (c === '<') ch.pop(); else ch.push(c);
+    if (rem && rem.save) rem.save(ch);
+    return run(); } };
+  d.evs = run(); return d;
 }
+/* ---------- 18/12 : combat MANUEL EN DIRECT avec un ami : chaque joueur choisit pour SON cogneur, les deux jeux rejouent le même moteur (même graine) avec la même liste de choix ---------- */
+/* chaque choix est envoyé { id, f (clé du combat), i (rang dans la liste), c } ; i = longueur de la liste AVANT le choix (un « < » retire le dernier) ; file ordonnée, les messages périmés (i ≠ longueur) sont ignorés */
+const MCH = { q:{} };
+function manRecv(m){
+  if (!m || typeof m.id !== 'string' || m.id.length > 60 || typeof m.f !== 'string' || m.f.length > 60 || !Number.isInteger(m.i) || m.i < 0 || m.i > 3000) return;
+  const c = m.c === null ? null : typeof m.c === 'string' && /^[\w:.<-]{1,40}$/.test(m.c) ? m.c : undefined; if (c === undefined) return;
+  const k = m.id + '|' + m.f, Q = MCH.q[k] || (MCH.q[k] = { a:[], w:null }); if (Q.a.length < 400) Q.a.push({ i:m.i, c }); if (Q.w) { const w = Q.w; Q.w = null; w(); }
+}
+async function manWaitRemote(rem, ch, e){
+  const k = rem.id + '|' + rem.f, Q = MCH.q[k] || (MCH.q[k] = { a:[], w:null }), t0 = Date.now();
+  document.getElementById('mdp')?.remove();
+  const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp mdwait'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<div class="mdh"><b>⏳ ${esc(rem.pn)} choisit son action…</b></div>`; document.body.appendChild(el);
+  try { for (;;) {
+    while (Q.a.length) { const m = Q.a.shift(); if (m.i !== ch.length) continue; let c = m.c; if (c != null && c !== '<' && e.tiles && !e.tiles.some(t => t.id === c && t.ok)) c = 'atk'; return c; }
+    const left = 90000 - (Date.now() - t0); if (left <= 0) return null;
+    await new Promise(res => { const tm = setTimeout(() => { Q.w = null; res(); }, Math.min(left, 1000)); Q.w = () => { clearTimeout(tm); res(); }; });
+  } } finally { el.remove(); }
+}
+/* o : { id, f, me (indice du côté local), pn (pseudo de l'ami), mine(e), other (uid), ch0 } */
+function manRem(o){ return { id:o.id, f:o.f, pn:o.pn, me:o.me, them:1 - o.me, mine:o.mine, ch0:o.ch0, save:o.save, send:(i, c) => { try { liveTell(o.other, 'mch', { id:o.id, f:o.f, i, c }); } catch (_) {} } }; }
 const manOn = () => !!st.man;
 /* duel (Traversée solo) */
-const manDrvDuel = (A, B, sd) => manDrv(() => simulate(A, B), sd || (1 + Math.floor(Math.random()*2000000000)), ch => ({ side:0, ch, pos:0, need:null }), e => 'À toi de jouer !');
+const manDrvDuel = (A, B, sd, rem) => manDrv(() => simulate(A, B), sd || (1 + Math.floor(Math.random()*2000000000)), ch => rem ? ({ both:1, ch, pos:0, need:null }) : ({ side:0, ch, pos:0, need:null }), e => 'À toi de jouer !', rem);
 /* mêlée (expéditions) : who = noms des cogneurs pilotés (équipe 0) */
-const manDrvMelee = (TS, foes, sd, who) => manDrv(() => simulateMelee(TS, foes), sd, ch => ({ who:new Set(who), ch, pos:0, need:null }), e => { const n = TS[e.a] && TS[e.a].name; return n ? n + ' · à toi !' : 'À toi !'; });
+const manDrvMelee = (TS, foes, sd, who, rem) => manDrv(() => simulateMelee(TS, foes), sd, ch => ({ who:new Set(who), ch, pos:0, need:null }), e => { const n = TS[e.a] && TS[e.a].name; return n ? n + ' · à toi !' : 'À toi !'; }, rem);
 /* interrupteur Auto / Manuel (encarts Traversée et Expédition) */
 const manToggleHtml = () => `<button type="button" class="mdtog${st.man ? ' on' : ''}" data-mantog="1" aria-pressed="${st.man ? 'true' : 'false'}"><span aria-hidden="true">${st.man ? '🎮' : '🤖'}</span> Combats : <b>${st.man ? 'manuel' : 'auto'}</b><small>${st.man ? 'tu choisis chaque action' : 'touche pour jouer toi-même'}</small></button>`;
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-mantog]'); if (!t || busy) return; st.man = !st.man; save(); document.querySelectorAll('[data-mantog]').forEach(x => { x.outerHTML = manToggleHtml(); }); });

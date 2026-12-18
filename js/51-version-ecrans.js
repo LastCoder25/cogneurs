@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.665', b:'18/12 16:28' };
+const APP_VER = { v:'v1.666', b:'18/12 16:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -450,7 +450,7 @@ async function fight(A, B, tok, auto, drv){
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
-      if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { evs = evs.slice(0, j).concat([{ k:'end', win:1, hp:[0, e.hp ? e.hp[1] : 1], php:e.php, uc:e.uc }]); j--; continue; } evs = n; j--; continue; }
+      if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { const lw = drv.lw === 1 ? 1 : 0, h0 = e.hp ? e.hp : [1, 1]; evs = evs.slice(0, j).concat([{ k:'end', win:1 - lw, hp:lw === 0 ? [0, h0[1]] : [h0[0], 0], php:e.php, uc:e.uc }]); j--; continue; } evs = n; j--; continue; }
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
@@ -1185,7 +1185,7 @@ function rulesHtml(){
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
-      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; pas en duo en direct) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
+      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
@@ -1228,7 +1228,7 @@ function rulesHtml(){
     ${sec('🌐', 'En ligne', `<ul class="rul2">
       <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable, modifiable depuis 🌐). Il te place au classement et permet de te défier : amical, ni XP ni jeton.</li>
       <li>👥 Ajoute des <b>amis</b> pour les duels et les modes à deux en direct.</li>
-      <li>🤝 <b>Multijoueur</b> (écran Donjons) : choisis ton partenaire (ami ou 🤖 Boulon), puis une activité : expédition, Traversée ou duel. 🎮 Manuel seulement contre Boulon ; avec un ami, combats auto.</li>
+      <li>🤝 <b>Multijoueur</b> (écran Donjons) : choisis ton partenaire (ami ou 🤖 Boulon), puis une activité : expédition, Traversée ou duel. 🎮 Manuel possible aussi avec un ami (vous jouez chacun votre cogneur).</li>
       <li>📡 <b>Inviter</b> : un seul invite (depuis la fiche de l’ami ou le salon). L’autre garde le jeu ouvert : un bandeau doré <b>« X t’invite »</b> apparaît en haut, il touche <b>Accepter</b>. Vous avez la même version du jeu, chacun a un jeton.</li>
       <li>⚠️ « Connexion en direct indisponible » : vérifie le pseudo, ton réseau (Wi-Fi/4G, pas de VPN) et que l’ami a le jeu ouvert. 🤖 Boulon joue quand même avec toi.</li>
       </ul>`)}
