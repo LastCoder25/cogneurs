@@ -202,7 +202,7 @@ const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'pl
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
 const SQS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', 'temps', 'cri', 'bond', 'chaparde', 'rafale', ...Object.keys(WT)]); /* les techniques d'arme ont aussi une rareté par exemplaire */
-const QSPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'meteore', bomb:'bombe', tornado:'tornade' }; /* événement de sort → id (rareté d'animation) */
+const QSPK = { fire:'feu', ice:'givre', bolt:'eclair', toxic:'poison', meteor:'meteore', bomb:'bombe', tornado:'tornade', shadow:'ombre', timestop:'temps', shout:'cri', smash:'bond' }; /* événement de sort → id (rareté d'animation) */
 const sqOf = (b, id) => { const q = b && b.sq && b.sq[id]; return q != null ? q : rarOf(id); };
 /* Rareté du sort D'ORIGINE d'une évolution (conservée en mémoire quand le sort évolue : b.ssrc[sortOrigine]) : une évolution ne peut pas dépasser cette rareté. Absent (anciennes sauvegardes) = rareté actuelle de l'évolution. */
 const srcQ = (b, id) => { const e = SK[id] && SK[id].evo; return b && b.ssrc && e && b.ssrc[e] != null ? b.ssrc[e] : sqOf(b, id); };

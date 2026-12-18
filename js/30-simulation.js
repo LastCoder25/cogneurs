@@ -131,7 +131,7 @@ function simulate(A, B){
   let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
   const push = e => {
     if (ULX && e.k !== 'ult') e.ux = ULX;
-    if (e.q == null && QSPK[e.k] && F[e.a]) { const q = sqOf(F[e.a].f, QSPK[e.k]); if (q > 0) e.q = q; } /* 18/12 : rareté du sort, l'animation s'intensifie avec */
+    if (e.q == null && !e.ux && QSPK[e.k] && F[e.a]) { const q = sqOf(F[e.a].f, QSPK[e.k]); if (q > 0) e.q = q; } /* 18/12 : rareté du sort, l'animation s'intensifie avec */
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
