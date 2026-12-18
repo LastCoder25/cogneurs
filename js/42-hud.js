@@ -212,6 +212,7 @@ function render(now){
       ctx.fillStyle = '#d6453a'; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, -5); ctx.lineTo(-19, -1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, 5); ctx.lineTo(-19, 1); ctx.closePath(); ctx.fill(); ctx.restore();
     } else if (p.kind === 'star') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.04); shuriken(12); ctx.restore(); }
     else if (p.kind === 'boom') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.03*p.dir); boomerang(); ctx.restore(); }
+    else if (p.kind === 'wdrop') { ctx.save(); ctx.globalAlpha = (p.a ?? 1); ctx.translate(p.x, p.y); ctx.rotate(p.r || 0); ctx.scale(p.dir || 1, 1); ctx.translate(0, -26); const g0 = g; g = ctx; drawWeapon(p.w, c => c); g = g0; ctx.restore(); }
     else if (p.kind === 'wpn') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.028*p.dir); ctx.translate(0, -30); const g0 = g; g = ctx; drawWeapon(p.w, c => c); g = g0; ctx.restore(); }
     else if (p.kind === 'bomb') {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);

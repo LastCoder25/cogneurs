@@ -600,7 +600,7 @@ function drawFighter(s, now){
   if (RC) RC.torso(L, col); else {
   const P2 = new Path2D();
   if (L.fem) { P2.moveTo(-18,-42); P2.bezierCurveTo(-12,-54,-24,-80,-20,-98); P2.quadraticCurveTo(0,-106,19,-98); P2.bezierCurveTo(31,-91,31,-76,22,-70); P2.bezierCurveTo(14,-63,12,-52,18,-42); P2.quadraticCurveTo(0,-37,-18,-42); P2.closePath(); }
-  else { P2.moveTo(-15,-42); P2.bezierCurveTo(-17,-62,-23,-88,-17,-101); P2.quadraticCurveTo(5,-114,30,-101); if (D.belly) P2.bezierCurveTo(44,-90,50,-58,19,-42); else P2.bezierCurveTo(42,-88,33,-62,19,-42); P2.quadraticCurveTo(0,-36,-15,-42); P2.closePath(); }
+  else { P2.moveTo(-14,-42); P2.bezierCurveTo(-16,-62,-23,-88,-18,-101); P2.quadraticCurveTo(5,-114,31,-101); if (D.belly) P2.bezierCurveTo(40,-92,38,-62,19,-42); else P2.bezierCurveTo(40,-90,28,-64,16,-42); P2.quadraticCurveTo(0,-36,-15,-42); P2.closePath(); }
   g.fillStyle = skin; g.fill(P2);
   g.save(); g.clip(P2);
   if (L.fem) {
@@ -1000,8 +1000,8 @@ function drawFront(s, now){
   }
   // torse
   g.save(); g.translate(0, br*0.8);
-  const sw = fem ? 22 : 28, ww = fem ? 16 : D.belly ? 24 : 19, P2 = new Path2D();
-  P2.moveTo(-ww,-42); P2.bezierCurveTo(-ww - (D.belly ? 9 : 2),-60,-sw - 2,-84,-sw,-97); P2.quadraticCurveTo(0,-106,sw,-97); P2.bezierCurveTo(sw + 2,-84,ww + (D.belly ? 9 : 2),-60,ww,-42); P2.quadraticCurveTo(0,-38,-ww,-42); P2.closePath();
+  const sw = fem ? 22 : 28, ww = fem ? 16 : D.belly ? 20 : 16, P2 = new Path2D();
+  P2.moveTo(-ww,-42); P2.bezierCurveTo(-ww - (D.belly ? 4 : 2),-60,-sw - 2,-84,-sw,-97); P2.quadraticCurveTo(0,-106,sw,-97); P2.bezierCurveTo(sw + 2,-84,ww + (D.belly ? 4 : 2),-60,ww,-42); P2.quadraticCurveTo(0,-38,-ww,-42); P2.closePath();
   // cou
   g.fillStyle = skin; rr(-7.5,-114,15,20,5); g.fill(); g.stroke();
   g.fillStyle = skin; g.fill(P2);
@@ -1135,7 +1135,7 @@ function stateFor(f, i){
     weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, nick:petNick(f, uid) || petNick(f, id), side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }
-function setFighters(A, B){
+function setFighters(A, B){ for (let i = PROJ.length - 1; i >= 0; i--) if (PROJ[i].kind === 'wdrop') PROJ.splice(i, 1);
   if (typeof meleeOn !== 'undefined' && meleeOn) return; /* 17/12 : un idle() tardif ne doit jamais effacer la mêlée en cours (animation coupée, victoire sans mort) */
   crowd = null;
   if (arguments.length === 1 && A && st.roster.includes(A)) { waitF = A; const sg = waitF ? [waitF.name, waitF.sk.join(','), JSON.stringify(waitF.lv || {}), waitF.lvl, Math.round(LW), Math.round(LH)].join('|') : '', ch = sg !== waitSig; waitSig = sg; if (!arenaFresh) { arenaFresh = true; rollArena(); } else if (ch) buildWait(); }

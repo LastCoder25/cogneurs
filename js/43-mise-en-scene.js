@@ -721,6 +721,16 @@ async function play(e){
       const x1 = Ls.x; await anim(720, u => { const w = Math.sin(u*Math.PI*3.2); Ls.lean = w*0.42*(0.6 + u*0.5); Ls.sq = 0.05*Math.abs(Math.sin(u*Math.PI*6)) + u*0.05; Ls.x = x1 + w*7 - Ls.dir*u*10; Ls.arm = 0.9 + w*0.6; Ls.armB = 1.2 - w*0.6; Ls.jump = 0; });
       Ls.lean = 0; Ls.sq = 0; }
     Ls.arm = -1.5; Ls.armB = -1.1; Ls.lean = 0;
+    { // 18/12 : il lâche son arme (ou ses deux armes) : elle vole derrière lui, tournoie, rebondit au sol et y reste
+      const hd = handOf(Ls), okW = w => !!w && !/^(poingam|v_w_poing)/.test(w), drops = [Ls.weapon, Ls.weapon2].filter(okW).slice(0, 2); if (okW(Ls.weapon)) Ls.weapon = null; if (okW(Ls.weapon2)) Ls.weapon2 = null;
+      drops.forEach(async (w, i) => {
+        const p = { kind:'wdrop', w, x:hd.x + Ls.dir*20*Ls.k, y:hd.y - 6 - i*10, dir:Ls.dir, r:0, a:1 }; PROJ.push(p);
+        const gx = kx0 - Ls.dir*(120 + i*46), gy = Ls.y + 6 - i*3, up = (110 + i*30)*kd;
+        const ax = tween(p, { x:gx }, 640*kd, 'io'), ar = tween(p, { r:Ls.dir*(5.3 + i*0.9) }, 640*kd), ay = tween(p, { y:gy - up }, 300*kd, 'out').then(() => tween(p, { y:gy }, 340*kd, 'in'));
+        await Promise.all([ax, ar, ay]); sfx('hit'); burst(p.x, Ls.y, 8, 'dust', 3, 5, { max:500, g:0.1 });
+        await tween(p, { y:gy - 20*kd }, 110*kd, 'out'); await tween(p, { y:gy, r:Ls.dir*(1.45 + i*0.35) }, 130*kd, 'in'); burst(p.x, Ls.y, 5, 'spark', 2, 3, { max:400 });
+      });
+    }
     await anim(560*kd, u => { Ls.down = 1.62*EASE.in(u); Ls.x = kx0 - Ls.dir*26*Math.sin(Math.PI*Math.min(1, u*1.25)) + Ls.dir*64*EASE.io(u); Ls.jump = Math.sin(Math.PI*Math.min(1, u*1.6))*38*(1 - u*0.6); });
     Ls.jump = 0; Ls.down = 1.62; sfx('hit');
     burst(Ls.x - Ls.dir*50, Ls.y, 30, 'dust', 5, 10, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); ring(Ls.x - Ls.dir*40, GY + 4, 120, '#ffe2b0', 6, 420); shake(0.65);

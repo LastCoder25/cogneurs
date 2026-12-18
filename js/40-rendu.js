@@ -729,7 +729,7 @@ const ART = {};
 function piece(slot, v, draw){ const a = ART[slot + ':' + v]; if (a && a.img && a.img.complete && a.img.naturalWidth) g.drawImage(a.img, a.x, a.y, a.w, a.h); else draw(); }
 function dnaFor(name, fem){
   const r = seeded(hash('adn:' + (name || '').toLowerCase()) % 2147483646 + 1), n = k => Math.floor(r()*k);
-  return { head:n(5), nose:n(6), ear:n(3), eye:n(5), brow:n(4), mouth:n(4), bt:n(4), top:n(fem ? 3 : 4), belly:!fem && r() < 0.25, acc:r() < 0.55 ? 1 + n(5) : 0, wr:r() < 0.4, frk:r() < 0.2 };
+  return { head:n(5), nose:n(6), ear:n(3), eye:n(5), brow:n(4), mouth:n(4), bt:n(4), top:n(fem ? 3 : 4), belly:!fem && r() < 0.08, acc:r() < 0.55 ? 1 + n(5) : 0, wr:r() < 0.4, frk:r() < 0.2 };
 }
 const dnaOf = f => f.look.d || (f.look.d = dnaFor(f.name, f.look.fem));
 // crâne rx, ry ; mâchoire x, y, rx, ry — standard, carrée, longue, grosse mâchoire, ronde
