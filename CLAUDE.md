@@ -694,3 +694,4 @@ Tout écran de jeu : textes minimaux, informations secondaires en pastilles/icô
 - Mesure (18/12, v1.685) : 3v3 tank+soigneur+mêlée avec Soin d'urgence/Ferveur, optimisateur N=12 : 67/67/67 % (niv. 15/40/75), 0 erreur : aucun recalage.
 - Fait (v1.686) : Règles remises d'accord avec le jeu : lignes périmées retirées (voile « Calcul de la puissance », ⭐ Conseillé sur les récompenses) → ligne 🧥 Butin « ▲ Mieux / ▼ Moins bien » ; tableau d'XP « +3 et plus » = « moins si la victoire est quasi acquise ». t_xbot 2×10/10, 0 erreur.
 - Vérifié (18/12, v1.686) : Glossaire « 1623 vs 1642 » = 1 623 cartes + 19 panoplies (aucun doublon, cxUniverse unique) : cohérent, aucun changement.
+- Fait (v1.687) : Règles capturées 326/360/390 (bench/shot_rules.js, 0 débordement) ; intro « adversaires rangés par niveau, avec leur XP » (ne dit plus « du plus facile au plus risqué »). t_xbot 2×10/10.

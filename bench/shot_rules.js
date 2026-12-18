@@ -1,8 +1,4 @@
 const { chromium } = require('playwright');
-(async () => { const br = await chromium.launch(); const errs = [];
- for (const w of [326, 390]) { const pg = await br.newPage({ viewport:{ width:w, height:760 }, deviceScaleFactor:1 }); pg.on('pageerror', e => errs.push(String(e)));
-  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
-  await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { const d = document.createElement('div'); d.id = 'rtest'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;background:#1b120d;padding:10px'; d.innerHTML = rulesHtml(); document.body.appendChild(d); const s = [...d.querySelectorAll('details.rsec')].find(x => /Cartes et raret/.test(x.textContent)); s.open = true; const li = [...s.querySelectorAll('li')].find(x => /Chaque tour, une branche/.test(x.textContent)); li.scrollIntoView({ block:'center' }); li.style.outline = '2px dashed #f2b33d'; });
-  await pg.waitForTimeout(300); await pg.screenshot({ path:`/tmp/rules${w}.png` }); }
- console.log(errs); await br.close(); })();
+(async()=>{const br=await chromium.launch();for(const w of [326,360,390]){const pg=await br.newPage({viewport:{width:w,height:780}});const er=[];pg.on('pageerror',e=>er.push(String(e).slice(0,100)));await pg.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());await pg.goto('file://'+__dirname+'/../index.html');await pg.waitForTimeout(1500);await pg.addScriptTag({path:__dirname+'/lib.js'});
+await pg.evaluate(async()=>{const b=__B.player(20,'hasard');b.name='Brakka';b.fights=0;st.roster.push(b);b.rivals=rivalsFor(b);b.rvv=RIV_VER;cur=0;ovEl.hidden=true;try{closeOv()}catch(_){};refresh();for(let i=0;i<120&&busy;i++)await new Promise(r=>setTimeout(r,500));try{closeOv()}catch(_){};openProg('regles');await new Promise(r=>setTimeout(r,500));document.querySelectorAll('details.rsec').forEach((d,i)=>{if(i==2)d.open=true});});
+await pg.waitForTimeout(500);await pg.screenshot({path:'/tmp/rules_'+w+'.png'});const ov=await pg.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);console.log(w,ov,er);await pg.close();}await br.close();})();
