@@ -87,7 +87,7 @@ const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:
 const GFAM3 = ['rem', 'bru', 'fuy'];
 // Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
 const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
-// 15 panoplies : 3 styles par palier de niveau (20, 40, 60, 80, 90). Chaque panoplie donne, à 2, 3 et 4 pièces, des pourcentages de statistiques
+// 19 panoplies : 3 à 4 styles par palier de niveau (20, 40, 60, 80, 90). Chaque panoplie donne, à 2, 3 et 4 pièces, des pourcentages de statistiques
 // et des effets de combat (w dégâts des armes, wc critique des armes, wt cadence des armes, s puissance des sorts, sd dégâts sur la durée, p familiers, dodge esquive, parry parade).
 // Brute = dégâts, Défense = PV / parade / esquive, Arcane = sorts et familiers.
 const GSTY = {
@@ -99,10 +99,10 @@ const GSTYN = { bru:'Brute', rem:'Défense', omb:'Agilité', arc:'Arcane' };
 const GEQB = [[1, 4, 60], [10, 4.5, 62], [20, 4.9, 65], [30, 5.7, 69], [40, 6.3, 73], [60, 23.7, 133], [90, 68.6, 284], [120, 100, 420]]; // stat de base typique d'un cogneur au niveau L : [niveau, force/agilité/vitesse/magie, PV] (mesuré sur les rivaux)
 const gearBaseAt = (L, k) => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQB.length - 1 && GEQB[i][0] < L) i++; const a = GEQB[i - 1], c = GEQB[i], j = k === 'hp' ? 2 : 1; return a[j] + (c[j] - a[j])*(L - a[0])/(c[0] - a[0]); };
 const GSETS = {};
-[[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc']]],
- [40, [['ber', 'du Berserker', 'bru'], ['bas', 'du Bastion', 'rem'], ['ora', 'de l’Oracle', 'arc']]],
- [60, [['bou', 'du Bourreau', 'bru'], ['omb', 'de l’Ombre', 'omb'], ['sor', 'du Sorcier', 'arc']]],
- [80, [['con', 'du Conquérant', 'bru'], ['col', 'du Colosse', 'rem'], ['arh', 'de l’Archimage', 'arc']]],
+[[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc'], ['fur', 'du Furtif', 'omb']]],
+ [40, [['ber', 'du Berserker', 'bru'], ['bas', 'du Bastion', 'rem'], ['ora', 'de l’Oracle', 'arc'], ['rod', 'du Rôdeur', 'omb']]],
+ [60, [['bou', 'du Bourreau', 'bru'], ['omb', 'de l’Ombre', 'omb'], ['sor', 'du Sorcier', 'arc'], ['sen', 'de la Sentinelle', 'rem']]],
+ [80, [['con', 'du Conquérant', 'bru'], ['col', 'du Colosse', 'rem'], ['arh', 'de l’Archimage', 'arc'], ['spe', 'du Spectre', 'omb']]],
  [90, [['tit', 'du Titan', 'bru'], ['imm', 'de l’Immortel', 'rem'], ['cos', 'du Cosmos', 'arc']]]].forEach(([lv, L], ti) => L.forEach(([k, n, y]) => {
   const m = 1 + 0.12*ti, ST = ['hp', 'str', 'agi', 'spd', 'mag'];
   GSETS[k] = { n, f:GSTY[y].f, lv, sty:y, b:GSTY[y].b.map(o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, ST.includes(q) ? Math.max(1, Math.round(v*0.65*m*1.25*gearBaseAt(lv, q))) : Math.round(v*100*m)/100]))) }; /* bonus de stats d'une panoplie : points FIXES (« +5 Force ») calés sur la stat typique du niveau de la panoplie ; les effets de combat restent des fractions */
