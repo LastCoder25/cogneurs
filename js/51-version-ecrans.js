@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.677', b:'18/12 18:05' };
+const APP_VER = { v:'v1.678', b:'18/12 18:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1477,8 +1477,8 @@ function pickCandidate(C, pk){
       </button>`; };
     let gone = false; const done = v => { gone = true; closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
-      <p class="small dim" style="margin:-4px 0 6px">Même départ pour tous : seule la <b>1ʳᵉ compétence</b> change. <b style="color:var(--gold)">⚡</b> = puissance au niveau 1.</p>
-      <p class="small" style="margin:0 0 10px">Départ commun : ${[['Vie', C[0].b.hp], ['Force', C[0].b.str], ['Agilité', C[0].b.agi], ['Vitesse', C[0].b.spd], ['Magie', C[0].b.mag]].map(([l, v]) => `<b>${l}</b> ${v}`).join(' · ')}</p>
+      <p class="small dim" style="margin:-4px 0 6px"><b style="color:var(--gold)">⚡</b> = puissance de ton cogneur au niv. 1 avec ce départ.</p>
+      <p class="small" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px"><span class="dim" style="align-self:center">Départ commun</span>${[['❤️', C[0].b.hp, 'Vie'], ['💪', C[0].b.str, 'Force'], ['🎯', C[0].b.agi, 'Agilité'], ['💨', C[0].b.spd, 'Vitesse'], ['🔮', C[0].b.mag, 'Magie']].map(([l, v, t]) => `<b title="${t}" style="padding:1px 7px;border:1px solid var(--line);border-radius:10px">${l} ${v}</b>`).join('')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
     ovc.classList.add('wide');

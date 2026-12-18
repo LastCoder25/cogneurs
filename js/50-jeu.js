@@ -370,6 +370,7 @@ function* rivalsG(b, warm){
     const race = i === fi ? nw : rivalRace(), mk = lv => { const o = Math.random; Math.random = seeded(hash('rv' + b.name + ':' + i + ':' + (b.rc || 0))); try { return makeRival(lv, race, b.rc || 0); } finally { Math.random = o; } };
     let g = clamp(Math.round(P*RIV_R[i]/(10*RIV_K)), 1, RIV_MAXL), lo = Math.max(1, Math.floor(g*0.35)), hi = Math.min(RIV_MAXL, Math.ceil(g*2.8)), best = null, bd = 9;
     for (let it = 0; it < 5 && bd > 0.1; it++) { const lv = it ? clamp(Math.round(Math.sqrt(lo*hi)), 1, RIV_MAXL) : g, r = mk(lv), q = yield* quickPG(b, r, 12), d = Math.abs(q - RIV_P[i]); if (d < bd) { bd = d; best = r; } if (q > RIV_P[i]) lo = Math.max(lo, lv + 1); else hi = Math.min(hi, lv - 1); if (lo > hi) break; }
+    if (b.lvl <= 2 && i < 2 && best) best = yield* calibrateG(b, best, RIV_P[i]); // tout premiers combats : les deux premiers adversaires sont de vrais favoris (le niveau 1 est le plancher, ils ne peuvent pas descendre plus bas)
     L.push(best || mk(g)); }
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
   return L;
