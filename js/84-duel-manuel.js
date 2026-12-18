@@ -1,13 +1,13 @@
 // ---- 17/12 : DUEL MANUEL (prototype) — tu choisis chaque action de ton cogneur (tuiles), l'adversaire (Boulon) est piloté par le moteur. Hors ligne.
 // Principe : le moteur est déterministe (graine fixe) ; à chaque nouveau choix on le REJOUE avec la liste des choix déjà faits (MANU.ch) ; il s'arrête à la prochaine décision (événement « need ») et on n'anime que les nouveaux événements.
-const MDK = { atk:['Arme', '#e8b04a'], wt:['Technique', '#e07a3a'], sp:['Sort', '#6aa8ff'], ult:['Ultime', '#c070ff'] };
+const MDK = { atk:['Arme', '#e8b04a'], wt:['Technique', '#e07a3a'], sp:['Sort', '#6aa8ff'], ult:['Ultime', '#c070ff'], xs:['Soutien', '#5cc99b'] };
 function manPanel(need, turn){
   document.getElementById('mdp')?.remove();
   const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Tes actions');
-  const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
-  const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : (ICO[t.id] || '✨');
+  const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : t.t === 'xs' ? xsName(t) : SK[t.id].n;
+  const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : t.t === 'xs' ? xsIco(t) : (ICO[t.id] || '✨');
   const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? (t.z ? '💥 Zone' : 'Prêt') : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
-  el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'Tour ' + turn + ' · à toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour voir ce qu’elle fait.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
+  el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'Tour ' + turn + ' · à toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour la lancer.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
   document.body.appendChild(el); return el;
 }
 /* choix de la cible d'une attaque ciblée (mêlée manuelle) : une tuile par adversaire debout, réponse « t<indice> » */
@@ -16,10 +16,11 @@ function manAskTgt(need, turn){
     document.getElementById('mdp')?.remove();
     const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp mdtg'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Choisis ta cible');
     const mn = need.mv === 'atk' ? 'Attaque' : (SK[need.mv] || {}).n || '';
-    el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'À toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd on"><b>🎯 Qui vises-tu avec ${esc(mn)} ?</b></div><div class="mdg mdgt">${need.tgt.map((t, i) => { const pc = Math.max(0, Math.min(100, Math.round(100*t.hp/Math.max(1, t.mx)))); return `<button type="button" class="mdt mdc" data-t="${t.i}" style="--k:#e8584a"><span class="mdi" aria-hidden="true">🎯</span><span class="mdn">${esc(t.n || 'Adversaire')}</span><i class="mdhp"><u style="width:${pc}%"></u></i><small>${t.hp} PV${t.st ? ' · ' + esc(t.st) : ''}</small>${t.i === need.d ? '<em>Auto</em>' : ''}</button>`; }).join('')}</div>`;
+    el.innerHTML = `<div class="mdh"><button type="button" id="mdb" class="mdq mdb">← Retour</button><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd on"><b>🎯 Qui vises-tu avec ${esc(mn)} ?</b></div><div class="mdg mdgt">${need.tgt.map((t, i) => { const pc = Math.max(0, Math.min(100, Math.round(100*t.hp/Math.max(1, t.mx)))); return `<button type="button" class="mdt mdc" data-t="${t.pet ? 'p' + t.pi : t.i}" style="--k:${t.pet ? '#d9a441' : '#e8584a'}"><span class="mdi" aria-hidden="true">${t.pet ? '🐾' : '🎯'}</span><span class="mdn">${esc(t.n || 'Adversaire')}</span><i class="mdhp"><u style="width:${pc}%"></u></i><small>${t.hp} PV${t.st ? ' · ' + esc(t.st) : ''}</small>${t.i === need.d ? '<em>Auto</em>' : ''}</button>`; }).join('')}</div>`;
     document.body.appendChild(el);
-    el.querySelectorAll('.mdc').forEach(bt => bt.addEventListener('click', () => { el.remove(); res('t' + bt.dataset.t); }));
+    el.querySelectorAll('.mdc').forEach(bt => bt.addEventListener('click', () => { el.remove(); res((/^p/.test(bt.dataset.t) ? '' : 't') + bt.dataset.t); }));
     el.querySelector('#mdq').addEventListener('click', () => { el.remove(); res(null); });
+    el.querySelector('#mdb').addEventListener('click', () => { el.remove(); res('<'); }); /* retour : on annule l'action choisie et on revient aux tuiles */
     const f = el.querySelector('.mdc'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
   });
 }
@@ -28,18 +29,17 @@ function manAsk(need, turn){
   return new Promise(res => {
     const el = manPanel(need, turn);
     const dd = el.querySelector('#mdd'); let sel = -1;
-    const descOf = t => t.t === 'atk' ? 'Ton coup d’arme normal (tes deux armes frappent à tour de rôle si tu en portes deux).' : (SK[t.t === 'ult' ? t.u : t.id] || {}).d || '';
-    el.querySelectorAll('.mdt').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.i, t = need.tiles[i];
-      if (sel === i && t.ok) { el.remove(); res(t.id); return; } /* 2ᵉ toucher (ou bouton Lancer) = confirmer */
-      sel = i; el.querySelectorAll('.mdt').forEach(x => x.classList.toggle('sel', x === bt));
-      const why = t.ok ? '' : `<p class="mdw">${t.cd ? `⏳ Encore ${t.cd} tour${t.cd > 1 ? 's' : ''} de recharge.` : esc(t.why || 'Pas disponible.')}</p>`;
-      dd.innerHTML = `<b>${esc(nameOf(t))}</b><span>${esc(descOf(t))}</span>${why}${t.ok ? '<button type="button" class="go mdgo" id="mdgo">▶ Lancer</button>' : ''}`; dd.classList.add('on');
-      const g = dd.querySelector('#mdgo'); if (g) g.addEventListener('click', () => { el.remove(); res(t.id); }); }));
+    const descOf = t => t.t === 'atk' ? 'Ton coup de base (magique pour un Mage, un Soigneur ou un Empoisonneur) ; ton coup d’arme normal (tes deux armes frappent à tour de rôle si tu en portes deux).' : t.t === 'xs' ? (t.k === 'potion' ? (SK.potion || {}).d || '' : ((XSUP[t.k] || {}).d || '').replace(/\{[gh]\}/g, 'une part')) : (SK[t.t === 'ult' ? t.u : t.id] || {}).d || '';
+    el.querySelectorAll('.mdt').forEach(bt => { const t = need.tiles[+bt.dataset.i]; bt.title = nameOf(t) + ' : ' + descOf(t);
+      bt.addEventListener('click', () => { /* un toucher = l'action part (les cibles sont demandées ensuite s'il y en a plusieurs) ; indisponible : on dit pourquoi */
+        if (t.ok) { el.remove(); res(t.id); return; }
+        dd.innerHTML = `<b>${esc(nameOf(t))}</b>` + `<p class="mdw">${t.cd ? `⏳ Encore ${t.cd} tour${t.cd > 1 ? 's' : ''} de recharge.` : esc(t.why || 'Pas disponible.')}</p>`; dd.classList.add('on'); }); });
     el.querySelector('#mdq').addEventListener('click', () => { el.remove(); res(null); });
     const f = el.querySelector('.mdt:not(.off)'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
   });
 }
-const nameOf = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
+const xsName = t => t.k === 'potion' ? SK.potion.n : (XSUP[t.k] || {}).n || t.k, xsIco = t => t.k === 'potion' ? (ICO.potion || '🧪') : (XSUP[t.k] || {}).ic || '🤝';
+const nameOf = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : t.t === 'xs' ? xsName(t) : SK[t.id].n;
 /* décompte 5-4-3-2-1 puis « FIGHT ! » avant le 1er coup (le bot n'attaque plus d'emblée) */
 async function manCountdown(b, foe){
   const o = document.createElement('div'); o.id = 'mcd'; o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'assertive');
@@ -64,7 +64,7 @@ async function manDuel(b){
       const last = evs[evs.length - 1];
       if (last.k === 'end') { result = last.win === 0; break; }
       turn = ch.length + 1;
-      const c = await manAsk(last, turn); if (c == null) break; ch.push(c);
+      const c = await manAsk(last, turn); if (c == null) break; if (c === '<') ch.pop(); else ch.push(c);
     }
   } catch (err) { console.warn('duel manuel', err && err.stack); }
   finally { MANU = null; document.getElementById('mdp')?.remove(); busy = false; document.body.classList.remove('fighting'); }
@@ -86,7 +86,7 @@ function duelsHtml(){ // encart « Duels » à part : bot (Boulon) et amis, sans
 /* pilote : rejoue le moteur (graine fixe) avec les choix déjà faits ; fight / meleeFight l'appellent à chaque événement « need » */
 function manDrv(sim, sd, mk, lab){
   const ch = [], run = () => { const o = Math.random; Math.random = seeded(sd); MANU = mk(ch.slice()); try { return sim(); } finally { Math.random = o; MANU = null; } };
-  return { ch, evs:run(), next: async e => { const c = await manAsk(e, lab(e)); document.getElementById('mdp')?.remove(); if (c == null) return null; ch.push(c); return run(); } };
+  return { ch, evs:run(), next: async e => { const c = await manAsk(e, lab(e)); document.getElementById('mdp')?.remove(); if (c == null) return null; if (c === '<') ch.pop(); else ch.push(c); return run(); } };
 }
 const manOn = () => !!st.man;
 /* duel (Traversée solo) */

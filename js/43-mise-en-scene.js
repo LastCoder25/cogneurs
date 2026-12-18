@@ -146,6 +146,12 @@ async function shootArrow(A, D, h, e, fx){
   await tween(A, { arm:0.35, lean:0 }, 200);
 }
 async function throwStar(A, D, h, e){
+  if (e.mg) { /* trait de magie : la main lance une orbe (à la place du coup d'arme) */
+    sfx('throw'); await tween(A, { arm:-2.2, lean:-0.15 }, 150); await tween(A, { arm:1.3, lean:0.15 }, 90, 'in');
+    const hd = handOf(A), p = { kind:'orb', c:e.mg, x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p);
+    const tx = h.r === 'dodge' ? D.x + A.dir*120 : D.x - A.dir*10; await tween(p, { x:tx, y:chest(D) }, h.r === 'dodge' ? 360 : 260, 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
+    outcome(A, D, h, e); if (h.r === 'hit') burst(D.x, chest(D), 12, 'spark', 5, 3, { max:320 }); await tween(A, { arm:0.35, lean:0 }, 180); return;
+  }
   if (e.w === 'arc') return shootArrow(A, D, h, e);
   sfx('throw');
   const boom = e.w === 'boomerang', hd0 = holdHand(A, e.w, e.hand), wk = hd0 ? 'weapon2' : 'weapon', ak = hd0 ? 'armB' : 'arm', rest = hd0 ? 0.2 : 0.35, held = A[wk], ox = hd0 ? -16*A.k*A.dir : 0; CURW = e.w;

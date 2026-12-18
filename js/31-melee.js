@@ -60,6 +60,8 @@ const xsDesc = (k, n) => { n = Math.max(2, n || 2); const p = x => Math.round(10
 const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] && isWpn(w) && (SK[w].thr || (SK[w].reach && SK[w].race && SK[w].race !== 'humain' && /canon|rail|tomahawk|lance d’os|^pic /i.test(SK[w].n)))); /* 17/12 : armes de tir/jet des autres races (Bras-canon, Lance-rail, Tomahawk, Lance d’os, Pic de terre) = armes à distance ; pas les fouets ni les hallebardes */ // 16/12 : cartes liées à une arme (Pluie de flèches, Tir du traqueur : arme à distance) proposées seulement si le cogneur la porte
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 /* mêlée manuelle : MANU = { who:Set des cogneurs (objets f) pilotés, ch, pos, need } ; a.f est le cogneur après rAl : on compare par nom */
+let MXF = false; /* vrai pendant qu'une carte de soutien est lancée à la main (pas de seuil de déclenchement) */
+const manXsTiles = a => { const T = []; for (const k of a.xs) { const v = XSUP[k]; if (!v) continue; if (!(['soin','sgroupe','purif','rempart','renouv','aura','provoc','defi'].includes(k) || v.at || v.fx)) continue; const cd = a.xcd[k] || 0; T.push({ id:'x:' + k, t:'xs', k, ok:!cd, cd, why:'' }); } if (a.f.sk.includes('potion')) T.push({ id:'x:potion', t:'xs', k:'potion', ok:!a.potion, cd:0, why:a.potion ? 'déjà utilisée' : '' }); return T; };
 const mcOn = a => !!(MANU && MANU.who && a.side === 0 && MANU.who.has(a.f.name));
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
@@ -225,16 +227,22 @@ function simulateMelee(TA, TB){
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
     if (a.wall > 0) a.wall--; if (a.fury > 0) a.fury--;
     if (a.ul && a.uc >= UCH.full && alive(1 - a.side).length && !mcOn(a)) { const du = target(a); if (du) { ULX = a.ul; ultGo(a, du); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; if (a.hp <= 0) continue; } }
-    if (has(a,'potion') && !a.potion && a.hp < a.max*0.5) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
-    if (a.xs.size) { for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
+    if (has(a,'potion') && !a.potion && a.hp < a.max*0.5 && !mcOn(a)) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); }
+    /* 18/12 : cogneur PILOTÉ — ses cartes de soutien (soins, bonus, provocation…) ne partent plus toutes seules : ce sont des tuiles (« x:<carte> », « x:potion »). Choisie ici, la carte est lancée sans condition de seuil (MXF) */
+    let xsSave = null, xsForce = false;
+    if (mcOn(a)) { for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const c0 = MANU.ch[MANU.pos];
+      if (c0 != null && /^x:/.test(String(c0))) { MANU.pos++; const k = String(c0).slice(2);
+        if (k === 'potion') { if (has(a,'potion') && !a.potion) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); continue; } }
+        else if (a.xs.has(k)) { xsSave = a.xs; a.xs = new Set([k]); xsForce = true; MXF = true; } } }
+    if (a.xs.size && (!mcOn(a) || xsForce)) { if (!xsForce) for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
       if (al) {
-        if (!did && a.xs.has('sgroupe') && !(a.xcd.sgroupe > 0) && al.hp < al.max*XSK.gT) { a.xcd.sgroupe = XSK.cdG; push({ k:'combo', a:a.i, n:'💖 Soin de groupe' }); for (const y of F) if (y.side === a.side && y.hp > 0 && y.hp < y.max) { const v = Math.min(y.max - y.hp, Math.round(y.max*xsGrp(XSK.heal, alive(a.side).length)*hfat(y))); y.hp += v; push({ k:'potion', a:y.i, heal:v }); } did = true; }
-        if (!did && a.xs.has('purif') && !(a.xcd.purif > 0) && (al.burn > 0 || al.tox > 0 || al.frozen || al.stun || al.net > 0 || al.held > 0)) { al.burn = 0; al.tox = 0; al.pois = false; al.frozen = false; al.stun = false; al.net = 0; al.held = 0; const ph = Math.min(al.max - al.hp, Math.round(al.max*XSK.pH*hfat(al))); al.hp += ph; a.xcd.purif = XSK.cdP; push({ k:'combo', a:a.i, n:'🌿 Purification' }); push({ k:'potion', a:al.i, heal:ph }); did = true; }
-        if (!did && a.xs.has('soin') && !(a.xcd.soin > 0) && al.hp < al.max*XSK.hpH) { const v = Math.min(al.max - al.hp, Math.round(al.max*XSK.heal*hfat(al))); al.hp += v; a.xcd.soin = XSK.cdH; push({ k:'combo', a:a.i, n:'💚 Soin du compagnon' }); push({ k:'potion', a:al.i, heal:v }); did = true; }
-        if (!did && a.xs.has('aura') && !(a.xcd.aura > 0) && al.hp < al.max*XSK.hotH) { const T = F.filter(y => y.side === a.side && y.hp > 0); for (const y of T) y.hot = { v:Math.max(1, Math.round(y.max*xsGrp(XSK.hot, T.length)*hfat(y))), t:XSK.hotT }; a.xcd.aura = XSK.cdA; push({ k:'combo', a:a.i, n:'🌸 Aura apaisante' }); did = true; }
-        if (!did && a.xs.has('renouv') && !(a.xcd.renouv > 0) && al.hp < al.max*XSK.hotH && !(al.hot && al.hot.t > 0)) { al.hot = { v:Math.max(1, Math.round(al.max*XSK.hot*hfat(al))), t:XSK.hotT }; a.xcd.renouv = XSK.cdR; push({ k:'combo', a:a.i, n:'🌱 Renouveau' }); did = true; }
+        if (!did && a.xs.has('sgroupe') && !(a.xcd.sgroupe > 0) && (MXF || al.hp < al.max*XSK.gT)) { a.xcd.sgroupe = XSK.cdG; push({ k:'combo', a:a.i, n:'💖 Soin de groupe' }); for (const y of F) if (y.side === a.side && y.hp > 0 && y.hp < y.max) { const v = Math.min(y.max - y.hp, Math.round(y.max*xsGrp(XSK.heal, alive(a.side).length)*hfat(y))); y.hp += v; push({ k:'potion', a:y.i, heal:v }); } did = true; }
+        if (!did && a.xs.has('purif') && !(a.xcd.purif > 0) && (MXF || al.burn > 0 || al.tox > 0 || al.frozen || al.stun || al.net > 0 || al.held > 0)) { al.burn = 0; al.tox = 0; al.pois = false; al.frozen = false; al.stun = false; al.net = 0; al.held = 0; const ph = Math.min(al.max - al.hp, Math.round(al.max*XSK.pH*hfat(al))); al.hp += ph; a.xcd.purif = XSK.cdP; push({ k:'combo', a:a.i, n:'🌿 Purification' }); push({ k:'potion', a:al.i, heal:ph }); did = true; }
+        if (!did && a.xs.has('soin') && !(a.xcd.soin > 0) && (MXF || al.hp < al.max*XSK.hpH)) { const v = Math.min(al.max - al.hp, Math.round(al.max*XSK.heal*hfat(al))); al.hp += v; a.xcd.soin = XSK.cdH; push({ k:'combo', a:a.i, n:'💚 Soin du compagnon' }); push({ k:'potion', a:al.i, heal:v }); did = true; }
+        if (!did && a.xs.has('aura') && !(a.xcd.aura > 0) && (MXF || al.hp < al.max*XSK.hotH)) { const T = F.filter(y => y.side === a.side && y.hp > 0); for (const y of T) y.hot = { v:Math.max(1, Math.round(y.max*xsGrp(XSK.hot, T.length)*hfat(y))), t:XSK.hotT }; a.xcd.aura = XSK.cdA; push({ k:'combo', a:a.i, n:'🌸 Aura apaisante' }); did = true; }
+        if (!did && a.xs.has('renouv') && !(a.xcd.renouv > 0) && (MXF || al.hp < al.max*XSK.hotH) && !(al.hot && al.hot.t > 0)) { al.hot = { v:Math.max(1, Math.round(al.max*XSK.hot*hfat(al))), t:XSK.hotT }; a.xcd.renouv = XSK.cdR; push({ k:'combo', a:a.i, n:'🌱 Renouveau' }); did = true; }
       }
-      if (!did && a.hp > a.max*XSK.tnH) { const E = alive(1 - a.side);
+      if (!did && (MXF || a.hp > a.max*XSK.tnH)) { const E = alive(1 - a.side);
         if (E.length && a.xs.has('provoc') && !(a.xcd.provoc > 0) && E.some(y => !(y.tnt && y.tnt.by === a))) { for (const y of E) y.tnt = { by:a, t:XSK.tnA }; a.fx = a.fx.filter(e => e.s !== 'provoc'); a.fx.push({ k:'in', v:XSK.tnA_in, t:XSK.tnA, s:'provoc' }); a.xcd.provoc = XSK.cdTA; push({ k:'xfx', a:a.i, d:E[0].i, id:'provoc', tg:E.map(y => y.i) }); did = true; }
         else if (E.length && a.xs.has('defi') && !(a.xcd.defi > 0)) { const y = E.reduce((p, q) => q.s.str + q.s.mag > p.s.str + p.s.mag ? q : p); if (!(y.tnt && y.tnt.by === a)) { y.tnt = { by:a, t:XSK.tn1 }; y.fx = y.fx.filter(e => e.s !== 'defi'); y.fx.push({ k:'out', v:XSK.tn1_out, t:XSK.tn1, s:'defi' }); a.xcd.defi = XSK.cdT1; push({ k:'xfx', a:a.i, d:y.i, id:'defi', tg:[y.i] }); did = true; } } }
       if (!did) for (const k of a.xs) { const v = XSUP[k]; if (!v || !v.at || a.xcd[k] > 0) continue; const E = alive(1 - a.side); if (!E.length) break; // attaques d'expédition (zone / cible)
@@ -245,15 +253,16 @@ function simulateMelee(TA, TB){
           let tg = v.tg === 1 ? (own ? P.filter(y => y !== a) : P) : P; if (!tg.length) continue; if (v.tg === 1) tg = [v.who === 'hurt' ? tg.reduce((p, q) => q.hp/q.max < p.hp/p.max ? q : p) : tg.reduce((p, q) => pw(q) > pw(p) ? q : p)];
           if (tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length))*(own ? XSK.bb : 1)*(v.k || 1);
           for (const y of tg) { y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.tg === 1 ? XSK.bc1 : XSK.bc; push({ k:'xfx', a:a.i, d:tg[0].i, id:k, tg:tg.map(y => y.i) }); did = true; break; }
-        if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && al.hp < al.max*XSK.hpW) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
+        if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && (MXF || al.hp < al.max*XSK.hpW)) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
       }
+      if (xsForce) { a.xs = xsSave; MXF = false; if (!did) MANU.pos--, MANU.ch.splice(MANU.pos, 1, 'atk'), MANU.pos++; }
       if (did) continue; }
     let d = target(a); if (!d) break;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     let mc = null; /* mêlée manuelle : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix) */
     if (mcOn(a)) { const c = MANU.ch[MANU.pos];
-      if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, d:d.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
+      if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)).concat(manXsTiles(a)); const e = { k:'need', a:a.i, d:d.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
       MANU.pos++; mc = c; if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; continue; }
       /* 18/12 : choix de la CIBLE pour une attaque ciblée (pas de zone, pas d'ultime) quand plusieurs adversaires sont debout */
       if (!manZone(c)) { const E = alive(1 - a.side); if (E.length > 1) { const tc = MANU.ch[MANU.pos];
@@ -360,7 +369,7 @@ function simulateMelee(TA, TB){
           if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
           if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
         }
-        const Ev = { ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr), hand:si }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+        const Ev = { ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr) || xcMagic(a.f), mg:xcMagic(a.f) ? (String(a.f.__xc).startsWith('pois') ? '#9be34a' : '#b58cff') : undefined, hand:si }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
         push(Ev); prev = Ev;
       }
       a.tempo = ns > 1 ? tsum*DUALK : tsum;

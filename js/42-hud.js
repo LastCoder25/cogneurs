@@ -210,6 +210,7 @@ function render(now){
       ctx.strokeStyle = '#ead9a8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
       ctx.fillStyle = '#cfd6df'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, -4.5); ctx.lineTo(19, 0); ctx.lineTo(8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#d6453a'; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, -5); ctx.lineTo(-19, -1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, 5); ctx.lineTo(-19, 1); ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (p.kind === 'orb') { const r = 9 + Math.sin(now*0.02)*1.5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r*2.4); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, p.c || '#b58cff'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r*2.4, 0, 7); ctx.fill(); ctx.restore(); /* 18/12 : trait de magie du Mage / de l'Empoisonneur */
     } else if (p.kind === 'star') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.04); shuriken(12); ctx.restore(); }
     else if (p.kind === 'boom') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.03*p.dir); boomerang(); ctx.restore(); }
     else if (p.kind === 'wdrop') { ctx.save(); ctx.globalAlpha = (p.a ?? 1); ctx.translate(p.x, p.y); ctx.rotate(p.r || 0); ctx.scale(p.dir || 1, 1); ctx.translate(0, -26); const g0 = g; g = ctx; drawWeapon(p.w, c => c); g = g0; ctx.restore(); }

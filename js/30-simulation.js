@@ -269,6 +269,11 @@ function simulate(A, B){
       if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
       MANU.pos++; mc = c;
       if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (!F[0].hp || !F[1].hp) break; continue; }
+      /* 18/12 : coup d'arme avec des familiers adverses debout : on choisit l'adversaire ou l'un de ses familiers (réponse « t<i> » ou « p<indice> ») */
+      a.mpt = null; const PL = c === 'atk' ? d.pets.filter(q => q.hp > 0) : [];
+      if (PL.length) { const tc = MANU.ch[MANU.pos];
+        if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, mv:c, tgt:[{ i:d.i, n:d.f.name, hp:Math.round(d.hp), mx:d.max, st:'' }, ...d.pets.map((q, qi) => q.hp > 0 ? { pet:1, pi:qi, i:-1, n:(SK[q.uid || q.id] || {}).n || 'Familier', hp:Math.round(q.hp), mx:Math.round(q.max || q.hp), st:'' } : null).filter(Boolean)], d:d.i }; stamp(e); ev.push(e); break; }
+        MANU.pos++; if (/^p/.test(String(tc))) a.mpt = d.pets[+String(tc).slice(1)] || null; }
     }
     const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); /* duel manuel : Bond, Ombre, Filet… ont aussi une recharge */ if (move) { a.used.add(move); addCh(a, UCH.spell); }
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
@@ -362,8 +367,8 @@ function simulate(A, B){
           if (!WTX.old) { wtUsed(a, tm0); addCh(a, UCH.spell); }
           const rs = wtBlow({ hit, poison, U, dv:DV, thru:(a0, d0, v) => { for (const p of d0.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - Math.round(v)); } }, a, d, tm0, w);
           E = { k:'wt', a:a.i, w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr) };
-        } else if (!charge && alive.length && rnd() < 0.3) {
-          const p = pick(alive), o = hitPet(a, p, w);
+        } else if (!charge && alive.length && (mc ? (a.mpt && a.mpt.hp > 0) : rnd() < 0.3)) {
+          const p = mc ? a.mpt : pick(alive), o = hitPet(a, p, w);
           E = { k:'melee', a:a.i, w, hits:[o], tp:d.pets.indexOf(p), thr:!!(W && W.thr) };
         } else {
           const o = hit(a, d, 1, w, charge ? { crit:true, w2:true } : { w2:true }); let c = null, cw = null;
@@ -376,7 +381,7 @@ function simulate(A, B){
             if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
             if (go) { cw = weapon(d); c = hit(d, a, RIPK, cw, { w2:true }); }
           }
-          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) };
+          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) || xcMagic(a.f), mg:xcMagic(a.f) ? (String(a.f.__xc).startsWith('pois') ? '#9be34a' : '#b58cff') : undefined }; /* Mage / Empoisonneur : trait de magie à la place du coup d'arme */
         }
         E.hand = si; if (si) { E.follow = true; if (prev) prev.more = true; }
         push(E); prev = E;

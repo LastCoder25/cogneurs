@@ -2417,3 +2417,6 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transition:opacity .2s}
 .cfeed{max-height:clamp(150px,30svh,260px);overflow:hidden}
 @media(max-width:899px){body.fighting .stage:not(:has(.cfeed)) .view{height:clamp(300px,56svh,460px)}} /* duel 1 contre 1 : pas de journal, l'arène prend la place */
+/* 18/12 : choix de cible en combat manuel — « ← Retour » à gauche, Abandonner à droite ; familiers adverses en doré */
+.mdtg .mdh{justify-content:space-between}.mdp .mdb{border-color:rgba(255,255,255,.28);font-weight:700}
+.mdtg .mdc small{white-space:normal}

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.647', b:'18/12 10:16' };
+const APP_VER = { v:'v1.649', b:'18/12 10:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -399,9 +399,12 @@ function ordOpen(C, cls){ ordClose(); const v = document.querySelector('.view');
   const img = C.map(x => { try { const c = document.createElement('canvas'); c.width = c.height = 64; portrait(c, x.f, 3); return c.toDataURL(); } catch (_) { return ''; } }); ordB = { el, img, C }; }
 function ordClose(){ if (ordB) { ordB.el.remove(); ordB = null; } }
 function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = -1;
-  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a < 0 || a === last || !C[a]) continue; q.push(a); last = a; }
-  /* ne pas spoiler la fin : si le combat se termine dans la fenêtre, la file est prolongée en répétant le motif (jamais d'indice sur le vainqueur) */
-  for (const P = q.length; q.length && q.length < n; ) q.push(q[q.length - Math.min(P, 4)]);
+  const h0 = (evs[j] && evs[j].hpa) || null, dead0 = h0 ? h0.map(x => x <= 0) : [];
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a >= 0 && a !== last && C[a]) { q.push(a); last = a; }
+    if (e.hpa && e.hpa.some((x, k) => x <= 0 && !dead0[k])) break; } /* 18/12 : on s'arrête au 1er K.O. : la suite ne dit pas qui tombe */
+  /* ne pas spoiler : la file est complétée avec les combattants ENCORE DEBOUT en répétant leur ordre (un ennemi qui va mourir n'en disparaît pas) */
+  { const seq = [...new Set(q)]; C.forEach((c, i) => { if (c && !c.ko && !dead0[i] && !seq.includes(i)) seq.push(i); }); const sq = seq.filter(i => !C[i].ko);
+    for (let k = 0; q.length && q.length < n && sq.length; k++) { let a = sq[k % sq.length]; if (a === q.at(-1) && sq.length > 1) a = sq[(k + 1) % sq.length]; q.push(a); } }
   el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
 /* 17/12 : bande d'ordre aussi pour le DUEL : l'ordre des prochains actes (cogneur ou familier 🐾) lu dans les événements déjà calculés */
 const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 'fire', 'ice', 'bomb', 'net', 'tornado', 'meteor', 'combo', 'timestop', 'toxic', 'potion', 'pet']);
@@ -1180,8 +1183,9 @@ function rulesHtml(){
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
-      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; pas en duo en direct) : tu choisis chaque action en touchant une tuile (arme, technique, sort, ultime) ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
-      <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
+      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; pas en duo en direct) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
+      <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
+      <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
