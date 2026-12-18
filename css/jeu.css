@@ -2487,3 +2487,6 @@ body.fighting #xbar{display:none}
 @media (max-width:420px){.lcbt:has(.lcmain){grid-template-columns:1fr 1fr}.lcbt:has(.lcmain) .lcrc{grid-column:auto}}
 .lcbt:has(.lcmain) .lcrc,.lcbt:has(.lcmain) .lcch{white-space:normal;font-size:12.5px;padding:0 6px}
 @media (max-width:420px){.lcwd{display:none}}
+/* 18/12 : interrupteur Auto/Manuel : l'aide secondaire passe sous le libellé (jamais de débordement) */
+.mdtog{flex-wrap:wrap;row-gap:0}.mdtog small{min-width:0}
+@media (max-width:400px){.mdtog small{flex-basis:100%;margin-left:28px;text-align:left}.mdtog{padding:4px 10px}}
