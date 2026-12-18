@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.676', b:'18/12 17:58' };
+const APP_VER = { v:'v1.677', b:'18/12 18:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1113,7 +1113,7 @@ function rulesHtml(){
   const sec = (ic, t, body, sub = '') => `<details class="rsec"><summary><span class="rsi" aria-hidden="true">${ic}</span><span class="rst">${t}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="rsb">${body}</div></details>`;
   const RP = [56, 27, 13, 3, 1], D = dow();
   return `<div class="rq">
-      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>Chacun affiche sa puissance ⚡ (la tienne est au-dessus) et l’XP qu’il rapporte. La liste s’ouvre sur les niveaux jusqu’à +3 ; « Plus hauts » montre la suite (jusqu’à +17 si tu es très fort), avec un adversaire « Risqué » pour tenter ta chance.</span></div>
+      <div><span aria-hidden="true">🎯</span><b>Tu choisis l’adversaire</b><span>9 adversaires autour de ta puissance ⚡, du plus facile au plus risqué ; chacun montre l’XP qu’il rapporte.</span></div>
       <div><span aria-hidden="true">🃏</span><b>Une carte par niveau</b><span>À chaque niveau, une récompense parmi ${n}.</span></div>
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">

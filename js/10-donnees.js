@@ -63,7 +63,7 @@ const SK = {
   epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
   dague:   { n:'Dague', k:'Arme', rg:1, w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
   baton:   { n:'Bâton', k:'Arme', two:true, w:65, c:'#d8dde6', dmg:3.5, tempo:0.9, parry:0.12, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et +12 % de chance de parer.' },
-  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1.4, reach:true, d:'Frappe de loin : l’adversaire ne peut pas riposter. Deux mains : un seul coup, mais bien plus fort (×1,8).' },
+  lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1.4, reach:true, d:'Frappe de loin, sans riposte. Deux mains : un seul coup, ×1,8.' },
   gourdin: { n:'Gourdin', k:'Arme', two:true, w:20, c:'#d8dde6', dmg:8, tempo:1.05, stun:0.1, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et 10 % de chance d’étourdir.' },
   fleau:   { n:'Fléau', k:'Arme', w:15, c:'#d8dde6', dmg:10, tempo:1.05, pierce:true, d:'La boule hérissée passe par-dessus les boucliers : ses coups ne peuvent pas être bloqués.' },
   boomerang:{ n:'Boomerang', k:'Arme', w:12, c:'#d8dde6', dmg:7, tempo:0.9, thr:true, d:'Se lance à distance et revient : pas de riposte possible.' },

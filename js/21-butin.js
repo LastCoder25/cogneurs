@@ -183,7 +183,7 @@ function lootVerdict(b, d, dl, id){
   let k = null; try { k = lootVerdictKind(b, d); } catch (_) { k = null; }
   if (!k) return '';
   const ia = id ? ` id="${id}"` : '', num = '' /* sous le bruit de mesure (±2) : pas de chiffre, il contredirait « Équivalent » */, tip = '';
-  if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel emplacement${num ? ' ' + num : ''} <em class="lcad">· équipe-le</em></span>`;
+  if (k === 'new') return `<span class="lcvd nw"${ia}${tip}>✚ Nouvel<span class="lcw"> emplacement</span>${num ? ' ' + num : ''} <em class="lcad">· équipe-le</em></span>`;
   if (dl == null) return id ? `<span class="ltb"${ia} hidden></span>` : '';
   let dom = false; try { dom = Math.abs(dl) <= LVQ && lootDom(b, d); } catch (_) {} /* sous le bruit de mesure mais mieux en tout point (aucune stat en baisse) : ▲ Mieux */
   const c = dom ? 'up' : Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn';
@@ -258,7 +258,7 @@ function lcBody(x, pw){
 /* verdict d'une pièce DÉJÀ équipée : face à l'ancienne pièce (⚡ connu si mesuré à l'équipement ; équipement automatique = forcément mieux) */
 function lcEqVd(x){
   if (x.d.t !== 'g' || !x.sw) return '';
-  if (!x.sw.old) return '<span class="lcvd nw">✚ Nouvel emplacement</span>';
+  if (!x.sw.old) return '<span class="lcvd nw">✚ Nouvel<span class="lcw"> emplacement</span></span>';
   const dl = x.dl; if (dl != null) { let dom = false; try { dom = Math.abs(dl) <= LVQ && lootDom(b, d); } catch (_) {} /* sous le bruit de mesure mais mieux en tout point (aucune stat en baisse) : ▲ Mieux */
   const c = dom ? 'up' : Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn'; return `<span class="lcvd ${c}">${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}</span>`; }
   return x.bt ? '<span class="lcvd up">▲ Mieux</span>' : '';
@@ -692,7 +692,7 @@ function cardInfo(o){
   return { k:'Statistique', n:o.n || `+${o.v} ${STATN[o.s]}`, d:o.d || '', c:'#fff1d6', r:-1 };
 }
 // la rareté d'un sort, d'un booster, d'un passif ou d'une technique renforce (ou affaiblit) son effet : on l'écrit sur la carte
-{ const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && !isPet(o.id) && !isWpn(o.id) && !SK[o.id].ult) { const id = o.id, sc = DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort') || PASSK[id] || ['hercule', 'arcane', 'felin', 'vif', 'colosse'].includes(id), qq = SQS.has(id) && o.q != null ? o.q : rarOf(id), m = PQM[Math.min(4, Math.max(0, qq))]; if (SQS.has(id) && o.q != null) r.r = o.q; if (sc && m !== 1) r.d += ` Rareté ${RAR[Math.min(4, qq)].n.toLowerCase()} : effet ×${String(m).replace('.', ',')}.`; } return r; }; }
+{ const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && !isPet(o.id) && !isWpn(o.id) && !SK[o.id].ult) { const id = o.id, sc = DMGSP.has(id) || sEv(id) || (FUSD[id] && SK[id].k === 'Sort') || PASSK[id] || ['hercule', 'arcane', 'felin', 'vif', 'colosse'].includes(id), qq = SQS.has(id) && o.q != null ? o.q : rarOf(id), m = PQM[Math.min(4, Math.max(0, qq))]; if (SQS.has(id) && o.q != null) r.r = o.q; /* 18/12 : plus de « Rareté X : effet ×N » dans le texte (jargon) : la pastille de rareté suffit */; } return r; }; }
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && WT[o.id]) r.k = (o.rep ? r.k.split(' · ')[0] + ' · ' : '') + `Technique · ${WTFS[WT[o.id].fam]}`; return r; }; } // technique d'arme : la carte dit à quelle arme elle sert
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && handsOf(o.id)) r.k = (o.rep ? r.k.split(' · ')[0] + ' · ' : '') + (o.id === 'bouclier' ? 'Arme · bouclier · ' : 'Arme · ') + (handsOf(o.id) === 2 ? '2 mains' : '1 main'); return r; }; } // le bouclier est une arme (il occupe une main) ; chaque arme dit si elle se tient à une ou deux mains
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && o.dunRep && SK[o.rep]) r.d = `↔ Remplace ${SK[o.rep].n}. ` + r.d; else if (o && o.t === 'sk' && o.dunNew) r.d = '✚ Nouvelle carte de donjon (case libre). ' + r.d; return r; }; } // coffre de donjon : on dit si la carte remplace celle de sa catégorie ou occupe une case libre
