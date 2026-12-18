@@ -349,7 +349,7 @@ function trvEvent(){ const T = st.trv, ev = T.ev, E = TRVE[ev.e] || TRVE[0];
   trvRelBind(ovc); ovc.querySelectorAll('[data-tre]').forEach(bt => bt.addEventListener('click', () => { ev.res = E.o[+bt.dataset.tre][2](T); save(); sfx('pick'); trvEvent(); })); ovc.querySelector('[data-tre]').focus(); }
 /* ---------- fin de course : récompenses du vrai cogneur ---------- */
 function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), days = why === 'win' ? TRV.days : T.d, L = T.c.lvl || 1;
-  const rk = trvRkOf(T), farm = !!(b && b.trvSd === today()), sh = why === 'gone' || farm ? 0 : Math.round(((2 + L/15)*(T.won + 2*T.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
+  const rk = trvRkOf(T), farm = !!(b && b.trvSd === today()), sh = why === 'gone' || farm || (why !== 'win' && days < 1) ? 0 : Math.round(((2 + L/15)*(T.won + 2*T.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
   if (b && sh) b.sh = (b.sh || 0) + sh;
   if (why === 'win') unl = trvRkWin(rk); const rpz = why === 'win' ? trvRankPrime(b, rk) : 0;
   if (b && why !== 'gone' && !farm && (why === 'win' || days >= 1)) b.trvSd = today(); /* 18/12 : une mort ou un abandon AVANT la fin du 1er jour ne brûle plus la récompense du jour (conseil de gamers) */

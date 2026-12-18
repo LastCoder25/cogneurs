@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.696', b:'18/12 21:13' };
+const APP_VER = { v:'v1.697', b:'18/12 21:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1635,7 +1635,7 @@ const QSP = [[3, '+1 jeton', 1, 0, 0], [7, '+1 jeton et ✨', 1, 25, 0], [30, '+
 const dayNum = ds => { const [y, m, dd] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, dd)/864e5); };
 function qsNorm(){ const S = st.qs || (st.qs = { n:0, last:'', best:0 }), d = today(); if (S.last && S.last !== d) { const gap = dayNum(d) - dayNum(S.last); if (gap > 1) { const lo = [0, 3, 7, 30].filter(v => v < S.n).pop() || 0; S.n = lo; S.lost = gap; } } return S; }
 function qStreak(b){ const S = qsNorm(), d = today(); if (S.last === d) return; S.last = d; S.n++; S.best = Math.max(S.best || 0, S.n); delete S.lost;
-  const P = QSP.find(x => x[0] === S.n); if (P) { if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + P[2], b.fights + P[2]); if (P[3]) b.sh = (b.sh || 0) + Math.round(P[3]*(1 + (b.lvl || 1)/60)); } if (P[4]) addRen(P[4], 'série de défis'); questNew.push(`🔥 Série de ${S.n} jours : ${P[1]}${b ? ' pour ' + b.name : ''}`); } }
+  const P0 = QSP.find(x => x[0] === S.n), dn = dayNum(d), pd = S.pd || (S.pd = {}), P = P0 && (!pd[S.n] || dn - pd[S.n] >= 2*S.n) ? P0 : null; if (P0) pd[S.n] = dn; /* 18/12 : un palier ne repaie pas après une redescente (délai 2× le palier) */ if (P) { if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + P[2], b.fights + P[2]); if (P[3]) b.sh = (b.sh || 0) + Math.round(P[3]*(1 + (b.lvl || 1)/60)); } if (P[4]) addRen(P[4], 'série de défis'); questNew.push(`🔥 Série de ${S.n} jours : ${P[1]}${b ? ' pour ' + b.name : ''}`); } }
 function qsHtml(){ const S = qsNorm(), d = today(), on = S.last === d, nx = QSP.find(x => x[0] > S.n) || null;
   return `<div class="qstreak" title="Un jour compte dès qu’un défi est accompli. Si tu rates un jour, tu redescends au palier précédent (3, 7 ou 30 jours) au lieu de tout perdre."><b class="qsn">🔥 Série ${S.n} j</b>${S.best > S.n ? `<span class="qsc">record ${S.best}</span>` : ''}${nx ? `<span class="qsc">palier ${nx[0]} j : ${nx[1]}</span>` : '<span class="qsc">tous les paliers atteints</span>'}${!on && S.n ? '<span class="qsc go">fais un défi aujourd’hui</span>' : ''}</div>`; }
 function questProgress(c){

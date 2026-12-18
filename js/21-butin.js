@@ -49,7 +49,7 @@ const wevOffer = b => { if (rnd() < 0.5) return null; const e = evoLoot(b, Math.
 function evGain(b, e){ const was = evuOf(b, e.id), r = evUnlock(b, e.id, e.q, e.l); let act = false;
   if (r === 'new') { const par = SK[e.id].evo, rid = b.sk.includes(par) ? par : b.sk.includes(par + DUPW) ? par + DUPW : null; if (rid && b.lvl >= EVOMIN && !evWhy(b, e.id, rid)) act = !!evPlace(b, e.id, rid); } // une évolution toute neuve remplace la forme portée dont elle dérive (le niveau, l'XP et les maîtrises suivent)
   return { how:r, act, was }; }
-const LOOTPIT = 15; /* 18/12 (conseil de gamers) : pitié silencieuse : après 15 pièces de butin sans rare ni mieux, la suivante est au moins rare (compteur b.pit) */
+const LOOTPIT = 10; /* 18/12 (conseil de gamers) : pitié silencieuse : après 10 pièces de butin sans rare ni mieux, la suivante est au moins rare (compteur b.pit) */
 const gearLoot = (b, L) => { let q = gearRoll(L); if (b) { if (q >= 2) b.pit = 0; else if ((b.pit = (b.pit | 0) + 1) >= LOOTPIT) { q = 2; b.pit = 0; } } return gearMake(b, q === GSET ? Math.max(1, b.lvl || 1) : L, q); };
 // UN objet tombé d'un adversaire vaincu : niveau d'objet = niveau de l'ADVERSAIRE ± 2 (plus de lien avec le niveau du cogneur) ; ≈ 20 % arme (LT.w), le reste en pièces d'équipement (même tirage de rareté que les cartes).
 // Le nombre d'objets par adversaire (1, ou 2 avec LT.two) est tiré par lootGive.
