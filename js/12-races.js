@@ -272,6 +272,7 @@ for (const [id, race, rar, n, ico, eng, c, fl] of RULT3) RULT2.push({ id, race, 
 for (const r of RULT2) if (r.eng === 'u_pluie' && !/étourdi/.test(r.d)) r.d = r.d.replace(/\.$/, '') + ', étourdit souvent.'; // 16/12 : la pluie étourdit (ULTP.pst)
 for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, d:r.d }; if (r.alias) SK[r.id].alias = r.alias; UPG[r.id] = r.alias ? UPG[r.alias] : r.up; ICO[r.id] = r.ico; }
+for (const r of RPAS) if (!r.alias) SQS.add(r.id); /* 18/12 : les passifs exclusifs de race ont une rareté PAR EXEMPLAIRE (b.sq), comme les sorts : offre tirée selon le niveau, cartes « amélioration de rareté » */
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
 const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };
