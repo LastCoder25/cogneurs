@@ -2479,4 +2479,11 @@ button.mptile .chev{margin-left:auto}
 .hpg>button:first-child,#eqclose,.hpg .back{white-space:nowrap;padding-left:12px;padding-right:12px}
 .ltk2 .lcn .lcvd{font-size:12.5px;padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.fighting #xbar{display:none}
-.ltk2 .lcw{display:none}
+.ltk2 .lcwd{display:none}
+
+/* 18/12 : emplacement libre = Équiper est l'action principale (pleine largeur, en tête) */
+.lcbt .lceq.lcmain{grid-column:1/-1;order:0;font-size:16px;font-weight:800;color:#fff;border-color:#7dff9a;background:linear-gradient(180deg,#38a357,#2a7d41);box-shadow:0 2px 0 #1b5a2c}
+.lcbt:has(.lcmain) .lcch{order:2}
+@media (max-width:420px){.lcbt:has(.lcmain){grid-template-columns:1fr 1fr}.lcbt:has(.lcmain) .lcrc{grid-column:auto}}
+.lcbt:has(.lcmain) .lcrc,.lcbt:has(.lcmain) .lcch{white-space:normal;font-size:12.5px;padding:0 6px}
+@media (max-width:420px){.lcwd{display:none}}
