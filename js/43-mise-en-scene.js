@@ -341,6 +341,8 @@ async function ultScene(e, A, D){
 }
 async function play(e){
   logHook(e);
+  SPQ = QSPK[e.k] ? (e.q || 0) : 0; if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
+  if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
   if (SFXK[e.k]) sfx(SFXK[e.k]);
   if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
@@ -410,7 +412,7 @@ async function play(e){
     await tween(A, { arm:1.45, armB:1.25, lean:-0.12 }, 180);
     const h = handOf(A);
     await charge(h, fire ? 'fire' : tox ? 'heal' : 'frost', 380, fire);
-    const p = { kind:fire ? 'fire' : tox ? 'tox' : 'ice', x:h.x, y:h.y, dir:A.dir }; PROJ.push(p);
+    const p = { kind:fire ? 'fire' : tox ? 'tox' : 'ice', x:h.x, y:h.y, dir:A.dir, q:SPQ }; PROJ.push(p);
     A.lean = 0.2; tween(A, { lean:0 }, 200);
     await tween(p, { x:D.x - A.dir*14, y:chest(D) }, fire ? 430 : tox ? 520 : 380, 'in');
     PROJ.splice(PROJ.indexOf(p), 1);

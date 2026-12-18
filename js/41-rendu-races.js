@@ -682,7 +682,7 @@ function drawFighter(s, now){
 // ---------- cogneur gelé : un petit glacier (éclats de cristal, socle d'iceberg, givre) ----------
 const ICEB = [[-1.05, 0.95, -0.35, 15], [1.05, 0.88, 0.4, 14], [-0.72, 0.62, -0.2, 12], [0.74, 0.7, 0.25, 13], [-1.3, 0.42, -0.6, 10], [1.32, 0.4, 0.6, 10], [-0.3, 0.38, -0.12, 11], [0.32, 0.3, 0.1, 9], [0, 0.52, 0.02, 12]];
 function iceGlacier(s, k, now){
-  const w = 40*k, h = 166*k, y = s.y + 5, al = s.alpha;
+  const q = s.fq || 0, w = 40*k*(1 + 0.05*q), h = 166*k*(0.8 + 0.1*q), y = s.y + 5, al = s.alpha, nC = Math.min(ICEB.length, 5 + q);
   g.save(); g.globalAlpha = al;
   const glow = g.createRadialGradient(s.x, s.y - h*0.45, 8, s.x, s.y - h*0.45, h*0.75); glow.addColorStop(0, 'rgba(190,235,255,.28)'); glow.addColorStop(1, 'rgba(120,200,255,0)');
   g.fillStyle = glow; ell(s.x, s.y - h*0.45, h*0.75, h*0.75); g.fill();
@@ -692,7 +692,7 @@ function iceGlacier(s, k, now){
   const sg = g.createLinearGradient(s.x, y - 0.2*h*0.3, s.x, y + 8*k); sg.addColorStop(0, 'rgba(230,248,255,.85)'); sg.addColorStop(1, 'rgba(90,170,230,.8)');
   g.fillStyle = sg; g.fill(); g.strokeStyle = '#f2fcff'; g.lineWidth = 1.6; g.stroke();
   // éclats : chaque cristal = deux faces (claire à gauche, sombre à droite) + arête brillante
-  for (const [dx, hf, lean, bwp] of ICEB) {
+  for (const [dx, hf, lean, bwp] of ICEB.slice(0, nC)) {
     const bx = s.x + dx*w, bw = bwp*k*1.15, tx = bx + lean*w*0.9, ty = y - hf*h, my = y - hf*h*0.55, kx = lean*w*0.28;
     const front = Math.abs(dx) < 0.5;
     g.globalAlpha = al*(front ? 0.62 : 0.8);
@@ -706,7 +706,7 @@ function iceGlacier(s, k, now){
   }
   // givre sur le corps : voile bleuté + paillettes qui scintillent
   g.globalAlpha = al*0.22; g.fillStyle = '#bfe8ff'; g.beginPath(); g.moveTo(s.x - w*0.7, y); g.lineTo(s.x - w*0.6, s.y - h*0.75); g.lineTo(s.x - w*0.1, s.y - h*0.98); g.lineTo(s.x + w*0.55, s.y - h*0.8); g.lineTo(s.x + w*0.7, y); g.closePath(); g.fill();
-  if (now && !reduce) for (let i = 0; i < 7; i++) { const t = (now*0.0013 + s.ph + i*0.37) % 1, a = Math.sin(t*Math.PI); if (a < 0.2) continue; const px = s.x + Math.sin(i*2.7 + s.ph)*w*1.15, py = s.y - h*(0.08 + 0.85*((i*0.41 + s.ph) % 1));
+  if (now && !reduce) for (let i = 0; i < 5 + q*3; i++) { const t = (now*0.0013 + s.ph + i*0.37) % 1, a = Math.sin(t*Math.PI); if (a < 0.2) continue; const px = s.x + Math.sin(i*2.7 + s.ph)*w*1.15, py = s.y - h*(0.08 + 0.85*((i*0.41 + s.ph) % 1));
     g.globalAlpha = al*a; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px - 5*k, py); g.lineTo(px, py - 1.2*k); g.lineTo(px + 5*k, py); g.lineTo(px, py + 1.2*k); g.closePath(); g.fill(); g.beginPath(); g.moveTo(px, py - 5*k); g.lineTo(px + 1.2*k, py); g.lineTo(px, py + 5*k); g.lineTo(px - 1.2*k, py); g.closePath(); g.fill(); }
   g.restore();
 }

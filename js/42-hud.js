@@ -197,7 +197,7 @@ function render(now){
       ctx.restore(); continue; }
     if (p.kind === 'fire') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.dir > 0 ? -Math.PI/2 : Math.PI/2); flame(0, 9, 12, 40, now*0.035); flame(-5, 6, 7, 26, now*0.035 + 2); ctx.restore();
       ctx.fillStyle = '#fff6c8'; ell(p.x + p.dir*3, p.y, 8 + Math.sin(now*0.05)*1.2, 8); ctx.fill(); }
-    else if (p.kind === 'ice') for (let i = 0; i < 3; i++) { const o = { x:p.x + Math.cos(now*0.02 + i*2.1)*9, y:p.y + Math.sin(now*0.02 + i*2.1)*9 }; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(now*0.01 + i); ctx.fillStyle = '#d8f5ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(4,0); ctx.lineTo(0,9); ctx.lineTo(-4,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    else if (p.kind === 'ice') for (let i = 0, ni = 3 + (p.q || 0); i < ni; i++) { const o = { x:p.x + Math.cos(now*0.02 + i*2.1)*9, y:p.y + Math.sin(now*0.02 + i*2.1)*9 }; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(now*0.01 + i); ctx.fillStyle = '#d8f5ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(4,0); ctx.lineTo(0,9); ctx.lineTo(-4,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     else if (p.kind === 'meteor') {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = '#4a2a1e'; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3; ctx.beginPath();
