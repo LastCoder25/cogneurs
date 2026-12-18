@@ -2461,3 +2461,9 @@ button.mptile .chev{margin-left:auto}
 /* 18/12 (retour) : titres d'encarts du butin plus gros, dans la police des titres du jeu */
 .lph{font:400 17px/1.15 'Luckiest Guy',Impact,sans-serif;letter-spacing:.5px;text-transform:none;padding:2px 0 6px;margin:0 0 7px;gap:8px;text-shadow:0 2px 0 rgba(0,0,0,.45)}.lph i{font-size:20px}
 .lpn{padding:8px 10px 10px;border-width:2px;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+/* 18/12 (retour) : pastille de verdict du butin compacte, sur une ligne, police plus grande ; moins de vide entre les encarts */
+.lcn .lcvd,.ltk2 .lcn .lcvd{white-space:nowrap;max-width:none;align-self:flex-start;padding:3px 12px;font:900 15px/1.15 Nunito,sans-serif;border-radius:99px;gap:4px;letter-spacing:.1px}
+.lcn .lcvd .lcad{display:none}.lcn .lcvd small{display:none}
+.lcn{gap:4px}
+.lpn{margin:6px 0}.scmp{gap:6px;margin:6px 0 0}.ltpw:empty{display:none}.lcx>.ltso:empty{display:none}
+.lph{font-size:16px;padding:0 0 4px;margin:0 0 5px}.lpn{padding:6px 10px 8px}.lpn .scl{padding:5px 9px}
