@@ -59,6 +59,9 @@ const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), 
   { id:'g_strate', race:'golem', up:[0.09, 0.11, 0.13], n:'Strates', w:12, c:'#9a9a96', ico:'🪨', d:'Chaque coup reçu durcit la pierre : −dégâts subis qui s’empilent (5 coups au plus).' },
   { id:'g_secousse', race:'golem', up:[0.1, 0.12, 0.14], n:'Secousse', w:10, c:'#b08a5a', ico:'🌋', d:'À chaque action, le sol tremble : une chance d’étourdir l’adversaire.' },
   { id:'g_revanche', race:'golem', up:[0.15, 0.2, 0.25], n:'Revanche de pierre', w:12, c:'#c8b090', ico:'⛰️', d:'Obstiné : dégâts en hausse quand tu as moins de vie (en %) que l’adversaire.' },
+  { id:'e_ether', race:'elem', up:[0.1, 0.13, 0.16], n:'Forme éthérée', w:12, c:'#b8e8ff', ico:'👻', d:'Tu deviens intangible : une chance de laisser passer un coup sans rien subir.' },
+  { id:'e_flux', race:'elem', up:[0.06, 0.08, 0.1], n:'Flux', w:12, c:'#d9b8ff', ico:'🌀', d:'Chaque action nourrit ton flux : dégâts en hausse (5 au plus), qui retombent quand tu es touché.' },
+  { id:'e_echo', race:'elem', up:[0.2, 0.25, 0.3], n:'Écho', w:10, c:'#9fe3ff', ico:'🔔', d:'Tes coups résonnent : une chance de les répéter à moitié de leur force.' },
   { id:'r_surt', race:'robot', up:[2, 2.5, 3], n:'Surtension', w:10, c:'#7fe3ff', ico:'⚡', d:'Une décharge sur une cible immobilisée (étourdie, gelée ou prise au filet) : dégâts en hausse.' },
   { id:'r_gyro', race:'robot', up:[0.7, 0.85, 1], n:'Gyroscope', w:14, c:'#b8c7d6', ico:'🧭', d:'Stabilisé, le châssis frappe plus juste : dégâts en hausse tant que tu as plus de 80 % de vie.' },
   { id:'r_servo', race:'robot', up:[1, 2, 3], n:'Servomoteurs', w:12, c:'#b8c7d6', ico:'🦾', d:'Des articulations survitaminées : de l’Agilité et de la Vitesse en plus.' },
@@ -443,7 +446,7 @@ for (const r of RGEN) {
   ICO[r.id] = r.ico;
 }
 /* 18/12 : le robot a ses propres passifs (Plaques, Surchauffe, Analyse, Nanobots) : ses 15 passifs générés (alias des passifs humains) ne sont plus proposés ; les cogneurs qui les portent les gardent (rareté figée) */
-for (const r of RGEN) if (r.kind === 'c' && (r.race === 'robot' || r.race === 'squelette' || r.race === 'orc' || r.race === 'golem')) { SK[r.id].rar = rarOf(r.id); SK[r.id].w = 0; }
+for (const r of RGEN) if (r.kind === 'c' && (r.race === 'robot' || r.race === 'squelette' || r.race === 'orc' || r.race === 'golem' || r.race === 'elem')) { SK[r.id].rar = rarOf(r.id); SK[r.id].w = 0; }
 for (const id of Object.keys(SK)) if (/^[gx]_humain_w\d/.test(id)) { const v = SK[id]; v.wst = v.n; Object.defineProperty(v, 'n', { get(){ return `${this.wst} ${WQL[rarOf(id)]}`; }, enumerable:true, configurable:true }); } // armes générées de l'humain : « Cognée de base »… selon la rareté de la carte
 // Évolutions des sorts de base de chaque race : même mécanique que l'humain (au niveau 3 du sort, deux branches qui remplacent le sort)
 const REVOW = { robot:['turbo', 'oméga'], squelette:['funeste', 'macabre'], orc:['féroce', 'barbare'], golem:['titanesque', 'granitique'], elem:['prismatique', 'cosmique'] };
