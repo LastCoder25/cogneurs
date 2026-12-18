@@ -245,3 +245,31 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
     { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('t', pk) < TRV.cost) { toast(atkNo('t', pk)); return; } cls(x => trvStart(pk, rk, x)); }); }
     (q('#dsres') || q('#dsgo') || q('#dsbot')).focus({ preventScroll:true }); };
   draw(); }
+
+/* ---------- 18/12 : 🤝 MULTIJOUEUR — un seul salon (tuile de l'écran Donjons) : ton cogneur, ton partenaire (ami en direct ou Boulon), puis l'activité à deux (expédition, Traversée, duel) et le mode Auto / Manuel ---------- */
+const MPACT = [['exp', '🧭', 'Expédition', '10 vagues, 1 carte par vague', 'x'], ['trv', '🗺️', 'Traversée', 'Carte à deux, 3 jours', 't'], ['solo', '🥊', 'Duel', 'Un contre un, sans XP', null]];
+function mpHtml(){ return `<button type="button" class="box dunbox mptile" id="xmp" style="--ac:#4aa3e6"><span class="dic" aria-hidden="true">🤝</span><span class="dtx"><b>Multijoueur</b><small>Invite un ami : expédition, Traversée, duel</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
+function mpSalon(pk0, par0){ if (busy) return; const P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
+  let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], par = par0 || null, open = false; const live = !!LIVE.up, fr = st.friends || [];
+  const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => mpSalon(pk, par); reopen.ds = 1;
+  const draw = () => { const bot = par && par.u === LBOT.u;
+    openOv(`<div class="lobby dsal mps"><h2 id="ovt" class="lbh"><span aria-hidden="true">🤝</span> Multijoueur</h2>
+    <div class="lbrow"><div class="lbc me"><canvas class="lbcv" width="132" height="150" aria-hidden="true"></canvas><b class="lbn">${esc(pk.name)}</b><small class="lbw">niv. ${pk.lvl || 1} · Toi</small>${P.length > 1 ? '<button type="button" class="dsch" id="mpch">Changer ›</button>' : ''}</div>
+      <span class="lblk" aria-hidden="true">🤝</span>
+      <div class="lbc mate dsopts">${par ? `<div class="mppar${bot ? ' bot' : ''}"><span class="dsfi" aria-hidden="true">${bot ? '🤖' : esc(String(par.p).slice(0, 1).toUpperCase())}</span><b>${esc(par.p)}</b><small>${bot ? 'toujours là' : live ? 'en direct' : 'hors ligne'}</small><button type="button" class="dsch" id="mpun">Changer ›</button></div>`
+        : `<button type="button" class="dsopt dsadd${open ? ' on' : ''}" id="mpadd" aria-expanded="${open}"><span class="dsplus" aria-hidden="true">＋</span><span class="dsot"><b>Inviter un ami</b><small>${live ? 'en direct' : 'connexion indisponible'}</small></span></button><span class="dsor" aria-hidden="true">ou</span><button type="button" class="dsopt dsbot" id="mpbot"><span class="dsbi" aria-hidden="true">🤖</span><span class="dsot"><b>${esc(LBOT.p)}</b><small>toujours là</small></span></button>`}</div></div>
+    <div class="dsfr"${open && !par ? '' : ' hidden'}>${!live ? '<p class="small dim">📡 Connexion en direct indisponible.' + (LIVE.why ? ' <span class="dim">(' + esc(LIVE.why) + ')</span>' : '') + '</p>' : ''}<div class="dsfl">${fr.map((p, i) => `<button type="button" class="dsf" data-mpf="${i}"${live ? '' : ' disabled'}><span class="dsfi" aria-hidden="true">${esc(String(p).slice(0, 1).toUpperCase())}</span><b>${esc(p)}</b><span aria-hidden="true">›</span></button>`).join('')}${fr.length ? '' : '<p class="small dim">Aucun ami pour l’instant.</p>'}</div><button type="button" class="dsmg" id="mpmg">👥 ${fr.length ? 'Gérer mes amis' : 'Ajouter des amis'}</button></div>
+    ${par ? `<div class="mpacts" role="group" aria-label="Activité">${MPACT.map(([k, ic, n, s, tk]) => { const dis = tk && !atkN(tk, pk) ? ' disabled' : ''; return `<button type="button" class="mpact" data-mpa="${k}"${dis}><span class="mpai" aria-hidden="true">${ic}</span><b>${n}</b><small>${dis ? '⏳ plus de jeton' : s}</small></button>`; }).join('')}</div>
+      ${manToggleHtml()}<p class="small dim mpnote">${bot ? 'Avec Boulon, tu peux jouer chaque action toi-même.' : '🎮 Manuel : seulement contre Boulon pour l’instant ; avec un ami en direct, les combats restent auto.'}</p>` : '<p class="small dim mpnote">Choisis un partenaire, puis une activité.</p>'}
+    <div class="row lbbt"><button type="button" id="mpx">Retour</button></div></div>`, { esc:back });
+    const q = s => ovc.querySelector(s); try { portrait(q('.lbcv'), pk, 0.62); } catch (_) {}
+    q('#mpx').addEventListener('click', back); q('#mpmg') && q('#mpmg').addEventListener('click', () => openFriends(reopen));
+    { const c = q('#mpch'); if (c) c.addEventListener('click', () => livePick('solo', 'Qui joue ?', '🤝 Multijoueur', b => { pk = b; draw(); }, () => draw(), { pool:P, ic:'🤝', sub:b => 'niv. ' + b.lvl })); }
+    { const a = q('#mpadd'); if (a) a.addEventListener('click', () => { open = !open; draw(); }); const bb = q('#mpbot'); if (bb) bb.addEventListener('click', () => { par = { p:LBOT.p, u:LBOT.u, T:[] }; draw(); }); const u = q('#mpun'); if (u) u.addEventListener('click', () => { par = null; open = true; draw(); }); }
+    ovc.querySelectorAll('[data-mpf]').forEach(bt => bt.addEventListener('click', async () => { const p = fr[+bt.dataset.mpf]; bt.disabled = true; bt.querySelector('b').textContent = p + ' …'; let F = null; try { F = await friendFetch(p); } catch (_) {} if (!F || !F.u) { toast(`${p} n’a pas encore d’écurie en ligne.`); bt.disabled = false; bt.querySelector('b').textContent = p; return; } par = F; draw(); }));
+    ovc.querySelectorAll('[data-mpa]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.mpa, F = par, isBot = F.u === LBOT.u; if (!F) return;
+      if (k === 'solo' && isBot) { closeOv(); return manDuel(pk); }
+      if (k === 'trv' && typeof expClsPick === 'function') return expClsPick([pk], c => { const x = c ? c[0] : '-'; st.trvXc = x; save(); liveInvite(F, 'trv', reopen, pk, undefined, x); }, () => reopen(), '🗺️ Traversée à deux : une classe ou 🎲 Libre.', st.trvXc ? [st.trvXc] : null);
+      liveInvite(F, k, reopen, pk); }));
+    const f = q('.mpact:not([disabled])') || q('#mpbot') || q('#mpadd'); if (f) f.focus({ preventScroll:true }); };
+  draw(); }

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.664', b:'18/12 16:13' };
+const APP_VER = { v:'v1.665', b:'18/12 16:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1228,6 +1228,7 @@ function rulesHtml(){
     ${sec('🌐', 'En ligne', `<ul class="rul2">
       <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable, modifiable depuis 🌐). Il te place au classement et permet de te défier : amical, ni XP ni jeton.</li>
       <li>👥 Ajoute des <b>amis</b> pour les duels et les modes à deux en direct.</li>
+      <li>🤝 <b>Multijoueur</b> (écran Donjons) : choisis ton partenaire (ami ou 🤖 Boulon), puis une activité : expédition, Traversée ou duel. 🎮 Manuel seulement contre Boulon ; avec un ami, combats auto.</li>
       <li>📡 <b>Inviter</b> : un seul invite (depuis la fiche de l’ami ou le salon). L’autre garde le jeu ouvert : un bandeau doré <b>« X t’invite »</b> apparaît en haut, il touche <b>Accepter</b>. Vous avez la même version du jeu, chacun a un jeton.</li>
       <li>⚠️ « Connexion en direct indisponible » : vérifie le pseudo, ton réseau (Wi-Fi/4G, pas de VPN) et que l’ami a le jeu ouvert. 🤖 Boulon joue quand même avec toi.</li>
       </ul>`)}

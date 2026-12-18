@@ -2443,3 +2443,13 @@ body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transit
 .gtab .gtv.g2{color:#cdbfae;font-weight:800;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 .gtab .gtv.no,.gtab .gtd.z{color:#fff;opacity:.2;font-weight:700}
 .gtab .gtd{font-size:12px;font-weight:900}.gtab .gtd.up{color:#7dff9a;background:rgba(43,138,62,.18)}.gtab .gtd.dn{color:#ff9a8a;background:rgba(184,58,46,.18)}
+
+/* 18/12 : salon Multijoueur */
+button.mptile{margin:0!important;border:0;border-left:5px solid var(--ac);display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.mptile .chev{margin-left:auto}
+.mps .mppar{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:8px 6px;border-radius:13px;background:#1b110b;border:1.5px solid #5c3e27;width:100%}.mps .mppar.bot{border-style:dashed}.mps .mppar b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mps .mppar small{color:var(--dim);font-size:11.5px}
+.mps .mpacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.mps .mpact{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:92px;padding:10px 4px;border-radius:14px;background:linear-gradient(180deg,#2c2018,#22170f);border:2px solid #e6b84a88;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.mps .mpact:hover:not([disabled]){border-color:#f2b33d;transform:translateY(-2px)}.mps .mpact[disabled]{opacity:.45;cursor:not-allowed}
+.mps .mpai{font-size:28px;line-height:1}.mps .mpact b{font-size:14px}.mps .mpact small{font-size:11px;color:var(--dim);line-height:1.2}
+.mps .mdtog{width:100%;margin-top:2px}.mps .mpnote{margin:6px 0}
