@@ -700,3 +700,4 @@ Tout écran de jeu : textes minimaux, informations secondaires en pastilles/icô
 - Mesure (18/12, v1.688) : duo tank+distance (optimisateur, N=12, niv. 15/40/75) 92/67/75 % : dans la fourchette, aucun recalage.
 - Mesure (18/12) : duo tank+mage 83/83/67 % (N=12) : dans la fourchette (nouvelles cartes de classe v1.676 : aucune ne casse le mode, aucun recalage).
 - Fait (v1.689) : Règles « Combats et jetons » allégée (2 puces raccourcies : Forge, Traversées multiples) ; capture 326/360/390 sans débordement ; t_xbot 2×10/10.
+- Vérifié (18/12, v1.689) : coffre à 326 px (bench/shot_chest.js) : en-tête, filtres repliés, « Recycler et auto » repliés, ligne de liste lisibles ; plus de retour à la ligne de « Recycler » constaté. Pages v1.689 publiée (artefact 1797621845-ee0e).
