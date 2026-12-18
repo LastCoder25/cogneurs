@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.674', b:'18/12 17:39' };
+const APP_VER = { v:'v1.675', b:'18/12 17:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1194,7 +1194,7 @@ function rulesHtml(){
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
-      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
+      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau peut débloquer une carte de la classe</b> (soutien, attaque…) : on part avec 1-2 cartes, les plus fortes arrivent avec les niveaux (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
       <li>🎼 <b>Combo de duo</b> : deux cogneurs qui se complètent (2 armes, 2 sorts, 2 meutes…) reçoivent une carte bonus pour toute l’expédition.</li>
