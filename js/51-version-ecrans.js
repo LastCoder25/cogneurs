@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.685', b:'18/12 19:31' };
+const APP_VER = { v:'v1.686', b:'18/12 19:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1124,15 +1124,14 @@ function rulesHtml(){
         <span class="rchips"><span class="est e2">Favorable</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
       <table class="xpt"><tr><th>Adversaire</th><th>Victoire</th><th>Défaite</th></tr>
-      <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (jusqu’à 16)</td><td>1</td></tr></table>
+      <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (moins si la victoire est quasi acquise)</td><td>1</td></tr></table>
       <ul class="rul2"><li>☀️ <b>1ʳᵉ victoire du jour : ×2.</b></li>
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
     ${sec('🃏', 'Cartes et combat', `<ul class="rul2">
-      <li>⭐ <b>Conseillé</b> : la carte qui fait le plus monter ⚡ pour CE cogneur (estimation). Sur le butin : « équipe-le » ou « garde la tienne ».</li>
+      <li>🧥 <b>Butin</b> : « ▲ Mieux · équipe-le » ou « ▼ Moins bien · garde la tienne », d’après les stats de la pièce.</li>
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
-      <li>⏳ Une carte (récompense, butin) s’affiche <b>quand sa puissance ⚡ est calculée</b> ; d’ici là, un voile « Calcul » la remplace.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, puis ⏳ recharge) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
