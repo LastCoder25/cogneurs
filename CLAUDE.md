@@ -699,3 +699,4 @@ Tout écran de jeu : textes minimaux, informations secondaires en pastilles/icô
 - Fait (v1.688) : XP ×1,5 pour une victoire contre un adversaire « Risqué » (chance estimée ≤ 35 %, foe.__p ; au moins +1 ; xpGain0, js/21 ; décision du responsable 18/12) ; Règles (ligne 🔥). Décision : PAS de repère « Conseillé » sur les récompenses de niveau (laissé tel quel). Testé xpGain0 (d=0 : 2→3, d=1 : 3→5, d=3 : 5→8 à 30 %) ; t_xbot 2×10/10, 0 erreur. Non mesuré : effet sur la vitesse de progression.
 - Mesure (18/12, v1.688) : duo tank+distance (optimisateur, N=12, niv. 15/40/75) 92/67/75 % : dans la fourchette, aucun recalage.
 - Mesure (18/12) : duo tank+mage 83/83/67 % (N=12) : dans la fourchette (nouvelles cartes de classe v1.676 : aucune ne casse le mode, aucun recalage).
+- Fait (v1.689) : Règles « Combats et jetons » allégée (2 puces raccourcies : Forge, Traversées multiples) ; capture 326/360/390 sans débordement ; t_xbot 2×10/10.

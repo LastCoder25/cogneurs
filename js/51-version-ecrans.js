@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.688', b:'18/12 20:05' };
+const APP_VER = { v:'v1.689', b:'18/12 20:18' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1118,8 +1118,8 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
-      <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. Pas de jeton ? ⚒️ La Forge en vend (✨, 2 par jour et par type, le 2ᵉ ×1,8). 🗝️ Donjons : des clés.</li>
-      <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Lance-en une autre avec « ➕ Autre cogneur » : la première reste en pause, reprends-la quand tu veux.</li>
+      <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. Plus de jeton ? ⚒️ La Forge en vend (✨). 🗝️ Donjons : des clés.</li>
+      <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Une autre avec « ➕ Autre cogneur » ; la première reste en pause.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Favorable</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
       <li>✨ XP selon le niveau de l’adversaire :</li></ul>
