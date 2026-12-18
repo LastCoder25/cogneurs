@@ -2467,3 +2467,5 @@ button.mptile .chev{margin-left:auto}
 .lcn{gap:4px}
 .lpn{margin:6px 0}.scmp{gap:6px;margin:6px 0 0}.ltpw:empty{display:none}.lcx>.ltso:empty{display:none}
 .lph{font-size:16px;padding:0 0 4px;margin:0 0 5px}.lpn{padding:6px 10px 8px}.lpn .scl{padding:5px 9px}
+/* 18/12 : espace net entre l'icône et le titre des encarts */
+.lph{gap:10px}.lph i{flex:none;min-width:24px;text-align:center;margin-right:2px;line-height:1}
