@@ -2416,3 +2416,4 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 /* 18/12 : pendant un combat, la barre du bas est grisée et inactive (on ne peut rien faire d'autre) */
 body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transition:opacity .2s}
 .cfeed{max-height:clamp(150px,30svh,260px);overflow:hidden}
+@media(max-width:899px){body.fighting .stage:not(:has(.cfeed)) .view{height:clamp(300px,56svh,460px)}} /* duel 1 contre 1 : pas de journal, l'arène prend la place */

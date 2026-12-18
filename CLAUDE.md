@@ -645,3 +645,4 @@ Une ligne « ▶ En cours » cite sa PREUVE : id d'agent lancé, ou commande/mes
 
 ## Règle de design (18/12, demande du responsable) — peu verbeux, pas de défilement
 Tout écran de jeu : textes minimaux, informations secondaires en pastilles/icônes discrètes (détail au toucher), et l'essentiel (cartes à choisir, compétences, boutons d'action) visible SANS défiler sur un téléphone (326/360/390 px de large, ~780 px de haut). Pendant un combat, rien d'autre n'est actionnable : la barre du bas est grisée. Vérifier par capture avant publication.
+- Fait (v1.647) : duel 1 contre 1 : l'arène prend la place libre (hauteur 300-460 px, pas de journal) ; règle de design « peu verbeux, sans défilement » ajoutée. Capturé 326/390 (duel). t_xteam 0 erreur.
