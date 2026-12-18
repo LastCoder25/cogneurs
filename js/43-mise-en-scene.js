@@ -424,12 +424,18 @@ async function play(e){
       D.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
       if (e.thermal) { D.frozen = false; burst(x, y, 26, 'shard', 7, 5, { g:0.2, max:900 }); ring(x, y, 130, '#ffffff', 9, 500); screenFlash('#ffffff', 0.5); shake(0.4); }
       text(D.x, chest(D) - 60, String(e.dmg), '#ffb347', e.thermal ? 36 : 28);
+      if (SPQ >= 2) { burst(x, y, 16 + 6*SPQ, 'ember', 8, 3, { max:1300, g:-0.04, up:1.2, jx:30 }); ring(x, y, 120, '#ff6a2a', 5, 520); }
+      if (SPQ >= 3) { await wait(90); ring(x, y, 170, '#ffd24a', 8, 560); burst(x, y, 40, 'fire', 4, 14, { max:900, up:1.8, jx:26, jy:40 }); CIRC.push({ x:D.x, y:D.y + 2, c:'#ff6a2a', r:60*D.k, life:0, max:1400 }); }
+      if (SPQ >= 4) { screenFlash('#fff1c0', 0.5); ring(x, y, 240, '#fff1c0', 12, 700); burst(x, y, 60, 'fire', 8, 12, { max:800, up:0.4 }); shake(0.9); }
       shake(0.55); stop(90);
     } else if (tox) {
       ring(x, y, 90, '#9be15d', 7, 500); screenFlash('#9be15d', 0.15);
       burst(x, y, 40, 'tox', 3, 7, { max:1300, up:0.3, jx:40, jy:60, drag:0.97 }); burst(x, y, 20, 'heal', 3, 3, { max:500 });
       D.tox = e.hp[1 - e.a] > 0 ? 4 : 0; D.bld = false;
       text(D.x, chest(D) - 60, String(e.dmg), '#c8ff8a', 26); text(D.x, chest(D) - 95, 'Empoisonné !', '#9be15d', 22, 1100);
+      if (SPQ >= 2) { burst(x, y, 14 + 6*SPQ, 'heal', 2, 5, { max:1500, up:1.4, jx:50, jy:30, drag:0.98 }); ring(x, y, 130, '#b8f06a', 5, 640); }
+      if (SPQ >= 3) { CIRC.push({ x:D.x, y:D.y + 2, c:'#9be15d', r:80*D.k, life:0, max:1800 }); burst(x, y, 30, 'tox', 2, 9, { max:1700, up:0.6, jx:70, jy:50, drag:0.98 }); }
+      if (SPQ >= 4) { await wait(120); ring(x, y, 210, '#d4ff7a', 10, 760); burst(x, y, 50, 'tox', 5, 8, { max:1200 }); screenFlash('#c8ff8a', 0.3); shake(0.6); }
       shake(0.35); stop(70);
     } else {
       ring(x, y, 70, '#bfeaff', 6, 400);
@@ -458,6 +464,9 @@ async function play(e){
     ring(ex, GY, 220, '#ffffff', 10, 600); ring(ex, GY, 160, '#ff9a3c', 9, 700); ring(ex, ey, 110, '#ffe2b0', 7, 500);
     burst(ex, ey, 90, 'fire', 8, 11, { max:900, up:1 }); burst(ex, ey, 40, 'ember', 9, 2, { max:1500, g:0.08, drag:0.97 });
     burst(ex, GY, 40, 'dust', 7, 10, { ang:-Math.PI/2, spread:3, max:900, g:0.1 }); burst(ex, ey, 24, 'smoke', 2, 16, { up:1.2, max:1800, jx:60 });
+    if (SPQ >= 2) { burst(ex, GY, 14 + 5*SPQ, 'shard', 8, 6, { ang:-Math.PI/2, spread:2.2, g:0.25, max:1000 }); CIRC.push({ x:ex, y:GY + 2, c:'#ff6a2a', r:70*D.k, life:0, max:1600 }); }
+    if (SPQ >= 3) { for (let i = 0; i < 3; i++) { await wait(110); const fx = ex + (i - 1)*70; burst(fx, GY - 160, 18, 'fire', 4, 10, { ang:Math.PI/2, spread:0.4, max:420 }); burst(fx, GY, 24, 'fire', 6, 8, { max:600, up:1 }); ring(fx, GY, 90, '#ffb347', 6, 450); shake(0.4); } }
+    if (SPQ >= 4) { screenFlash('#fff4d0', 0.6); ring(ex, GY, 380, '#fff4d0', 14, 900); burst(ex, ey, 70, 'ember', 10, 3, { max:1700, g:0.06 }); shake(1.2); }
     D.burn = e.hp[1 - e.a] > 0 ? 3 : 0;
     if (e.fx === 'ice') { burst(ex, ey, 50, 'shard', 9, 5, { g:0.2, max:1100 }); ring(ex, ey, 200, '#a8e8ff', 9, 700); }
     if (e.fx === 'bolt') { burst(ex, ey, 50, 'elec', 10, 4, { max:600 }); ring(ex, ey, 200, '#ffe66b', 9, 700); }
@@ -651,6 +660,8 @@ async function play(e){
       shake(sup ? 1 : 0.75); stop(sup ? 160 : 110);
     };
     strikeOnce(e.sup);
+    for (let i = 1; i < Math.min(3, SPQ - 1 + 1) && SPQ >= 2; i++) { await wait(140); BOLTS.push({ x:D.x + (i % 2 ? 38 : -38)*D.k, y:chest(D) - 20, life:0, max:420 }); burst(D.x, chest(D), 14, 'elec', 6, 3, { max:360 }); ring(D.x, D.y + 4, 80 + 25*i, '#ffe66b', 5, 360); shake(0.3); }
+    if (SPQ >= 4) { await wait(120); strikeOnce(true); }
     D.hp = e.hp[1 - e.a];
     if (e.sup) { D.frozen = false; burst(D.x, chest(D), 30, 'shard', 8, 5, { g:0.2, max:1000 }); await wait(160); strikeOnce(true); }
     fxPost(e, D);
