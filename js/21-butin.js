@@ -867,9 +867,9 @@ function frgOpen(b, back){
   openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
     <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage, en expédition et en Traversée</span></div>
     ${fh('frg', '⚒️', '<b>Les éclats ✨ de ce cogneur</b> servent ici : améliorer une pièce, enchanter une arme, ou acheter un jeton.')}
-    <h3 class="fgh3">🎟️ Jetons d’activité</h3><div class="atbl">${atbHtml(b)}</div><p class="small dim fgintro">Un jeton coûte plus qu’une expédition ne rapporte : c’est un coup de pouce, pas une martingale.</p>
     ${wps.length ? `<h3 class="fgh3">🗡️ Enchanter une arme</h3><div class="fgl">${wps.map(wcard).join('')}</div><h3 class="fgh3">🧥 Équipement</h3>` : ''}
-    ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}`, { esc:() => back && back() });
+    ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}
+    <h3 class="fgh3">🎟️ Jetons d’activité</h3><div class="atbl">${atbHtml(b)}</div><p class="small dim fgintro">Un jeton coûte plus qu’une expédition ne rapporte : c’est un coup de pouce, pas une martingale.</p>`, { esc:() => back && back() });
   ovc.querySelector('#fgback').addEventListener('click', () => back && back());
   ovc.querySelectorAll('[data-atb]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.atb, p = atbBuy(b, k); if (!p) return; stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ATK[k].ic} +1 jeton ${ATK[k].n} · −${p.cost} ✨`); }));
   ovc.querySelectorAll('[data-fw]').forEach(bt => bt.addEventListener('click', () => { const w = bt.dataset.fw; FGS.w = FGS.w === w ? null : w; FGS.i = null; again(); }));
