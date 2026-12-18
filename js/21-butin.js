@@ -837,7 +837,7 @@ function atbPlan(b, k){ const D = ATK[k], o = atbDay(b), n = o[atbKey(k)] || 0, 
   return { cost, n, have, can:(b.sh || 0) >= cost }; }
 function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null; const o = atbDay(b), a = atk(k, b);
   b.sh -= p.cost; if (!b.sh) delete b.sh; o[atbKey(k)] = (o[atbKey(k)] || 0) + 1; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
-function atbHtml(b){ return ['x', 't'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
+function atbHtml(b){ return ['x'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
   return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'Traversée' ? 'de Traversée' : 'd’expédition'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (b.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
 let FGS = { i:null };
 function frgOpen(b, back){

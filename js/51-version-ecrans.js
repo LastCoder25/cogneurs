@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.673', b:'18/12 17:32' };
+const APP_VER = { v:'v1.674', b:'18/12 17:39' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1204,10 +1204,10 @@ function rulesHtml(){
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
-      <li>🗺️ <b>3 jours, 1 carte par jour</b> : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
+      <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💗 3 vies : une défaite en coûte une.</li>
-      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée. 🗺️ 1 jeton de Traversée du cogneur.</li>
+      <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée.</li>
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
       <li>🛡️ <b>Classe ou 🎲 Libre</b> : une classe donne son style (armes, stats, carte clé) ; seul, ses stats comptent à moitié. Libre : tes stats, ton arme au choix.</li>
       <li>🤝 <b>À deux</b> : vous jouez le plus haut rang ouvert par vous deux.</li>

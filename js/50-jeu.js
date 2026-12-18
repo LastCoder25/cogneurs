@@ -66,11 +66,11 @@ function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
   if (o.n >= D.mx) { o.t = null; return o; } if (!o.t) o.t = now; while (o.n < D.mx && now - o.t >= ms) { o.n++; o.t += ms; } if (o.n >= D.mx) o.t = null; return o; }
 const atkOk = b => !!b && !b.inDun && !b.pending;
-const atkN = (k, b) => b ? atk(k, b).n : 0;
+const atkN = (k, b) => b ? (k === 't' ? 9 : atk(k, b).n) : 0; /* 18/12 : Traversées SANS limite (pas de jeton) */
 const atkAll = k => st.roster.filter(atkOk), atkReady = k => atkAll(k).filter(b => atkN(k, b) > 0);
 const atkAny = k => atkReady(k).length > 0;
 const atkNext = (k, b) => { if (b) { const o = atk(k, b); return o.t ? Math.max(0, o.t + ATK[k].h*3600e3 - Date.now()) : 0; } const L = atkAll(k).filter(c => !atkN(k, c)).map(c => atkNext(k, c)); return L.length ? Math.min(...L) : 0; };
-function atkUse(k, b, n = 1){ if (!b) return false; const o = atk(k, b); if (o.n < n) return false; o.n -= n; if (!o.t) o.t = Date.now(); save(); return true; }
+function atkUse(k, b, n = 1){ if (!b) return false; if (k === 't') return true; const o = atk(k, b); if (o.n < n) return false; o.n -= n; if (!o.t) o.t = Date.now(); save(); return true; }
 const atkPill = (k, b) => { const D = ATK[k], nx = atkNext(k, b); if (b) { const n = atkN(k, b); return `<span class="atkp${n ? '' : ' none'}" title="${D.l} de ${esc(b.name)} : ${n} (${D.mx} + ${D.bf} achetable à la Forge), 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${n > D.mx ? n + ' ✨' : n + '/' + D.mx}</b> <small>${esc(b.name)}${nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; }
   const A = atkAll(k), r = atkReady(k).length; return `<span class="atkp${r ? '' : ' none'}" title="${D.l} : un par cogneur, 1 revient toutes les ${D.h} h"><span aria-hidden="true">${D.ic}</span> <b>${r}/${A.length}</b> <small>cogneur${A.length > 1 ? 's' : ''} prêt${r > 1 ? 's' : ''}${!r && nx ? ' · +1 dans ' + dur(nx) : ''}</small></span>`; };
 const atkNo = (k, b) => { const nx = atkNext(k, b); return b ? `${esc(b.name)} n’a plus de ${ATK[k].ic} jeton de ${ATK[k].n} : le prochain revient dans ${dur(nx)}.` : `Plus de ${ATK[k].ic} jeton de ${ATK[k].n} : un cogneur en retrouve un dans ${dur(nx)}.`; };
