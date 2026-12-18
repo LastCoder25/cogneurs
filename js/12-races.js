@@ -50,6 +50,9 @@ const RPAS = [ // passifs : mêmes mécanismes que les passifs humains (alias), 
   { id:'r_analyse', race:'robot', up:[0.05, 0.06, 0.07], n:'Analyse',  w:10,  c:'#7fe3ff', ico:'🔍', d:'Chaque action affine ta visée sur la cible : dégâts en hausse, armes et sorts (5 fois au plus).' },
   { id:'r_cond', race:'robot', up:[0.15, 0.2, 0.25], n:'Condensateur', w:30, c:'#ffd34a', ico:'🔋', d:'Un condensateur surdimensionné : tes sorts frappent plus fort.' },
   { id:'r_cible', race:'robot', up:[0.6, 0.8, 1], n:'Visée d’achèvement', w:12, c:'#ff8a7a', ico:'🎯', d:'Le télémètre repère la faille : dégâts en hausse contre une cible sous 50 % de vie.' },
+  { id:'s_rancune', race:'squelette', up:[0.35, 0.45, 0.55], n:'Rancœur', w:12, c:'#c8b8ff', ico:'💢', d:'Plus tu perds de vie, plus les morts frappent fort : dégâts en hausse avec les PV perdus.' },
+  { id:'s_ossuaire', race:'squelette', up:[0.12, 0.16, 0.2], n:'Chœur des os', w:10, c:'#e8e0c8', ico:'🦴', d:'Chaque compagnon encore debout rend tes coups plus durs (3 au plus).' },
+  { id:'s_miasme', race:'squelette', up:[0.5, 0.6, 0.7], n:'Miasme', w:10, c:'#9be15d', ico:'☣️', d:'Une odeur de tombe : à chaque action, une chance d’empoisonner l’adversaire.' },
   { id:'r_surt', race:'robot', up:[2, 2.5, 3], n:'Surtension', w:10, c:'#7fe3ff', ico:'⚡', d:'Une décharge sur une cible immobilisée (étourdie, gelée ou prise au filet) : dégâts en hausse.' },
   { id:'r_gyro', race:'robot', up:[0.7, 0.85, 1], n:'Gyroscope', w:14, c:'#b8c7d6', ico:'🧭', d:'Stabilisé, le châssis frappe plus juste : dégâts en hausse tant que tu as plus de 80 % de vie.' },
   { id:'r_servo', race:'robot', up:[1, 2, 3], n:'Servomoteurs', w:12, c:'#b8c7d6', ico:'🦾', d:'Des articulations survitaminées : de l’Agilité et de la Vitesse en plus.' },
@@ -434,7 +437,7 @@ for (const r of RGEN) {
   ICO[r.id] = r.ico;
 }
 /* 18/12 : le robot a ses propres passifs (Plaques, Surchauffe, Analyse, Nanobots) : ses 15 passifs générés (alias des passifs humains) ne sont plus proposés ; les cogneurs qui les portent les gardent (rareté figée) */
-for (const r of RGEN) if (r.kind === 'c' && r.race === 'robot') { SK[r.id].rar = rarOf(r.id); SK[r.id].w = 0; }
+for (const r of RGEN) if (r.kind === 'c' && (r.race === 'robot' || r.race === 'squelette')) { SK[r.id].rar = rarOf(r.id); SK[r.id].w = 0; }
 for (const id of Object.keys(SK)) if (/^[gx]_humain_w\d/.test(id)) { const v = SK[id]; v.wst = v.n; Object.defineProperty(v, 'n', { get(){ return `${this.wst} ${WQL[rarOf(id)]}`; }, enumerable:true, configurable:true }); } // armes générées de l'humain : « Cognée de base »… selon la rareté de la carte
 // Évolutions des sorts de base de chaque race : même mécanique que l'humain (au niveau 3 du sort, deux branches qui remplacent le sort)
 const REVOW = { robot:['turbo', 'oméga'], squelette:['funeste', 'macabre'], orc:['féroce', 'barbare'], golem:['titanesque', 'granitique'], elem:['prismatique', 'cosmique'] };

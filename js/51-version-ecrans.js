@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.636', b:'18/12 08:12' };
+const APP_VER = { v:'v1.637', b:'18/12 08:20' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -694,6 +694,9 @@ function combatHtml2(b){
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
   if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
   if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
+  if (has('s_rancune')) L.push(['Dégâts', `jusqu’à +${pc(U('s_rancune'))} selon les PV perdus`, 'Rancœur']);
+  if (has('s_ossuaire')) L.push(['Dégâts', `+${pc(U('s_ossuaire'))} par compagnon debout (3 au plus)`, 'Chœur des os']);
+  if (has('s_miasme')) L.push(['Poison', `${pc(U('s_miasme'))} de chances par action`, 'Miasme']);
   if (has('r_surt')) L.push(['Dégâts', `+${pc(U('r_surt'))} contre une cible immobilisée`, 'Surtension']);
   if (has('r_gyro')) L.push(['Dégâts', `+${pc(U('r_gyro'))} au-dessus de 80 % de vie`, 'Gyroscope']);
   if (has('r_cible')) L.push(['Dégâts', `+${pc(U('r_cible'))} contre une cible sous 50 % de vie`, 'Visée d’achèvement']);
