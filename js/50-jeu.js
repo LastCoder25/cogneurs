@@ -243,6 +243,7 @@ function giveXp(b, n){
   b.xp += n; let ups = 0; const lv0 = b.lvl;
   while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
+  if (ups && b.lvl >= 3 && !st.mhint && st.roster.includes(b) && typeof toast === 'function') { st.mhint = 1; setTimeout(() => { try { toast('🎮 Envie de jouer toi-même ? Donjons › 🥊 Duels : combat manuel contre Boulon (sans jeton).'); } catch (_) {} }, 3500); } /* 18/12 : invitation UNIQUE au mode manuel (conseil de gamers) */
   if (ups) {
     lvGrow(b, lv0);
     if (b.lvl >= PROT && b.lvl - ups < PROT) b.streak = 0;

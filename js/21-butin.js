@@ -49,7 +49,8 @@ const wevOffer = b => { if (rnd() < 0.5) return null; const e = evoLoot(b, Math.
 function evGain(b, e){ const was = evuOf(b, e.id), r = evUnlock(b, e.id, e.q, e.l); let act = false;
   if (r === 'new') { const par = SK[e.id].evo, rid = b.sk.includes(par) ? par : b.sk.includes(par + DUPW) ? par + DUPW : null; if (rid && b.lvl >= EVOMIN && !evWhy(b, e.id, rid)) act = !!evPlace(b, e.id, rid); } // une évolution toute neuve remplace la forme portée dont elle dérive (le niveau, l'XP et les maîtrises suivent)
   return { how:r, act, was }; }
-const gearLoot = (b, L) => { const q = gearRoll(L); return gearMake(b, q === GSET ? Math.max(1, b.lvl || 1) : L, q); };
+const LOOTPIT = 15; /* 18/12 (conseil de gamers) : pitié silencieuse : après 15 pièces de butin sans rare ni mieux, la suivante est au moins rare (compteur b.pit) */
+const gearLoot = (b, L) => { let q = gearRoll(L); if (b) { if (q >= 2) b.pit = 0; else if ((b.pit = (b.pit | 0) + 1) >= LOOTPIT) { q = 2; b.pit = 0; } } return gearMake(b, q === GSET ? Math.max(1, b.lvl || 1) : L, q); };
 // UN objet tombé d'un adversaire vaincu : niveau d'objet = niveau de l'ADVERSAIRE ± 2 (plus de lien avec le niveau du cogneur) ; ≈ 20 % arme (LT.w), le reste en pièces d'équipement (même tirage de rareté que les cartes).
 // Le nombre d'objets par adversaire (1, ou 2 avec LT.two) est tiré par lootGive.
 function lootDrop(b, foe, win){
@@ -894,3 +895,10 @@ function relOpen(b, back){
   const ovc = ovEl; ovc.querySelector('#rlback').addEventListener('click', () => back ? back() : closeOv());
   ovc.querySelectorAll('[data-rl]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.rl, it = R[i]; if (!it || lootN(b) >= LOOTCAP) return; R.splice(i, 1); lootBin(b).push({ t:'g', it }); save(); refresh(); relOpen(b, back); toast(`📦 ${lootNm({ t:'g', it })} pris pour ${b.name}`); }));
 }
+
+/* ---------- 18/12 (conseil de gamers) : durée estimée jusqu'au prochain grand palier (niv. 50 puis 100), en jours à FIGHTS jetons par jour ; hypothèse : adversaires de ton niveau, 80 % de victoires ; sert à l'affichage « ≈ N j » seulement ---------- */
+const ETAWIN = 0.8;
+function etaTarget(b){ return b.lvl < 50 ? 50 : b.lvl < LVMAX ? LVMAX : 0; }
+function etaDays(b){ const T = etaTarget(b); if (!T) return null; let xp = 0;
+  for (let l = b.lvl; l < T; l++) { const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { lvl:l }), g = xpGain(c, { lvl:l }, true)*ETAWIN + xpGain(c, { lvl:l }, false)*(1 - ETAWIN); if (g <= 0) return null; xp += (xpNeed(l) - (l === b.lvl ? (b.xp || 0) : 0))/g; }
+  return { t:T, d:Math.max(1, Math.ceil(xp/FIGHTS)), n:Math.round(xp) }; }

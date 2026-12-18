@@ -514,16 +514,18 @@ function renderNav(){
   const nav = $('#bnav'); if (!nav) return;
   nav.hidden = !st.roster.length; const xb = $('#xbar'); if (xb) { xb.hidden = !st.roster.length || !ovEl.hidden; $('#xlist').disabled = !!busy; } if (nav.hidden) return;
   const act = ovEl.hidden ? 'game' : homeOpen ? (subV() ? 'domaine' : homeView) : '', off = busy || (!ovEl.hidden && !homeOpen && !lkModal), tf = toursBadge(), pend = st.roster.filter(x => x.pending).length;
+  if (!st.seen) st.seen = Object.fromEntries(['domaine', 'donjons'].filter(k => unl(k)).map(k => [k, 1])); /* 18/12 : pastille « Nouveau » à la 1re apparition d'une entrée débloquée (anciens joueurs : déjà vue) */
+  const nwb = k => unl(k) && !st.seen[k] ? '<span class="bc new" aria-label="nouveau">NEW</span>' : '';
   const I = [['ecurie', '🥊', 'Cogneurs', pend ? `<span class="bc gold" aria-label="${pend} récompense${pend > 1 ? 's' : ''} à choisir">🎁${pend}</span>` : ''], ['tours', '🏆', 'Tournois', tf ? `<span class="bc" aria-label="${tf} tournoi${tf > 1 ? 's' : ''} à jouer">${tf}</span>` : '']];
-  if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : '']);
+  if (unl('domaine')) I.push(['domaine', '🏰', 'Domaine', domCan() ? `<span class="bc gold" aria-label="${domPts()} point${domPts() > 1 ? 's' : ''} à dépenser">${domPts()}</span>` : nwb('domaine')]);
   else I.push(['domlock', '🔒', 'Domaine', '']);
-  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', (dunReN() || DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why))) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : ''] : ['donlock', '🔒', 'Donjons', '']);
+  I.push(unl('donjons') ? ['donjons', '🕳️', 'Donjons', (dunReN() || DUN.some(dk => st.roster.some(x => !dunInfo(dk, x).why))) ? '<span class="bc gold" aria-label="clés disponibles">🔑</span>' : nwb('donjons')] : ['donlock', '🔒', 'Donjons', '']);
   ovc.setAttribute('aria-modal', String(!homeOpen));
   const fk = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
   nav.innerHTML = I.map(([k, i, n, b]) => `<button type="button" data-nav="${k}" ${/aria-label="([^"]+)"/.test(b) ? `aria-label="${n}, ${/aria-label="([^"]+)"/.exec(b)[1]}"` : ''} ${act === k || (act === 'game' && k === 'ecurie') ? 'aria-current="page"' : ''} ${off ? 'disabled' : ''}><span class="bi" aria-hidden="true">${i}</span>${n}${b}</button>`).join('');
   if (fk) { const nb = nav.querySelector(`[data-nav="${fk}"]`); if (nb && !nb.disabled) nb.focus({ preventScroll:true }); }
   nav.querySelectorAll('[data-nav]').forEach(bt => bt.addEventListener('click', () => {
-    if (busy) return; if (!ovEl.hidden && !homeOpen) { if (!lkModal) return; closeOv(); } const k = bt.dataset.nav; tourQueue = []; routineOn = false;
+    if (busy) return; if (!ovEl.hidden && !homeOpen) { if (!lkModal) return; closeOv(); } const k = bt.dataset.nav; tourQueue = []; routineOn = false; if (st.seen && st.seen[k] === undefined && (k === 'domaine' || k === 'donjons')) { st.seen[k] = 1; save(); }
     if (k === 'donlock') { const u = UNL.find(x => x[1] === 'donjons'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Donjons</h2></div><p>Les donjons se débloquent au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); lkModal = true; renderNav(); return; }
     if (k === 'domlock') { const u = UNL.find(x => x[1] === 'domaine'); openOv(`<div class="row hpg"><button type="button" id="dlclose">← Retour</button><h2 id="ovt" style="margin:0">🔒 Domaine de l’écurie</h2></div><p>Le domaine se débloque au <b>niveau d’entraîneur ${u[0]}</b> (tu es niveau ${tLv()}). ${esc(u[3])}</p><p class="small dim">Ton niveau d’entraîneur monte en jouant : la jauge est en haut à droite.</p>`, { esc:() => closeOv() }); ovc.querySelector('#dlclose').addEventListener('click', () => closeOv()); lkModal = true; renderNav(); return; }
     if (st.tuto === 4) { st.tuto = 'done'; save(); coachMarks(); }

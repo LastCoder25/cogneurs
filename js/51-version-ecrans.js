@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.695', b:'18/12 20:59' };
+const APP_VER = { v:'v1.696', b:'18/12 21:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -648,7 +648,7 @@ function combatHtml(){
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
     ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 9 combattre · Espace passer · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? 'Choisis d’abord ta récompense de niveau.' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
-    ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>`; })()}</div>`; })()}
+    ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>${(() => { let e = null; try { e = etaDays(b); } catch (_) {} return e ? `<span class="mpe" title="Estimation : adversaires de ton niveau, ${FIGHTS} jetons par jour, environ 8 victoires sur 10. Les tournois, donjons et réincarnations vont plus vite.">⏳ ≈ ${e.d} j de jeu jusqu’au niv. ${e.t}</span>` : ''; })()}`; })()}</div>`; })()}
     ${(() => { const pg = rvPg(b), n2 = b.rivals.filter(r => r.lvl > b.lvl + RVP1).length; return n2 ? `<div class="rvpg" role="group" aria-label="Pages d’adversaires"><button type="button" data-rvp="0" aria-pressed="${!pg}">Niveaux ≤ +${RVP1}</button><button type="button" data-rvp="1" aria-pressed="${!!pg}">Plus hauts ▸ <small>${n2}</small></button></div>` : ''; })()}
     ${rivalsBusy(b) ? '<div class="rvwait" role="status"><i class="ldsp" aria-hidden="true"></i><b>Calcul des adversaires…</b><small>Ça peut prendre quelques secondes</small></div>' : ''}<div class="rvlist"${rivalsBusy(b) ? ' hidden' : ''}>${b.rivals.map((r,i) => [r,i]).sort((x,y) => x[0].lvl - y[0].lvl || x[1] - y[1]).map(([r,i]) => { if (!rvIn(b, r)) return ''; const xw = xpGain(b, r, true), xl = xpGain(b, r, false), m = dbl ? 2 : 1, ids = [...new Set(r.sk)].filter(id => SK[id]);
       const ic = ids.map(id => ICO[id] || '•'), em = `<span data-ic="${ic.join('|')}">${ic.join('')}</span><b hidden></b>`, list = ids.map(id => SK[id].n + (lvOf(r, id) > 1 ? ' niv. ' + lvOf(r, id) : '')).join(', ');
@@ -1127,10 +1127,13 @@ function rulesHtml(){
       <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (moins si la victoire est quasi acquise)</td><td>1</td></tr></table>
       <ul class="rul2"><li>☀️ <b>1ʳᵉ victoire du jour : ×2.</b></li>
       <li>🔥 <b>Adversaire Risqué</b> battu : <b>XP ×1,5</b>.</li>
+      <li>🎯 <b>Série de défis</b> : 1 défi par jour = +1 jour de série. Paliers 3 / 7 / 30 j : jetons, ✨. Jour manqué : tu redescends d’un palier.</li>
+      <li>⏳ Ta fiche estime les jours jusqu’au niv. 50, puis 100 (≈).</li>
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
     ${sec('🃏', 'Cartes et combat', `<ul class="rul2">
       <li>🧥 <b>Butin</b> : « ▲ Mieux · équipe-le » ou « ▼ Moins bien · garde la tienne », d’après les stats de la pièce.</li>
+      <li>🍀 <b>Pas de malchance sans fin</b> : 15 pièces sans rare, la suivante l’est. 📖 Le <b>Glossaire</b> donne des succès à 25 / 50 / 75 / 100 % par famille.</li>
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
@@ -1627,6 +1630,14 @@ function quests(){
 }
 let questNew = [];
 const qLabel = (q, def) => q.g && q.g !== def[2] ? def[1].replace(/\d+/, q.g) : def[1];
+/* 18/12 (conseil de gamers) : SÉRIE de défis : un jour compte dès qu'un défi est accompli ; paliers 3 / 7 / 30 jours (+ jeton, éclats, Renommée) ; un jour manqué fait redescendre au PALIER précédent au lieu de tout perdre */
+const QSP = [[3, '+1 jeton', 1, 0, 0], [7, '+1 jeton et ✨', 1, 25, 0], [30, '+2 jetons, ✨, 🎖️', 2, 80, 50]]; // [jours, libellé, jetons, éclats de base, Renommée]
+const dayNum = ds => { const [y, m, dd] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, dd)/864e5); };
+function qsNorm(){ const S = st.qs || (st.qs = { n:0, last:'', best:0 }), d = today(); if (S.last && S.last !== d) { const gap = dayNum(d) - dayNum(S.last); if (gap > 1) { const lo = [0, 3, 7, 30].filter(v => v < S.n).pop() || 0; S.n = lo; S.lost = gap; } } return S; }
+function qStreak(b){ const S = qsNorm(), d = today(); if (S.last === d) return; S.last = d; S.n++; S.best = Math.max(S.best || 0, S.n); delete S.lost;
+  const P = QSP.find(x => x[0] === S.n); if (P) { if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + P[2], b.fights + P[2]); if (P[3]) b.sh = (b.sh || 0) + Math.round(P[3]*(1 + (b.lvl || 1)/60)); } if (P[4]) addRen(P[4], 'série de défis'); questNew.push(`🔥 Série de ${S.n} jours : ${P[1]}${b ? ' pour ' + b.name : ''}`); } }
+function qsHtml(){ const S = qsNorm(), d = today(), on = S.last === d, nx = QSP.find(x => x[0] > S.n) || null;
+  return `<div class="qstreak" title="Un jour compte dès qu’un défi est accompli. Si tu rates un jour, tu redescends au palier précédent (3, 7 ou 30 jours) au lieu de tout perdre."><b class="qsn">🔥 Série ${S.n} j</b>${S.best > S.n ? `<span class="qsc">record ${S.best}</span>` : ''}${nx ? `<span class="qsc">palier ${nx[0]} j : ${nx[1]}</span>` : '<span class="qsc">tous les paliers atteints</span>'}${!on && S.n ? '<span class="qsc go">fais un défi aujourd’hui</span>' : ''}</div>`; }
 function questProgress(c){
   const Q = quests(), b = c.b;
   if (c.fight && b) { c.newName = !Q.names.includes(b.name); if (c.newName) Q.names.push(b.name); }
@@ -1634,7 +1645,7 @@ function questProgress(c){
     if (q.done) continue; const def = QUESTS.find(x => x[0] === q.id); if (!def) continue;
     const v = def[3](c); if (!v) continue;
     q.n = Math.min(q.g || def[2], q.n + (v === true ? 1 : v));
-    if (q.n >= (q.g || def[2])) { q.done = 1; stat('quests'); if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + 1, b.fights + 1); } questNew.push(`${qLabel(q, def)} : +1 jeton${b ? ' pour ' + b.name : ''}`); }
+    if (q.n >= (q.g || def[2])) { q.done = 1; stat('quests'); if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + 1, b.fights + 1); } questNew.push(`${qLabel(q, def)} : +1 jeton${b ? ' pour ' + b.name : ''}`);  qStreak(b); }
   }
 }
 function questBox(){ return questStrip(); }
@@ -1644,7 +1655,7 @@ function qParts(){
   for (const q of Q.list) if (q.id === 'two' && !q.done && st.roster.length < 2) { const used = Q.list.map(x => x.id); q.id = ['w2','eq','cr','ex','out'].find(k => !used.includes(k)) || 'w2'; q.n = 0; }
   const nd = Q.list.filter(q => q.done).length;
   return { btn:`<button type="button" class="ghost" id="qtog" aria-expanded="${qOpen}" aria-controls="qbody" title="+1 jeton par défi accompli">🎯 Défis <b class="num">${nd}/${Q.list.length}</b></button>`,
-    body:`<div class="box qbox2" id="qbody"${qOpen ? '' : ' hidden'}><p class="small dim">+1 jeton par défi</p><ul class="ql">${Q.list.map(q => { const def = QUESTS.find(x => x[0] === q.id); if (!def) return ''; return `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${qLabel(q, def)}</span>${(q.g || def[2]) > 1 ? `<span class="small dim num">${q.n}/${q.g || def[2]}</span>` : ''}</li>`; }).join('')}</ul></div>` };
+    body:`<div class="box qbox2" id="qbody"${qOpen ? '' : ' hidden'}><p class="small dim">+1 jeton par défi</p>${qsHtml()}<ul class="ql">${Q.list.map(q => { const def = QUESTS.find(x => x[0] === q.id); if (!def) return ''; return `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${qLabel(q, def)}</span>${(q.g || def[2]) > 1 ? `<span class="small dim num">${q.n}/${q.g || def[2]}</span>` : ''}</li>`; }).join('')}</ul></div>` };
 }
 function questStrip(){ const p = qParts(); return p.btn + p.body; }
 function unlock(k){ if (st.ach[k]) return; st.ach[k] = today(); const a = ACH.find(x => x[0] === k); if (a) { achNew.push(a[1]); stat('ach'); addRen(ACHR[a[3]], 'succès ' + a[1]); } }

@@ -164,7 +164,7 @@ function glossHtml(){
 }
 function glResults(){
   const L = glItems(), got = L.filter(x => x.set ? (st.gotSet || {})[x.set] : st.got[x.id]).length, shown = L.slice(0, GL.n);
-  return `<p class="small dim glc2">${L.length} carte${L.length > 1 ? 's' : ''} · ${got} obtenue${got > 1 ? 's' : ''}</p>${glDetail()}<div class="cdx">${shown.map(glTile).join('')}</div>${L.length > shown.length ? `<button type="button" id="glmore" class="small">Afficher ${Math.min(120, L.length - shown.length)} de plus (${L.length - shown.length} restantes)</button>` : ''}${L.length ? '' : '<p class="small dim">Aucune carte ne correspond à ces filtres.</p>'}`;
+  return `<p class="small dim glc2">${L.length} carte${L.length > 1 ? 's' : ''} · ${got} obtenue${got > 1 ? 's' : ''}${(() => { const f = GLCP.find(x => x[0] === GL.fam); if (!f) return ''; const p = glcFrac(f[0]), nx = GLCT.find(t => t > p); return ` · ${f[1]} ${Math.floor(p)} %${nx ? ` · prochain succès à ${nx} %` : ' · tout découvert'}`; })()}</p>${glDetail()}<div class="cdx">${shown.map(glTile).join('')}</div>${L.length > shown.length ? `<button type="button" id="glmore" class="small">Afficher ${Math.min(120, L.length - shown.length)} de plus (${L.length - shown.length} restantes)</button>` : ''}${L.length ? '' : '<p class="small dim">Aucune carte ne correspond à ces filtres.</p>'}`;
 }
 function bindGloss(root){
   const res = () => { const el = root.querySelector('#glres'); if (!el) return; el.innerHTML = glResults(); bindRes(); };
@@ -406,3 +406,11 @@ async function replayFight(){
 }
 
 document.addEventListener('click', e => { const t = e.target.closest('[data-gotodom]'); if (!t || busy) return; if (homeOpen) showHome('domaine'); else openHome('domaine'); });
+
+/* ---------- 18/12 (conseil de gamers) : paliers de complétion du Glossaire par famille (25/50/75/100 %) = succès (Renommée) ---------- */
+const GLCP = [['arme', '🗡️', 'armes'], ['sort', '✨', 'sorts'], ['tech', '⚔️', 'techniques'], ['passif', '🛡️', 'passifs'], ['pet', '🐾', 'familiers'], ['evo', '🧬', 'évolutions']], GLCT = [25, 50, 75, 100];
+let glcMemo = null;
+function glcFrac(f){ const U = cxUniverse(); if (!glcMemo || glcMemo.n !== U.length || glcMemo.t !== Date.now() >> 10) glcMemo = { n:U.length, t:Date.now() >> 10, v:{} };
+  if (!(f in glcMemo.v)) { const L = U.filter(id => glFam(id) === f), g = L.filter(id => st.got[id]).length; glcMemo.v[f] = L.length ? 100*g/L.length : 0; } return glcMemo.v[f]; }
+for (const [f, ic, n] of GLCP) GLCT.forEach((t, i) => { const a = ['gc_' + f + t, `${ic} ${n[0].toUpperCase() + n.slice(1)} : ${t} %`, `Découvrir ${t} % des ${n} du Glossaire`, [0, 1, 1, 2][i], () => glcFrac(f) >= t];
+  if (typeof ACHX !== 'undefined' && !ACHX.some(x => x[0] === a[0])) ACHX.push(a); if (typeof ACH !== 'undefined' && !ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
