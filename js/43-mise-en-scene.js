@@ -341,7 +341,7 @@ async function ultScene(e, A, D){
 }
 async function play(e){
   logHook(e);
-  SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : 0; if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
+  SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : (e.ux || (e.k === 'ult' && e.id)) ? Math.max(0, Math.min(4, (typeof rarOf === 'function' ? rarOf(e.ux || e.id) : 0) || 0)) : 0; /* ultimes : la rareté de l'ultime */ if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
   if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
   if (SFXK[e.k]) sfx(SFXK[e.k]);
   if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
