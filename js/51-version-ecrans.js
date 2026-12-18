@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.645', b:'18/12 10:02' };
+const APP_VER = { v:'v1.646', b:'18/12 10:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -352,14 +352,14 @@ async function playMelee(e){
 
 /* 17/12 : JOURNAL DES COUPS sous l'arène (expéditions, Traversée à deux) : qui frappe, avec quoi, combien ; seulement l'équipe du joueur (cogneurs et familiers), les 4 dernières lignes */
 let cfeed = null, meleeOn = false;
-function feedOpen(){ feedClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'cfeed'; el.setAttribute('aria-hidden', 'true'); v.after(el); cfeed = el; }
+function feedOpen(){ feedClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'cfeed'; el.setAttribute('aria-hidden', 'true'); (ordB && ordB.el.isConnected && ordB.el.classList.contains('duel') ? ordB.el : v).after(el); cfeed = el; }
 function feedClose(){ if (cfeed) { cfeed.remove(); cfeed = null; } }
 const FEEDN = { bolt:'Éclair', fire:'Boule de feu', ice:'Souffle de givre', bomb:'Bombe', meteor:'Météore', tornado:'Tornade', toxic:'Nuage toxique', smash:'Bond écrasant', shadow:'Frappe de l’ombre', steal:'Chapardage' };
 let cfeedP = null;
 function feedRow(A, C, ic, lab, res, fx, miss, kind, fxc){ const col = ['#ffd27a', '#7fd8ff', '#c8a2ff', '#9fe39a', '#ff9fb1'][Math.max(0, C.filter(x => x.side === 0).indexOf(A)) % 5], own = (() => { try { return isOwn(A); } catch (_) { return false; } })();
   const li = document.createElement('div'); li.className = 'cf' + (miss ? ' miss' : '');
   li.innerHTML = `<div class="cft"><b style="color:${col};border-color:${col}">${own ? '★ ' : ''}${esc(A.f.name)}</b>${kind ? `<i class="cfk k${kind[0]}">${kind[1]}</i>` : ''}<span>${ic} ${esc(lab)}</span>${res ? `<em>${res}</em>` : ''}</div>${fx ? `<div class="cfx${fxc ? ' ' + fxc : ''}">${fx}</div>` : ''}`;
-  cfeed.appendChild(li); while (cfeed.children.length > 4) cfeed.firstChild.remove(); return li; }
+  cfeed.appendChild(li); while (cfeed.children.length > 10) cfeed.firstChild.remove(); return li; }
 const feedFx = (id, nT, names) => { try { let d = xsDesc(id, nT).replace(/\s*Recharge[^.]*\./, '').replace(/^(Ton allié le plus \w+|L’adversaire le plus \w+|Toute (ton|l’)équipe( adverse)?)\s*/, ''); return (names ? '<u>' + esc(names) + '</u> ' : '') + esc(d.charAt(0).toLowerCase() + d.slice(1)); } catch (_) { return ''; } };
 function feedAdd(e, C){ if (!cfeed || e.a == null) return; const A = C[e.a]; if (!A || A.side !== 0) { if (e.k !== 'potion') cfeedP = null; return; }
   /* soins : « combo » = le soigneur annonce, puis un événement potion par soigné (a = le soigné) */
@@ -412,7 +412,7 @@ function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = M
   el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
 async function meleeFight(TA, TB, evs, names, drv){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
-  setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd); } catch (_) { ordB = null; } if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
+  setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
   if (aSkip() && !drv) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1500); // laisse l’écran s’installer avant le premier coup
