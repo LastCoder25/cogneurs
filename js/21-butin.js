@@ -379,17 +379,18 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
     const can = !lock && hasHands(b) && (up || (!has && (fits || w)));
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${can ? '' : ' disabled'}>${up ? 'Remplacer' : w ? 'Prendre sa place' : 'Équiper'}</button>`; }
   const rc = `<button type="button" class="chrc" data-lq="${mode === 'c' ? 'rc' : 'pr'}:${key}"${lk ? ' disabled title="Verrouillé : jamais recyclé"' : ''} aria-label="Recycler ${esc(lootNm(d))} : ${sh} éclats de forge"><span aria-hidden="true">♻️</span> <b>+${sh}</b> ✨</button>`;
+  const rlb = mode === 'c' && g && d.it.set ? `<button type="button" class="chrl" data-lq="rl:${key}" aria-label="Déposer ${esc(lootNm(d))} au Reliquaire partagé" title="Déposer au 🏺 Reliquaire : les autres cogneurs pourront le prendre">🏺</button>` : '';
   const lkb = `<button type="button" class="chlk${lk ? ' on' : ''}" data-lq="lk:${mode === 'c' ? key : 'p' + key}" aria-pressed="${lk}" aria-label="${lk ? 'Déverrouiller' : 'Verrouiller'} ${esc(lootNm(d))}" title="${lk ? 'Verrouillé : jamais recyclé. Toucher pour déverrouiller' : 'Verrouiller : ne sera jamais recyclé'}">${lk ? '🔒' : '🔓'}</button>`;
   const get = mode === 'p' ? `<button type="button" class="go" data-lq="pg:${key}"${N >= LOOTCAP ? ' disabled title="Libère une place"' : ''}>Récupérer</button>` : '';
   if (mode === 'c' && chCompact()) { /* lot 4 : mode liste compacte (une ligne par objet ; le détail se déplie au toucher). Mêmes boutons data-lq que la carte, jamais en double. */
-    const can = !!eqb && !/ disabled/.test(eqb), main = (can ? eqb : rc).replace('>Prendre sa place<', '>Échanger<').replace(/^<button /, '<button title="Action rapide" '), rest = can ? lkb + rc : lkb + eqb;
+    const can = !!eqb && !/ disabled/.test(eqb), main = (can ? eqb : rc).replace('>Prendre sa place<', '>Échanger<').replace(/^<button /, '<button title="Action rapide" '), rest = (can ? lkb + rc : lkb + eqb) + rlb;
     return `<details class="ltc ltk${g && d.it.set ? ' chsetc' : ''}${better ? ' bet' : ''}${lk ? ' chlkd' : ''}" style="--rc:${col}${g && d.it.set ? ';--sc:' + GSYC[GSETS[d.it.set].sty] : ''}" data-k="${key}"${CHS.op.has(d) ? ' open' : ''}><summary><span class="lti" aria-hidden="true">${lootIc(d)}</span>
       <span class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="ltk2"><i class="chq" style="--qc:${col}">${esc(lootRN(d))} · niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">requis ${req}</i>` : ''}${lk ? '<i class="chl chlkb">🔒</i>' : ''}${setCh}${badge}</span></span><span class="ltkm">${main}</span><u class="ltkc" aria-hidden="true">›</u></summary>
       <div class="ltkb"><span class="small dim ltso">${sub}</span>${lootStatChips(b, d)}${setCmp}${pw ? `<span class="ltpw">${pw}</span>` : ''}<div class="lta">${rest}</div></div></details>`; }
   return `<div class="ltc${better ? ' bet' : ''}${lk ? ' chlkd' : ''}${g && d.it.set ? ' chsetc' : ''}" style="--rc:${col}${g && d.it.set ? ';--sc:' + GSYC[GSETS[d.it.set].sty] : ''}"><span class="lti" aria-hidden="true">${lootIc(d)}</span>
     <div class="ltm">${badge}<b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${req > 1 && req >= b.lvl ? `<i class="chl${lock ? ' bad' : ''}">niv. ${req} requis</i>` : ''}${lk ? '<i class="chl chlkb">🔒 verrouillé</i>' : ''}</span>
     <span class="small dim ltso">${sub}</span>${setCh}${lootStatChips(b, d)}${setCmp}${pw ? `<span class="ltpw">${pw}</span>` : ''}</div>
-    <div class="lta">${get}${eqb}${lkb}${rc}</div></div>`;
+    <div class="lta">${get}${eqb}${lkb}${rlb}${rc}</div></div>`;
 }
 function lootOpen(b, back, o = {}){
   if (!o.keep) { Object.assign(CHS, { op:new Set(), q:-1, t:o.type || 'all', lk:'all', st:'', ps:'', lo:'', hi:'', n:20, cf:null }); }
@@ -413,7 +414,7 @@ function lootOpen(b, back, o = {}){
   const page = view.slice(0, CHS.n);
   openOv(`<div class="row hpg"><button type="button" id="ltback">← Retour</button><h2 id="ovt" style="margin:0">📦 Coffre de ${nm}</h2></div>
     <div class="box chs${full ? ' full' : warn ? ' warn' : ''}"><div class="chsh"><b class="chn">${N}<small> / ${LOOTCAP}</small></b><span class="chst">${full ? 'Plein' : warn ? 'Presque plein' : (LOOTCAP - N) + ' place' + (LOOTCAP - N > 1 ? 's' : '')}</span></div><span class="wjet chbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(N/LOOTCAP*100))}%;background:${full ? '#e06c5f' : warn ? '#e0a85f' : 'var(--gold)'}"></i><u></u></span>${banner}
-      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><button type="button" class="chhb" id="chhelp" aria-expanded="false" aria-controls="chnote" aria-label="Aide sur les éclats de forge">?</button><button type="button" class="chfrg" id="chfrg">⚒️ Forge</button></div>
+      <div class="chfg"><span class="chsd" title="Éclats de forge de ${nm}"><span aria-hidden="true">✨</span> <b>${b.sh || 0}</b> éclat${(b.sh || 0) > 1 ? 's' : ''} de forge</span><button type="button" class="chhb" id="chhelp" aria-expanded="false" aria-controls="chnote" aria-label="Aide sur les éclats de forge">?</button><button type="button" class="chfrg" id="chfrg">⚒️ Forge</button><button type="button" class="chfrg chrel" id="chrel" title="Coffre partagé des pièces de panoplie">🏺 Reliquaire${(st.rel || []).length ? ` <b>${st.rel.length}</b>` : ''}</button></div>
       <p class="small dim chnote" id="chnote" hidden>✨ Pour la ⚒️ Forge (remonter, réorienter, rareté +1). Viennent du ♻️ recyclage et des 🧭 expéditions. Gardés à la réincarnation (pas le coffre).</p></div>
     ${pend}
     <details class="box chfb"${CHS.fo || act ? ' open' : ''}><summary><b>🔎 Filtres et tri</b><span class="dim small">${view.length} objet${view.length > 1 ? 's' : ''}${act ? ' · filtres actifs' : ''}</span></summary><div class="chchips" role="group" aria-label="Filtrer par rareté">${chips}</div>
@@ -449,7 +450,9 @@ function lootOpen(b, back, o = {}){
   if (CHS.cf) setTimeout(() => { const c = ovc.querySelector('.chcf'); if (c) { c.scrollIntoView({ block:'center' }); const nb = ovc.querySelector('#chcfno'); if (nb) nb.focus({ preventScroll:true }); } }, 60); /* QA-1 : la confirmation s'ouvrait hors écran */
   const no = ovc.querySelector('#chcfno'); if (no) no.addEventListener('click', () => { CHS.cf = null; again(); });
   const go = ovc.querySelector('#chcfgo'); if (go) go.addEventListener('click', () => { const r = lootRecycle(b, cfDs); CHS.cf = null; again(`♻️ ${r.n} objet${r.n > 1 ? 's' : ''} recyclé${r.n > 1 ? 's' : ''} · +${r.sh} ✨ éclats de forge`); });
+  { const rb = ovc.querySelector('#chrel'); if (rb) rb.addEventListener('click', () => relOpen(b, () => lootOpen(b, back, { keep:true }))); }
   ovc.querySelectorAll('[data-lq]').forEach(bt => bt.addEventListener('click', () => { const [a, k] = bt.dataset.lq.split(':');
+    if (a === 'rl') { const d = L[+k]; if (!d || d.t !== 'g' || !d.it.set) return; L.splice(+k, 1); (st.rel ||= []).push(d.it); lootPump(b); again(`🏺 ${lootNm(d)} déposé au Reliquaire`); return; }
     if (a === 'lk') { const d = k[0] === 'p' ? P[+k.slice(1)] : L[+k]; if (!d) return; lootLock(d, !lootLocked(d)); again(lootLocked(d) ? '🔒 Verrouillé : jamais recyclé' : '🔓 Déverrouillé'); return; }
     if (a === 'pg') { const d = P[+k]; if (!d || lootN(b) >= LOOTCAP) return; P.splice(+k, 1); lootBin(b).push(d); lootPump(b); again(`📦 ${lootNm(d)} entre dans le coffre`); return; }
     if (a === 'pr') { const d = P[+k]; if (!d) return; if (lootQ(d) >= 2 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer · +${lootShards(d)} ✨`; setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = `<span aria-hidden="true">♻️</span> <b>+${lootShards(d)}</b> ✨`; } }, 4000); return; } const r = lootRecyclePend(b, d); again(`♻️ ${lootNm(d)} recyclé · +${r.sh} ✨`); return; }
@@ -876,4 +879,17 @@ function frgOpen(b, back){
   ovc.querySelectorAll('[data-fg]').forEach(bt => bt.addEventListener('click', () => { const r = rows[sel]; if (!r) return; const k = bt.dataset.fg, p = frgDo(b, r.it, k); if (!p) return;
     stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
   const f = ovc.querySelector('.fgc.on [data-fg]:not([disabled]), .fgc.on [data-en]:not([disabled])') || ovc.querySelector('.fgc.on .fgh'); if (f) f.focus({ preventScroll:true });
+}
+
+// ---- 🏺 Reliquaire des panoplies : coffre PARTAGÉ de l'écurie, réservé aux pièces de set (st.rel). On déplace, on ne copie jamais : une pièce est dans un seul coffre ou au Reliquaire. Le tri auto et le recyclage n'y touchent pas. ----
+function relOpen(b, back){
+  const R = st.rel || [], full = lootN(b) >= LOOTCAP;
+  const row = (it, i) => { const d = { t:'g', it }, G = GSETS[it.set], sc = GSYC[G.sty], req = lootReq(d), lock = b.lvl < req, col = lootCol(d);
+    return `<div class="ltc chsetc" style="--rc:${col};--sc:${sc}"><span class="lti" aria-hidden="true">${lootIc(d)}</span><div class="ltm"><b style="color:${col}">${esc(lootNm(d))}</b><span class="chbd"><i class="chq" style="--qc:${col}">${esc(lootRN(d))}</i><i class="chl">niv. ${lootLv(d)}</i>${lock ? `<i class="chl bad">niv. ${req} requis</i>` : ''}</span><i class="chset" style="--sc:${sc}">🧩 ${esc(G.n.replace(/^(du |de la |de l’|de )/, ''))} · ${GSTYN[G.sty]}</i>${lootStatChips(b, d)}</div>
+      <div class="lta"><button type="button" class="go" data-rl="${i}"${full ? ' disabled title="Coffre plein"' : ''}>Prendre pour ${esc(b.name)}</button></div></div>`; };
+  openOv(`<div class="row hpg"><button type="button" id="rlback">← Retour</button><h2 id="ovt" style="margin:0">🏺 Reliquaire des panoplies</h2></div>
+    <p class="small dim" style="margin:6px 0">Partagé par tous tes cogneurs. Une pièce déposée n’est plus dans aucun coffre : la prendre la met dans celui de <b>${esc(b.name)}</b>. Jamais recyclée ici.</p>
+    ${R.length ? R.map(row).join('') : '<div class="box"><p class="dim" style="margin:0">Vide. Dans un coffre, touche 🏺 sur une pièce de panoplie pour la mettre ici.</p></div>'}`);
+  const ovc = ovEl; ovc.querySelector('#rlback').addEventListener('click', () => back ? back() : closeOv());
+  ovc.querySelectorAll('[data-rl]').forEach(bt => bt.addEventListener('click', () => { const i = +bt.dataset.rl, it = R[i]; if (!it || lootN(b) >= LOOTCAP) return; R.splice(i, 1); lootBin(b).push({ t:'g', it }); save(); refresh(); relOpen(b, back); toast(`📦 ${lootNm({ t:'g', it })} pris pour ${b.name}`); }));
 }

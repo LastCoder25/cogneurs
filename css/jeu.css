@@ -2429,3 +2429,7 @@ body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transit
 .gsw{margin:0 0 6px;color:#cfffd9}
 .chset b{margin-left:4px}.scl{font-size:12.5px}.scl .small{font-size:12px}
 .ltk2 .lcvd{white-space:normal;max-width:100%;border-radius:14px}
+
+.chrl{min-width:44px}
+.chrel{margin-left:6px}
+.chrel b{background:var(--gold);color:#000;border-radius:9px;padding:0 6px;margin-left:3px}

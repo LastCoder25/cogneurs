@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.662', b:'18/12 15:51' };
+const APP_VER = { v:'v1.663', b:'18/12 16:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -69,6 +69,7 @@ function load(){
   }
   if (v2) {
     for (const b of [...v2.roster, ...(Array.isArray(v2.pantheon) ? v2.pantheon : [])]) if (b && b.look && /^zazita$/i.test((b.name || '').trim()) && !b.look.fem) { b.look.fem = true; b.look.beard = false; b.look.style = (b.look.style || 0) % 4; }
+    if (Array.isArray(v2.rel)) v2.rel = v2.rel.filter(it => it && typeof it.set === 'string' && GSETS[it.set] && gearValid(it)); else delete v2.rel;
     return v2;
   }
   try {
@@ -1172,6 +1173,7 @@ function rulesHtml(){
       <li>🎁 Chaque adversaire battu : <b>1 pièce</b> (parfois 2). Donjon : pas de pièce (il donne une compétence à faire évoluer). Tournoi : UNE pièce à ton niveau (le champion a la meilleure rareté), en plus de la Renommée et de l’XP.</li>
       <li>👆 À toi de jouer : <b>Équiper</b>, <b>Au coffre</b> ou <b>♻️ Recycler</b>.</li>
       <li>📦 <b>Coffre de 200</b> par cogneur. 🔒 Verrou = jamais recyclé.</li>
+      <li>🏺 <b>Reliquaire</b> partagé : dépose-y une pièce de panoplie (🏺 dans le coffre), un autre cogneur la prend. On déplace, jamais de copie.</li>
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
