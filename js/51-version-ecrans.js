@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.704', b:'18/12 22:52' };
+const APP_VER = { v:'v1.705', b:'18/12 22:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1127,7 +1127,7 @@ function rulesHtml(){
       <tr><td>−2 ou moins</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr><tr><td>même niveau</td><td>2</td><td>1</td></tr><tr><td>+1</td><td>3</td><td>1</td></tr><tr><td>+2</td><td>4</td><td>1</td></tr><tr><td>+3 et plus</td><td>+1 par niveau (moins si la victoire est quasi acquise)</td><td>1</td></tr></table>
       <ul class="rul2"><li>☀️ <b>1ʳᵉ victoire du jour : ×2.</b></li>
       <li>🔥 <b>Adversaire Risqué</b> battu : <b>XP ×1,5</b>.</li>
-      <li>🎯 <b>Série de défis</b> : 1 défi par jour = +1 jour de série. Paliers 3 / 7 / 30 j : jetons, ✨. Jour manqué : tu redescends d’un palier.</li>
+      <li>🎯 <b>Série de défis</b> : 1 défi par jour = +1 jour de série. Paliers 3 / 7 / 30 / 60 / 100 / 365 j : jetons, ✨, titres (🏅 dès 60 j). Jour manqué : tu redescends d’un palier.</li>
       <li>⏳ Ta fiche estime les jours jusqu’au niv. 50, puis 100 (≈).</li>
       <li>🛡️ <b>Sans égratignure</b> (0 PV perdu, adversaire ≥ ton niveau) : <b>XP ×2</b>.</li>
       ${unl('auto5') ? `<li>⚡ <b>Jouer les jetons</b> : enchaîne les combats, s’arrête à chaque niveau.</li>` : ''}</ul>`)}
@@ -1633,13 +1633,13 @@ function quests(){
 let questNew = [];
 const qLabel = (q, def) => q.g && q.g !== def[2] ? def[1].replace(/\d+/, q.g) : def[1];
 /* 18/12 (conseil de gamers) : SÉRIE de défis : un jour compte dès qu'un défi est accompli ; paliers 3 / 7 / 30 jours (+ jeton, éclats, Renommée) ; un jour manqué fait redescendre au PALIER précédent au lieu de tout perdre */
-const QSP = [[3, '+1 jeton', 1, 0, 0], [7, '+1 jeton et ✨', 1, 25, 0], [30, '+2 jetons, ✨, 🎖️', 2, 80, 50]]; // [jours, libellé, jetons, éclats de base, Renommée]
+const QSP = [[3, '+1 jeton', 1, 0, 0], [7, '+1 jeton et ✨', 1, 25, 0], [30, '+2 jetons, ✨, 🎖️', 2, 80, 50], [60, '+2 jetons, ✨, 🎖️, titre', 2, 150, 120, 'Assidu'], [100, '+3 jetons, ✨, 🎖️, titre', 3, 300, 250, 'Fidèle'], [365, '+5 jetons, ✨, 🎖️, titre', 5, 1000, 1000, 'Légende de l’année']]; // 6ᵉ : titre (st.qs.ti) // [jours, libellé, jetons, éclats de base, Renommée]
 const dayNum = ds => { const [y, m, dd] = ds.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, dd)/864e5); };
-function qsNorm(){ const S = st.qs || (st.qs = { n:0, last:'', best:0 }), d = today(); if (S.last && S.last !== d) { const gap = dayNum(d) - dayNum(S.last); if (gap > 1) { const lo = [0, 3, 7, 30].filter(v => v < S.n).pop() || 0; S.n = lo; S.lost = gap; } } return S; }
-function qStreak(b){ const S = qsNorm(), d = today(); if (S.last === d || (S.last && d < S.last)) return; /* garde horloge : une date reculée n'avance pas la série */ S.last = d; S.n++; S.best = Math.max(S.best || 0, S.n); delete S.lost;
-  const P0 = QSP.find(x => x[0] === S.n), dn = dayNum(d), pd = S.pd || (S.pd = {}), P = P0 && (!pd[S.n] || dn - pd[S.n] >= 2*S.n) ? P0 : null; if (P0) pd[S.n] = dn; /* 18/12 : un palier ne repaie pas après une redescente (délai 2× le palier) */ if (P) { if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + P[2], b.fights + P[2]); if (P[3]) b.sh = (b.sh || 0) + Math.round(P[3]*(1 + (b.lvl || 1)/60)); } if (P[4]) addRen(P[4], 'série de défis'); questNew.push(`🔥 Série de ${S.n} jours : ${P[1]}${b ? ' pour ' + b.name : ''}`); } }
+function qsNorm(){ const S = st.qs || (st.qs = { n:0, last:'', best:0 }), d = today(); if (S.last && S.last !== d) { const gap = dayNum(d) - dayNum(S.last); if (gap > 1) { const lo = [0, 3, 7, 30, 60, 100, 365].filter(v => v < S.n).pop() || 0; S.n = lo; S.lost = gap; } } return S; }
+function qStreak(b){ const S = qsNorm(), d = today(); if (S.last === d || (S.last && d < S.last)) return; /* garde horloge : une date reculée n'avance pas la série */ S.last = d; S.n++; S.best = Math.max(S.best || 0, S.n); delete S.lost; try { checkAchX(); } catch (_) {}
+  const P0 = QSP.find(x => x[0] === S.n), dn = dayNum(d), pd = S.pd || (S.pd = {}), P = P0 && (!pd[S.n] || dn - pd[S.n] >= 2*S.n) ? P0 : null; if (P0) pd[S.n] = dn; /* 18/12 : un palier ne repaie pas après une redescente (délai 2× le palier) */ if (P) { if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + P[2], b.fights + P[2]); if (P[3]) b.sh = (b.sh || 0) + Math.round(P[3]*(1 + (b.lvl || 1)/60)); } if (P[4]) addRen(P[4], 'série de défis'); if (P[5]) S.ti = P[5];  questNew.push(`🔥 Série de ${S.n} jours : ${P[1]}${b ? ' pour ' + b.name : ''}`); } }
 function qsHtml(){ const S = qsNorm(), d = today(), on = S.last === d, nx = QSP.find(x => x[0] > S.n) || null;
-  return `<div class="qstreak" title="Un jour compte dès qu’un défi est accompli. Si tu rates un jour, tu redescends au palier précédent (3, 7 ou 30 jours) au lieu de tout perdre."><b class="qsn">🔥 Série ${S.n} j</b>${S.best > S.n ? `<span class="qsc">record ${S.best}</span>` : ''}${nx ? `<span class="qsc">palier ${nx[0]} j : ${nx[1]}</span>` : '<span class="qsc">tous les paliers atteints</span>'}${!on && S.n ? '<span class="qsc go">fais un défi aujourd’hui</span>' : ''}</div>`; }
+  return `<div class="qstreak" title="Un jour compte dès qu’un défi est accompli. Si tu rates un jour, tu redescends au palier précédent (3, 7, 30, 60, 100 ou 365 jours) au lieu de tout perdre."><b class="qsn">🔥 Série ${S.n} j</b>${S.best > S.n ? `<span class="qsc">record ${S.best}</span>` : ''}${S.ti ? `<span class="qsc">🏅 ${esc(S.ti)}</span>` : ''}${nx ? `<span class="qsc">palier ${nx[0]} j : ${nx[1]}</span>` : '<span class="qsc">tous les paliers atteints</span>'}${!on && S.n ? '<span class="qsc go">fais un défi aujourd’hui</span>' : ''}</div>`; }
 function questProgress(c){
   const Q = quests(), b = c.b;
   if (c.fight && b) { c.newName = !Q.names.includes(b.name); if (c.newName) Q.names.push(b.name); }
@@ -1732,6 +1732,10 @@ const ACHX = [
   ['q10', 'Assidu', 'Terminer 10 défis du jour', 0, () => gst('quests') >= 10], ['q50', 'Infatigable', 'Terminer 50 défis du jour', 1, () => gst('quests') >= 50],
   ['ro10', 'Écurie pleine', 'Avoir 10 cogneurs en même temps', 1, () => st.roster.length >= 10],
   ['tl10', 'Entraîneur chevronné', 'Atteindre le niveau 10 d’entraîneur', 1, () => tLv() >= 10],
+  ['lv100', 'Au sommet', 'Faire monter un cogneur au niveau 100', 2, () => [...st.roster, ...st.pantheon].some(b => (b.lvl || 0) >= 100)],
+  ['abime', 'Au bord de l’Abîme', 'Réussir l’expédition de l’Abîme (palier 11)', 2, () => (st.expAb | 0) >= 1],
+  ['qs60', 'Série de 60 jours', 'Une série de défis de 60 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 60],
+  ['qs365', 'Un an de défis', 'Une série de défis de 365 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 365],
   ['tl20', 'Entraîneur légendaire', 'Atteindre le niveau 20 d’entraîneur', 2, () => tLv() >= 20],
 ];
 ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
