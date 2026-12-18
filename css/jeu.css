@@ -2496,3 +2496,6 @@ body.fighting #xbar{display:none}
 .xcnx{margin:4px 0 0;padding:3px 8px;border-radius:8px;background:rgba(242,179,61,.1);border:1px dashed rgba(242,179,61,.4)}.xcnx b{color:var(--gold)}
 .xcd:has(.xcnx){border-top:0;padding-top:0}.xcnx{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.xcnx i{font-style:normal;font-weight:800;padding:0 8px;border-radius:99px;background:rgba(242,179,61,.18);border:1px solid rgba(242,179,61,.5);color:#ffe9b0;font-size:12.5px}
 .xcls-l{margin-top:0}
+/* 18/12 : butin en attente : « Récupérer » pleine largeur, verrou / Reliquaire / recycler sur la ligne du dessous */
+.lta .go[data-lq^="pg:"]{flex:1 0 100%}.lta .go[data-lq^="pg:"]~button{flex:1 1 0}.lta .go[data-lq^="pg:"]~.chlk,.lta .go[data-lq^="pg:"]~.chrl{flex:0 0 48px}.lta .go[data-lq^="pg:"]~.chrc{flex:1 1 84px}
+.scl .scn em{white-space:nowrap;font-style:normal}.lta .go[data-lq^="pg:"]:disabled{opacity:1;color:#d8c9ae;background:#3a2b1d;border-color:#6b5539}
