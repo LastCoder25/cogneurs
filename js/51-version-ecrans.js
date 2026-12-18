@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.656', b:'18/12 14:54' };
+const APP_VER = { v:'v1.657', b:'18/12 15:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1165,7 +1165,7 @@ function rulesHtml(){
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
       <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
-      <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces.</li>
+      <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces. À 8 : effet unique (💥 Brute : 1 coup sur 4 ×2 · 🛡️ Défense : survit à un coup mortel · 🌀 Agilité : après une esquive, coup ×2 · 🔮 Arcane : 1 sort sur 4 sans recharge).</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
       </ul>`)}
     ${sec('🎒', 'Butin et coffre', `<ul class="rul2">

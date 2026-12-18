@@ -2420,3 +2420,5 @@ body.fighting .bnav{opacity:.4;filter:grayscale(.85);pointer-events:none;transit
 /* 18/12 : choix de cible en combat manuel — « ← Retour » à gauche, Abandonner à droite ; familiers adverses en doré */
 .mdtg .mdh{justify-content:space-between}.mdp .mdb{border-color:rgba(255,255,255,.28);font-weight:700}
 .mdtg .mdc small{white-space:normal}
+/* 18/12 : effet unique du set complet */
+.gset .gsu{margin:4px 0 2px;padding:4px 8px;border-radius:8px;background:rgba(255,200,80,.12);border:1px solid rgba(255,200,80,.35);font-size:.82em;line-height:1.3}

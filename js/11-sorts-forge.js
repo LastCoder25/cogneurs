@@ -267,7 +267,7 @@ function turnPick(a, acts, U){
   const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, (TURN.val ? turnV(a, acts, U) : null) ?? (spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f))))));
   if (sp.length && rnd() < pm) {
     const sw = spw(a), w = sp.map(s => { const c = spCoef(s); return Math.pow(Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)), TURN.pw); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
-    const s = sp[j]; (a.scd ||= {})[s] = 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
+    const s = sp[j]; (a.scd ||= {})[s] = (typeof set8 === 'function' && set8(a.f) === 'arc' && rnd() < 0.25) ? 0 : 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
   }
   return mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null;
 }
