@@ -25,7 +25,7 @@ const SK = {
   temps:   { n:'Arrêt du temps', k:'Sort', w:2.5, c:'#9fb8ff', d:'Une fois par combat, fige l’adversaire 2 à 3 tours. Épique et plus : le temps le ronge (7 % de sa vie par tour).' },
   meteore: { n:'Météore', k:'Sort', w:3, c:'#ff4d2e', d:'Une fois par combat, un rocher en feu : énormes dégâts, brûlure. Épique et plus : magma pendant 3 tours.' },
   // Techniques
-  bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6.' },
+  bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6. Recharge : 3 tours.' },
   rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides. Avec deux armes, un coup de plus : elles frappent chacune leur tour.' },
   filet:   { n:'Filet', k:'Technique', w:8, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
   potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous 50 % de vie : rend 50 % de vie (80 % au niv. 3), purge brûlure et poison, sans perdre son tour. Épique+ : bouclier 3 tours.' },

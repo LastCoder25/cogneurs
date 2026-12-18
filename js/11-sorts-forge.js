@@ -261,15 +261,16 @@ const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [GIVP.a, GIVP.k] : 
 function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = SPEC.dw, ww = SPEC.ww, xm = /^(mage|heal|pois)\b/.test(a.f.__xc || ''); SPEC.dw = TURN.dw; if (xm) SPEC.ww = 1; let p; try { p = specPts(a.f); } finally { SPEC.dw = dw; SPEC.ww = ww; } /* 17/12 : en expédition, l'arme d'un Mage / Soigneur (bâton…) ne l'éloigne pas de la magie (compte ×1 au lieu de ×4) */ const t = p.s + p.w; if (t < 1) return pm; const x = (p.s - p.w)/t; return Math.min(TURN.hi2, Math.max(TURN.lo2, pm + TURN.iv*x)); }
 /* 18/12 : mécaniques exclusives du robot (Plaques, Surchauffe, Analyse, Nanobots, sorts de Ciblage / Brouillage / plaques) */
 const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
+const TCD = { bond:3 }; /* 18/12 : recharge (en tours) des compétences martiales qui remplaçaient le coup à chaque tour : Bond écrasant = 3 tours */
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
 function turnPick(a, acts, U){
-  const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s));
+  const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s) && !(a.scd && a.scd[s] > 0));
   const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, (TURN.val ? turnV(a, acts, U) : null) ?? (spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f))))));
   if (sp.length && rnd() < pm) {
     const sw = spw(a), w = sp.map(s => { const c = spCoef(s); return Math.pow(Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)), TURN.pw); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
     const s = sp[j]; (a.scd ||= {})[s] = (typeof set8 === 'function' && set8(a.f) === 'arc' && rnd() < 0.25) ? 0 : 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
   }
-  return mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null;
+  const mv = mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null; if (mv && TCD[mv]) (a.scd ||= {})[mv] = TCD[mv]; return mv;
 }
 const bst = (f, t) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === t) v += q.bst.v*rarRel(f, k); } return v*bstSc(f) + gfx(f, t) + (FUSP[t] ? FUSP[t]*nFus(f) : 0) + (t === 'w' ? specB(f, t) : t === 's' ? specB(f, t)*(1 - SPEC.sx) : 0) + (t === 's' ? SPEC.sb : t === 'w' ? SPEC.wb : 0); };
 const bstP = (f, key) => { let v = 0; for (const k of f.sk) { const q = SK[k]; if (q && q.bst && q.bst.t === 'p') v += q.bst.v*rarRel(f, k)*(q.bst[key] != null ? q.bst[key] : 1); } return v*bstSc(f) + gfx(f, 'p') + (key === 'm' ? specB(f, 'p') + SPEC.pb : key === 'h' ? specB(f, 'p')*0.5 : 0); }; // animaux : h = part des PV, m = part des dégâts (selon la variante) // passifs de donjon qui renforcent une catégorie : w armes, s sorts, p animaux

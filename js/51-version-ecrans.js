@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.703', b:'18/12 22:44' };
+const APP_VER = { v:'v1.704', b:'18/12 22:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -944,7 +944,7 @@ function ficheHtml(){
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">${hasHands(b) ? '✋ ' + handRule(b) : 'À chaque attaque, ton cogneur prend une de ses armes au hasard.'}${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
     ${near.length ? `<div><h3>Combos à portée</h3>${near.map(n => `<p class="miss" style="margin-top:4px">Avec <strong>${esc(SK[n.need].n)}</strong> : ${esc(n.c.n)}. ${esc(n.c.d)}</p>`).join('')}</div>` : ''}</details>`}
-    <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}${b.lvl >= LVMAX ? `<button type="button" id="apo" class="small go">🌟 Apothéose · +${parPts(b)} Paragon</button>` : ''}<button type="button" id="delfig" class="small">🗑️ Supprimer ce cogneur</button></div>
+    <div class="rfoot">${b.lvl >= 30 || b.rc ? `<button type="button" id="rcbtn" class="small"${rcWhy(b) ? ' disabled' : ''}>✦ Se réincarner${rcWhy(b) ? ` <span class="dim">· ${rcWhy(b)}</span>` : ''}</button>` : ''}${b.lvl >= LVMAX ? `<button type="button" id="apo" class="small go">🌟 Apothéose · +${parPts(b)} Paragon</button>` : ''}<button type="button" id="delfig" class="small"${st.delDay === today() && !st.test ? ' disabled' : ''}>🗑️ Supprimer ce cogneur${st.delDay === today() && !st.test ? ' <span class="dim">· demain</span>' : ''}</button></div>
 </div>`;
 }
 const legSk = leg => leg.sk.filter(k => SK[k] && !SK[k].need && !SK[k].inn && (okRace(leg.race || 'humain', k) || (!SK[k].race && RCOMMON0.has(k))) && (leg.lvl >= 10 || rarOf(k) <= 1));
@@ -1245,6 +1245,7 @@ function rulesHtml(){
       <li>🗼 <b>La Tour</b> (niv. ${TOWLV}) : 100 étages, étage = niveau de l’adversaire, ajusté à ta force (mêmes vies que toi). Monte jusqu’à ta 1ʳᵉ défaite, 1 fois par jour ; boss tous les 10 étages = palier (tu repars du dernier franchi).</li>
       <li>🎁 Tour : Renommée à la 1ʳᵉ fois seulement, pas d’XP ; une pièce d’équipement par palier, de plus en plus rare.</li>
       <li>🌍 <b>Boss du monde</b> : 1 combat par semaine, 1 point de Paragon.</li>
+      <li>🗑️ <b>Supprimer un cogneur</b> : 1 seul par jour (trace au Panthéon, sans Renommée).</li>
       <li>🌟 <b>Apothéose</b> (niv. 100) : le cogneur entre au Panthéon, points de Paragon.</li>
       </ul>`)}
     ${sec('📖', 'Mots du jeu', `<ul class="rul2">
@@ -1354,7 +1355,8 @@ function bindSide(R = bodyEl){
   if (dl) dl.addEventListener('click', () => {
     if (busy) { dl.textContent = 'Attends la fin du combat'; return; }
     const b = me(); if (!b) return;
-    askSure(dl, `Confirmer : supprimer ${b.name} (une trace reste au Panthéon, sans Renommée)`, async () => { await farewellFx(b); deleteFighter(b); });
+    if (st.delDay === today() && !st.test) { toast('🗑️ Une seule suppression de cogneur par jour.'); return; }
+    askSure(dl, `Confirmer : supprimer ${b.name} (une trace reste au Panthéon, sans Renommée)`, async () => { await farewellFx(b); st.delDay = today(); deleteFighter(b); });
   });
   const rs = R.querySelector('#reset');
   if (rs) rs.addEventListener('click', () => {
