@@ -2469,3 +2469,8 @@ button.mptile .chev{margin-left:auto}
 .lph{font-size:16px;padding:0 0 4px;margin:0 0 5px}.lpn{padding:6px 10px 8px}.lpn .scl{padding:5px 9px}
 /* 18/12 : espace net entre l'icône et le titre des encarts */
 .lph{gap:10px}.lph i{flex:none;min-width:24px;text-align:center;margin-right:2px;line-height:1}
+/* 18/12 : suite revue UX — en-têtes du tableau lisibles, sous-cartes sans cadre en trop, textes de set compacts */
+.gtab .gth{font-size:11.5px;opacity:1;color:#d8c8a8}.gtab .gtv,.gtab .gtd{font-size:14px;line-height:1.5}
+.lpn .scl{border:0;border-left:3px solid var(--gc);border-radius:8px;padding:4px 8px}.lpn .scl .scn{font-size:14px}.lpn .scl .small{font-size:12.5px;line-height:1.3}
+.lpn .lts.gcs+.lts.gcs{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.16)}
+.ltso{overflow:hidden;text-overflow:ellipsis}
