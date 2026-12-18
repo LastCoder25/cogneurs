@@ -352,7 +352,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   const rk = trvRkOf(T), farm = !!(b && b.trvSd === today()), sh = why === 'gone' || farm ? 0 : Math.round(((2 + L/15)*(T.won + 2*T.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
   if (b && sh) b.sh = (b.sh || 0) + sh;
   if (why === 'win') unl = trvRkWin(rk); const rpz = why === 'win' ? trvRankPrime(b, rk) : 0;
-  if (b && why !== 'gone' && !farm) b.trvSd = today();
+  if (b && why !== 'gone' && !farm && (why === 'win' || days >= 1)) b.trvSd = today(); /* 18/12 : une mort ou un abandon AVANT la fin du 1er jour ne brûle plus la récompense du jour (conseil de gamers) */
   if (why === 'win' && b && !farm && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, T.lv >= trvLives(rk), rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée', e); } }
   st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:T.nm, d:days, w:T.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, rk }); st.trvH.length = Math.min(st.trvH.length, 20);
   st.trv = null; save(); refresh();
