@@ -2401,3 +2401,8 @@ body.foes .rvpg{position:sticky;top:104px;z-index:2}
 .dsrun .go{min-height:44px;white-space:nowrap}
 .dsal button[disabled].dsopt{opacity:.45}
 @media (max-width:360px){.dsrun{flex-wrap:wrap}.dsrun .go{flex:1 1 100%}}
+
+/* 18/12 : choix de la cible (combat manuel en mêlée) */
+.mdp.mdtg .mdgt{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.mdt.mdc{min-height:74px}.mdt .mdhp{display:block;width:84%;height:6px;border-radius:4px;background:#2a3446;overflow:hidden;margin:2px 0}
+.mdt .mdhp u{display:block;height:100%;background:linear-gradient(90deg,#e8584a,#ff9a6a);text-decoration:none}

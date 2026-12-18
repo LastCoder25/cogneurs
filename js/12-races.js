@@ -78,6 +78,8 @@ const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
   { id:'r_scie',   race:'robot', n:'Scie circulaire',    w:14, c:'#c9d3dc', dmg:3, tempo:0.7, crit:0.1, ico:'🪚', d:'Tourne à toute vitesse : frappe très souvent, +10 % de critiques.' },
   { id:'r_pince',  race:'robot', n:'Pince hydraulique',  w:5,  c:'#ffb02e', dmg:8, tempo:1.15, stun:0.2, ico:'🦀', d:'Écrase : 20 % de chance d’étourdir.' },
   { id:'r_canon',  race:'robot', n:'Bras-canon',         w:3,  c:'#ff7a4a', dmg:6, tempo:1.1, reach:true, ico:'🔫', d:'Tire de loin : l’adversaire ne peut pas riposter.' },
+  { id:'r_taser',  race:'robot', n:'Taser', w:12, c:'#7fe3ff', dmg:3, tempo:0.8, stun:0.3, ico:'⚡', d:'Décharge rapide : 30 % de chance d’étourdir.' },
+  { id:'r_piqueur',race:'robot', n:'Marteau-piqueur', w:6, c:'#ffcf4a', dmg:7, tempo:1.05, pierce:true, ico:'🛠️', d:'Perce tout : ses coups ne peuvent pas être bloqués.' },
   { id:'s_femur',  race:'squelette', n:'Fémur',             w:40, c:'#f1ead8', dmg:4, tempo:0.85, parry:0.08, ico:'🦴', d:'Léger et rapide : +8 % de chance de parer.' },
   { id:'s_sabre',  race:'squelette', n:'Sabre d’abordage',  w:14, c:'#cfd8e0', dmg:5, tempo:0.9, crit:0.12, ico:'🏴‍☠️', d:'Une lame de pirate : +12 % de critiques.' },
   { id:'s_faux',   race:'squelette', n:'Faux',              w:5,  c:'#cfd8e0', dmg:9, tempo:1.2, pierce:true, ico:'🌾', d:'Fauche tout : ses coups ne peuvent pas être bloqués.' },
@@ -103,6 +105,8 @@ const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutie
   { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon.' },
   { id:'r_bouclier', race:'robot', n:'Drone bouclier',  role:'D', w:9,  c:'#8fc0ff', pet:{ hp:30, dmg:3, agi:2, spd:4 }, k:0.78, ico:'🔰', d:'Un disque blindé qui se met devant toi.' },
   { id:'r_leurre',   race:'robot', n:'Drone tactique',  role:'S', w:6,  c:'#f08a3c', pet:{ hp:10, dmg:2, agi:9, spd:7 }, k:0.62, ico:'🎯', d:'Un drone d’analyse : il affûte tes réglages.' },
+  { id:'r_arai',    race:'robot', n:'Drone araignée',  role:'A', w:8,  c:'#9be15d', pet:{ hp:16, dmg:5, agi:8, spd:8 }, k:0.6, ico:'🕷️', d:'Un petit robot à huit pattes : rapide, il harcèle l’adversaire.' },
+  { id:'r_char',     race:'robot', n:'Robot-char',      role:'D', w:2,  c:'#8a97a8', pet:{ hp:60, dmg:8, agi:1, spd:2 }, k:0.88, big:true, ico:'🛡️', d:'Un blindé miniature qui encaisse à ta place.' },
   { id:'s_chien',  race:'squelette', n:'Chien squelette', role:'A', w:18, c:'#efe8d4', pet:{ hp:13, dmg:4, agi:6, spd:6 }, k:0.52, t:'dog', cl:'#efe8d4', ico:'🦴', d:'Un chien d’os qui mord sans faim.' },
   { id:'s_chien2', race:'squelette', n:'Loup spectral',   role:'A', w:3,  c:'#c8b8ff', pet:{ hp:24, dmg:7, agi:8, spd:7 }, k:0.64, t:'wolf', cl:'#b8a8e8', ico:'🐺', d:'Un loup fantôme rapide et mordant.' },
   { id:'s_garde',  race:'squelette', n:'Sanglier d’os',   role:'D', w:9,  c:'#e8e0c8', pet:{ hp:32, dmg:4, agi:2, spd:3 }, k:0.8, t:'boar', cl:'#e8e0c8', ico:'⚰️', d:'Un sanglier de squelette qui encaisse.' },
@@ -122,7 +126,7 @@ const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutie
 ];
 // noms propres des formes évoluées des compagnons de race (Attaque : chass / harc · Défense : remp / belier · Soutien : soign / meneur), comme PFNAME des animaux ; sans effet sur l'équilibre
 Object.assign(PFNAME, {
-  r_drone:['Drone traqueur', 'Drone essaim'], r_drone2:['Drone cuirassé', 'Drone faucheur'], r_bouclier:['Drone rempart', 'Drone bélier'], r_leurre:['Drone médic', 'Drone chef d’escadre'],
+  r_drone:['Drone traqueur', 'Drone essaim'], r_drone2:['Drone cuirassé', 'Drone faucheur'], r_bouclier:['Drone rempart', 'Drone bélier'], r_leurre:['Drone médic', 'Drone chef d’escadre'], r_arai:['Araignée traqueuse', 'Araignée essaim'], r_char:['Char rempart', 'Char bélier'],
   s_chien:['Molosse d’os', 'Lévrier d’os'], s_chien2:['Loup des tombes', 'Loup hurlant'], s_garde:['Sanglier d’os blindé', 'Sanglier broyeur'], s_chat:['Chat veilleur', 'Chat maudit'],
   o_loup:['Loup chasseur', 'Loup des steppes'], o_sanglier:['Sanglier cuirassé', 'Sanglier charognard'], o_squig:['Squig soigneur', 'Squig enragé'], o_ogre:['Ogre rempart', 'Ogre briseur'],
   e_feufollet:['Feu follet ardent', 'Feu follet vif'], e_foudre:['Loup d’orage', 'Loup d’éclairs'], e_ondine:['Ondine de brume', 'Ondine du torrent'], e_sylphe:['Sylphe guérisseur', 'Sylphe des vents'],

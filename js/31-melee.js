@@ -239,13 +239,17 @@ function simulateMelee(TA, TB){
         if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && al.hp < al.max*XSK.hpW) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
       }
       if (did) continue; }
-    const d = target(a); if (!d) break;
+    let d = target(a); if (!d) break;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     let mc = null; /* mêlée manuelle : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix) */
     if (mcOn(a)) { const c = MANU.ch[MANU.pos];
       if (c == null) { MANU.need = manTiles(a, d, acts, wpool(a)); const e = { k:'need', a:a.i, d:d.i, tiles:MANU.need }; stamp(e); ev.push(e); break; }
-      MANU.pos++; mc = c; if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; continue; } }
+      MANU.pos++; mc = c; if (c === 'ult') { ULX = a.ul; ultGo(a, d); ULX = null; a.uc = 0; a.ucl = 1; if (over()) break; continue; }
+      /* 18/12 : choix de la CIBLE pour une attaque ciblée (pas de zone, pas d'ultime) quand plusieurs adversaires sont debout */
+      if (!manZone(c)) { const E = alive(1 - a.side); if (E.length > 1) { const tc = MANU.ch[MANU.pos];
+        if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, d:d.i, mv:c, tgt:E.map(x => ({ i:x.i, n:x.f.name, hp:Math.round(x.hp), mx:x.max, st:(x.stun ? 'étourdi' : x.frozen ? 'gelé' : x.burn > 0 ? 'brûle' : x.tox > 0 ? 'empoisonné' : '') })) }; stamp(e); ev.push(e); break; }
+        MANU.pos++; const t = F[+String(tc).slice(1)]; if (t && t.hp > 0 && t.side !== a.side) d = t; } } }
     const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) a.used.add(move);
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     const E = { a:a.i, d:d.i };

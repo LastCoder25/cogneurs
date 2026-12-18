@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
  let picks = 0, shot = 0, fshot = 0, mt = 0;
  for (let t = 0; t < 4000; t++) { await pg.waitForTimeout(120); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok'), cr:!!crowd }));
   if (s.e) break;
+  if (!global.__tg && await pg.evaluate(() => !!document.querySelector('#mdp .mdc'))) { global.__tg = 1; await pg.waitForTimeout(150); await pg.screenshot({ path:out + `/xt_target_${N}_${W}.png` }); }
   { const m = await pg.evaluate(() => { const g = document.getElementById('mdgo'); if (g) { g.click(); return 'go'; } const t = [...document.querySelectorAll('#mdp .mdt:not(.off)')]; if (t.length) { t[t.length > 1 ? 1 : 0].click(); return 'sel'; } return ''; }); if (m === 'sel') { mt++; if (mt === 2) { await pg.waitForTimeout(700); } if (mt === 2) await pg.screenshot({ path:out + `/xm_tiles_${W}.png` }); } }
   if (s.c) { await pg.waitForTimeout(150); if (shot < 3 && (picks === 0 || picks === N + 2 || picks === 3*N)) { await pg.screenshot({ path:out + `/xt_card_${N}_${W}_${shot++}.png` }); } await pg.evaluate(() => { const c = [...document.querySelectorAll('[data-xp]')]; (c.find(x => x.classList.contains('ocat-sup')) || c[0]).click(); }); picks++; continue; }
   if (s.cr && fshot < 1 && picks >= N*2) { await pg.waitForTimeout(2500); await pg.screenshot({ path:out + `/xt_fight_${N}_${W}.png` }); fshot++; }

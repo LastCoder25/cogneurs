@@ -6,11 +6,25 @@ function manPanel(need, turn){
   const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Tes actions');
   const b = need.tiles, nm = t => t.t === 'atk' ? 'Attaque' : t.t === 'ult' ? SK[t.u].n : SK[t.id].n;
   const ic = t => t.t === 'atk' ? '⚔️' : t.t === 'ult' ? (ICO[t.u] || '🌟') : (ICO[t.id] || '✨');
-  const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? 'Prêt' : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
+  const sub = t => t.t === 'atk' ? 'Coup d’arme' : t.t === 'ult' ? (t.ok ? 'Prêt !' : t.pc + ' %') : t.ok ? (t.z ? '💥 Zone' : 'Prêt') : t.cd ? '⏳ ' + t.cd + ' tour' + (t.cd > 1 ? 's' : '') : (t.why || '—');
   el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'Tour ' + turn + ' · à toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd" id="mdd" aria-live="polite">Touche une action pour voir ce qu’elle fait.</div><div class="mdg">${b.map((t, i) => `<button type="button" class="mdt ${t.t}${t.ok ? '' : ' off'}" data-i="${i}"${t.ok ? '' : ' aria-disabled="true"'} style="--k:${MDK[t.t][1]}"><span class="mdi" aria-hidden="true">${ic(t)}</span><span class="mdn">${esc(nm(t))}</span><small>${esc(sub(t))}</small><em>${MDK[t.t][0]}</em></button>`).join('')}</div>`;
   document.body.appendChild(el); return el;
 }
+/* choix de la cible d'une attaque ciblée (mêlée manuelle) : une tuile par adversaire debout, réponse « t<indice> » */
+function manAskTgt(need, turn){
+  return new Promise(res => {
+    document.getElementById('mdp')?.remove();
+    const el = document.createElement('div'); el.id = 'mdp'; el.className = 'mdp mdtg'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Choisis ta cible');
+    const mn = need.mv === 'atk' ? 'Attaque' : (SK[need.mv] || {}).n || '';
+    el.innerHTML = `<div class="mdh"><b>${typeof turn === 'string' ? esc(turn) : 'À toi !'}</b><button type="button" id="mdq" class="mdq">Abandonner</button></div><div class="mdd on"><b>🎯 Qui vises-tu avec ${esc(mn)} ?</b></div><div class="mdg mdgt">${need.tgt.map((t, i) => { const pc = Math.max(0, Math.min(100, Math.round(100*t.hp/Math.max(1, t.mx)))); return `<button type="button" class="mdt mdc" data-t="${t.i}" style="--k:#e8584a"><span class="mdi" aria-hidden="true">🎯</span><span class="mdn">${esc(t.n || 'Adversaire')}</span><i class="mdhp"><u style="width:${pc}%"></u></i><small>${t.hp} PV${t.st ? ' · ' + esc(t.st) : ''}</small>${t.i === need.d ? '<em>Auto</em>' : ''}</button>`; }).join('')}</div>`;
+    document.body.appendChild(el);
+    el.querySelectorAll('.mdc').forEach(bt => bt.addEventListener('click', () => { el.remove(); res('t' + bt.dataset.t); }));
+    el.querySelector('#mdq').addEventListener('click', () => { el.remove(); res(null); });
+    const f = el.querySelector('.mdc'); if (f) try { f.focus({ preventScroll:true }); } catch (_) {}
+  });
+}
 function manAsk(need, turn){
+  if (need.tgt) return manAskTgt(need, turn);
   return new Promise(res => {
     const el = manPanel(need, turn);
     const dd = el.querySelector('#mdd'); let sel = -1;
