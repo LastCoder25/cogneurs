@@ -175,8 +175,9 @@ function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origi
   else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); }
   mixC.delete(L);
 }
+let CSFEM = false; /* 19/12 : pas de barbe de costume sur une femme */
 function costumeHead(L, D, col){
-  const [cx, cy] = HEADS[D.head] || HEADS[0], k = L.cs; g.save(); g.lineJoin = 'round'; g.lineWidth = 2.6;
+  CSFEM = !!L.fem; const [cx, cy] = HEADS[D.head] || HEADS[0], k = L.cs; g.save(); g.lineJoin = 'round'; g.lineWidth = 2.6;
   const fill = (c) => { g.fillStyle = col(c); g.fill(); g.stroke(); };
   if (k === 'pirate') {
     headband(col('#b3202a'), cx/19.5, cy/19.5);
@@ -214,7 +215,7 @@ const csStar = (x, y, r, c) => { g.beginPath(); for (let i = 0; i < 10; i++) { c
 /* silhouette du buste : bord gauche / droit à la hauteur y (du col -101 aux cuisses -28) */
 const csBL = y => -20 + 5*Math.min(1, (y + 101)/59), csBR = y => 32 - 13*Math.pow(Math.min(1, Math.max(0, (y + 101)/59)), 1.15);
 const csBody = (col, y0, y1, c, ex = 1.5) => { g.beginPath(); g.moveTo(csBL(y0) - ex, y0); g.lineTo(csBR(y0) + ex, y0); for (let y = y0; y <= y1; y += 6) g.lineTo(csBR(y) + ex, y); g.lineTo(csBR(y1) + ex, y1); g.lineTo(csBL(y1) - ex, y1); for (let y = y1; y >= y0; y -= 6) g.lineTo(csBL(y) - ex, y); g.closePath(); csFill(col, c); };
-const csBeard = (col, c, len, w) => { g.beginPath(); g.moveTo(-17, 2); g.quadraticCurveTo(-w, 14 + len*0.5, 2, 18 + len); g.quadraticCurveTo(w + 14, 14 + len*0.5, 19, 2); g.quadraticCurveTo(14, 11, 7, 10); g.quadraticCurveTo(0, 8, -8, 11); g.quadraticCurveTo(-14, 9, -17, 2); g.closePath(); csFill(col, c); };
+const csBeard = (col, c, len, w) => { if (CSFEM) return; g.beginPath(); g.moveTo(-17, 2); g.quadraticCurveTo(-w, 14 + len*0.5, 2, 18 + len); g.quadraticCurveTo(w + 14, 14 + len*0.5, 19, 2); g.quadraticCurveTo(14, 11, 7, 10); g.quadraticCurveTo(0, 8, -8, 11); g.quadraticCurveTo(-14, 9, -17, 2); g.closePath(); csFill(col, c); };
 const CSH = { /* têtes : (L, col, cx, cy) */
   quichotte(L, col, cx, cy){ /* bassine de barbier en laiton, moustache tombante */
     g.beginPath(); g.moveTo(-cx - 1, -cy + 8); g.bezierCurveTo(-cx - 2, -cy - 18, cx + 2, -cy - 18, cx + 1, -cy + 8); g.quadraticCurveTo(0, -cy + 14, -cx - 1, -cy + 8); g.closePath(); csFill(col, '#e0b84e');
@@ -771,7 +772,7 @@ function maleHeadF(L, D, skin, skinD){
   else if (m === 2) { g.lineWidth = 2.6; g.beginPath(); g.moveTo(-6,15.5); g.quadraticCurveTo(0,10,6,15.5); g.stroke(); }
   else if (m === 3) { rr(-6,10,12,7,3); g.fillStyle = '#7a2230'; g.fill(); g.lineWidth = 2; g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(-4.8,10.8,3.8,2.6); g.fillRect(1,10.8,3.8,2.6); }
   else { rr(-6,10.5,12,5.5,2); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(-6,13.2); g.lineTo(6,13.2); g.moveTo(0,10.5); g.lineTo(0,16); g.lineWidth = 1.2; g.stroke(); }
-  if (L.beard && D.bt === 2) { g.fillStyle = hair; g.lineWidth = 2.2; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(0, 8.5); g.quadraticCurveTo(sx*6, 5.5, sx*12, 11); g.quadraticCurveTo(sx*6, 9.5, 0, 11); g.closePath(); g.fill(); g.stroke(); } }
+  if (L.beard && !L.fem && D.bt === 2) { g.fillStyle = hair; g.lineWidth = 2.2; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(0, 8.5); g.quadraticCurveTo(sx*6, 5.5, sx*12, 11); g.quadraticCurveTo(sx*6, 9.5, 0, 11); g.closePath(); g.fill(); g.stroke(); } }
   // nez
   g.fillStyle = skin; g.lineWidth = 2.3; const n = D.nose;
   if (n === 1) { ell(0,4,5.5,4.8); g.fill(); g.stroke(); g.fillStyle = 'rgba(0,0,0,.4)'; ell(-2,6,1.3,1); g.fill(); ell(2,6,1.3,1); g.fill(); }
