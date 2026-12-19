@@ -165,7 +165,7 @@ for (const r of RPETS) { SK[r.id] = { n:r.n, k:r.race === 'robot' ? 'Drone' : 'C
 for (const r of RSP) {
   if (r.once) ONCE.push(r.id);
   SK[r.id] = { n:r.n, k:'Technique', w:r.w, c:r.col, race:r.race, d:r.d };
-  FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id);
+  FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); /* 19/12 (audit toutes races) : rareté par exemplaire aussi pour les sorts/techniques exclusifs de race */
 }
 // ultimes exclusifs de race : même mécanique qu'un ultime existant (eng), mais nom, couleur et puissance propres à la race
 const RULT = [
