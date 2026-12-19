@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.712', b:'19/12 08:54' };
+const APP_VER = { v:'v1.713', b:'19/12 09:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -771,7 +771,7 @@ function skCalc0(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
   const hl = hitLv(b.lvl || 1), hitD = w => (3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0))*hl;
-  const hitTxt = w => `${hl > 1 ? '(' : ''}3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${wDmg(b, w)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}${hl > 1 ? `) × ${fr(hl, 1)}` : ''}`;
+  const hitTxt = w => `${hl > 1 ? '(' : ''}3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${fr(wDmg(b, w), 1)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}${hl > 1 ? `) × ${fr(hl, 1)}` : ''}`;
   const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${fr(SP, 1)} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
   const opts = ws.length ? [...ws] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
@@ -839,7 +839,7 @@ function skCalc0(b, id){
       if (has('feu')) L.push(['Renaissance ardente', `6 + ${fr(SP, 1)} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
     default:
       if (isWpn(id)) { const W = SK[id];
-        if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${wDmg(b, id)}`]);
+        if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${fr(wDmg(b, id), 1)}`]);
         L.push(['Dégâts par coup', hitTxt(id), `≈ ${r(hitD(id))}`], ['Rythme', `${tempoW(W.tempo)} (×${fr(W.tempo, 2)} sur le temps d’attaque)`, '']);
         L.push(['Critique', `8 % + ${E.agi} Agilité × 1,2 %${E.agi > 25 ? ' (réduit au-delà de 25)' : ''}${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + critAg(E.agi) + (W.crit || 0))*100, 1)} %`]);
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 22 % Bouclier' : '12 %', has('bouclier') ? '34 %' : '12 %']);
@@ -854,7 +854,7 @@ function skLvHtml(b, id, lv){
   if (hasPot(id)) { const S = blkState(b, id, false), n = blkLv(S), top = blkLvMax(S);
     const row = k => `<span class="${k === n ? 'on' : k < n ? 'done' : ''}"><b>Niv. ${k}</b> ${70 + 10*Math.min(3, k)} % des stats${k >= 1 ? ' · ' + (lvText(id, Math.min(S.M, Math.max(1, k))) || '') : ''}</span>`;
     return `<div class="lvrow">${Array.from({ length:top + 1 }, (_, k) => row(k)).join('')}</div>${S.nx ? `<p class="kfoot">Elle progresse à l’usage : chaque ${blkWord(id, 1)} lui donne 1 XP (${S.X} / ${S.N}). Prochain palier : <b>${stepGain(b, id, false)}</b>.</p>` : '<p class="kfoot">Niveau maximum atteint : 100 % des stats.</p>'}`; }
-  return `<div class="lvrow">${Array.from({ length:mxl(b, id) }, (_, k) => k + 1).map(k => `<span class="${k === lv ? 'on' : k < lv ? 'done' : ''}"><b>Niv. ${k}</b> ${lvText(id, k)}</span>`).join('')}</div>${lv < mxl(b, id) ? `<p class="kfoot">${USE_IDS.has(id) ? `Elle monte à l’usage : ${id === 'bouclier' ? 'chaque coup paré' : 'chaque lancer'} lui donne 1 XP (${wxOf(b, id)} / ${xpNeedU(b, id)}).` : 'Si un passage de niveau tire à nouveau cette compétence, elle peut monter d’un niveau.'}</p>` : '<p class="kfoot">Niveau maximum atteint.</p>'}`;
+  return `<div class="lvrow">${Array.from({ length:mxl(b, id) }, (_, k) => k + 1).map(k => `<span class="${k === lv ? 'on' : k < lv ? 'done' : ''}"><b>Niv. ${k}</b> ${lvText(id, k)}</span>`).join('')}</div>${lv < mxl(b, id) ? `<p class="kfoot">${USE_IDS.has(id) ? `Elle monte à l’usage : ${id === 'bouclier' ? 'chaque coup paré' : 'chaque lancer'} lui donne 1 XP (${wxOf(b, id)} / ${xpNeedU(b, id)}).` : SK[id] && SK[id].dun ? 'Cette carte de donjon monte de niveau grâce aux coffres du Grand donjon (une offre « +1 niveau » sur environ un coffre sur trois).' : 'Si un passage de niveau tire à nouveau cette compétence, elle peut monter d’un niveau.'}</p>` : '<p class="kfoot">Niveau maximum atteint.</p>'}`;
 }
 function skTipHtml(b, id){
   const v = SK[id], R = RAR[wDyn(id) && b ? wq(b, id) : rdOf(b, id)], L = skCalc(b, id);
@@ -865,7 +865,7 @@ function skTipHtml(b, id){
     ${dbPill(b, id)}${up ? skLvHtml(b, id, lv) : ''}
     ${rkMax(id) ? (() => { const n = rkSteps(b, id), nx = rkNext(b, id), pk = gPicks(b, id), cat = gCat(id), nm = [...(SK[id].evo ? ['Évolution'] : []), ...(b.timb && b.timb[id] ? [techName(id, b.timb[id])] : []), ...(b.pevo && b.pevo[id] ? [petName(id, b.pevo[id])] : []), ...(b.qevo && b.qevo[id] ? [qName(id, b.qevo[id])] : []), ...pk.split('').map((c, i) => grm(id, cat, i, c)[0])].filter(Boolean);
       return `<div class="rkrow2"><b>Rang ${Math.min(5, n)} sur 5</b> ${rkPips(b, id)}${nm.length ? `<p class="kfoot">${nm.map(esc).join(' · ')}</p>` : ''}<p class="kfoot">${nx == null ? (n >= 5 ? 'Chaîne complète.' : 'Pas d’autre rang pour cette carte.') : lv < mxl(b, id) ? `Prochain rang : carte au niveau maximum et cogneur niveau ${nx}.` : b.lvl >= nx ? 'Prochain rang : peut être proposé à chaque passage de niveau.' : `Prochain rang au niveau ${nx} du cogneur.`}</p></div>`; })() : ''}
-    ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<span>${a}</span><span class="snote">${c}</span><b>${x}</b>`).join('')}</div>` : ''}
+    ${L.length ? `<div class="kcalc">${L.map(([a, c, x]) => `<div class="kcr"><span>${a}</span><b>${x}</b><span class="snote">${c}</span></div>`).join('')}</div>` : ''}
     ${avg ? `<p class="kfoot">≈ : valeur moyenne, chaque coup varie un peu. Avant la défense de l’adversaire (Peau de pierre, esquive…).</p>` : ''}`;
 }
 // Rangs d'une carte (évolutions + maîtrise) : n sur 5, et niveau de cogneur du prochain rang

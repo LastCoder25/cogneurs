@@ -2536,3 +2536,6 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .atel .cos .cn b{overflow-wrap:normal;word-break:normal}.atel .cos .ctt{display:none}.atel .cos>button{min-width:72px;padding-inline:6px;font-size:15px}.atc>summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .cfeed .cf{flex:none} /* v1.712 : les lignes du journal ne s'écrasent plus (elles rétrécissaient et le texte était rogné) ; les plus anciennes sortent par le haut */
 .cfeed{margin-bottom:8px}
+
+/* v1.713 : feuille d'arme/compétence : chaque ligne = libellé + valeur sur une ligne, détail du calcul dessous en pleine largeur (plus de texte coupé mot à mot) */
+.kcalc{display:block}.kcalc .kcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:baseline;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.kcalc .kcr:last-child{border-bottom:0}.kcalc .kcr .snote{grid-column:1/-1;font-size:12.5px;overflow-wrap:anywhere}

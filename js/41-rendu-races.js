@@ -1115,10 +1115,17 @@ function setCrowd(TA, TB, names){
 function mkCrowd(f, side, lane){ const s = stateFor(f, side); s.k *= 0.5; s.pets = []; s.side = side; s.lane = lane; s.ko = false; return s; }
 /* petites équipes (expédition solo / à deux, 1 ou 2 par camp) : cadrage proche du duel (persos plus grands, loin des bords) et familiers visibles */
 let crowdExp = 0; // expédition : cadrage rapproché et familiers visibles jusqu’à 5 par camp
-const MSMALL = { k:1.55, k3:1.3, k4:1.2, k5:1.12, s4:[[0.12, 22], [0.22, 6], [0.32, -10], [0.42, -26]], s5:[[0.11, 24], [0.19, 11], [0.27, -2], [0.35, -15], [0.43, -28]], s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 12]], s3:[[0.4, -24], [0.28, -2], [0.16, 20]] }; /* en escalier : plus on est loin du centre, plus on est au premier plan (dessiné par-dessus) → l'arme tenue vers l'avant passe DEVANT le coéquipier, au lieu d'être cachée par lui */
+const MSMALL = { k:1.55, k3:1.3, k4:1.2, k5:1.12, s4:[[0.12, 22], [0.22, 6], [0.32, -10], [0.40, -26]], s5:[[0.11, 24], [0.19, 11], [0.27, -2], [0.35, -15], [0.40, -28]], s1:[[0.34, 0]], s2:[[0.37, -16], [0.23, 12]], s3:[[0.4, -24], [0.28, -2], [0.16, 20]] }; /* en escalier : plus on est loin du centre, plus on est au premier plan (dessiné par-dessus) → l'arme tenue vers l'avant passe DEVANT le coéquipier, au lieu d'être cachée par lui */
 const crowdSmall = () => crowd && Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) <= (crowdExp ? 5 : 3);
-function layoutCrowd(){ const sm = crowdSmall(), n = sm ? Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) : 0;
-  for (const s of crowd) { const [fx, dy] = sm ? MSMALL['s' + n][s.lane] : MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY;
+/* FORMATION (19/12) : ton équipe en petits effectifs se range par RÔLE en colonnes : tanks en première ligne (alignés verticalement, centrés), puis DPS au corps à corps, puis DPS à distance, puis mages / soigneurs / soutiens ; chaque colonne est centrée en hauteur */
+const FCOL = { tank:0, melee:1, dist:2, pois:2, mage:3, heal:3 };
+const formCol = f => { const k = f && f.__xc ? String(f.__xc).split(':')[0] : null; if (k && FCOL[k] != null) return FCOL[k]; const R = typeof xRoleOf === 'function' && f && f.sk ? xRoleOf(f) : null, r = R && R.r; return r === 'tank' ? 0 : r === 'dps' ? 1 : r ? 3 : 1; };
+function formPos(n){ const M = {}, mine = crowd.filter(x => !x.side); if (mine.length < 2) return M; const cols = {}; for (const s of mine) (cols[formCol(s.f)] = cols[formCol(s.f)] || []).push(s);
+  const used = Object.keys(cols).map(Number).sort((a, b) => a - b), nc = used.length, F = 0.4, B = n >= 5 ? 0.11 : 0.13;
+  used.forEach((c, ci) => { const L = cols[c].sort((a, b) => a.lane - b.lane), m = L.length, gap = m > 1 ? Math.min(40, 68/(m - 1)) : 0, fx = nc === 1 ? 0.34 : F - (F - B)*ci/(nc - 1), zig = m === 1 && ci > 0 && nc > 2 ? (ci % 2 ? -17 : 17) : 0; /* colonne d'un seul cogneur derrière les tanks : décalée alternativement vers le haut / le bas pour que les noms ne se recouvrent pas */ L.forEach((s, j) => { M[s.lane] = [fx, -4 + (j - (m - 1)/2)*gap + 4*ci + zig]; }); });
+  return M; }
+function layoutCrowd(){ const sm = crowdSmall(), n = sm ? Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length) : 0, FP = sm ? formPos(n) : {};
+  for (const s of crowd) { const [fx, dy] = sm ? (!s.side && FP[s.lane] ? FP[s.lane] : MSMALL['s' + n][s.lane]) : MSLOT[s.lane % 5]; s.home = LW*(s.side ? 1 - fx : fx); s.homeY = GY + dy; s.x = s.px = s.home; s.y = s.homeY;
     if (sm && !s.sm) { s.sm = 1; s.k *= n >= 3 ? MSMALL['k' + n] : MSMALL.k; s.pets = stateFor(s.f, s.side).pets; }
     if (sm) { const pk = n === 1 ? 1 : n === 2 ? 0.8 : n === 3 ? 0.65 : 0.5; let off = (n > 3 ? 34 : 52)*pk; for (const p of s.pets) { p.k = PETK[p.id]*pk; p.y = n === 1 ? s.homeY : n === 2 ? s.homeY + 6 : GY + 34 + 4*(s.lane % 2); /* 3 à 5 par camp : familiers au premier plan, sous les pieds de l'équipe (ils sont dessinés avant les cogneurs) */ off += BIGP.has(p.id) ? 14*pk : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += (BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32)*pk; } } } }
 function crowdHud(){
@@ -1144,7 +1151,8 @@ function crowdHud(){
     const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : 6, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;
     g.font = `800 ${Math.round(sm ? fsz*(nS <= 3 ? 1.25 : 1.05) : narrow ? fsz*1.7 : fsz)}px Nunito, sans-serif`; g.lineWidth = 3; g.strokeStyle = INK;
     const nm = sm ? nmL : narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
-    g.strokeText(nm, s.x, top - 3); g.fillStyle = s.side ? '#fff1d6' : '#ffe2a0'; g.fillText(nm, s.x, top - 3);
+    const nyo = sm && nS >= 4 ? (crowd.filter(x => x.side === s.side && x.x < s.x - 0.5).length % 2 ? 12 : 0) : 0; /* 4-5 par camp : un nom sur deux monte d'une ligne, ils ne se recouvrent plus */
+    g.strokeText(nm, s.x, top - 3 - nyo); g.fillStyle = s.side ? '#fff1d6' : '#ffe2a0'; g.fillText(nm, s.x, top - 3 - nyo);
   }
   g.globalAlpha = 1; g.textAlign = 'left';
 }
