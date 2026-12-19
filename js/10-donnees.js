@@ -273,12 +273,16 @@ function evPlace(b, k, rid){ // active l'évolution k à la place de la forme po
   b.lv = Object.assign({}, b.lv); if ((pk.lv || 1) > 1) b.lv[fid] = pk.lv; else delete b.lv[fid]; b.wx = Object.assign({}, b.wx, { [fid]:pk.wx || 0 }); b.wp = Object.assign({}, b.wp); if (pk.pu != null) b.wp[fid] = pk.pu; else delete b.wp[fid];
   if (b.evp) { b.evp = Object.assign({}, b.evp); delete b.evp[wDup(k)]; if (!Object.keys(b.evp).length) delete b.evp; }
   return fid; }
-// Niveau d'arme : l'arme gagne de l'XP à chaque combat où elle est équipée ; le niveau maximum dépend de sa rareté
+// Niveau d'arme : l'arme gagne de l'XP à chaque combat où elle est équipée ; 3 niveaux pour toutes les armes ; plus la rareté est haute, plus l’XP par niveau est élevée
 const WMAXQ = [2, 3, 4, 5, 5];
 const sEv = id => !!(SK[id] && SK[id].evo && FUSD[id] && EVOB.includes(SK[id].evo)); // évolution d'un sort (même arbre que les armes)
 const wEv = id => !!(SK[id] && SK[id].evo && (SK[id].dmg || sEv(id)));
-const wSrcMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return MAXLV; if (v.race) return maxLv(id); return WMAXQ[Math.min(4, wq(b, id))]*(v.two ? 2 : 1); };
-const wEvoMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return Math.max(MAXLV, lvOf(b, id)); if (v.race) return Math.max(maxLv(id), lvOf(b, id)); return Math.max(WMAXQ[Math.min(4, weQ(b, id))]*(v.two ? 2 : 1), lvOf(b, id)); };
+/* 19/12 : TOUTES les armes ont 3 niveaux (= les 3 blocs), une ou deux mains, quelle que soit la rareté. La rareté change les dégâts par niveau (wSc : ancien plafond conservé comme échelle, le total au niveau 3 est celui de l'ancien niveau maximum) et l'XP demandée (XPQ : de plus en plus d'XP par niveau quand la rareté monte). */
+const XPQ = [1, 1.5, 2, 3, 4];
+const wN0 = (b, id, src) => { const v = SK[id]; if (v.race) return v.two ? 6 : 3; return WMAXQ[Math.min(4, src || !wEv(id) ? wq(b, id) : weQ(b, id))]*(v.two ? 2 : 1); }; // ancien plafond de niveau selon la rareté (sert d'échelle de dégâts)
+const wSc = (b, id, src) => (wN0(b, id, src) - 1)/2*(SK[id].two ? 0.4 : 1); // gain de « niveau d'arme » par niveau : × le nombre de niveaux franchis (0 à 2)
+const wSrcMax = (b, id) => MAXLV;
+const wEvoMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return Math.max(MAXLV, lvOf(b, id)); if (v.race) return Math.max(maxLv(id), lvOf(b, id)); return Math.max(MAXLV, lvOf(b, id)); };
 const wSrcLv = (b, id) => wEv(id) ? ((b.wsl && b.wsl[id]) || wSrcMax(b, id)) : lvOf(b, id); // une évolution déjà portée sans niveau de source enregistré : source considérée au maximum
 const wSrcXp = (b, id) => wEv(id) ? ((b.wsx && b.wsx[id]) || 0) : ((b.wx && b.wx[id]) || 0);
 const wSrcM = (b, id) => Math.max(wSrcMax(b, id), wSrcLv(b, id));
@@ -318,7 +322,7 @@ const potOf = (b, id) => hasPot(id) ? potF(potU(b, id), id) : 1;
 const potSrcU = (b, id) => wEv(id) ? (b && b.wsp && b.wsp[id] != null ? b.wsp[id] : null) : potU(b, id);
 const potDmg = (b, id) => wEv(id) ? (potF(potSrcU(b, id), id) + potOf(b, id))/2 : potOf(b, id);
 const potPct = (u, id) => Math.round(potF(u, id)*100);
-const xpNeedU = (b, id, L = lvOf(b, id)) => Math.round((isWpn(id) ? (SK[id].two ? 50 : 70) : isPet(id) ? 30 : id === 'bouclier' ? 25 : 30)*L*(hasPot(id) ? 0.75 : 1)); // 13/12 : blocs ≈ aussi rapides que l’ancien rodage (210 / 90 / 100 usages en tout)
+const xpNeedU = (b, id, L = lvOf(b, id)) => Math.round((isWpn(id) ? 70*XPQ[Math.min(4, Math.max(0, wEv(id) ? weQ(b, id) : wq(b, id)))] : isPet(id) ? 30 : id === 'bouclier' ? 25 : 30)*L*(hasPot(id) ? 0.75 : 1)); // 13/12 : blocs ≈ aussi rapides que l’ancien rodage (210 / 90 / 100 usages en tout)
 // palier suivant d'un objet à l'état (bk blocs, niveau d'effet L, plafond M) : un bloc de plus ; à partir du bloc 2 le niveau d'effet monte aussi ; bloc 3 atteint : seuls restent les niveaux d'arme
 const stepNext = (bk, L, M) => { if (bk >= BK && L >= M) return null; const nb = Math.min(BK, bk + 1); return { bk:nb, L:(nb >= 2 || bk >= BK) && L < M ? L + 1 : L }; };
 function gainUse(b, uses){ // renvoie les paliers franchis [{id, bk, L, du, lup, src}] ; dans une lignée d'arme, la source et l'évolution active gagnent chacune de l'XP
@@ -340,7 +344,7 @@ function gainUse(b, uses){ // renvoie les paliers franchis [{id, bk, L, du, lup,
 function blkState(b, id, src){ const pot = hasPot(id), bk = pot ? blkN(src ? potSrcU(b, id) : potU(b, id)) : BK, L = src ? wSrcLv(b, id) : lvOf(b, id), M = src ? wSrcM(b, id) : (isWpn(id) ? wMax(b, id) : maxLv(id)), X = src ? wSrcXp(b, id) : wxOf(b, id), nx = stepNext(bk, L, M); return { bk, L, M, X, N:nx ? xpNeedU(b, id, L) : 0, nx, pot }; }
 // ce qu'apporte le palier suivant, en une phrase
 function stepGain(b, id, src){ const s = blkState(b, id, src); if (!s.nx) return ''; const o = [];
-  if (s.nx.bk > s.bk) o.push(`+10 % de stats (${70 + 10*s.nx.bk} %)`); if (s.nx.L > s.L) o.push(isWpn(id) ? `+${SK[id].two ? '0,8' : '2'} dégâts (niveau ${s.nx.L})` : `effet de niveau ${s.nx.L}`); const d = src ? '' : stepNums(b, id, s); return o.join(' et ') + (d ? ` : ${d}` : ''); }
+  if (s.nx.bk > s.bk) o.push(`+10 % de stats (${70 + 10*s.nx.bk} %)`); if (s.nx.L > s.L) o.push(isWpn(id) ? `plus de dégâts (niveau ${s.nx.L})` : `effet de niveau ${s.nx.L}`); const d = src ? '' : stepNums(b, id, s); return o.join(' et ') + (d ? ` : ${d}` : ''); }
 /* gain CHIFFRÉ du palier suivant (15/12) : mêmes calculs que la fiche de l'objet (skCalc), sur une copie du cogneur avec le palier acquis ; seules les lignes qui changent, 2 au plus */
 function stepNums(b, id, s){ try { if (typeof skCalc !== 'function' || !s || !s.nx) return ''; const c = Object.assign({}, b, { lv:Object.assign({}, b.lv, { [id]:s.nx.L }) }); if (s.pot) c.wp = Object.assign({}, b.wp, { [id]:s.nx.bk });
   const A = skCalc(b, id), B = skCalc(c, id), out = []; for (let i = 0; i < Math.min(A.length, B.length) && out.length < 2; i++) if (A[i][0] === B[i][0] && A[i][2] !== B[i][2] && /\d/.test(A[i][2])) { const x = String(A[i][2]).replace(/^≈\s*/, ''), y = String(B[i][2]).replace(/^≈\s*/, ''), u = (x.match(/[^\d\s,.%]+.*$/) || [''])[0]; out.push(`${A[i][0]} ${u && y.endsWith(u) ? x.slice(0, -u.length).trim() : x} → ${y}`); } return out.join(', '); } catch (_) { return ''; } }
@@ -493,7 +497,7 @@ function weaponSource(b, id, back, sel){
       ${isOn ? blkRow(b, id, { lab:'Cette évolution' }) + `<button type="button" class="wunb" data-wun="1">⏻ Désactiver</button>` : ''}
       ${b.lvl < EVOMIN ? `<p class="small" style="margin:8px 0 0;color:#e0a85f">Les évolutions s’activent à partir du niveau ${EVOMIN} du cogneur.</p>` : ''}${row}${U ? '' : '<p class="small dim" style="margin:6px 0 0">Pas encore débloquée : les évolutions d’armes arrivent par les cartes de niveau, quand une arme portée est entièrement développée.</p>'}</div>`; }
   openOv(`<div class="row hpg"><button type="button" id="wsback">← Retour</button><h2 id="ovt" style="margin:0">🧬 Source</h2></div>
-    <div class="box wsbox${!blkState(b, id, true).nx ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(wN(root, wq(b, id)))}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts</span></div></div>${blkRow(b, id, { src:true, lab:'Source' })}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif gagne 1 XP par coup porté. Niveau max selon la rareté : ${WMAXQ.map((m, i) => RAR[i].n.toLowerCase() + ' ' + Math.max(3, m*(SK[id].two ? 2 : 1))).join(', ')}.</p></div>
+    <div class="box wsbox${!blkState(b, id, true).nx ? ' wmax' : ''}" style="--rc:${R.c}"><div class="wsx" style="--rc:${R.c}"><span class="wsi" aria-hidden="true">${ICO[root] || '🗡️'}</span><div class="wsm"><b>${esc(wN(root, wq(b, id)))}</b><span class="wsr" style="color:${R.c}">${esc(R.n)}</span></div><div class="wsd"><b>${Math.round(cur*10)/10}</b><span class="small dim">dégâts</span></div></div>${blkRow(b, id, { src:true, lab:'Source' })}<p class="small dim" style="margin:6px 0 0">Chaque nœud actif gagne 1 XP par coup porté. 3 niveaux pour toutes les armes ; plus la rareté est haute, plus chaque niveau demande d’XP.</p></div>
     <div class="box"><h3 style="margin:0 0 8px">Arbre des évolutions${xr ? ` <span class="dim small">✦${xr} maîtrise${xr > 1 ? 's' : ''}</span>` : ''}</h3><p class="small dim" style="margin:0 0 8px">Touche une évolution. <b style="color:var(--gold)">Allumée</b> = active · <b>contour de rareté</b> = débloquée (rareté et niveau d’objet) · <b>grisée</b> = à trouver · ★ = niveau max.</p><div class="wtree">${tree}</div></div>
     ${selBox}<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0 0 6px">Sources au coffre <span class="dim small">${esc(SK[root].n)}</span></h3><button type="button" id="wschest" class="btn-src">📦 ${lootN(b)}/${LOOTCAP}${lootNP(b) ? ' ⏳' + lootNP(b) : ''}</button></div>${baseBk || `<p class="small dim" style="margin:0">Aucun exemplaire de ce type.</p>`}</div>`, { esc:() => back() });
   if (sel) { const pn = ovc.querySelector('.wevb'); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block:'nearest' }); }

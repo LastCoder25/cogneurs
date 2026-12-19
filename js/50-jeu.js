@@ -444,6 +444,23 @@ function blkMig(x){
   for (const f of x.roster || []) fix(f);
   x.bkv = 1; return x;
 }
+/* MIGRATION 19/12 : toutes les armes passent à 3 niveaux. Un niveau ancien n (sur N0 selon la rareté) devient ceil((n-1)/(N0-1)*2)+1 : les dégâts ne baissent jamais (le total au niveau 3 = l'ancien maximum, wSc) ; deux mains : l'étape intermédiaire (+50 % de la base) étant acquise dès le niveau 3, tout niveau ancien >= 3 devient 3. Le niveau n'est jamais sous le nombre de blocs acquis. L'XP du palier en cours est bornée. */
+const wlvNew = (n, N0, two, bk) => { n = Math.max(1, Math.round(+n) || 1); let m = two ? (n >= 3 ? 3 : n) : (N0 <= 1 ? 1 : Math.min(3, Math.ceil((n - 1)/(N0 - 1)*2 - 1e-9) + 1)); return Math.max(m, Math.min(3, bk >= 2 ? bk : 1)); };
+function wlvMig(x){
+  if (x.nlv) return x;
+  const fix = f => { if (!f || typeof f !== 'object') return; const w = f.sk || [];
+    const N0 = (id, q) => SK[id].race ? (SK[id].two ? 6 : 3) : WMAXQ[Math.min(4, Math.max(0, q | 0))]*(SK[id].two ? 2 : 1);
+    for (const id of w) { if (!SK[id] || !isWpn(id) || id === 'bouclier') continue;
+      const ev = wEv(id), qS = f.wq && f.wq[id] != null ? f.wq[id] : (SK[id].rar || 0), qE = f.we && f.we[id] && f.we[id].q != null ? f.we[id].q : 1;
+      const bk = f.wp && f.wp[id] != null ? Math.min(3, Math.round(+f.wp[id]) || 0) : 3, bks = f.wsp && f.wsp[id] != null ? Math.min(3, Math.round(+f.wsp[id]) || 0) : 3;
+      if (f.lv && f.lv[id] != null) f.lv[id] = wlvNew(f.lv[id], N0(id, ev ? qE : qS), !!SK[id].two, bk);
+      if (ev && f.wsl && f.wsl[id] != null) f.wsl[id] = wlvNew(f.wsl[id], N0(id, qS), !!SK[id].two, bks);
+      for (const k of ['wx', 'wsx']) if (f[k] && f[k][id] != null && !(f[k][id] < 400)) f[k][id] = 399; }
+    if (Array.isArray(f.ar)) for (const a of f.ar) if (a && a.id && SK[a.id] && isWpn(a.id) && a.lv != null) a.lv = wlvNew(a.lv, N0(a.id, a.wq != null ? a.wq : (a.q != null ? a.q : (SK[a.id].rar || 0))), !!SK[a.id].two, a.wp != null ? a.wp : (a.pu != null ? a.pu : 3));
+    if (f.inFight && f.inFight.A) fix(f.inFight.A); };
+  for (const f of x.roster || []) fix(f);
+  x.nlv = 1; return x;
+}
 // Réparation d'une sauvegarde incomplète : on garde ce qui est lisible, on complète le reste
 const gearValid = g => { if (!(!!g && typeof g === 'object' && typeof g.s === 'string' && !!GTYPES[g.s] && Number.isFinite(+g.q) && Number.isFinite(+g.l))) return false; if (g.g != null) { const o = g.g; if (typeof o !== 'object' || Array.isArray(o) || !Object.keys(o).length || !Object.keys(o).every(k => GST5.includes(k) && Number.isFinite(+o[k]) && o[k] >= 1 && o[k] <= (g.fx ? 5000 : 100))) delete g.g, delete g.np, delete g.fx; else g.np = clamp(Math.round(+g.np) || 1, 1, Object.keys(o).length); } return true; }; // pièce v2 : stats écrites dans la pièce (it.g) ; invalides, elles retombent sur l'ancien calcul
 function repair(x){
@@ -498,6 +515,7 @@ function repair(x){
   if (typeof x.day !== 'string') x.day = today();
   if (x.cards !== 3) x.cards = 2;
   blkMig(x);
+  wlvMig(x);
   return x;
 }
 let saveFail = false, loadWarn = '';

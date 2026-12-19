@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.714', b:'19/12 09:16' };
+const APP_VER = { v:'v1.715', b:'19/12 09:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -854,7 +854,7 @@ function skCalc0(b, id){
 // infobulle d'un objet : niveaux (blocs) et palier suivant
 function skLvHtml(b, id, lv){
   if (hasPot(id)) { const S = blkState(b, id, false), n = blkLv(S), top = blkLvMax(S);
-    const row = k => `<span class="${k === n ? 'on' : k < n ? 'done' : ''}"><b>Niv. ${k}</b> ${70 + 10*Math.min(3, k)} % des stats${k >= 1 ? ' · ' + (lvText(id, Math.min(S.M, Math.max(1, k))) || '') : ''}</span>`;
+    const row = k => `<span class="${k === n ? 'on' : k < n ? 'done' : ''}"><b>Niv. ${k}</b> ${70 + 10*Math.min(3, k)} % des stats${k >= 1 ? ' · ' + (lvText(id, Math.min(S.M, Math.max(1, k)), b) || '') : ''}</span>`;
     return `<div class="lvrow">${Array.from({ length:top + 1 }, (_, k) => row(k)).join('')}</div>${S.nx ? `<p class="kfoot">Elle progresse à l’usage : chaque ${blkWord(id, 1)} lui donne 1 XP (${S.X} / ${S.N}). Prochain palier : <b>${stepGain(b, id, false)}</b>.</p>` : '<p class="kfoot">Niveau maximum atteint : 100 % des stats.</p>'}`; }
   return `<div class="lvrow">${Array.from({ length:mxl(b, id) }, (_, k) => k + 1).map(k => `<span class="${k === lv ? 'on' : k < lv ? 'done' : ''}"><b>Niv. ${k}</b> ${lvText(id, k)}</span>`).join('')}</div>${lv < mxl(b, id) ? `<p class="kfoot">${USE_IDS.has(id) ? `Elle monte à l’usage : ${id === 'bouclier' ? 'chaque coup paré' : 'chaque lancer'} lui donne 1 XP (${wxOf(b, id)} / ${xpNeedU(b, id)}).` : SK[id] && SK[id].dun ? 'Cette carte de donjon monte de niveau grâce aux coffres du Grand donjon (une offre « +1 niveau » sur environ un coffre sur trois).' : 'Si un passage de niveau tire à nouveau cette compétence, elle peut monter d’un niveau.'}</p>` : '<p class="kfoot">Niveau maximum atteint.</p>'}`;
 }
@@ -1167,6 +1167,7 @@ function rulesHtml(){
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
+      <li>⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).</li>
       <li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
       <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>
       <li>✦ Objet au max : <b>maîtrises</b> aux niv. 10, 30, 50, 70, 90.</li>

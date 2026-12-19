@@ -106,10 +106,10 @@ for (const k of ULTIDS) UPG[k] = [1, 1.25, 1.5]; // puissance de l’ultime
 const UCH = { hit:22, crit:30, spell:25, taken:17, avoid:8, full:100, start:0 }; /* 17/12 : barre ~1,8× plus lente (ultime plus rare) */ /* v1.350 : les combats 1 contre 1 finissent en 3-4 actions ; avec l'ancien rythme (22/32/26/15/9, départ 30) l'ultime partait 0,06 à 0,2 fois par combat et rapportait ~+1 point ; mesuré : 0,5 fois par combat, +5 points */ // remplissage de la barre d’ultime // niveaux d’animaux : l’effet est codé dans simulate
 const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
-const maxLv = id => (isWpn(id) && SK[id].two) ? 6 : MAXLV; // une arme à deux mains demande deux fois plus de cartes avant d'évoluer
+const maxLv = id => MAXLV; // 19/12 : 3 niveaux pour toutes les armes (le nombre de niveaux ne dépend plus de la rareté ni des deux mains)
 // bonus de critiques de l'Agilité : linéaire jusqu'à 30 %, puis moitié moins vite (évite de saturer à 100 % vers 77 d'Agilité)
 const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
-const wlv = (f, w) => { const L = wTot(f, w) - 1; return (SK[w] && SK[w].two ? L*0.4 : L) + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*mqM(f, w)*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
+const wlv = (f, w) => { const L = SK[w] && isWpn(w) ? (wEv(w) ? (wSrcLv(f, w) - 1)*wSc(f, w, true) + (lvOf(f, w) - 1)*wSc(f, w, false) : (lvOf(f, w) - 1)*wSc(f, w, false)) : wTot(f, w) - 1; return L + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*mqM(f, w)*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
 const isShield = id => id === 'bouclier' || !!(SK[id] && SK[id].alias === 'bouclier'); // 16/12 : les variantes de bouclier (races, cartes générées) tiennent aussi une main
 const fixHands = b => { if (!b || !Array.isArray(b.sk) || !hasHands(b)) return b; while (handsUsed(b) > 2) { const i = b.sk.findIndex(isShield); if (i < 0) break; b.sk.splice(i, 1); } return b; }; // jamais plus de deux mains (ex. lance à deux mains + bouclier) : le bouclier part
@@ -302,17 +302,17 @@ function lvB(b, id, o = {}){
 }
 const lvBs = x => lvB(stoFighter(x), x.id); // pastille d'un objet rangé
 // Effet d'une compétence à un niveau donné, en une phrase courte
-function lvText(id, L){
-  let t = lvText0(id, L); const v = SK[id];
+function lvText(id, L, b){
+  let t = lvText0(id, L, b); const v = SK[id];
   if (!t && v && UPG[id] && (v.k === 'Sort' || v.k === 'Technique')) { const u = UPG[id][L - 1]; t = u === 1 ? 'puissance de base' : `puissance ×${fr(u, 2)}`; } // sorts de race et sorts de départ : un texte clair plutôt qu'une ligne vide
   if (!v || !v.bon) return t;
   const u = UPG[id] ? UPG[id][L - 1] : 1, base = t || (FUSD[id] ? (u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`) : '');
   { const bt = bonTxt(v, L); return (base ? base + (bt ? ' · ' : '') : '') + bt; }
 }
-function lvText0(id, L){
+function lvText0(id, L, b){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
-  if (isWpn(id)) { const q = SK[id].two ? 0.4 : 1, n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `${mid && L < 6 ? '◐ Étape intermédiaire : ' : ''}+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
+  if (isWpn(id)) { const q = b ? wSc(b, id, false) : (SK[id].two ? 0.6 : 1.5), n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
   if (WT[id]) return `coup ×${fr(u, 2)}, ${WT[id].lv}`;
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
   if (SK[id] && SK[id].ult) return `puissance ×${fr(u, 2)}`;
