@@ -504,6 +504,9 @@ const ELSB = { sp_arc:3.4, sp_dard:3, sp_chaine:3.4, sp_orage:3, sp_linceul:3.4,
 for (const r of ELS) { if (r.once) ONCE.push(r.id); SK[r.id] = { n:r.n, k:'Sort', w:r.w, rar:r.rar, c:r.col, d:r.d }; FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); IDS.push(r.id); }
 for (let m = 0; m < 2; m++) for (let t = 0; t < 5; t++) TIERWS[m][t] = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (m || !MSK.has(k))).reduce((a, k) => a + SK[k].w, 0); // le catalogue des tirages inclut les sorts d'élément
 RACES.elem.ok = [...(RACES.elem.ok || []), ...ELS.map(r => r.id)]; // l'Esprit manie tous les éléments
+/* 19/12 (audit toutes races) : sorts d'élément propres à chaque race, selon son affinité (ELAF) */
+const ELRC = { robot:['sp_arc','sp_chaine','sp_orage'], squelette:['sp_dard','sp_toxine','sp_putref','sp_pointe','sp_linceul'], orc:['sp_lance','sp_rideau','sp_deflag'], golem:['sp_lance','sp_deflag','sp_cage'] };
+for (const rc in ELRC) if (RACES[rc]) RACES[rc].ok = [...(RACES[rc].ok || []), ...ELRC[rc]];
 // affinités élémentaires affichées dans la fiche de race (effet : ELAF, js/11)
 { const T = { elem:['🌀 Éléments +20 % (foudre +25 %)', null], robot:[null, '🔌 Feu, givre et poison −15 %'], orc:[null, '🪓 Givre −20 %, foudre −15 %, poison −10 %'], golem:['🌋 Feu +10 %', '🗿 Foudre −20 %, givre −15 %, poison −10 %'], squelette:['☠️ Poison +20 %, givre +10 %', '🔥 Feu −20 %'] };
   for (const k in T) { const R = RACES[k]; if (!R) continue; if (T[k][0] && R.good) R.good.push(T[k][0]); if (T[k][1] && R.bad) R.bad.push(T[k][1]); } }
