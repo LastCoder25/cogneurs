@@ -120,7 +120,7 @@ function spStyle(e){
   return ['', 'wavy', 'lobby'][h % 3] || 'straight';
 }
 /* 19/12 : apparence du projectile des sorts de race (bombe, météore) selon le nom : salve de missiles (robot), marmite (orc), crâne spectral (squelette), rocher (orc, golem) */
-function raceSkin(e){ const nm = String(e && e.fn || '').toLowerCase(); if (!nm) return ''; if (/missile|salve/.test(nm)) return 'missile'; if (/marmite|chaudron|fiole|gobelin/.test(nm)) return 'pot'; if (/spectr|mort|malédiction|âme|maudit|crâne|nécro|fantôme/.test(nm)) return 'skull'; if (/rocher|éboul|bloc|\broc\b|pierre|caillou|avalanche|jeté/.test(nm)) return 'rock'; return ''; }
+function raceSkin(e){ const nm = String(e && e.fn || '').toLowerCase(); if (!nm) return ''; if (/missile|salve/.test(nm)) return 'missile'; if (/séisme|piétinement|tonnerre|avalanche|secousse/.test(nm)) return 'quake'; if (/emp\b|brouillage|impulsion|parasite/.test(nm)) return 'emp'; if (/plasma/.test(nm)) return 'plasma'; if (/comète|zénith|cataclysme/.test(nm)) return 'comet'; if (/marmite|chaudron|fiole|gobelin/.test(nm)) return 'pot'; if (/spectr|mort|malédiction|âme|maudit|crâne|nécro|fantôme/.test(nm)) return 'skull'; if (/rocher|éboul|bloc|\broc\b|pierre|caillou|avalanche|jeté/.test(nm)) return 'rock'; return ''; }
 /* faisceaux : laser (rouge, fin, coups rapides), plasma (orange, large, ondulant), rail (blanc-bleu, un seul trait épais), rayon générique selon l'élément */
 function beamKind(e){
   const nm = String(e.fn || '').toLowerCase(), id = String(e.sp || '');
@@ -541,7 +541,7 @@ async function play(e){
     CIRC.push({ x:D.x, y:D.y + 2, c:'#ff4d2e', r:90*D.k, life:0, max:1700 });
     await anim(500, () => { if (rnd() < 0.7) part({ x:A.x + (rnd()-0.5)*40, y:A.y - 160*A.k + (rnd()-0.5)*20, vx:(rnd()-0.5)*2, vy:-1 - rnd()*2, size:4 + rnd()*4, max:300, kind:'fire' }); });
     const sx = D.x - A.dir*300, sy = -OY - 60, ex = D.x, ey = chest(D) + 10;
-    const p = { kind:'meteor', x:sx, y:sy, vx:(ex - sx)/40, vy:(ey - sy)/40, rot:0, skin:raceSkin(e) }; PROJ.push(p);
+    const p = { kind:'meteor', x:sx, y:sy, vx:(ex - sx)/40, vy:(ey - sy)/40, rot:0, skin:raceSkin(e), sd:A.dir }; PROJ.push(p);
     shake(0.2);
     await anim(720, u => { const v = EASE.in(u); p.x = sx + (ex - sx)*v; p.y = sy + (ey - sy)*v; p.rot += 0.15; });
     PROJ.splice(PROJ.indexOf(p), 1);
@@ -662,7 +662,11 @@ async function play(e){
     const h = handOf(A), p = { kind:'bomb', x:h.x, y:h.y - 40, rot:0, skin:raceSkin(e), dir:A.dir }; PROJ.push(p);
     tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
     const sx = p.x, sy = p.y, ex = D.x - A.dir*10, ey = D.y - 14;
-    await anim(620, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*150; p.rot += 0.12*A.dir; });
+    if (p.skin === 'quake' || p.skin === 'emp') { /* 19/12 : pas de projectile : onde de choc au ras du sol (séisme, piétinement) ou ondes électromagnétiques (EMP) qui vont vers la cible */
+      const q = p.skin === 'quake', c0 = q ? '#c9a46a' : '#7fe3ff', y0 = q ? GY - 4 : chest(A); let lastR = 0; sfx(q ? 'bomb' : 'bolt');
+      await anim(560, u => { p.x = sx + (ex - sx)*u; p.y = q ? GY - 6 : y0 + (chest(D) - y0)*u; if (u - lastR > 0.09) { lastR = u; ring(p.x, q ? GY : p.y, q ? 46 : 60, c0, q ? 6 : 4, q ? 320 : 280);
+        if (q) { burst(p.x, GY - 2, 6, 'dust', 3, 4, { ang:-Math.PI/2, spread:2.4, max:520, g:0.12 }); if (rnd() < 0.6) burst(p.x, GY - 4, 2, 'shard', 4, 3, { ang:-Math.PI/2, spread:1.6, g:0.3, max:700 }); shake(0.18); } else burst(p.x, p.y, 6, 'elec', 4, 3, { max:260 }); } });
+    } else await anim(620, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*150; p.rot += 0.12*A.dir; });
     PROJ.splice(PROJ.indexOf(p), 1);
     D.hp = e.hp[1 - e.a]; knock(D, A.dir, 28);
     for (const q of D.pets) if (!q.dead) { q.flash = 1; tween(q, { flash:0 }, 300); }
