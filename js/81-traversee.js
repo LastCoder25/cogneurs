@@ -292,6 +292,7 @@ function trvPickCard(title, sub, done, skip = true, offs){ const T = st.trv; off
   const sk = ovc.querySelector('#trvsk'); if (sk) sk.addEventListener('click', () => { if (T.ev) T.ev.offs = null; save(); done(null); });
   const f = ovc.querySelector('[data-tro]'); if (f) f.focus(); }
 function trvReward(){ const T = st.trv, ev = T.ev;
+  if (ev.t === 'b' && T.d >= TRV.days - 1) { T.ev = null; save(); trvDayEnd(); return; } /* 19/12 : gardien du dernier jour battu = Traversée terminée : plus de relique ni de carte à choisir */
   if (ev.rel && ev.rel.length && !ev.relDone) { const one = ev.rel.length === 1;
     openOv(`<div class="trvw"><h2 id="ovt" class="res win">${ev.t === 'b' ? '👑 Gardien vaincu !' : '💀 Élite vaincue !'}</h2>${trvHead(T)}<p class="small">🪙 +${ev.ec} écus. ${one ? 'Une relique t’attend :' : 'Choisis une relique :'}</p><div class="trvrl">${ev.rel.map((k, j) => `<button type="button" class="trvrc" data-trp="${j}"><span aria-hidden="true">${TRVR[k].ic}</span><b>${esc(TRVR[k].n)}</b><small>${esc(TRVR[k].d)}</small></button>`).join('')}</div></div>`, { esc:() => {} });
     trvRelBind(ovc); ovc.querySelectorAll('[data-trp]').forEach(bt => bt.addEventListener('click', () => { trvApplyRel(T, ev.rel[+bt.dataset.trp]); ev.relDone = 1; sfx('rare'); save(); trvReward(); })); ovc.querySelector('[data-trp]').focus(); return; }
