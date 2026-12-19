@@ -535,8 +535,8 @@ const XCSTN = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie'
 /* 16/12 : classes pour TOUTES les races : kit de départ pris dans la race (épée robot = clé à molette, bouclier = variante de race…) ; null = combinaison sans contenu (grisée) ; XCRF : cartes de race qui comptent pour la classe (sorts « de race » = techniques magiques) */
 const XCRK = { robot:{ tank:['r_clef', 'x_robot_c00'], esq:['r_scie', 'felin'], heal:['r_clef'], melee:['r_pince', 'r_surcad'], dist:['r_canon', 'r_laser'], mage:['eclair'] },
   squelette:{ tank:['s_femur', 'x_squelette_c00'], esq:['s_sabre', 'felin'], heal:['s_femur'], melee:['s_faux', 's_fureur'], dist:null, mage:['s_spectre'] },
-  orc:{ tank:['o_massue', 'x_orc_c00'], esq:['o_machette', 'felin'], heal:['o_os'], melee:['o_hache', 'o_fureur'], dist:null, mage:['sp_lance'] },
-  golem:{ tank:['g_pioche', 'x_golem_c00'], esq:null, heal:['g_pioche'], melee:['g_bloc', 'g_colere'], dist:null, mage:['sp_lance'] },
+  orc:{ tank:['o_massue', 'x_orc_c00'], esq:['o_machette', 'felin'], heal:['o_os'], melee:['o_hache', 'o_fureur'], dist:null, mage:null },
+  golem:{ tank:['g_pioche', 'x_golem_c00'], esq:null, heal:['g_pioche'], melee:['g_bloc', 'g_colere'], dist:null, mage:null },
   elem:{ tank:['e_sceptre', 'x_elem_c00'], esq:['e_baton', 'acro'], heal:['e_baton'], melee:null, dist:null, mage:['feu'] } };
 const XCRF = { robot:{ mage:['r_laser', 'r_emp', 'r_missile'], dist:['r_laser', 'r_missile'], tank:['r_bouclier'] }, squelette:{ mage:['s_spectre', 's_malediction', 's_hurlement', 'ombre'] }, elem:{ mage:['e_nova', 'e_prisme', 'e_braise', 'e_cataclysme'], tank:['e_ondine'] }, orc:{ tank:['o_sanglier', 'o_ogre'], melee:['o_rugissement', 'o_rocher'] }, golem:{ tank:['g_mur'], melee:['g_eboulement', 'g_magma'] } };
 /* STYLES D'ARMES (17/12, décision du responsable) : une classe = un rôle (6 classes, Empoisonneur ajouté le 17/12) ; chaque classe propose 2-3 STYLES : armes de départ (les deux mains remplies), profil de stats (budget égal) et orientation des cartes (pf : passifs/techniques du style, key : carte clé proposée dans la 1re récompense, jamais offerte d'office). Plus de kit de cartes gratuit. Humain d'abord ; autres races : un style par kit de race (rk) complété à 2 mains (fill : sh bouclier de race, w 2e arme à une main). Clé de classe transmise : « classe:style » (ex. tank:rempart). */
@@ -577,7 +577,7 @@ function xcStyles(k, race){ race = race || 'humain'; k = xcK(k); const ck = k + 
    Stats : somme des écarts à 1 = 0. Une stat que la race n'utilise pas n'est PAS mise en jeu (Magie de l'orc et du golem, quasi nulle ; Force de l'Esprit, nulle) : sinon la baisser serait gratuit.
    Esprit (pas de mains, l'Orbe frappe avec la Magie) : ses armes ne pèsent presque rien → chaque style de l'Esprit donne en plus UNE technique de race (sa « vraie arme ») ; sans elle, toutes ses classes tombaient à 3-5 vagues sur 10.
    pf : passifs (par ALIAS : pierre, rage, contre, phenix… attrapent toutes les variantes de race, x_<race>_c.. compris), boosters, techniques/sorts DE LA RACE. key : carte clé de la race quand elle existe (sinon carte de soutien générique).
-   Classes grisées (aucun contenu) : Distance squelette/orc/golem/Esprit (aucune arme de jet de base ; voir XSTYR_XD plus bas), Mêlée Esprit (pas de corps à corps),
+   Classes grisées (aucun contenu) : Distance squelette/orc/golem/Esprit (aucune arme de jet de base ; voir XSTYR_XD plus bas), Mage orc/golem (aucun sort), Mêlée Esprit (pas de corps à corps),
    Esquive golem et Esprit (mesurée injouable pour l'Esprit : 4 vagues), Empoisonneur robot/golem (aucun poison de race). */
 var XSTYR = {
   robot:{
@@ -618,7 +618,7 @@ var XSTYR = {
       { id:'grand', n:'Grand chaman', d:'Grande hache : soigne fort, frappe encore.', w:['o_hache'], st:{ spd:1.25, str:1.05, hp:0.95, agi:0.75 }, pf:['vif', 'colosse', 'second'], key:'soin' }],
     pois:[{ id:'marmite', n:'Marmiton', d:'Os de géant et garde : marmites et gaz de guerre.', w:['o_os', 'x_orc_c00'], st:{ str:1.2, agi:1.1, spd:0.85, hp:0.85 }, pf:['o_marmite', 'x_orc_s12', 'x_orc_s32', 'f_gazorc', 'bombe', 'pierre'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'o_marmite' },
       { id:'chef', n:'Chef de horde', d:'Massue et garde : galvanise la horde.', w:['o_massue', 'x_orc_c00'], st:{ hp:1.15, str:1.1, agi:0.85, spd:0.9 }, pf:['o_marmite', 'x_orc_s12', 'o_rugissement', 'pierre'], xs:['hymne', 'beni', 'hate', 'brise', 'malediction'], key:'hymne' }],
-    dist:null, mage:[{ id:'chaman', n:'Chaman de guerre', d:'Os sculpté et garde : flammes et lances de feu.', w:['o_os', 'x_orc_c00'], st:{ mag:2.2, hp:1.05, str:0.75, spd:0.95 }, pf:['arcane', 'pyro', 'pierre', 'sp_deflag'], key:'sp_lance', oc:0.8, on:2 }] },
+    dist:null, mage:null },
   golem:{
     tank:[{ id:'rempart', n:'Muraille', d:'Pioche et garde de terre : encaisse et attire les coups.', w:['g_pioche', 'x_golem_c00'], st:{ hp:1.4, str:0.85, agi:0.85, spd:0.9 }, pf:['pierre', 'contre', 'colosse', 'immortel'], key:'provoc' },
       { id:'lourd', n:'Menhir', d:'Bloc de pierre : encaisse et assomme.', w:['g_bloc'], st:{ hp:1.25, str:1.15, agi:0.8, spd:0.8 }, pf:['colosse', 'pierre', 'contre', 'rage'], key:'provoc' }],
@@ -627,7 +627,7 @@ var XSTYR = {
       { id:'lames', n:'Cristaux', d:'Lame de cristal et pioche : deux coups, critiques.', w:['g_cristal', 'g_pioche'], st:{ str:1.25, spd:1.15, hp:0.8, agi:0.8 }, pf:['rage', 'sang', 'contre', 'hercule'], key:'g_colere' }],
     heal:[{ id:'druide', n:'Druide de cristal', d:'Lame de cristal et garde de terre : soigne et frappe juste.', w:['g_cristal', 'x_golem_c00'], st:{ spd:1.2, str:1.1, hp:0.9, agi:0.8 }, pf:['pierre', 'second', 'g_lierre'], key:'soin' },
       { id:'source', n:'Source', d:'Bloc de pierre : soigne fort, encaisse un peu.', w:['g_bloc'], st:{ spd:1.25, hp:1.1, str:0.85, agi:0.8 }, pf:['colosse', 'second', 'g_lierre'], key:'soin' }],
-    dist:null, mage:[{ id:'geo', n:'Géomancien', d:'Pioche et garde de terre : lances de roc et cages de pierre.', w:['g_pioche', 'x_golem_c00'], st:{ mag:2.2, hp:1.1, str:0.7, spd:0.85 }, pf:['arcane', 'pierre', 'sp_cage', 'sp_deflag'], key:'sp_lance', oc:0.8, on:2 }], pois:null },
+    dist:null, mage:null, pois:null },
   elem:{
     tank:[{ id:'rempart', n:'Égide', d:'Sceptre, garde de souffle et Prisme de givre : encaisse et gèle.', w:['e_sceptre', 'x_elem_c00', 'e_prisme'], st:{ hp:1.3, mag:1.1, agi:0.8, spd:0.8 }, pf:['pierre', 'contre', 'phenix', 'colosse'], key:'provoc' }],
     heal:[{ id:'source', n:'Source vive', d:'Bâton, garde et Braise vivante : soigne fort.', w:['e_baton', 'x_elem_c00', 'e_braise'], st:{ mag:1.3, hp:1.1, agi:0.6 }, pf:['arcane', 'phenix', 'second'], key:'soin' },
@@ -650,8 +650,8 @@ if (XSTYR_XD) for (const r in XSTYRX) XSTYR[r].dist = XSTYRX[r];
 (function(){ const pets = (r, role) => racePool(r).filter(id => SK[id] && !SK[id].dun && PETROLE[id] === role), reach = r => racePool(r).filter(id => SK[id] && !SK[id].dun && isWpn(id) && (SK[id].reach || SK[id].thr));
   const T = { robot:{ tank:pets('robot', 'D').concat('r_blind'), heal:pets('robot', 'S'), melee:['r_surcad', 'bond', 'rafale'], dist:reach('robot').concat('r_laser', 'r_missile'), mage:['r_laser', 'r_emp', 'r_missile', 'eclair'] },
     squelette:{ tank:pets('squelette', 'D').concat('s_armure', 's_revient'), heal:pets('squelette', 'S').concat('s_revient'), melee:['s_fureur', 'ombre', 'bond'], dist:reach('squelette'), mage:['s_spectre', 's_malediction', 's_hurlement', 'ombre'], pois:['s_malediction', 'x_squelette_s01', 'x_squelette_s11', 'x_squelette_s21', 'x_squelette_s31', 'x_squelette_s41', 'f_peste'] },
-    orc:{ tank:pets('orc', 'D').concat('o_peau', 'o_vengeance'), mage:['sp_lance', 'sp_rideau', 'sp_deflag'], heal:pets('orc', 'S'), melee:['o_fureur', 'o_rugissement', 'o_rocher', 'bond'], dist:reach('orc'), pois:['o_marmite', 'x_orc_s12', 'x_orc_s32', 'f_gazorc'] },
-    golem:{ tank:pets('golem', 'D').concat('g_granit', 'g_eclats'), mage:['sp_lance', 'sp_deflag', 'sp_cage'], heal:pets('golem', 'S').concat('g_lierre'), melee:['g_colere', 'g_eboulement', 'g_magma', 'bond'], dist:reach('golem') },
+    orc:{ tank:pets('orc', 'D').concat('o_peau', 'o_vengeance'), heal:pets('orc', 'S'), melee:['o_fureur', 'o_rugissement', 'o_rocher', 'bond'], dist:reach('orc'), pois:['o_marmite', 'x_orc_s12', 'x_orc_s32', 'f_gazorc'] },
+    golem:{ tank:pets('golem', 'D').concat('g_granit', 'g_eclats'), heal:pets('golem', 'S').concat('g_lierre'), melee:['g_colere', 'g_eboulement', 'g_magma', 'bond'], dist:reach('golem') },
     elem:{ tank:pets('elem', 'D').concat('e_barriere', 'e_miroir'), heal:pets('elem', 'S').concat('e_reforme'), mage:['e_nova', 'e_prisme', 'e_braise', 'e_cataclysme'], pois:['poison', 'x_elem_s01', 'x_elem_s21', 'x_elem_s41'] } };
   for (const r in T) { XCRF[r] = XCRF[r] || {}; for (const k in T[r]) XCRF[r][k] = [...new Set((XCRF[r][k] || []).concat(T[r][k]))].filter(id => SK[id]); } })();
 /* HABILLAGE DE RACE DES CARTES DE SOUTIEN (affichage seulement, effets identiques) — table prête, NON branchée : xsNmR(k, race) rend { n, ic } ; à utiliser là où XSUP[k].n / .ic sont affichés si on le décide. */
