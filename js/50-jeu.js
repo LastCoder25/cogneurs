@@ -337,12 +337,13 @@ function* foeKindG(r){
 const foeKind = r => drive(foeKindG(r));
 /* 18/12 : le style d'un adversaire (≈ 90 simulations) n'est plus calculé à l'affichage de la liste (gel sur téléphone) : valeur en cache, sinon « … » et calcul en tâche de fond par tranches de 10 ms, puis la liste se redessine */
 const BGQ = []; let bgRun = false, bgG = null;
-function bgAdd(key, mk){ if (BGQ.some(x => x.key === key)) return; BGQ.push({ key, mk }); if (!bgRun) { bgRun = true; setTimeout(bgStep, 30); } }
+const BGFAIL = new Set(); /* 19/12 : une clé dont le calcul a échoué n'est plus redemandée (sinon renderSide → bgAdd → échec → renderSide : boucle, écran figé) */
+function bgAdd(key, mk){ if (BGFAIL.has(key) || BGQ.some(x => x.key === key)) return; BGQ.push({ key, mk }); if (!bgRun) { bgRun = true; setTimeout(bgStep, 30); } }
 function bgStep(){
   const it = BGQ[0]; if (!it) { bgRun = false; try { if (typeof renderSide === 'function' && !busy && !(typeof rivalsBusy === 'function' && typeof me === 'function' && me() && rivalsBusy(me()))) renderSide(); else if (busy) setTimeout(() => { try { if (!busy && !bgRun) renderSide(); } catch (_) {} }, 1500); } catch (_) {} return; }
   if (!bgG) bgG = it.mk();
   const t0 = performance.now(); let s;
-  try { do { s = bgG.next(); } while (!s.done && performance.now() - t0 < 10); } catch (e) { s = { done:true }; }
+  try { do { s = bgG.next(); } while (!s.done && performance.now() - t0 < 10); } catch (e) { s = { done:true }; BGFAIL.add(it.key); }
   if (s.done) { BGQ.shift(); bgG = null; }
   setTimeout(bgStep, 0);
 }
