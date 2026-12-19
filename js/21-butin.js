@@ -590,10 +590,10 @@ function levelChoices0(b, n = 2, dep = 0){
     else out.push(RS ? singleStat(b) : doubleStat(b)); // (dernier recours, pratiquement jamais atteint)
   }
   // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
-  if (hasHands(b) && handsUsed(b) >= 2 && rc === 'humain' && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < 0.16) {
-    const ows = weaponsOf(b); if (ows.length) {
-      const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => k !== rep) });
-      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && q !== rep && !seen.has(offFx(q)) && !blocked(c, q)) id = q; }
+  if (hasHands(b) && handsUsed(b) >= 1 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (handsUsed(b) >= 2 ? 0.16 : 0.08)) {
+    const ows = weaponsOf(b), oall = weaponsEq(b); if (ows.length) {
+      const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => !oall.includes(k)) }); /* 19/12 : l'arme proposée peut AUSSI être à deux mains (elle remplace alors les deux armes) ou un bouclier : on la teste mains libres */
+      let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && !oall.includes(q) && (handsUsed(b) >= 2 || handsOf(q) === 2) && !seen.has(offFx(q)) && !blocked(c, q)) id = q; }
       const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(offFx(id)); out[i] = { t:'sk', id, rep }; }
     }
   }

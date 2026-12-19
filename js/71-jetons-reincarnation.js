@@ -733,6 +733,8 @@ async function chooseOffer(i){
     if (!out || !b.pending) return;
     if (out === '#store') petPut = 'new'; else petStash(b, out);
   }
+  if (!extra && hasHands(b) && o.t === 'sk' && o.rep && handsOf(o.id) && !(SK[o.id] && SK[o.id].evo === o.rep) && handsUsed(b) - handsOf(o.rep) + handsOf(o.id) > 2) { /* 19/12 : arme à deux mains qui remplace : l'autre main (arme ou bouclier) part aussi au râtelier */
+    const w = weaponsEq(b).find(k => k !== o.rep); if (w) extra = w; }
   if (!extra && hasHands(b) && o.t === 'sk' && handsOf(o.id) && !o.rep && !o.store && handsUsed(b) + handsOf(o.id) > 2) { /* mains pleines au moment du choix (butin équipé entre-temps) : l'arme la plus faible part au râtelier */
     const need = handsOf(o.id), w = weaponsEq(b).filter(k => k !== 'bouclier' && handsUsed(b) - handsOf(k) + need <= 2).sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0];
     if (w) { extra = w; toast(`🗃️ ${SK[w].n} passe au râtelier (mains pleines).`); } }

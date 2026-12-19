@@ -175,7 +175,7 @@ function simulateMelee(TA, TB){
   const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
-    const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)
+    const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)
     if (!o.sure) {
       const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + (has(d,'repli') ? CLSK.rd*2*U(d,'repli') : 0) + gfx(d.f, 'dodge') + (set8(d.f) === 'omb' ? 0.1 : 0) + (d.f.__xd || 0) - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }

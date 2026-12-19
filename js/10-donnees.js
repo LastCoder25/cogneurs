@@ -251,7 +251,7 @@ function weaponPanel(b){
   return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
     ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
     ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
-    <p class="small dim" style="margin:6px 0 0">✋✋ Une arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). 🛡️ Le bouclier prend une main : il pare. Une arme rangée garde son niveau.</p></div>`;
+    <p class="small dim" style="margin:6px 0 0">✋✋ Une arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). Mains pleines : +10 % de dégâts. 🛡️ Le bouclier prend une main : il pare. Une arme rangée garde son niveau.</p></div>`;
 }
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
 const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] && n++ < 5) id = SK[id].evo; return SK[id] && SK[id].dup || id; };

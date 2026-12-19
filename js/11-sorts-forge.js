@@ -118,12 +118,15 @@ const handsOf = id => isShield(id) ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, h
 // chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
 const W2P = 0.75, W2K = 1.8, DUALK = 0.6, BSHB = { p:0.30, dm:0.18, st:0.12, su:0.3 }; /* coup de bouclier : 30 % des attaques d’un cogneur à bouclier, 18 % des dégâts de l’arme en plus, étourdissement 12 % + 30 % du blocage */
 const W2KT = String(W2K).replace('.', ',');
+const PAIRK = 1.1; /* 19/12 : bonus de paire (+10 % de dégâts d'arme) : deux armes à une main, ou une arme + un bouclier (les deux mains remplies, aucune arme à deux mains) : compense les deux cartes qu'il faut pour égaler une arme à deux mains */
+const pairOn = f => hasHands(f) && handsUsed(f) === 2 && !weaponsOf(f).some(k => SK[k].two) && weaponsOf(f).some(k => SK[k].dmg);
+const pairK = (f, o) => o && o.ult ? 1 : (pairOn(f) ? PAIRK : 1);
 // la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
 function handRule(b){
   if (!hasHands(b)) return ''; const ws = weaponsOf(b).filter(k => SK[k].dmg), sh = b.sk.includes('bouclier'); if (!ws.length) return '';
   if (ws.some(k => SK[k].two)) return `<b>Deux mains</b> : une seule arme, donc un seul coup par attaque, mais <b>×${W2KT}</b> plus fort.`;
-  if (ws.length >= 2) return `<b>Deux armes</b> : elles frappent toutes les deux, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets.`;
-  if (sh) return `<b>Arme + bouclier</b> : seule l’arme frappe (un seul coup) ; le bouclier pare.`;
+  if (ws.length >= 2) return `<b>Deux armes</b> : elles frappent toutes les deux, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; <b>+10 %</b> de dégâts avec les deux mains pleines.`;
+  if (sh) return `<b>Arme + bouclier</b> : seule l’arme frappe (un seul coup, <b>+10 %</b>) ; le bouclier pare.`;
   return `<b>Une arme</b> : un seul coup par attaque. Une 2<sup>e</sup> arme, ou un bouclier, irait dans l’autre main.`;
 }
 const twoH = (f, w) => !!w && !!SK[w] && !!SK[w].two && hasHands(f);
