@@ -238,11 +238,12 @@ function simulateMelee(TA, TB){
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) continue; }
     if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox, bl:bl || undefined }); /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) continue; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) continue; }
-    if (has(a,'g_secousse') && d.hp > 0 && !d.stun && rnd() < U(a,'g_secousse')) { d.stun = true; announce(a,'Secousse'); } /* golem */
+    const dT = target0(a); /* 19/12 : cible pour les passifs de race ci-dessous (d n'existe qu'après, zone morte temporelle : plantage avec des monstres squelette/orc/golem/esprit) */
+    if (has(a,'g_secousse') && dT && dT.hp > 0 && !dT.stun && rnd() < U(a,'g_secousse')) { dT.stun = true; announce(a,'Secousse'); } /* golem */
     if (has(a,'premsec')) { if (a.pcd > 0) a.pcd--; else if (a.hp > 0 && a.hp < a.max*0.5) { const v = Math.max(1, Math.min(a.max - a.hp, Math.round(a.max*U(a,'premsec')))); a.hp += v; a.burn = 0; a.tox = 0; a.mg = 0; a.pcd = 6; push({ k:'potion', a:a.i, heal:v, src:'regen' }); announce(a,'Premiers secours'); } }
-    if (has(a,'e_faille') && d.hp > 0 && rnd() < U(a,'e_faille')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.25); announce(a,'Faille'); } /* esprit */
-    if (has(a,'o_hurle') && d.hp > 0 && rnd() < U(a,'o_hurle')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.3); announce(a,'Hurlement'); } /* orc */
-    if (has(a,'s_miasme') && d.hp > 0 && rnd() < U(a,'s_miasme')) { poison(a, d, 2); announce(a,'Miasme'); } /* squelette : miasme de tombe */
+    if (has(a,'e_faille') && dT && dT.hp > 0 && rnd() < U(a,'e_faille')) { dT.vuln = Math.max(dT.vuln || 0, 2); dT.vulnV = Math.max(dT.vulnV || 0, 0.25); announce(a,'Faille'); } /* esprit */
+    if (has(a,'o_hurle') && dT && dT.hp > 0 && rnd() < U(a,'o_hurle')) { dT.vuln = Math.max(dT.vuln || 0, 2); dT.vulnV = Math.max(dT.vulnV || 0, 0.3); announce(a,'Hurlement'); } /* orc */
+    if (has(a,'s_miasme') && dT && dT.hp > 0 && rnd() < U(a,'s_miasme')) { poison(a, dT, 2); announce(a,'Miasme'); } /* squelette : miasme de tombe */
     if (has(a,'e_flux')) a.fl = Math.min(5, (a.fl || 0) + 1);
     if (has(a,'r_analyse')) { a.an = a.an || {}; a.an[d.i] = Math.min(RBK.an, (a.an[d.i] || 0) + 1); } /* robot : chaque action affine la visée sur cette cible */
     if (has(a,'r_para') && d.hp > 0 && !d.stun && rnd() < U(a,'r_para')) { d.stun = true; announce(a,'Parasites'); } /* robot : interférences, l'adversaire perd son tour */
