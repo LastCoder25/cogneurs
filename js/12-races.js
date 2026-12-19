@@ -522,7 +522,7 @@ for (const k in RACES) if (RACES[k].sp === 'str') RACEOK[k].delete('arcane');
 // races purement magiques : ni armes de corps à corps, ni Force de taureau
 for (const k in RACES) if (RACES[k].arc) { RACEOK[k] = new Set([...RCOMMON0].filter(id => SK[id].k === 'Booster' || ['pierre','acro','contre','premier'].includes(id)).concat(RACES[k].ok || [])); RACEOK[k].delete('hercule'); }
 const isArc = f => !!(RACES[raceOf(f)] || {}).arc;
-const XCMB = { mage:0.85, pois:0.6, heal:0.4 }; // 18/12 : part de la Magie dans l'attaque de base magique (le soutien frappe bien moins fort que le Mage)
+const XCMB = { mage:0.85, pois:1.6, heal:0.4 }; // 18/12 : part de la Magie dans l'attaque de base magique (le soutien frappe bien moins fort que le Mage)
 const xcMagic = f => !!(f && f.__xc && XCMB[String(f.__xc).split(':')[0]]); // classes Mage, Empoisonneur, Soigneur = attaque de base MAGIQUE (Magie, pas Force)
 const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : xcMagic(f) ? e.mag*XCMB[String(f.__xc).split(':')[0]] : e.str;
 const atw = a => atwOf(a.f, a.s);
