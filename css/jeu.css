@@ -2534,3 +2534,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .cosn{margin:8px 2px 0}
 .atc{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}.atc>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;list-style:none}.atc>summary::-webkit-details-marker{display:none}.atc>summary b{font-size:15px}.atc>summary small{margin-left:auto;color:var(--dim);font-size:12px;text-align:right}.atc .cosl{padding:0 6px 6px}.atel .cos .cn b{overflow-wrap:anywhere}.atel .cos>button{flex:0 0 auto;min-width:84px;padding-inline:8px}
 .atel .cos .cn b{overflow-wrap:normal;word-break:normal}.atel .cos .ctt{display:none}.atel .cos>button{min-width:72px;padding-inline:6px;font-size:15px}.atc>summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.cfeed .cf{flex:none} /* v1.712 : les lignes du journal ne s'écrasent plus (elles rétrécissaient et le texte était rogné) ; les plus anciennes sortent par le haut */
+.cfeed{margin-bottom:8px}
