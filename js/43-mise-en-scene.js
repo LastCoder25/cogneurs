@@ -845,7 +845,7 @@ async function play(e){
     else if (e.rx === 'cond') { BOLTS.push({ x:T.x, y:chest(T), life:0, max:380 }); BOLTS.push({ x:T.x + 18, y:chest(T) - 20, life:0, max:300 }); burst(T.x, chest(T), 18, 'spark', 4, 4, { max:500 }); screenFlash('#ffe66b', 0.22); }
     else burst(T.x, chest(T), 18, 'tox', 3, 5, { up:0.8, max:600 });
     ring(T.x, chest(T), 110, col, 6, 450); T.flash = 0.8; tween(T, { flash:0 }, 260);
-    text(T.x, chest(T) - 100, `${RXI[e.rx]} ${e.n}`, col, 20, 1300);
+    text(T.x, chest(T) - 100, `${RXI[e.rx]} ${e.n}`, col, 20, 1300); if (e.ally) { text(T.x, chest(T) - 124, '🤝 Combo d’équipe', '#9fe39a', 15, 1300); ring(T.x, chest(T), 70, '#9fe39a', 4, 380); }
     if (e.dmg) text(T.x, chest(T) - 62, String(e.dmg), col, 26);
     await wait(e.dmg ? 650 : 420);
   } else if (e.k === 'frozen') {

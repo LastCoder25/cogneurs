@@ -1125,7 +1125,7 @@ function femHead(L, D, s, col, skin, skinD, zapOn){
 
 /* 16/12 : ARME IMPRÉGNÉE d'un élément (Forge des sorts) : l'effet se voit sur l'arme — flammes, éclairs, givre, gouttes de poison — le long de la lame (repère de l'arme : poignée vers y≈29, pointe vers y≈−35) */
 let WELY = 52, WELS = 1.15;
-function weaponElem(e, t, ph){ if (!e || !ELEM[e]) return; const T = t*0.012 + ph, c = ELEM[e].c; g.save(); g.lineCap = 'round'; g.translate(0, WELY); g.rotate(Math.PI); g.scale(1, WELS); /* repère de l'arme : la lame part de la poignée (y≈29) vers les y croissants */
+function weaponElemOld(e, t, ph){ if (!e || !ELEM[e]) return; const T = t*0.012 + ph, c = ELEM[e].c; g.save(); g.lineCap = 'round'; g.translate(0, WELY); g.rotate(Math.PI); g.scale(1, WELS); /* repère de l'arme : la lame part de la poignée (y≈29) vers les y croissants */
   if (e === 'feu') { /* lame chauffée au rouge : halo braise, gaine de flamme qui ondule, cœur blanc-jaune, braises qui s'échappent */
     const fl = 0.85 + 0.15*Math.sin(T*3.1) + 0.08*Math.sin(T*7.3);
     g.globalAlpha = 0.32*fl; g.fillStyle = '#ff4a1c'; g.shadowColor = '#ff5a1a'; g.shadowBlur = 14; ell(0, -6, 7.5, 28); g.fill();
@@ -1139,3 +1139,43 @@ function weaponElem(e, t, ph){ if (!e || !ELEM[e]) return; const T = t*0.012 + p
   else if (e === 'givre') { g.globalAlpha = 0.45 + 0.15*Math.sin(T); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 10; ell(0, -6, 6, 26); g.fill(); g.globalAlpha = 0.95; g.shadowBlur = 0; g.fillStyle = '#e9f8ff'; for (const [x, y, p] of [[-4, 10, 0], [4, -8, 2], [-3, -24, 4]]) { const r = 2 + Math.sin(T*1.5 + p); g.save(); g.translate(x, y); g.rotate(T*0.5 + p); g.fillRect(-r, -0.6, r*2, 1.2); g.fillRect(-0.6, -r, 1.2, r*2); g.restore(); } }
   else if (e === 'poison') { g.globalAlpha = 0.35; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 8; ell(0, -6, 5, 24); g.fill(); g.shadowBlur = 0; g.globalAlpha = 0.9; for (let k = 0; k < 3; k++) { const u = ((T*0.35 + k/3) % 1), y = -26 + k*16 + u*14; g.fillStyle = c; ell(Math.sin(k*2.1)*4, y, 2.2*(1 - u*0.4), 2.8*(1 - u*0.4)); g.fill(); } }
   g.restore(); }
+
+/* 19/12 : l'élément d'une arme enchantée couvre TOUTE l'arme (lame, hampe, bâton…) : la silhouette de l'arme est redessinée hors écran, teintée de l'élément (source-in), puis posée avec un halo ; le niveau (rang 1-3) renforce l'intensité (opacité, halo, particules). */
+let WEC = null, WEG = null; const WEB = new Map(), WES = 1.5, WESZ = 360;
+function weaponElem(e, t, ph, id, col, lv){
+  if (!e || !ELEM[e]) return; if (!id || typeof drawWeapon !== 'function') { weaponElemOld(e, t, ph); return; }
+  const g0 = g; try {
+    if (!WEC) { WEC = document.createElement('canvas'); WEC.width = WEC.height = WESZ; WEG = WEC.getContext('2d'); }
+    const T = t*0.012 + ph, c = ELEM[e].c, L = Math.max(1, Math.min(3, lv || 1)), I = (L - 1)/2, H = WESZ/2;
+    WEG.setTransform(1, 0, 0, 1, 0, 0); WEG.globalCompositeOperation = 'source-over'; WEG.clearRect(0, 0, WESZ, WESZ); WEG.globalAlpha = 1; WEG.shadowBlur = 0;
+    g = WEG; g.save(); g.translate(H, H); g.scale(WES, WES); drawWeapon(id, col || (x => x)); g.restore();
+    /* boîte englobante de l'arme (calculée une fois par arme) */
+    let B = WEB.get(id); if (!B) { const d = WEG.getImageData(0, 0, WESZ, WESZ).data; let x0 = WESZ, x1 = 0, y0 = WESZ, y1 = 0; for (let y = 0; y < WESZ; y += 2) for (let x = 0; x < WESZ; x += 2) if (d[(y*WESZ + x)*4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } B = { x0:(x0 - H)/WES, x1:(x1 - H)/WES, y0:(y0 - H)/WES, y1:(y1 - H)/WES }; WEB.set(id, B); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in';
+    const gr = g.createLinearGradient(0, H + B.y0*WES, 0, H + B.y1*WES), mv = (T*0.18) % 1;
+    if (e === 'feu') { gr.addColorStop(0, '#ffe58a'); gr.addColorStop(0.45, '#ff8a26'); gr.addColorStop(1, '#e32a10'); }
+    else if (e === 'givre') { gr.addColorStop(0, '#f4fdff'); gr.addColorStop(0.5, '#9fe0ff'); gr.addColorStop(1, '#4aa8e8'); }
+    else if (e === 'eclair') { gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.5, '#ffe66b'); gr.addColorStop(1, '#ffc21a'); }
+    else { gr.addColorStop(0, '#d6ff9a'); gr.addColorStop(0.5, '#8fe03a'); gr.addColorStop(1, '#3f9a1a'); }
+    g.fillStyle = gr; g.fillRect(0, 0, WESZ, WESZ);
+    g.globalCompositeOperation = 'source-atop';
+    const spanY = (B.y1 - B.y0) || 1, px = (x, y) => [H + x*WES, H + y*WES];
+    if (e === 'feu') { g.globalAlpha = 0.5; for (let k = 0; k < 5; k++) { const y = B.y0 + ((k/5 + T*0.22) % 1)*spanY, [X, Y] = px(0, y); g.fillStyle = '#fff3b0'; g.beginPath(); g.ellipse(X, Y, 40, 5 + 3*Math.sin(T*3 + k), 0, 0, 6.3); g.fill(); } }
+    else if (e === 'givre') { g.globalAlpha = 0.9; g.fillStyle = '#ffffff'; for (let k = 0; k < 7; k++) { const u = (k*0.137 + 0.05*Math.sin(T*0.6 + k)) % 1, [X, Y] = px((k % 3 - 1)*3, B.y0 + u*spanY), r = (1.2 + ((T*0.8 + k) % 2 < 1 ? 1.4 : 0.4))*WES; g.beginPath(); g.arc(X, Y, r, 0, 6.3); g.fill(); } }
+    else if (e === 'eclair') { g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.globalAlpha = 0.95; const s0 = Math.floor(T*5); for (let k = 0; k < 2 + L; k++) { g.beginPath(); let y = B.y0, [X, Y] = px(0, y); g.moveTo(X, Y); for (let n = 1; n <= 6; n++) { const r = Math.sin((s0 + n*3 + k*7)*12.9898)*43758.5453; y = B.y0 + spanY*n/6; [X, Y] = px(((r - Math.floor(r)) - 0.5)*10, y); g.lineTo(X, Y); } g.stroke(); } }
+    else { g.globalAlpha = 0.55; g.fillStyle = '#d9ff8a'; for (let k = 0; k < 5; k++) { const u = ((T*0.2 + k/5) % 1), [X, Y] = px(Math.sin(k*2.1 + T*0.5)*3, B.y1 - u*spanY); g.beginPath(); g.arc(X, Y, (1.6 + (k % 3))*WES*(0.6 + u*0.6), 0, 6.3); g.fill(); } }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g = g0;
+    /* pose sur l'écran : halo (plus fort avec le niveau) puis l'arme teintée */
+    const fl = e === 'feu' ? 0.85 + 0.15*Math.sin(T*3.1) + 0.08*Math.sin(T*7.3) : e === 'eclair' ? (Math.sin(T*11) > 0.6 ? 1.15 : 0.9) : 0.9 + 0.1*Math.sin(T*1.6);
+    g.save(); g.shadowColor = c; g.shadowBlur = (7 + 9*I)*fl; g.globalAlpha = Math.min(1, (0.55 + 0.35*I)*fl); g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
+    g.shadowBlur = 0; g.globalAlpha = 0.25 + 0.2*I; g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
+    /* particules autour de l'arme (nombre selon le niveau) */
+    const nP = 2 + 3*L; g.shadowBlur = 0;
+    for (let k = 0; k < nP; k++) { const u = (T*0.25 + k/nP) % 1, ry = Math.sin(k*127.1)*43758.5453, rx = Math.sin(k*311.7)*12543.1, fy = ry - Math.floor(ry), fx = rx - Math.floor(rx);
+      const x = B.x0 + fx*((B.x1 - B.x0) || 1) + (e === 'feu' ? Math.sin(k + T*0.9)*2 : 0), y = B.y0 + fy*spanY - (e === 'feu' ? u*10 : e === 'poison' ? u*8 : 0);
+      g.globalAlpha = (1 - u)*0.9; g.fillStyle = e === 'feu' ? (u < 0.4 ? '#ffe08a' : '#ff7a2f') : e === 'givre' ? '#ffffff' : e === 'eclair' ? '#fffbd0' : '#c8ff7a';
+      g.beginPath(); g.arc(x, y, (e === 'givre' ? 1.3 : 1.8)*(1 - u*0.5), 0, 6.3); g.fill(); }
+    g.restore();
+  } catch (_) { g = g0; try { weaponElemOld(e, t, ph); } catch (__) {} }
+}

@@ -137,11 +137,11 @@ function simulateMelee(TA, TB){
     if (el === 'givre' && d.burn > 0) { k = 'shock'; v = d.burn*d.burnD*RXK.shock; d.burn = 0; d.burnD = 0; }
     else if (el === 'feu' && d.tox > 0 && d.pois) { k = 'gas'; d.pois = false; v = d.tox*d.toxD*RXK.gas; d.tox = 0; d.toxD = 0; }
     else if (el === 'eclair' && cold(d) && !d.cond) { k = 'cond'; d.cond = true; v = (ref || 0)*RXK.cond; }
-    if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
+    if (k) { const ow = k === 'shock' ? d.bBy : k === 'gas' ? d.tBy : null, ally = ow != null && ow !== a.i && F[ow] && F[ow].side === a.side; pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)), ally:ally ? 1 : 0 }); } /* 19/12 : ally = la réaction combine l'état posé par un ALLIÉ (combo d'équipe) */
   };
-  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(a.ea || 1)*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
+  const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(a.ea || 1)*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; d.bBy = a.i; };
   const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; if (has(a,'venin')) { pm *= 1 + CLSK.ven*(d.vn || 0); d.vn = Math.min(4, (d.vn || 0) + 1); } let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(a.ea || 1)*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
-    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
+    d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; d.tBy = a.i; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
   // Formation : les deux derniers de l'ordre (couloirs 3 et 4, au centre) forment la première ligne ; les trois autres sont à l'arrière.

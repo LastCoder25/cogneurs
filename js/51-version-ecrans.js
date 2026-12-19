@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.762', b:'19/12 23:01' };
+const APP_VER = { v:'v1.763', b:'19/12 23:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -510,7 +510,7 @@ function describe(e){
     case 'phoenix': return [`${a} renaît de ses cendres !${e.ardent ? ` ${d} brûle : ${e.dmg}` : ''}`, 'sp-combo'];
     case 'ult': return [`${a} déchaîne son ultime : ${esc(SK[e.id].n)} !`, 'sp-combo'];
     case 'pet': { const p = fs[e.a] && fs[e.a].pets[e.p]; return [`${p ? petL(p.id, true) : 'Le compagnon'} de ${a} attaque ${d} : ${res(e.h)}`, '']; }
-    case 'react': return [`${RXI[e.rx]} ${esc(e.n)} sur ${nm(e.t)}${e.dmg ? ` : ${e.dmg} dégâts` : e.rx === 'tox' ? ' : poison doublé' : ''}`, { feu:'sp-fire', givre:'sp-ice', eclair:'sp-bolt', poison:'sp-tox' }[e.el] || 'sp-combo'];
+    case 'react': return [`${RXI[e.rx]} ${e.ally ? '🤝 Combo d’équipe · ' : ''}${esc(e.n)} sur ${nm(e.t)}${e.dmg ? ` : ${e.dmg} dégâts` : e.rx === 'tox' ? ' : poison doublé' : ''}`, { feu:'sp-fire', givre:'sp-ice', eclair:'sp-bolt', poison:'sp-tox' }[e.el] || 'sp-combo'];
     case 'frozen': return [`${nm(e.t)} est gelé et passe son tour`, 'sp-ice'];
     case 'stunned': return [`${nm(e.t)} est étourdi et passe son tour`, ''];
     case 'petbuff': return [`${esc(SK[e.id].n)} de ${a} lance ${esc(e.n)} : ${esc(e.t)}`, 'sp-combo'];
