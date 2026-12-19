@@ -206,7 +206,9 @@ async function throwStar(A, D, h, e){
 let logHook = () => {};
 let CASTI = null; // nom de sort → icône (19/12 : l'icône du sort accompagne son nom au-dessus du cogneur qui le lance)
 function castIcon(name){ if (!CASTI) { CASTI = {}; for (const id in SK) { const n = SK[id] && SK[id].n; if (!n || CASTI[n]) continue; const ic = ICO[id] || (SK[id].eng && ICO[SK[id].eng]); if (ic) CASTI[n] = ic; } } return CASTI[name] || '✨'; }
+let CWHY = '';
 function cast(A, name, c){
+  if (CWHY) { const w = CWHY; CWHY = ''; text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY) + 24, '🎯 ' + w, '#ffffff', 16, 1200); } /* 19/12 : motif du choix (IA étape 2) */
   text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
   CIRC.push({ x:A.x, y:A.y + 2, c, r:64*A.k, life:0, max:1000 });
   burst(A.x, A.y - 4, 16, 'spark', 3, 3, { ang:-Math.PI/2, spread:2.4, max:500, jx:60 });
@@ -378,7 +380,7 @@ async function ultScene(e, A, D){
   return false;
 }
 async function play(e){
-  logHook(e);
+  logHook(e); CWHY = e.why || '';
   SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : (e.ux || (e.k === 'ult' && e.id)) ? Math.max(0, Math.min(4, (typeof rarOf === 'function' ? rarOf(e.ux || e.id) : 0) || 0)) : 0; /* ultimes : la rareté de l'ultime */ if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
   if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
   if (SFXK[e.k]) sfx(SFXK[e.k]);

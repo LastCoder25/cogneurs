@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.747', b:'19/12 20:27' };
+const APP_VER = { v:'v1.748', b:'19/12 20:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -383,6 +383,7 @@ function feedAdd(e, C){ if (!cfeed || e.a == null) return; const A = C[e.a]; if 
   else if (FEEDN[e.k]) { lab = e.fn || FEEDN[e.k]; ic = '✨'; kd = ['s', ['smash', 'shadow', 'steal'].includes(e.k) ? 'Technique' : 'Sort']; if (kd[1] === 'Technique') kd[0] = 't'; const V = { fire:`brûle ${D}`, ice:`givre ${D}${e.freeze ? ' · gelé !' : ''}`, bolt:`foudroie ${D}`, toxic:`empoisonne ${D}`, bomb:`explose sur ${D}`, meteor:`écrase ${D}`, tornado:`balaie ${D}`, smash:`écrase ${D}`, shadow:`frappe ${D} dans l’ombre`, steal:`vole l’arme de ${D}` }; fx = D ? V[e.k] : ''; }
   else if (e.k === 'melee') { lab = e.fast ? 'Rafale' : e.w && SK[e.w] ? SK[e.w].n : 'Coup'; fx = D ? `frappe ${D}` : ''; }
   else return;
+  if (e.why && FEEDN[e.k]) fx = (fx ? fx + ' · ' : '') + esc(e.why);
   if (!any) return;
   feedRow(A, C, ic, lab, tot > 0 ? `−${tot}${crit ? ' ★' : ''}` : dodge ? 'esquivé' : 'paré', fx, tot <= 0, kd, fxc); }
 async function crowdSync(hpa, quick){
@@ -1148,7 +1149,7 @@ function rulesHtml(){
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
-      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge ; les cogneurs cherchent aussi les réactions feu/givre/foudre/poison) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
+      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main).</li>

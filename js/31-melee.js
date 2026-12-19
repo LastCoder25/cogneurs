@@ -155,6 +155,7 @@ function simulateMelee(TA, TB){
   const push = e => {
     if (ULX && e.k !== 'ult') e.ux = ULX;
     if (e.q == null && !e.ux && (QSPK[e.k] || (e.k === 'wt' && e.tn)) && F[e.a]) { const q = sqOf(F[e.a].f, QSPK[e.k] || e.tn); if (q > 0) e.q = q; }
+    if (e.a != null && F[e.a] && F[e.a].why && (QSPK[e.k] || e.fn)) { e.why = F[e.a].why; F[e.a].why = null; }
     stamp(e); flush();
     for (let guard = 0; guard < 6; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
@@ -301,7 +302,7 @@ function simulateMelee(TA, TB){
       if (!manZone(c)) { const E = alive(1 - a.side); if (E.length > 1) { const tc = MANU.ch[MANU.pos];
         if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, d:d.i, mv:c, tgt:E.map(x => ({ i:x.i, n:x.f.name, hp:Math.round(x.hp), mx:x.max, st:(x.stun ? 'étourdi' : x.frozen ? 'gelé' : x.burn > 0 ? 'brûle' : x.tox > 0 ? 'empoisonné' : '') })) }; stamp(e); ev.push(e); break; }
         MANU.pos++; const t = F[+String(tc).slice(1)]; if (t && t.hp > 0 && t.side !== a.side) d = t; } } }
-    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) a.used.add(move); a.ea = move ? elAff(a.f, move) : 1;
+    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? (a.why = AIS.on ? aiCtx(a, d, rp)[1] : null, rp) : TURN.on ? turnPick(a, acts, U, d) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) a.used.add(move); a.ea = move ? elAff(a.f, move) : 1;
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     const E = { a:a.i, d:d.i };
     if (move === 'feu') {

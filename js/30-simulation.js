@@ -132,6 +132,7 @@ function simulate(A, B){
   const push = e => {
     if (ULX && e.k !== 'ult') e.ux = ULX;
     if (e.q == null && !e.ux && (QSPK[e.k] || (e.k === 'wt' && e.tn)) && F[e.a]) { const q = sqOf(F[e.a].f, QSPK[e.k] || e.tn); if (q > 0) e.q = q; } /* 18/12 : rareté du sort, l'animation s'intensifie avec */
+    if (e.a != null && F[e.a] && F[e.a].why && (QSPK[e.k] || e.fn)) { e.why = F[e.a].why; F[e.a].why = null; }
     stamp(e); flush();
     for (let guard = 0; guard < 4; guard++) {
       const x = F.find(y => y.rise); if (!x) break;
@@ -280,7 +281,7 @@ function simulate(A, B){
         if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, mv:c, tgt:[{ i:d.i, n:d.f.name, hp:Math.round(d.hp), mx:d.max, st:'' }, ...d.pets.map((q, qi) => q.hp > 0 ? { pet:1, pi:qi, i:-1, n:(SK[q.uid || q.id] || {}).n || 'Familier', hp:Math.round(q.hp), mx:Math.round(q.max || q.hp), st:'' } : null).filter(Boolean)], d:d.i }; stamp(e); ev.push(e); break; }
         MANU.pos++; if (/^p/.test(String(tc))) a.mpt = d.pets[+String(tc).slice(1)] || null; }
     }
-    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? rp : TURN.on ? turnPick(a, acts, U) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); /* duel manuel : Bond, Ombre, Filet… ont aussi une recharge */ if (move) { a.used.add(move); addCh(a, UCH.spell); } a.ea = move ? elAff(a.f, move) : 1;
+    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? (a.why = AIS.on ? aiCtx(a, d, rp)[1] : null, rp) : TURN.on ? turnPick(a, acts, U, d) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); /* duel manuel : Bond, Ombre, Filet… ont aussi une recharge */ if (move) { a.used.add(move); addCh(a, UCH.spell); } a.ea = move ? elAff(a.f, move) : 1;
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     if (move === 'feu') {
       let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
