@@ -379,11 +379,30 @@ const RWDRAW = {
     g.beginPath(); for (let i = 0; i < 16; i++) { const a = i*Math.PI/8, r0 = 17, r1 = 22; g.moveTo(Math.cos(a)*r0, 58 + Math.sin(a)*r0); g.lineTo(Math.cos(a + 0.2)*r1, 58 + Math.sin(a + 0.2)*r1); g.lineTo(Math.cos(a + 0.39)*r0, 58 + Math.sin(a + 0.39)*r0); } g.stroke(); ell(0,58,5,5); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); },
   r_pince(col){ rr(-3,16,6,44,3); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); rr(-8,56,16,10,3); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
     for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*7,64); g.lineTo(sd*13,80); g.lineTo(sd*4,92); g.lineTo(sd*2,80); g.lineTo(sd*3,66); g.closePath(); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); } },
+  r_aiguille(col){ /* 19/12 : PISTOLET LASER (une main) : crosse, boîtier, canon à lentille cyan */
+    g.beginPath(); g.moveTo(-5,2); g.lineTo(6,2); g.lineTo(8,26); g.lineTo(-3,28); g.closePath(); g.fillStyle = col('#3a4452'); g.fill(); g.stroke();
+    rr(-8,22,20,15,4); g.fillStyle = col('#7e8da0'); g.fill(); g.stroke(); rr(-6,36,16,40,4); g.fillStyle = col('#aebccb'); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-3,40,3,28); rr(-4,74,12,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke(); ell(2,86,5,4); g.fillStyle = col('#4be3ff'); g.fill(); g.stroke();
+    ell(2,50,3.2,3.2); g.fillStyle = col('#ff5a5a'); g.fill(); },
+  r_fusil(col){ /* FUSIL LASER (deux mains) : crosse, corps, radiateur, longue lunette et canon */
+    g.beginPath(); g.moveTo(-6,0); g.lineTo(8,2); g.lineTo(9,30); g.lineTo(-7,26); g.closePath(); g.fillStyle = col('#3a4452'); g.fill(); g.stroke();
+    rr(-10,26,22,26,5); g.fillStyle = col('#7e8da0'); g.fill(); g.stroke(); rr(-7,50,16,70,5); g.fillStyle = col('#aebccb'); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-4,56,3,56); for (let y = 64; y < 108; y += 9) { g.fillStyle = col('#4a5666'); g.fillRect(-8,y,18,3); }
+    rr(-13,44,8,40,3); g.fillStyle = col('#2b3540'); g.fill(); g.stroke(); ell(-9,46,4.5,4.5); g.fillStyle = col('#4be3ff'); g.fill(); g.stroke();
+    rr(-5,116,12,12,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke(); ell(1,131,6,4.5); g.fillStyle = col('#ff4a4a'); g.fill(); g.stroke(); },
+  r_taser(col){ /* TASER : poignée, corps jaune, deux électrodes avec arc électrique */
+    rr(-4,10,8,26,3); g.fillStyle = col('#2b3540'); g.fill(); g.stroke(); rr(-9,34,18,28,5); g.fillStyle = col('#ffd34a'); g.fill(); g.stroke();
+    for (const sd of [-1, 1]) { rr(sd*5 - 1.5,60,3,22,1.5); g.fillStyle = col('#c9d3dc'); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(-5,82); g.lineTo(-1,88); g.lineTo(-3,92); g.lineTo(2,98); g.lineTo(5,82); g.lineWidth = 3; g.strokeStyle = col('#7fe3ff'); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  r_piqueur(col){ /* MARTEAU-PIQUEUR : poignées en D, corps, grand burin */
+    g.beginPath(); g.arc(0,18,9,Math.PI*0.1,Math.PI*0.9,true); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#2b3540'); g.lineWidth = 3; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    rr(-9,22,18,34,4); g.fillStyle = col('#ffcf4a'); g.fill(); g.stroke(); rr(-6,54,12,14,3); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-3,68); g.lineTo(3,68); g.lineTo(1.4,102); g.lineTo(-1.4,102); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
   r_canon(col){ rr(-6,18,12,16,3); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); rr(-7,32,14,56,4); g.fillStyle = col('#5d6675'); g.fill(); g.stroke(); rr(-9,84,18,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
 };
 const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'marteau', 'fouet', 'hallebarde', 'trident', 'fleau', 'shuriken', 'boomerang', 'poele', 'poireau']);
-const ARTF = [[/^(hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^massue/i, 'gourdin'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague'], [/^(javelot|fronde|trait)/i, 'lance']];
+const ARTF = [[/^(grande hache|hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^massue/i, 'gourdin'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague'], [/^(javelot|fronde|trait)/i, 'lance']];
 const artOf = id => { const v = SK[id] || {}, n = v.n || ''; for (const [re, a] of ARTF) if (re.test(n)) return a; return v.reach || v.pierce ? 'lance' : v.stun ? 'marteau' : 'epee'; }; // les armes générées (donjons, races) n'ont pas de dessin propre : on prend celui de leur famille
 function drawWeapon(id, col){ /* haches : lame vers le bas (le dessin d'origine la met côté +x, qui devient « en haut » une fois le manche à l'horizontale) */
   if (WDEPTH > 0) { drawWeaponB(id, col); return; } /* un dessin de variante qui rappelle le dessin de base : la retouche (retournement, taille) n'est appliquée qu'une fois */
@@ -504,7 +523,7 @@ function drawDrone(p, now){
   const kd = droneKind(p.id), ac = RPETD[p.id] ? '#4be3ff' : DRAC[Math.min(4, +((/p(\d)\d$/.exec(p.id) || [0, 0])[1]))], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
   const hov = p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, 22*k*(1 - hov/200), 5*k); g.fill(); g.globalAlpha = p.alpha;
-  g.translate(p.x, p.y - p.jump - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
+  g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
   g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const rotor = (x, y, w) => { ell(x, y, w*(0.35 + 0.65*spin), 3); g.fillStyle = 'rgba(200,225,240,.7)'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); };
   if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col(ac); g.fill(); g.restore(); }

@@ -1329,10 +1329,15 @@ function layout(){
   fs.forEach((s,i) => {
     s.x = fs.length === 1 ? Math.max(LW*0.5, 14 + Math.min(LW*0.5, Math.min(230, LW*0.38)*1.4) + 70) : (i ? LW*0.73 : LW*0.27); s.px = s.x;
     if (fs.length === 2) { /* 17/12 : duel : les familiers au PREMIER PLAN, au pied du cogneur, alignés le long de son profil : 1er devant lui, 2e devant le 1er, 3e derrière le 1er */
-      const DY = [14, 28, 2, 40]; s.pets.forEach((p, j) => { p.x = p.hx = p.px = s.x + s.dir*(BIGP.has(p.id) ? 40 : 34); p.y = Math.min(LH - 6, GY + (DY[j] != null ? DY[j] : 4 + 10*j)); p.hy = p.y; }); return; }
+      const DY = [14, 28, 2, 40]; s.pets.forEach((p, j) => { p.x = p.hx = p.px = s.x + s.dir*(BIGP.has(p.id) ? 40 : 34); p.y = Math.min(LH - 6, GY + (DY[j] != null ? DY[j] : 4 + 10*j)); p.hy = p.y; }); dronesPlace(s); return; }
     let off = 58; for (const p of s.pets) { off += BIGP.has(p.id) ? 14 : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32; }
+    dronesPlace(s);
   });
 }
+/* 19/12 : les DRONES volent : au-dessus de la tête, derrière le cogneur (1er en haut à gauche, 2e au-dessus et un peu plus haut, 3e en haut à droite) */
+function dronesPlace(s){ let j = 0; for (const p of s.pets) { p.air = 0; if (!droneKind(p.id)) continue;
+  const bx = j === 0 ? -44 : j === 1 ? -6 : 38, up = Math.max(0, 132*s.k - 44*p.k + (j === 1 ? 20*s.k : 0)); j++;
+  p.x = p.hx = p.px = s.x + s.dir*bx*s.k; p.y = p.hy = GY; p.air = up; } }
 const homeX = i => i ? LW*0.73 : LW*0.27;
 
 function updateFighters(dt, now){

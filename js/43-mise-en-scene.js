@@ -71,7 +71,7 @@ function petShot(id){ // compagnons qui tirent de loin : drones des robots, espr
   const cf = creatureForm(id); if (cf === 'sprite') return { st:'orb', c:'#9be15d', pk:'tox' }; if (cf === 'slab') return { st:'orb', c:'#a9a59d', pk:'smoke' };
   return null;
 }
-function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (F ? (F === 't' ? 54 : F === 's' ? 36 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
+function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (Pt.air || 0) - (F ? (F === 't' ? 54 : F === 's' ? 36 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
 async function runTo(s, x, back){
   if (back) s.dir *= -1;
   await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
@@ -189,6 +189,22 @@ async function shootArrow(A, D, h, e, fx){
   if (h.r === 'hit') burst(D.x, chest(D), 8, 'spark', 4, 3, { max:260 });
   await tween(A, { arm:0.35, lean:0 }, 200);
 }
+/* 19/12 : ARMES À FEU laser (robots) : le bras vise, recul, éclair de bouche, FAISCEAU (rapide pour un pistolet, large pour un fusil) ; l'arme reste en main */
+async function shootGun(A, D, h, e){
+  const two = !!(SK[e.w] && SK[e.w].two), col = two ? '#ff5a3c' : '#4be3ff'; CURW = e.w;
+  await tween(A, two ? { arm:1.5, armB:1.4, lean:-0.08 } : { arm:1.5, lean:-0.08 }, two ? 260 : 190);
+  const hd = handOf(A), mx = hd.x + A.dir*(two ? 62 : 46)*A.k, my = hd.y + 2*A.k;
+  const shots = two ? 1 : (e.fast ? 1 : 2), tx = h.r === 'dodge' ? D.x + A.dir*170 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 16 : chest(D);
+  for (let i = 0; i < shots; i++) {
+    sfx('bolt'); ring(mx, my, two ? 30 : 20, col, 4, 220); burst(mx, my, two ? 14 : 8, 'spark', 5, 3, { max:240 });
+    BEAMS.push({ x0:mx, y0:my, x1:tx, y1:ty + i*4, c:col, life:0, max:two ? 300 : 190, w:two ? 12 : 5 });
+    tween(A, { lean:-0.18, arm:1.35 }, 60).then(() => tween(A, { lean:-0.06, arm:1.5 }, 110));
+    await wait(two ? 160 : 110);
+    if (i < shots - 1) await wait(80); }
+  outcome(A, D, h, e);
+  if (h.r === 'hit') { burst(D.x, chest(D), two ? 18 : 10, 'spark', 6, 3, { max:300 }); ring(D.x - A.dir*6, chest(D), two ? 60 : 40, col, 4, 260); }
+  await wait(120); await tween(A, { arm:0.35, armB:0.2, lean:0 }, 160);
+}
 async function throwStar(A, D, h, e){
   if (e.mg) { /* trait de magie : la main lance une orbe (à la place du coup d'arme) */
     sfx('throw'); await tween(A, { arm:-2.2, lean:-0.15 }, 150); await tween(A, { arm:1.3, lean:0.15 }, 90, 'in');
@@ -197,6 +213,7 @@ async function throwStar(A, D, h, e){
     outcome(A, D, h, e); if (h.r === 'hit') burst(D.x, chest(D), 12, 'spark', 5, 3, { max:320 }); await tween(A, { arm:0.35, lean:0 }, 180); return;
   }
   if (e.w === 'arc') return shootArrow(A, D, h, e);
+  if (SK[e.w] && SK[e.w].gun) return shootGun(A, D, h, e);
   sfx('throw');
   const boom = e.w === 'boomerang', hd0 = holdHand(A, e.w, e.hand), wk = hd0 ? 'weapon2' : 'weapon', ak = hd0 ? 'armB' : 'arm', rest = hd0 ? 0.2 : 0.35, held = A[wk], ox = hd0 ? -16*A.k*A.dir : 0; CURW = e.w;
   await tween(A, { [ak]:-2.2, lean:-0.2 }, 170);
@@ -418,7 +435,11 @@ async function play(e){
       await tween(Pt, { lean:-0.25, bite:1 }, 110);
       const volley = RG.n || 1, fly1 = async (i) => {
         const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx('swing');
-        await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : RG.st === 'missile' ? 380 : 300, RG.st === 'missile' ? 'in' : undefined);
+        if (RG.st === 'missile') { /* 19/12 : le missile décolle, monte dans l'air, puis pique sur sa cible (on le voit bien) */
+          const ux = (p.x + (D.x - Pt.dir*14))/2 + Pt.dir*(10 + i*18), uy = Math.min(p.y, chest(D)) - 70 - i*14;
+          await tween(p, { x:p.x + Pt.dir*34, y:p.y - 46 - i*10 }, 240, 'out'); await tween(p, { x:ux, y:uy }, 260);
+          await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, 300, 'in');
+        } else await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : 300);
         PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 10, RG.pk === 'fire' ? 'fire' : RG.pk === 'frost' ? 'frost' : RG.pk === 'tox' ? 'tox' : 'spark', 4, 6, { max:380 }); ring(p.x, p.y, RG.st === 'missile' ? 60 : 34, RG.c, 4, 260);
       };
       for (let i = 0; i < volley - 1; i++) { fly1(i); await wait(130); }
