@@ -60,3 +60,14 @@
 /* 17/12 : style déjà pris par un coéquipier (même classe, autre style seulement) */
 .xsty.tk{opacity:.5;filter:grayscale(.75);cursor:not-allowed;border-style:dashed}
 .xsty.tk small{color:#f0b38a;font-weight:700}
+
+/* 19/12 : cartes de classe débloquées pendant la partie (victoire ou défaite) : elles apparaissent une à une quand la barre atteint le nouveau niveau */
+.xcxun{display:none;flex-direction:column;gap:6px;margin-top:6px}.xcxe.lit .xcxun{display:flex}
+.xcxuc{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:2px solid var(--tc);background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,#2a1a10),#2a1a10);box-shadow:0 0 14px color-mix(in srgb,var(--tc) 45%,transparent);opacity:0;animation:xcxcard .6s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(.35s + var(--j)*.45s)}
+.xcxuc>b{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:24px;border-radius:50%;background:#0006;border:1px solid var(--tc)}
+.xcxuc>span{display:flex;flex-direction:column;min-width:0;flex:1}.xcxuc i{font-style:normal;font-weight:700;font-size:15px;color:#fff}.xcxuc small{font-size:12px;color:var(--dim);line-height:1.25;opacity:1}
+.xcxuc em{position:absolute;top:-8px;right:8px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:1px 7px;border-radius:99px;background:var(--tc);color:#1a0f08}
+.xcxuc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,#fff7 50%,transparent 65%);transform:translateX(-120%);animation:xcxshine 1s ease-out forwards;animation-delay:calc(.8s + var(--j)*.45s);pointer-events:none}
+@keyframes xcxcard{0%{opacity:0;transform:translateY(14px) scale(.85)}100%{opacity:1;transform:none}}
+@keyframes xcxshine{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.xcxuc{animation:none;opacity:1}.xcxuc::after{display:none}}

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.751', b:'19/12 21:13' };
+const APP_VER = { v:'v1.752', b:'19/12 21:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1130,7 +1130,7 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
-      <li>🧭 <b>Expédition</b> et 🗺️ <b>Traversée</b> : <b>1 jeton de chaque PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h. Plus de jeton ? ⚒️ La Forge en vend (✨). 🗝️ Donjons : des clés.</li>
+      <li>🧭 <b>Expédition</b> : <b>1 jeton PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h (⚒️ la Forge en vend, ✨). 🗺️ <b>Traversée</b> : sans jeton, autant de parties que tu veux. 🗝️ Donjons : des clés.</li>
       <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Une autre avec « ➕ Autre cogneur » ; la première reste en pause.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Favorable</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
@@ -1235,7 +1235,7 @@ function rulesHtml(){
       <li>🏆 ✨ Éclats ; pièce <b>rare ou mieux</b> au bout (épique, légendaire possibles : plus de chances sans perdre de vie et à haut rang).</li>
       <li>🏅 <b>Prime de rang</b> : la 1ʳᵉ fois qu’un cogneur finit un rang, ✨ en plus (plus haut = plus d’éclats, selon son niveau).</li>
       <li>🏅 <b>Prime de gardien</b> (rangs 6 à 10) : chaque gardien vaincu verse tout de suite des éclats, même si la course échoue ensuite.</li>
-      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite. 🗺️ 1 jeton de Traversée.</li>
+      <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami, ou 🤖 joue avec <b>Boulon</b> (toujours là) ; « Partir seul » pour la Traversée. Une carte commune, d’une traite.</li>
       <li>👾 Des <b>monstres</b> : ⚔️ 2 à 4 petits, 💀 élite à pouvoir, 👑 gardien en 2 phases (enragé à 35 %).</li>
       <li>🧭 La route se choisit <b>chacun son tour</b> ; cartes et achats en même temps. 💀 Une seule vie pour le duo.</li>
       <li>📶 Ami déconnecté : pause de <b>10 min</b> pour revenir (▶ Reprendre), puis un compagnon simulé prend sa place.</li>

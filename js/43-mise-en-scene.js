@@ -119,6 +119,14 @@ function spStyle(e){
   let h = 0; const id = String(e.sp || e.fn); for (let i = 0; i < id.length; i++) h = (h*31 + id.charCodeAt(i)) >>> 0;
   return ['', 'wavy', 'lobby'][h % 3] || 'straight';
 }
+/* faisceaux : laser (rouge, fin, coups rapides), plasma (orange, large, ondulant), rail (blanc-bleu, un seul trait épais), rayon générique selon l'élément */
+function beamKind(e){
+  const nm = String(e.fn || '').toLowerCase(), id = String(e.sp || '');
+  if (/rail/.test(nm)) return { c:'#bfe9ff', n:1, d:380, w:12, pk:'elec', wob:0 };
+  if (/plasma/.test(nm) || /plasma/.test(id)) return { c:'#ff8a3c', n:1, d:520, w:16, pk:'fire', wob:5 };
+  if (/laser|ciblage|rayon|faisceau|photon|rai[^a-z]|ion\b/.test(nm) || /laser|cible/.test(id)) return { c:e.fx === 'ice' ? '#7fe3ff' : e.fx === 'tox' ? '#9be15d' : '#ff4a4a', n:3, d:260, w:6, pk:'spark', wob:0 };
+  return null;
+}
 function spCol(e){ return SPCOL[e.fx] || SPCOL[e.k] || '#cfe8ef'; }
 async function spFly(e, p, D, A, ms){
   const x1 = D.x - A.dir*14, y1 = chest(D), st = spStyle(e), x0 = p.x, y0 = p.y;
@@ -683,6 +691,22 @@ async function play(e){
       text(O.x, chest(O) - 60, String(e.dmg), '#ffb347', 28); shake(0.5);
     }
     tween(G, { dark:0 }, 500); await wait(500);
+  } else if (e.k === 'bolt' && beamKind(e)) { /* 19/12 : laser / plasma / rail (robots, etc.) : un FAISCEAU droit chargé au canon, pas un éclair du ciel */
+    const bc = beamKind(e), col = bc.c; cast(A, e.fn || 'Laser', col);
+    await tween(A, { arm:-1.45, armB:-1.3, sq:0.1, lean:0.08 }, 220);
+    const mx = A.x + A.dir*34*A.k, my = chest(A) - 6; ring(mx, my, 26, col, 5, 320);
+    await anim(300, () => { if (rnd() < 0.8) part({ x:mx + (rnd()-0.5)*36, y:my + (rnd()-0.5)*36, vx:-(mx - A.x)*0.01 + (rnd()-0.5)*1.5, vy:(rnd()-0.5)*1.5, size:3, max:220, kind:'spark' }); });
+    const pulses = bc.n + (SPQ >= 3 ? 1 : 0), ex0 = D.x - A.dir*8, ey0 = chest(D);
+    for (let i = 0; i < pulses; i++) {
+      BEAMS.push({ x0:mx, y0:my, x1:ex0, y1:ey0 + (i - (pulses-1)/2)*6, c:col, life:0, max:bc.d, w:bc.w + SPQ, wob:bc.wob });
+      try { sfx('bolt'); } catch (_) {} screenFlash(col, 0.18); shake(0.35);
+      burst(ex0, ey0, 20, bc.pk, 7, 4, { max:380 }); ring(ex0, ey0, 70, col, 5, 300);
+      D.flash = 1; tween(D, { flash:0 }, 240); D.sq = 0.12; tween(D, { sq:0 }, 200);
+      await wait(bc.d*0.55); }
+    D.hp = e.hp[1 - e.a]; fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), col, e.sup ? 40 : 30);
+    if (e.heal) healFx(A, e.heal);
+    await wait(260); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 240);
   } else if (e.k === 'bolt') {
     cast(A, e.fn || 'Éclair', e.fx === 'ice' ? '#a8e8ff' : e.fx === 'tox' ? '#d4f06a' : '#ffe66b'); G.cloudX = D.x;
     await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 200);

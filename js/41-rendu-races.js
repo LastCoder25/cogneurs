@@ -1311,12 +1311,14 @@ function renderHeroPills(){
   const todo = !b.pending && tourQueueAll().some(q => q[1] === cur), did = !b.pending && !todo && okL(b, 'jour') && tjDone(b);
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
     + (lootCnt(b) ? `<button type="button" class="hp lt${lootNP(b) ? ' pend' : lootFull(b) ? ' full' : lootWarn(b) ? ' warn' : ''}" data-hp="loot" aria-label="Coffre : ${lootN(b)} objet${lootN(b) > 1 ? 's' : ''} sur ${LOOTCAP}${lootNP(b) ? `. Butin en attente : ${esc(lootNm(b.lp[0]))}. Ouvrir le coffre` : lootWarn(b) ? ' (presque plein)' : ''}"><span class="hpi">📦<b>${lootN(b)}</b>${lootNP(b) ? '<i class="hpw" aria-hidden="true">⏳</i>' : lootWarn(b) ? '<i class="hpw" aria-hidden="true">!</i>' : ''}</span></button>` : '')
+    + `<button type="button" class="hp fg" data-hp="forge" aria-label="${b.sh || 0} éclats de forge. Ouvrir la Forge"><span class="hpi">✨<b>${(b.sh || 0) >= 10000 ? Math.round(b.sh/1000) + 'k' : (b.sh || 0) >= 1000 ? (b.sh/1000).toFixed(1).replace('.0', '') + 'k' : (b.sh || 0)}</b></span></button>`
     + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi du jour : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
   hpills.hidden = false;
 }
 hpills.addEventListener('click', ev => {
   const t = ev.target.closest('.hp'); if (!t) return; ev.stopPropagation();
   if (t.dataset.hp === 'tours') { if (!busy) openHome('tours'); return; }
+  if (t.dataset.hp === 'forge') { const b = me(); if (b && !busy) frgOpen(b, () => { closeOv(); refresh(); }); return; }
   if (t.dataset.hp === 'loot') { const b = me(); if (b && !busy) lootOpen(b, () => { closeOv(); refresh(); }); return; }
   if (!btip.hidden && btip.dataset.k === 'hp:' + t.dataset.hp) { btip.hidden = true; btip.dataset.k = ''; clearTimeout(btipT); return; } btip.dataset.k = 'hp:' + t.dataset.hp; btip.textContent = t.dataset.hp; btip.style.top = (hpills.offsetTop + hpills.offsetHeight + 4) + 'px'; btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 3500);
 });

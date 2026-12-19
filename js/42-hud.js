@@ -259,6 +259,10 @@ function render(now){
     ctx.beginPath(); ctx.arc(s.x, s.y, s.r || 38, s.dir > 0 ? -1.9 : Math.PI + 1.9 - 3.4*EASE.out(Math.min(1,u*3)), s.dir > 0 ? -1.9 + 3.4*EASE.out(Math.min(1,u*3)) : Math.PI + 1.9, s.dir < 0); ctx.stroke();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4*(1 - u); ctx.stroke(); ctx.restore();
   }
+  for (const b of BEAMS) { /* 19/12 : faisceau droit (laser, plasma, rail) : se resserre puis s'éteint */
+    const u = b.life/b.max, w = (b.w || 10)*(u < 0.15 ? u/0.15 : 1 - (u - 0.15)/0.85*0.9); ctx.save(); ctx.lineCap = 'round';
+    for (const [m, c, al] of [[3.2, b.c, 0.22], [1.8, b.c, 0.5], [0.9, b.c, 0.95], [0.38, '#ffffff', 1]]) { ctx.globalAlpha = al*(1 - u*0.5); ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, w*m); ctx.shadowColor = b.c; ctx.shadowBlur = m > 1 ? 18 : 0; ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x1, b.y1 + Math.sin(b.life*0.05)*(b.wob || 0)); ctx.stroke(); }
+    ctx.restore(); ctx.globalAlpha = 1; }
   for (const b of BOLTS) {
     const u = b.life/b.max; if (rnd() < 0.18 && u > 0.3) continue;
     const pts = boltPts(b);

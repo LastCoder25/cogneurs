@@ -254,7 +254,7 @@ let waitSig = '';
 // ---------- temps, tweens, effets ----------
 let speed = 1, hs = 0, wt = 0, last = 0, trauma = 0;
 const TORN_C = { none:['rgba(225,240,248,0.62)', 'rgba(120,150,170,0.55)', 'rgba(255,255,255,0.9)'], fire:['rgba(255,205,110,0.66)', 'rgba(215,70,25,0.6)', 'rgba(255,240,170,0.95)'], ice:['rgba(215,240,255,0.7)', 'rgba(110,170,225,0.6)', 'rgba(255,255,255,0.95)'], tox:['rgba(190,235,120,0.62)', 'rgba(70,140,40,0.62)', 'rgba(235,255,190,0.95)'], bolt:['rgba(165,150,210,0.62)', 'rgba(55,50,100,0.66)', 'rgba(230,220,255,0.95)'] };
-const CIRC = [], TW = [], WAITS = [], P = [], RINGS = [], TXT = [], BOLTS = [], SLASH = [], PROJ = [];
+const CIRC = [], TW = [], WAITS = [], P = [], RINGS = [], TXT = [], BOLTS = [], BEAMS = [], SLASH = [], PROJ = [];
 const G = { dark:0, flash:0, flashC:'#ffffff', banner:null, cloudX:null };
 const EASE = { lin:u => u, out:u => 1 - (1-u)**3, in:u => u*u*u, io:u => u < 0.5 ? 4*u*u*u : 1 - (-2*u+2)**3/2 };
 function tween(o, to, ms, e = 'out'){
@@ -305,7 +305,7 @@ function step(dt){
     if (p.kind === 'drip' && p.size > 2 && p.y > GY + 8) { p.life = p.max; for (let j = 0; j < 3; j++) part({ x:p.x, y:GY + 8, vx:(rnd()-0.5)*1.6, vy:-0.6 - rnd()*0.8, size:1.4, max:260, kind:'drip', g:0.1 }); continue; }
     if (p.kind !== 'smoke' && p.y > GY + 12 && p.g > 0) { p.y = GY + 12; p.vy *= -0.3; p.vx *= 0.6; }
   }
-  for (const a of [RINGS, TXT, BOLTS, SLASH, CIRC]) for (let i = a.length - 1; i >= 0; i--) { a[i].life += dt; if (a[i].life >= a[i].max) a.splice(i,1); }
+  for (const a of [RINGS, TXT, BOLTS, BEAMS, SLASH, CIRC]) for (let i = a.length - 1; i >= 0; i--) { a[i].life += dt; if (a[i].life >= a[i].max) a.splice(i,1); }
   if (G.banner) { G.banner.life += dt; if (G.banner.life > G.banner.max) G.banner = null; }
   G.flash = Math.max(0, G.flash - dt*0.004);
   for (const p of PROJ) {
