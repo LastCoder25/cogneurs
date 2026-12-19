@@ -119,6 +119,8 @@ function spStyle(e){
   let h = 0; const id = String(e.sp || e.fn); for (let i = 0; i < id.length; i++) h = (h*31 + id.charCodeAt(i)) >>> 0;
   return ['', 'wavy', 'lobby'][h % 3] || 'straight';
 }
+/* 19/12 : apparence du projectile des sorts de race (bombe, météore) selon le nom : salve de missiles (robot), marmite (orc), crâne spectral (squelette), rocher (orc, golem) */
+function raceSkin(e){ const nm = String(e && e.fn || '').toLowerCase(); if (!nm) return ''; if (/missile|salve/.test(nm)) return 'missile'; if (/marmite|chaudron|fiole|gobelin/.test(nm)) return 'pot'; if (/spectr|mort|malédiction|âme|maudit|crâne|nécro|fantôme/.test(nm)) return 'skull'; if (/rocher|éboul|bloc|\broc\b|pierre|caillou|avalanche|jeté/.test(nm)) return 'rock'; return ''; }
 /* faisceaux : laser (rouge, fin, coups rapides), plasma (orange, large, ondulant), rail (blanc-bleu, un seul trait épais), rayon générique selon l'élément */
 function beamKind(e){
   const nm = String(e.fn || '').toLowerCase(), id = String(e.sp || '');
@@ -189,6 +191,20 @@ async function shootArrow(A, D, h, e, fx){
   if (h.r === 'hit') burst(D.x, chest(D), 8, 'spark', 4, 3, { max:260 });
   await tween(A, { arm:0.35, lean:0 }, 200);
 }
+/* 19/12 : armes à distance des races : arc d'os (flèche d'os), javelot orc (grand javelot en cloche), fronde de roc (la main tournoie, un caillou part), trait d'énergie (comète violette) */
+async function shootRace(A, D, h, e, kind){
+  CURW = e.w; const dodge = h.r === 'dodge', tx = dodge ? D.x + A.dir*150 : D.x - A.dir*8, ty = dodge ? chest(D) - 16 : chest(D);
+  let p;
+  if (kind === 'sling') { sfx('swing'); for (let i = 0; i < 2; i++) { await tween(A, { arm:-2.6, lean:-0.1 }, 130); await tween(A, { arm:2.2, lean:0.1 }, 130); } await tween(A, { arm:-2.4, lean:-0.2 }, 120); await tween(A, { arm:1.3, lean:0.2 }, 80, 'in'); const hd = handOf(A); p = { kind:'rock', c:'#a9a59d', x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p); sfx('throw'); await tween(p, { x:tx, y:ty }, dodge ? 380 : 290, 'lin'); }
+  else if (kind === 'trait') { sfx('bolt'); await tween(A, { arm:-2.0, lean:-0.15 }, 150); await tween(A, { arm:1.3, lean:0.15 }, 80, 'in'); const hd = handOf(A); p = { kind:'orb', c:'#d9b8ff', x:hd.x + A.dir*30*A.k, y:hd.y, dir:A.dir }; PROJ.push(p); ring(p.x, p.y, 26, '#d9b8ff', 4, 240);
+    const t0 = performance.now(); await tween(p, { x:tx, y:ty }, dodge ? 330 : 240, 'lin'); }
+  else if (kind === 'jav') { sfx('throw'); await tween(A, { arm:-2.6, lean:-0.3 }, 230); await tween(A, { arm:1.2, lean:0.25 }, 90, 'in'); const hd = handOf(A); p = { kind:'arrow', sc:2.1, shaft:'#8b5a2b', head:'#c8ced6', fl:'#c0392b', x:hd.x + A.dir*28*A.k, y:hd.y, dir:A.dir, ang:-0.35 }; PROJ.push(p);
+    await tween(p, { x:(p.x + tx)/2, y:Math.min(p.y, ty) - 70 }, dodge ? 200 : 170, 'out'); p.ang = 0.35; await tween(p, { x:tx, y:ty }, dodge ? 240 : 190, 'in'); }
+  else { /* arc d'os */ sfx('swing'); await tween(A, { arm:1.5, lean:-0.08 }, 230); const hd = handOf(A); p = { kind:'arrow', sc:1.2, shaft:'#e8e0c8', head:'#d8d2bc', fl:'#8a6cc0', x:hd.x + A.dir*34*A.k, y:hd.y + 2, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw'); tween(A, { arm:1.4, lean:0.1 }, 120, 'in'); p.ang = Math.atan2(ty - p.y, Math.abs(tx - p.x))*0.7; await tween(p, { x:tx, y:ty }, dodge ? 360 : 260, 'lin'); }
+  PROJ.splice(PROJ.indexOf(p), 1); outcome(A, D, h, e);
+  if (h.r === 'hit') { const k = kind === 'sling' ? 'smoke' : kind === 'trait' ? 'elec' : 'spark'; burst(D.x, chest(D), kind === 'sling' ? 14 : 10, k, 5, 3, { max:320 }); ring(D.x - A.dir*6, chest(D), 36, kind === 'trait' ? '#d9b8ff' : '#e8e0c8', 4, 240); }
+  await tween(A, { arm:0.35, lean:0 }, 160);
+}
 /* 19/12 : ARMES À FEU laser (robots) : le bras vise, recul, éclair de bouche, FAISCEAU (rapide pour un pistolet, large pour un fusil) ; l'arme reste en main */
 async function shootGun(A, D, h, e){
   const two = !!(SK[e.w] && SK[e.w].two), col = two ? '#ff5a3c' : '#4be3ff'; CURW = e.w;
@@ -214,6 +230,7 @@ async function throwStar(A, D, h, e){
   }
   if (e.w === 'arc') return shootArrow(A, D, h, e);
   if (SK[e.w] && SK[e.w].gun) return shootGun(A, D, h, e);
+  if (SK[e.w] && SK[e.w].shot) return shootRace(A, D, h, e, SK[e.w].shot);
   sfx('throw');
   const boom = e.w === 'boomerang', hd0 = holdHand(A, e.w, e.hand), wk = hd0 ? 'weapon2' : 'weapon', ak = hd0 ? 'armB' : 'arm', rest = hd0 ? 0.2 : 0.35, held = A[wk], ox = hd0 ? -16*A.k*A.dir : 0; CURW = e.w;
   await tween(A, { [ak]:-2.2, lean:-0.2 }, 170);
@@ -524,7 +541,7 @@ async function play(e){
     CIRC.push({ x:D.x, y:D.y + 2, c:'#ff4d2e', r:90*D.k, life:0, max:1700 });
     await anim(500, () => { if (rnd() < 0.7) part({ x:A.x + (rnd()-0.5)*40, y:A.y - 160*A.k + (rnd()-0.5)*20, vx:(rnd()-0.5)*2, vy:-1 - rnd()*2, size:4 + rnd()*4, max:300, kind:'fire' }); });
     const sx = D.x - A.dir*300, sy = -OY - 60, ex = D.x, ey = chest(D) + 10;
-    const p = { kind:'meteor', x:sx, y:sy, vx:(ex - sx)/40, vy:(ey - sy)/40, rot:0 }; PROJ.push(p);
+    const p = { kind:'meteor', x:sx, y:sy, vx:(ex - sx)/40, vy:(ey - sy)/40, rot:0, skin:raceSkin(e) }; PROJ.push(p);
     shake(0.2);
     await anim(720, u => { const v = EASE.in(u); p.x = sx + (ex - sx)*v; p.y = sy + (ey - sy)*v; p.rot += 0.15; });
     PROJ.splice(PROJ.indexOf(p), 1);
@@ -642,7 +659,7 @@ async function play(e){
   } else if (e.k === 'bomb') {
     cast(A, e.fn || 'Bombe', e.fx === 'gas' ? '#c8e86a' : '#ff8a8a');
     await tween(A, { arm:-2.15, lean:-0.2 }, 200);
-    const h = handOf(A), p = { kind:'bomb', x:h.x, y:h.y - 40, rot:0 }; PROJ.push(p);
+    const h = handOf(A), p = { kind:'bomb', x:h.x, y:h.y - 40, rot:0, skin:raceSkin(e), dir:A.dir }; PROJ.push(p);
     tween(A, { arm:1.4, lean:0.25 }, 100, 'in');
     const sx = p.x, sy = p.y, ex = D.x - A.dir*10, ey = D.y - 14;
     await anim(620, u => { p.x = sx + (ex - sx)*u; p.y = sy + (ey - sy)*u - Math.sin(Math.PI*u)*150; p.rot += 0.12*A.dir; });

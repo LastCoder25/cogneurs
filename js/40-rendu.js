@@ -379,6 +379,20 @@ const RWDRAW = {
     g.beginPath(); for (let i = 0; i < 16; i++) { const a = i*Math.PI/8, r0 = 17, r1 = 22; g.moveTo(Math.cos(a)*r0, 58 + Math.sin(a)*r0); g.lineTo(Math.cos(a + 0.2)*r1, 58 + Math.sin(a + 0.2)*r1); g.lineTo(Math.cos(a + 0.39)*r0, 58 + Math.sin(a + 0.39)*r0); } g.stroke(); ell(0,58,5,5); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); },
   r_pince(col){ rr(-3,16,6,44,3); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); rr(-8,56,16,10,3); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
     for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*7,64); g.lineTo(sd*13,80); g.lineTo(sd*4,92); g.lineTo(sd*2,80); g.lineTo(sd*3,66); g.closePath(); g.fillStyle = col('#ffb02e'); g.fill(); g.stroke(); } },
+  s_arcos(col){ /* ARC D'OS : branche d'os courbée, tête de mort au milieu, corde tendue (dessiné le long de la main) */
+    g.beginPath(); g.moveTo(0,18); g.quadraticCurveTo(26,56,0,100); g.lineWidth = 8; g.stroke(); g.strokeStyle = col('#e8e0c8'); g.lineWidth = 4.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(0,18); g.lineTo(-3,59); g.lineTo(0,100); g.lineWidth = 1.8; g.stroke(); g.lineWidth = 2.5; ell(9,59,6.5,6); g.fillStyle = col('#f1ecdc'); g.fill(); g.stroke(); g.fillStyle = INK; g.fillRect(6.5,57,2,2.4); g.fillRect(10.5,57,2,2.4);
+    for (const y of [18,100]) { ell(0,y,3.4,3.4); g.fillStyle = col('#f1ecdc'); g.fill(); g.stroke(); } },
+  o_javelot(col){ /* JAVELOT ORC : hampe de bois sombre, plumes rouges, large pointe de pierre taillée, liens de cuir */
+    rr(-2.5,8,5,96,2.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); for (const y of [20,28]) { g.beginPath(); g.moveTo(-2.5,y); g.lineTo(-9,y-8); g.lineTo(-2.5,y-6); g.moveTo(2.5,y); g.lineTo(9,y-8); g.lineTo(2.5,y-6); g.fillStyle = col('#c0392b'); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(0,122); g.lineTo(9,96); g.lineTo(0,100); g.lineTo(-9,96); g.closePath(); g.fillStyle = col('#a8a49a'); g.fill(); g.stroke(); rr(-4,92,8,8,2); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); },
+  g_fronde(col){ /* FRONDE DE ROC : manche de pierre, deux lanières de cuir et poche avec un caillou */
+    rr(-4,10,8,30,3); g.fillStyle = col('#9a9a96'); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-2,40); g.quadraticCurveTo(-26,62,-4,84); g.moveTo(2,40); g.quadraticCurveTo(26,62,4,84); g.lineWidth = 6; g.stroke(); g.strokeStyle = col('#a8743c'); g.lineWidth = 3; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    rr(-9,80,18,12,5); g.fillStyle = col('#7a5a35'); g.fill(); g.stroke(); ell(0,80,6,5); g.fillStyle = col('#b9b4a8'); g.fill(); g.stroke(); },
+  e_trait(col){ /* TRAIT D'ÉNERGIE : tige de lumière cristalline, aura violette, pointe lumineuse */
+    g.save(); g.shadowColor = '#c9a0ff'; g.shadowBlur = 14; rr(-2.4,14,4.8,86,2.4); g.fillStyle = col('#e9d5ff'); g.fill(); g.stroke(); g.restore();
+    g.beginPath(); g.moveTo(0,122); g.lineTo(8,98); g.lineTo(0,102); g.lineTo(-8,98); g.closePath(); g.fillStyle = col('#ffffff'); g.fill(); g.stroke();
+    for (const y of [30,50,70]) { ell(0,y,6,3); g.fillStyle = col('#b58cff'); g.fill(); g.stroke(); } },
   r_aiguille(col){ /* 19/12 : PISTOLET LASER (une main) : crosse, boîtier, canon à lentille cyan */
     g.beginPath(); g.moveTo(-5,2); g.lineTo(6,2); g.lineTo(8,26); g.lineTo(-3,28); g.closePath(); g.fillStyle = col('#3a4452'); g.fill(); g.stroke();
     rr(-8,22,20,15,4); g.fillStyle = col('#7e8da0'); g.fill(); g.stroke(); rr(-6,36,16,40,4); g.fillStyle = col('#aebccb'); g.fill(); g.stroke();

@@ -177,7 +177,7 @@ function render(now){
   for (const s of order) if (s.daze > 0.01) drawDaze(s, now);
   ctx.globalCompositeOperation = 'lighter';
   for (const p of PROJ) {
-    const R = p.kind === 'meteor' ? 95 : p.kind === 'fire' || p.kind === 'ice' || p.kind === 'tox' ? 34 : 0; if (!R) continue;
+    const R = p.kind === 'meteor' ? (p.skin === 'rock' ? 0 : 95) : p.kind === 'fire' || p.kind === 'ice' || p.kind === 'tox' ? 34 : 0; if (!R) continue;
     const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
     if (p.kind === 'fire' || p.kind === 'meteor') { rg.addColorStop(0,'rgba(255,240,190,1)'); rg.addColorStop(0.3,'rgba(255,140,40,.8)'); rg.addColorStop(1,'rgba(255,60,0,0)'); }
     else if (p.kind === 'tox') { rg.addColorStop(0,'rgba(235,255,200,1)'); rg.addColorStop(0.35,'rgba(140,230,70,.65)'); rg.addColorStop(1,'rgba(60,160,30,0)'); }
@@ -199,6 +199,9 @@ function render(now){
     if (p.kind === 'fire') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.dir > 0 ? -Math.PI/2 : Math.PI/2); flame(0, 9, 12, 40, now*0.035); flame(-5, 6, 7, 26, now*0.035 + 2); ctx.restore();
       ctx.fillStyle = '#fff6c8'; ell(p.x + p.dir*3, p.y, 8 + Math.sin(now*0.05)*1.2, 8); ctx.fill(); }
     else if (p.kind === 'ice') for (let i = 0, ni = 3 + (p.q || 0); i < ni; i++) { const o = { x:p.x + Math.cos(now*0.02 + i*2.1)*9, y:p.y + Math.sin(now*0.02 + i*2.1)*9 }; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(now*0.01 + i); ctx.fillStyle = '#d8f5ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(4,0); ctx.lineTo(0,9); ctx.lineTo(-4,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    else if (p.kind === 'meteor' && p.skin === 'rock') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = '#8d8a84'; ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i/10*Math.PI*2, r = 26 + (i % 3)*5 - (i % 2)*3; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); } ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(-14,-10); ctx.lineTo(-2,-18); ctx.lineTo(4,-8); ctx.lineTo(-8,-3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,20,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(6,-2); ctx.lineTo(0,8); ctx.lineTo(10,16); ctx.stroke(); ctx.restore(); }
     else if (p.kind === 'meteor') {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = '#4a2a1e'; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3; ctx.beginPath();
@@ -206,16 +209,20 @@ function render(now){
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#ff7a2f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10,-4); ctx.lineTo(0,2); ctx.lineTo(8,-8); ctx.moveTo(0,2); ctx.lineTo(4,12); ctx.stroke();
       ctx.restore();
-    } else if (p.kind === 'arrow') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir*1.3, 1.3); ctx.rotate(p.ang || 0); ctx.lineCap = 'round';
+    } else if (p.kind === 'arrow') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.dir*(p.sc || 1.3), p.sc || 1.3); ctx.rotate(p.ang || 0); ctx.lineCap = 'round';
       ctx.strokeStyle = INK; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
-      ctx.strokeStyle = '#ead9a8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
-      ctx.fillStyle = '#cfd6df'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, -4.5); ctx.lineTo(19, 0); ctx.lineTo(8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#d6453a'; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, -5); ctx.lineTo(-19, -1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, 5); ctx.lineTo(-19, 1); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = p.shaft || '#ead9a8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(10, 0); ctx.stroke();
+      ctx.fillStyle = p.head || '#cfd6df'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(8, -4.5); ctx.lineTo(19, 0); ctx.lineTo(8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = p.fl || '#d6453a'; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, -5); ctx.lineTo(-19, -1); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-30, 5); ctx.lineTo(-19, 1); ctx.closePath(); ctx.fill(); ctx.restore();
     } else if (p.kind === 'orb') { const r = 9 + Math.sin(now*0.02)*1.5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r*2.4); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, p.c || '#b58cff'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r*2.4, 0, 7); ctx.fill(); ctx.restore(); /* 18/12 : trait de magie du Mage / de l'Empoisonneur */
+    } else if (p.kind === 'rock') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.03); ctx.fillStyle = p.c || '#9a9a96'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-9, -3); ctx.lineTo(-3, -9); ctx.lineTo(6, -7); ctx.lineTo(9, 1); ctx.lineTo(3, 8); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-4, -6, 5, 3); ctx.restore();
     } else if (p.kind === 'star') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.04); shuriken(12); ctx.restore(); }
     else if (p.kind === 'boom') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.03*p.dir); boomerang(); ctx.restore(); }
     else if (p.kind === 'wdrop') { ctx.save(); ctx.globalAlpha = (p.a ?? 1); ctx.translate(p.x, p.y); ctx.rotate(p.r || 0); ctx.scale(p.dir || 1, 1); ctx.translate(0, -26); const g0 = g; g = ctx; drawWeapon(p.w, c => c); g = g0; ctx.restore(); }
     else if (p.kind === 'wpn') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(now*0.028*p.dir); ctx.translate(0, -30); const g0 = g; g = ctx; drawWeapon(p.w, c => c); g = g0; ctx.restore(); }
+    else if (p.kind === 'bomb' && p.skin === 'missile') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale((p.dir || 1), 1); for (const [dx, dy] of [[0, 0], [-16, -9], [-10, 10]]) { ctx.save(); ctx.translate(dx, dy + Math.sin(now*0.02 + dx)*2); ctx.rotate(0.35 + Math.sin(p.rot)*0.1); ctx.fillStyle = '#d9dee4'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(4,-4); ctx.lineTo(-10,-4); ctx.lineTo(-10,4); ctx.lineTo(4,4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e04a3a'; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(7,-4); ctx.lineTo(7,4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.moveTo(-10,-3); ctx.lineTo(-22 - Math.random()*8,0); ctx.lineTo(-10,3); ctx.closePath(); ctx.fill(); ctx.restore(); } ctx.restore(); }
+    else if (p.kind === 'bomb' && p.skin === 'pot') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = '#4a3a2a'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 4, 17, 14, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7bd34a'; ctx.beginPath(); ctx.ellipse(0, -8, 12, 4.5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#9be15d'; ctx.beginPath(); ctx.arc(-4, -14 + Math.sin(now*0.02)*2, 3, 0, 7); ctx.arc(5, -17 + Math.cos(now*0.02)*2, 2.4, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (p.kind === 'bomb' && p.skin === 'skull') { ctx.save(); ctx.translate(p.x, p.y + Math.sin(now*0.01)*4); ctx.globalAlpha = 0.9; ctx.shadowColor = '#9bff8a'; ctx.shadowBlur = 16; ctx.fillStyle = '#eef3e3'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 15, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillRect(-8, 10, 16, 8); ctx.strokeRect(-8, 10, 16, 8); ctx.fillStyle = '#33ee66'; ctx.beginPath(); ctx.ellipse(-5.5, -2, 3.8, 4.8, 0, 0, 7); ctx.ellipse(5.5, -2, 3.8, 4.8, 0, 0, 7); ctx.fill(); ctx.fillStyle = INK; ctx.fillRect(-1.2, 4, 2.4, 4); ctx.restore(); }
     else if (p.kind === 'bomb') {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = '#22202a'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ell(0, 0, 13, 13); ctx.fill(); ctx.stroke();
