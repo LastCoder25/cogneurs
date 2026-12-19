@@ -39,7 +39,7 @@ const ELEM = { feu:{ ic:'🔥', n:'feu', c:'#ff7a2f' }, givre:{ ic:'❄️', n:'
 const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 0.46], poison:[0.5, 0.6, 0.7] };
 // ---------- Réactions élémentaires : un élément appliqué sur un état déjà présent le consomme pour un effet ----------
 // Givre ▸ brûlure : Choc thermique · Feu ▸ poison : Explosion de gaz · Foudre ▸ gel : Conduction · Poison ▸ étourdissement : Intoxication
-const RXK = { shock:1.5, gas:1.3, cond:1.6, tox:2, toxT:0 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
+const RXK = { shock:1.5, gas:1.3, cond:1.6, tox:2, toxT:0 }; let RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
 // 19/12 : ÉLÉMENTS PLUS MARQUANTS — affinités de race (multiplient dégâts et chances de contrôle des sorts de l'élément) et aides des nouveaux sorts d'élément
 const ELAF = { elem:{ feu:1.2, givre:1.2, eclair:1.25, poison:1.15 }, robot:{ feu:0.85, givre:0.85, eclair:1, poison:0.85 }, orc:{ feu:1, givre:0.8, eclair:0.85, poison:0.9 }, golem:{ feu:1.1, givre:0.85, eclair:0.8, poison:0.9 }, squelette:{ feu:0.8, givre:1.1, eclair:0.9, poison:1.2 } };
 const elAff = (f, id) => { const t = ELAF[(f && ((f.look && f.look.race) || f.race)) || 'humain']; if (!t) return 1; const S = [...elsOfId(id)]; return S.length ? S.reduce((s, e) => s + (t[e] || 1), 0)/S.length : 1; };
