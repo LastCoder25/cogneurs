@@ -268,7 +268,7 @@ function turnPick(a, acts, U){
   const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, (TURN.val ? turnV(a, acts, U) : null) ?? (spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f))))));
   if (sp.length && rnd() < pm) {
     const sw = spw(a), w = sp.map(s => { const c = spCoef(s); return Math.pow(Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)), TURN.pw); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
-    const s = sp[j]; (a.scd ||= {})[s] = (typeof set8 === 'function' && set8(a.f) === 'arc' && rnd() < 0.25) ? 0 : 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
+    const s = sp[j]; (a.scd ||= {})[s] = ((typeof set8 === 'function' && set8(a.f) === 'arc' && rnd() < 0.25) || (hasS(a.f.sk, 'concentr') && rnd() < CLSK.cd*upv(a.f, 'concentr'))) ? 0 : 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0); return s;
   }
   const mv = mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null; if (mv && TCD[mv]) (a.scd ||= {})[mv] = TCD[mv]; return mv;
 }
@@ -341,6 +341,11 @@ function lvText0(id, L){
     case 'acro': return `+${pc(u)} d’esquive`;
     case 'hargne': return `dégâts ×${fr(u, 2)}`;
     case 'epines': return `${pc(u)} des dégâts renvoyés`;
+    case 'premsec': return `${pc(u)} de vie rendue sous 50 % (recharge 6 actions)`;
+    case 'cmarque': return `cible marquée : +${pc(u)} de dégâts (2 actions), 1 coup sur 3`;
+    case 'repli': return `+${pc(CLSK.rd*2*u)} d’esquive, dégâts ×${fr(1 + 2*u, 2)} au coup qui suit une esquive`;
+    case 'concentr': return `+${pc(u)} de puissance des sorts, ${pc(Math.min(1, CLSK.cd*u))} de chances de lancer sans recharge`;
+    case 'venin': return `${pc(u)} de chances d’empoisonner par coup, +${pc(CLSK.ven)} par application (4 au plus)`;
     case 'posture': return `−${pc(u)} de dégâts de l’adversaire (3 actions, tous les 2 coups reçus)`;
     case 'r_blind': return `${u} plaques (50 % d’un coup chacune)`;
     case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;

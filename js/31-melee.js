@@ -140,7 +140,7 @@ function simulateMelee(TA, TB){
     if (k) pend.push({ k:'react', by:a.i, t:d.i, rx:k, n:RXN[k], el, dmg:Math.max(1, Math.round(v)) });
   };
   const burn = (a,d,bm = 1) => { if (immun(d,'burn')) return; if (a !== d) react(a, d, 'feu'); let bd = Math.round((2 + Math.round(spw(a)*0.4))*bm*(1 + bst(a.f, 'sd'))); if (both(a,'feu','pyro')) { bd *= 2; announce(a,'Brasier'); } d.burnD = d.burn > 0 ? Math.min(bd*3, d.burnD + bd) : bd; d.burn = 3; };
-  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
+  const poison = (a,d,pm = 1) => { if (immun(d,'tox')) return; if (has(a,'venin')) { pm *= 1 + CLSK.ven*(d.vn || 0); d.vn = Math.min(4, (d.vn || 0) + 1); } let bd = Math.round((2 + Math.round(spw(a)*0.35))*pm*(1 + bst(a.f, 'sd'))); let xt = 0; if (a !== d && imm(d) && d.hp > 0) { bd = Math.round(bd*RXK.tox); xt = RXK.toxT; pend.push({ k:'react', by:a.i, t:d.i, rx:'tox', n:RXN.tox, el:'poison', dmg:0 }); } // Intoxication : poison renforcé (et plus long) sur une cible immobile
     d.toxD = d.tox > 0 ? Math.min(bd*3, d.toxD + bd) : bd; d.tox = 4 + xt; d.pois = true; };
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { splash(a, d, 2, 0.6, x*1.5); } });
   // cible : au hasard parmi les ennemis debout, pondéré par la proximité de couloir
@@ -177,9 +177,9 @@ function simulateMelee(TA, TB){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; }
     const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : 1; // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)
     if (!o.sure) {
-      const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + gfx(d.f, 'dodge') + (set8(d.f) === 'omb' ? 0.1 : 0) + (d.f.__xd || 0) - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
+      const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + (has(d,'repli') ? CLSK.rd*2*U(d,'repli') : 0) + gfx(d.f, 'dodge') + (set8(d.f) === 'omb' ? 0.1 : 0) + (d.f.__xd || 0) - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
-      if (rnd() < dodge) { addCh(d, UCH.avoid); if (set8(d.f) === 'omb') { d.dnc = Math.max(d.dnc || 0, 2); announce(d, 'Riposte fantôme'); } { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
+      if (rnd() < dodge) { addCh(d, UCH.avoid); if (has(d,'repli')) d.dnc = Math.max(d.dnc || 0, 2*U(d,'repli')); if (set8(d.f) === 'omb') { d.dnc = Math.max(d.dnc || 0, 2); announce(d, 'Riposte fantôme'); } { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       if (d.pl.D >= 2 && rnd() < (d.pl.D === 3 ? 0.2 : 0.14)) { addCh(d, UCH.avoid); return { r:'block', guard:true }; }
       if (!(W && W.pierce) && !(w && mfx(a.f, w, 'pierce')) && !has(a,'brise') && !o.pierce && rnd() < parry(d)) { if (d.cur && rnd() < mfx(d.f, d.cur, 'rip')) hurt(a, Math.max(1, Math.round(base(d, d.cur)*0.5))); { const q = qe(d.f, 'bouclier'); if (q && q.rip && d.cur !== 'baton' && rnd() < q.rip) hurt(a, Math.max(1, Math.round(base(d, null)*0.5))); } if (d.cur === 'baton' && both(d,'baton','bouclier')) announce(d,'Garde parfaite'); addCh(d, UCH.avoid); return { r:'block' }; }
     }
@@ -191,6 +191,8 @@ function simulateMelee(TA, TB){
     if (has(d,'g_strate') && dmg > 0) d.gs = Math.min(5, (d.gs || 0) + 1);
     if (has(d,'o_frenesie') && dmg > 0) d.oc = Math.min(5, (d.oc || 0) + 1);
     if (has(a,'o_fracas') && !o.ult && dmg > 0 && d.hp > 0 && rnd() < U(a,'o_fracas')) { d.wk2 = 0.5; d.wk2n = 4; announce(a,'Fracasseur'); }
+    if (has(a,'cmarque') && w && !o.ult && dmg > 0 && d.hp > 0 && (a.mk = (a.mk || 0) + 1) % CLSK.mk === 0) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, U(a,'cmarque')); announce(a,'Marque du chasseur'); }
+    if (has(a,'venin') && w && !o.ult && dmg > 0 && d.hp > 0 && rnd() < U(a,'venin')) { poison(a, d, 1); announce(a,'Venin cumulé'); }
     if (has(d,'posture') && !o.ult && dmg > 0 && a.hp > 0 && (d.pq = (d.pq || 0) + 1) % POSTK.n === 0) { const nw = 1 - Math.min(0.6, U(d,'posture')); a.wk2 = a.wk2n > 0 ? Math.min(a.wk2, nw) : nw; a.wk2n = Math.max(a.wk2n || 0, POSTK.t); announce(d,'Posture de défi'); }
     if (has(d,'epines') && !o.ult && !(W && W.thr) && dmg > 0 && a.hp > 0) { hurt(a, dmg*DV*U(d,'epines')); r.th = true; announce(d,'Épines'); }
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); d.ucl = 0; addCh(d, UCH.taken); }
@@ -237,6 +239,7 @@ function simulateMelee(TA, TB){
     if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; push({ k:'tox', t:a.i, dmg:hurt(a, a.toxD), left:a.tox, bl:bl || undefined }); /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) continue; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) continue; }
     if (has(a,'g_secousse') && d.hp > 0 && !d.stun && rnd() < U(a,'g_secousse')) { d.stun = true; announce(a,'Secousse'); } /* golem */
+    if (has(a,'premsec')) { if (a.pcd > 0) a.pcd--; else if (a.hp > 0 && a.hp < a.max*0.5) { const v = Math.max(1, Math.min(a.max - a.hp, Math.round(a.max*U(a,'premsec')))); a.hp += v; a.burn = 0; a.tox = 0; a.mg = 0; a.pcd = 6; push({ k:'potion', a:a.i, heal:v, src:'regen' }); announce(a,'Premiers secours'); } }
     if (has(a,'e_faille') && d.hp > 0 && rnd() < U(a,'e_faille')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.25); announce(a,'Faille'); } /* esprit */
     if (has(a,'o_hurle') && d.hp > 0 && rnd() < U(a,'o_hurle')) { d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.3); announce(a,'Hurlement'); } /* orc */
     if (has(a,'s_miasme') && d.hp > 0 && rnd() < U(a,'s_miasme')) { poison(a, d, 2); announce(a,'Miasme'); } /* squelette : miasme de tombe */

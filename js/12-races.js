@@ -275,8 +275,17 @@ for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.rac
 for (const r of RPAS) if (!r.alias) SQS.add(r.id); /* 18/12 : les passifs exclusifs de race ont une rareté PAR EXEMPLAIRE (b.sq), comme les sorts : offre tirée selon le niveau, cartes « amélioration de rareté » */
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
 /* 20/12 : CARTES DE CLASSE SOLO (prototype Tank) : débloquées par le NIVEAU DE CLASSE du compte (expéditions / Traversée), proposées ensuite dans les montées de niveau des cogneurs de l'écurie (jamais aux adversaires), hors du tirage général (pas dans IDS). Rareté PAR EXEMPLAIRE (b.sq) : le niveau de classe plafonne la rareté proposable (CLSOLO.cap : [niveau de classe, rareté max]), la courbe du niveau du cogneur reste en plus. CLS_P = chance qu'une offre en contienne une. */
-const CLSOLO = { posture:{ cls:'tank', lv:5, cap:[[5, 1], [7, 2], [9, 3], [10, 4]] } }, CLS_P = 0.3, POSTK = { n:2, t:3 }; /* Posture de défi : tous les n coups encaissés, l'attaquant frappe moins fort pendant t actions */
+const CAPQ = [[5, 1], [7, 2], [9, 3], [10, 4]], CLSOLO = { posture:{ cls:'tank', lv:5, cap:CAPQ }, premsec:{ cls:'heal', lv:5, cap:CAPQ }, cmarque:{ cls:'melee', lv:5, cap:CAPQ }, repli:{ cls:'dist', lv:5, cap:CAPQ }, concentr:{ cls:'mage', lv:5, cap:CAPQ }, venin:{ cls:'pois', lv:5, cap:CAPQ } }, CLS_P = 0.3, POSTK = { n:2, t:3 }, CLSK = { mk:2, ven:0.25, cd:2, rd:0.08 }; /* CLSK : cartes de classe solo — Marque : 1 coup sur mk ; Venin : +ven de poison par application ; Concentration : chance sans recharge = cd × valeur */ /* Posture de défi : tous les n coups encaissés, l'attaquant frappe moins fort pendant t actions */
 SK.posture = { n:'Posture de défi', k:'Passif', w:0, rar:0, c:'#f2b33d', cls:'tank', d:'Tous les 2 coups encaissés, l’adversaire hésite : il frappe moins fort pendant 3 actions. Classe Tank.' }; UPG.posture = [0.3, 0.35, 0.4]; ICO.posture = '🧱'; PASSK.posture = 'prob'; SQS.add('posture');
+/* 20/12 : les 5 autres cartes de classe SOLO (une par classe), mêmes règles que Posture de défi */
+const CLSD = [
+  ['premsec', 'Premiers secours', '🩹', 'heal', [0.12, 0.16, 0.2], 'Sous 50 % de vie, tu te soignes et tu te libères des états néfastes. Recharge : 6 actions. Classe Soigneur.'],
+  ['cmarque', 'Marque du chasseur', '📍', 'melee', [0.5, 0.6, 0.7], 'Un coup d’arme sur 2 marque la cible : elle subit plus de dégâts pendant 2 actions. Classe Mêlée.'],
+  ['repli', 'Tir de repli', '💨', 'dist', [0.5, 0.65, 0.8], 'Tu esquives plus souvent, et ton prochain coup fait plus de dégâts après une esquive. Classe Distance.'],
+  ['concentr', 'Concentration arcanique', '🧿', 'mage', [0.12, 0.16, 0.2], 'Tes sorts sont plus puissants, et parfois un sort lancé n’a pas de recharge. Classe Mage.'],
+  ['venin', 'Venin cumulé', '🐍', 'pois', [0.4, 0.5, 0.6], 'Tes coups d’arme peuvent empoisonner, et chaque empoisonnement renforce le suivant (4 au plus). Classe Empoisonneur.']
+];
+for (const [id, n, ico, cls, up, d] of CLSD) { SK[id] = { n, k:'Passif', w:0, rar:0, c:'#f2b33d', cls, d }; UPG[id] = up; ICO[id] = ico; PASSK[id] = 'prob'; SQS.add(id); }
 const clsCap = id => { const c = CLSOLO[id]; if (!c) return 4; const n = typeof xcxOf === 'function' ? xcxOf(c.cls).n : 1; let q = 0; for (const [l, m] of c.cap) if (n >= l) q = m; return q; };
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
 const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };

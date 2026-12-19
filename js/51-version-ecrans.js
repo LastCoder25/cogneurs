@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.708', b:'19/12 06:52' };
+const APP_VER = { v:'v1.709', b:'19/12 07:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -694,6 +694,11 @@ function combatHtml2(b){
   if (par || bat) L.push(['Parade', pc(par) + (bat ? ` (${pc(par + 0.12)} bâton en main)` : ''), [par ? `${pc(par)} Bouclier` : '', bat ? '+12 % Bâton en main' : ''].filter(Boolean).join(' ')]);
   if (has('pierre')) L.push(['Dégâts subis', `−${pc(1 - U('pierre'))}`, 'Peau de pierre']);
   if (has('vampire')) L.push(['Vol de vie', has('rage') ? `${pc(U('vampire'))} (${pc(U('vampire')*2)} en rage)` : pc(U('vampire')), 'Vampirisme' + (has('rage') ? ' + Frénésie' : '')]);
+  if (has('premsec')) L.push(['Premiers secours', `${pc(U('premsec'))} de vie sous 50 %`, 'Premiers secours · recharge 6 actions']);
+  if (has('cmarque')) L.push(['Marque', `+${pc(U('cmarque'))} de dégâts sur la cible`, 'Marque du chasseur · 1 coup sur 3']);
+  if (has('repli')) L.push(['Tir de repli', `dégâts ×${fr(1 + 2*U('repli'), 2)} après une esquive`, 'Tir de repli']);
+  if (has('concentr')) L.push(['Concentration', `+${pc(U('concentr'))} de puissance des sorts`, 'Concentration arcanique']);
+  if (has('venin')) L.push(['Venin cumulé', `${pc(U('venin'))} d’empoisonner par coup`, 'Venin cumulé · 4 au plus']);
   if (has('posture')) L.push(['Posture de défi', `adversaire −${pc(U('posture'))} de dégâts (3 actions)`, 'Posture de défi · tous les 2 coups reçus']);
   if (has('epines')) L.push(['Épines', `${pc(U('epines'))} des coups reçus renvoyés`, 'Épines']);
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
@@ -1192,7 +1197,7 @@ function rulesHtml(){
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
-      <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte pour tes cogneurs en duel normal (Tank : 🧱 Posture de défi) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
+      <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
