@@ -641,9 +641,10 @@ var XSTYR = {
    Note : les cartes de soutien Pluie de flèches / Tir du traqueur exigent une arme « thr » (xsOk) ; aucune arme de race (Bras-canon compris) n'est « thr » : ces deux cartes restent hors de portée des races. */
 var XSTYR_XD = true; /* 17/12 : validé par le responsable */
 var XSTYRX = {
-  squelette:[{ id:'lancier', n:'Lancier d’os', d:'Lance d’os et garde : frappe de loin.', w:['x_squelette_w01', 'x_squelette_c00'], st:{ agi:1.15, spd:1.2, hp:1.05, str:0.8, mag:0.8 }, pf:['felin', 'vif', 'premier', 's_spectre'], key:'s_spectre' }],
-  orc:[{ id:'tomahawk', n:'Lanceur de haches', d:'Tomahawk et garde : de loin, bien protégé.', w:['x_orc_w00', 'x_orc_c00'], st:{ spd:1.2, agi:1.15, hp:1.0, str:0.65 }, pf:['felin', 'vif', 'premier', 'o_rocher'], key:'o_rocher' }],
-  golem:[{ id:'pic', n:'Lance-pics', d:'Pic de terre et garde : frappe de loin.', w:['x_golem_w02', 'x_golem_c00'], st:{ spd:1.2, agi:1.15, hp:1.0, str:0.65 }, pf:['felin', 'vif', 'premier', 'g_magma'], key:'g_magma' }] };
+  squelette:[{ id:'lancier', n:'Archer d’os', d:'Arc d’os et garde : frappe de loin.', w:['s_arcos', 'x_squelette_c00'], st:{ agi:1.15, spd:1.2, hp:1.05, str:0.8, mag:0.8 }, pf:['felin', 'vif', 'premier', 's_spectre'], key:'s_spectre' }],
+  orc:[{ id:'tomahawk', n:'Lanceur de javelots', d:'Javelot et garde : de loin, bien protégé.', w:['o_javelot', 'x_orc_c00'], st:{ spd:1.1, agi:1.05, hp:1.05, str:0.95 }, pf:['felin', 'vif', 'premier', 'o_rocher'], key:'o_rocher' }],
+  elem:[{ id:'trait', n:'Archer astral', d:'Trait d’énergie et garde : frappe de loin.', w:['e_trait', 'x_elem_c00', 'e_prisme'], st:{ spd:1.2, agi:1.15, hp:1.0, mag:0.9 }, pf:['felin', 'vif', 'premier', 'e_braise'], key:'e_braise' }],
+  golem:[{ id:'pic', n:'Frondeur', d:'Fronde de roc et garde : frappe de loin.', w:['g_fronde', 'x_golem_c00'], st:{ spd:1.2, agi:1.15, hp:1.0, str:0.65 }, pf:['felin', 'vif', 'premier', 'g_magma'], key:'g_magma' }] };
 if (XSTYR_XD) for (const r in XSTYRX) XSTYR[r].dist = XSTYRX[r];
 /* CARTES DE CLASSE DE LA RACE (XCRF, lu par xcFit) : comptent pour la classe en plus des pf du style. Compagnons de race par rôle (Défense → Tank, Soutien → Soigneur), armes de jet de race → Distance, techniques de race → Mêlée/Mage, poisons de race → Empoisonneur. */
 (function(){ const pets = (r, role) => racePool(r).filter(id => SK[id] && !SK[id].dun && PETROLE[id] === role), reach = r => racePool(r).filter(id => SK[id] && !SK[id].dun && isWpn(id) && (SK[id].reach || SK[id].thr));
