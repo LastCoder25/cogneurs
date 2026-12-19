@@ -108,16 +108,21 @@ const RWP = [ // armes exclusives (mêmes propriétés que les armes communes)
   { id:'e_baton',  race:'elem', n:'Bâton arcanique',   w:30, c:'#b99cff', dmg:3, tempo:0.9, crit:0.1, ico:'🪄', d:'Canalise la magie : +10 % de critiques.' },
   { id:'e_sceptre',race:'elem', n:'Sceptre de cristal',w:6,  c:'#8fe0ff', dmg:5, tempo:1.1, stun:0.2, ico:'💎', d:'20 % de chance d’étourdir.' },
   { id:'e_lame', race:'elem', n:'Lame de lumière', w:8, c:'#fff0a0', dmg:4, tempo:0.8, crit:0.15, ico:'🗡️', d:'Une lame d’énergie, vive : +15 % de critiques.' },
+  { id:'r_aiguille', race:'robot', n:'Lanceur d’aiguilles', w:8, c:'#7fe3ff', dmg:5, tempo:0.9, thr:true, ico:'📡', d:'Tire de loin : pas de riposte possible.' },
+  { id:'s_arcos', race:'squelette', n:'Arc d’os', w:8, c:'#e8e0c8', dmg:5, tempo:0.9, thr:true, ico:'🏹', d:'Tire de loin : pas de riposte possible.' },
+  { id:'o_javelot', race:'orc', n:'Javelot', w:8, c:'#c58a4a', dmg:6, tempo:1, thr:true, ico:'🎯', d:'Se lance à distance : pas de riposte possible.' },
+  { id:'g_fronde', race:'golem', n:'Fronde de roc', w:8, c:'#9a9a96', dmg:6, tempo:1.05, thr:true, ico:'🪨', d:'Lance des pierres : pas de riposte possible.' },
+  { id:'e_trait', race:'elem', n:'Trait d’énergie', w:8, c:'#d9b8ff', dmg:4, tempo:0.85, thr:true, ico:'✨', d:'Un trait lancé de loin : pas de riposte possible.' },
   { id:'g_bloc',   race:'golem', n:'Bloc de pierre',  w:30, c:'#9a9a96', dmg:9, tempo:1.3, stun:0.15, ico:'🪨', d:'15 % de chance d’étourdir.' },
   { id:'g_pioche', race:'golem', n:'Pioche',          w:30, c:'#cfd8e0', dmg:6, tempo:1, ico:'⛏️', d:'Solide et régulière.' },
   { id:'g_tronc',  race:'golem', n:'Tronc d’arbre',   w:8,  c:'#8b5a2b', dmg:8, tempo:1.2, ico:'🌳', d:'Un arbre arraché : de gros coups.' },
   { id:'g_cristal',race:'golem', n:'Lame de cristal', w:3,  c:'#8fe0ff', dmg:5, tempo:0.9, crit:0.2, ico:'💎', d:'Tranchante : +20 % de critiques.' },
   { id:'g_maillet', race:'golem', n:'Maillet de roc', w:8, c:'#9a9a96', dmg:9, tempo:1.3, stun:0.2, ico:'🔨', d:'Lent et lourd : 20 % de chance d’étourdir.' },
 ];
-for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; if (r.inn) SK[r.id].inn = true; for (const q of ['crit','parry','stun','reach','pierce']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
+for (const r of RWP) { SK[r.id] = { n:r.n, k:'Arme', w:r.w, c:r.c, dmg:r.dmg, tempo:r.tempo, race:r.race, d:r.d }; if (r.inn) SK[r.id].inn = true; for (const q of ['crit','parry','stun','reach','pierce','thr']) if (r[q]) SK[r.id][q] = r[q]; ICO[r.id] = r.ico; }
 for (const r of RWP.filter(x => !x.inn)) [['lourd', 'forme lourde', 1.9, 1, 0, 2, '🔨'], ['vif', 'forme vive', 1.2, 0.9, 0.06, 1, '⚡']].forEach(([k, nm, dm, tp, cr, rar]) => { // chaque arme de race a deux évolutions (une lourde, une vive)
-  const id = `${r.id}_${k}`, o = { id, evo:r.id, n:`${r.n}, ${nm}`, rar, dmg:+(r.dmg*dm).toFixed(1), tempo:+(r.tempo*tp).toFixed(2), crit:(r.crit || 0) + cr || undefined, parry:r.parry, stun:k === 'lourd' ? Math.min(0.4, (r.stun || 0) + 0.08) : r.stun, pierce:r.pierce, reach:r.reach, two:SK[r.id].two, ico:r.ico };
-  WEVO.push(o); SK[id] = { n:o.n, k:'Arme', w:0, rar, evo:r.id, race:r.race, c:'#e8d27a', dmg:o.dmg, tempo:o.tempo, crit:o.crit, parry:o.parry, stun:o.stun, pierce:o.pierce, reach:o.reach, two:o.two, d:`Évolution de ${r.n} (${k === 'lourd' ? 'bien plus de dégâts, 8 % d’étourdir en plus' : 'plus rapide, un peu plus de dégâts et de critiques'}).` }; ICO[id] = r.ico; });
+  const id = `${r.id}_${k}`, o = { id, evo:r.id, n:`${r.n}, ${nm}`, rar, dmg:+(r.dmg*dm).toFixed(1), tempo:+(r.tempo*tp).toFixed(2), crit:(r.crit || 0) + cr || undefined, parry:r.parry, stun:k === 'lourd' ? Math.min(0.4, (r.stun || 0) + 0.08) : r.stun, pierce:r.pierce, reach:r.reach, thr:r.thr, two:SK[r.id].two, ico:r.ico };
+  WEVO.push(o); SK[id] = { n:o.n, k:'Arme', w:0, rar, evo:r.id, race:r.race, c:'#e8d27a', dmg:o.dmg, tempo:o.tempo, crit:o.crit, parry:o.parry, stun:o.stun, pierce:o.pierce, reach:o.reach, thr:o.thr, two:o.two, d:`Évolution de ${r.n} (${k === 'lourd' ? 'bien plus de dégâts, 8 % d’étourdir en plus' : 'plus rapide, un peu plus de dégâts et de critiques'}).` }; ICO[id] = r.ico; });
 const RPETS = [ // compagnons de race : mêmes rôles (Attaque, Défense, Soutien) que les animaux
   { id:'r_drone',    race:'robot', n:'Drone d’attaque', role:'A', w:18, c:'#7fe3ff', pet:{ hp:12, dmg:4, agi:6, spd:7 }, k:0.68, ico:'🛸', d:'Un petit drone armé qui tire sur l’adversaire.' },
   { id:'r_drone2',   race:'robot', n:'Drone lourd',     role:'A', w:3,  c:'#ff7a4a', pet:{ hp:24, dmg:7, agi:3, spd:5 }, k:0.84, ico:'🚁', d:'Un drone de combat à double canon.' },
