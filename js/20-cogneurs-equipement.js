@@ -101,7 +101,7 @@ const GEQB = [[1, 4, 60], [10, 4.5, 62], [20, 4.9, 65], [30, 5.7, 69], [40, 6.3,
 const gearBaseAt = (L, k) => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQB.length - 1 && GEQB[i][0] < L) i++; const a = GEQB[i - 1], c = GEQB[i], j = k === 'hp' ? 2 : 1; return a[j] + (c[j] - a[j])*(L - a[0])/(c[0] - a[0]); };
 const GSW = 26; // poids du tirage « Set » avant le niveau d'objet 18 (petites panoplies : peu d'autres raretés à ce niveau)
 const GSB = 18; // niveau d'objet à partir duquel les grosses panoplies remplacent les petites (la 1re grosse a le niveau requis 20, à 2 près)
-const GSETS = {}, GSM = 2.2, GSMS = { bru:1.7, rem:0.4, omb:0.9, arc:0.9 }; // GSM : les petits sets (niv. 5-17) pèsent un peu plus que leur formule brute, les valeurs entières y sont minuscules
+const GSETS = {}, GSM = 1.4, GSMS = { bru:1.2, rem:0.4, omb:0.8, arc:0.5 }; // GSM : les petits sets (niv. 5-17) pèsent un peu plus que leur formule brute, les valeurs entières y sont minuscules
 [[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc'], ['fur', 'du Furtif', 'omb']]],
  [40, [['ber', 'du Berserker', 'bru'], ['bas', 'du Bastion', 'rem'], ['ora', 'de l’Oracle', 'arc'], ['rod', 'du Rôdeur', 'omb']]],
  [60, [['bou', 'du Bourreau', 'bru'], ['omb', 'de l’Ombre', 'omb'], ['sor', 'du Sorcier', 'arc'], ['sen', 'de la Sentinelle', 'rem']]],
@@ -115,7 +115,7 @@ const GSETS = {}, GSM = 2.2, GSMS = { bru:1.7, rem:0.4, omb:0.9, arc:0.9 }; // G
 const GSMALL = [['sol', 'du Soldat', 'bru', ['head', 'legs', 'feet', 'arms']], ['pil', 'du Pillard', 'bru', ['head', 'chest', 'arms', 'ring']], ['vei', 'du Veilleur', 'rem', ['head', 'chest', 'legs', 'neck']], ['mil', 'du Milicien', 'rem', ['chest', 'feet', 'arms', 'neck']],
   ['pis', 'du Pisteur', 'omb', ['head', 'feet', 'neck', 'ring']], ['mar', 'du Maraudeur', 'omb', ['chest', 'feet', 'neck', 'ring']], ['app', 'de l’Apprenti', 'arc', ['legs', 'arms', 'neck', 'ring']], ['mys', 'du Mystique', 'arc', ['chest', 'legs', 'feet', 'ring']]];
 GSMALL.forEach(([k, n, y, t]) => { const ST = ['hp', 'str', 'agi', 'spd', 'mag'], B = GSTY[y].b, mix = (a, c, x) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(c)])].map(q => [q, (a[q] || 0)*(1 - x) + (c[q] || 0)*x])), M = GSMS[y], sc = o => Object.fromEntries(Object.entries(o).map(([q, v]) => [q, ST.includes(q) ? Math.max(1, Math.round(v*0.65*1.25*GSM*M*gearBaseAt(12, q))) : Math.round(v*M*100)/100]));
-  GSETS[k] = { n, f:GSTY[y].f, lv:5, sty:y, max:4, types:t, b:[sc(B[0]), sc(mix(B[0], B[1], 0.5)), sc(B[1])] }; });
+  GSETS[k] = { n, f:GSTY[y].f, lv:5, sty:y, max:4, types:t, b:[sc(B[0]), sc(mix(B[0], B[1], 0.5)), sc(B[1])] }; if (y === 'omb') { GSETS[k].b.forEach(o => { delete o.spd; }); } }); // Agilité : pas de Vitesse dans les petits sets (trop forte avec des valeurs entières minuscules)
 // Bonus d'effets de panoplie lus par le moteur (0 si aucun) : bst() pour w, wc, wt, s, sd, p ; esquive et parade directement
 const gfx = (f, k) => { if (!f || !f.gear) return 0; let v = 0; for (const g of gearSets(f)) v += GSETS[g.k].b[g.tier - 1][k] || 0; return v*(1 + gMulS(f)); };
 // panoplies qui peuvent tomber à un niveau donné : niveau requis atteint (à 2 près) et pas plus de 35 niveaux en dessous
