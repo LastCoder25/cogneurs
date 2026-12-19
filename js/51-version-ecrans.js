@@ -593,6 +593,7 @@ addEventListener('resize', () => { clearTimeout(fitRem.t); fitRem.t = setTimeout
 function liveTitle(){ const n = st.roster.reduce((a, b) => a + (b.fights || 0), 0); document.title = n ? `⚔ ${n} · Les Cogneurs` : 'Les Cogneurs'; }
 
 let foesOpen = false;
+let SIDEK = '';
 function renderSide(){
   let h; if (tab !== 'combat' || special) foesOpen = false;
   const noFighter = !st.roster.length;
@@ -603,7 +604,8 @@ function renderSide(){
   else if (tab === 'journal') h = LOG.length ? `<ol class="log">${LOG.map(([t,c]) => `<li class="${c}">${t}</li>`).join('')}</ol>` : '<p class="dim">Le récit du prochain combat s’affichera ici, coup par coup.</p>';
   else if (tab === 'pantheon') h = pantheonHtml();
   else h = rulesHtml();
-  bodyEl.innerHTML = h; document.body.classList.toggle('foes', foesOpen && !!bodyEl.querySelector('.foesheet')); bodyEl.scrollTop = tab === 'journal' && !special ? bodyEl.scrollHeight : 0; coachMarks();
+  const sKey = tab + '|' + (me() ? me().name : '') + '|' + (special || '') + '|' + (foesOpen ? 1 : 0) + '|' + (typeof fTab !== 'undefined' ? fTab : ''), sY = bodyEl.scrollTop, sKeep = sKey === SIDEK && tab !== 'journal'; SIDEK = sKey; /* 19/12 : un redessin DE LA MÊME PAGE (fin d'un calcul de puissance ou d'adversaires en tâche de fond) ne ramène plus en haut : le défilement est conservé */
+  bodyEl.innerHTML = h; document.body.classList.toggle('foes', foesOpen && !!bodyEl.querySelector('.foesheet')); bodyEl.scrollTop = tab === 'journal' && !special ? bodyEl.scrollHeight : sKeep ? sY : 0; coachMarks();
   bindSide(); paint(bodyEl); renderHeroPills();
 }
 

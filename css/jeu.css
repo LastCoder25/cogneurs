@@ -2539,3 +2539,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 
 /* v1.713 : feuille d'arme/compétence : chaque ligne = libellé + valeur sur une ligne, détail du calcul dessous en pleine largeur (plus de texte coupé mot à mot) */
 .kcalc{display:block}.kcalc .kcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:baseline;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.kcalc .kcr:last-child{border-bottom:0}.kcalc .kcr .snote{grid-column:1/-1;font-size:12.5px;overflow-wrap:anywhere}
+/* v1.714 : fiche de source d'une arme : le nom ne se coupe plus au milieu d'un mot, bloc de dégâts compact, niveaux au-delà du bloc 3 sur une seule ligne */
+.wsx .wsm b{overflow-wrap:break-word;word-break:normal;hyphens:manual}.wsx .wsd{flex:none;text-align:right}.wsx .wsd .small{display:block;white-space:nowrap}.bkx{gap:3px 4px}.bkx .bkl{margin-right:2px;white-space:nowrap}.bkx u{width:11px;height:11px;margin:0 3px 0 2px}
