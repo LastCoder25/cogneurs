@@ -40,6 +40,11 @@ const IMBP = { feu:[0.4, 0.5, 0.6], givre:[0.3, 0.38, 0.46], eclair:[0.3, 0.38, 
 // ---------- Réactions élémentaires : un élément appliqué sur un état déjà présent le consomme pour un effet ----------
 // Givre ▸ brûlure : Choc thermique · Feu ▸ poison : Explosion de gaz · Foudre ▸ gel : Conduction · Poison ▸ étourdissement : Intoxication
 const RXK = { shock:1.5, gas:1.3, cond:1.6, tox:2, toxT:0 }, RXPREF = 0.75; // coefficients (mesurés au banc) ; RXPREF : chance de lancer en priorité le sort qui réagit à l'état de la cible
+// 19/12 : ÉLÉMENTS PLUS MARQUANTS — affinités de race (multiplient dégâts et chances de contrôle des sorts de l'élément) et aides des nouveaux sorts d'élément
+const ELAF = { elem:{ feu:1.2, givre:1.2, eclair:1.25, poison:1.15 }, robot:{ feu:0.85, givre:0.85, eclair:1, poison:0.85 }, orc:{ feu:1, givre:0.8, eclair:0.85, poison:0.9 }, golem:{ feu:1.1, givre:0.85, eclair:0.8, poison:0.9 }, squelette:{ feu:0.8, givre:1.1, eclair:0.9, poison:1.2 } };
+const elAff = (f, id) => { const t = ELAF[(f && ((f.look && f.look.race) || f.race)) || 'humain']; if (!t) return 1; const S = [...elsOfId(id)]; return S.length ? S.reduce((s, e) => s + (t[e] || 1), 0)/S.length : 1; };
+const elMul = (F0, d) => F0.if && ({ burn:d.burn > 0, tox:d.tox > 0, frz:!!d.frozen, stun:!!d.stun })[F0.if] ? 1 + (F0.ifm || 0.5) : 1; // bonus si la cible porte déjà l'état
+const elDet = (F0, d) => { let v = 0; if (F0.det === 'tox' && d.tox > 0) { v = d.tox*d.toxD*(F0.detm || 1.5); d.tox = 0; d.toxD = 0; d.pois = false; } else if (F0.det === 'burn' && d.burn > 0) { v = d.burn*d.burnD*(F0.detm || 1.5); d.burn = 0; d.burnD = 0; } return Math.round(v); }; // détonation : l'état s'éteint, ses dégâts restants tombent d'un coup
 const RXN = { shock:'Choc thermique', gas:'Explosion de gaz', cond:'Conduction', tox:'Intoxication' };
 const RXI = { shock:'🌡️', gas:'💥', cond:'⚡', tox:'☣️', x_pluie:'🏹', x_nova:'🌠', x_traque:'🎯', x_neant:'💫' };
 const RXD = { shock:'givre ▸ brûlure : la brûlure s’éteint et ses dégâts restants tombent d’un coup (×1,5)', gas:'feu ▸ poison : le poison s’éteint et ses dégâts restants explosent (×1,3)', cond:'foudre ▸ gel : gros dégâts en plus (+160 % du coup), le gel est consommé et ne s’allonge pas', tox:'poison ▸ cible immobile (étourdie, empêtrée, figée) : le poison est doublé' };
@@ -53,7 +58,7 @@ const ELC = {};
 function elsOfId(id){
   if (ELC[id]) return ELC[id];
   const r = typeof FUSD !== 'undefined' && FUSD[id], S = new Set();
-  if (r) { for (const k of [r.a, r.b, r.evo]) if (k === 'feu' || k === 'givre' || k === 'eclair' || k === 'poison') S.add(k);
+  if (r) { if (r.el) S.add(r.el); for (const k of [r.a, r.b, r.evo]) if (k === 'feu' || k === 'givre' || k === 'eclair' || k === 'poison') S.add(k);
     if (r.bn) S.add('feu'); if (r.tx) S.add('poison'); if (r.fz || r.fzp) S.add('givre'); if (r.sn && (r.ev === 'bolt' || r.fx === 'bolt')) S.add('eclair'); }
   else if (ELB[id]) S.add(ELB[id]);
   return ELC[id] = S;

@@ -747,8 +747,9 @@ async function play(e){
         await Promise.all([tween(p, { x:gx }, 520*kk, 'out'), tween(p, { r:Ls.dir*(2.1 + i*0.6) }, 520*kk), tween(p, { y:gy - 26*kk }, 230*kk, 'out').then(() => tween(p, { y:gy }, 230*kk, 'in'))]);
         sfx('hit'); burst(p.x, Ls.y, 6, 'dust', 3, 4, { max:420, g:0.1 }); await tween(p, { y:gy - 12 }, 90*kk, 'out'); await tween(p, { y:gy, r:Ls.dir*(1.55 + i*0.3) }, 110*kk, 'in'); });
       await wait(kfast ? 80 : 260);
+      const KOB = 70*(Ls.k || 1); /* 19/12 : il recule en s'affaissant, pour tomber SANS empiéter sur le vainqueur */
       Ls.arm = 1.3; Ls.armB = 1.2;
-      await anim((kfast ? 300 : 520), u => { Ls.down = -1.58*EASE.in(u); Ls.lean = 0.62*(1 - EASE.in(u)); Ls.sq = 0.2*(1 - u); Ls.x = x1 + Ls.dir*(10 + 46*EASE.io(u)); Ls.jump = 0; });
+      await anim((kfast ? 300 : 520), u => { Ls.down = -1.58*EASE.in(u); Ls.lean = 0.62*(1 - EASE.in(u)); Ls.sq = 0.2*(1 - u); Ls.x = x1 - Ls.dir*(KOB*EASE.io(u)); Ls.jump = 0; });
       Ls.down = -1.58; Ls.lean = 0; Ls.sq = 0; sfx('hit');
       burst(Ls.x + Ls.dir*40, Ls.y, 30, 'dust', 5, 10, { ang:-Math.PI/2, spread:3, max:800, g:0.1 }); ring(Ls.x + Ls.dir*30, GY + 4, 120, '#ffe2b0', 6, 420); shake(0.65);
       await tween(Ls, { down:-1.42, jump:10 }, 110*(kfast ? 0.6 : 1)); await tween(Ls, { down:-1.58, jump:0 }, 150*(kfast ? 0.6 : 1), 'in');

@@ -484,6 +484,29 @@ for (const race of Object.keys(REVOW)) for (let i = 0; i < 3; i++) {
   EVOB.push(bid);
 }
 { const NM = new Set(Object.keys(SK).filter(k => !SK[k].dun).map(k => SK[k].n)); for (const id of DUNIDS) { const v = SK[id]; if (v && NM.has(v.n)) v.n += ' des profondeurs'; } } // 16/12 : une carte de donjon ne porte jamais le nom d'une carte ordinaire (récompenses exclusives)
+// 19/12 : SORTS D'ÉLÉMENT (13 cartes ; états et contrôle plutôt que dégâts bruts) — mêmes mécanismes que les fusions (FUSD) + drapeaux if/ifm (bonus si la cible porte l'état), det/detm (détonation), wt (affaiblit la cible : [multiplicateur, actions])
+const ELS = [
+  { id:'sp_lance',   n:'Lance ardente',      ev:'fire',  fx:'fire', c:8,  k:1.5, bn:1, bm:1.5, if:'burn', ifm:0.6, rar:1, w:14, col:'#ff7a2f', ico:'🔥', d:'Une lance de feu : brûlure renforcée, et +60 % de dégâts si l’adversaire brûle déjà.' },
+  { id:'sp_rideau',  n:'Rideau de flammes',  ev:'fire',  fx:'fire', c:7,  k:1.3, bn:1, bm:2,   wt:[0.7, 3], wn:'Aveuglé', rar:2, w:8, col:'#ff9a3c', ico:'🧱', d:'Un mur de flammes : brûlure double, et l’adversaire frappe 30 % moins fort pendant 3 actions.' },
+  { id:'sp_deflag',  n:'Déflagration',       ev:'bomb',  fx:'fire', c:6,  k:1.1, bn:1, bm:1.5, det:'burn', detm:2.2, dn:'Déflagration', pets:[4, 8], rar:3, w:3, col:'#ff5a1f', ico:'💥', d:'Fait exploser la brûlure en cours : ses dégâts restants tombent d’un coup (×2,2), puis rallume l’adversaire.' },
+  { id:'sp_pointe',  n:'Pointe de glace',    ev:'ice',   fx:'ice',  c:6,  k:1.3, fzp:0.3, wt:[0.8, 3], wn:'Engourdi', rar:0, w:32, col:'#7fd3ff', ico:'🧊', d:'Un javelot de glace : 30 % de gel, et l’adversaire frappe 20 % moins fort pendant 3 actions.' },
+  { id:'sp_linceul', n:'Linceul de givre',   ev:'ice',   fx:'ice',  c:6,  k:1.1, fzp:0.45, wt:[0.65, 4], wn:'Transi', rar:2, w:8, col:'#a8e8ff', ico:'🥶', d:'Un froid qui paralyse : 45 % de gel, et l’adversaire frappe 35 % moins fort pendant 4 actions.' },
+  { id:'sp_eclatpol',n:'Éclat polaire',      ev:'bomb',  fx:'ice',  c:7,  k:1.3, fzp:0.35, if:'frz', ifm:1.2, rar:3, w:3, col:'#d8f4ff', ico:'💎', d:'Des éclats de glace : 35 % de gel, et plus de deux fois plus de dégâts sur un adversaire déjà gelé.' },
+  { id:'sp_cage',    n:'Cage de glace',      ev:'ice',   fx:'ice',  c:7,  k:1,   hd:2, vl:0.35, once:1, el:'givre', rar:4, w:1.2, col:'#bfeaff', ico:'🏔️', d:'Une cage de glace : l’adversaire perd 2 tours et subit +35 % de dégâts. Une fois par combat.' },
+  { id:'sp_arc',     n:'Arc électrique',     ev:'bolt',  fx:'bolt', c:7,  k:1.4, sn:0.28, rar:0, w:30, col:'#ffe66b', ico:'⚡', d:'Un arc de foudre : 28 % de chances d’assommer.' },
+  { id:'sp_chaine',  n:'Chaîne d’éclairs',   ev:'bolt',  fx:'bolt', c:8,  k:1.5, sn:0.38, pets:[4, 8], if:'stun', ifm:0.5, rar:2, w:8, col:'#fff08a', ico:'⛓️', d:'La foudre saute aux animaux adverses : 38 % d’assommer, +50 % de dégâts sur un adversaire déjà assommé.' },
+  { id:'sp_orage',   n:'Orage',              ev:'bolt',  fx:'bolt', c:7,  k:1.3, sn:0.45, vl:0.3, rar:3, w:3, col:'#c8b8ff', ico:'🌩️', d:'Un orage qui s’abat : 45 % d’assommer, et l’adversaire subit +30 % de dégâts (3 actions).' },
+  { id:'sp_dard',    n:'Dard venimeux',      ev:'bomb',  fx:'tox',  c:5,  k:1.1, tx:1, tm:1.5, wt:[0.8, 3], wn:'Nauséeux', rar:0, w:28, col:'#9be15d', ico:'🦂', d:'Un dard : poison renforcé, et l’adversaire frappe 20 % moins fort pendant 3 actions.' },
+  { id:'sp_toxine',  n:'Toxine mortelle',    ev:'bomb',  fx:'tox',  c:5,  k:1,   tx:1, tm:2, if:'tox', ifm:0.8, rar:2, w:8, col:'#7fc23a', ico:'🧪', d:'Un poison double, et +80 % de dégâts si l’adversaire est déjà empoisonné.' },
+  { id:'sp_putref',  n:'Putréfaction',       ev:'bomb',  fx:'tox',  c:4,  k:0.9, tx:1, tm:1.5, det:'tox', detm:2.5, dn:'Putréfaction', rar:3, w:3, col:'#6f9a2a', ico:'☣️', d:'Fait éclater le poison en cours : ses dégâts restants tombent d’un coup (×2,5), puis réempoisonne.' },
+];
+const ELSB = { sp_arc:3.4, sp_dard:3, sp_chaine:3.4, sp_orage:3, sp_linceul:3.4, sp_toxine:2.6, sp_putref:5.5, sp_eclatpol:4.5, sp_rideau:3.2 }; for (const r of ELS) { const m = ELSB[r.id] || 2.2; r.c = Math.round(r.c*m); r.k = +(r.k*m).toFixed(2); } // mesuré (bench/posture.js, niv. 30) : à ×1 les sorts d'élément perdaient 0 à 6 pts ; ×2,2 → +6 à +15 (Pointe), +12 (Lance) en rareté haute
+for (const r of ELS) { if (r.once) ONCE.push(r.id); SK[r.id] = { n:r.n, k:'Sort', w:r.w, rar:r.rar, c:r.col, d:r.d }; FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); IDS.push(r.id); }
+for (let m = 0; m < 2; m++) for (let t = 0; t < 5; t++) TIERWS[m][t] = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (m || !MSK.has(k))).reduce((a, k) => a + SK[k].w, 0); // le catalogue des tirages inclut les sorts d'élément
+RACES.elem.ok = [...(RACES.elem.ok || []), ...ELS.map(r => r.id)]; // l'Esprit manie tous les éléments
+// affinités élémentaires affichées dans la fiche de race (effet : ELAF, js/11)
+{ const T = { elem:['🌀 Éléments +20 % (foudre +25 %)', null], robot:[null, '🔌 Feu, givre et poison −15 %'], orc:[null, '🪓 Givre −20 %, foudre −15 %, poison −10 %'], golem:['🌋 Feu +10 %', '🗿 Foudre −20 %, givre −15 %, poison −10 %'], squelette:['☠️ Poison +20 %, givre +10 %', '🔥 Feu −20 %'] };
+  for (const k in T) { const R = RACES[k]; if (!R) continue; if (T[k][0] && R.good) R.good.push(T[k][0]); if (T[k][1] && R.bad) R.bad.push(T[k][1]); } }
 const RSKL = Object.keys(SK).filter(k => SK[k].race);
 const topSk = b => b.sk.find(x => SK[x] && !SK[x].inn) || b.sk[0]; // première compétence « choisie » (l’Orbe d’énergie est innée)
 const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Set([...RCOMMON, ...(RACES[k].ok || [])]);
