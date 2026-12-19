@@ -341,6 +341,7 @@ function lvText0(id, L){
     case 'acro': return `+${pc(u)} d’esquive`;
     case 'hargne': return `dégâts ×${fr(u, 2)}`;
     case 'epines': return `${pc(u)} des dégâts renvoyés`;
+    case 'posture': return `−${pc(u)} de dégâts de l’adversaire (3 actions, tous les 2 coups reçus)`;
     case 'r_blind': return `${u} plaques (50 % d’un coup chacune)`;
     case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;
     case 's_rancune': return `+${pc(u)} de dégâts à 0 % de vie (selon les PV perdus)`;

@@ -274,6 +274,10 @@ for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, d:r.d }; if (r.alias) SK[r.id].alias = r.alias; UPG[r.id] = r.alias ? UPG[r.alias] : r.up; ICO[r.id] = r.ico; }
 for (const r of RPAS) if (!r.alias) SQS.add(r.id); /* 18/12 : les passifs exclusifs de race ont une rareté PAR EXEMPLAIRE (b.sq), comme les sorts : offre tirée selon le niveau, cartes « amélioration de rareté » */
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;
+/* 20/12 : CARTES DE CLASSE SOLO (prototype Tank) : débloquées par le NIVEAU DE CLASSE du compte (expéditions / Traversée), proposées ensuite dans les montées de niveau des cogneurs de l'écurie (jamais aux adversaires), hors du tirage général (pas dans IDS). Rareté PAR EXEMPLAIRE (b.sq) : le niveau de classe plafonne la rareté proposable (CLSOLO.cap : [niveau de classe, rareté max]), la courbe du niveau du cogneur reste en plus. CLS_P = chance qu'une offre en contienne une. */
+const CLSOLO = { posture:{ cls:'tank', lv:5, cap:[[5, 1], [7, 2], [9, 3], [10, 4]] } }, CLS_P = 0.3, POSTK = { n:2, t:3 }; /* Posture de défi : tous les n coups encaissés, l'attaquant frappe moins fort pendant t actions */
+SK.posture = { n:'Posture de défi', k:'Passif', w:0, rar:0, c:'#9bd36a', cls:'tank', d:'Tous les 2 coups encaissés, l’adversaire hésite : il frappe moins fort pendant 3 actions. Classe Tank.' }; UPG.posture = [0.3, 0.35, 0.4]; ICO.posture = '🧱'; PASSK.posture = 'prob'; SQS.add('posture');
+const clsCap = id => { const c = CLSOLO[id]; if (!c) return 4; const n = typeof xcxOf === 'function' ? xcxOf(c.cls).n : 1; let q = 0; for (const [l, m] of c.cap) if (n >= l) q = m; return q; };
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
 const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };
 const DUNX = [
@@ -484,7 +488,7 @@ const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : xcMagic(f) ? e.mag*XCMB[String(f
 const atw = a => atwOf(a.f, a.s);
 const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
 let DUNOK = false; // vrai seulement pendant un tirage de donjon
-const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.dun) return DUNOK; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
+const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.cls) return true; if (v.dun) return DUNOK; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
 const RPC = {};
 function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn))); }
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }

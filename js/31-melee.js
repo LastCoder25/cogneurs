@@ -191,6 +191,7 @@ function simulateMelee(TA, TB){
     if (has(d,'g_strate') && dmg > 0) d.gs = Math.min(5, (d.gs || 0) + 1);
     if (has(d,'o_frenesie') && dmg > 0) d.oc = Math.min(5, (d.oc || 0) + 1);
     if (has(a,'o_fracas') && !o.ult && dmg > 0 && d.hp > 0 && rnd() < U(a,'o_fracas')) { d.wk2 = 0.5; d.wk2n = 4; announce(a,'Fracasseur'); }
+    if (has(d,'posture') && !o.ult && dmg > 0 && a.hp > 0 && (d.pq = (d.pq || 0) + 1) % POSTK.n === 0) { const nw = 1 - Math.min(0.6, U(d,'posture')); a.wk2 = a.wk2n > 0 ? Math.min(a.wk2, nw) : nw; a.wk2n = Math.max(a.wk2n || 0, POSTK.t); announce(d,'Posture de défi'); }
     if (has(d,'epines') && !o.ult && !(W && W.thr) && dmg > 0 && a.hp > 0) { hurt(a, dmg*DV*U(d,'epines')); r.th = true; announce(d,'Épines'); }
     if (!o.ult) { addCh(a, crit ? UCH.crit : UCH.hit); d.ucl = 0; addCh(d, UCH.taken); }
     if (has(a,'pyro') && d.hp > 0 && rnd() < U(a,'pyro')) { burn(a,d,(qe(a.f,'pyro') || {}).bm || 1); r.burn = true; }

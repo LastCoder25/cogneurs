@@ -597,6 +597,9 @@ function levelChoices0(b, n = 2, dep = 0){
       const i = id ? out.findIndex(o => isSt(o)) : -1; if (i >= 0) { seen.add(offFx(id)); out[i] = { t:'sk', id, rep }; }
     }
   }
+  if (st.roster.includes(b)) { /* 20/12 : cartes de CLASSE débloquées par le niveau de classe du compte (CLSOLO, js/12) : au plus une par offre, à la place d'une carte banale, rareté plafonnée par le niveau de classe */
+    const cl = Object.keys(CLSOLO).filter(id => !b.sk.includes(id) && !seen.has(id) && xcxOf(CLSOLO[id].cls).n >= CLSOLO[id].lv);
+    if (cl.length && rnd() < CLS_P && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
   if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(mn);
@@ -606,7 +609,7 @@ function levelChoices0(b, n = 2, dep = 0){
   { /* rareté par exemplaire des sorts (toutes les races : les sorts et techniques communs à plusieurs races ont la même courbe) et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
     for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = wRoll(rarOf(o.id)); /* jamais sous la rareté de la carte (Frappe de l’ombre = épique, pas commune) */
     /* candidats : sort actif (rareté libre) ; évolution maxée (jusqu'à la rareté du sort d'origine) ; sort d'ORIGINE d'une évolution (mémorisé : il monte pour permettre ensuite une évolution plus rare) */
-    const cand = []; for (const k of b.sk) { if (SQS.has(k) && sqOf(b, k) < 4) cand.push({ id:k, cur:sqOf(b, k), cap:4 }); else if (sEv(k)) { if (blkFull(b, k) && sqOf(b, k) < srcQ(b, k)) cand.push({ id:k, cur:sqOf(b, k), cap:srcQ(b, k) }); if (srcQ(b, k) < 4) cand.push({ id:SK[k].evo, ev:k, dorm:true, cur:srcQ(b, k), cap:4 }); } }
+    const cand = []; for (const k of b.sk) { if (SQS.has(k) && sqOf(b, k) < clsCap(k)) cand.push({ id:k, cur:sqOf(b, k), cap:clsCap(k) }); else if (sEv(k)) { if (blkFull(b, k) && sqOf(b, k) < srcQ(b, k)) cand.push({ id:k, cur:sqOf(b, k), cap:srcQ(b, k) }); if (srcQ(b, k) < 4) cand.push({ id:SK[k].evo, ev:k, dorm:true, cur:srcQ(b, k), cap:4 }); } }
     if (cand.length && rnd() < 0.14) { const c = pick(cand), q = wRoll(c.cur + 1, c.cap), i = out.findIndex(o => isSt(o)); if (q > c.cur && q <= c.cap && upOk(q) && i >= 0) out[i] = c.dorm ? { t:'sq', id:c.id, ev:c.ev, dorm:true, q, from:c.cur } : { t:'sq', id:c.id, q, from:c.cur }; } }
   if (rnd() < 0.12) { /* passif possédé : le même passif dans une rareté supérieure le remplace (niveau, maîtrises et évolution gardés) */
     const own = b.sk.filter(k => SK[k] && SK[k].k === 'Passif' && !SK[k].dun), ps = pick(own.length ? own : [null]);
