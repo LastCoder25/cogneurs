@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.761', b:'19/12 22:56' };
+const APP_VER = { v:'v1.762', b:'19/12 23:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -362,7 +362,7 @@ let cfeedP = null;
 function feedRow(A, C, ic, lab, res, fx, miss, kind, fxc){ const col = ['#ffd27a', '#7fd8ff', '#c8a2ff', '#9fe39a', '#ff9fb1'][Math.max(0, C.filter(x => x.side === 0).indexOf(A)) % 5], own = (() => { try { return isOwn(A); } catch (_) { return false; } })();
   const li = document.createElement('div'); li.className = 'cf' + (miss ? ' miss' : '');
   li.innerHTML = `<div class="cft"><b style="color:${col};border-color:${col}">${own ? '★ ' : ''}${esc(A.f.name)}</b>${kind ? `<i class="cfk k${kind[0]}">${kind[1]}</i>` : ''}<span>${ic} ${esc(lab)}</span>${res ? `<em>${res}</em>` : ''}</div>${fx ? `<div class="cfx${fxc ? ' ' + fxc : ''}">${fx}</div>` : ''}`;
-  cfeed.appendChild(li); while (cfeed.children.length > 10) cfeed.firstChild.remove(); return li; }
+  cfeed.insertBefore(li, cfeed.firstChild); while (cfeed.children.length > 10) cfeed.lastChild.remove(); cfeed.scrollTop = 0; return li; } /* 19/12 : la plus RÉCENTE en haut, les anciennes défilent vers le bas */
 const feedFx = (id, nT, names) => { try { let d = xsDesc(id, nT).replace(/\s*Recharge[^.]*\./, '').replace(/^(Ton allié le plus \w+|L’adversaire le plus \w+|Toute (ton|l’)équipe( adverse)?)\s*/, ''); return (names ? '<u>' + esc(names) + '</u> ' : '') + esc(d.charAt(0).toLowerCase() + d.slice(1)); } catch (_) { return ''; } };
 function feedAdd(e, C){ if (!cfeed || e.a == null) return; const A = C[e.a]; if (!A || A.side !== 0) { if (e.k !== 'potion') cfeedP = null; return; }
   /* soins : « combo » = le soigneur annonce, puis un événement potion par soigné (a = le soigné) */
@@ -1169,7 +1169,7 @@ function rulesHtml(){
       <li>🎁 Victoire : <b>1 carte parmi 3</b> (armes, compétences, sorts, animaux, équipement), exclusives au donjon : une par catégorie reste équipée. Chaque coffre propose d’améliorer une carte équipée d’une rareté (jamais plus que ton niveau ne le permet).</li>
       <li>⚙️ <b>Renfort</b> : un coffre peut renforcer une arme, un passif ou un animal que tu portes (+5 % à +25 % d’effet selon la rareté, un peu plus pour un animal, +1 rareté à la fois). Il s’affiche à côté de la carte, dans son arbre. Il s’ajoute aux maîtrises.</li>
       <li>💀 Défaite : la clé seulement.</li>
-      <li>🌋 <b>Ultimes</b> : un coffre peut en offrir un (≈ 1 sur 16, garanti au 20ᵉ coffre), plus fort qu’un ultime de base.</li>
+      <li>🌋 <b>Ultimes</b> : un coffre peut en offrir un (≈ 1 sur 10, garanti au 10ᵉ coffre sans ultime, dès le niveau 10), plus fort qu’un ultime de base.</li>
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">

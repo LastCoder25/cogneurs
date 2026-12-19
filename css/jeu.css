@@ -2552,3 +2552,13 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 
 /* 19/12 : pastille « Dans ton style » des cartes de récompense */
 .offer .stl{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin:4px 0 0;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.3;color:#d9f5e6;background:rgba(63,208,140,.16);border:1px solid rgba(63,208,140,.55);white-space:nowrap}
+/* 19/12 : butin — « ♻️ Recycler » toujours TOUT EN BAS, pleine largeur, sous « Équiper + ♻️ l'ancienne » */
+.lcbt:not(.bx):not(:has(.back)){grid-template-columns:1fr 1fr!important}
+.lcbt:not(.bx) .lcrc{order:9!important;grid-column:1/-1!important}
+.lcbt:has(.lcer) .lcer{order:5}
+.lcbt:has(.lcmain) .lcch{grid-column:1/-1!important}
+
+/* 19/12 : journal des coups inversé : la plus récente EN HAUT, les anciennes en dessous (défilables) */
+.cfeed{justify-content:flex-start!important;overflow-y:auto!important;pointer-events:auto!important;overscroll-behavior:contain}
+.cfeed .cf:nth-last-child(n),.cfeed .cf{opacity:1}
+.cfeed .cf:nth-child(n+4){opacity:.75}.cfeed .cf:nth-child(n+7){opacity:.55}.cfeed .cf:nth-child(n+9){opacity:.4}

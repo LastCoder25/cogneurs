@@ -468,10 +468,8 @@ async function play(e){
       await tween(Pt, { lean:-0.25, bite:1 }, 110);
       const volley = RG.n || 1, fly1 = async (i) => {
         const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx('swing');
-        if (RG.st === 'missile') { /* 19/12 : le missile décolle, monte dans l'air, puis pique sur sa cible (on le voit bien) */
-          const ux = (p.x + (D.x - Pt.dir*14))/2 + Pt.dir*(10 + i*18), uy = Math.min(p.y, chest(D)) - 70 - i*14;
-          await tween(p, { x:p.x + Pt.dir*34, y:p.y - 46 - i*10 }, 240, 'out'); await tween(p, { x:ux, y:uy }, 260);
-          await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, 300, 'in');
+        if (RG.st === 'missile') { /* 19/12 : le missile part DROIT sur sa cible (plus d'arc) */
+          await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, 330, 'in');
         } else await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : 300);
         PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 10, RG.pk === 'fire' ? 'fire' : RG.pk === 'frost' ? 'frost' : RG.pk === 'tox' ? 'tox' : 'spark', 4, 6, { max:380 }); ring(p.x, p.y, RG.st === 'missile' ? 60 : 34, RG.c, 4, 260);
       };

@@ -727,7 +727,7 @@ function makeRival(lvl, race, prc){
     if (c.length) apply(b, { t:'sk', id:pick(c).id, rep:base }); }
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
-  if (lvl >= 10 && rnd() < 0.7 && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
+  if (lvl >= 10 && rnd() < 0.7*Math.min(1, (lvl - 10)/12) && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; rivalDepth(b); rivalGear(b); if (RIVB.on) rivalBoost(b); rivalReinc(b, prc);
   { const ps = b.sk.filter(isPet); for (const id of ps.slice(3)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } } /* 19/12 : jamais plus de 3 familiers (un rival en avait jusqu'à 8 : approfondissement/renforts/réincarnations ajoutaient des familiers après le plafond) */
   return b;
