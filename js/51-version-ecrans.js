@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.760', b:'19/12 22:49' };
+const APP_VER = { v:'v1.761', b:'19/12 22:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -607,8 +607,9 @@ function renderSide(){
   else if (tab === 'journal') h = LOG.length ? `<ol class="log">${LOG.map(([t,c]) => `<li class="${c}">${t}</li>`).join('')}</ol>` : '<p class="dim">Le récit du prochain combat s’affichera ici, coup par coup.</p>';
   else if (tab === 'pantheon') h = pantheonHtml();
   else h = rulesHtml();
-  const sKey = tab + '|' + (me() ? me().name : '') + '|' + (special || '') + '|' + (foesOpen ? 1 : 0) + '|' + (typeof fTab !== 'undefined' ? fTab : ''), sY = bodyEl.scrollTop, sKeep = sKey === SIDEK && tab !== 'journal'; SIDEK = sKey; /* 19/12 : un redessin DE LA MÊME PAGE (fin d'un calcul de puissance ou d'adversaires en tâche de fond) ne ramène plus en haut : le défilement est conservé */
+  const sKey = tab + '|' + (me() ? me().name : '') + '|' + (special || '') + '|' + (foesOpen ? 1 : 0) + '|' + (typeof fTab !== 'undefined' ? fTab : ''), sY = bodyEl.scrollTop, fsEl = bodyEl.querySelector('.foesheet'), fsY = fsEl ? fsEl.scrollTop : 0, sKeep = sKey === SIDEK && tab !== 'journal'; SIDEK = sKey; /* 19/12 : un redessin DE LA MÊME PAGE (fin d'un calcul de puissance ou d'adversaires en tâche de fond) ne ramène plus en haut : le défilement est conservé */
   bodyEl.innerHTML = h; document.body.classList.toggle('foes', foesOpen && !!bodyEl.querySelector('.foesheet')); bodyEl.scrollTop = tab === 'journal' && !special ? bodyEl.scrollHeight : sKeep ? sY : 0; coachMarks();
+  if (sKeep && fsY) { const f2 = bodyEl.querySelector('.foesheet'); if (f2) f2.scrollTop = fsY; } /* 19/12 : sur téléphone la feuille des adversaires défile elle-même (position fixe) : on garde aussi SON défilement quand la liste se redessine (calcul des puissances) */
   bindSide(); paint(bodyEl); renderHeroPills();
 }
 
