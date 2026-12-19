@@ -562,6 +562,8 @@ function drawDrone(p, now){
 }
 const CRF = { squelette:{ A:'bonedog', D:'bonebrute', S:'bat' }, orc:{ A:'squig', D:'ogre', S:'crow' }, golem:{ A:'rockcrab', D:'slab', S:'sprite' }, elem:{ A:'flame', D:'drop', S:'gust' } };
 const CRO = { s_corbeau:'crow', o_warg:null, g_gargouille:'gargoyle', e_luciole:'star' };
+const FLYF = { bat:1, crow:1, sprite:1, flame:1, gust:1, gargoyle:1, star:1 };
+const isFlier = id => { const f = creatureForm(id); return !!(f && FLYF[f]); };
 const creatureForm = id => { if (id in CRO) return CRO[id]; const f = CRF[petRaceOf(id)]; return f ? f[PETROLE[id] || 'A'] : null; };
 function petBar(p, topY, k){
   if (p.dead || p.hp >= p.max || fs.length < 2) return;
@@ -576,8 +578,8 @@ function drawCreature(p, now, F){
   const PAL = { flame:'#ff8a3c', drop:'#5ab4ff', gust:'#cfeeff', bat:'#4a3a6a', crow:'#2c2c3c', slab:'#8d8f8a', rockcrab:'#8a8680', sprite:'#8ec95a', squig:'#8fbf6a', ogre:'#7aa85a', gargoyle:'#8a8a86', star:'#ffe070' };
   const base = PAL[F] || '#e8e0c8', wk = Math.sin(p.walk)*0.55, br = Math.sin(now*0.006 + p.ph), fl = Math.sin(now*(F === 'bat' || F === 'crow' ? 0.03 : 0.012) + p.ph), open = p.bite > 0.3;
   const hov = fly ? (p.down ? 4 : p.sleep ? 6 : 34 + Math.sin(now*0.005 + p.ph)*4) : 0;
-  g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (fly ? 16 : 26)*k*(1 - hov/160), 5*k); g.fill(); g.globalAlpha = p.alpha;
-  g.translate(p.x, p.y - p.jump - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.9); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq); if (p.sleep && !fly) g.scale(1, 0.82);
+  g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (fly ? 16 : 26)*k*(1 - Math.min(hov, 100)/160), 5*k); g.fill(); g.globalAlpha = p.alpha;
+  g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.9); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq); if (p.sleep && !fly) g.scale(1, 0.82);
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const eye = (x, y, r, c) => { g.save(); g.shadowColor = c; g.shadowBlur = 6; ell(x, y, r, r); g.fillStyle = c; g.fill(); g.restore(); };
   const bone = (x1, y1, x2, y2, w) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = w + 3; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = col(base); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3.2; };

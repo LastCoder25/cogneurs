@@ -71,7 +71,7 @@ function petShot(id){ // compagnons qui tirent de loin : drones des robots, espr
   const cf = creatureForm(id); if (cf === 'sprite') return { st:'orb', c:'#9be15d', pk:'tox' }; if (cf === 'slab') return { st:'orb', c:'#a9a59d', pk:'smoke' };
   return null;
 }
-function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (Pt.air || 0) - (F ? (F === 't' ? 54 : F === 's' ? 36 : F === 'k' ? 24 : F === 'w' ? 30 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
+function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (Pt.air || 0) - (F ? (F === 't' ? 54 : F === 's' ? 36 : F === 'k' ? 24 : F === 'w' ? 30 : 44) : cf === 'slab' ? 44 : (cf === 'bat' || cf === 'crow' || cf === 'sprite' || cf === 'flame' || cf === 'gust' || cf === 'gargoyle' || cf === 'star') ? 38 : 38)*Pt.k*(F ? 1 : 1.3); }
 async function runTo(s, x, back){
   if (back) s.dir *= -1;
   await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
@@ -550,6 +550,43 @@ async function play(e){
     if (e.heal) healFx(A, e.heal);
     await tween(A, { arm:0.35, armB:0.2, lean:0 }, 220);
     await wait(150);
+  } else if (e.k === 'meteor' && /trou noir/i.test(e.fn || '')) { /* 19/12 : Trou noir = vide qui aspire (sphère sombre, débris qui convergent, effondrement), pas un météore */
+    cast(A, e.fn || 'Trou noir', '#7a5cff');
+    await tween(A, { arm:-2.6, armB:-2.6, sq:-0.05 }, 240);
+    tween(G, { dark:0.7 }, 500);
+    const hx = D.x, hy = chest(D) - 10, R0 = 110 + SPQ*6;
+    CIRC.push({ x:hx, y:D.y + 2, c:'#3a1c78', r:100*D.k, life:0, max:2100 });
+    await anim(1000, (t) => {
+      for (let i = 0; i < 3; i++) { const a = rnd()*Math.PI*2, r = R0*(0.7 + rnd()*0.5); part({ x:hx + Math.cos(a)*r, y:hy + Math.sin(a)*r*0.8, vx:-Math.cos(a)*3.6, vy:-Math.sin(a)*2.9, size:3 + rnd()*3, max:430, kind:rnd() < 0.5 ? 'elec' : 'smoke' }); }
+      if (rnd() < 0.25) ring(hx, hy, 46, '#8a60d0', 3, 260);
+    });
+    const sph = { x:hx, y:hy }; for (let i = 0; i < 4; i++) wait(40*i).then(() => ring(hx, hy, 30 + i*14, '#0d0620', 10 - i*2, 360));
+    screenFlash('#ffffff', 0.3); shake(0.9); sfx('bolt');
+    burst(hx, hy, 34, 'elec', 8, 6, { max:620, drag:0.97 }); ring(hx, hy, 150, '#a68aff', 7, 560); ring(hx, hy, 100, '#ffffff', 4, 380);
+    D.flash = 1; tween(D, { flash:0 }, 300); D.sq = 0.16; tween(D, { sq:0 }, 260);
+    D.hp = e.hp[1 - e.a]; fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), '#c8b4ff', e.sup ? 40 : 32);
+    if (e.heal) healFx(A, e.heal);
+    tween(G, { dark:0 }, 700); await wait(420); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 240);
+  } else if (e.k === 'bolt' && /aurore/i.test(e.fn || '')) { /* 19/12 : Lame de l'aurore = colonne de lumière dorée qui descend du ciel, soleil levant, la vie revient au lanceur */
+    cast(A, e.fn || 'Lame de l’aurore', '#ffe28a');
+    await tween(A, { arm:-2.9, armB:-2.9, sq:-0.05 }, 220);
+    const hx = A.x, hy = A.y - 150*A.k;
+    CIRC.push({ x:D.x, y:D.y + 2, c:'#ffd24a', r:80*D.k, life:0, max:1500 });
+    await anim(520, () => { part({ x:hx + (rnd()-0.5)*40, y:hy + (rnd()-0.5)*20, vx:(rnd()-0.5)*2, vy:-1 - rnd()*2, size:3 + rnd()*4, max:380, kind:'heal' }); if (rnd() < 0.5) ring(hx, hy, 30, '#ffe28a', 3, 260); });
+    const top = -OY - 40, ex0 = D.x, ey0 = chest(D);
+    for (let i = 0; i < 1 + (SPQ >= 3 ? 1 : 0); i++) {
+      BEAMS.push({ x0:ex0, y0:top, x1:ex0, y1:ey0, c:'#ffe28a', life:0, max:480, w:20 + SPQ*2, wob:0 });
+      BEAMS.push({ x0:ex0 - 14, y0:top, x1:ex0 - 8, y1:ey0, c:'#fff6c8', life:0, max:420, w:7, wob:0 });
+      screenFlash('#ffe9a8', 0.4); shake(0.5); try { sfx('bolt'); } catch (_) {}
+      for (let j = 0; j < 9; j++) { const a = -Math.PI + j*Math.PI/8; part({ x:ex0, y:ey0, vx:Math.cos(a)*5, vy:Math.sin(a)*4 - 1, size:4, max:520, kind:'spark' }); }
+      ring(ex0, ey0, 90, '#ffe28a', 6, 420); ring(ex0, ey0, 50, '#ffffff', 4, 300);
+      D.flash = 1; tween(D, { flash:0 }, 260); D.sq = 0.12; tween(D, { sq:0 }, 200);
+      await wait(260); }
+    D.hp = e.hp[1 - e.a]; fxPost(e, D);
+    text(D.x, chest(D) - 60, String(e.dmg), '#ffe28a', e.sup ? 40 : 32);
+    if (e.heal) { for (let j = 0; j < 8; j++) wait(60*j).then(() => part({ x:ex0 + (A.x - ex0)*j/8, y:ey0 + (A.y - 40 - ey0)*j/8, vx:0, vy:-0.6, size:5, max:600, kind:'heal' })); healFx(A, e.heal); }
+    await wait(260); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 240);
   } else if (e.k === 'meteor') {
     cast(A, e.fn || 'Météore', e.fx === 'ice' ? '#9fe3ff' : e.fx === 'bolt' ? '#ffe66b' : '#ff4d2e');
     await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 220);
