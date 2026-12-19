@@ -80,8 +80,8 @@ function apBilan(){
   ovc.querySelector('#apok').addEventListener('click', () => { closeOv(); apBack = null; idle(); refresh(); }); bindAuto(ovc, apBilan);
   const mo = ovc.querySelector('#apmore'); if (mo) mo.addEventListener('click', () => playAll(st.roster.slice()));
 }
-let FSBACK = 0;
-setInterval(() => { try { if (FSBACK && Date.now() - FSBACK > 1500 && !busy && ovEl.hidden && !hubS && !lootAfter && !apRun) { const b = me(); FSBACK = 0; if (b && !b.inFight && !b.pending && tab === 'combat' && !special) { foesOpen = true; renderSide(); } } } catch (e) { FSBACK = 0; } }, 600);
+let FSBACK = 0, DUNLIVE = 0; /* DUNLIVE : un donjon est en cours (combats, bilan, coffre) : la feuille des adversaires ne se rouvre pas par-dessus (19/12) */
+setInterval(() => { try { if (FSBACK && Date.now() - FSBACK > 1500 && !busy && !DUNLIVE && ovEl.hidden && !hubS && !lootAfter && !apRun) { const b = me(); FSBACK = 0; if (b && !b.inFight && !b.pending && tab === 'combat' && !special) { foesOpen = true; renderSide(); } } } catch (e) { FSBACK = 0; } }, 600);
 async function startFight(i){
   if (busy) return;
   if (foesOpen) { FSBACK = Date.now(); foesOpen = false; document.body.classList.remove('foes'); } /* 17/12 : la feuille des adversaires (et sa page) se rouvre à la fin du combat */
@@ -693,7 +693,7 @@ let choosing = false, lootAfter = null, lootAfterB = null, lootDueG = null; // b
 function openLootScreen(b, loot, cb, o = {}){
   openOv(`<h2 id="ovt">🎁 Butin ${de(b.name)}${esc(b.name)}</h2>${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><button type="button" id="lauto" class="ltbt" aria-pressed="${!!b.lauto}" title="Tri auto pour ${esc(b.name)} : équipe ce qui est mieux, recycle ce qui est moins bon (jamais épique et plus, panoplie, ni 🔒)">${b.lauto ? '✅' : '🤖'} Tri auto</button><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
   lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
-  if (ovc.querySelector('.lcd')) { const ob = new MutationObserver(() => { if (!ovc.isConnected || !ovc.querySelector('#lnext')) { ob.disconnect(); return; } if (!ovc.querySelector('.lcd')) { ob.disconnect(); setTimeout(() => { const n = ovc.isConnected && ovc.querySelector('#lnext'); if (n && !ovc.querySelector('.lcd')) n.click(); }, 450); } }); ob.observe(ovc, { childList:true, subtree:true }); } // 19/12 : tout recyclé = plus rien à voir : la fenêtre se referme toute seule (plus de « Continuer » à cliquer)
+  if (ovc.querySelector('.lcd')) { let ub = 0; ovc.addEventListener('click', e => { if (e.target.closest('[data-lca]')) ub = 1; }, true); /* 19/12 : fermeture automatique seulement si c'est TOI qui as vidé la liste (recyclage à la main) ; un tri automatique qui vide l'écran le laissait apparaître puis disparaître */ const ob = new MutationObserver(() => { if (!ovc.isConnected || !ovc.querySelector('#lnext')) { ob.disconnect(); return; } if (!ovc.querySelector('.lcd') && ub) { ob.disconnect(); setTimeout(() => { const n = ovc.isConnected && ovc.querySelector('#lnext'); if (n && !ovc.querySelector('.lcd')) n.click(); }, 450); } }); ob.observe(ovc, { childList:true, subtree:true }); } // 19/12 : tout recyclé = plus rien à voir : la fenêtre se referme toute seule (plus de « Continuer » à cliquer)
   { const au = ovc.querySelector('#lauto'); au.addEventListener('click', () => { b.lauto = b.lauto ? 0 : 1; save(); au.setAttribute('aria-pressed', !!b.lauto); au.textContent = (b.lauto ? '✅' : '🤖') + ' Tri auto'; toast(b.lauto ? 'Tri auto : les prochains butins moins bons seront recyclés' : 'Tri auto coupé'); }); }
 }
 // arme qui ne tient pas dans les mains : remplacer l'une des siennes (elle part au râtelier) ou ranger directement la nouvelle

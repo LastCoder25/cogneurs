@@ -168,8 +168,10 @@ async function throwStar(A, D, h, e){
   await tween(A, { [ak]:rest, lean:0 }, 200);
 }
 let logHook = () => {};
+let CASTI = null; // nom de sort → icône (19/12 : l'icône du sort accompagne son nom au-dessus du cogneur qui le lance)
+function castIcon(name){ if (!CASTI) { CASTI = {}; for (const id in SK) { const n = SK[id] && SK[id].n; if (!n || CASTI[n]) continue; const ic = ICO[id] || (SK[id].eng && ICO[SK[id].eng]); if (ic) CASTI[n] = ic; } } return CASTI[name] || '✨'; }
 function cast(A, name, c){
-  text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), name + ' !', c, name.length > 13 ? 23 : 28, 1200);
+  text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
   CIRC.push({ x:A.x, y:A.y + 2, c, r:64*A.k, life:0, max:1000 });
   burst(A.x, A.y - 4, 16, 'spark', 3, 3, { ang:-Math.PI/2, spread:2.4, max:500, jx:60 });
 }

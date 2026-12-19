@@ -213,7 +213,8 @@ async function dunAllRun(){
     openOv(`<div class="row sp"><span class="res ${w === res.length ? 'win' : 'mid'}" id="ovt">⚡ Tous les donjons</span></div><p class="msg">${res.length ? `<b>${w}</b> réussi${w > 1 ? 's' : ''} sur ${res.length}.` : 'Aucun donjon joué.'}</p><ul class="fsum">${res.map(r => `<li>${r.won ? '✅' : '❌'} ${esc(r.who)} · ${r.dk.i} ${esc(r.dk.n)} niv. ${r.L}${r.card ? ` · 🎁 ${esc(r.card)}` : ''}</li>`).join('')}</ul>${lootStackHtml(res.flatMap(r => r.loot || []), { named:true })}<div class="row tsticky"><button class="go" type="button" id="dalend">Continuer</button></div>`, { esc:() => { closeOv(); openHome('donjons'); } });
     lootBind(ovc); ovc.querySelector('#dalend').addEventListener('click', () => { closeOv(); openHome('donjons'); ovEl.scrollTop = dunY; }); }
 }
-async function playDungeon(dk){
+async function playDungeon(dk){ DUNLIVE++; FSBACK = 0; try { return await playDungeon0(dk); } finally { DUNLIVE--; FSBACK = 0; } } /* 19/12 : après un donjon la feuille des adversaires se rouvrait (rappel d'un ancien combat lancé depuis elle) par-dessus le coffre, qui n'apparaissait plus */
+async function playDungeon0(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
   const L = I.L, n = dunRooms(L); if (!st.test) atkUse('d', b); b.inDun = { k:dk.k, L }; stat('dun'); save();
