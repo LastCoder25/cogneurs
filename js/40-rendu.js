@@ -529,26 +529,40 @@ const DRAC = ['#4be3ff', '#7dff8a', '#ffe14a', '#ff9a3c', '#ff5ad8']; // couleur
 const petRaceOf = id => (SK[id] && SK[id].race) || null;
 function droneKind(id){ // tout compagnon de robot est un drone volant : attaque, bouclier ou sonde selon son rôle
   if (RPETD[id]) return RPETD[id];
+  if (id === 'r_arai') return 'w'; if (id === 'r_char') return 'k';
   if (petRaceOf(id) !== 'robot') return null;
   const t = +((/p(\d)\d$/.exec(id) || [0, 0])[1]), r = PETROLE[id];
   return r === 'D' ? 's' : r === 'S' ? 't' : t >= 3 ? 'b' : 'a';
 }
 function drawDrone(p, now){
   const kd = droneKind(p.id), ac = RPETD[p.id] ? '#4be3ff' : DRAC[Math.min(4, +((/p(\d)\d$/.exec(p.id) || [0, 0])[1]))], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
-  const hov = p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
+  const hov = kd === 'k' ? 0 : kd === 'w' ? (p.down ? 2 : 22 + Math.sin(now*0.006 + p.ph)*2) : p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, 22*k*(1 - hov/200), 5*k); g.fill(); g.globalAlpha = p.alpha;
   g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
   g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const rotor = (x, y, w) => { ell(x, y, w*(0.35 + 0.65*spin), 3); g.fillStyle = 'rgba(200,225,240,.7)'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); };
-  if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col(ac); g.fill(); g.restore(); }
+  if (kd === 'w') { // drone araignée : huit pattes articulées sous un corps rond
+    const wl = Math.sin(now*0.02 + p.ph);
+    for (let i = 0; i < 8; i++) { const sg = i < 4 ? 1 : -1, j = i % 4, bx = -9 + j*6, ph = (j % 2 ? 1 : -1)*wl*3, kx = bx + sg*(15 + j), ky = -3 - (j === 1 || j === 2 ? 8 : 4), fx = bx + sg*(24 + j*2) + ph, fy = 16 + (j % 2)*2;
+      g.beginPath(); g.moveTo(bx*0.5, 2); g.lineTo(kx, ky); g.lineTo(fx, fy); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3; g.strokeStyle = col('#7f9183'); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3.4; }
+    ell(-6, 0, 11, 9); fc('#6f8272'); ell(8, -1, 11, 9.5); fc('#8fa89a'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; for (const [ex, ey] of [[11, -4], [14, 0], [9, 1]]) { ell(ex, ey, 2.2, 2.2); g.fillStyle = col(ac); g.fill(); } g.restore();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(-14, -2); g.lineTo(-4, -5); g.moveTo(-14, 3); g.lineTo(-3, 4); g.stroke(); g.lineWidth = 3.4; }
+  else if (kd === 'k') { // robot-char : chenilles, caisse, tourelle, canon
+    rr(-30, 4, 60, 15, 7); fc('#3a4350'); g.fillStyle = col('#5b6776'); for (const x of [-21, -7, 7, 21]) { ell(x, 11.5, 5, 5); g.fill(); g.lineWidth = 2; g.stroke(); } g.lineWidth = 3.4;
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.beginPath(); for (let x = -26; x < 28; x += 8) { const o = (now*0.03*(p.dir || 1) + x) % 8; g.moveTo(x + o - 4, 5); g.lineTo(x + o - 4, 8); } g.stroke(); g.strokeStyle = INK; g.lineWidth = 3.4;
+    rr(-24, -14, 48, 20, 6); fc('#8a97a8'); g.fillStyle = col('#ffb02e'); rr(-24, -2, 48, 5, 2); g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4;
+    ell(2, -18, 15, 9); fc('#9db3c7'); rr(12, -22, 28, 7, 3); fc('#5d6e7e'); rr(36, -24, 6, 11, 2); fc('#33414f');
+    g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(-2, -19, 3, 3); g.fillStyle = col(ac); g.fill(); g.restore(); }
+  else if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col(ac); g.fill(); g.restore(); }
   else if (kd === 'b') { rotor(-18, -26, 17); rotor(18, -26, 17); rr(-28, -15, 56, 30, 11); fc('#4a5260'); g.save(); rr(-28, -15, 56, 30, 11); g.clip(); g.fillStyle = col('#ffb02e'); for (let x = -34; x < 30; x += 14) { g.beginPath(); g.moveTo(x, 15); g.lineTo(x + 7, 5); g.lineTo(x + 14, 5); g.lineTo(x + 7, 15); g.fill(); } g.restore(); rr(24, -8, 18, 6, 2); fc('#33414f'); rr(24, 3, 18, 6, 2); fc('#33414f'); g.save(); g.shadowColor = '#ff3b2f'; g.shadowBlur = 10; ell(8, -4, 5, 5); g.fillStyle = col('#ff3b2f'); g.fill(); g.restore(); }
   else if (kd === 's') { rotor(0, -22, 13); ell(0, 0, 26, 14); fc('#9db3c7'); ell(0, -4, 14, 7); fc('#5d6e7e'); g.save(); g.globalAlpha = p.alpha*(0.55 + 0.2*Math.sin(now*0.008 + p.ph)); ell(0, -2, 34, 30); g.fillStyle = 'rgba(120,170,235,.28)'; g.fill(); g.strokeStyle = '#8fc0ff'; g.lineWidth = 3; g.stroke(); g.restore(); }
   else { rotor(0, -24, 12); g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -24); g.stroke(); ell(0, 0, 16, 16); fc('#f08a3c'); ell(4, -2, 7, 7); fc('#17222c'); g.save(); g.shadowColor = '#ffe14a'; g.shadowBlur = 8; ell(5, -2, 3, 3); g.fillStyle = col('#ffe14a'); g.fill(); g.restore(); g.strokeStyle = 'rgba(120,220,255,.8)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 18, 18, 5, 0, 0, 7); g.stroke(); }
   g.restore();
-  petBar(p, 44 + 26, k);
+  petBar(p, kd === 'k' ? 52 : kd === 'w' ? 52 : 44 + 26, k);
 }
 const CRF = { squelette:{ A:'bonedog', D:'bonebrute', S:'bat' }, orc:{ A:'squig', D:'ogre', S:'crow' }, golem:{ A:'rockcrab', D:'slab', S:'sprite' }, elem:{ A:'flame', D:'drop', S:'gust' } };
-const creatureForm = id => { const f = CRF[petRaceOf(id)]; return f ? f[PETROLE[id] || 'A'] : null; };
+const CRO = { s_corbeau:'crow', o_warg:null, g_gargouille:'gargoyle', e_luciole:'star' };
+const creatureForm = id => { if (id in CRO) return CRO[id]; const f = CRF[petRaceOf(id)]; return f ? f[PETROLE[id] || 'A'] : null; };
 function petBar(p, topY, k){
   if (p.dead || p.hp >= p.max || fs.length < 2) return;
   const w = 36, x = p.x - w/2, y = p.y - topY*k - 10;
@@ -557,9 +571,9 @@ function petBar(p, topY, k){
 }
 // Compagnons propres à chaque race : formes différentes (pas seulement des couleurs)
 function drawCreature(p, now, F){
-  const k = p.k*(F === 'bat' || F === 'crow' || F === 'sprite' || F === 'gust' ? 1.45 : F === 'squig' || F === 'rockcrab' || F === 'flame' ? 1.2 : 1), col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
-  const fly = F === 'bat' || F === 'crow' || F === 'sprite' || F === 'flame' || F === 'gust';
-  const PAL = { flame:'#ff8a3c', drop:'#5ab4ff', gust:'#cfeeff', bat:'#4a3a6a', crow:'#2c2c3c', slab:'#8d8f8a', rockcrab:'#8a8680', sprite:'#8ec95a', squig:'#8fbf6a', ogre:'#7aa85a' };
+  const k = p.k*(F === 'bat' || F === 'crow' || F === 'sprite' || F === 'gust' || F === 'gargoyle' ? 1.45 : F === 'star' ? 1.1 : F === 'squig' || F === 'rockcrab' || F === 'flame' ? 1.2 : 1), col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  const fly = F === 'bat' || F === 'gargoyle' || F === 'star' || F === 'crow' || F === 'sprite' || F === 'flame' || F === 'gust';
+  const PAL = { flame:'#ff8a3c', drop:'#5ab4ff', gust:'#cfeeff', bat:'#4a3a6a', crow:'#2c2c3c', slab:'#8d8f8a', rockcrab:'#8a8680', sprite:'#8ec95a', squig:'#8fbf6a', ogre:'#7aa85a', gargoyle:'#8a8a86', star:'#ffe070' };
   const base = PAL[F] || '#e8e0c8', wk = Math.sin(p.walk)*0.55, br = Math.sin(now*0.006 + p.ph), fl = Math.sin(now*(F === 'bat' || F === 'crow' ? 0.03 : 0.012) + p.ph), open = p.bite > 0.3;
   const hov = fly ? (p.down ? 4 : p.sleep ? 6 : 34 + Math.sin(now*0.005 + p.ph)*4) : 0;
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (fly ? 16 : 26)*k*(1 - hov/160), 5*k); g.fill(); g.globalAlpha = p.alpha;
@@ -593,6 +607,21 @@ function drawCreature(p, now, F){
     g.fillStyle = INK; ell(8, -6, 2.4, 2.8); g.fill(); eye(14, -6, 1.7, '#ff4b4b');
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(11, -1); g.lineTo(12.5, open ? 5 : 2); g.lineTo(14, -1); g.fill();
     wing(-2, -fl, base, 38);
+  } else if (F === 'gargoyle') { // gargouille : statue de pierre ailée, cornes, griffes
+    top = 48; wing(4, fl, '#55555a', 38);
+    ell(0, 2, 12, 11); fc('#8a8a86'); g.strokeStyle = 'rgba(25,22,20,.5)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-4, -4); g.lineTo(-1, 2); g.lineTo(-5, 8); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3.2;
+    ell(11, -7, 9, 8.5); fc('#9a9a96');
+    for (const ex of [6, 13]) { g.beginPath(); g.moveTo(ex - 2, -13); g.lineTo(ex - (ex > 8 ? -3 : 3), -25); g.lineTo(ex + 4, -13); g.closePath(); fc('#6a6a66'); }
+    g.fillStyle = INK; rr(14, -4, 10, 5, 2); g.fill(); eye(11, -8, 2.2, '#ffb040'); eye(17, -8, 2, '#ffb040');
+    g.fillStyle = '#fffbe8'; g.beginPath(); g.moveTo(15, -3); g.lineTo(16.4, open ? 3 : 0); g.lineTo(18, -3); g.fill();
+    g.lineWidth = 2.6; g.beginPath(); g.moveTo(-3, 12); g.lineTo(-6, 20 + fl); g.moveTo(5, 12); g.lineTo(8, 20 - fl); g.stroke();
+    wing(-2, -fl, '#74747a', 40);
+  } else if (F === 'star') { // luciole d'astre : petite étoile rayonnante au visage rieur
+    top = 44; const pu = 1 + Math.sin(now*0.01 + p.ph)*0.08; g.save(); g.scale(pu, pu);
+    g.shadowColor = '#ffe070'; g.shadowBlur = 18; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 9 : 19; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.closePath(); fc('#ffe070'); g.restore();
+    g.fillStyle = col('#fff6c8'); ell(0, 0, 7.5, 7.5); g.fill();
+    g.fillStyle = INK; ell(-2.6, -1, 1.5, 2.2); g.fill(); ell(3, -1, 1.5, 2.2); g.fill(); g.lineWidth = 1.6; g.beginPath(); g.arc(0.2, 2, 2.4, 0.2, Math.PI - 0.2); g.stroke(); g.lineWidth = 3.2;
+    g.fillStyle = col('#fff0a0'); for (let i = 0; i < 4; i++) { const a = now*0.004 + i*1.57 + p.ph; ell(Math.cos(a)*26, Math.sin(a)*14, 2, 2); g.fill(); }
   } else if (F === 'squig') {
     top = 75; const hop = Math.abs(Math.sin(p.walk))*7; g.translate(0, -hop);
     for (const [x, ph] of [[-9, 0], [9, 1]]) { ell(x + (ph ? wk : -wk)*6, -3, 7, 4.5); fc('#6f9c4c'); }

@@ -1337,7 +1337,7 @@ function layout(){
 /* 19/12 : les DRONES volent : au-dessus de la tête, derrière le cogneur (1er en haut à gauche, 2e au-dessus et un peu plus haut, 3e en haut à droite) */
 function dronesPlace(s){ let j = 0; for (const p of s.pets) { p.air = 0; if (!droneKind(p.id)) continue;
   const bx = j === 0 ? -44 : j === 1 ? -6 : 38, up = Math.max(0, 132*s.k - 44*p.k + (j === 1 ? 20*s.k : 0)); j++;
-  p.x = p.hx = p.px = s.x + s.dir*bx*s.k; p.y = p.hy = GY; p.air = up; } }
+  p.x = p.hx = p.px = s.x + s.dir*bx*s.k; p.y = p.hy = GY; p.air = (droneKind(p.id) === 'k' || droneKind(p.id) === 'w') ? 0 : up; } }
 const homeX = i => i ? LW*0.73 : LW*0.27;
 
 function updateFighters(dt, now){

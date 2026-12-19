@@ -66,12 +66,12 @@ function setHp(e){
 }
 function petShot(id){ // compagnons qui tirent de loin : drones des robots, esprits élémentaires, esprit des lichens, dalle de pierre
   const F = droneKind(id), r = petRaceOf(id), role = PETROLE[id];
-  if (F) return F === 'b' || id === 'r_drone2' ? { st:'missile', c:'#ff9a3c', n:2, pk:'smoke', f:'Missiles' } : F === 's' ? { st:'orb', c:'#8fc0ff', pk:'spark', f:'Impulsion' } : F === 't' ? { st:'laser', c:'#ffe14a', n:1 } : { st:'laser', c:'#4be3ff', n:2 };
+  if (F) return F === 'b' || id === 'r_drone2' ? { st:'missile', c:'#ff9a3c', n:2, pk:'smoke', f:'Missiles' } : F === 'k' ? { st:'missile', c:'#ffb02e', n:1, pk:'smoke', f:'Obus' } : F === 's' ? { st:'orb', c:'#8fc0ff', pk:'spark', f:'Impulsion' } : F === 't' ? { st:'laser', c:'#ffe14a', n:1 } : { st:'laser', c:'#4be3ff', n:2 };
   if (r === 'elem') return role === 'D' ? { st:'orb', c:'#5ab4ff', pk:'frost' } : role === 'S' ? { st:'orb', c:'#e8fbff', pk:'spark' } : { st:'orb', c:'#ff8a3c', pk:'fire' };
   const cf = creatureForm(id); if (cf === 'sprite') return { st:'orb', c:'#9be15d', pk:'tox' }; if (cf === 'slab') return { st:'orb', c:'#a9a59d', pk:'smoke' };
   return null;
 }
-function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (Pt.air || 0) - (F ? (F === 't' ? 54 : F === 's' ? 36 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
+function petMuzzle(Pt){ const F = droneKind(Pt.id), cf = creatureForm(Pt.id); return Pt.y - Pt.jump - (Pt.air || 0) - (F ? (F === 't' ? 54 : F === 's' ? 36 : F === 'k' ? 24 : F === 'w' ? 30 : 44) : cf === 'slab' ? 44 : 38)*Pt.k*(F ? 1 : 1.3); }
 async function runTo(s, x, back){
   if (back) s.dir *= -1;
   await tween(s, { x }, Math.max(200, Math.abs(x - s.x)*2.0), 'io');
