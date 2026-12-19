@@ -106,7 +106,7 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 }
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
-function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), d);
+function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), d, 1);
   trvFoeK(f, rk, t === 'b'); if (t === 'b') f.name = TRVD[d].g; else if (t === 'x') f.name = 'Élite · ' + f.name; return f; }
 /* ---------- état de la course (st.trv) ---------- */
 const trvMax = T => Math.max(1, maxHp(T.c));
