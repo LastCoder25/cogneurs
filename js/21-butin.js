@@ -602,7 +602,7 @@ function levelChoices0(b, n = 2, dep = 0){
     if (cl.length && rnd() < CLS_P && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
   if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
-    for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !SK[o.id].race && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(mn);
+    for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(SK[o.id].race ? Math.max(mn, rarOf(o.id)) : mn);
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
     if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && upOk(q) && !(q === 4 && RL < 12) && !(q === 3 && RL < 6) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
