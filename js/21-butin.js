@@ -566,7 +566,7 @@ function levelChoices(b, n = 2, dep = 0){
   return o;
 }
 function levelChoices0(b, n = 2, dep = 0){
-  const offFx = id => (SK[id] && SK[id].alias) || id, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b) || !!(b && b.__xp); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
+  const offFx = id => { const s = SK[id]; return s && s.n ? 'n:' + (s.k || '') + '|' + s.n : (s && s.alias) || id; }, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b) || !!(b && b.__xp); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
   let tries = 0;
   const wBan = id => RS && isWpn(id) && ((b.ar || []).some(x => x.id === id) || rc !== 'humain' || rnd() > 0.5 || (b.lvl || 1) < 2); /* armes en cartes pour l'écurie (humain) : ~10 % des cartes ; jamais pour les races à armes propres */
   RB = st.roster.includes(b) ? domLv('rel') : 0; RL = Math.max(0, Math.round(b.lvl || 0)); // la rareté des cartes suit le niveau
