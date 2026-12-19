@@ -109,7 +109,43 @@ function outcome(A, D, h, e){
   }
 }
 // effets d'état communs aux sorts fusionnés (gel, brûlure, poison, étourdissement)
+
+/* 19/12 : ANIMATIONS DE SORTS VARIÉES. Les ~300 sorts se partageaient ~10 animations (k + fx). Chaque sort NOMMÉ (e.fn) prend maintenant un STYLE de trajectoire et d'impact selon son nom (lance, salve, onde, rocher, baiser, nuée, chaîne, tourbillon) ou, à défaut, un style fixé par son id (droit / ondulé / en cloche). Les sorts de base (sans nom) gardent leur animation d'origine. */
+const SPSTY = [[/lance|pointe|dard|trait|missile|flèche|aiguille|épine/, 'dart'], [/salve|rafale|pluie|averse|orage|volée|mitraille/, 'volley'], [/onde|cri |cri$|hurlement|rugissement|souffle|nova|choc|sonique|brouillage|impulsion/, 'wave'], [/rocher|éboulement|séisme|comète|astéroïde|impact|bombe|marmite|piétinement|éclats? de (granit|magma|cristal)/, 'lob'], [/baiser|étreinte|fantôme|vampir|âme|sang|vital|spectral/, 'drain'], [/nuée|brume|nuage|peste|miasme|toxine|entropie|venin|putréf|fléau|linceul|gaz/, 'cloud'], [/chaîne|arc é|foudre|éclair|plasma|ciblage|courant|boucle/, 'chain'], [/tourbillon|tornade|cyclone|vortex|tempête|ouragan|trombe/, 'spiral']];
+const SPCOL = { fire:'#ff9a3c', ice:'#bfeaff', toxic:'#9be15d', tox:'#9be15d', gas:'#c8e86a', bolt:'#ffe66b', vamp:'#d23a5a' };
+function spStyle(e){
+  if (!e || !e.fn) return '';
+  const nm = String(e.fn).toLowerCase(); for (const [re, st] of SPSTY) if (re.test(nm)) return st;
+  let h = 0; const id = String(e.sp || e.fn); for (let i = 0; i < id.length; i++) h = (h*31 + id.charCodeAt(i)) >>> 0;
+  return ['', 'wavy', 'lobby'][h % 3] || 'straight';
+}
+function spCol(e){ return SPCOL[e.fx] || SPCOL[e.k] || '#cfe8ef'; }
+async function spFly(e, p, D, A, ms){
+  const x1 = D.x - A.dir*14, y1 = chest(D), st = spStyle(e), x0 = p.x, y0 = p.y;
+  if (!st || st === 'straight' || st === 'drain' || st === 'cloud' || st === 'chain') return tween(p, { x:x1, y:y1 }, ms, 'in');
+  const tk = ({ fire:'fire', ice:'frost', toxic:'tox' })[e.k] || 'elec';
+  if (st === 'dart') { const tr = (async () => { for (let i = 0; i < 7; i++) { await wait(ms*0.07); burst(p.x, p.y, 3, tk, 1, 3, { max:260 }); } })(); await tween(p, { x:x1, y:y1 }, Math.round(ms*0.55), 'in'); return tr; }
+  if (st === 'lob') { const top = Math.min(y0, y1) - 120; await tween(p, { x:(x0 + x1)/2, y:top }, Math.round(ms*0.55), 'out'); return tween(p, { x:x1, y:y1 }, Math.round(ms*0.55), 'in'); }
+  if (st === 'wavy' || st === 'wave') { const N = 6; for (let i = 1; i <= N; i++) await tween(p, { x:x0 + (x1 - x0)*i/N, y:y0 + (y1 - y0)*i/N + (i === N ? 0 : (i % 2 ? -34 : 34)) }, Math.round(ms/N), 'lin'); return; }
+  if (st === 'spiral') { const N = 8; for (let i = 1; i <= N; i++) { const a = i*1.3, r = 40*(1 - i/N); await tween(p, { x:x0 + (x1 - x0)*i/N + Math.cos(a)*r, y:y0 + (y1 - y0)*i/N + Math.sin(a)*r }, Math.round(ms/N), 'lin'); burst(p.x, p.y, 2, tk, 1, 3, { max:300 }); } return; }
+  if (st === 'volley') { const xs = [0, 1, 2].map(i => { if (!i) return null; const q = { kind:p.kind, x:x0, y:y0 - 10*i, dir:p.dir, q:p.q }; PROJ.push(q); return wait(90*i).then(() => tween(q, { x:x1, y:y1 + (i % 2 ? 26 : -26) }, ms, 'in')).then(() => { PROJ.splice(PROJ.indexOf(q), 1); burst(q.x, q.y, 14, tk, 4, 5, { max:420 }); ring(q.x, q.y, 50, spCol(e), 5, 300); }); }); await tween(p, { x:x1, y:y1 }, ms, 'in'); return Promise.all(xs.filter(Boolean)); }
+  return tween(p, { x:x1, y:y1 }, ms, 'in');
+}
+function spFlair(e, D, A){
+  const st = spStyle(e); if (!st) return; const c = spCol(e), x = D.x, y = chest(D), tk = ({ fire:'fire', ice:'frost', toxic:'tox' })[e.k] || (e.fx === 'ice' ? 'frost' : e.fx === 'tox' || e.fx === 'gas' ? 'tox' : e.fx === 'fire' ? 'fire' : 'elec');
+  if (st === 'dart') { burst(x, y, 16, 'shard', 8, 4, { max:420, g:0.05 }); ring(x, y, 46, c, 4, 260); }
+  else if (st === 'volley') { for (let i = 0; i < 3; i++) wait(70*i).then(() => { burst(x + (i - 1)*26, y + (i % 2 ? 22 : -22), 12, tk, 3, 5, { max:380 }); ring(x + (i - 1)*26, y, 40, c, 4, 260); }); }
+  else if (st === 'wave') { for (let i = 0; i < 3; i++) wait(110*i).then(() => ring(x, y, 70 + 55*i, c, 7 - i*2, 420 + 80*i)); shake(0.45); }
+  else if (st === 'lob') { burst(x, y + 18, 26, 'dust', 4, 6, { g:0.3, max:700, up:1.4 }); ring(x, D.y + 4, 110, c, 6, 420); shake(0.6); }
+  else if (st === 'drain') { for (let i = 0; i < 12; i++) wait(40*i).then(() => part({ x:x + (rnd() - 0.5)*30, y:y + (rnd() - 0.5)*40, vx:-A.dir*(5 + rnd()*3), vy:-1 - rnd()*2, size:5, max:700, kind:'heal' })); ring(x, y, 60, '#d23a5a', 5, 380); }
+  else if (st === 'cloud') { CIRC.push({ x:D.x, y:D.y + 2, c, r:70*D.k, life:0, max:1500 }); burst(x, y, 24, tk === 'elec' ? 'tox' : tk, 2, 8, { max:1400, up:0.5, jx:46, jy:50, drag:0.97 }); }
+  else if (st === 'chain') { for (let i = 0; i < 3; i++) wait(90*i).then(() => { BOLTS.push({ x:x + (rnd() - 0.5)*110, y:y - 30, life:0, max:320 }); }); burst(x, y, 14, 'elec', 7, 4, { max:380 }); }
+  else if (st === 'spiral') { ring(x, y, 80, c, 6, 440); for (let i = 0; i < 16; i++) { const a = i*0.8; part({ x:x + Math.cos(a)*8, y:y + Math.sin(a)*8, vx:Math.cos(a)*4, vy:Math.sin(a)*4 - 1, size:4, max:520, kind:tk === 'elec' ? 'ember' : tk }); } }
+  else if (st === 'wavy') { ring(x, y, 60, c, 5, 340); burst(x, y, 18, tk, 6, 4, { max:420 }); }
+  else if (st === 'lobby') { burst(x, y + 14, 14, 'dust', 3, 5, { g:0.25, max:520, up:1 }); ring(x, y, 90, c, 5, 380); }
+}
 function fxPost(e, D){
+  try { spFlair(e, D, { dir:-(D.dir || 1) }); } catch (_) {}
   if (e.hp[1 - e.a] <= 0) return; let y = 95;
   const say = (t, c) => { text(D.x, chest(D) - y, t, c, 22, 1100); y += 26; };
   if (e.fz) { D.frozen = true; burst(D.x, chest(D), 34, 'frost', 5, 3, { max:800 }); burst(D.x, chest(D), 16, 'shard', 7, 5, { g:0.2, max:900 }); ring(D.x, chest(D), 120, '#a8e8ff', 8, 500); say('Gelé !', '#7fd3ff'); }
@@ -416,7 +452,7 @@ async function play(e){
     await charge(h, fire ? 'fire' : tox ? 'heal' : 'frost', 380, fire);
     const p = { kind:fire ? 'fire' : tox ? 'tox' : 'ice', x:h.x, y:h.y, dir:A.dir, q:SPQ }; PROJ.push(p);
     A.lean = 0.2; tween(A, { lean:0 }, 200);
-    await tween(p, { x:D.x - A.dir*14, y:chest(D) }, fire ? 430 : tox ? 520 : 380, 'in');
+    await spFly(e, p, D, A, fire ? 430 : tox ? 520 : 380);
     PROJ.splice(PROJ.indexOf(p), 1);
     const x = p.x, y = p.y;
     D.hp = e.hp[1 - e.a]; knock(D, A.dir);
