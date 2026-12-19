@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.742', b:'19/12 17:06' };
+const APP_VER = { v:'v1.743', b:'19/12 17:31' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1148,7 +1148,7 @@ function rulesHtml(){
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
-      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, puis ⏳ recharge) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
+      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge ; les cogneurs cherchent aussi les réactions feu/givre/foudre/poison) ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main).</li>
