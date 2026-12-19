@@ -560,7 +560,7 @@ document.addEventListener('keydown', e => {
   if (!ovEl.hidden && /^[1-3]$/.test(kk) && !ovc.querySelector('#tnext')) { const o = ovc.querySelector(`[data-o="${+kk - 1}"]`); if (o) { e.preventDefault(); (o.querySelector('.ob') || o).click(); } return; }
   if (ovEl.hidden && /^[vmf]$/.test(kk)) { const bt = document.getElementById({ v:'spd', m:'snd', f:'fbtn' }[kk]); if (bt && !bt.hidden && bt.offsetParent && !bt.disabled) { e.preventDefault(); bt.click(); } return; }
   if (ovEl.hidden && /^[1-6]$/.test(e.key) && !busy && me()) { e.preventDefault(); startFight(+e.key - 1); }
-  else if (e.key === ' ' && busy && !skipBtn.disabled) { e.preventDefault(); skipBtn.click(); }
+  else if (e.key === ' ' && busy && !SKIP_OFF && !skipBtn.disabled) { e.preventDefault(); skipBtn.click(); }
 });
 function openLevel(){
   const b = me(); if (!b || !b.pending) return;

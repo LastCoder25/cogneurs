@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.717', b:'19/12 09:39' };
+const APP_VER = { v:'v1.718', b:'19/12 11:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -86,7 +86,9 @@ function refreshDay(){
 }
 const me = () => st.roster[cur];
 
-skipBtn.addEventListener('click', () => { if (typeof LIVEX !== 'undefined' && LIVEX) return toast('En direct, les deux joueurs regardent le combat au même rythme.'); if (!unl('skip')) return lockToast(unlLv('skip')); speed = 14; skipNow = true; stat('skips'); });
+const SKIP_OFF = true; // 19/12 : test du responsable — bouton « Passer » masqué (false = rétabli)
+if (SKIP_OFF) { skipBtn.hidden = true; const ap = document.getElementById('apall'); if (ap) ap.setAttribute('data-off', '1'); }
+skipBtn.addEventListener('click', () => { if (SKIP_OFF) return; if (typeof LIVEX !== 'undefined' && LIVEX) return toast('En direct, les deux joueurs regardent le combat au même rythme.'); if (!unl('skip')) return lockToast(unlLv('skip')); speed = 14; skipNow = true; stat('skips'); });
 // sélecteur de vitesse (×1 / ×2 / ×4) et contrôles de l'arène selon le niveau d'entraîneur
 const spdBtn = document.getElementById('spd');
 Object.defineProperty(skipBtn, 'disabled', { get(){ return this.hasAttribute('disabled'); }, set(v){ this.toggleAttribute('disabled', !!v && unl('skip')); } });
