@@ -129,7 +129,22 @@ function beamKind(e){
   if (/laser|ciblage|rayon|faisceau|photon|rai[^a-z]|ion\b/.test(nm) || /laser|cible/.test(id)) return { c:e.fx === 'ice' ? '#7fe3ff' : e.fx === 'tox' ? '#9be15d' : '#ff4a4a', n:3, d:260, w:6, pk:'spark', wob:0 };
   return null;
 }
-function spCol(e){ return SPCOL[e.fx] || SPCOL[e.k] || '#cfe8ef'; }
+const SPRC = [[/spectr|fantôme|étreinte/i, '#9bff8a'], [/astral/i, '#c08cff'], [/magma|éruption/i, '#ff5a1a'], [/lierre|racines/i, '#6fbf4a'], [/peste/i, '#a7c93a'], [/cendres/i, '#b3aca4'], [/prisme/i, '#9fd8ff']];
+function spCol(e){ const nm = String(e && e.fn || ''); for (const [re, c] of SPRC) if (re.test(nm)) return c; return SPCOL[e.fx] || SPCOL[e.k] || '#cfe8ef'; }
+/* 19/12 : effets d'impact propres aux sorts de race (lierre, poison astral, peste, spectre, magma, braise, cendres, prisme), en plus du style de trajectoire */
+function raceFlair(e, D, A){
+  const nm = String(e && e.fn || '').toLowerCase(); if (!nm || !D) return; const x = D.x, y = chest(D), gy = D.y + 4;
+  if (/lierre|racines/.test(nm)) { CIRC.push({ x, y:gy, c:'#6fbf4a', r:80*D.k, life:0, max:1700 }); for (let i = 0; i < 7; i++) wait(60*i).then(() => { const vx = x + (i - 3)*16*D.k; burst(vx, gy, 5, 'tox', 1.4, 7, { ang:-Math.PI/2, spread:0.35, max:700, g:-0.02, up:1.6 }); part({ x:vx, y:gy - 6, vx:0, vy:-2.2, size:6, max:560, kind:'heal' }); }); ring(x, gy, 90, '#6fbf4a', 6, 520); text(x, y - 70, '🌿', '#9be15d', 26, 900); }
+  else if (/astral/.test(nm)) { CIRC.push({ x, y:gy, c:'#9a6cff', r:75*D.k, life:0, max:1600 }); ring(x, y, 80, '#c08cff', 6, 480); for (let i = 0; i < 14; i++) { const a = i/14*Math.PI*2; part({ x:x + Math.cos(a)*10, y:y + Math.sin(a)*10, vx:Math.cos(a)*3.4, vy:Math.sin(a)*3.4 - 0.6, size:4, max:760, kind:'elec' }); } text(x, y - 70, '✦', '#e2c8ff', 28, 900); }
+  else if (/peste/.test(nm)) { CIRC.push({ x, y:gy, c:'#a7c93a', r:85*D.k, life:0, max:1700 }); burst(x, y, 22, 'tox', 2, 8, { max:1500, up:0.5, jx:50, jy:50, drag:0.97 }); text(x, y - 74, '☠️', '#c8e86a', 30, 1000); }
+  else if (/spectr|fantôme|étreinte/.test(nm)) { ring(x, y, 70, '#9bff8a', 5, 480); for (let i = 0; i < 12; i++) wait(40*i).then(() => part({ x:x + (rnd() - 0.5)*44, y:gy - rnd()*30, vx:(rnd() - 0.5)*0.8, vy:-1.2 - rnd()*1.6, size:6, max:1100, kind:'heal' })); text(x, y - 74, '👻', '#d6ffd0', 28, 1000); }
+  else if (/magma|éruption/.test(nm)) { CIRC.push({ x, y:gy, c:'#ff5a1a', r:90*D.k, life:0, max:1900 }); burst(x, gy, 26, 'ember', 6, 7, { ang:-Math.PI/2, spread:1.2, g:0.2, max:1100 }); ring(x, gy, 120, '#ff7a2a', 7, 560); shake(0.4); }
+  else if (/braise/.test(nm)) { burst(x, y, 28, 'ember', 6, 5, { g:0.12, max:1000 }); ring(x, y, 60, '#ff7a3a', 5, 360); }
+  else if (/cendres/.test(nm)) { burst(x, y, 26, 'smoke', 2, 9, { up:0.8, max:1500, jx:44 }); ring(x, y, 70, '#b3aca4', 5, 420); }
+  else if (/prisme/.test(nm)) { [['#ff6a6a', 60], ['#ffd36a', 85], ['#7aff9a', 110], ['#7ab8ff', 135], ['#c08cff', 160]].forEach(([c, r], i) => wait(60*i).then(() => ring(x, y, r, c, 5, 460))); burst(x, y, 20, 'shard', 7, 4, { g:0.15, max:800 }); }
+}
+
+
 async function spFly(e, p, D, A, ms){
   const x1 = D.x - A.dir*14, y1 = chest(D), st = spStyle(e), x0 = p.x, y0 = p.y;
   if (!st || st === 'straight' || st === 'drain' || st === 'cloud' || st === 'chain') return tween(p, { x:x1, y:y1 }, ms, 'in');
@@ -142,6 +157,7 @@ async function spFly(e, p, D, A, ms){
   return tween(p, { x:x1, y:y1 }, ms, 'in');
 }
 function spFlair(e, D, A){
+  try { raceFlair(e, D, A); } catch (_) {}
   const st = spStyle(e); if (!st) return; const c = spCol(e), x = D.x, y = chest(D), tk = ({ fire:'fire', ice:'frost', toxic:'tox' })[e.k] || (e.fx === 'ice' ? 'frost' : e.fx === 'tox' || e.fx === 'gas' ? 'tox' : e.fx === 'fire' ? 'fire' : 'elec');
   if (st === 'dart') { burst(x, y, 16, 'shard', 8, 4, { max:420, g:0.05 }); ring(x, y, 46, c, 4, 260); }
   else if (st === 'volley') { for (let i = 0; i < 3; i++) wait(70*i).then(() => { burst(x + (i - 1)*26, y + (i % 2 ? 22 : -22), 12, tk, 3, 5, { max:380 }); ring(x + (i - 1)*26, y, 40, c, 4, 260); }); }
