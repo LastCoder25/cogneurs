@@ -100,8 +100,9 @@ const GSTYN = { bru:'Brute', rem:'Défense', omb:'Agilité', arc:'Arcane' };
 const GEQB = [[1, 4, 60], [10, 4.5, 62], [20, 4.9, 65], [30, 5.7, 69], [40, 6.3, 73], [60, 23.7, 133], [90, 68.6, 284], [120, 100, 420]]; // stat de base typique d'un cogneur au niveau L : [niveau, force/agilité/vitesse/magie, PV] (mesuré sur les rivaux)
 const gearBaseAt = (L, k) => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQB.length - 1 && GEQB[i][0] < L) i++; const a = GEQB[i - 1], c = GEQB[i], j = k === 'hp' ? 2 : 1; return a[j] + (c[j] - a[j])*(L - a[0])/(c[0] - a[0]); };
 const GSW = 26; // poids du tirage « Set » avant le niveau d'objet 18 (petites panoplies : peu d'autres raretés à ce niveau)
+let GSE = 26, GSBM = 0.5; // 19/12 : les petites panoplies tombent jusqu'au niveau d'objet GSE (exclu) ; entre GSB et GSE les grosses (niv. requis 20) tombent déjà en même temps (poids des petites ×GSBM) : on a le temps d'en réunir avant que les petites s'arrêtent
 const GSB = 18; // niveau d'objet à partir duquel les grosses panoplies remplacent les petites (la 1re grosse a le niveau requis 20, à 2 près)
-const GSETS = {}, GSM = 1.4, GSMS = { bru:1.2, rem:0.4, omb:0.8, arc:0.5 }; // GSM : les petits sets (niv. 5-17) pèsent un peu plus que leur formule brute, les valeurs entières y sont minuscules
+const GSETS = {}, GSM = 1.4, GSMS = { bru:1.2, rem:0.4, omb:0.8, arc:0.5 }; // GSM : les petits sets (niv. 5-25) pèsent un peu plus que leur formule brute, les valeurs entières y sont minuscules
 [[20, [['gla', 'du Gladiateur', 'bru'], ['gar', 'du Garde', 'rem'], ['ade', 'de l’Adepte', 'arc'], ['fur', 'du Furtif', 'omb']]],
  [40, [['ber', 'du Berserker', 'bru'], ['bas', 'du Bastion', 'rem'], ['ora', 'de l’Oracle', 'arc'], ['rod', 'du Rôdeur', 'omb']]],
  [60, [['bou', 'du Bourreau', 'bru'], ['omb', 'de l’Ombre', 'omb'], ['sor', 'du Sorcier', 'arc'], ['sen', 'de la Sentinelle', 'rem']]],
@@ -119,7 +120,7 @@ GSMALL.forEach(([k, n, y, t]) => { const ST = ['hp', 'str', 'agi', 'spd', 'mag']
 // Bonus d'effets de panoplie lus par le moteur (0 si aucun) : bst() pour w, wc, wt, s, sd, p ; esquive et parade directement
 const gfx = (f, k) => { if (!f || !f.gear) return 0; let v = 0; for (const g of gearSets(f)) v += GSETS[g.k].b[g.tier - 1][k] || 0; return v*(1 + gMulS(f)); };
 // panoplies qui peuvent tomber à un niveau donné : niveau requis atteint (à 2 près) et pas plus de 35 niveaux en dessous
-const gsetPool = L => { if (L < GSB) return L >= 5 ? Object.keys(GSETS).filter(k => GSETS[k].max === 4) : [];  const lv = [...new Set(Object.values(GSETS).filter(g => !g.max && g.lv <= L + 2).map(g => g.lv))].sort((x, y) => y - x).slice(0, 2); return Object.keys(GSETS).filter(k => lv.includes(GSETS[k].lv)).sort((x, y) => GSETS[y].lv - GSETS[x].lv); }; // les deux paliers les plus hauts accessibles (3 panoplies chacun) : on peut finir le précédent tout en visant le suivant
+const gsetPool = L => { const sm = Object.keys(GSETS).filter(k => GSETS[k].max === 4); if (L < GSB) return L >= 5 ? sm : [];  const lv = [...new Set(Object.values(GSETS).filter(g => !g.max && g.lv <= L + 2).map(g => g.lv))].sort((x, y) => y - x).slice(0, 2); const big = Object.keys(GSETS).filter(k => lv.includes(GSETS[k].lv)).sort((x, y) => GSETS[y].lv - GSETS[x].lv); return L < GSE ? big.concat(sm) : big; }; // les deux paliers les plus hauts accessibles (3 panoplies chacun) : on peut finir le précédent tout en visant le suivant
 // affinité du cogneur avec un style de panoplie (0 à 1) : armes = Brute, sorts et familiers = Arcane, passifs défensifs = Défense
 function gsAff(b){ const a = { bru:0, rem:0, arc:0 }; for (const id of b.sk || []) { const q = SK[id]; if (!q) continue; if (isPet(id) || q.k === 'Sort') a.arc++; else if (isWpn(id)) a.bru++; else if (['pierre', 'acro', 'bouclier', 'contre', 'regen', 'vampire'].includes(id)) a.rem++; } const t = a.bru + a.rem + a.arc || 1; return { bru:a.bru/t, rem:a.rem/t, arc:a.arc/t }; }
 const gQ = it => it.q || 0;
@@ -186,8 +187,8 @@ function set8(f){ if (!f || !f.gear) return ''; for (const g of gearSets(f)) if 
 // effet unique d'une PETITE panoplie complète (4 pièces) : renvoie le style, sinon ''
 function set4(f){ if (!f || !f.gear) return ''; for (const g of gearSets(f)) if (GSETS[g.k].max === 4 && g.tier >= 3) return g.k; return ''; }
 const GUS = { sol:{ i:'💢', n:'Coup appuyé', d:'1 coup d’arme sur 3 inflige ×1,7' }, pil:{ i:'🪓', n:'Pillage', d:'+25 % de dégâts d’arme contre une cible sous 50 % de vie' },
-  vei:{ i:'🍃', n:'Second vent', d:'une fois par combat, sous 30 % de vie : +10 % de PV' }, mil:{ i:'🧱', n:'Garde serrée', d:'−12 % de tous les dégâts subis' },
-  pis:{ i:'👣', n:'Pas de côté', d:'après une esquive, ton prochain coup ×1,7' }, mar:{ i:'🦶', n:'Pied léger', d:'le 1er coup reçu du combat est esquivé d’office' },
+  vei:{ i:'🍃', n:'Second vent', d:'une fois par combat, sous 30 % de vie : +10 % de PV' }, mil:{ i:'🧱', n:'Garde serrée', d:'−8 % de tous les dégâts subis' },
+  pis:{ i:'👣', n:'Pas de côté', d:'après une esquive, ton prochain coup ×1,7' }, mar:{ i:'🦶', n:'Pied léger', d:'le 1er coup reçu du combat a 1 chance sur 2 d’être esquivé d’office' },
   app:{ i:'✨', n:'Étincelle', d:'1 sort sur 5 sans recharge' }, mys:{ i:'🔮', n:'Sort et lame', d:'après un sort, ton prochain coup d’arme ×1,5' } };
 const gsLines = (k, n) => GSETS[k].b.map((o, i) => `<span style="color:${n >= gsThr(GSETS[k])[i] ? '#7dff9a' : 'inherit'};opacity:${n >= gsThr(GSETS[k])[i] ? 1 : .75}">(${gsThr(GSETS[k])[i]}) ${gsTxt(o)}</span>`).join(' · ');
 const fp = v => { v = Math.round(v*10)/10; return String(Math.abs(v) >= 10 ? Math.round(v) : v).replace('.', ','); }; // nombre court : un chiffre après la virgule sous 10
@@ -232,7 +233,7 @@ function setCmpHtml(b, it, old, slot){
 // Tirage par poids, comme dans la plupart des jeux de butin : commun 100, peu commun 40, rare 14, épique 4, légendaire 1,5, Set 2,5 (≈ 2 à 5 % des pièces) ; le niveau favorise un peu les raretés hautes.
 // Pour le Set, la panoplie déjà la plus avancée (équipée ou au coffre) est favorisée une fois sur deux, pour qu'on puisse la compléter.
 function gearRoll(L, lvBoost = 0){
-  const w0 = rarW(L), m = 1 + lvBoost, W = [w0[0], w0[1], w0[2]*m, L < 6 ? 0 : w0[3]*m, L < 12 ? 0 : w0[4]*m, gsetPool(L).length && !LT.noset ? (L < GSB ? GSW : 14) : 0]; /* pas d'épique avant le niveau 6 ni de légendaire avant le 12 */ let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
+  const w0 = rarW(L), m = 1 + lvBoost, W = [w0[0], w0[1], w0[2]*m, L < 6 ? 0 : w0[3]*m, L < 12 ? 0 : w0[4]*m, gsetPool(L).length && !LT.noset ? (L < GSE ? GSW : 14) : 0]; /* pas d'épique avant le niveau 6 ni de légendaire avant le 12 */ let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
   for (; q < W.length - 1; q++) { r -= W[q]; if (r <= 0) break; } return q;
 }
 function gearMake(b, L, q){
@@ -240,7 +241,7 @@ function gearMake(b, L, q){
   if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
     const have = {}; for (const x of [...gearOf(b), ...(b.lt || []), ...(b.lp || [])].map(y => y.it || y).filter(y => y && y.s)) if (x.set) (have[x.set] ||= new Set()).add(x.s);
     const best = ks.slice().sort((a, c) => ((have[c] || []).size || 0) - ((have[a] || []).size || 0))[0];
-    const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
+    const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1)*(GSETS[k].max && L >= GSB ? GSBM : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
     it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; const G = GSETS[it.set]; it.l = G.max ? Math.max(G.lv, L) : G.lv;
     const own = G.types || Object.keys(GTYPES), miss = own.filter(k => !(have[it.set] && have[it.set].has(k))); it.s = (miss.length && rnd() < 0.75) ? pick(miss) : pick(own); } }
   return gearFill(it, b);

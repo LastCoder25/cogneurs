@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const path = require('path');
 (async () => { const br = await chromium.launch(), pg = await br.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   await pg.goto('file://' + path.resolve(__dirname, '../index.html')); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
-  const r = await pg.evaluate(() => { const o = {}; const sm = Object.keys(GSETS).filter(k => GSETS[k].max === 4); o.n = sm.length; o.pool = [gsetPool(4).length, gsetPool(5).length, gsetPool(17).length, gsetPool(18).length, gsetPool(30).length];
+  const r = await pg.evaluate(() => { const o = {}; const sm = Object.keys(GSETS).filter(k => GSETS[k].max === 4); o.n = sm.length; o.pool = [gsetPool(4).length, gsetPool(5).length, gsetPool(17).length, gsetPool(18).length, gsetPool(25).length, gsetPool(26).length];
     // chevauchements
     let mn = 9; for (const a of sm) for (const b of sm) if (a < b) mn = Math.min(mn, GSETS[a].types.filter(t => GSETS[b].types.includes(t)).length); o.minOverlap = mn;
     // tirages
