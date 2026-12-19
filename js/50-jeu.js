@@ -387,14 +387,15 @@ function rivalsBg(b, done){
   const step = () => { if (RVBG.get(b) !== tok) return;
     const t0 = performance.now(); let s;
     try { do { s = g.next(); } while (!s.done && performance.now() - t0 < 10); }
-    catch (e) { console.error(e); RVBG.delete(b); try { b.rivals = rivalsFor(b); } catch (_) {} if (done) done(); return; }
+    catch (e) { console.error(e); RVBG.delete(b); try { if (!rivalsOk(b)) b.rivals = rivalsFor(b); } catch (_) {} if (done) done(); return; }
     if (s.done) { RVBG.delete(b); if (st.roster.includes(b)) { b.rivals = s.value; b.rvv = RIV_VER; } if (done) done(); return; }
     setTimeout(step, 0); };
   setTimeout(step, 0);
 }
 /* liste prête : on redessine l'écran des adversaires si c'est ce cogneur qui est à l'écran */
 const rvDone = b => { try { if (typeof me === 'function' && me() === b && typeof renderSide === 'function' && !busy) renderSide(); } catch (_) {} };
-function rivalsNow(b){ if (rivalsBusy(b)) { RVBG.delete(b); b.rivals = rivalsFor(b); } } /* un mode automatique a besoin de la liste tout de suite : calcul d'un trait */
+const rivalsOk = b => b.rivals && b.rivals.length >= RIV_R.length && b.rivals.every(r => r && r.sk);
+function rivalsNow(b){ if (rivalsBusy(b) && !rivalsOk(b)) { RVBG.delete(b); b.rivals = rivalsFor(b); } } /* 19/12 : si l'ancienne liste est valide on la garde (le calcul en tâche de fond continue) : le calcul d'un trait gelait l'écran 1 à 5 s (jusqu'à 19 s mesurées à CPU ×4) */ /* un mode automatique a besoin de la liste tout de suite : calcul d'un trait */
 // Évolutions d'armes : un objet resté dans un coffre (ancienne sauvegarde) est déverrouillé dans l'arbre à sa rareté et son niveau d'objet, sans perte ; les évolutions déjà portées sont inscrites au codex. Appelé à chaque chargement.
 function evMigrate(b){
   const okK = k => SK[k] && SK[k].evo && SK[k].dmg && !SK[k].dup;

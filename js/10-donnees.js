@@ -204,7 +204,7 @@ const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) 
   if (k === 'e') { const EL = EVOB.filter(e => ELEM[e]) /* seuls les vrais éléments, pas les sorts de race */, own = EL.filter(e => b.sk.includes(e) || b.sk.some(q => SK[q] && SK[q].evo === e)), pool = own.length >= 2 ? own : EL; return shuf(pool).slice(0, 2).map(v => ({ t:'pev', id, step:k, v, pe:T })); }
   if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
 // ---------- Familiers : emplacements (Chenil), réserve, remplacement ----------
-const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 9; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
+const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 3; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
 const petsOf = b => b.sk.filter(isPet);
 const petStart = b => (st.roster && st.roster.includes(b) && domLv('che') >= 2) ? 3 : 2; // niveau d'arrivée d'un nouveau familier : le Chenil aide à rattraper
 function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).filter(x => x.id !== id); b.kn.push({ id, lv:lvOf(b, id), pevo:b.pevo && b.pevo[id], pimb:b.pimb && b.pimb[id], pq:b.pq && b.pq[id], pu:b.wp && b.wp[id], pfu:b.pfu && b.pfu[id] }); if (b.kn.length > 40) b.kn.shift();
