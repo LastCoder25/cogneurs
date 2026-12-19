@@ -622,7 +622,7 @@ function equipHtml(b){
     L += two ? wcell('h:0', 'Deux mains', two, 'sword', true, sw(two)) : wcell('h:0', 'Main droite', hs[0], 'sword', false, sw(hs[0])) + wcell('h:1', 'Main gauche', hs[1], 'sword2', false, sw(hs[1])); }
   const C = ['head', 'chest', 'legs', 'feet'].map(gcell).join(''), R = ['neck', 'ring1', 'ring2'].map(gcell).join('');
   let pets = ''; for (let i = 0; i < cap; i++) pets += wcell('p:' + i, cap > 1 ? 'Familier ' + (i + 1) : 'Familier', ps[i], 'paw');
-  const sets = gearSets(b).map(g => `<span class="small mqset">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${GST[g.tier] ? ` <span class="dim">· à ${GST[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`).join('');
+  const sets = gearSets(b).map(g => `<span class="small mqset">🛡️ Panoplie ${esc(GSETS[g.k].n)} (${g.n} pièces${g.e < g.n ? ', limitée à 2 : une seule petite panoplie complète' : ''}) : ${gsTxt(GSETS[g.k].b[g.tier - 1])}${gsThr(GSETS[g.k])[g.tier] ? ` <span class="dim">· à ${gsThr(GSETS[g.k])[g.tier]} : ${gsTxt(GSETS[g.k].b[g.tier])}</span>` : ''}</span>`).join('');
   const nstore = ar.length + kn.length;
   return `<div class="eqbox" id="eqbox"><div class="mqw"><div class="mq"><div class="mqc mql">${L}</div><div class="mqc mqm">${C}</div><div class="mqc mqr">${R}</div></div>${pets ? `<div class="mqf">${pets}</div>` : ''}</div>${sets}<p class="small dim" style="margin:4px 0 0">Touche un emplacement pour changer d’équipement${nstore ? ` · ${nstore} en réserve` : ''}.${hum && handRule(b) ? ` ✋ ${handRule(b)}` : ''}${hum && assoc(b) ? ` <b>Association :</b> ${assoc(b).txt.join(' ; ')}.` : ''}</p>${invHtml(b)}${lootBtn(b)}</div>`;
 }

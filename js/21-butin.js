@@ -372,7 +372,7 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   const cv = LPW.get(d), ca = cv && cv.k === pwrKey(b) ? cv : null; let pw = '', badge = '';
   if (withPw && !lock && !evo) { badge = lootVerdict(b, d, lootCheap(b, d)); }
   let sub, eqb = '', setCh = '', setCmp = '';
-  if (g && d.it.set) { const G = GSETS[d.it.set], sc = GSYC[G.sty], nW = gearOf(b).filter(x => x.set === d.it.set).length; setCh = `<i class="chset" style="--sc:${sc}" title="Panoplie ${esc(G.n)} · style ${GSTYN[G.sty]} : ${nW} pièce${nW > 1 ? 's' : ''} portée${nW > 1 ? 's' : ''} sur 8">🧩 ${esc(G.n.replace(/^(du |de la |de l’|de )/, ''))} <b>${nW}/8</b></i>`; }
+  if (g && d.it.set) { const G = GSETS[d.it.set], sc = GSYC[G.sty], nW = gearOf(b).filter(x => x.set === d.it.set).length; setCh = `<i class="chset" style="--sc:${sc}" title="Panoplie ${esc(G.n)} · style ${GSTYN[G.sty]} : ${nW} pièce${nW > 1 ? 's' : ''} portée${nW > 1 ? 's' : ''} sur ${G.max || 8}">🧩 ${esc(G.n.replace(/^(du |de la |de l’|de )/, ''))} <b>${nW}/${G.max || 8}</b></i>`; }
   if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; setCmp = setCmpHtml(b, d.it, cur, k); sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
   else if (evo) { sub = SK[d.e.id].dmg ? 'Évolution d’arme : se place depuis l’arbre de l’arme (🧬 Source & évolutions)' : 'Évolution de sort : sert de source pour évoluer un sort (🧬 Forge)'; }
