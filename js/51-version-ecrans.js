@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.758', b:'19/12 22:19' };
+const APP_VER = { v:'v1.759', b:'19/12 22:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -742,6 +742,7 @@ function identityHtml(b){
   const lst = (a, n = 2) => a.slice(0, n).map(nm).join(', ') + (a.length > n ? ` +${a.length - n}` : '');
   const T = [], top = [['💪 Frappe fort', e.str], ['🐟 Insaisissable', e.agi], ['👟 Vif', e.spd]].sort((x, y) => y[1] - x[1]);
   T.push(top[0][0]); if (top[1][1] >= top[0][1] - 1) T.push(top[1][0]);
+  const AS = AIST[aiStyle(b)]; if (AS) T.push(`${AS.i} Style : ${AS.n}`);
   const on = COMBOS.filter(c => S.includes(c.a) && S.includes(c.b)), near = COMBOS.filter(c => S.includes(c.a) !== S.includes(c.b));
   if (on.length) T.push(`🔗 Combo${on.length > 1 ? 's' : ''} : ${on.slice(0, 2).map(c => c.n).join(', ')}${on.length > 2 ? ` +${on.length - 2}` : ''}`);
   const nr = near.slice(0, 2).map(c => `<strong>${esc(c.n)}</strong> (il manque ${esc(nm(S.includes(c.a) ? c.b : c.a))})`);

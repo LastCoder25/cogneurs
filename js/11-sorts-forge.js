@@ -274,23 +274,35 @@ const TCD = { bond:3 }; /* 18/12 : recharge (en tours) des compétences martiale
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
 /* 19/12 : IA DE COMBAT, ÉTAPE 2 — le choix du sort suit un SCORE : puissance^pw × contexte de la cible (aiCtx). Pas de doublon d'état (déjà en feu / gelé / empoisonné), réaction recherchée (givre sur brûlure, feu sur gaz, foudre sur gelé, poison sur cible immobile), achever la cible blessée. Le motif (a.why) est écrit dans l'événement du sort (e.why) et affiché en combat. AIS.on = false : ancien tirage. */
 const AIS = { on:true, dup:0.35, rx:2, fin:0.3, finHp:0.3 };
+/* 19/12 : IA DE COMBAT, ÉTAPE 3 — STYLE du cogneur, déduit AUTOMATIQUEMENT de ses cartes (pas de choix du joueur) : 🧪 Tacticien (sorts de 2 éléments ou plus : cherche les réactions, évite les doublons d'état), ⚔️ Agressif (surtout des armes : achève plus tôt, tire sur ce qui frappe fort), 🎯 Opportuniste (le reste : frappe quand la cible est déjà en feu / empoisonnée / gelée). Réglages dans AIST ; AIS.st = false : pas de style. */
+const AIST = { tac:{ n:'Tacticien', i:'🧪', rx:1.5, dup:0.7, d:'Cherche les réactions entre éléments et évite de répéter un état déjà en place.' }, agr:{ n:'Agressif', i:'⚔️', fin:1.5, finHp:0.4, d:'Achève sa cible plus tôt et tire sur ce qui frappe fort.' }, opp:{ n:'Opportuniste', i:'🎯', ex:1.4, d:'Frappe quand la cible est déjà en feu, empoisonnée ou gelée.' } };
+function aiStyle(f){
+  if (!f || !f.sk) return 'opp';
+  const el = new Set(); let ne = 0; for (const id of f.sk) { if (SK[id] && SPELL1.includes(id)) { const E = elsOfId(id); if (E.size) ne++; for (const e of E) el.add(e); } }
+  let p; try { p = specPts(f); } catch (_) { return 'opp'; }
+  const t = p.w + p.s + p.p || 1;
+  if (el.size >= 4 || (el.size >= 2 && ne >= 4 && p.s/t >= 0.5)) return "tac";
+  return p.w/t >= 0.62 ? "agr" : "opp";
+}
 function aiCtx(a, d, s){
   if (!d) return [1, ''];
   const E = elsOfId(s); let m = 1, why = '';
+  const ST = AIS.st !== false && a && a.f ? AIST[a.ast || (a.ast = aiStyle(a.f))] : null, rxK = AIS.rx*((ST && ST.rx) || 1), dupK = AIS.dup*((ST && ST.dup) || 1), finK = (ST && ST.finHp) || AIS.finHp;
   const no = (t, k) => { m *= k; if (!why || k > 1) why = t; };
-  if (E.has('feu') && d.burn > 0 && !(d.tox > 0 && d.pois)) no('déjà en feu', AIS.dup);
-  if (E.has('givre')) { if (d.burn > 0) no('choc thermique', AIS.rx); else if (d.frozen) no('déjà gelée', AIS.dup); }
-  if (E.has('poison')) { if (imm(d)) no('intoxication', AIS.rx); else if (d.tox > 0) no('déjà empoisonnée', AIS.dup); }
-  if (E.has('eclair') && cold(d) && !d.cond) no('conduction', AIS.rx);
-  if (E.has('feu') && d.tox > 0 && d.pois) no('explosion de gaz', AIS.rx);
-  if (d.max && d.hp < d.max*AIS.finHp && m >= 1) { why = why || 'on achève'; m *= 1; }
+  if (E.has('feu') && d.burn > 0 && !(d.tox > 0 && d.pois)) no('déjà en feu', dupK);
+  if (E.has('givre')) { if (d.burn > 0) no('choc thermique', rxK); else if (d.frozen) no('déjà gelée', dupK); }
+  if (E.has('poison')) { if (imm(d)) no('intoxication', rxK); else if (d.tox > 0) no('déjà empoisonnée', dupK); }
+  if (E.has('eclair') && cold(d) && !d.cond) no('conduction', rxK);
+  if (E.has('feu') && d.tox > 0 && d.pois) no('explosion de gaz', rxK);
+  if (d.max && d.hp < d.max*finK && m >= 1) { why = why || 'on achève'; m *= 1; }
+  if (ST && ST.ex && m >= 1 && (d.burn > 0 || d.tox > 0 || d.frozen)) { m *= ST.ex; why = why || 'cible affaiblie'; }
   return [m, why];
 }
 function turnPick(a, acts, U, d){
   const sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)), mt = acts.filter(s => !SPELL1.includes(s) && !(a.scd && a.scd[s] > 0));
   const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, (TURN.val ? turnV(a, acts, U) : null) ?? (spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f))))));
   if (sp.length && rnd() < pm) {
-    const sw = spw(a), cx = AIS.on && d ? sp.map(s => aiCtx(a, d, s)) : null, fin = !!(cx && d.max && d.hp < d.max*AIS.finHp), w = sp.map((s, i) => { const c = spCoef(s); let v = Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)); if (fin) v = Math.pow(v, 1 + AIS.fin); return Math.pow(v, TURN.pw)*(cx ? cx[i][0] : 1); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
+    const sw = spw(a), cx = AIS.on && d ? sp.map(s => aiCtx(a, d, s)) : null, fin = !!(cx && d.max && d.hp < d.max*((AIST[a.ast] && AIST[a.ast].finHp) || AIS.finHp)), w = sp.map((s, i) => { const c = spCoef(s); let v = Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)); if (fin) v = Math.pow(v, 1 + AIS.fin*((AIST[a.ast] && AIST[a.ast].fin) || 1)); return Math.pow(v, TURN.pw)*(cx ? cx[i][0] : 1); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
     const s = sp[j]; a.why = cx ? (cx[j][1] || (fin ? 'on achève' : '')) : null; if (typeof set4 === 'function' && set4(a.f) === 'mys') a.mysq = 1; (a.scd ||= {})[s] = ((typeof set8 === 'function' && set8(a.f) === 'arc' && rnd() < 0.25) || (typeof set4 === 'function' && set4(a.f) === 'app' && rnd() < 0.2) || (hasS(a.f.sk, 'concentr') && rnd() < CLSK.cd*upv(a.f, 'concentr'))) ? 0 : 1 + TURN.rest + ((sEv(s) || FUSD[s]) ? TURN.restE - TURN.rest : 0) + (SCDX[s] || 0); if (FUSD[s] && FUSD[s].jam) a.scd[s] = Math.max(a.scd[s], FUSD[s].jam + 2); /* 19/12 : un sort qui brouille les sorts adverses (jam tours) ne revient qu'après jam + 2 tours : avant, sa recharge (2) était plus courte que le brouillage (3) et le robot verrouillait les sorts adverses en permanence */ return s;
   }
   const mv = mt.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)) || null; if (mv && TCD[mv]) (a.scd ||= {})[mv] = TCD[mv]; return mv;
