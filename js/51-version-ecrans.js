@@ -1201,6 +1201,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🧭', 'Expéditions', `<ul class="rul2">
       <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
+      <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
