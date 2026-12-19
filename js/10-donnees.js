@@ -278,7 +278,7 @@ const WMAXQ = [2, 3, 4, 5, 5];
 const sEv = id => !!(SK[id] && SK[id].evo && FUSD[id] && EVOB.includes(SK[id].evo)); // évolution d'un sort (même arbre que les armes)
 const wEv = id => !!(SK[id] && SK[id].evo && (SK[id].dmg || sEv(id)));
 /* 19/12 : TOUTES les armes ont 3 niveaux (= les 3 blocs), une ou deux mains, quelle que soit la rareté. La rareté change les dégâts par niveau (wSc : ancien plafond conservé comme échelle, le total au niveau 3 est celui de l'ancien niveau maximum) et l'XP demandée (XPQ : de plus en plus d'XP par niveau quand la rareté monte). */
-const XPQ = [1, 1.5, 2, 3, 4];
+const XPQ = [0.4, 0.8, 1.4, 2.2, 3.2];
 const wN0 = (b, id, src) => { const v = SK[id]; if (v.race) return v.two ? 6 : 3; return WMAXQ[Math.min(4, src || !wEv(id) ? wq(b, id) : weQ(b, id))]*(v.two ? 2 : 1); }; // ancien plafond de niveau selon la rareté (sert d'échelle de dégâts)
 const wSc = (b, id, src) => (wN0(b, id, src) - 1)/2*(SK[id].two ? 0.4 : 1); // gain de « niveau d'arme » par niveau : × le nombre de niveaux franchis (0 à 2)
 const wSrcMax = (b, id) => MAXLV;
