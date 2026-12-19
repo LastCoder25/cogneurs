@@ -532,7 +532,7 @@ const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.cls) r
 const RPC = {};
 function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn))); }
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
-const immun = (x, k) => { const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
+const immun = (x, k) => { if (k === 'tox' && x.f && x.f.__fo) return false; /* monstres d'expédition/Traversée : le poison les atteint (sinon l'Empoisonneur est inutile) */ const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
 // Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues
 const rAl = f => { if (hasHands(f) && f.sk.some(isShield) && handsUsed(f) > 2) f = fixHands(Object.assign({}, f, { sk:f.sk.slice() })); /* plus de deux mains (arme à deux mains, ou deux armes à une main, + bouclier) : pas de bouclier en combat (parade, coup de bouclier) */ if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv = Object.assign({}, f.lv || {}), sk = f.sk.slice(); for (const k of f.sk) { const a = SK[k] && SK[k].alias; if (a && !sk.includes(a)) { sk.push(a); if (lv[k]) lv[a] = lv[k]; } } return Object.assign({}, f, { sk, lv }); };
 const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
