@@ -114,6 +114,12 @@ COSTUMES.push(
   { k:'merlin', race:'humain', n:'Enchanteur étoilé', cl:'mage', p:120000, i:'🔮', f:{ hair:'#f1efe8', cloth:'#3d4bb0', pants:'#2c3680', beard:false } },
   { k:'hero', race:'humain', n:'Super-héros à cape', cl:'fun', p:400000, i:'🦸', f:{ hair:'#1c120c', cloth:'#2f6fe0', pants:'#1f55b8', beard:false } }
 );
+/* 19/12 : tenues FÉMININES (sx:'f') : archétypes originaux, aucun nom ni emblème protégé ; portées par les cogneuses seulement */
+COSTUMES.push(
+  { k:'f_justiciere', race:'humain', sx:'f', n:'Justicière masquée', cl:'fun', p:8000, i:'🦹‍♀️', f:{ hair:'#2a1a12', cloth:'#5a2a7a', pants:'#2a1c3a', beard:false } },
+  { k:'f_felin', race:'humain', sx:'f', n:'Cambrioleuse féline', cl:'dist', p:18000, i:'🐈‍⬛', f:{ hair:'#15110f', cloth:'#1c1c24', pants:'#1c1c24', beard:false } },
+  { k:'f_amazone', race:'humain', sx:'f', n:'Guerrière amazone', cl:'melee', p:42000, i:'🏺', f:{ hair:'#6a3d1c', cloth:'#b8742e', pants:'#8a4a20', beard:false } }
+);
 const RBX = v => ({ rv:v, rt:v, rh:v, hs:[0, 0, 0] });
 COSTUMES.push(
   { k:'r_infirmier', race:'robot', n:'Infirmier-robot', cl:'heal', p:9500, i:'🩺', f:RBX(3) },
@@ -149,6 +155,7 @@ COSTUMES.push(
   { k:'e_orage', race:'elem', n:'Génie de l’orage', cl:'mage', p:960000, i:'⛈️', f:RBX(2) }
 );
 for (const c of COSTUMES) { if (!c.cl) c.cl = CSCL[c.k] || 'fun'; }
+const csFits = (c, fem) => !c.sx || !!fem; /* une tenue féminine n'est portée que par une cogneuse */
 const costumeOf = L => L.cs || (L.old ? 'armure' : null);
 const costumeWorn = (k, except) => st.roster.find(x => x !== except && costumeOf(x.look) === k); // un seul cogneur par costume
 let mkCs = null;
@@ -156,18 +163,18 @@ function costumeNew(L, race, k){ const t = { look: L }; costumeApply(t, k); retu
 const CSORD0 = ['tank', 'heal', 'melee', 'dist', 'mage', 'pois', 'fun'], csSort = L => L.slice().sort((a, b) => CSORD0.indexOf(a.cl) - CSORD0.indexOf(b.cl) || a.p - b.p);
 const csChip = c => { const q = CSCLS[c.cl] || CSCLS.fun; return `<span class="cscl cl-${c.cl}">${q[0]} ${q[1]}</span>`; };
 function csPick(){ /* costumes débloqués pour la race en cours de création, groupés par classe */
-  const O = csSort(COSTUMES.filter(c => c.race === mkRace && shop().own['s_' + c.k]));
+  const O = csSort(COSTUMES.filter(c => c.race === mkRace && csFits(c, mkSex() === 'f') && shop().own['s_' + c.k]));
   if (mkCs && !O.some(c => c.k === mkCs && !costumeWorn(c.k))) mkCs = null;
   if (!O.length) return '';
   return `<div class="cstm csf" role="group" aria-label="Costume">${O.map(c => { const w = costumeWorn(c.k); return `<button type="button" class="small csb" data-mkcs="${c.k}" aria-pressed="${mkCs === c.k}" ${w ? 'disabled' : ''}><span class="csbi">${c.i}</span><span class="csbt"><b>${esc(c.n)}</b>${w ? `<small>porté par ${esc(w.name)}</small>` : csChip(c)}</span></button>`; }).join('')}</div>`;
 }
 function costumeFiche(b){ /* choix du costume dans la fiche : costumes achetés pour la race du cogneur, groupés par classe */
-  const cur = costumeOf(b.look), L = csSort(COSTUMES.filter(c => c.race === raceOf(b) && shop().own['s_' + c.k]));
+  const cur = costumeOf(b.look), L = csSort(COSTUMES.filter(c => c.race === raceOf(b) && csFits(c, b.look && b.look.fem) && shop().own['s_' + c.k]));
   if (!L.length) return '';
   return `<div class="cstm csf">${L.map(c => { const w = cur !== c.k && costumeWorn(c.k, b); return `<button type="button" class="small csb" data-cs="${c.k}" aria-pressed="${cur === c.k}"><span class="csbi">${c.i}</span><span class="csbt"><b>${esc(c.n)}</b>${w ? '<small>porté par ' + esc(w.name) + '</small>' : csChip(c)}</span><span class="csba">${cur === c.k ? 'Retirer' : w ? 'Prendre' : 'Mettre'}</span></button>`; }).join('')}</div>`;
 }
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
-  const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b)) return;
+  const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b) || !csFits(C, b.look && b.look.fem)) return;
   const w0 = costumeWorn(k, b); if (w0 && L.cs !== k) costumeApply(w0, k); // transfert : le porteur actuel retrouve son apparence d'origine
   if (costumeWorn(k, b) && L.cs !== k) return;
   if (L.old && L.cs !== k) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; } // d'un costume à l'autre : on repasse par l'apparence d'origine
@@ -269,6 +276,19 @@ const CSH = { /* têtes : (L, col, cx, cy) */
     ell(32, 17, 1.8, 1.4); g.fillStyle = col('#3a2a12'); g.fill();
     for (const [x, y] of [[-6, -4], [8, -4]]) { ell(x, y, 7, 7); csFill(col, '#5d4630'); ell(x, y, 4.6, 4.6); csFill(col, '#e8a43a'); csShine(x - 1.4, y - 1.6, 1.6, 1.2, 0.7); }
     g.beginPath(); ell(0, -cy + 5, cx + 15, 5.6); csFill(col, '#1f1a22'); rr(-15, -cy - 13, 30, 19, 5); csFill(col, '#2a2330'); rr(-15, -cy - 2, 30, 4.4, 1.5); csFill(col, '#8a6a3a'); csShine(-8, -cy - 8, 3, 3, 0.2); },
+  f_justiciere(L, col, cx, cy){ /* masque noir qui couvre les yeux, deux petites cornes d'oreilles */
+    g.beginPath(); g.moveTo(-cx + 1, -11); g.quadraticCurveTo(0, -16, cx + 2, -11); g.lineTo(cx + 3, 2); g.quadraticCurveTo(8, 5, 0, 1); g.quadraticCurveTo(-8, 5, -cx + 1, 2); g.closePath(); csFill(col, '#1c1424');
+    for (const x of [-7.5, 7.5]) { g.beginPath(); g.moveTo(x - 5, -6); g.quadraticCurveTo(x, -10, x + 5, -6); g.quadraticCurveTo(x, -1, x - 5, -6); g.closePath(); g.fillStyle = col('#ffffff'); g.fill(); ell(x + 0.4, -5.6, 1.9, 2); g.fillStyle = col(L.eye || INK); g.fill(); }
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*(cx - 3), -cy + 5); g.lineTo(sd*(cx + 4), -cy - 9); g.lineTo(sd*(cx - 11), -cy + 1); g.closePath(); csFill(col, '#1c1424'); } },
+  f_felin(L, col, cx, cy){ /* oreilles de chat, loup noir, petit museau */
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*(cx - 2), -cy + 6); g.lineTo(sd*(cx - 4), -cy - 17); g.lineTo(sd*(cx - 17), -cy + 1); g.closePath(); csFill(col, '#1c1c24'); g.beginPath(); g.moveTo(sd*(cx - 5), -cy + 1); g.lineTo(sd*(cx - 6), -cy - 9); g.lineTo(sd*(cx - 12), -cy - 1); g.closePath(); g.fillStyle = col('#d8648a'); g.fill(); }
+    g.beginPath(); g.moveTo(-cx + 1, -10); g.quadraticCurveTo(-8, -15, 0, -9); g.quadraticCurveTo(8, -15, cx - 1, -10); g.lineTo(cx - 1, -1); g.quadraticCurveTo(9, 3, 0, -2); g.quadraticCurveTo(-9, 3, -cx + 1, -1); g.closePath(); csFill(col, '#1c1c24');
+    for (const x of [-7.5, 7.5]) { g.beginPath(); g.moveTo(x - 4.6, -5.4); g.quadraticCurveTo(x, -9.5, x + 4.6, -5.4); g.quadraticCurveTo(x, -2.2, x - 4.6, -5.4); g.closePath(); g.fillStyle = col('#a8e060'); g.fill(); g.stroke(); rr(x - 0.9, -8.6, 1.8, 6.4, 0.9); g.fillStyle = INK; g.fill(); }
+    g.beginPath(); g.moveTo(-2.4, 7); g.lineTo(2.4, 7); g.lineTo(0, 10); g.closePath(); g.fillStyle = col('#d8648a'); g.fill(); },
+  f_amazone(L, col, cx, cy){ /* diadème doré, peinture de guerre */
+    g.beginPath(); g.moveTo(-cx + 1, -cy + 9); g.quadraticCurveTo(0, -cy + 3, cx + 2, -cy + 9); g.lineTo(cx + 2, -cy + 13); g.quadraticCurveTo(0, -cy + 7, -cx + 1, -cy + 13); g.closePath(); csFill(col, '#e0b44a');
+    g.beginPath(); g.moveTo(0, -cy - 2); g.lineTo(4.4, -cy + 7); g.lineTo(0, -cy + 10); g.lineTo(-4.4, -cy + 7); g.closePath(); csFill(col, '#d6342c');
+    g.save(); g.lineWidth = 2.4; g.strokeStyle = col('#d6342c'); for (const dy of [0, 4]) { g.beginPath(); g.moveTo(cx - 17, 5 + dy); g.lineTo(cx - 11, 8 + dy); g.stroke(); } g.restore(); },
   hero(L, col, cx, cy){ /* masque domino rouge, épi de cheveux */
     g.beginPath(); g.moveTo(-cx + 1, -9); g.quadraticCurveTo(-8, -13, 0, -9); g.quadraticCurveTo(8, -13, cx + 2, -9); g.lineTo(cx + 3, 1); g.quadraticCurveTo(8, 4, 0, 1); g.quadraticCurveTo(-8, 4, -cx + 1, 1); g.closePath(); csFill(col, '#d6342c');
     for (const x of [-7.5, 7.5]) { ell(x, -4, 4.6, 3.6); g.fillStyle = col('#ffffff'); g.fill(); ell(x + 0.6, -3.8, 2.1, 2.4); g.fillStyle = col(L.eye || INK); g.fill(); }
@@ -307,12 +327,25 @@ const CSB = { /* corps : (L, col) dans le repère du torse */
     g.beginPath(); g.moveTo(-22, -102); g.quadraticCurveTo(-26, -112, -14, -112); g.lineTo(28, -112); g.quadraticCurveTo(40, -108, 38, -96); g.lineTo(26, -92); g.lineTo(5, -80); g.lineTo(-12, -92); g.closePath(); csFill(col, '#1c1822'); /* haut col */
     g.beginPath(); g.moveTo(-22, -60); g.lineTo(26, -52); g.lineTo(24, -42); g.lineTo(-20, -48); g.closePath(); csFill(col, '#4a3a22'); rr(-2, -56, 10, 11, 2); csFill(col, '#b98a2a'); /* ceinture */
     rr(-20, -46, 16, 18, 4); csFill(col, '#6a4a2a'); g.fillStyle = col('#7fb86a'); for (const x of [-16, -11, -6]) { g.beginPath(); g.moveTo(x, -46); g.lineTo(x - 1, -53); g.lineTo(x + 2, -46); g.fill(); } /* bourse d'herbes */ },
+  f_justiciere(L, col){ csBody(col, -100, -42, '#5a2a7a'); g.beginPath(); g.moveTo(-18, -100); g.lineTo(-2, -100); g.lineTo(-4, -82); g.lineTo(-17, -88); g.closePath(); g.fillStyle = col('#3d1c54'); g.fill();
+    g.beginPath(); g.moveTo(5, -90); g.lineTo(13, -78); g.lineTo(5, -66); g.lineTo(-3, -78); g.closePath(); csFill(col, '#f4d35e'); g.beginPath(); g.moveTo(5, -84); g.lineTo(9, -78); g.lineTo(5, -72); g.lineTo(1, -78); g.closePath(); g.fillStyle = col('#5a2a7a'); g.fill();
+    rr(-18, -56, 41, 7, 2.5); csFill(col, '#f4d35e'); rr(-4, -57, 11, 9, 2.5); csFill(col, '#1c1424'); },
+  f_felin(L, col){ csBody(col, -100, -42, '#1c1c24'); g.save(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(5, -96); g.lineTo(6, -48); g.moveTo(-10, -92); g.quadraticCurveTo(-12, -70, -8, -50); g.stroke(); g.restore();
+    g.beginPath(); g.moveTo(-18, -57); g.lineTo(23, -57); g.lineWidth = 3; g.strokeStyle = col('#e0b44a'); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4; for (let i = 0; i < 6; i++) { ell(-14 + i*7.4, -52.5, 2.4, 2.4); csFill(col, '#e0b44a'); }
+    g.beginPath(); g.moveTo(-6, -100); g.quadraticCurveTo(5, -92, 16, -100); g.lineTo(14, -92); g.quadraticCurveTo(5, -86, -4, -92); g.closePath(); csFill(col, '#d8648a'); },
+  f_amazone(L, col){ csBody(col, -100, -44, '#b8742e'); g.beginPath(); g.moveTo(-13, -100); g.lineTo(5, -62); g.lineTo(24, -100); g.lineWidth = 3.2; g.stroke(); g.strokeStyle = col('#e0b44a'); g.lineWidth = 1.8; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4;
+    for (const sd of [-1, 1]) { const x = sd < 0 ? -20 : 31; rr(x - 8, -104, 16, 14, 5); csFill(col, '#e0b44a'); ell(x, -97, 2.4, 2.4); csFill(col, '#d6342c'); }
+    rr(-18, -54, 41, 8, 2.5); csFill(col, '#6a3a18'); rr(-5, -56, 12, 12, 3); csFill(col, '#e0b44a');
+    g.beginPath(); g.moveTo(-18, -46); for (let i = 0; i <= 6; i++) g.lineTo(-18 + i*6.8, -46 + (i % 2 ? 12 : 5)); g.lineTo(23, -46); g.closePath(); csFill(col, '#8a4a20'); },
   hero(L, col){ csBody(col, -100, -42, '#2f6fe0'); g.beginPath(); g.moveTo(-18, -100); g.lineTo(-2, -100); g.lineTo(-4, -78); g.lineTo(-17, -86); g.closePath(); g.fillStyle = col('#1f55b8'); g.fill();
     ell(5, -76, 11, 11); csFill(col, '#f4d35e'); ell(5, -76, 8, 8); csFill(col, '#d6342c'); csStar(5, -76, 6.2, col('#f4d35e'));
     rr(-18, -56, 41, 7, 2.5); csFill(col, '#f4d35e'); rr(-4, -57, 11, 9, 2.5); csFill(col, '#d6342c'); }
 };
 const CSK = { /* cape : dessinée DERRIÈRE le personnage (avant les jambes et le bras arrière) */
   hero(L, col, sway){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -86, -50, -34); g.quadraticCurveTo(-44, -20, -34, -14); g.quadraticCurveTo(-24, -26, -16, -22); g.quadraticCurveTo(-8, -32, -2, -36); g.lineTo(8, -96); g.closePath(); csFill(col, '#d6342c'); g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(-14, -98); g.quadraticCurveTo(-30, -80, -42, -40); g.lineTo(-26, -60); g.closePath(); g.fill(); g.strokeStyle = col('#f4d35e'); g.lineWidth = 2; g.beginPath(); g.moveTo(-50, -34); g.quadraticCurveTo(-44, -20, -34, -14); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4; },
+  f_justiciere(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-36, -84, -48, -32); g.quadraticCurveTo(-42, -18, -32, -14); g.quadraticCurveTo(-24, -26, -16, -22); g.quadraticCurveTo(-8, -32, -2, -36); g.lineTo(8, -96); g.closePath(); csFill(col, '#2a1040'); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(-14, -98); g.quadraticCurveTo(-28, -80, -38, -40); g.lineTo(-24, -62); g.closePath(); g.fill(); },
+  f_felin(L, col){ g.beginPath(); g.moveTo(-10, -60); g.quadraticCurveTo(-30, -56, -36, -74); g.quadraticCurveTo(-42, -92, -32, -100); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.strokeStyle = col('#1c1c24'); g.lineWidth = 2.8; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4; },
+  f_amazone(L, col){},
   merlin(L, col){ g.beginPath(); g.moveTo(-14, -98); g.quadraticCurveTo(-26, -70, -30, -22); g.lineTo(-6, -22); g.lineTo(6, -94); g.closePath(); csFill(col, '#2c3680'); },
   peste(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -72, -36, -22); g.lineTo(-10, -26); g.lineTo(6, -96); g.closePath(); csFill(col, '#1c1822'); },
   samourai(L, col){}, viking(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -78, -38, -34); g.lineTo(-12, -40); g.lineTo(6, -96); g.closePath(); csFill(col, '#9a6a3c'); g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(-30, -60); g.lineTo(-24, -50); g.lineTo(-33, -47); g.fill(); },

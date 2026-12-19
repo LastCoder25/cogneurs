@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.732', b:'19/12 13:40' };
+const APP_VER = { v:'v1.733', b:'19/12 13:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1241,6 +1241,7 @@ function rulesHtml(){
     ${sec('🎭', 'Costumes', `<ul class="rul2">
       <li>🛍️ <b>Boutique</b> (en haut à droite, près de ton niveau) : décors, salles, costumes par race et par classe, bannière, payés en Renommée. Une race se débloque d’abord (🔒 sinon).</li>
       <li>👗 Mets-le depuis la <b>fiche</b> (Équipement) : purement esthétique, aucun bonus.</li>
+      <li>♀ Les tenues marquées ♀ ne vont qu’aux <b>cogneuses</b>.</li>
       <li>1️⃣ <b>Un seul porteur</b> par costume : « Prendre » le passe à un autre cogneur, et l’ancien retrouve son apparence d’origine.</li>
       <li>🔁 Retirer le costume rend l’apparence de création (elle ne se retouche pas).</li>
       </ul>`)}

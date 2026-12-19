@@ -54,7 +54,7 @@ function shopHtml(){
 }
 /* 17/12 : boutique des costumes, par race puis par classe, avec aperçu dessiné (calcul différé : csPaint) */
 const CSORD = ['tank', 'heal', 'melee', 'dist', 'mage', 'pois', 'fun'];
-const csPill = c => { const q = CSCLS[c.cl] || CSCLS.fun; return `<span class="cscl cl-${c.cl}" title="Thème : ${q[1]}">${q[0]} ${q[1]}</span>`; };
+const csPill = c => { const q = CSCLS[c.cl] || CSCLS.fun; return `<span class="cscl cl-${c.cl}" title="Thème : ${q[1]}">${q[0]} ${q[1]}${c.sx ? ' · ♀' : ''}</span>`; };
 function costumeShopHtml(cash, own){
   const races = Object.keys(RACES).filter(k => COSTUMES.some(c => c.race === k)).sort((a, b) => (RACES[a].lvl || 0) - (RACES[b].lvl || 0));
   return races.map(rk => { const R = RACES[rk], open = rk === 'humain' || unl('race_' + rk), L = COSTUMES.filter(c => c.race === rk).sort((a, b) => CSORD.indexOf(a.cl) - CSORD.indexOf(b.cl) || a.p - b.p), got = L.filter(c => own['s_' + c.k]).length, un = UNL.find(u => u[1] === 'race_' + rk);
@@ -63,7 +63,7 @@ function costumeShopHtml(cash, own){
       body += `<div class="csi cl-${c.cl}${have ? ' own' : ''}${open ? '' : ' lk'}"><canvas class="csp" width="176" height="224" data-csp="${c.k}" aria-hidden="true"></canvas><span class="shn">${esc(c.n)}</span>${csPill(c)}${have ? '<span class="shown">✓ Acheté</span>' : !open ? `<span class="shlk">🔒 Race niv. ${un ? un[0] : '?'}</span>` : `<button type="button" class="shb buy" data-buy="s_${c.k}" ${cash >= c.p ? '' : 'disabled'} aria-label="Acheter ${esc(c.n)} : ${fr(c.p)} Renommée">🎖️ ${fr(c.p)}</button>`}</div>`; }
     return `<details class="csr" ${open ? 'open' : ''}><summary><span class="csri">${R.i}</span><b>${R.n}</b><span class="small dim">${got}/${L.length}</span>${open ? '' : `<span class="shlk">🔒 Entraîneur niv. ${un ? un[0] : '?'}</span>`}</summary><div class="csg">${body}</div></details>`; }).join('');
 }
-const csStub = k => { const C = COSTUMES.find(c => c.k === k), L = lookFor('Aperçu', 'm', 'csprev-' + C.race, C.race); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); L.big = L.race ? 1 : 1; return { look:L, sk:[], hp:60, str:2, agi:2, spd:2 }; };
+const csStub = k => { const C = COSTUMES.find(c => c.k === k), L = lookFor('Aperçu', C.sx || 'm', 'csprev-' + C.race, C.race); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); L.big = L.race ? 1 : 1; return { look:L, sk:[], hp:60, str:2, agi:2, spd:2 }; };
 function csPaint(root){ /* aperçus des costumes visibles, quelques-uns par image pour ne pas figer l'ouverture */
   const todo = [...root.querySelectorAll('canvas[data-csp]')].filter(c => !c.dataset.done && c.closest('details[open]')); let i = 0;
   const step = () => { const t0 = performance.now(); while (i < todo.length && performance.now() - t0 < 12) { const c = todo[i++]; if (!c.isConnected) continue; c.dataset.done = 1; try { portrait(c, csStub(c.dataset.csp), 1.7); } catch (e) {} } if (i < todo.length) requestAnimationFrame(step); };
