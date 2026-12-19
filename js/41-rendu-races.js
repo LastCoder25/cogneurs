@@ -121,7 +121,10 @@ COSTUMES.push(
   { k:'f_amazone', race:'humain', sx:'f', n:'Guerrière amazone', cl:'melee', p:42000, i:'🏺', f:{ hair:'#6a3d1c', cloth:'#b8742e', pants:'#8a4a20', beard:false } },
   { k:'f_sorciere', race:'humain', sx:'f', n:'Sorcière lunaire', cl:'mage', p:64000, i:'🌙', f:{ hair:'#d8d4e8', cloth:'#2a3a78', pants:'#1c2658', beard:false } },
   { k:'f_medecin', race:'humain', sx:'f', n:'Médecin de bataille', cl:'heal', p:5000, i:'⛑️', f:{ hair:'#8a3a1c', cloth:'#e9e6df', pants:'#6a7a58', beard:false } },
-  { k:'f_archere', race:'humain', sx:'f', n:'Archère des neiges', cl:'dist', p:30000, i:'❄️', f:{ hair:'#e8d8b0', cloth:'#7a98b8', pants:'#4a5a78', beard:false } }
+  { k:'f_archere', race:'humain', sx:'f', n:'Archère des neiges', cl:'dist', p:30000, i:'❄️', f:{ hair:'#e8d8b0', cloth:'#7a98b8', pants:'#4a5a78', beard:false } },
+  { k:'f_chevaliere', race:'humain', sx:'f', n:'Chevalière d’argent', cl:'tank', p:22000, i:'🛡️', f:{ hair:'#8a5a2a', cloth:'#aab4c2', pants:'#5a6472', beard:false } },
+  { k:'f_alchimiste', race:'humain', sx:'f', n:'Alchimiste', cl:'pois', p:48000, i:'⚗️', f:{ hair:'#2a5a3a', cloth:'#3a6a4a', pants:'#2a3a2a', beard:false } },
+  { k:'f_exploratrice', race:'humain', sx:'f', n:'Exploratrice', cl:'fun', p:12000, i:'🧭', f:{ hair:'#4a2c14', cloth:'#c8a870', pants:'#6a5a3a', beard:false } }
 );
 const RBX = v => ({ rv:v, rt:v, rh:v, hs:[0, 0, 0] });
 COSTUMES.push(
@@ -303,6 +306,16 @@ const CSH = { /* têtes : (L, col, cx, cy) */
   f_archere(L, col, cx, cy){ /* bonnet fourré, mèche blonde */
     g.beginPath(); g.moveTo(-cx + 1, -cy + 8); g.quadraticCurveTo(-cx - 2, -cy - 14, 2, -cy - 14); g.quadraticCurveTo(cx + 4, -cy - 14, cx + 3, -cy + 8); g.closePath(); csFill(col, '#a8c4e0');
     rr(-cx - 1, -cy + 2, 2*cx + 5, 9, 4); csFill(col, '#f4f1ea'); ell(2, -cy - 16, 5, 5); csFill(col, '#f4f1ea'); },
+  f_chevaliere(L, col, cx, cy){ /* casque ouvert à crête rouge */
+    g.beginPath(); g.moveTo(-cx + 1, -cy + 9); g.quadraticCurveTo(-cx - 2, -cy - 14, 2, -cy - 15); g.quadraticCurveTo(cx + 4, -cy - 14, cx + 3, -cy + 9); g.closePath(); csFill(col, '#aab4c2');
+    rr(-cx + 1, -cy + 3, 2*cx + 3, 6, 3); csFill(col, '#7a8494'); g.beginPath(); g.moveTo(-3, -cy - 14); g.quadraticCurveTo(4, -cy - 28, 14, -cy - 12); g.lineTo(6, -cy - 12); g.closePath(); csFill(col, '#d6342c'); },
+  f_alchimiste(L, col, cx, cy){ /* lunettes de verre vert relevées sur le front */
+    for (const x of [-7, 7]) { ell(x, -cy + 8, 7.5, 7.5); csFill(col, '#5d4630'); ell(x, -cy + 8, 5, 5); g.fillStyle = col('#8be0a8'); g.fill(); csShine(x - 1.6, -cy + 6.4, 1.8, 1.3, 0.8); }
+    rr(-cx + 1, -cy + 12, 2*cx + 3, 3.4, 1.7); csFill(col, '#5d4630'); },
+  f_exploratrice(L, col, cx, cy){ /* chapeau de brousse à large bord et ruban */
+    g.beginPath(); ell(0, -cy + 3, cx + 13, 5); csFill(col, '#a88850');
+    g.beginPath(); g.moveTo(-cx + 3, -cy + 3); g.quadraticCurveTo(-cx + 2, -cy - 16, 2, -cy - 16); g.quadraticCurveTo(cx - 1, -cy - 16, cx - 3, -cy + 3); g.closePath(); csFill(col, '#c8a870');
+    rr(-cx + 3, -cy - 3, 2*cx - 5, 5, 2); csFill(col, '#6a3a1a'); },
   hero(L, col, cx, cy){ /* masque domino rouge, épi de cheveux */
     g.beginPath(); g.moveTo(-cx + 1, -9); g.quadraticCurveTo(-8, -13, 0, -9); g.quadraticCurveTo(8, -13, cx + 2, -9); g.lineTo(cx + 3, 1); g.quadraticCurveTo(8, 4, 0, 1); g.quadraticCurveTo(-8, 4, -cx + 1, 1); g.closePath(); csFill(col, '#d6342c');
     for (const x of [-7.5, 7.5]) { ell(x, -4, 4.6, 3.6); g.fillStyle = col('#ffffff'); g.fill(); ell(x + 0.6, -3.8, 2.1, 2.4); g.fillStyle = col(L.eye || INK); g.fill(); }
@@ -358,6 +371,16 @@ const CSB = { /* corps : (L, col) dans le repère du torse */
   f_archere(L, col){ csBody(col, -100, -44, '#7a98b8'); g.beginPath(); g.moveTo(-18, -100); g.lineTo(-4, -100); g.lineTo(-3, -84); g.lineTo(-17, -90); g.closePath(); csFill(col, '#f4f1ea'); g.beginPath(); g.moveTo(32, -100); g.lineTo(16, -100); g.lineTo(15, -84); g.lineTo(26, -90); g.closePath(); csFill(col, '#f4f1ea');
     g.lineWidth = 2; g.strokeStyle = col('#2a3a52'); g.beginPath(); g.moveTo(-10, -98); g.lineTo(22, -52); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4; rr(-18, -56, 41, 8, 2.5); csFill(col, '#4a3a2a'); rr(-4, -57, 10, 10, 2); csFill(col, '#c9d8e8');
     g.beginPath(); g.moveTo(-17, -46); for (let i = 0; i <= 6; i++) g.lineTo(-17 + i*6.2, -46 + (i % 2 ? 8 : 3)); g.lineTo(21, -46); g.closePath(); csFill(col, '#f4f1ea'); },
+  f_chevaliere(L, col){ csBody(col, -100, -42, '#aab4c2'); csShine(-8, -84, 4, 16, 0.35); g.lineWidth = 2; g.beginPath(); g.moveTo(5, -98); g.lineTo(6, -48); g.stroke(); g.lineWidth = 2.4;
+    for (const [x, y] of [[-20, -97], [31, -98]]) { ell(x, y, 9.5, 8.5); csFill(col, '#c2cad6'); csShine(x - 2, y - 2, 3.5, 2.2, 0.4); }
+    rr(-18, -56, 41, 8, 2.5); csFill(col, '#6a4a2a'); rr(-5, -57, 12, 11, 2.5); csFill(col, '#d6342c');
+    g.beginPath(); g.moveTo(-18, -46); g.lineTo(23, -46); g.lineTo(21, -34); g.lineTo(-16, -34); g.closePath(); csFill(col, '#d6342c'); },
+  f_alchimiste(L, col){ csBody(col, -100, -30, '#3a6a4a', 3); g.beginPath(); g.moveTo(-14, -96); g.lineTo(26, -96); g.lineTo(24, -42); g.lineTo(-12, -42); g.closePath(); csFill(col, '#e9e6df');
+    for (const [x, y, c] of [[-4, -84, '#d6342c'], [8, -84, '#4fb86a'], [20, -84, '#6a8ae0']]) { rr(x - 3, y, 6.4, 11, 2); csFill(col, c); }
+    rr(-18, -56, 41, 6, 3); csFill(col, '#5d4630'); rr(-22, -48, 14, 17, 4); csFill(col, '#8a6a3a'); },
+  f_exploratrice(L, col){ csBody(col, -100, -44, '#c8a870'); g.lineWidth = 2; g.strokeStyle = col('#6a3a1a'); g.beginPath(); g.moveTo(-14, -98); g.lineTo(18, -54); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.4;
+    rr(-8, -80, 11, 10, 2); csFill(col, '#a88850'); rr(12, -78, 10, 10, 2); csFill(col, '#a88850'); rr(-18, -56, 41, 8, 2.5); csFill(col, '#6a3a1a'); rr(-4, -57, 10, 10, 2); csFill(col, '#e0b44a');
+    g.beginPath(); g.moveTo(-18, -46); g.lineTo(23, -46); g.lineTo(21, -32); g.lineTo(-16, -32); g.closePath(); csFill(col, '#a88850'); },
   hero(L, col){ csBody(col, -100, -42, '#2f6fe0'); g.beginPath(); g.moveTo(-18, -100); g.lineTo(-2, -100); g.lineTo(-4, -78); g.lineTo(-17, -86); g.closePath(); g.fillStyle = col('#1f55b8'); g.fill();
     ell(5, -76, 11, 11); csFill(col, '#f4d35e'); ell(5, -76, 8, 8); csFill(col, '#d6342c'); csStar(5, -76, 6.2, col('#f4d35e'));
     rr(-18, -56, 41, 7, 2.5); csFill(col, '#f4d35e'); rr(-4, -57, 11, 9, 2.5); csFill(col, '#d6342c'); }
@@ -369,6 +392,8 @@ const CSK = { /* cape : dessinée DERRIÈRE le personnage (avant les jambes et l
   f_amazone(L, col){},
   f_sorciere(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -72, -36, -22); g.lineTo(-8, -26); g.lineTo(6, -96); g.closePath(); csFill(col, '#1c2658'); },
   f_medecin(L, col){}, f_archere(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-30, -76, -32, -40); g.lineTo(-10, -42); g.lineTo(6, -96); g.closePath(); csFill(col, '#f4f1ea'); },
+  f_chevaliere(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-30, -76, -32, -34); g.lineTo(-10, -36); g.lineTo(6, -96); g.closePath(); csFill(col, '#a02a2a'); },
+  f_alchimiste(L, col){}, f_exploratrice(L, col){ rr(-30, -92, 17, 24, 5); csFill(col, '#8a5a2a'); rr(-27, -96, 11, 6, 2); csFill(col, '#a88850'); },
   merlin(L, col){ g.beginPath(); g.moveTo(-14, -98); g.quadraticCurveTo(-26, -70, -30, -22); g.lineTo(-6, -22); g.lineTo(6, -94); g.closePath(); csFill(col, '#2c3680'); },
   peste(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -72, -36, -22); g.lineTo(-10, -26); g.lineTo(6, -96); g.closePath(); csFill(col, '#1c1822'); },
   samourai(L, col){}, viking(L, col){ g.beginPath(); g.moveTo(-14, -100); g.quadraticCurveTo(-34, -78, -38, -34); g.lineTo(-12, -40); g.lineTo(6, -96); g.closePath(); csFill(col, '#9a6a3c'); g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(-30, -60); g.lineTo(-24, -50); g.lineTo(-33, -47); g.fill(); },
