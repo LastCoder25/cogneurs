@@ -82,7 +82,7 @@ function apBilan(){
 }
 let FSBACK = 0, DUNLIVE = 0; /* DUNLIVE : un donjon est en cours (combats, bilan, coffre) : la feuille des adversaires ne se rouvre pas par-dessus (19/12) */
 let PENDK = 0; /* 19/12 : filet « écran figé » (après un grand donjon) : récompense de niveau en attente mais aucun écran ouvert, boutons d'attaque grisés → on rouvre le choix de carte tout seul */
-setInterval(() => { try { const b0 = me(); if (b0 && b0.pending && !busy && !DUNLIVE && ovEl.hidden && !hubS && !lootAfter && !apRun && !tourOn) { if (++PENDK >= 4) { PENDK = 0; foesOpen = false; document.body.classList.remove('foes'); openLevel(); } } else PENDK = 0; } catch (e) { PENDK = 0; } }, 600);
+setInterval(() => { try { const b0 = me(); if (b0 && b0.pending && !DUNLIVE && ovEl.hidden && !b0.inFight) { PENDK++; const soft = !busy && !hubS && !lootAfter && !apRun && !tourOn; if (PENDK >= (soft ? 4 : busy ? 25 : 10)) { PENDK = 0; busy = false; if (hubS && hubS.b !== b0) hubS = null; foesOpen = false; document.body.classList.remove('foes'); openLevel(); } } else PENDK = 0; } catch (e) { PENDK = 0; } }, 600);
 setInterval(() => { try { if (FSBACK && Date.now() - FSBACK > 1500 && !busy && !DUNLIVE && ovEl.hidden && !hubS && !lootAfter && !apRun) { const b = me(); FSBACK = 0; if (b && !b.inFight && !b.pending && tab === 'combat' && !special) { foesOpen = true; renderSide(); } } } catch (e) { FSBACK = 0; } }, 600);
 async function startFight(i){
   if (busy) return;
