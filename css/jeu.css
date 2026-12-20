@@ -2598,3 +2598,6 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 
 /* 20/12 glossaire : cartes de soutien par classe */
 .cxsup{display:flex;flex-wrap:wrap;gap:6px}.cxs{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--ac,#c58bff);font-size:13px;line-height:1.2}.cxs .cxsi{font-size:15px}.cxs b{min-width:18px;height:18px;border-radius:50%;background:var(--ac,#c58bff);color:#14101c;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+
+/* 20/12 pastille du bonus de style */
+.xch.xsb{border-color:rgba(255,201,74,.5)}.xch.xsb.on{background:rgba(255,201,74,.16);border-color:#ffc94a;color:#ffe08a}
