@@ -8,8 +8,14 @@ const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, tr:0.05, n0
 /* courbe : passer du niv. n au niv. n+1 coûte n0 + nk·(n−1) XP → niv. 10 à 2 430 XP ≈ 30 expéditions (≈ 6,5 vagues, palier moyen) ou ≈ 10 Traversées réussies */
 /* 17/12 : récompenses de maîtrise. (1) éclats ✨ à chaque niveau de classe gagné : XCX.sh × niveau atteint × (1 + niv. du cogneur/60), versés au(x) cogneur(s) qui jouent la classe ; (2) niveau 10 (Maître) : petit bonus de départ XCX.mb (+3 % PV, Force, Magie du double), seulement hors ligne (Traversée solo, expédition d'équipe 3v3/5v5) : en duo/en direct les deux jeux doivent rester identiques (twHash), aucun bonus n'y est appliqué */
 XCX.sh = 10; XCX.mb = 1.03;
-const xcxMasterB = (c, x) => { try { const k = xcxKeyOf(x); if (k && c && xcxOf(k).n >= XCX.max) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*XCX.mb)); c.__xm = 1; } } catch (_) {} return c; };
-const xcxShards = (R, bs, keys) => { const out = []; if (!R.length || !bs) return out; for (const r of R) { if (r.b.n <= r.a.n) continue; let t = 0; bs.forEach((b, i) => { if (!b || xcxKeyOf(keys[i]) !== r.k) return; let s = 0; for (let n = r.a.n + 1; n <= r.b.n; n++) s += Math.ceil(XCX.sh*n*(1 + (b.lvl || 1)/60)); if (s) { b.sh = (b.sh || 0) + s; t += s; } }); if (t) r.sh = t; } if (R.some(r => r.sh)) save(); return R; };
+/* 21/12 : MAÎTRISE DE STYLE PAR COGNEUR (trajectoire C) — b.xsx = { 'classe:style': xp } ; niveaux 1 à XSX.max ; même XP que la classe gagnée avec ce style ; +XSX.b % PV/Force/Magie par niveau au-dessus du 1er, hors ligne seulement (comme la maîtrise de classe) */
+const XSX = { max:5, n0:100, nk:50, b:0.01 };
+const xsxKey = x => { const a = String(x || '').split(':'); return a[0] && a[1] && XCLS[a[0]] ? a[0] + ':' + a[1] : null; };
+function xsxLv(xp){ xp = Math.max(0, +xp || 0); let n = 1, base = 0; while (n < XSX.max && xp >= base + XSX.n0 + XSX.nk*(n - 1)) { base += XSX.n0 + XSX.nk*(n - 1); n++; } const need = n < XSX.max ? XSX.n0 + XSX.nk*(n - 1) : 0; return { n, in:xp - base, need, p:need ? Math.min(1, (xp - base)/need) : 1 }; }
+const xsxOf = (b, x) => { const k = xsxKey(x); return xsxLv(k && b && b.xsx ? b.xsx[k] : 0); };
+const xcxMasterB = (c, x, b) => { try { const k = xcxKeyOf(x); if (k && c && xcxOf(k).n >= XCX.max) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*XCX.mb)); c.__xm = 1; }
+  const sl = b ? xsxOf(b, x).n - 1 : 0; if (c && sl > 0) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*(1 + XSX.b*sl))); c.__xsl = sl; } } catch (_) {} return c; };
+const xcxShards = (R, bs, keys) => { const out = []; if (!R.length || !bs) return out; try { bs.forEach((b, i) => { const r = b && R.find(q => q.k === xcxKeyOf(keys[i])), sk = xsxKey(keys[i]); if (r && sk) { b.xsx = b.xsx && typeof b.xsx === 'object' ? b.xsx : {}; const a = xsxLv(b.xsx[sk]).n; b.xsx[sk] = Math.min(99999, (b.xsx[sk] || 0) + r.g); const z = xsxLv(b.xsx[sk]).n; if (z > a) r.xs = (r.xs || []).concat([{ b:b.name, k:sk, n:z }]); } }); save(); } catch (_) {} for (const r of R) { if (r.b.n <= r.a.n) continue; let t = 0; bs.forEach((b, i) => { if (!b || xcxKeyOf(keys[i]) !== r.k) return; let s = 0; for (let n = r.a.n + 1; n <= r.b.n; n++) s += Math.ceil(XCX.sh*n*(1 + (b.lvl || 1)/60)); if (s) { b.sh = (b.sh || 0) + s; t += s; } }); if (t) r.sh = t; } if (R.some(r => r.sh)) save(); return R; };
 const xcxNeed = n => XCX.n0 + XCX.nk*(n - 1);
 const xcxKeys = () => (typeof XCLS !== 'undefined' ? Object.keys(XCLS) : []);
 function xcxLv(xp){ xp = Math.max(0, +xp || 0); let n = 1, base = 0; while (n < XCX.max && xp >= base + xcxNeed(n)) { base += xcxNeed(n); n++; }
@@ -25,7 +31,7 @@ const xcxTitle = (k, n) => { const t = XCXT[xcxTier(n)], s = xcxNoun(k); return 
 const xcxCol = k => { const C = XCLS[k]; return C && XROLE[C.r] ? XROLE[C.r][2] : '#f2b33d'; };
 /* sauvegarde : seulement des classes connues, des nombres entiers bornés */
 function xcxClean(x){ if (!x) return x; const v = x.xcx, o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of xcxKeys()) { const n = Math.round(+v[k]); if (Number.isFinite(n) && n > 0) o[k] = Math.min(XCX.cap, n); }
-  if (Object.keys(o).length) x.xcx = o; else delete x.xcx; return x; }
+  if (Object.keys(o).length) x.xcx = o; else delete x.xcx; try { for (const b of (x.roster || [])) if (b && b.xsx !== undefined) { const v = b.xsx, w = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) if (xsxKey(k) && Number.isFinite(+v[k]) && +v[k] > 0) w[k] = Math.min(99999, Math.round(+v[k])); if (Object.keys(w).length) b.xsx = w; else delete b.xsx; } } catch (_) {} return x; }
 try { xcxClean(st); } catch (e) { console.warn('XP de classe : nettoyage', e); }
 { const _rep = repair; repair = function(x){ return xcxClean(_rep(x)); }; }
 /* gains : renvoie [{ k, g, a:avant, b:après }] (déjà ajoutés à st.xcx) */

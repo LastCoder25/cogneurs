@@ -151,7 +151,7 @@ const trvCards = T => T.c.sk.filter(id => SK[id] && !SK[id].inn).length;
 function trvStart(b, rk, xc){
   if (!b || busy) return; trvPurge(); { const T0 = trvRuns().find(T => T.nm === b.name); if (T0) { toast(b.name + ' avait une Traversée en cours : on la reprend.'); if (T0 === st.trv) trvResume(); else trvSwitch((st.trvP || []).indexOf(T0)); return; } } rk = Math.min(trvRkTop(), trvRkC(rk || trvRkSelG())); if (!atkUse('t', b, TRV.cost)) { toast(atkNo('t', b)); return; }
   if (st.trv) { (st.trvP ||= []).push(st.trv); st.trv = null; } /* 17/12 : une Traversée par cogneur : l'en-cours est mise de côté */
-  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (/^mage:pyro/.test(String(xc || ''))) c.__emb = { n:0 }; /* 20/12 : braise persistante (Pyromane) */ if (cl) { trvXc(c, xc); if (typeof xcxMasterB === 'function') xcxMasterB(c, xc); }
+  const sd = fSeed(), c = expSeed(sd, ':tc', () => expBlank(b.name, b.look, b.lvl)), cl = trvCls(xc); if (/^mage:pyro/.test(String(xc || ''))) c.__emb = { n:0 }; /* 20/12 : braise persistante (Pyromane) */ if (cl) { trvXc(c, xc); if (typeof xcxMasterB === 'function') xcxMasterB(c, xc, b); }
   st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc:cl ? xcN(xc, raceOf(c)) : xc === '-' ? '-' : undefined, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), ev:xc === '-' ? { k:'wpn', h:0 } : { k:'start', n:trvSt0(rk) }, won:0, el:0, t0:Date.now(), dd:null, mx:0 };
   st.trv.hp = trvMax(st.trv); save(); trvResume();
 }

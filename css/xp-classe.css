@@ -71,3 +71,6 @@
 @keyframes xcxcard{0%{opacity:0;transform:translateY(14px) scale(.85)}100%{opacity:1;transform:none}}
 @keyframes xcxshine{to{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.xcxuc{animation:none;opacity:1}.xcxuc::after{display:none}}
+
+/* 21/12 maîtrise de style par cogneur (écran de classe) */
+.xsxl{display:flex;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:nowrap}.xsxl b{white-space:nowrap}.xsxb{flex:1;min-width:48px;max-width:120px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.xsxb i{display:block;height:100%;background:linear-gradient(90deg,#f2b33d,#ffd77a)}

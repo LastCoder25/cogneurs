@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const br = await chromium.launch(); const er = []; const pg = await br.newPage({ viewport:{ width:326, height:800 }, deviceScaleFactor:2 }); pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(1200); await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
+ const out = await pg.evaluate(() => { const b = __B.player(30, 'hasard'); b.name = 'Zed'; st.roster = [b]; const g = { n:0 };
+  const R = xcxGive(['tank'], 400); xcxShards(R, [b], ['tank:rempart:3']); const l1 = xsxOf(b, 'tank:rempart').n, xp1 = b.xsx['tank:rempart'];
+  xcxShards(xcxGive(['tank'], 2000), [b], ['tank:rempart:3']); const l2 = xsxOf(b, 'tank:rempart').n;
+  const c = { hp:100, str:10, mag:10 }; xcxMasterB(c, 'tank:rempart:3', b);
+  const o = { hp:100, str:10, mag:10 }; xcxMasterB(o, 'tank:garde:3', b);
+  const x = { roster:[{ xsx:{ 'tank:rempart':'7', zz:3, 'x:y':5 } }] }; xcxClean(x);
+  expClsPick([b], () => {}, () => {}, '', ['tank:rempart']); return { l1, xp1, l2, c, o, cl:x.roster[0].xsx }; });
+ await pg.waitForTimeout(600); const t = await pg.evaluate(() => (document.querySelector('.xsxl') || {}).outerHTML || 'ABSENT'); console.log(JSON.stringify(out), t.slice(0, 200));
+ await pg.screenshot({ path:'/tmp/xsx_326.png' }); console.log(er); await br.close(); })();
