@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => { const L = +process.argv[2] || 20, N = +process.argv[3] || 16, RK = (process.argv[4] || '1').split(',').map(Number), POL = process.argv[5] || 'hasard', br = await chromium.launch(), pg = await br.newPage(), errs = [];
  pg.on('pageerror', e => errs.push(String(e))); await pg.route(/^(?!file:)/, r => r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1200);
- const out = await pg.evaluate(async ([L, N, RK, POL, CLS, SET]) => { console.warn = () => {}; if (SET) Object.assign(TRV, SET.TRV || {}); if (SET && SET.TRKR) Object.assign(TRKR, SET.TRKR); if (SET && SET.TRK) for (const i in SET.TRK) TRK[i].k = SET.TRK[i];
+ const out = await pg.evaluate(async ([L, N, RK, POL, CLS, SET]) => { console.warn = () => {}; if (SET && SET.CFG) (0, eval)(SET.CFG); if (SET) Object.assign(TRV, SET.TRV || {}); if (SET && SET.TRKR) Object.assign(TRKR, SET.TRKR); if (SET && SET.TRK) for (const i in SET.TRK) TRK[i].k = SET.TRK[i];
   const OPT = POL === 'opt', res = {};
   const wins = (T, o, foe, n) => { const C = JSON.parse(JSON.stringify(T.c)); C.__xp = 1; try { expAp(C, o); } catch (_) { return -1; } const sv = Math.random; let w = 0; for (let q = 0; q < n; q++) { Math.random = seeded(hash(T.sd + ':bq' + q)); try { const e = simulate(Object.assign({}, C, { hpNow:Math.max(T.hp, trvMax(T)*0.7) }), JSON.parse(JSON.stringify(foe))).at(-1); if (e.win === 0) w++; } catch (_) {} } Math.random = sv; return w; };
   const pickCard = (T, offs) => { offs = offs.filter(o => o && !xPetFull(T.c, o)); if (!offs.length) return null; if (!OPT) return offs[Math.floor(Math.random()*offs.length)];
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   const ap = (T, o) => { if (!o) return; expAp(T.c, o, null); T.hp = Math.min(T.hp, trvMax(T)); };
   const RP = ['phenix', 'coeur', 'lame', 'grim', 'tambour', 'gourde', 'braise', 'masque', 'orage', 'bourse', 'carte', 'plume', 'trefle'];
   const pickRel = (T, rel) => OPT ? rel.slice().sort((a, b) => RP.indexOf(a) - RP.indexOf(b))[0] : rel[Math.floor(Math.random()*rel.length)];
-  async function course(sd, rk) { Math.random = seeded(hash('tv' + sd)); const b = { name:'S' + sd }, c = expSeed(sd, ':tc', () => expBlank(b.name, { race:'humain' }, L)), xc = CLS; const cl = trvCls(xc); if (cl) trvXc(c, xc);
+  async function course(sd, rk) { Math.random = seeded(hash('tv' + sd)); const b = { name:'S' + sd }, c = expSeed(sd, ':tc', () => expBlank(b.name, { race:'humain' }, L)), xc = CLS; const cl = trvCls(xc); if (cl) trvXc(c, xc); if (/^mage:pyro/.test(xc)) c.__emb = { n:0 };
     const T = st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), won:0, el:0, mx:0, shEarly:0 }; T.hp = trvMax(T); let why = null;
     try { if (xc === '-') for (const h of [0, 1]) { const O = h && handsUsed(c) !== 1 ? [] : expWOffs(c, h); if (O.length) ap(T, pickCard(T, O)); }
       for (let i = 0; i < trvSt0(rk); i++) { let of = trvOffs(T); if (i === 0 && cl) of = trvKeyIn(c, of, false); ap(T, pickCard(T, of)); }
