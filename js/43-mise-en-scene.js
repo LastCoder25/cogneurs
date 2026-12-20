@@ -50,6 +50,7 @@ async function xsAtk(e, A, tg, col){ const id = e.id, hd = handOf(A);
     if (id === 'precis' || id === 'balle') { ring(T.x, chest(T), 40, '#ffe08a', 3, 400); ring(T.x, chest(T), 22, '#ff5a5a', 3, 400); text(T.x, chest(T) - 90*T.k, '🎯', '#ffe08a', 34, 700); } await wait(360); }
   else if (id === 'foudre') { try { sfx('bolt'); } catch (_) {} screenFlash('#fff3a0', 0.25); let prev = { x:hd.x, y:hd.y }; for (const T of tg) { const c = chest(T); for (let q = 0; q <= 14; q++) { const u = q/14; burst(prev.x + (T.x - prev.x)*u + (rnd() - 0.5)*18, prev.y + (c - prev.y)*u + (rnd() - 0.5)*22, 2, 'elec', 4, 3, { max:260 }); } BOLTS.push({ x:T.x, y:c, life:0, max:320 }); ring(T.x, c, 60*T.k, '#ffe85a', 4, 340); prev = { x:T.x, y:c }; await wait(140); } }
   else if (id === 'drain') { try { sfx('tox'); } catch (_) {} for (const T of tg) { const c = chest(T); for (let q = 0; q < 10; q++) { const dx = A.x - T.x, dy = chest(A) - c; part({ x:T.x + (rnd() - 0.5)*30, y:c + (rnd() - 0.5)*40, vx:dx/700*(2 + rnd()), vy:dy/700*(2 + rnd()), drag:1, size:6 + rnd()*3, max:700 + rnd()*200, kind:'glyph', t:q % 3 ? '🩸' : '👻' }); } ring(T.x, c, 64*T.k, '#c58bff', 4, 420); } await wait(700); burst(A.x, chest(A), 14, 'heal', 2.5, 4, { up:1, max:700 }); ring(A.x, chest(A), 70, '#7be08a', 5, 450); }
+  else if (id === 'braise') { try { sfx('fire'); } catch (_) {} for (const T of tg) { const c = chest(T); burst(T.x, c, 26, 'fire', 2.8, 7, { up:1.2, max:1000, jx:36, jy:30 }); burst(T.x, c + 10, 10, 'smoke', 2, 8, { max:900 }); for (let q = 0; q < 5; q++) part({ x:T.x + (rnd() - 0.5)*60, y:c - 100 - rnd()*40, vy:1.4, g:0.01, size:7, max:900, kind:'glyph', t:q % 2 ? '🔥' : '🌋' }); ring(T.x, c, 74*T.k, '#ff7a2f', 5, 520); } await wait(500); }
   else if (id === 'miasme') { try { sfx('tox'); } catch (_) {} for (const T of tg) { burst(T.x, chest(T), 22, 'tox', 2.6, 7, { up:0.5, max:1000, jx:40, jy:40 }); burst(T.x, chest(T) + 10, 10, 'smoke', 2, 8, { max:900 }); for (let q = 0; q < 4; q++) part({ x:T.x + (rnd() - 0.5)*60, y:chest(T) - 120 - rnd()*40, vy:1.2, g:0.01, size:6, max:900, kind:'glyph', t:'☣️' }); ring(T.x, chest(T), 70*T.k, '#7fcf3a', 5, 520); } await wait(500); }
 }
 async function xsPlay(e){
@@ -70,7 +71,7 @@ async function xsPlay(e){
       for (let q = 0; q < 3; q++) ring(A.x, chest(A), 520 + q*90, q ? '#ffffff' : col, 10 - q*3, 650 + q*120);
       burst(A.x, chest(A), 40, 'elec', 9, 4, { max:700 }); await wait(300);
       for (const T of tg) { BOLTS.push({ x:T.x, y:chest(T), life:0, max:320 }); burst(T.x, chest(T), 16, 'elec', 5, 4, { max:500 }); }
-    } else if (['seisme', 'coupfatal', 'charge', 'precis', 'balle', 'volee', 'foudre', 'drain', 'miasme'].includes(e.id)) { await xsAtk(e, A, tg, col); /* animation propre */
+    } else if (['seisme', 'coupfatal', 'charge', 'precis', 'balle', 'volee', 'foudre', 'drain', 'miasme', 'braise'].includes(e.id)) { await xsAtk(e, A, tg, col); /* animation propre */
     } else { // tir ciblé : flèche (traqueur) ou orbe du néant, du lanceur à la cible, où qu'elle soit
       const T = tg[0], hd = handOf(A), arrow = e.id === 'traque', p = arrow ? { kind:'arrow', x:hd.x, y:hd.y, dir:A.dir, ang:0, fx:'spark' } : { kind:'shot', st:'orb', c:col, pk:'elec', x:hd.x, y:hd.y, dir:A.dir };
       try { sfx(arrow ? 'throw' : 'bolt'); } catch (_) {} PROJ.push(p);
