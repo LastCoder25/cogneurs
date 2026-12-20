@@ -2588,3 +2588,10 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .chap.lock .cno,.chap.lock .cno .cmk{color:#a8977a}
 /* 20/12 éclats de forge ✨ du cogneur dans le choix de cogneur (Traversée / expédition) */
 .lpsh{color:#ffd45a;font-weight:700;white-space:nowrap}
+/* 20/12 écran « Mes cogneurs » : une ligne de 6 icônes de race (cadenas si verrouillée), le contenu = les emplacements de la race choisie */
+.rsel.rrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 10px}
+.rrow .rtile{min-width:0;padding:6px 2px;min-height:58px}
+.rrow .rtile .rn{display:none}
+.rrow .rtile .ri{font-size:24px}
+.rrow .rtile .rl{font-size:10.5px;white-space:nowrap}
+.rrlk{margin:2px 0 10px;text-align:center}

@@ -705,7 +705,7 @@ function homeHtml(){
     ${(() => { const n = routineJetons(), q = tourQueueAll().length; if (n <= 1 && !q) return ''; const part = [q ? `${q} tournoi${q > 1 ? 's' : ''}` : '', n ? `${n} jeton${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' puis ');
       return `${autoSkipBtn() || autoCardsBtn() ? `<div class="autor">${autoSkipBtn()}${autoCardsBtn()}</div>` : ''}${q && !unl('routine') ? `<div class="lkr">${lockBtn('routine', 'Routine du jour')}</div>` : ''}${q && unl('routine') ? `<button type="button" class="go routine" id="routine">▶ Routine du jour<small>${part} · s’arrête à chaque niveau gagné (tu choisis ta carte)</small></button>` : ''}${n > 1 ? `<div class="apl">${unl('auto5') ? `<button type="button" class="ghostb" id="apall">⚡ Jouer tous les jetons (${n})<small>jusqu’au prochain niveau de chaque cogneur</small></button>` : lockBtn('auto5', 'Jouer tous les jetons')}</div>` : ''}`; })()}
     ${st.roster.length > 2 ? `<div class="rtb"><label class="rsortl"><span class="rsl">Trier</span><select id="rsel" aria-label="Trier les cogneurs">${[['pct', '🏅 Victoires'], ['lvl', '⭐ Niveau'], ['jet', '⚔ Jetons'], ['nom', '🔤 Nom'], ['pow', '⚡ Puissance'], ['gift', '🎁 Récompenses']].map(([k, t]) => `<option value="${k}"${(st.rsort || 'pct') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="rcm${st.rcmp ? ' on' : ''}" id="rcmp" aria-pressed="${!!st.rcmp}" aria-label="Affichage compact en liste" title="Affichage compact">${st.rcmp ? '▦ Cartes' : '☰ Liste'}</button></div>` : ''}
-    <div class="htiles${st.rcmp ? ' cmp' : ''}">${tilesHtml()}</div>`;
+    ${tilesHtml()}`;
 }
 const POT = new Map();
 // Potentiel : 500 combats simulés contre un groupe fixe de 50 adversaires de référence (les mêmes d'un niveau à l'autre, qui progressent
@@ -819,14 +819,20 @@ function tpwRun(){
     if (powerCached(b) != null) { powerShown(b); e2.outerHTML = pwTile(b, i); any = true; } else if (!b.__pq || !PWBQ.some(z => z[0] === b)) { b.__pq = 1; pwBg(b, () => { b.__pq = 0; tpwKick(); }); } }
   if (any) tpwKick();
 }
+let rosRace = null;
 function tilesHtml(){
   const can = canCreate();
   const R = st.roster, n = b => (b.w || 0) + (b.l || 0), pct = b => n(b) ? b.w / n(b) : -1;
   // Tri : % de victoires, puis nombre de combats, puis niveau ; les cogneurs sans combat à la fin
   const base = (x, y) => pct(R[y]) - pct(R[x]) || n(R[y]) - n(R[x]) || R[y].lvl - R[x].lvl || R[y].xp - R[x].xp, rs = st.rsort || 'pct';
   const keyf = { pct: base, lvl: (x, y) => R[y].lvl - R[x].lvl || base(x, y), jet: (x, y) => R[y].fights - R[x].fights || base(x, y), nom: (x, y) => R[x].name.localeCompare(R[y].name, 'fr') || base(x, y), gift: (x, y) => (!!R[y].pending - !!R[x].pending) || base(x, y), pow: (x, y) => pwOrd(R[y]) - pwOrd(R[x]) || base(x, y) }[rs] || base;
-  const order = R.map((b, i) => i).sort(keyf);
-  return order.map(i => {
+  if (!rosRace || !RACES[rosRace]) rosRace = (st.roster[cur] && raceOf(st.roster[cur])) || 'humain';
+  const RL = Object.entries(RACES).filter(([k, r]) => r.ready), rk = rosRace, rOpen = raceOpen(rk);
+  const rrow = `<div class="rsel rrow" role="group" aria-label="Race des cogneurs">${RL.map(([k, r]) => { const ok = raceOpen(k); return `<button type="button" class="rtile${ok ? '' : ' lk'}${k === rk ? ' on' : ''}" data-rrace="${k}"  title="${r.n}" aria-pressed="${k === rk}" aria-label="${r.n}${ok ? '' : ` : verrouillé, niveau d’entraîneur ${r.lvl}`}"><span class="ri" aria-hidden="true">${r.i}</span><span class="rn">${r.n}</span><span class="rl">${ok ? `${raceCount(k)}/${raceSlots(k)}` : `🔒${r.lvl}`}</span></button>`; }).join('')}</div>`;
+  const slotLv = j => { for (let L = 1; L <= 150; L++) if (raceSlotsAt(rk, L) > j) return L; return null; };
+  const nOwn = raceCount(rk), nSl = raceSlots(rk), NS = rk === 'humain' ? SLOTL.length : RQ, lockT = !rOpen ? `<p class="small dim rrlk">🔒 Cette race se débloque au niveau d’entraîneur <b>${RACES[rk].lvl}</b>.</p>` : '';
+  const order = R.map((b, i) => i).filter(i => raceOf(R[i]) === rk).sort(keyf);
+  return rrow + lockT + `<div class="htiles${st.rcmp ? ' cmp' : ''}">` + order.map(i => {
     const b = st.roster[i];
     const [cls, txt] = b.pending ? ['gift', 'Récompense'] : b.fights ? ['ok', ''] : ['rest', `Repos ${dur(nextMs(b))}`], short = cls === 'rest' ? `⏳ ${cdTxt(b, i)}` : txt;
     return `<button type="button" class="htile${b.pending ? ' gift' : b.fights ? ' avail' : ' rest'}" data-play="${i}" aria-label="${esc(b.name)}, niveau ${b.lvl}, ${txt || 'disponible'},${lootNP(b) ? ' butin en attente (coffre plein),' : lootWarn(b) ? ' coffre presque plein,' : ''} ${b.fights} jeton${b.fights > 1 ? 's' : ''} restant${b.fights > 1 ? 's' : ''}">
@@ -834,6 +840,5 @@ function tilesHtml(){
       <span class="txb" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * (b.xp || 0) / xpNeed(b.lvl)))}%"></i></span>
       <span class="tn" title="${esc(b.name)}">${esc(b.name)}${rcTag(b)}</span>${cosTitle(b) ? `<span class="ttl">${esc(cosTitle(b).n)}</span>` : ''}<span class="tl"><span class="tjt" aria-hidden="true">${Array.from({ length: maxF(b) }, (_, j) => `<i${j < b.fights ? ' class="on"' : ''}></i>`).join('')}</span>⚔ <span class="num">${b.fights}/${maxF(b)}</span>${pwTile(b, i)}</span>${i === cur && b.fights && b.fights < maxF(b) ? `<span class="tnx">⏳ <span class="tnl">+1 dans </span>${cdTxt(b, i)}</span>` : ''}
       ${txt ? `<span class="tst ${cls}"${cls === 'rest' ? ` title="Prochain combat dans ${dur(nextMs(b))}"` : ''}>${cls === 'rest' ? '' : '<i></i>'}${short}</span>` : ''}</button>`;
-  }).join('') + (can ? `<button type="button" class="htile new" data-hnew><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>`.repeat(Math.min(3, freeSlots())) : '')
-    + SLOTL.filter(x => x[0] > tLv() && x[1] > R.length).slice(0, 1).map(x => `<div class="htile lockd" role="img" aria-label="Place verrouillée : niveau d’entraîneur ${x[0]}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${x[0]}</b></span></div>`).join('');
+  }).join('') + (rOpen ? Array.from({ length:Math.max(0, NS - Math.max(nOwn, 0)) }, (_, q) => { const j = nOwn + q; return j < nSl ? (j - nOwn < 3 ? `<button type="button" class="htile new" data-hnew="${rk}"><span class="plus">+</span><span class="tl">Nouveau cogneur</span></button>` : '') : `<div class="htile lockd" role="img" aria-label="Place verrouillée : niveau d’entraîneur ${slotLv(j) || '?'}"><span class="plus">🔒</span><span class="tl">Entraîneur<br><b>niv. ${slotLv(j) || '?'}</b></span></div>`; }).join('') : '') + '</div>';
 }
