@@ -2586,3 +2586,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .chap .cok,.chap .cok .dim{color:#5fe08a}.chap .cok .cmk{color:#4ade80;text-shadow:0 0 6px #4ade8066}
 .chap:not(.lock):not(.done) .cno,.chap:not(.lock):not(.done) .cno .dim{color:#ffd45a}.chap:not(.lock):not(.done) .cno .cmk{color:#ffd45a}
 .chap.lock .cno,.chap.lock .cno .cmk{color:#a8977a}
+/* 20/12 éclats de forge ✨ du cogneur dans le choix de cogneur (Traversée / expédition) */
+.lpsh{color:#ffd45a;font-weight:700;white-space:nowrap}

@@ -589,3 +589,25 @@ const techOffer = b => {
   return null;
 };
 let RIPK = 0.8; // coup de riposte (part d'un coup normal)
+
+/* 20/12 BOSS ET ÉLITES À MÉCANIQUE (Traversée solo) : 8 gardiens uniques (nom fixe, même dessin), 4 mécaniques d'élite.
+   Chaque entrée : n = nom, h = indice affiché, hp = multiplicateur de PV, r = règles { every:N (toutes les N actions du boss), at:% de vie (une seule fois), fx:[effets] }.
+   Effets : enr {n,k} enragé n actions (dégâts ×k) · heavy {p} coup imparable (p × PV max de la cible) · tox {p,n} poison · stun · wall {n} carapace (−40 %) · heal {p} · call (rappelle ses sbires) · mark {n,k} cible vulnérable · drain {p} vole de la vie · fear (la cible perd son tour de sort) */
+const BOSSD = {
+  b_rage:   { n:'Gorgrim l’Enragé',   ic:'🔥', h:'S’enrage à mi-vie (+60 % de dégâts)',            hp:1.5, r:[{ at:50, fx:[{ e:'enr', n:12, k:1.6 }] }, { every:7, fx:[{ e:'heavy', p:0.18 }] }] },
+  b_sbires: { n:'Maître des meutes',  ic:'🐺', h:'Rappelle ses sbires toutes les 6 actions',        hp:1.4, pets:2, r:[{ every:6, fx:[{ e:'call' }] }, { at:40, fx:[{ e:'call' }, { e:'enr', n:8, k:1.3 }] }] },
+  b_venin:  { n:'Reine des vipères',  ic:'🐍', h:'Poison puissant, soigne par le poison',           hp:1.4, r:[{ every:5, fx:[{ e:'tox', p:0.035, n:5 }] }, { at:50, fx:[{ e:'tox', p:0.05, n:6 }, { e:'heal', p:0.12 }] }] },
+  b_roc:    { n:'Colosse de pierre',  ic:'🗿', h:'Carapace de pierre, coups lourds imparables',     hp:1.8, r:[{ every:6, fx:[{ e:'wall', n:3 }] }, { every:8, fx:[{ e:'heavy', p:0.22 }] }] },
+  b_ombre:  { n:'Spectre du glas',    ic:'👻', h:'Marque sa proie (+35 % de dégâts), étourdit',     hp:1.3, r:[{ every:6, fx:[{ e:'mark', n:4, k:0.35 }] }, { every:9, fx:[{ e:'stun' }] }, { at:35, fx:[{ e:'drain', p:0.1 }] }] },
+  b_foudre: { n:'Tyran de l’orage',   ic:'⚡', h:'Frappes imparables, enrage deux fois',            hp:1.45, r:[{ every:6, fx:[{ e:'heavy', p:0.14 }] }, { at:66, fx:[{ e:'enr', n:6, k:1.4 }] }, { at:33, fx:[{ e:'enr', n:10, k:1.7 }] }] },
+  b_vampire:{ n:'Comte sanguinaire',  ic:'🦇', h:'Draine ta vie, se régénère',                      hp:1.45, r:[{ every:5, fx:[{ e:'drain', p:0.08 }] }, { at:50, fx:[{ e:'heal', p:0.15 }, { e:'wall', n:2 }] }] },
+  b_mur:    { n:'Seigneur de guerre', ic:'⚔️', h:'Alterne carapace, sbires et fureur',              hp:1.6, pets:1, r:[{ every:7, fx:[{ e:'wall', n:2 }, { e:'call' }] }, { at:50, fx:[{ e:'enr', n:10, k:1.5 }] }, { at:25, fx:[{ e:'heavy', p:0.2 }, { e:'enr', n:8, k:1.5 }] }] }
+}, BOSSL = Object.keys(BOSSD);
+const ELITED = {
+  x_rage:  { n:'Féroce',     ic:'💢', h:'Enragé sous 50 % de vie',      hp:1.15, r:[{ at:50, fx:[{ e:'enr', n:8, k:1.4 }] }] },
+  x_cuir:  { n:'Cuirassé',   ic:'🛡️', h:'Carapace périodique',          hp:1.2,  r:[{ every:6, fx:[{ e:'wall', n:2 }] }] },
+  x_venin: { n:'Venimeux',   ic:'☠️', h:'Empoisonne périodiquement',    hp:1.15, r:[{ every:5, fx:[{ e:'tox', p:0.025, n:4 }] }] },
+  x_brute: { n:'Brutal',     ic:'💥', h:'Coup imparable toutes les 6 actions', hp:1.15, r:[{ every:6, fx:[{ e:'heavy', p:0.12 }] }] }
+}, ELITEL = Object.keys(ELITED);
+
+const BOSSK = { hp:0.8, p:0.6, k:0.7 }; /* réglage global : PV, coups imparables/poison, force des enragements */

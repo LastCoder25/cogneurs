@@ -87,6 +87,7 @@ function setHp(e){
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;
+      if (p.hp > 0 && p.dead) { p.dead = false; p.dd = 0; p.fade = 1; }
       if (p.hp <= 0 && !p.dead) petDie(p);
     });
   });

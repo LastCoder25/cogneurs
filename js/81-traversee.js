@@ -107,7 +107,13 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
 function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), d, 1);
-  trvFoeK(f, rk, t === 'b'); if (t === 'b') f.name = TRVD[d].g; else if (t === 'x') f.name = 'Élite · ' + f.name; return f; }
+  trvFoeK(f, rk, t === 'b'); if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
+/* 20/12 : boss et élites à mécanique — choisi de façon reproductible (graine de la course, jour, case) ; mêmes dessin et nom à chaque fois */
+const trvBossId = (T, d, r, c, t) => { let h = 7; for (const ch of T.sd + ':' + d + ':' + r + ':' + c + t) h = (h*31 + ch.charCodeAt(0)) >>> 0; return t === 'b' ? BOSSL[(h + d) % BOSSL.length] : ELITEL[h % ELITEL.length]; };
+function trvBoss(f, T, d, r, c, t){ const id = trvBossId(T, d, r, c, t), D = t === 'b' ? BOSSD[id] : ELITED[id]; f.__bs = id; f.__bi = [D.ic, D.n, D.h];
+  for (const q of ['hp']) { const m = D.hp*BOSSK.hp; f[q] = Math.max(1, Math.round(f[q]*m)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*m); }
+  if (D.pets) for (const pid of ['chien', 'panthere'].slice(0, D.pets)) if (SK[pid] && !f.sk.includes(pid)) f.sk.push(pid);
+  f.name = t === 'b' ? D.n : D.n + ' · ' + f.name.replace(/^Élite · /, ''); }
 /* ---------- état de la course (st.trv) ---------- */
 const trvMax = T => Math.max(1, maxHp(T.c));
 const trvRuns = () => [st.trv].concat(st.trvP || []).filter(Boolean); /* toutes les Traversées en cours (une par cogneur) */
@@ -272,7 +278,7 @@ function trvGo(r, c, t){ const T = st.trv; if (!trvPayOk(T)) return; if (r < TRV
   T.ev = t === 't' ? { k:'chest' } : t === 'e' ? { k:'event', e:trvEvRoll(T) } : t === 's' ? { k:'shop' } : { k:'camp' }; save(); trvResume(); }
 async function trvFight(t, r, c){ const T = st.trv, foe = trvFoe(T, T.d, Math.min(r, TRV.rows - 1), c, t);
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true; refresh(); skipBtn.disabled = false; speed = baseSpeed;
-  hint.textContent = `🧭 Traversée · ${TRVN[t][1]} : ${T.c.name} (${Math.round(T.hp)} PV) contre ${foe.name}, niveau ${foe.lvl}`; banner(t === 'b' ? TRVD[T.d].g : TRVN[t][0] + ' ' + TRVN[t][1], TRVN[t][2]);
+  hint.textContent = `🧭 Traversée · ${TRVN[t][1]} : ${T.c.name} (${Math.round(T.hp)} PV) contre ${foe.name}, niveau ${foe.lvl}`; banner(foe.__bi ? foe.__bi[0] + ' ' + foe.name : TRVN[t][0] + ' ' + TRVN[t][1], TRVN[t][2]); if (foe.__bi) toast(foe.__bi[0] + ' ' + foe.__bi[1] + ' : ' + foe.__bi[2]);
   const A = Object.assign({}, T.c, { hpNow:T.hp, ucNow:trvHas('orage') ? Math.round(UCH.full/2) : 0 }); let evs;
   try { evs = await fight(A, foe, null, false, manOn() ? manDrvDuel(A, foe) : null); } catch (e) { console.warn('combat de Traversée', e); } finally { tourOn = false; busy = false; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; }
   idle(); refresh(); const e = evs && evs.at(-1), win = !!e && e.win === 0, mx = trvMax(T);
@@ -368,6 +374,6 @@ function trvHtml(){ trvPurge(); const T = st.trv;
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV pleins chaque matin</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>
     ${manToggleHtml()}
     ${T ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="go" id="trvgo">${trvDayOpen(T) ? '🗺️ Reprendre' : '🌙 Voir la carte'}</button>${atkAny('t') ? '<button type="button" id="trvnew">➕ Autre cogneur</button>' : ''}</div>${trvDayOpen(T) ? '' : `<p class="small dim" style="margin:6px 0 0">Le jour ${T.d + 1} s’ouvre demain.</p>`}`
-      : `<p class="small dim" style="margin:6px 0">Ton double repart de zéro, seul ou avec un ami. 🏆 ✨ éclats et pièce au bout.</p>${cogPick('tvk', -1, x => !atkN('t', x), '🗺️', 'plus de jeton de Traversée')}<div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button></div>`}${(st.trvP || []).length ? `<div class="trvpk"><small class="dim">En pause (une Traversée par cogneur)</small>${st.trvP.map((q, i) => `<button type="button" class="trvpb" data-trvp="${i}">🗺️ ${esc(q.nm)} <small>· jour ${q.d + 1}/${TRV.days} · ❤️ ${Math.round(q.hp)}/${trvMax(q)}</small></button>`).join('')}</div>` : ''}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
+      : `<p class="small dim" style="margin:6px 0">Ton double repart de zéro, seul ou avec un ami. 🏆 ✨ éclats et pièce au bout.</p><div class="row atkrow"><button type="button" class="go" id="trvgo"${P.length ? '' : ' disabled'}>🗺️ Préparer la Traversée</button></div>`}${(st.trvP || []).length ? `<div class="trvpk"><small class="dim">En pause (une Traversée par cogneur)</small>${st.trvP.map((q, i) => `<button type="button" class="trvpb" data-trvp="${i}">🗺️ ${esc(q.nm)} <small>· jour ${q.d + 1}/${TRV.days} · ❤️ ${Math.round(q.hp)}/${trvMax(q)}</small></button>`).join('')}</div>` : ''}${typeof twHtml === 'function' ? twHtml() : ''}</details>`; }
 function trvBind(root){ if (typeof twBind === 'function') twBind(root); const bt = root.querySelector('#trvgo'); if (!bt) { root.querySelectorAll('[data-trvp]').forEach(x => x.addEventListener('click', () => trvSwitch(+x.dataset.trvp))); return; } bt.addEventListener('click', () => { if (busy) return; root.classList.remove('wide');
   if (st.trv) { trvResume(); return; } duoSalon('trv'); }); const nw = root.querySelector('#trvnew'); if (nw) nw.addEventListener('click', () => { if (busy) return; root.classList.remove('wide'); duoSalon('trv'); }); root.querySelectorAll('[data-trvp]').forEach(x => x.addEventListener('click', () => trvSwitch(+x.dataset.trvp))); }
