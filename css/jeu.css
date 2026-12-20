@@ -2562,3 +2562,16 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .cfeed{justify-content:flex-start!important;overflow-y:auto!important;pointer-events:auto!important;overscroll-behavior:contain}
 .cfeed .cf:nth-last-child(n),.cfeed .cf{opacity:1}
 .cfeed .cf:nth-child(n+4){opacity:.75}.cfeed .cf:nth-child(n+7){opacity:.55}.cfeed .cf:nth-child(n+9){opacity:.4}
+/* v1.764 : Recycler en rouge, Équiper + recycler en vert saturé */
+.lcbt .lcrc{color:#ffd9d4!important;border-color:#ff6b5e!important;background:linear-gradient(180deg,rgba(176,38,32,.5),rgba(120,20,18,.35))!important;font-weight:700}
+.lcbt .lcrc:hover{border-color:#ff9a90!important}
+.lcbt .lcer{color:#eaffe0!important;border-color:#7dff9a!important;background:linear-gradient(180deg,rgba(52,168,76,.6),rgba(30,110,50,.45))!important;font-weight:700}
+/* v1.764 : bandeau panoplie du butin */
+.sbn{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:8px 10px;border-radius:12px;font-size:13.5px;line-height:1.25}
+.sbn>i{font-style:normal;font-size:22px;flex:none;width:28px;text-align:center}
+.sbn>span{min-width:0}.sbn b{display:block;font-size:11px;letter-spacing:.06em;margin-bottom:1px}
+.sbn em{font-style:normal;font-weight:800}.sbn u{text-decoration:none;font-weight:800;margin-left:4px}
+.sbn.on{background:linear-gradient(90deg,color-mix(in srgb,var(--gc,#e0b84a) 38%,#1c130a),rgba(0,0,0,.25));border:2px solid var(--gc,#e0b84a);color:#fff3d6}
+.sbn.on b{color:var(--gc,#e0b84a);filter:brightness(1.3)}.sbn.on u{color:#9dffb0}
+.sbn.off{background:linear-gradient(90deg,rgba(200,110,20,.4),rgba(0,0,0,.25));border:2px solid #ff9f3d;color:#ffe6c4}
+.sbn.off b{color:#ffb866}.sbn.off u{color:#ff8f84}

@@ -213,6 +213,15 @@ function gsBlock(it, b, full){ const G = GSETS[it.set], bb = b || st.roster[cur]
 // 18/12 : bonus de panoplie d'un équipement donné (pièces dont le niveau requis est atteint) : { o : bonus cumulés par clé, c : pièces par set, u : styles à effet unique }
 function setBon(b, gear){ const c = {}; for (const k of Object.keys(GSLOT)) { const it = gear[k]; if (it && it.set && (it.rv || gearOk(b, it))) c[it.set] = (c[it.set] || 0) + 1; } const o = {}, u = [], e = gsCap(c); for (const s in c) { const G = GSETS[s], t = gsTier(G, e[s]); if (t > 0) { for (const q in G.b[t - 1]) o[q] = (o[q] || 0) + G.b[t - 1][q]; if (t >= gsThr(G).length) u.push(s); } } return { o, c, e, u }; }
 // comparaison de panoplie : équiper `it` à la place de `old` (null = emplacement libre) ; renvoie '' si aucune panoplie n'est concernée ; A = avant, B = après (tableaux d'équipement complets)
+/* bandeau lisible tout en haut de la carte de butin : la pièce est-elle de panoplie, remplace-t-elle une pièce de panoplie ? */
+function setBanner(b, it, old, slot){
+  if (!b || !it || !(it.set || (old && old.set))) return '';
+  const g0 = Object.assign({}, b.gear || {}); if (old) g0[slot] = old; else delete g0[slot]; const g1 = Object.assign({}, g0); g1[slot] = it;
+  const A = setBon(b, g0), B = setBon(b, g1), nm = k => GSETS[k].n, mx = k => GSETS[k].max || 8, out = [];
+  if (it.set) { const k = it.set, a = A.c[k] || 0, c = B.c[k] || 0; out.push(`<div class="sbn on" style="--gc:${GSYC[GSETS[k].sty]}"><i aria-hidden="true">🧩</i><span><b>PIÈCE DE PANOPLIE</b>${esc(nm(k))} · <em>${a} → ${c} / ${mx(k)}</em> pièces${c > a ? ' <u>+1</u>' : ''}</span></div>`); }
+  if (old && old.set && old.set !== it.set) { const k = old.set, a = A.c[k] || 0, c = B.c[k] || 0; out.push(`<div class="sbn off"><i aria-hidden="true">⚠️</i><span><b>REMPLACE UNE PIÈCE DE PANOPLIE</b>${esc(nm(k))} · <em>${a} → ${c} / ${mx(k)}</em> pièces <u>−1</u></span></div>`); }
+  return out.join('');
+}
 function setCmpHtml(b, it, old, slot){
   if (!b || !it || !((it.set) || (old && old.set))) return '';
   const g0 = Object.assign({}, b.gear || {}); if (old) g0[slot] = old; else delete g0[slot]; const g1 = Object.assign({}, g0); g1[slot] = it; // état sans / avec la pièce
