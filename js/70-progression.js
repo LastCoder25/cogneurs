@@ -13,7 +13,7 @@ function chapPage(){
   return `<p class="small dim">Chaque chapitre terminé : Renommée + 2 points de Domaine.</p>` + CHAP.map((c, i) => {
     const ok = !!(st.chap || {})[i], lock = !ok && i !== cur;
     return `<div class="box chap${ok ? ' done' : ''}${lock ? ' lock' : ''}"><h3>${ok ? '✅' : lock ? '🔒' : '📖'} Chapitre ${i + 1} : ${esc(c.n)}</h3><p class="small dim">${esc(c.t)}${ok ? '' : ` · +${c.ren} Renommée`}</p>
-      <ul class="rul small">${c.o.map(([t, f, g]) => { const v = Math.min(g, f()); return `<li>${v >= g ? '✔' : '○'} ${esc(t)}${g > 1 ? ` <span class="dim">(${fr(v)} / ${fr(g)})</span>` : ''}</li>`; }).join('')}</ul></div>`; }).join('');
+      <ul class="rul small">${c.o.map(([t, f, g]) => { const v = Math.min(g, f()); return `<li class="${v >= g ? 'cok' : 'cno'}"><span class="cmk" aria-hidden="true">${v >= g ? '✔' : '○'}</span> ${esc(t)}${g > 1 ? ` <span class="dim">(${fr(v)} / ${fr(g)})</span>` : ''}</li>`; }).join('')}</ul></div>`; }).join('');
 }
 function renPage(){
   const L = renLv();

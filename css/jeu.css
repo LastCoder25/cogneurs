@@ -2579,3 +2579,10 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .xpc-n .xpc-r{align-self:flex-start;font:800 11px/16px system-ui;font-style:normal;letter-spacing:.03em;padding:0 8px;margin:2px 0 1px;border:1px solid;border-radius:999px;background:#0003}
 
 .xpc-k{grid-column:1/-1;font-size:12px;line-height:1.35;color:#d9c7ad;padding-top:4px;border-top:1px dashed #ffffff22}.xpc-k b{color:#fff3dc}
+
+/* 20/12 : objectifs de chapitre : ligne réalisée = ✔ et texte en vert ; lignes restantes du chapitre EN COURS en jaune ; chapitres verrouillés estompés */
+.chap .rul{list-style:none;padding-left:0}.chap .rul li{display:flex;gap:6px;align-items:baseline}.chap .rul li::before{content:none}
+.chap .cmk{flex:none;width:1.3em;text-align:center;font-weight:800}
+.chap .cok,.chap .cok .dim{color:#5fe08a}.chap .cok .cmk{color:#4ade80;text-shadow:0 0 6px #4ade8066}
+.chap:not(.lock):not(.done) .cno,.chap:not(.lock):not(.done) .cno .dim{color:#ffd45a}.chap:not(.lock):not(.done) .cno .cmk{color:#ffd45a}
+.chap.lock .cno,.chap.lock .cno .cmk{color:#a8977a}
