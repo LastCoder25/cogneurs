@@ -2577,3 +2577,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .sbn.off b{color:#ffb866}.sbn.off u{color:#ff8f84}
 
 .xpc-n .xpc-r{align-self:flex-start;font:800 11px/16px system-ui;font-style:normal;letter-spacing:.03em;padding:0 8px;margin:2px 0 1px;border:1px solid;border-radius:999px;background:#0003}
+
+.xpc-k{grid-column:1/-1;font-size:12px;line-height:1.35;color:#d9c7ad;padding-top:4px;border-top:1px dashed #ffffff22}.xpc-k b{color:#fff3dc}
