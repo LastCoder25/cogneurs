@@ -621,5 +621,7 @@ const BOSSV = {
 const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04, tm:0.5 }; /* tm : atténuation des pouvoirs en équipe (mêlée : Traversée à deux, expéditions) */ /* réglage global : PV, coups imparables/poison, force des enragements */
 
 /* 20/12 : ESQUIVE selon l'Agilité. DODGE.on = false : ancienne formule (différence d'entiers × 0,025, bruit aux bas niveaux, écart plat). true : le RAPPORT des Agilités (ln), indépendant du niveau : un style d'esquive (Agilité ×1,3) compte autant à 10 qu'à 80 ; plafond de bonus ±DODGE.cap. À mesurer au banc (bench/agi.js, inj.js) avant activation. */
+/* 20/12 : MARQUEURS À EMPILER — chaque brûlure/poison appliqué sur une cible déjà atteinte ajoute un marqueur (🔥 brasier, ☠️ venin) : +b par marqueur sur les dégâts de l'état ; au plafond, brasier = embrasement (dégâts restants ×bx d'un coup), venin = virulence (+2 tours, ×vx). Éteint : MARK.on=false. */
+const MARK = { on:true, cap:4, b:0.2, bx:1.2, v:0.2, vx:2 };
 const DODGE = { on:false, k:0.2, cap:0.3 };
 const dodgeAg = (dA, aA) => DODGE.on ? Math.max(-DODGE.cap, Math.min(DODGE.cap, DODGE.k*Math.log((dA + 1)/(aA + 1)))) : (dA - aA)*0.025;
