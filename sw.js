@@ -1,5 +1,5 @@
 // Service worker : le jeu fonctionne hors ligne, et se met à jour tout seul dès qu'il y a du réseau.
-const V = 'cogneurs-v1.814', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const V = 'cogneurs-v1.815', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'css/jeu.css', 'css/polices.css', 'css/xp-classe.css', 'js/10-donnees.js', 'js/11-sorts-forge.js', 'js/12-races.js', 'js/20-cogneurs-equipement.js', 'js/21-butin.js', 'js/30-simulation.js', 'js/31-melee.js', 'js/40-rendu.js', 'js/41-rendu-races.js', 'js/42-hud.js', 'js/43-mise-en-scene.js', 'js/50-jeu.js', 'js/51-version-ecrans.js', 'js/52-sons-cc0.js', 'js/60-tournois.js', 'js/61-donjons.js', 'js/70-progression.js', 'js/71-jetons-reincarnation.js', 'js/80-en-ligne.js', 'js/81-traversee.js', 'js/82-traversee-duo.js', 'js/83-xp-classe.js', 'js/84-duel-manuel.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

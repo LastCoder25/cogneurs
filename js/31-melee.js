@@ -43,6 +43,7 @@ const XSUP = {
   entrave:{ n:'Entrave', ic:'⛓️', r:1, tg:1, b:'malus', fx:'spd', sg:-1, d:'L’adversaire le plus dangereux perd {s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
   chant:{ n:'Chant sacré', ic:'🕊️', r:2, tg:'all', b:'buff', fx:'out', sg:1, k:0.55, stk:3, cdx:2, d:'Toute ton équipe inflige +{a} de dégâts ; les chants se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   oeilmal:{ n:'Mauvais œil', ic:'🧿', r:2, tg:1, b:'malus', fx:'out', sg:-1, k:0.45, stk:3, cdx:2, d:'L’adversaire le plus dangereux inflige −{s} de dégâts ; les malédictions se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
+  muraille:{ n:'Muraille', ic:'🧱', r:3, tg:'all', d:'Quand deux alliés ou plus passent sous 80 % de vie, toute l’équipe est protégée par un rempart pendant 2 tours. Recharge 5 tours.' },
   cassearm:{ n:'Casse-armure', ic:'⛏️', r:1, tg:1, b:'malus', fx:'in', sg:1, k:0.3, stk:3, cdx:2, d:'L’adversaire le plus dangereux subit +{s} de dégâts, qui se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   fissure:{ n:'Fissure', ic:'🪓', r:1, tg:1, b:'malus', fx:'in', sg:1, who:'hurt', d:'L’adversaire le plus blessé subit +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   // 16/12 : ATTAQUES d'expédition, en zone ou sur une cible : personne n'est à l'abri (elles passent la provocation et le garde du corps)
@@ -101,7 +102,7 @@ const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] &
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 /* mêlée manuelle : MANU = { who:Set des cogneurs (objets f) pilotés, ch, pos, need } ; a.f est le cogneur après rAl : on compare par nom */
 let MXF = false; /* vrai pendant qu'une carte de soutien est lancée à la main (pas de seuil de déclenchement) */
-const manXsTiles = a => { const T = []; for (const k of a.xs) { const v = XSUP[k]; if (!v) continue; if (!(['soin','sgroupe','purif','rempart','renouv','aura','urgence','ferveur','rappel','provoc','defi'].includes(k) || v.at || v.fx)) continue; const cd = a.xcd[k] || 0; T.push({ id:'x:' + k, t:'xs', k, ok:!cd, cd, why:'' }); } if (a.f.sk.includes('potion')) T.push({ id:'x:potion', t:'xs', k:'potion', ok:!a.potion, cd:0, why:a.potion ? 'déjà utilisée' : '' }); return T; };
+const manXsTiles = a => { const T = []; for (const k of a.xs) { const v = XSUP[k]; if (!v) continue; if (!(['soin','sgroupe','purif','rempart','renouv','aura','urgence','ferveur','rappel','provoc','defi','muraille'].includes(k) || v.at || v.fx)) continue; const cd = a.xcd[k] || 0; T.push({ id:'x:' + k, t:'xs', k, ok:!cd, cd, why:'' }); } if (a.f.sk.includes('potion')) T.push({ id:'x:potion', t:'xs', k:'potion', ok:!a.potion, cd:0, why:a.potion ? 'déjà utilisée' : '' }); return T; };
 const mcOn = a => !!(MANU && MANU.who && a.side === 0 && MANU.who.has(a.f.name));
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
@@ -320,6 +321,7 @@ function simulateMelee(TA, TB){
           let tg = v.tg === 1 ? (own ? P.filter(y => y !== a) : P) : P; if (!tg.length) continue; if (v.tg === 1) tg = [v.who === 'hurt' ? tg.reduce((p, q) => q.hp/q.max < p.hp/p.max ? q : p) : tg.reduce((p, q) => pw(q) > pw(p) ? q : p)];
           if (v.stk ? tg.every(y => y.fx.filter(e => e.s === k).length >= v.stk) : tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length))*(own ? XSK.bb : 1)*(v.k || 1);
           for (const y of tg) { if (!v.stk) y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.cdx || (v.tg === 1 ? XSK.bc1 : XSK.bc); push({ k:'xfx', a:a.i, d:tg[0].i, id:k, tg:tg.map(y => y.i) }); did = true; break; }
+        if (!did && a.xs.has('muraille') && !(a.xcd.muraille > 0)) { const W = alive(a.side); if (MXF || W.filter(y => y.hp < y.max*0.8).length >= 2) { for (const y of W) y.wall = Math.max(y.wall || 0, 2); a.xcd.muraille = 5; push({ k:'combo', a:a.i, n:'🧱 Muraille' }); did = true; } }
         if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && (MXF || al.hp < al.max*XSK.hpW)) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
       }
       if (xsForce) { a.xs = xsSave; MXF = false; if (!did) MANU.pos--, MANU.ch.splice(MANU.pos, 1, 'atk'), MANU.pos++; }
