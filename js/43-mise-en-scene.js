@@ -13,7 +13,7 @@ const XSAN = {
   rempart:{ p:['dome', 'crack'], gl:['🛡️'], c:'#9fb4c8', e:'🛡️', sh:0.25 }, carapace:{ p:['dome'], gl:['🐢'], c:'#c8a96a', e:'🐢' }, egide:{ p:['dome', 'orbit'], gl:['🔰', '✨'], c:'#ffd24a', e:'🔰' },
   protec:{ p:['dome'], gl:['🫧'], c:'#9be0ff', e:'🫧', n:8 }, couvert1:{ p:['dome'], gl:['🪖'], c:'#8fae7a', e:'🪖' }, couvert:{ p:['dome', 'streak'], gl:['🛡️'], c:'#d9b36b', e:'🛡️' },
   barriere:{ p:['dome', 'orbit'], gl:['🔮', '✦'], c:'#b58bff', e:'🔮' },
-  beni:{ p:['beam', 'rise'], gl:['✨', '🙏'], c:'#ffd36b', n:7 }, hymne:{ p:['rise', 'orbit'], gl:['🎵', '🎶'], c:'#ffcf6b', n:10 }, hate:{ p:['streak'], gl:['💨'], c:'#bfe9ff', n:9 },
+  chant:{ p:['rise', 'orbit'], gl:['🕊️', '✨'], c:'#fff0b0', n:9 }, beni:{ p:['beam', 'rise'], gl:['✨', '🙏'], c:'#ffd36b', n:7 }, hymne:{ p:['rise', 'orbit'], gl:['🎵', '🎶'], c:'#ffcf6b', n:10 }, hate:{ p:['streak'], gl:['💨'], c:'#bfe9ff', n:9 },
   celer:{ p:['streak', 'rise'], gl:['🪶', '💨'], c:'#e8f6ff', n:9 }, faucon:{ p:['rise', 'shock'], gl:['🦅', '👁️'], c:'#ffe08a', n:5 }, surcharge:{ p:['spark', 'orbit'], gl:['🔋', '⚡'], c:'#ffe85a', n:9 },
   fleau:{ p:['ink'], gl:['☠️', '💀'], c:'#78c24a', n:8 }, malediction:{ p:['ink', 'orbit'], gl:['🕯️', '👁️'], c:'#a06cff', n:8 }, eclipse:{ p:['ink', 'dome'], gl:['🌑'], c:'#4a3a7a', e:'🌑', n:7, fl:'#1a1030' },
   lenteur:{ p:['fall', 'shock'], gl:['🐌', '💤'], c:'#7fb6ff', n:5, slow:1 }, entrave:{ p:['chain'], gl:['⛓️'], c:'#b0b8c8', n:7 }, piege:{ p:['chain', 'crack'], gl:['🪤', '⛓️'], c:'#c9a36b', n:5 },
