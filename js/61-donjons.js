@@ -287,7 +287,7 @@ function dunHtml(){
 // soin complet entre les étages. XP et Renommée seulement la 1re fois qu'un étage est franchi ; une pièce d'équipement à chaque palier (1re fois).
 const TOWMIN = 50 /* boss du monde */, TOWLV = 5 /* niveau d'accès à la Tour */, TWMAX = 100, TWBOSS = ['Le Gardien', 'La Sentinelle', 'Le Bourreau', 'Le Colosse', 'L’Archimage', 'Le Seigneur des Cendres', 'La Reine Pâle', 'Le Titan', 'Le Dévoreur', 'L’Éternel'];
 const TWQ = [0, 0, 0, 1, 1, 1, 2, 2, 2, 2]; // rareté MINIMALE de la pièce du palier 10, 20… 100 ; au-dessus, la courbe d'un niveau virtuel (niveau du cogneur + 4 par palier au-delà du 1er : prizeQ)
-const twDone = x => x.twDay === today() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0;
+const twDone = x => x.twDay === weekKey() && (x.twN || 1) >= 1 + parRk('tw'), twBoss = F => F % 10 === 0;
 const tzInit = x => { if (!x) return null; if (!x.tw || !x.tw.v) x.tw = { v:1, best:0, lb:0, cp:0, lp:0, runs:(x.tw && x.tw.runs) || 0, boss:(x.tw && x.tw.boss) || 0 }; return x.tw; }; // v1 (Tour infinie) : records remis à zéro, titres gardés
 const twBest = x => (x.tw && x.tw.v && x.tw.best) || 0, tzStart = x => (tzInit(x).cp || 0) + 1;
 const twRen = F => 2*F + (twBoss(F) ? 10*F : 0); // 1re fois seulement : ≈ 15 600 au total pour les 100 étages d’un cogneur
@@ -323,7 +323,7 @@ async function playTower(b){
   const T = tzInit(b), F0 = T.cp || 0;
   if (F0 >= TWMAX) { toast('🗼 Tu as déjà gravi la Tour en entier.'); return; }
   if (!lootCanTake(b)) { toast('🗼 Coffre plein : fais de la place avant de monter (un palier donne une pièce).'); return; }
-  b.twN = (b.twDay === today() ? (b.twN || 1) : 0) + 1; b.twDay = today(); T.runs++; stat('tower'); save();
+  b.twN = (b.twDay === weekKey() ? (b.twN || 1) : 0) + 1; b.twDay = weekKey(); T.runs++; stat('tower'); save();
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   let F = F0, xp = 0, ren = 0; const log = []; let lost = null, gifts = 0;
   for (;;) {
@@ -350,7 +350,7 @@ async function playTower(b){
   histAdd(b, { t:'La Tour', i:'🗼', n:F, w:false });
   await wait(300);
   const up = F > F0, nxt = (T.cp || 0) + 1;
-  tourEnd(b, 'La Tour', up ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${T.best}. <b>${ren ? '+' + ren + ' Renommée' : 'Rien de nouveau'}${xp ? `, +${xp} XP` : ''}</b>. Demain, départ à l’étage ${Math.min(nxt, TWMAX)}.` : `${esc(b.name)} chute dès l’étage ${F + 1}. Demain, départ à l’étage ${Math.min(nxt, TWMAX)}.`, { champ:up, title:up ? (lost ? `Étage ${F} atteint` : `Étage ${F}`) : 'Défaite', tone:up && !lost ? 'win' : 'loss', log });
+  tourEnd(b, 'La Tour', up ? `<strong>${esc(b.name)}</strong> atteint l’<b>étage ${F}</b>${lost ? `, arrêté${b.look.fem ? 'e' : ''} par ${esc(lost.name)}` : ''}. Record : étage ${T.best}. <b>${ren ? '+' + ren + ' Renommée' : 'Rien de nouveau'}${xp ? `, +${xp} XP` : ''}</b>. Dans une semaine, départ à l’étage ${Math.min(nxt, TWMAX)}.` : `${esc(b.name)} chute dès l’étage ${F + 1}. Dans une semaine, départ à l’étage ${Math.min(nxt, TWMAX)}.`, { champ:up, title:up ? (lost ? `Étage ${F} atteint` : `Étage ${F}`) : 'Défaite', tone:up && !lost ? 'win' : 'loss', log });
 }
 // ---------- Boss du monde : un seul boss par semaine pour toute l'écurie, plus dur que ceux de la Tour ----------
 const wbIdx = () => Math.abs(hash('wb' + weekKey())) % TWBOSS.length, wbDone = () => st.wbWk === weekKey();

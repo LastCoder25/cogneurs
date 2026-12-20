@@ -258,7 +258,7 @@ async function doReincarnate(b){
 const PAR = [
   { id:'ren', i:'👑', n:'Prestige', d:'+5 % de Renommée gagnée par rang', max:5, cost:[1, 2, 3, 4, 5] },
   { id:'xp', i:'📖', n:'Ferveur', d:'+1 XP par victoire pour les cogneurs sous le niveau 30', max:2, cost:[2, 4] },
-  { id:'tw', i:'🗼', n:'Assaut', d:'+1 ascension de la Tour par jour et par cogneur', max:2, cost:[3, 6] }
+  { id:'tw', i:'🗼', n:'Assaut', d:'+1 ascension de la Tour par semaine et par cogneur', max:2, cost:[3, 6] }
 ];
 const parPts = b => 3 + 2*(b.rc || 0), parLeft = () => (st.par && st.par.pts) || 0;
 const parBuy = id => { const d = PAR.find(x => x.id === id), r = parRk(id); if (!d || r >= d.max || parLeft() < d.cost[r]) return false; st.par.pts -= d.cost[r]; st.par.buy = Object.assign({}, st.par.buy, { [id]:r + 1 }); save(); return true; };
