@@ -828,7 +828,7 @@ function expTeam(n){ // équipe = tes n cogneurs disponibles les plus hauts (pal
 function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
   const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN && /^\d+$/.test(k)).map(Number), done = top.length ? Math.max(...top) + 1 : 0;
   return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Expédition à deux</b><small>10 vagues en duo · ${EXPT.length} paliers${done ? ' · palier ' + done + ' réussi' : ''}</small></span></summary>
-    ${fh('xexp', '🧭', '<b>10 vagues, de zéro.</b> Choisis une classe, une carte par vague. 🧭 1 jeton <b>par cogneur</b>.')}
+    ${fh('xexp2', '🧭', '<b>10 vagues, de zéro.</b> Une classe, une carte par vague ; ses cartes se débloquent avec ton niveau de classe (📖 Glossaire). 🧭 1 jeton <b>par cogneur</b>.')}
     <p class="small dim" style="margin:6px 0">👥 Avec un ami ou un compagnon. 🏆 ✨ éclats et pièce rare au bout.</p>
     ${fh('man', '🎮', '<b>Combats manuels</b> : touche 🤖 pour passer en 🎮 et choisis toi-même chaque action (et la cible en équipe).')}${manToggleHtml()}<p class="small dim" style="margin:2px 0 6px">🎮 Manuel : équipe et compagnon simulé ; duo en direct avec un ami = auto.</p>
     <div class="row atkrow"><button type="button" class="go" id="xsgo"${atkAny('x') ? '' : ' disabled'}>🧭 Préparer l’expédition</button>${atkPill('x')}</div>${atkAny('x') ? '' : `<p class="small dim" style="margin:6px 0 0">${atkNo('x')}</p>`}

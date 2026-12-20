@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.796', b:'20/12 14:37' };
+const APP_VER = { v:'v1.797', b:'20/12 14:43' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1614,11 +1614,12 @@ const sumHtml = L => `<ul class="fsum">${L.map(l => `<li>${l}</li>`).join('')}</
 const TIPS = [
   ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon.'],
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : sort, technique, arme, passif ou familier.'],
-  ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et ses adversaires ont autant de vies que lui.`]];
+  ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et ses adversaires ont autant de vies que lui.`],
+  ['int', 'Au-dessus d’un cogneur, l’icône montre sa <b>prochaine action</b> et les dégâts prévus ; l’aura dorée annonce un <b>ultime</b>.']];
 const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
-  const n = st.stats.fights || 0, ok = [n >= 5, n >= 1, n >= 2];
+  const n = st.stats.fights || 0, ok = [n >= 5, n >= 1, n >= 2, n >= 3];
   if (n >= 25 || tLv() >= 4) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
   const i = TIPS.findIndex((t, j) => ok[j] && !st.tips[t[0]]);
   return i < 0 ? '' : `<div class="tip" role="note"><span class="tipi">💡</span><p>${TIPS[i][1]}</p><button type="button" class="tipx" data-tip="${TIPS[i][0]}" aria-label="Compris, masquer ce conseil">×</button></div>`;
