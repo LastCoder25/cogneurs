@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:390, height:844 }, deviceScaleFactor:1 }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(2000); await pg.evaluate(() => { ovEl.hidden = true; }); await pg.waitForTimeout(1500);
+ const info = await pg.evaluate(() => { const A = makeRival(30), B = makeRival(30); A.uc0 = 1; setFighters(A, B); const evs = simulate(A, B); window.__evs = evs; const ks = {}; evs.forEach(e => { ks[e.k] = ks[e.k] || Object.keys(e).join(','); }); intentSet(evs, 0); return { ks, I: JSON.stringify(INTENT), n: evs.length }; });
+ console.log(JSON.stringify(info, null, 1).slice(0, 1800));
+ await pg.waitForTimeout(600);
+ let d = await pg.evaluate(() => cv.toDataURL('image/png')); require('fs').writeFileSync('/tmp/int1.png', Buffer.from(d.split(',')[1], 'base64'));
+ await pg.evaluate(() => { INTENT[0] = { ic:'💥', q:3, n:42, heal:0, ult:true, t0:0 }; INTENT[1] = { ic:'🔥', q:1, n:17, heal:0, ult:false, t0:0 }; });
+ await pg.waitForTimeout(500);
+ d = await pg.evaluate(() => cv.toDataURL('image/png')); require('fs').writeFileSync('/tmp/int2.png', Buffer.from(d.split(',')[1], 'base64'));
+ console.log(errs); await br.close(); })();

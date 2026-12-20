@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.780', b:'20/12 12:00' };
+const APP_VER = { v:'v1.781', b:'20/12 12:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -12,6 +12,7 @@ async function checkUpdate(){
 async function applyUpdate(){
   try { save(); } catch (_) {}
   try { for (const r of (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? await navigator.serviceWorker.getRegistrations() : [])) await r.unregister(); for (const k of (window.caches ? await caches.keys() : [])) await caches.delete(k); } catch (_) {}
+  try { const as = Array.from(document.querySelectorAll('script[src],link[rel=stylesheet]')).map(x => x.getAttribute('src') || x.getAttribute('href')).filter(Boolean); await Promise.all(as.map(u => fetch(u, { cache:'reload' }).catch(() => {}))); } catch (_) {} // les scripts et feuilles de style aussi : sinon la nouvelle page rechargeait les ANCIENS fichiers du cache HTTP (la version affichée ne changeait pas, le bandeau revenait)
   try { await fetch(location.pathname, { cache:'reload' }); await fetch('version.json?_=' + Date.now(), { cache:'reload' }); } catch (_) {} // force le rafraîchissement du cache HTTP du navigateur
   try { const u = new URL(location.href); u.searchParams.set('maj', Date.now()); location.replace(u.toString()); } catch (_) { location.reload(); }
   setTimeout(() => { try { location.reload(); } catch (_) {} }, 2500);
@@ -461,6 +462,7 @@ async function fight(A, B, tok, auto, drv){
   if (Array.isArray(tok)) tok = null;
   try {
     if (!quiet && !skipNow) try { ordOpen([{ f:A, side:0 }, { f:B, side:1 }], 'duel'); } catch (_) { ordB = null; }
+    if (!quiet && !skipNow) try { intentClear(); intentSet(evs, 0); } catch (_) {}
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
@@ -468,10 +470,10 @@ async function fight(A, B, tok, auto, drv){
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
-      if (!quiet) ordShowD(evs, j); await play(e); await wait(170);
+      if (!quiet) { ordShowD(evs, j); try { intentHide(e); } catch (_) {} } await play(e); await wait(170); if (!quiet) { try { const q = fs[e.a]; for (let t = 0; t < 40 && q && !skipNow && (Math.abs(q.x - (q.home ?? homeX(e.a))) > 6 || q.jump > 3); t++) await wait(40); } catch (_) {} /* la prochaine icône n'apparaît qu'une fois le cogneur revenu à sa place */ try { intentSet(evs, j + 1); } catch (_) {} }
     }
   } catch (err) { console.warn('combat interrompu', err); }
-  finally { ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { try { intentClear(); } catch (_) {} ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 async function demoLoop(){

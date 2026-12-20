@@ -166,7 +166,10 @@ function simulate(A, B){
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
   const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
-  function hit(a, d, m, w, o = {}){
+  function hit(a, d, m, w, o = {}){ /* 20/12 : ex = dégâts PRÉVUS (sans esquive, parade ni critique) pour l'icône d'intention au-dessus de la tête */
+    let ex = 0; try { const kk = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); ex = Math.max(1, Math.round(base(a, w)*kk*m*mul(a, d)/DV)); } catch (_) {}
+    const r0 = hit0(a, d, m, w, o); if (r0 && typeof r0 === 'object') r0.ex = ex; return r0; }
+  function hit0(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; } if (w && a.mysq) { m *= 1.5; a.mysq = 0; }
     const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)
     if (!o.sure) {
