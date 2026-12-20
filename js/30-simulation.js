@@ -173,7 +173,7 @@ function simulate(A, B){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; } if (w && a.mysq) { m *= 1.5; a.mysq = 0; }
     const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)
     if (!o.sure) {
-      const dodge = clamp(0.06 + (d.s.agi - a.s.agi)*0.025 + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + (has(d,'repli') ? CLSK.rd*2*U(d,'repli') : 0) + gfx(d.f, 'dodge') + (set8(d.f) === 'omb' ? 0.1 : 0) - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
+      const dodge = clamp(0.06 + dodgeAg(d.s.agi, a.s.agi) + (has(d,'acro') ? U(d,'acro') : 0) + (has(d,'e_ether') ? U(d,'e_ether') : 0) + (has(d,'repli') ? CLSK.rd*2*U(d,'repli') : 0) + gfx(d.f, 'dodge') + (set8(d.f) === 'omb' ? 0.1 : 0) - ((w && SK[w].acc || 0) + (w ? mfx(a.f, w, 'acc') + 0.03*wlv(a.f, w) : 0)), 0.01, 0.45);
       if (d.ghost > 0) { d.ghost--; addCh(d, UCH.avoid); return { r:'dodge' }; }
       if (rnd() < dodge || (!d.mar && set4(d.f) === 'mar' && (d.mar = 1, rnd() < 0.5 && (announce(d, 'Pied léger'), true)))) { addCh(d, UCH.avoid); if (has(d,'repli')) d.dnc = Math.max(d.dnc || 0, 2*U(d,'repli')); if (set8(d.f) === 'omb') { d.dnc = Math.max(d.dnc || 0, 2); announce(d, 'Riposte fantôme'); } else if (set4(d.f) === 'pis') { d.dnc = Math.max(d.dnc || 0, 0.7); announce(d, 'Pas de côté'); } { const q = qe(d.f, 'acro'); if (q && q.dnc) d.dnc = q.dnc*qaf(d.f, 'acro'); } return { r:'dodge' }; }
       const gd = d.pets.find(q => q.hp > 0 && PETROLE[q.id] === 'D' && q.lv >= 2);
