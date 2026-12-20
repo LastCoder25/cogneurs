@@ -8,7 +8,7 @@ const XSLB = { out:['⚔️', 'dégâts'], in:['🛡️', 'défense'], spd:['�
 const XSAN = {
   soin:{ p:['rise'], gl:['💚', '➕'], c:'#7dff9a', n:9 }, sgroupe:{ p:['rise', 'shock'], gl:['💖', '➕'], c:'#ff9ac8', n:10 }, purif:{ p:['fall', 'orbit'], gl:['🌿', '✨'], c:'#9be8a0', n:9 },
   rappel:{ p:['orbit', 'rise'], gl:['🌀', '⏳'], c:'#b48cff', n:9, fl:'#e6d8ff' },
-  ferme:{ p:['dome', 'rise'], gl:['⛓️', '💚'], c:'#b9c6d6', n:8, sh:0.2, fl:'#e8f0ff' }, urgence:{ p:['beam', 'rise'], gl:['➕', '✨'], c:'#ffe27a', n:8, sh:0.25, fl:'#fff3b0' }, ferveur:{ p:['beam', 'orbit'], gl:['🕊️', '✨'], c:'#fff0a8', n:9, fl:'#fff8d0' },
+  danse:{ p:['orbit', 'rise'], gl:['💃', '💨'], c:'#9fe3c8', n:9, sh:0.15 }, ferme:{ p:['dome', 'rise'], gl:['⛓️', '💚'], c:'#b9c6d6', n:8, sh:0.2, fl:'#e8f0ff' }, urgence:{ p:['beam', 'rise'], gl:['➕', '✨'], c:'#ffe27a', n:8, sh:0.25, fl:'#fff3b0' }, ferveur:{ p:['beam', 'orbit'], gl:['🕊️', '✨'], c:'#fff0a8', n:9, fl:'#fff8d0' },
   renouv:{ p:['rise'], gl:['🍃', '🌱'], c:'#6fd06f', n:7, slow:1 }, aura:{ p:['rise', 'shock'], gl:['🌸', '✿'], c:'#ffb3d1', n:10, slow:1 },
   muraille:{ p:['dome', 'crack', 'orbit'], gl:['🧱', '🛡️'], c:'#a9b9cc', e:'🧱', sh:0.3, n:9 }, rempart:{ p:['dome', 'crack'], gl:['🛡️'], c:'#9fb4c8', e:'🛡️', sh:0.25 }, carapace:{ p:['dome'], gl:['🐢'], c:'#c8a96a', e:'🐢' }, egide:{ p:['dome', 'orbit'], gl:['🔰', '✨'], c:'#ffd24a', e:'🔰' },
   protec:{ p:['dome'], gl:['🫧'], c:'#9be0ff', e:'🫧', n:8 }, couvert1:{ p:['dome'], gl:['🪖'], c:'#8fae7a', e:'🪖' }, couvert:{ p:['dome', 'streak'], gl:['🛡️'], c:'#d9b36b', e:'🛡️' },

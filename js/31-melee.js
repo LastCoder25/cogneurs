@@ -45,6 +45,7 @@ const XSUP = {
   oeilmal:{ n:'Mauvais œil', ic:'🧿', r:2, tg:1, b:'malus', fx:'out', sg:-1, k:0.45, stk:3, cdx:2, d:'L’adversaire le plus dangereux inflige −{s} de dégâts ; les malédictions se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   muraille:{ n:'Muraille', ic:'🧱', r:3, tg:'all', d:'Quand deux alliés ou plus passent sous 80 % de vie, toute l’équipe est protégée par un rempart pendant 2 tours. Recharge 5 tours.' },
   ferme:{ n:'Aura de fer', ic:'⛓️', r:2, tg:1, d:'Quand tu passes sous 60 % de vie, tu te soignes de 20 % de ta vie et tu gagnes un rempart d’un tour. Recharge 5 tours.' },
+  danse:{ n:'Pas de danse', ic:'💃', r:2, tg:1, d:'Quand tu passes sous 85 % de vie, tu subis −22 % de dégâts et tu gagnes de la Vitesse pendant 3 tours. Recharge 5 tours.' },
   cassearm:{ n:'Casse-armure', ic:'⛏️', r:1, tg:1, b:'malus', fx:'in', sg:1, k:0.3, stk:3, cdx:2, d:'L’adversaire le plus dangereux subit +{s} de dégâts, qui se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   fissure:{ n:'Fissure', ic:'🪓', r:1, tg:1, b:'malus', fx:'in', sg:1, who:'hurt', d:'L’adversaire le plus blessé subit +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   // 16/12 : ATTAQUES d'expédition, en zone ou sur une cible : personne n'est à l'abri (elles passent la provocation et le garde du corps)
@@ -103,7 +104,7 @@ const xsOk = (c, k) => !XSUP[k] || !XSUP[k].wn || (c.sk || []).some(w => SK[w] &
 const xsFor = n => Object.keys(XSUP).filter(k => !XSUP[k].m || XSUP[k].m.includes(n)); // cartes de soutien proposées dans ce mode ; coh : COHÉSION = +7 % de Force, Magie et PV à toute l'équipe par carte de soutien ; foc : chance qu'un adversaire d'expédition vise le plus blessé
 /* mêlée manuelle : MANU = { who:Set des cogneurs (objets f) pilotés, ch, pos, need } ; a.f est le cogneur après rAl : on compare par nom */
 let MXF = false; /* vrai pendant qu'une carte de soutien est lancée à la main (pas de seuil de déclenchement) */
-const manXsTiles = a => { const T = []; for (const k of a.xs) { const v = XSUP[k]; if (!v) continue; if (!(['soin','sgroupe','purif','rempart','renouv','aura','urgence','ferveur','rappel','provoc','defi','muraille','ferme'].includes(k) || v.at || v.fx)) continue; const cd = a.xcd[k] || 0; T.push({ id:'x:' + k, t:'xs', k, ok:!cd, cd, why:'' }); } if (a.f.sk.includes('potion')) T.push({ id:'x:potion', t:'xs', k:'potion', ok:!a.potion, cd:0, why:a.potion ? 'déjà utilisée' : '' }); return T; };
+const manXsTiles = a => { const T = []; for (const k of a.xs) { const v = XSUP[k]; if (!v) continue; if (!(['soin','sgroupe','purif','rempart','renouv','aura','urgence','ferveur','rappel','provoc','defi','muraille','ferme','danse'].includes(k) || v.at || v.fx)) continue; const cd = a.xcd[k] || 0; T.push({ id:'x:' + k, t:'xs', k, ok:!cd, cd, why:'' }); } if (a.f.sk.includes('potion')) T.push({ id:'x:potion', t:'xs', k:'potion', ok:!a.potion, cd:0, why:a.potion ? 'déjà utilisée' : '' }); return T; };
 const mcOn = a => !!(MANU && MANU.who && a.side === 0 && MANU.who.has(a.f.name));
 function simulateMelee(TA, TB){
   const SA = meleeSyn(TA).m, SB = meleeSyn(TB).m;
@@ -301,6 +302,7 @@ function simulateMelee(TA, TB){
         if (k === 'potion') { if (has(a,'potion') && !a.potion) { a.potion = true; const v = Math.min(a.max - a.hp, Math.round(a.max*U(a,'potion'))); a.hp += v; a.burn = 0; a.tox = 0; a.pois = false; if (spHi(a, 'potion')) a.wall = Math.max(a.wall || 0, SPLP.pw); push({ k:'potion', a:a.i, heal:v }); continue; } }
         else if (a.xs.has(k)) { xsSave = a.xs; a.xs = new Set([k]); xsForce = true; MXF = true; } } }
     if (a.xs.size && (!mcOn(a) || xsForce)) { if (!xsForce) for (const k in a.xcd) if (a.xcd[k] > 0) a.xcd[k]--; const al = ally(a); let did = false;
+      if (!did && a.xs.has('danse') && !(a.xcd.danse > 0) && a.hp < a.max && (MXF || a.hp < a.max*0.85)) { a.fx = a.fx.filter(e => e.s !== 'danse'); a.fx.push({ k:'in', v:-0.22, t:XSK.bd, s:'danse' }); a.fx.push({ k:'spd', v:0.2, t:XSK.bd, s:'danse' }); a.xcd.danse = 5; push({ k:'combo', a:a.i, n:'💃 Pas de danse' }); did = true; }
       if (!did && a.xs.has('ferme') && !(a.xcd.ferme > 0) && a.hp < a.max && (MXF || a.hp < a.max*0.6)) { const v = Math.min(a.max - a.hp, Math.round(a.max*0.2*hfat(a))); a.hp += v; a.wall = Math.max(a.wall || 0, 1); a.xcd.ferme = 5; push({ k:'combo', a:a.i, n:'⛓️ Aura de fer' }); push({ k:'potion', by:a.i, xs:'ferme', a:a.i, heal:v }); did = true; }
       if (al) {
         if (!did && a.xs.has('sgroupe') && !(a.xcd.sgroupe > 0) && (MXF || al.hp < al.max*XSK.gT)) { a.xcd.sgroupe = XSK.cdG; push({ k:'combo', a:a.i, n:'💖 Soin de groupe' }); for (const y of F) if (y.side === a.side && y.hp > 0 && y.hp < y.max) { const v = Math.min(y.max - y.hp, Math.round(y.max*xsGrp(XSK.heal, alive(a.side).length)*hfat(y))); y.hp += v; push({ k:'potion', by:a.i, xs:'sgroupe', a:y.i, heal:v }); } did = true; }
