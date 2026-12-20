@@ -16,7 +16,7 @@ const XSAN = {
   celer:{ p:['streak', 'rise'], gl:['🪶', '💨'], c:'#e8f6ff', n:9 }, faucon:{ p:['rise', 'shock'], gl:['🦅', '👁️'], c:'#ffe08a', n:5 }, surcharge:{ p:['spark', 'orbit'], gl:['🔋', '⚡'], c:'#ffe85a', n:9 },
   fleau:{ p:['ink'], gl:['☠️', '💀'], c:'#78c24a', n:8 }, malediction:{ p:['ink', 'orbit'], gl:['🕯️', '👁️'], c:'#a06cff', n:8 }, eclipse:{ p:['ink', 'dome'], gl:['🌑'], c:'#4a3a7a', e:'🌑', n:7, fl:'#1a1030' },
   lenteur:{ p:['fall', 'shock'], gl:['🐌', '💤'], c:'#7fb6ff', n:5, slow:1 }, entrave:{ p:['chain'], gl:['⛓️'], c:'#b0b8c8', n:7 }, piege:{ p:['chain', 'crack'], gl:['🪤', '⛓️'], c:'#c9a36b', n:5 },
-  gel:{ p:['crack', 'fall'], gl:['❄️', '🧊'], c:'#bfeaff', n:9 }, brise:{ p:['crack'], gl:['🔨', '💥'], c:'#ff9a5c', n:6, sh:0.4 }, fissure:{ p:['crack'], gl:['🪓', '🪨'], c:'#d9b06c', n:6, sh:0.4 },
+  gel:{ p:['crack', 'fall'], gl:['❄️', '🧊'], c:'#bfeaff', n:9 }, cassearm:{ p:['crack', 'slash'], gl:['⛏️', '💥'], c:'#ffb36b', n:6, sh:0.35 }, brise:{ p:['crack'], gl:['🔨', '💥'], c:'#ff9a5c', n:6, sh:0.4 }, fissure:{ p:['crack'], gl:['🪓', '🪨'], c:'#d9b06c', n:6, sh:0.4 },
   rompre:{ p:['crack', 'slash'], gl:['💢', '🛡️'], c:'#ff6b8a', n:5, sh:0.3 }, entaille:{ p:['slash'], gl:['🗡️'], c:'#ff6b6b', n:4 }, harcele:{ p:['slash', 'orbit'], gl:['🌀', '🗡️'], c:'#a8d8ff', n:4 },
   rugir:{ p:['shock', 'streak'], gl:['🦁', '💢'], c:'#ff9a3c', n:6, sh:0.5 }, provoc:{ p:['shock'], gl:['📢', '💢'], c:'#ff6b6b', n:5 }, defi:{ p:['shock', 'slash'], gl:['🤺', '⚔️'], c:'#ff8a5c', n:5 }
 };

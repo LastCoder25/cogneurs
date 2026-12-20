@@ -41,6 +41,7 @@ const XSUP = {
   protec:{ n:'Protection', ic:'🫧', r:1, tg:1, b:'buff', fx:'in', sg:-1, who:'hurt', k:0.5, d:'Ton allié le plus blessé subit −{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   celer:{ n:'Célérité', ic:'🪶', r:1, tg:1, b:'buff', fx:'spd', sg:1, k:0.6, d:'Ton allié le plus offensif gagne +{s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
   entrave:{ n:'Entrave', ic:'⛓️', r:1, tg:1, b:'malus', fx:'spd', sg:-1, d:'L’adversaire le plus dangereux perd {s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
+  cassearm:{ n:'Casse-armure', ic:'⛏️', r:1, tg:1, b:'malus', fx:'in', sg:1, k:0.3, stk:3, cdx:2, d:'L’adversaire le plus dangereux subit +{s} de dégâts, qui se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   fissure:{ n:'Fissure', ic:'🪓', r:1, tg:1, b:'malus', fx:'in', sg:1, who:'hurt', d:'L’adversaire le plus blessé subit +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   // 16/12 : ATTAQUES d'expédition, en zone ou sur une cible : personne n'est à l'abri (elles passent la provocation et le garde du corps)
   pluie:{ n:'Pluie de flèches', ic:'🏹', r:1, wn:'thr', tg:'all', at:'z', el:'feu', d:'Toute l’équipe adverse perd {z} de sa vie maximale, même derrière un tank. Recharge 5 tours.' },
@@ -300,8 +301,8 @@ function simulateMelee(TA, TB){
       if (al) {
         if (!did) for (const k of a.xs) { const v = XSUP[k]; if (!v || !v.fx || a.xcd[k] > 0) continue; const own = v.b === 'buff', P = own ? F.filter(y => y.side === a.side && y.hp > 0) : alive(1 - a.side), pw = y => y.s.str + y.s.mag;
           let tg = v.tg === 1 ? (own ? P.filter(y => y !== a) : P) : P; if (!tg.length) continue; if (v.tg === 1) tg = [v.who === 'hurt' ? tg.reduce((p, q) => q.hp/q.max < p.hp/p.max ? q : p) : tg.reduce((p, q) => pw(q) > pw(p) ? q : p)];
-          if (tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length))*(own ? XSK.bb : 1)*(v.k || 1);
-          for (const y of tg) { y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.tg === 1 ? XSK.bc1 : XSK.bc; push({ k:'xfx', a:a.i, d:tg[0].i, id:k, tg:tg.map(y => y.i) }); did = true; break; }
+          if (v.stk ? tg.every(y => y.fx.filter(e => e.s === k).length >= v.stk) : tg.every(y => y.fx.some(e => e.s === k))) continue; const val = v.sg*(v.tg === 1 ? XSK.bv : xsGrp(XSK.bv, P.length))*(own ? XSK.bb : 1)*(v.k || 1);
+          for (const y of tg) { if (!v.stk) y.fx = y.fx.filter(e => e.s !== k); y.fx.push({ k:v.fx, v:val, t:XSK.bd, s:k }); } a.xcd[k] = v.cdx || (v.tg === 1 ? XSK.bc1 : XSK.bc); push({ k:'xfx', a:a.i, d:tg[0].i, id:k, tg:tg.map(y => y.i) }); did = true; break; }
         if (!did && a.xs.has('rempart') && !(a.xcd.rempart > 0) && !(al.wall > 0) && (MXF || al.hp < al.max*XSK.hpW)) { al.wall = XSK.wall; a.xcd.rempart = XSK.cdW; push({ k:'combo', a:a.i, n:'🛡️ Rempart partagé' }); did = true; }
       }
       if (xsForce) { a.xs = xsSave; MXF = false; if (!did) MANU.pos--, MANU.ch.splice(MANU.pos, 1, 'atk'), MANU.pos++; }
