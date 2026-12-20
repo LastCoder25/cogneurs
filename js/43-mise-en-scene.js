@@ -4,6 +4,54 @@ const handOf = s => ({ x:s.x + s.dir*46*s.k, y:s.y - 92*s.k });
 /* 16/12 : animations des cartes d'expédition (attaques de zone / ciblées, bonus et malus sur chaque cible) */
 const XSCOL = { pluie:'#ffb347', traque:'#ffd36b', nova:'#8fdcff', neant:'#c58bff', provoc:'#ff6b6b', defi:'#ff8a5c' };
 const XSLB = { out:['⚔️', 'dégâts'], in:['🛡️', 'défense'], spd:['💨', 'vitesse'] };
+/* 20/12 : ANIMATIONS DES CARTES DE SOUTIEN — chaque carte a son motif, sa couleur et ses icônes (avant : une seule animation générique, seule la couleur changeait). Motifs : rise (monte), fall (tombe), beam (colonne de lumière), dome (bouclier), streak (traînées de vitesse), slash (entailles), crack (fissure), chain (chaînes), ink (nuée sombre), shock (onde), orbit (runes qui tournent), spark (étincelles) */
+const XSAN = {
+  soin:{ p:['rise'], gl:['💚', '➕'], c:'#7dff9a', n:9 }, sgroupe:{ p:['rise', 'shock'], gl:['💖', '➕'], c:'#ff9ac8', n:10 }, purif:{ p:['fall', 'orbit'], gl:['🌿', '✨'], c:'#9be8a0', n:9 },
+  urgence:{ p:['beam', 'rise'], gl:['➕', '✨'], c:'#ffe27a', n:8, sh:0.25, fl:'#fff3b0' }, ferveur:{ p:['beam', 'orbit'], gl:['🕊️', '✨'], c:'#fff0a8', n:9, fl:'#fff8d0' },
+  renouv:{ p:['rise'], gl:['🍃', '🌱'], c:'#6fd06f', n:7, slow:1 }, aura:{ p:['rise', 'shock'], gl:['🌸', '✿'], c:'#ffb3d1', n:10, slow:1 },
+  rempart:{ p:['dome', 'crack'], gl:['🛡️'], c:'#9fb4c8', e:'🛡️', sh:0.25 }, carapace:{ p:['dome'], gl:['🐢'], c:'#c8a96a', e:'🐢' }, egide:{ p:['dome', 'orbit'], gl:['🔰', '✨'], c:'#ffd24a', e:'🔰' },
+  protec:{ p:['dome'], gl:['🫧'], c:'#9be0ff', e:'🫧', n:8 }, couvert1:{ p:['dome'], gl:['🪖'], c:'#8fae7a', e:'🪖' }, couvert:{ p:['dome', 'streak'], gl:['🛡️'], c:'#d9b36b', e:'🛡️' },
+  barriere:{ p:['dome', 'orbit'], gl:['🔮', '✦'], c:'#b58bff', e:'🔮' },
+  beni:{ p:['beam', 'rise'], gl:['✨', '🙏'], c:'#ffd36b', n:7 }, hymne:{ p:['rise', 'orbit'], gl:['🎵', '🎶'], c:'#ffcf6b', n:10 }, hate:{ p:['streak'], gl:['💨'], c:'#bfe9ff', n:9 },
+  celer:{ p:['streak', 'rise'], gl:['🪶', '💨'], c:'#e8f6ff', n:9 }, faucon:{ p:['rise', 'shock'], gl:['🦅', '👁️'], c:'#ffe08a', n:5 }, surcharge:{ p:['spark', 'orbit'], gl:['🔋', '⚡'], c:'#ffe85a', n:9 },
+  fleau:{ p:['ink'], gl:['☠️', '💀'], c:'#78c24a', n:8 }, malediction:{ p:['ink', 'orbit'], gl:['🕯️', '👁️'], c:'#a06cff', n:8 }, eclipse:{ p:['ink', 'dome'], gl:['🌑'], c:'#4a3a7a', e:'🌑', n:7, fl:'#1a1030' },
+  lenteur:{ p:['fall', 'shock'], gl:['🐌', '💤'], c:'#7fb6ff', n:5, slow:1 }, entrave:{ p:['chain'], gl:['⛓️'], c:'#b0b8c8', n:7 }, piege:{ p:['chain', 'crack'], gl:['🪤', '⛓️'], c:'#c9a36b', n:5 },
+  gel:{ p:['crack', 'fall'], gl:['❄️', '🧊'], c:'#bfeaff', n:9 }, brise:{ p:['crack'], gl:['🔨', '💥'], c:'#ff9a5c', n:6, sh:0.4 }, fissure:{ p:['crack'], gl:['🪓', '🪨'], c:'#d9b06c', n:6, sh:0.4 },
+  rompre:{ p:['crack', 'slash'], gl:['💢', '🛡️'], c:'#ff6b8a', n:5, sh:0.3 }, entaille:{ p:['slash'], gl:['🗡️'], c:'#ff6b6b', n:4 }, harcele:{ p:['slash', 'orbit'], gl:['🌀', '🗡️'], c:'#a8d8ff', n:4 },
+  rugir:{ p:['shock', 'streak'], gl:['🦁', '💢'], c:'#ff9a3c', n:6, sh:0.5 }, provoc:{ p:['shock'], gl:['📢', '💢'], c:'#ff6b6b', n:5 }, defi:{ p:['shock', 'slash'], gl:['🤺', '⚔️'], c:'#ff8a5c', n:5 }
+};
+const XSSF = { rise:'heal', beam:'heal', dome:'heal', orbit:'heal', fall:'tox', ink:'tox', crack:'hit', slash:'hit', chain:'hit', shock:'hit', streak:'throw', spark:'bolt' };
+async function xsStyle(id, A, tg, foe){ const S = XSAN[id]; if (!S) return false; const gl = i => S.gl[i % S.gl.length], n = S.n || 8;
+  try { sfx(XSSF[S.p[0]] || (foe ? 'tox' : 'heal')); } catch (_) {} if (S.fl) screenFlash(S.fl, 0.28); if (S.sh) shake(S.sh);
+  tg.forEach((T, j) => { const x = T.x, y = chest(T), k = T.k; T.flash = 0.45; tween(T, { flash:0 }, 380);
+    for (const pt of S.p) {
+      if (pt === 'rise') { for (let i = 0; i < n; i++) part({ x:x + (rnd() - 0.5)*54*k, y:y + 50*k + rnd()*30, vx:(rnd() - 0.5)*0.5, vy:-(S.slow ? 0.8 : 1.5) - rnd()*0.9, g:-0.004, drag:0.99, size:6 + rnd()*3, max:(S.slow ? 1500 : 1000)*(0.7 + rnd()*0.5), kind:'glyph', t:gl(i) }); ring(x, y, 62*k, S.c, 4, 480); }
+      else if (pt === 'fall') { for (let i = 0; i < n; i++) part({ x:x + (rnd() - 0.5)*70*k, y:y - 150*k - rnd()*50, vx:(rnd() - 0.5)*0.6, vy:S.slow ? 0.7 : 1.5 + rnd(), g:0.01, drag:0.995, size:6 + rnd()*3, max:1100, kind:'glyph', t:gl(i) }); ring(x, y + 30*k, 54*k, S.c, 3, 420); }
+      else if (pt === 'beam') { for (let i = 0; i < 16; i++) part({ x:x + (rnd() - 0.5)*16, y:y - 330 + i*22, vx:0, vy:0.2, drag:1, size:5 + rnd()*3, max:520 + i*20, kind:'glyph', t:gl(i), a:0.9 }); ring(x, y + 40*k, 70*k, S.c, 6, 520); burst(x, y, 14, 'heal', 2.5, 4, { up:1.4, max:700, jx:30, jy:30 }); }
+      else if (pt === 'dome') { for (let q = 0; q < 3; q++) ring(x, y, (46 + q*16)*k, q === 1 ? '#ffffff' : S.c, 6 - q*1.5, 520 + q*130); if (S.e) text(x, y - 96*k, S.e, S.c, 34, 1000); for (let i = 0; i < 8; i++) part({ x:x + Math.cos(i*0.785)*50*k, y:y + Math.sin(i*0.785)*60*k, vx:0, vy:-0.2, drag:1, size:5, max:700, kind:'glyph', t:gl(i), a:0.8 }); }
+      else if (pt === 'streak') { for (let i = 0; i < n; i++) part({ x:x - A.dir*40*k, y:y + (rnd() - 0.5)*100*k, vx:A.dir*(5 + rnd()*4), vy:0, drag:0.96, size:6 + rnd()*3, max:520, kind:'glyph', t:gl(i) }); burst(x, y, 10, 'spark', 7, 3, { ang:A.dir > 0 ? 0 : Math.PI, spread:0.4, max:300 }); }
+      else if (pt === 'slash') { for (let q = 0; q < 3; q++) burst(x + (q - 1)*16*k, y + (q - 1)*14*k, 8, 'spark', 8, 3.4, { ang:Math.PI*(q % 2 ? 0.2 : 0.8), spread:0.25, max:320 }); ring(x, y, 50*k, S.c, 3, 280); text(x, y - 80*k, gl(0), S.c, 28, 700); }
+      else if (pt === 'crack') { burst(x, y + 54*k, 16, 'dust', 4, 6, { ang:-Math.PI/2, spread:3, max:520 }); burst(x, y, 12, 'shard', 5, 4, { max:600 }); for (let i = 0; i < 5; i++) part({ x:x + (i - 2)*14*k, y:y + 56*k, vx:0, vy:-1 - rnd(), g:0.04, size:5, max:600, kind:'glyph', t:gl(i) }); ring(x, y + 56*k, 70*k, S.c, 5, 420); }
+      else if (pt === 'chain') { for (let i = 0; i < 6; i++) part({ x:x + (rnd() - 0.5)*30*k, y:y - 200 + i*18, vy:2.5, g:0.03, drag:1, size:7, max:520, kind:'glyph', t:gl(0) }); ring(x, y, 48*k, S.c, 4, 360); ring(x, y, 34*k, '#ffffff', 2, 300); }
+      else if (pt === 'ink') { burst(x, y + 10, 18, 'smoke', 3, 7, { up:0.4, max:800 }); for (let i = 0; i < n; i++) part({ x:x + (rnd() - 0.5)*80*k, y:y - 180*k - rnd()*60, vx:(rnd() - 0.5)*0.8, vy:1.2 + rnd(), g:0.012, size:6 + rnd()*3, max:1100, kind:'glyph', t:gl(i) }); ring(x, y, 58*k, S.c, 4, 520); }
+      else if (pt === 'shock') { for (let q = 0; q < 3; q++) ring(x, y + 30*k, (70 + q*38)*k, q ? '#ffffff' : S.c, 7 - q*2, 480 + q*140); if (j === 0) ring(A.x, chest(A), 90, S.c, 6, 520); }
+      else if (pt === 'orbit') { for (let i = 0; i < 6; i++) { const a0 = i*1.047; part({ x:x + Math.cos(a0)*52*k, y:y + Math.sin(a0)*60*k, vx:-Math.sin(a0)*2.2, vy:Math.cos(a0)*2.2*0.9, drag:0.985, size:5.5, max:900, kind:'glyph', t:gl(i + 1) }); } }
+      else if (pt === 'spark') { burst(x, y, 24, 'elec', 7, 4, { max:520 }); BOLTS.push({ x, y, life:0, max:300 }); }
+    }
+    text(x, y - (88 + (j % 2)*22)*k, tg.length > 2 ? S.gl[0] : S.gl[0] + ' ' + (XSUP[id] ? XSUP[id].n : ''), S.c, tg.length > 2 ? 22 : 15, 1100); });
+  await wait(620); return true; }
+/* 20/12 : attaques de soutien de classe, une animation chacune (Séisme, Coup fatal, Charge, Tir précis, Volée, Foudre en chaîne, Drain d’âme, Miasme) */
+async function xsAtk(e, A, tg, col){ const id = e.id, hd = handOf(A);
+  if (id === 'seisme') { try { sfx('rock'); } catch (_) { try { sfx('hit'); } catch (_) {} } tween(A, { y:A.y - 0 }, 10); shake(0.9); for (let q = 0; q < 3; q++) ring(A.x, A.y, 160 + q*140, q ? '#e8d3a8' : col, 9 - q*2, 600 + q*140); await wait(260); for (const T of tg) { burst(T.x, T.y - 4, 20, 'dust', 6, 8, { ang:-Math.PI/2, spread:2.6, max:700 }); burst(T.x, T.y, 10, 'shard', 5, 5, { max:700 }); ring(T.x, T.y, 80*T.k, '#c8a46a', 6, 480); } screenFlash('#c8a46a', 0.18); await wait(120); }
+  else if (id === 'coupfatal') { const T = tg[0]; await tween(A, { arm:-2.6, lean:-0.3 }, 200); try { sfx('crit'); } catch (_) {} for (const sg of [1, -1]) for (let i = 0; i < 7; i++) burst(T.x + (i - 3)*13, chest(T) + sg*(i - 3)*13, 5, 'spark', 8, 4, { ang:sg > 0 ? Math.PI*0.25 : Math.PI*0.75, spread:0.2, max:360 }); screenFlash('#ffffff', 0.4); text(T.x, chest(T) - 110*T.k, '✖', '#ff4a4a', 54, 800); shake(0.9); await tween(A, { arm:0.35, lean:0 }, 200); }
+  else if (id === 'charge') { const T = tg[0], x0 = A.x; await tween(A, { x:T.x - A.dir*52 }, 240, 'in'); burst(x0, A.y, 10, 'dust', 5, 6, { max:500 }); ring(T.x, chest(T), 70, col, 6, 360); shake(0.7); await tween(A, { x:x0 }, 320, 'io'); }
+  else if (id === 'precis' || id === 'volee') { const n = id === 'volee' ? 5 : 1, T = tg[0]; try { sfx('throw'); } catch (_) {}
+    for (let q = 0; q < n; q++) { const T2 = tg[q % tg.length], p = { kind:'arrow', x:hd.x, y:hd.y - q*3, dir:A.dir, ang:Math.atan2(chest(T2) - hd.y, Math.abs(T2.x - hd.x) || 1), fx:'spark' }; PROJ.push(p); tween(p, { x:T2.x, y:chest(T2) + (q - 2)*6 }, 300 + q*30, 'out').then(() => { PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 4, 'spark', 4, 3, { max:260 }); }); await wait(id === 'volee' ? 90 : 0); }
+    if (id === 'precis') { ring(T.x, chest(T), 40, '#ffe08a', 3, 400); ring(T.x, chest(T), 22, '#ff5a5a', 3, 400); text(T.x, chest(T) - 90*T.k, '🎯', '#ffe08a', 34, 700); } await wait(360); }
+  else if (id === 'foudre') { try { sfx('bolt'); } catch (_) {} screenFlash('#fff3a0', 0.25); let prev = { x:hd.x, y:hd.y }; for (const T of tg) { const c = chest(T); for (let q = 0; q <= 14; q++) { const u = q/14; burst(prev.x + (T.x - prev.x)*u + (rnd() - 0.5)*18, prev.y + (c - prev.y)*u + (rnd() - 0.5)*22, 2, 'elec', 4, 3, { max:260 }); } BOLTS.push({ x:T.x, y:c, life:0, max:320 }); ring(T.x, c, 60*T.k, '#ffe85a', 4, 340); prev = { x:T.x, y:c }; await wait(140); } }
+  else if (id === 'drain') { try { sfx('tox'); } catch (_) {} for (const T of tg) { const c = chest(T); for (let q = 0; q < 10; q++) { const dx = A.x - T.x, dy = chest(A) - c; part({ x:T.x + (rnd() - 0.5)*30, y:c + (rnd() - 0.5)*40, vx:dx/700*(2 + rnd()), vy:dy/700*(2 + rnd()), drag:1, size:6 + rnd()*3, max:700 + rnd()*200, kind:'glyph', t:q % 3 ? '🩸' : '👻' }); } ring(T.x, c, 64*T.k, '#c58bff', 4, 420); } await wait(700); burst(A.x, chest(A), 14, 'heal', 2.5, 4, { up:1, max:700 }); ring(A.x, chest(A), 70, '#7be08a', 5, 450); }
+  else if (id === 'miasme') { try { sfx('tox'); } catch (_) {} for (const T of tg) { burst(T.x, chest(T), 22, 'tox', 2.6, 7, { up:0.5, max:1000, jx:40, jy:40 }); burst(T.x, chest(T) + 10, 10, 'smoke', 2, 8, { max:900 }); for (let q = 0; q < 4; q++) part({ x:T.x + (rnd() - 0.5)*60, y:chest(T) - 120 - rnd()*40, vy:1.2, g:0.01, size:6, max:900, kind:'glyph', t:'☣️' }); ring(T.x, chest(T), 70*T.k, '#7fcf3a', 5, 520); } await wait(500); }
+}
 async function xsPlay(e){
   const C = crowd, A = C[e.a], v = XSUP[e.id] || {}, atk = e.k === 'xatk', foe = atk || v.b === 'malus' || e.id === 'provoc' || e.id === 'defi';
   const col = XSCOL[e.id] || (foe ? '#ff7a7a' : '#7be08a'), tg = (atk ? e.hits.map(h => h[0]) : e.tg || []).map(i => C[i]).filter(Boolean);
@@ -22,6 +70,7 @@ async function xsPlay(e){
       for (let q = 0; q < 3; q++) ring(A.x, chest(A), 520 + q*90, q ? '#ffffff' : col, 10 - q*3, 650 + q*120);
       burst(A.x, chest(A), 40, 'elec', 9, 4, { max:700 }); await wait(300);
       for (const T of tg) { BOLTS.push({ x:T.x, y:chest(T), life:0, max:320 }); burst(T.x, chest(T), 16, 'elec', 5, 4, { max:500 }); }
+    } else if (['seisme', 'coupfatal', 'charge', 'precis', 'volee', 'foudre', 'drain', 'miasme'].includes(e.id)) { await xsAtk(e, A, tg, col); /* animation propre */
     } else { // tir ciblé : flèche (traqueur) ou orbe du néant, du lanceur à la cible, où qu'elle soit
       const T = tg[0], hd = handOf(A), arrow = e.id === 'traque', p = arrow ? { kind:'arrow', x:hd.x, y:hd.y, dir:A.dir, ang:0, fx:'spark' } : { kind:'shot', st:'orb', c:col, pk:'elec', x:hd.x, y:hd.y, dir:A.dir };
       try { sfx(arrow ? 'throw' : 'bolt'); } catch (_) {} PROJ.push(p);
@@ -33,6 +82,7 @@ async function xsPlay(e){
     for (const T of tg) { const n = dm.get(C.indexOf(T)) || 0; if (n) { impact(T, A.dir, n, false, col); try { sfx('hit'); } catch (_) {} } }
     await wait(520);
   } else { // bonus / malus / provocation : effet visible sur chaque cible
+    if (await xsStyle(e.id, A, tg, foe)) return; /* animation propre à la carte (XSAN) */
     try { sfx(foe ? 'tox' : 'heal'); } catch (_) {} const lb = XSLB[v.fx], up = (v.sg || 0) > 0;
     const tag = e.id === 'provoc' || e.id === 'defi' ? `${v.ic} vise ${A.f ? A.f.name : ''}` : lb ? `${lb[0]} ${(v.fx === 'in' ? !up : up) ? '▲' : '▼'} ${lb[1]}` : v.ic || '';
     if (tg.length > 2) text(A.x, chest(A) - 128*A.k, tag, col, 15, 1200); // plusieurs cibles : l'effet une seule fois, une icône par cible (pas de textes empilés)
@@ -779,6 +829,9 @@ async function play(e){
     A.dir *= -1; A.x = home;
     burst(A.x, chest(A), 30, 'shadow', 3, 10, { max:800, up:0.4, jx:30, jy:80 });
     await tween(A, { alpha:1 }, 160);
+  } else if (e.k === 'potion' && e.xs && XSAN[e.xs] && fs[e.by] && !e.src) {
+    /* soin d'une carte de soutien : l'animation propre à la carte (soin, soin de groupe, purification, urgence, ferveur…) */
+    A.hp = e.hp ? e.hp[e.a] : A.hp; await xsStyle(e.xs, fs[e.by], [A], false); text(A.x, chest(A) - 60, '+' + e.heal, '#7dff9a', 28); await wait(120);
   } else if (e.k === 'potion' && e.src) {
     /* soin d'un effet continu (Renouveau, régénération passive) : discret, sans geste de potion */
     const nm = e.src === 'hot' ? '🌱 Renouveau' : '🌿 Régénération';

@@ -357,6 +357,7 @@ function drawParticles(add){
       if (u < 0.86) { g.globalAlpha = 0.7*(1 - u*0.6); g.fillStyle = '#6fcf3a'; ell(p.x, p.y, r*wob, r/wob); g.fill(); g.strokeStyle = '#d6ff9e'; g.lineWidth = 1.2; g.stroke();
         g.globalAlpha = 0.8*(1 - u); g.fillStyle = '#f0ffd8'; ell(p.x - r*0.35, p.y - r*0.38, r*0.26, r*0.2); g.fill(); }
       else { const v = (u - 0.86)/0.14; g.globalAlpha = 0.8*(1 - v); g.strokeStyle = '#d6ff9e'; g.lineWidth = 1.4; ell(p.x, p.y, r*(1 + v*0.9), r*(1 + v*0.9)); g.stroke(); } }
+    else if (p.kind === 'glyph') { g.globalAlpha = Math.min(1, (1 - u)*2.2)*(p.a || 1); g.font = `${Math.round(p.size*2.7)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.t, p.x, p.y); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; } /* 20/12 : icône qui voltige (animations des cartes de soutien : chaque carte a la sienne) */
     else if (p.kind === 'shadow') { g.globalAlpha = 0.65*(1 - u); g.fillStyle = u < 0.25 ? '#9a5cff' : '#2a1440'; ell(p.x, p.y, p.size*(1 + u*1.3), p.size*(1 + u*1.3)); g.fill(); }
     else if (p.kind === 'rope') { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = '#c99a5a'; g.fillRect(-5, -1.2, 10, 2.4); g.restore(); }
     else if (p.kind === 'conf') { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = CLOTH[(p.size*7|0) % CLOTH.length]; g.fillRect(-3, -2, 6, 4); g.restore(); }
