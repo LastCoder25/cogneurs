@@ -81,6 +81,7 @@ Object.assign(XSUP, {
   givrept:{ n:'Pointe de givre', ic:'🧊', r:2, tg:1, at:'p', el:'givre', ak:0.6, fz:1, d:'La cible la plus dangereuse perd {z} de sa vie maximale et est gelée (elle perd son prochain tour). Recharge 4 tours.' },
   morsure:{ n:'Morsure venimeuse', ic:'🐍', r:2, tg:1, at:'p', el:'poison', ak:0.6, pn:2, d:'La cible la plus dangereuse perd {z} de sa vie maximale et reçoit 2 marqueurs ☠️ de venin (à 4 : virulence). Recharge 4 tours.' },
   tirmulti:{ n:'Tir multiple', ic:'🎯', r:2, wn:'thr', tg:1, nt:3, at:'p', ak:0.4, d:'Une flèche sur chacun des 3 adversaires les plus dangereux ({z} de leur vie max chacun). Recharge 4 tours.' },
+  machoires:{ n:'Pièges à mâchoires', ic:'🪤', r:2, wn:'thr', tg:'all', at:'z', ak:0.3, sl:1, d:'Toute l’équipe adverse perd {z} de sa vie max et est ralentie (−15 % de Vitesse, 3 tours). Recharge 5 tours.' },
   furie:{ n:'Furie sanglante', ic:'🩸', r:2, tg:1, at:'p', ak:0.5, ls:2.2, d:'Frappe la cible la plus dangereuse ({z} de sa vie max), jusqu’à ×3,2 selon TES vies perdues. Recharge 4 tours.' },
   estocade:{ n:'Estocade', ic:'🤺', r:2, tg:1, at:'p', ak:0.6, cr:0.4, cm:2.2, d:'Frappe la cible la plus dangereuse ({z} de sa vie max) : 40 % de chances de critique (×2,2). Recharge 4 tours.' },
   eclatv:{ n:'Éclat vengeur', ic:'🔆', r:2, tg:1, at:'p', ak:0.5, lm:2.5, d:'Frappe la cible la plus dangereuse ({z} de sa vie max), jusqu’à ×3,5 selon les vies perdues de ton équipe. Recharge 4 tours.' },
