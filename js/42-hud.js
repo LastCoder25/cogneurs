@@ -358,9 +358,9 @@ function intentOf(e, f, evs, m){
   if (ult && evs) for (let x = m + 1; x < Math.min(evs.length, m + 4) && n == null; x++) { const e2 = evs[x]; if (e2.a === e.a && e2.k !== 'combo' && e2.k !== 'ult') n = intNum(e2); }
   return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0 };
 }
-function intentSet(evs, j){ if (!INTENT_ON) return; for (let i = 0; i < 2; i++) { const s = fs[i]; if (!s) continue; let it = null;
-    for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a !== i || !INTK.has(e.k) || e.follow || e.src) continue; it = intentOf(e, s.f, evs, m); break; }
-    if (it) { const o = INTENT[i]; it.t0 = o && o.ic === it.ic ? o.t0 : performance.now(); INTENT[i] = it; } } }
+function intentSet(evs, j){ if (!INTENT_ON) return; /* 20/12 : UNE seule intention à la fois, celle du prochain cogneur qui agit (l'autre n'affiche rien) : un ultime ou une potion lointains ne spoilent plus ; l'adversaire apparaît une fois l'action précédente jouée */
+  let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !fs[e.a]) continue; nxt = intentOf(e, fs[e.a].f, evs, m); nxt.who = e.a; break; }
+  const old = INTENT; INTENT = [null, null]; if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
 function intentHide(e){ if (e && e.a != null && INTK.has(e.k) && !e.follow && !e.src) INTENT[e.a] = null; }
 function intentClear(){ INTENT = [null, null]; }
 function intentDraw(now){
