@@ -357,7 +357,7 @@ function bindHome(){
     if (k === 'equipe') { ovc.classList.remove('wide'); openTeam(); return; }
     if (k === 'melee') { ovc.classList.remove('wide'); openMelee(); return; }
     ovc.classList.remove('wide'); selectSlot(+i); if (busy || !me() || me().pending) return; backTours = true;
-    if (k === 'cup') playCup(evToday().id); else ({ jour:playTournament, boss:playBoss, endu:playEndurance, champ:playChamp })[k](); }));
+    if (k === 'cup') playCup(evToday().id); else ({ jour:playTournament, boss:playBoss, champ:playChamp })[k](); }));
 }
 function selectSlot(i){
   if (busy || !st.roster[i]) return; cur = i; toastEl.hidden = true; idle(); save();

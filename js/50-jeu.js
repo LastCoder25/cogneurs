@@ -137,7 +137,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
   [1, 'donjons', 'Aventures', 'Le Grand donjon : 1 donjon par jour et par cogneur. À la fin, un coffre de 3 cartes : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement, et parfois un ultime.'],
   [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
-  [11, 'endur', 'Épreuve d’endurance', 'Le vendredi : un cogneur enchaîne les adversaires tant qu’il tient debout.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
   [12, 'rr2', 'Plus d’adversaires', '« Autres adversaires » utilisable 2 fois par jour.'],
   [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],

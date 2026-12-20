@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.819', b:'20/12 21:27' };
+const APP_VER = { v:'v1.820', b:'20/12 22:29' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1643,7 +1643,7 @@ const ACH = [
   ['cx50','Explorateur','Découvrir la moitié du Codex',0], ['cx100','Encyclopédie','Découvrir tout le Codex',2],
   ['e5','Belle écurie','Avoir 5 cogneurs en même temps',0], ['jub','Jubilé','Envoyer au Panthéon un cogneur de niveau 10 ou plus',1], ['c100','Centurion','Envoyer au Panthéon un cogneur de 100 victoires',2],
   ['fin','Finaliste','Atteindre la finale du tournoi du jour',0], ['tour','Coupe du jour','Remporter le tournoi du jour',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
-  ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['endu','Increvable','Battre les 10 adversaires de l’épreuve d’endurance',2], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
+  ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
   ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2],
   ['wmax','Arme maîtrisée','Une arme avec ses 3 blocs et tous ses niveaux',1], ['wlin','Lignée d’arme accomplie','Une arme évoluée dont la source et l’évolution ont leurs 3 blocs et tous leurs niveaux',2], ['smax','Sort maîtrisé','Un sort avec ses 3 blocs et son niveau maximum',1], ['slin','Lignée de sort accomplie','Un sort évolué dont la base et l’évolution ont leurs 3 blocs et tous leurs niveaux',2]];
 const ACHR = [25, 75, 200], ACHI = ['🥉', '🥈', '🥇'], ACHT = ['Bronze', 'Argent', 'Or'];

@@ -15,16 +15,16 @@ const EVW = [
   { d:1, id:'nue', i:'✊', n:'Coupe à mains nues', u:'hebdo', size:16, rule:'nue', desc:'16 cogneurs, aucune arme : poings, sorts et animaux.' },
   { d:2, id:'equipe', i:'🔗', n:'Tournoi relais', u:'equipe', team:3, desc:'8 équipes. Chaque rencontre se joue en relais : le gagnant reste en piste avec la vie qu’il lui reste (+10 % entre deux combats) et affronte le suivant.' },
   { d:3, id:'menag', i:'🐾', n:'Coupe de la ménagerie', u:'hebdo', size:16, rule:'menag', desc:'16 cogneurs, les animaux mordent 50 % plus fort.' },
-  { d:4, id:'endur', i:'🔥', n:'Épreuve d’endurance', u:'endur', solo:true, desc:'Un cogneur enchaîne jusqu’à 10 adversaires de plus en plus forts, avec la vie qui lui reste (+30 % entre deux combats). Les combats s’enchaînent tout seuls jusqu’à la défaite (ou les 10 adversaires). Pas d’XP : Renommée, record et succès. Une fois par semaine et par cogneur.' },
+  { d:4, id:'aucun', i:'😌', n:'Pas d’épreuve spéciale', u:'donjons', desc:'' }, // 20/12 : l’épreuve d’endurance est retirée (la Tour la remplace) ; le vendredi garde seulement le tournoi du jour
   { d:5, id:'grand', i:'👑', n:'Grand tournoi', u:'hebdo', size:32, desc:'32 cogneurs, des seizièmes à la finale. Le plus gros tableau.' },
   { d:6, id:'cat', i:'🏅', n:'Coupes par catégorie', u:'cat', size:16, desc:'16 cogneurs par catégorie : Espoirs (niv. 3 à 9), Confirmés (10 à 19), Élite (20 et plus). Un seul représentant de l’écurie par catégorie : choisis le meilleur.' },
 ];
 // niveau minimum du cogneur pour s'inscrire (par épreuve)
-const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, endur:10, champ:15, boss:20 };
+const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, champ:15, boss:20 };
 const minL = id => MINL[id] || 1, okL = (x, id) => x.lvl >= minL(id);
 // paliers annoncés à la montée de niveau et sur la fiche
 const LVSTEPS = () => [[3, [['🏆 Tournoi du jour', null], ['🏅 coupe des Espoirs', 'cat']]], [5, [['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
-  [8, [['⚔️ Grande mêlée', 'melee'], ['🔥 épreuve d’endurance', 'endur']]], [10, [['👑 Grand tournoi à 32', 'hebdo'], ['🏅 coupe des Confirmés', 'cat']]],
+  [8, [['⚔️ Grande mêlée', 'melee']]], [10, [['👑 Grand tournoi à 32', 'hebdo'], ['🏅 coupe des Confirmés', 'cat']]],
   [15, [['👑 Championnat du mois', 'champ']]], [20, [['🧙 Défi du vieux maître', 'boss'], ['🏅 coupe Élite', 'cat']]]];
 const unlLv = k => (UNL.find(u => u[1] === k) || [1])[0];
 const stepTxt = items => items.map(x => x[0]).join(' · ');
@@ -285,10 +285,9 @@ const TEAMN = ['Les Corbeaux','Les Forgerons','Les Sangliers','Les Tempêtes','L
 // choix d'équipe : % de victoires, 10 derniers combats, et les plus forts conseillés
 const formHtml = b => { const r = b.rec || '';
   return r ? `<span class="frm" aria-label="10 derniers combats : ${r.split('').map(c => c === 'V' ? 'victoire' : 'défaite').join(', ')}">${r.split('').map(c => `<i class="${c === 'V' ? 'fv' : 'fd'}">${c}</i>`).join('')}</span>` : '<span class="frm none">historique dès le prochain combat</span>'; };
-// forme de la semaine (0 à 100) : efficacité à son niveau, 10 derniers combats, endurance et coupes de la semaine
+// forme de la semaine (0 à 100) : efficacité à son niveau, 10 derniers combats et coupes de la semaine
 function formScore(b){
   const r = b.rec || '', rec = r.length ? r.split('').filter(c => c === 'V').length/r.length : 0.5, wk = weekKey(), W = [];
-  if (b.enduRes && b.enduRes.wk === wk) W.push(b.enduRes.n/ENDN);
   if (b.cupRes && b.cupRes.wk === wk) W.push(b.cupRes.reached/b.cupRes.R);
   const week = W.length ? Math.max(...W) : rec;
   return Math.round(0.5*potential(b) + 30*rec + 20*week);
@@ -451,36 +450,6 @@ async function playMeleeCup(team){
 // ---------- Épreuve d'endurance : jusqu'à 10 adversaires de plus en plus forts, la vie est conservée (+15 %) ----------
 const ENDN = 10, ENDREG = 0.3;
 // niveaux des adversaires : de « niv. − écart » à « niv. + 1 », écart = 6 ou 35 % du niveau
-const enduLv = (L, k) => { const g = Math.max(6, Math.round(0.35*L)); return Math.max(1, Math.round(L - g + k*(g + 1)/(ENDN - 1))); };
-const enduTxt = x => x.enduRes && x.enduRes.wk === weekKey() ? `${x.enduRes.n}/${ENDN}${x.enduRes.n >= ENDN ? ' 🔥' : ''}` : 'fait';
-async function playEndurance(){
-  const E = EVW.find(x => x.id === 'endur'), b = me(), wk = weekKey();
-  if (!b || busy || b.pending || !unl('endur') || evToday() !== E || evDone(E, b) || !okL(b, 'endur')) return;
-  b.evW = Object.assign({}, b.evW, { endur:wk }); stat('endur'); save();
-  const orig = Math.random; let foes = [];
-  try { Math.random = seeded(hash('endu' + wk + ':' + b.lvl + ':' + b.name)); foes = Array.from({ length:ENDN }, (_, k) => makeRival(enduLv(b.lvl, k), rivalRace())); } finally { Math.random = orig; }
-  if (b.lvl >= TFM.L) { const mid = foes[Math.floor(ENDN/2)], m = clamp(calibrate(b, mid, 0.85).hp/mid.hp, TFM.lo, TFM.hi); foes = foes.map(f => scaleRival(f, m)); } /* v1.528 : calibré sur le cogneur seul (avant : mélange avec les références, borné à ×1,9 : 5,3 à 9,3 adversaires battus selon le niveau ; maintenant 4 à 7) */
-  closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
-  const mx = maxHp(b), best0 = b.enduBest || 0, log = []; let hp = mx, uc = 0, k = 0, stop = false;
-  tourView = { endu:{ k:0, hp, mx, best:best0, foes } }; refresh();
-  for (; k < ENDN; k++) {
-    const f = foes[k]; Object.assign(tourView.endu, { k, hp }); renderSide();
-    setStep('Épreuve d’endurance', [{ n:`Adversaire ${k + 1}/${ENDN}`, s:'cur' }], `${hp}/${mx} PV · record ${best0}`);
-    skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `Endurance : ${b.name} (${hp} PV) contre ${f.name}, niveau ${f.lvl}`; banner(`Adversaire ${k + 1}`, '#ff9a3c');
-    const A = Object.assign({}, b, { own:true, hpNow:hp, ucNow:uc }), evs = await fight(A, f), e = evs.at(-1), win = e.win === 0; useXp(b, evs); fhAdd(b, { k:'t', t:'Épreuve d’endurance', l:b.lvl, o:f.lvl, n:f.name, w:win ? 1 : 0 }); if (!win) tourLoss = { A:JSON.parse(JSON.stringify(A)), B:JSON.parse(JSON.stringify(f)), evs, who:b.name };
-    log.push(`Adversaire ${k + 1} : ${esc(f.name)} (niv. ${f.lvl}) : ${win ? '<b class="win">battu</b>' : '<b class="loss">perdu</b>'}`);
-    if (!win) break;
-    uc = ucOf(e, 0); hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + ENDREG*mx))); addRen(b.lvl*0.5, 'épreuve d’endurance');
-    if (k + 1 === best0 + 1 && best0) banner('Nouveau record !', '#5fd068');
-    await wait(700);
-  }
-  const n = k, lost = !stop && n < ENDN; tourOn = false; busy = false; tourView = null; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; setStep(null);
-  const xp = 0; /* 18/12 : l'épreuve ne donne plus d'XP (comme la Tour) : Renommée par victoire, record, succès */
-  b.enduBest = Math.max(best0, n); b.enduRes = { wk, n }; if (n >= ENDN) { unlock('endu'); stat('tourW'); }
-  histAdd(b, { t:'Épreuve d’endurance', i:'🔥', w:n >= ENDN, n });
-  await wait(400);
-  tourEnd(b, 'Épreuve d’endurance', `<strong>${esc(b.name)}</strong> ${n >= ENDN ? `a battu les ${ENDN} adversaires : épreuve réussie !` : `tient ${n} combat${n > 1 ? 's' : ''} avant de tomber.`}${n > best0 ? ` <b>${best0 ? `Nouveau record</b> (ancien : ${best0}).` : 'Premier record</b>.'}` : ` Record : ${best0}.`}${xp ? ` <b>+${xp} XP</b>.` : ''}`, { champ:n >= ENDN, log, title:n >= ENDN ? 'Épreuve réussie !' : n > best0 ? 'Nouveau record !' : 'Épreuve terminée', tone:n >= ENDN || n > best0 ? 'win' : 'mid' });
-}
 const enduBox = V => { const E = V.endu; return `<div class="box rlbox"><h3>${E.ttl || '🔥 Épreuve d’endurance'}</h3><div class="enl">${E.foes.map((f, j) => `<i class="${j < E.k ? 'out' : j === E.k ? 'cur' : ''}" title="${esc(f.name)}, niveau ${f.lvl}">${j + 1}</i>`).join('')}</div>
   <p class="small rlmsg">Vie : <b>${E.hp}/${E.mx}</b>${E.ttl ? '' : ` · record : ${E.best}`}</p></div>`; };
 

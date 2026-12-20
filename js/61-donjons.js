@@ -449,7 +449,7 @@ function idle(){ const b = me(); if (!b) return; setFighters(b); hint.textConten
 let homeView = 'hub', ecuScroll = 0, keepScroll = false;
 function evPlayable(E){
   const ok = st.roster.filter(x => !x.pending && okL(x, E.id));
-  if (!unl(E.u) || (MEV.includes(E) ? !E.on() : evToday() !== E)) return false;
+  if (E.id === 'aucun' || !unl(E.u) || (MEV.includes(E) ? !E.on() : evToday() !== E)) return false;
   if (E.id === 'equipe') return !evDone(E) && ok.length >= relayN();
   if (E.id === 'melee') return !evDone(E) && ok.length >= 5;
   if (E.id === 'boss') return !evDone(E) && ok.length > 0;
@@ -458,15 +458,15 @@ function evPlayable(E){
 const tjDone = x => x.tjDay === today() || (!x.tjDay && st.tourDay === today() && st.tourRes && st.tourRes.name === x.name);
 const tjTxt = x => { const r = x.tjDay === today() ? x.tjRes : st.tourRes ? st.tourRes.reached : null; return r == null ? 'déjà joué' : r === 3 ? 'vainqueur 🏆' : ['quart de finale','demi-finale','finale'][r]; };
 const evCount = (E, ok) => { if (!unl(E.u)) return 0; const L = ok.filter(x => !evDone(E, x) && okL(x, E.id)); return E.id === 'cat' ? new Set(L.map(x => catOf(x).k)).size : L.length; };
-// compteur unique : « à la chaîne » = ce que « Tout enchaîner » et la Routine jouent ; « à la main » = le reste (endurance, catégories, équipes, événements)
+// compteur unique : « à la chaîne » = ce que « Tout enchaîner » et la Routine jouent ; « à la main » = le reste (catégories, équipes, événements)
 function tourSplit(){ const n = tourQueueAll().length; return { n, man:Math.max(0, toursFree() - n) }; }
 const toursBadge = () => { const t = tourSplit(); return t.n || t.man; };
 function toursFree(){ const E = evToday(), ok = st.roster.filter(x => !x.pending); return ok.filter(x => !tjDone(x) && okL(x, 'jour')).length + (E.size || E.solo ? evCount(E, ok) : evPlayable(E) ? 1 : 0)
   + (evPlayable(MEV[0]) ? 1 : 0) + (evPlayable(MEV[1]) ? 1 : 0); }
 // banderole de l'Accueil : l'épreuve spéciale du jour (et l'événement du mois), hors tournoi du jour
-const EVTAG = { melee:'5 contre 5, 8 équipes', nue:'16 cogneurs, sans armes', equipe:'tournoi par équipe en relais', menag:'les animaux mordent plus fort', endur:'jusqu’à 10 adversaires d’affilée', grand:'32 cogneurs, le plus gros tableau', cat:'une coupe par catégorie de niveau', boss:'un adversaire hors norme', champ:'64 cogneurs, un titre à gagner' };
+const EVTAG = { melee:'5 contre 5, 8 équipes', nue:'16 cogneurs, sans armes', equipe:'tournoi par équipe en relais', menag:'les animaux mordent plus fort', grand:'32 cogneurs, le plus gros tableau', cat:'une coupe par catégorie de niveau', boss:'un adversaire hors norme', champ:'64 cogneurs, un titre à gagner' };
 function evBanner(){
-  const L = [...MEV.filter(M => M.on()).map(M => [M, true]), [evToday(), false]].filter(([E]) => unl(E.u));
+  const L = [...MEV.filter(M => M.on()).map(M => [M, true]), [evToday(), false]].filter(([E]) => E.id !== 'aucun' && unl(E.u));
   return L.map(([E, mo]) => {
     const done = evDone(E) || ((E.size || E.solo) && !evPlayable(E) && st.roster.some(x => evDone(E, x))), ok = evPlayable(E);
     const need = !done && !ok && (E.team || E.id === 'equipe') ? ` · il faut ${E.id === 'melee' ? 5 : relayN()} cogneurs niv. ${minL(E.id)} ou plus` : '';
@@ -638,7 +638,7 @@ function toursHtml(){
   let h = '', hm = '', hr = '', hs = '', infoH = '';
   // tournois individuels : une ligne par cogneur, ce qui est fait et ce qui reste, lancement direct
   const cupOn = (!!E.size || !!E.solo) && unl(E.u), ck = E.size ? 'cup' : 'endu', RW = ['Seizièmes','Huitièmes','Quarts','Demies','Finale'];
-  const cupTxt = x => { if (E.solo) return enduTxt(x); if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${catOf(x).n} pris par ${rp.name}` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
+  const cupTxt = x => { if (E.id === 'cat' && !(x.evW && x.evW.cat === weekKey())) { const rp = st.roster.find(y => y.evW && y.evW.cat === weekKey() && catOf(y).k === catOf(x).k); return rp ? `${catOf(x).n} pris par ${rp.name}` : 'fait'; } const c = x.cupRes; if (!c || c.id !== E.id || c.wk !== weekKey()) return 'fait'; return c.reached === c.R ? 'vainqueur 🥇' : RW.slice(5 - c.R)[c.reached].toLowerCase(); };
   const cell = (kind, i, x, done, txt) => !okL(x, kind === 'jour' ? 'jour' : E.id) ? `<span class="tres lock" title="Accessible à partir du niveau ${minL(kind === 'jour' ? 'jour' : E.id)}">🔒 cogneur niv. ${minL(kind === 'jour' ? 'jour' : E.id)}</span>` : x.pending ? `<button type="button" class="tres wait" data-tlv="${i}">🎁 Choisir sa récompense</button>` : done ? (/ pris par /.test(txt) ? `<span class="tres lock" title="Une seule inscription par catégorie et par semaine">🔒 ${esc(txt)}</span>` : `<span class="tres ok">✓ ${esc(txt)}</span>`) : `<button type="button" class="go tgo" data-tin="${kind}:${i}" aria-label="Lancer ${kind === 'jour' ? 'le tournoi du jour' : esc(E.n)} avec ${esc(x.name)}">${kind === 'jour' ? '🏆 Du jour' : `${E.i} ${E.solo ? 'Endurance' : E.id === 'cat' ? 'Catégorie' : { grand:'Grand', nue:'Mains nues', melee:'Mêlée', equipe:'Relais', menag:'Ménagerie' }[E.id] || esc(E.n.replace(/^Coupe\s+(?:à |de |des |du |d’)?/i, '').replace(/^(?:la |le |les |l’)/i, '').replace(/^./, c => c.toUpperCase()))}`}</button>`;
   { const nJ = st.roster.filter(tjDone).length, nC = cupOn ? st.roster.filter(x => evDone(E, x)).length : 0, cols = cupOn ? 2 : 1;
     const rowOf = ([x, i]) => `<div class="trow sc${cols}"><span class="tnm"><b>${esc(x.name)}</b><small>niv. ${x.lvl}${cupOn && E.id === 'cat' && okL(x, 'cat') ? ` · ${catOf(x).n}` : ''}${cupOn && E.solo && x.enduBest ? ` · record ${x.enduBest}` : ''}</small></span>${cell('jour', i, x, tjDone(x), tjTxt(x))}${cupOn ? cell(ck, i, x, evDone(E, x), cupTxt(x)) : ''}</div>`;
@@ -656,7 +656,7 @@ function toursHtml(){
     else if (E.id === 'boss') body = evDone(E) ? `<p class="small">${esc(st.bossRes || 'Joué')}.</p>` : `<p class="small tlab">Qui l’affronte ? <span class="dim">(niveau ${minL('boss')} ou plus)</span></p>${chips('boss', x => okL(x, 'boss') ? '' : `🔒 niv. ${minL('boss')}`)}`;
     else { const cb = st.cupBest && st.cupBest.wk === weekKey() && st.cupBest[E.id], RW = ['Seizième de finale','Huitième de finale','Quart de finale','Demi-finale','Finale'];
       body = `${cb ? `<p class="small">Meilleur de ton écurie : ${esc(cb.name)}, ${cb.reached === cb.R ? 'vainqueur 🥇' : RW.slice(5 - cb.R)[cb.reached].toLowerCase()}.</p>` : ''}<p class="small tlab">Qui inscrire ? <span class="dim">(une fois par cogneur)</span></p>${chips('cup', x => !okL(x, E.id) ? `🔒 niv. ${minL(E.id)}` : evDone(E, x) ? 'déjà joué' : '')}`; }
-    if (!((E.size || E.solo) && !lk)) { const c = `<div class="tcard today${lk ? ' lock' : ''}"><h3>${E.i} ${E.n} <span class="tday">aujourd’hui, ${DAYN[D]}</span></h3><details class="fdet"><summary>ℹ️ Règle du tournoi</summary><p class="small dim">${E.desc}</p></details>${body}</div>`; h = lk ? h + c : c + h; } }
+    if (E.id !== 'aucun' && !((E.size || E.solo) && !lk)) { const c = `<div class="tcard today${lk ? ' lock' : ''}"><h3>${E.i} ${E.n} <span class="tday">aujourd’hui, ${DAYN[D]}</span></h3><details class="fdet"><summary>ℹ️ Règle du tournoi</summary><p class="small dim">${E.desc}</p></details>${body}</div>`; h = lk ? h + c : c + h; } }
   { const mo = MEV.map(M => { const lk = !unl(M.u), lv = (UNL.find(u => u[1] === M.u) || [0])[0], on = M.on(), nd = nextDate(M.id);
       let body;
       if (lk) body = `<span class="small dim">🔒 entraîneur niv. ${lv}</span>`;
