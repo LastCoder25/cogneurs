@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.776', b:'20/12 11:21' };
+const APP_VER = { v:'v1.778', b:'20/12 11:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1241,7 +1241,7 @@ function rulesHtml(){
       <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée solo) : 8 gardiens uniques (Gorgrim l’Enragé, Reine des vipères, Colosse de pierre…) et des élites (Féroce, Cuirassé, Venimeux, Brutal) ; leur pouvoir (enragement, sbires, carapace, poison, coup imparable, drain) est annoncé au début du combat et se déclenche toutes les N actions ou à un seuil de vie.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
-      <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
+      <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre (un choix obligatoire : deux gains, le moindre mal, un pari ou une sortie payante) · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💀 Une seule vie : une défaite met fin à la Traversée.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée.</li>
       <li>🔥 <b>Rangs 1 à 10</b> : finis un rang pour ouvrir le suivant ; chaque rang ajoute une difficulté (touche la pastille pour la voir) et donne plus d’éclats.</li>
