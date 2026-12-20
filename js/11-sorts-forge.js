@@ -627,6 +627,6 @@ const DODGE = { on:false, k:0.2, cap:0.3 };
 const dodgeAg = (dA, aA) => DODGE.on ? Math.max(-DODGE.cap, Math.min(DODGE.cap, DODGE.k*Math.log((dA + 1)/(aA + 1)))) : (dA - aA)*0.025;
 
 /* 20/12 : bonus de STYLE d'expédition (moteur de mêlée) : nombre de cartes du style = pf + carte clé + cartes de soutien de la classe, possédées par le cogneur */
-const SSB = { on:true, t:[3, 5, 7], v:[0.05, 0.10, 0.16] };
+const SSB = { on:true, t:[3, 5, 7], v:[0.10, 0.20, 0.32] };
 function styleCount(f){ if (!f || !f.__xc || typeof XSTY === 'undefined') return 0; const [k, sid] = String(f.__xc).split(':'), S = (XSTY[k] || []).find(y => y.id === sid); if (!S) return 0; const own = new Set([...(f.sk || []), ...(Array.isArray(f.xs) ? f.xs : [])]), pool = new Set([...(S.pf || []), ...(S.key ? [S.key] : []), ...((S.xs || XCSW[k] || []))]); let n = 0; for (const id of pool) if (own.has(id)) n++; return n; }
 function styleBonus(f){ const n = styleCount(f); let b = 0; for (let i = 0; i < SSB.t.length; i++) if (n >= SSB.t[i]) b = SSB.v[i]; return b; }
