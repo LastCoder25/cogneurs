@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.772', b:'20/12 10:37' };
+const APP_VER = { v:'v1.773', b:'20/12 10:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -202,7 +202,7 @@ const SMPB = {"bark":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAA
 const SNDB = {};
 function loadSamples(){
   if (!AC || loadSamples.done) return; loadSamples.done = true;
-  for (const [n, b64] of Object.entries(SMPB)) {
+  for (const [n, b64] of Object.entries(typeof SMPB2 !== 'undefined' ? Object.assign({}, SMPB, SMPB2) : SMPB)) { /* SMPB2 : bruitages CC0 de js/52 */
     try {
       const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
       const ok = buf => { SNDB[n] = buf; }, ko = () => {};
@@ -221,23 +221,23 @@ const SPET = { chien:'bark', chien2:'bark', chien3:'howl', panthere:'roar', ours
 // renvoie true quand l'échantillon remplace le son synthétisé ; false = synthèse (éventuellement renforcée par l'échantillon)
 function sl(k, fam, w, t, pv){
   switch (k) {
-    case 'fire': return smp(pick1(['fire1', 'fire2']), t, 0.9, pv);
-    case 'ice': return smp(pick1(['ice1', 'ice2']), t, 0.9, pv);
-    case 'bolt': { const a = smp(pick1(['bolt1', 'bolt2']), t, 0.8, pv); if (a) smp('zap', t, 0.6); return a; }
+    case 'fire': smp('flamethrower-01', t, 0.45, pv*0.95); return smp(pick1(['fire1', 'fire2']), t, 0.9, pv);
+    case 'ice': smp('ice-crack-01', t + 0.03, 0.7, pv); return smp(pick1(['ice1', 'ice2']), t, 0.9, pv);
+    case 'bolt': { const a = smp(pick1(['bolt1', 'bolt2']), t, 0.8, pv); if (a) { smp('zap', t, 0.6); smp('fire-electric-zap-36', t + 0.02, 0.35, pv); } return a; }
     case 'heal': return smp('heal', t, 0.8);
     case 'wind': return smp('wind', t, 0.8, pv);
     case 'net': return smp('plant', t, 0.9, pv);
     case 'tox': return smp('water', t, 0.8, pv*0.9);
     case 'bomb': smp('blast', t, 1.2, 0.9); return false;
-    case 'meteor': smp('earth', t + 0.4, 1.1, 0.85); return false;
+    case 'meteor': smp('earth', t + 0.4, 1.1, 0.85); smp('rock-crumbling-01', t + 0.5, 0.7, 0.95); return false;
     case 'ult': smp('blast', t + 0.55, 1.0, 0.8); return false;
     case 'pet': { const n = SPET[w]; return n ? smp(n, t, w === 'biche' ? 1.1 : 1, w === 'chien3' ? pv : pv*(w === 'chien2' ? 0.85 : 1)) : false; }
-    case 'block': if (fam !== 'pet') smp(pick1(['metal01', 'metal03', 'metal05']), t, 0.7, pv); return false;
+    case 'block': if (fam !== 'pet') { smp(pick1(['metal01', 'metal03', 'metal05']), t, 0.7, pv); smp(pick1(['iron-gate-01', 'chainmail-01']), t + 0.01, 0.45, pv); } return false;
     case 'hit': case 'crit': {
       const c = k === 'crit';
-      if (fam === 'blade' || fam === 'pierce' || fam === 'whip') { smp('slice', t, 0.8, pv); if (c) smp('metal01', t + 0.02, 0.6, pv); }
-      else if (fam === 'axe' || fam === 'hammer') smp('punch1', t, c ? 1.2 : 1, pv);
-      else if (fam === 'wood' || fam === 'chain' || fam === 'fist' || fam === 'throw') smp('punch2', t, c ? 1.1 : 0.9, pv);
+      if (fam === 'blade' || fam === 'pierce' || fam === 'whip') { smp('slice', t, 0.8, pv); if (fam === 'pierce') smp(c ? 'arrow-impact-01' : 'knife-stab-01', t, 0.55, pv); if (c) smp('metal01', t + 0.02, 0.6, pv); }
+      else if (fam === 'axe' || fam === 'hammer') { smp('punch1', t, c ? 1.2 : 1, pv); smp(fam === 'axe' ? 'chopping-01' : 'hammer-01', t, c ? 0.8 : 0.6, pv); if (c) smp('impact-slam-35', t + 0.01, 0.6, pv); }
+      else if (fam === 'wood' || fam === 'chain' || fam === 'fist' || fam === 'throw') { smp('punch2', t, c ? 1.1 : 0.9, pv); if (fam === 'throw') smp('arrow-impact-01', t, 0.6, pv); else if (c) smp('stylized-bone-crack-01', t + 0.01, 0.5, pv); }
       return false; }
   }
   return false;
@@ -276,12 +276,12 @@ function sfx0(k, w){
     case 'swing': { // le geste, juste avant l'impact
       if (fam === 'pet') break;
       if (fam === 'blade' || fam === 'pierce') noise(t, 0.14, 0.2, 'bandpass', 1500*pv, 5200, { q:2 });
-      else if (fam === 'axe' || fam === 'hammer') noise(t, 0.24, 0.26, 'bandpass', 500*pv, 1800, { q:1.4 });
+      else if (fam === 'axe' || fam === 'hammer') { smp('short-video-whoosh-01', t, 0.5, pv*0.85); noise(t, 0.24, 0.26, 'bandpass', 500*pv, 1800, { q:1.4 }); }
       else if (fam === 'wood' || fam === 'chain') noise(t, 0.18, 0.2, 'bandpass', 700*pv, 2200, { q:1.5 });
       else if (fam === 'whip') noise(t, 0.12, 0.2, 'bandpass', 900, 3500, { q:2 });
       else if (fam === 'fist') noise(t, 0.09, 0.12, 'bandpass', 600, 1800, { q:1.2 });
       break; }
-    case 'throw': tone(900*pv, t, 0.3, 'sine', 0.05, 600, { vib:34, vd:0.1 }); noise(t, 0.3, 0.12, 'bandpass', 2400, 1600, { q:3 }); break;
+    case 'throw': smp('arrow-flyby-01', t, 0.7, pv); tone(900*pv, t, 0.3, 'sine', 0.05, 600, { vib:34, vd:0.1 }); noise(t, 0.3, 0.12, 'bandpass', 2400, 1600, { q:3 }); break;
     case 'hit': case 'crit': {
       const c = k === 'crit', v = c ? 1.35 : 1;
       if (fam === 'blade') { noise(t, 0.12, 0.34*v, 'highpass', 2600*pv, 5200); tone(170*pv, t, 0.11, 'sine', 0.42*v, 70); bell(1700*pv, t, c ? 0.5 : 0.25, 0.05*v, [1, 2.3]); }
@@ -320,9 +320,9 @@ function sfx0(k, w){
     case 'charge': tone(280*pv, t, 0.5, 'sine', 0.1, 2000, { at:0.4, wet:0.2 }); tone(140, t, 0.5, 'sawtooth', 0.05, 700, { ft:'lowpass', f:900, at:0.4 }); noise(t + 0.2, 0.3, 0.07, 'highpass', 3000, 7000, { at:0.28 }); break; /* chargement d'un faisceau : sifflement qui monte */
     case 'laser': tone(3200*pv, t, 0.2, 'sawtooth', 0.12, 380, { ft:'bandpass', f:2200, q:1.2 }); tone(6400*pv, t, 0.07, 'sine', 0.05, 1200); noise(t, 0.025, 0.28, 'highpass', 6000); tone(1500, t + 0.02, 0.28, 'sine', 0.03, 600, { wet:0.4 }); break; /* « piou » : chute de fréquence rapide + claquement aigu */
     case 'gun': tone(2400*pv, t, 0.11, 'square', 0.1, 220, { ft:'lowpass', f:5000 }); noise(t, 0.03, 0.34, 'highpass', 4500); tone(150, t, 0.1, 'sine', 0.3, 60); noise(t + 0.01, 0.2, 0.08, 'bandpass', 2200, 900, { q:2, wet:0.45 }); break;
-    case 'gunbig': tone(1400*pv, t, 0.3, 'sawtooth', 0.16, 70, { ft:'lowpass', f:3500 }); tone(95, t, 0.35, 'sine', 0.6, 32); noise(t, 0.05, 0.5, 'highpass', 3000); noise(t, 0.4, 0.3, 'lowpass', 1400, 120, { wet:0.5 }); break;
-    case 'plasma': tone(90*pv, t, 0.55, 'sawtooth', 0.2, 260, { ft:'lowpass', f:900, vib:22, vd:0.12, wet:0.3 }); noise(t, 0.5, 0.26, 'bandpass', 300, 2600, { q:1.5, at:0.12, wet:0.35 }); for (let q = 0; q < 7; q++) noise(t + 0.08 + q*0.06 + r()*0.03, 0.025, 0.16, 'highpass', 3500 + r()*3000); break;
-    case 'rail': noise(t, 0.05, 0.9, 'highpass', 1200); tone(70, t, 0.45, 'sine', 0.75, 28); bell(2600*pv, t + 0.01, 0.8, 0.07, [1, 1.5, 2.2]); noise(t + 0.03, 0.5, 0.3, 'lowpass', 3000, 200, { wet:0.5 }); tone(5200, t, 0.05, 'sine', 0.1, 900); break; /* claquement sec, gros « boum », tintement métallique qui résonne */
+    case 'gunbig': smp('shotgun-01', t, 0.7, pv); tone(1400*pv, t, 0.3, 'sawtooth', 0.16, 70, { ft:'lowpass', f:3500 }); tone(95, t, 0.35, 'sine', 0.6, 32); noise(t, 0.05, 0.5, 'highpass', 3000); noise(t, 0.4, 0.3, 'lowpass', 1400, 120, { wet:0.5 }); break;
+    case 'plasma': smp('energy-burst-01', t, 0.55, pv); tone(90*pv, t, 0.55, 'sawtooth', 0.2, 260, { ft:'lowpass', f:900, vib:22, vd:0.12, wet:0.3 }); noise(t, 0.5, 0.26, 'bandpass', 300, 2600, { q:1.5, at:0.12, wet:0.35 }); for (let q = 0; q < 7; q++) noise(t + 0.08 + q*0.06 + r()*0.03, 0.025, 0.16, 'highpass', 3500 + r()*3000); break;
+    case 'rail': smp('industrial-electromagnetic-launcher-01', t, 0.6, pv); noise(t, 0.05, 0.9, 'highpass', 1200); tone(70, t, 0.45, 'sine', 0.75, 28); bell(2600*pv, t + 0.01, 0.8, 0.07, [1, 1.5, 2.2]); noise(t + 0.03, 0.5, 0.3, 'lowpass', 3000, 200, { wet:0.5 }); tone(5200, t, 0.05, 'sine', 0.1, 900); break; /* claquement sec, gros « boum », tintement métallique qui résonne */
     case 'missile': noise(t, 0.6, 0.3, 'bandpass', 500, 1800, { q:1.4, at:0.12, wet:0.25 }); tone(120*pv, t, 0.5, 'sawtooth', 0.1, 260, { ft:'lowpass', f:600, vib:30, vd:0.05 }); noise(t, 0.06, 0.3, 'highpass', 2500); break; /* départ de fusée : chuintement grave qui s'éloigne */
     case 'emp': tone(60, t, 0.6, 'sine', 0.55, 38, { wet:0.4 }); tone(1100, t, 0.5, 'square', 0.04, 1100, { ft:'bandpass', f:1100, q:4, vib:60, vd:0.3 }); for (let q = 0; q < 9; q++) noise(t + 0.03 + q*0.05 + r()*0.03, 0.02, 0.2, 'highpass', 4000 + r()*3500); noise(t, 0.6, 0.12, 'bandpass', 1800, 700, { q:3, at:0.1, wet:0.3 }); break;
     case 'cheer': crowdSnd('cheer', t); break;
