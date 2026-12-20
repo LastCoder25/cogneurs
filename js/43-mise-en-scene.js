@@ -7,6 +7,7 @@ const XSLB = { out:['⚔️', 'dégâts'], in:['🛡️', 'défense'], spd:['�
 /* 20/12 : ANIMATIONS DES CARTES DE SOUTIEN — chaque carte a son motif, sa couleur et ses icônes (avant : une seule animation générique, seule la couleur changeait). Motifs : rise (monte), fall (tombe), beam (colonne de lumière), dome (bouclier), streak (traînées de vitesse), slash (entailles), crack (fissure), chain (chaînes), ink (nuée sombre), shock (onde), orbit (runes qui tournent), spark (étincelles) */
 const XSAN = {
   soin:{ p:['rise'], gl:['💚', '➕'], c:'#7dff9a', n:9 }, sgroupe:{ p:['rise', 'shock'], gl:['💖', '➕'], c:'#ff9ac8', n:10 }, purif:{ p:['fall', 'orbit'], gl:['🌿', '✨'], c:'#9be8a0', n:9 },
+  rappel:{ p:['orbit', 'rise'], gl:['🌀', '⏳'], c:'#b48cff', n:9, fl:'#e6d8ff' },
   urgence:{ p:['beam', 'rise'], gl:['➕', '✨'], c:'#ffe27a', n:8, sh:0.25, fl:'#fff3b0' }, ferveur:{ p:['beam', 'orbit'], gl:['🕊️', '✨'], c:'#fff0a8', n:9, fl:'#fff8d0' },
   renouv:{ p:['rise'], gl:['🍃', '🌱'], c:'#6fd06f', n:7, slow:1 }, aura:{ p:['rise', 'shock'], gl:['🌸', '✿'], c:'#ffb3d1', n:10, slow:1 },
   rempart:{ p:['dome', 'crack'], gl:['🛡️'], c:'#9fb4c8', e:'🛡️', sh:0.25 }, carapace:{ p:['dome'], gl:['🐢'], c:'#c8a96a', e:'🐢' }, egide:{ p:['dome', 'orbit'], gl:['🔰', '✨'], c:'#ffd24a', e:'🔰' },
