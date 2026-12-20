@@ -742,7 +742,7 @@ async function chooseOffer(i){
   }
   let petPut = null; // familier reçu alors que les emplacements sont pleins : l'ancien part au Chenil (niveau et évolutions gardés), ou le nouveau y va directement
   if (petFullFor(b, o) && !ovEl.hidden) {
-    choosing = true; let out; try { out = await petPick(b, 'Limite de familiers atteinte', `${petsOf(b).length} / ${petCap(b)} emplacements. Choisis le familier qui part au Chenil (il garde son niveau et ses évolutions) pour faire place à ${SK[o.id].n}, ou envoie ${SK[o.id].n} directement au Chenil.`, `📦 ${SK[o.id].n} va au Chenil`); } finally { choosing = false; }
+    choosing = true; let out; try { out = await petPick(b, 'Limite de familiers atteinte', `${petsOf(b).length} / ${petCap(b)} emplacements. Choisis le familier qui part au Chenil (il garde son niveau et ses évolutions) pour faire place à ${SK[o.id].n}, ou envoie ${SK[o.id].n} directement au Chenil.`, `📦 ${SK[o.id].n} va au Chenil`, o.id); } finally { choosing = false; }
     if (!out || !b.pending) return;
     if (out === '#store') petPut = 'new'; else petStash(b, out);
   }
