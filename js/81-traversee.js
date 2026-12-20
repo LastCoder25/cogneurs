@@ -110,7 +110,7 @@ function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math
   trvFoeK(f, rk, t === 'b'); if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
 /* 20/12 : boss et élites à mécanique — choisi de façon reproductible (graine de la course, jour, case) ; mêmes dessin et nom à chaque fois */
 const trvBossId = (T, d, r, c, t) => { let h = 7; for (const ch of T.sd + ':' + d + ':' + r + ':' + c + t) h = (h*31 + ch.charCodeAt(0)) >>> 0; return t === 'b' ? BOSSL[(h + d) % BOSSL.length] : ELITEL[h % ELITEL.length]; };
-function trvBoss(f, T, d, r, c, t){ const id = trvBossId(T, d, r, c, t), D = t === 'b' ? BOSSD[id] : ELITED[id]; f.__bs = id; f.__bi = [D.ic, D.n, D.h];
+function trvBoss(f, T, d, r, c, t){ const id = trvBossId(T, d, r, c, t), D = t === 'b' ? BOSSD[id] : ELITED[id]; f.__bs = id; f.__bi = [D.ic, D.n, D.h]; { const V = BOSSV[id]; if (V) { f.__sz = V.sz; f.__au = V.au; f.__hn = V.hn || null; if (V.tint != null && t === 'b') f.look = Object.assign({}, f.look, { tint:V.tint }); } }
   for (const q of ['hp']) { const m = D.hp*BOSSK.hp; f[q] = Math.max(1, Math.round(f[q]*m)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*m); }
   if (D.pets) for (const pid of ['chien', 'panthere'].slice(0, D.pets)) if (SK[pid] && !f.sk.includes(pid)) f.sk.push(pid);
   f.name = t === 'b' ? D.n : D.n + ' · ' + f.name.replace(/^Élite · /, ''); }

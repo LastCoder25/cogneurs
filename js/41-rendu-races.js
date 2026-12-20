@@ -603,6 +603,9 @@ function drawFighter(s, now){
     if (s.afury) { g.save(); g.globalCompositeOperation = 'lighter'; const fl = 0.95 + (now ? 0.2*Math.sin(now*0.02 + s.ph) + 0.1*Math.sin(now*0.053) : 0), gr = g.createRadialGradient(s.x, s.y - 80*k, 8*k, s.x, s.y - 80*k, 100*k);
       gr.addColorStop(0, `rgba(255,50,30,${fl})`); gr.addColorStop(0.6, `rgba(255,40,20,${fl*0.6})`); gr.addColorStop(1, 'rgba(255,40,20,0)'); g.globalAlpha = s.alpha; g.fillStyle = gr; ell(s.x, s.y - 80*k, 100*k, 110*k); g.fill(); g.restore(); }
   }
+  if (f.__au && !s.down) { g.save(); g.globalCompositeOperation = 'lighter'; const bo = !!f.__hn, pu = 0.8 + (now ? 0.2*Math.sin(now*0.004 + s.ph) : 0), ar = (bo ? 120 : 80)*k, gr = g.createRadialGradient(s.x, s.y - 80*k, 6*k, s.x, s.y - 80*k, ar);
+    gr.addColorStop(0, f.__au + (bo ? '66' : '3a')); gr.addColorStop(1, f.__au + '00'); g.globalAlpha = s.alpha*pu; g.fillStyle = gr; ell(s.x, s.y - 80*k, ar, ar*1.05); g.fill();
+    g.strokeStyle = f.__au; g.lineWidth = bo ? 4 : 2.5; g.globalAlpha = s.alpha*0.7*pu; ell(s.x, s.y - 2*k, (bo ? 60 : 44)*k, 11*k); g.stroke(); g.restore(); }
   g.globalAlpha = s.alpha*0.32; g.fillStyle = '#000000';
   ell(s.x, s.y - 3*k + (s.down ? 3*k : 0), 32*k*(1 - Math.min(0.6, s.jump/250)) + Math.abs(s.down)*24*k, 7*k); g.fill();
   if (s.net) netDrape(s, k, false);
@@ -747,6 +750,9 @@ function drawFighter(s, now){
   if (L.cs) costumeHead(L, D, col);
   g.restore(); }
   if (RC && L.cs && CSR[L.cs] && CSR[L.cs].head) { g.save(); g.translate(8, 14 + br*0.6); g.lineWidth = 3; g.lineJoin = 'round'; CSR[L.cs].head(L, col, csAn(L)); g.restore(); }
+  if (f.__hn) { g.save(); g.translate(8, -150 + br*0.6); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = INK; g.fillStyle = col(f.__hn);
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx*13, 8); g.quadraticCurveTo(sx*34, 4, sx*36, -26); g.quadraticCurveTo(sx*24, -8, sx*8, -6); g.closePath(); g.fill(); g.stroke(); }
+    g.fillStyle = col(f.__au || '#ff3030'); g.shadowColor = f.__au || '#f00'; g.shadowBlur = 8; for (const ex of [-4, 14]) { g.beginPath(); g.arc(ex, 28, 3.2, 0, 7); g.fill(); } g.restore(); }
   g.lineWidth = 3;
   if (s.w2M && s.weapon2) { const M = g.getTransform(); g.setTransform(s.w2M); drawWeapon(s.weapon2, col); { const im = imbOf(f, s.weapon2); if (im && !isBowW(s.weapon2)) weaponElem(im.e, now || 0, s.ph || 0, s.weapon2, col, im.l); } if (s.w2F) { g.setTransform(s.w2F); const fr = 11 + (L.fem ? -1.5 : 1) + (fx.hercule ? (1.5 + fx.hercule)*0.6 : 0); g.lineWidth = 3; g.strokeStyle = INK; ell(0, 32, fr, fr); g.fillStyle = fx.poings ? col('#7d858f') : skinD; g.fill(); g.stroke(); } g.setTransform(M); } /* 16/12 : seconde arme et son poing par-dessus le torse, sous le bras de devant */
   arm(15, s.arm + sway + tgOff, true);
@@ -1241,7 +1247,7 @@ function crowdHud(){
 function stateFor(f, i){
   const m = maxHp(f), h0 = f.hpNow != null ? Math.max(1, Math.min(m, Math.round(f.hpNow))) : m;
   const fx = skillFx(f);
-  return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1), zap:0, ul:ultOwn(f), uc:ultOwn(f) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
+  return { f, fx, k:f.look.big*1.12*(f.look.fem ? 0.93 : 1.05)*(fx.colosse ? 1.05 + 0.04*fx.colosse : 1)*(fx.immortel ? 1.1 : 1)*(f.__sz || 1), zap:0, ul:ultOwn(f), uc:ultOwn(f) ? (f.ucNow != null ? f.ucNow : UCH.start) : 0, ucs:0, x:0, y:GY, dir:i ? -1 : 1, walk:0, arm:0.35, armB:0.2, lean:0, sq:0, flash:0, jump:0, alpha:1, down:0, ph:rnd()*6,
     weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, nick:petNick(f, uid) || petNick(f, id), side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, dd:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }

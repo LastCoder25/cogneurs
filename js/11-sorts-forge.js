@@ -594,14 +594,15 @@ let RIPK = 0.8; // coup de riposte (part d'un coup normal)
    Chaque entrée : n = nom, h = indice affiché, hp = multiplicateur de PV, r = règles { every:N (toutes les N actions du boss), at:% de vie (une seule fois), fx:[effets] }.
    Effets : enr {n,k} enragé n actions (dégâts ×k) · heavy {p} coup imparable (p × PV max de la cible) · tox {p,n} poison · stun · wall {n} carapace (−40 %) · heal {p} · call (rappelle ses sbires) · mark {n,k} cible vulnérable · drain {p} vole de la vie · fear (la cible perd son tour de sort) */
 const BOSSD = {
-  b_rage:   { n:'Gorgrim l’Enragé',   ic:'🔥', h:'S’enrage à mi-vie (+60 % de dégâts)',            hp:1.5, r:[{ at:50, fx:[{ e:'enr', n:12, k:1.6 }] }, { every:7, fx:[{ e:'heavy', p:0.18 }] }] },
-  b_sbires: { n:'Maître des meutes',  ic:'🐺', h:'Rappelle ses sbires toutes les 6 actions',        hp:1.4, pets:2, r:[{ every:6, fx:[{ e:'call' }] }, { at:40, fx:[{ e:'call' }, { e:'enr', n:8, k:1.3 }] }] },
-  b_venin:  { n:'Reine des vipères',  ic:'🐍', h:'Poison puissant, soigne par le poison',           hp:1.4, r:[{ every:5, fx:[{ e:'tox', p:0.035, n:5 }] }, { at:50, fx:[{ e:'tox', p:0.05, n:6 }, { e:'heal', p:0.12 }] }] },
-  b_roc:    { n:'Colosse de pierre',  ic:'🗿', h:'Carapace de pierre, coups lourds imparables',     hp:1.8, r:[{ every:6, fx:[{ e:'wall', n:3 }] }, { every:8, fx:[{ e:'heavy', p:0.22 }] }] },
-  b_ombre:  { n:'Spectre du glas',    ic:'👻', h:'Marque sa proie (+35 % de dégâts), étourdit',     hp:1.3, r:[{ every:6, fx:[{ e:'mark', n:4, k:0.35 }] }, { every:9, fx:[{ e:'stun' }] }, { at:35, fx:[{ e:'drain', p:0.1 }] }] },
-  b_foudre: { n:'Tyran de l’orage',   ic:'⚡', h:'Frappes imparables, enrage deux fois',            hp:1.45, r:[{ every:6, fx:[{ e:'heavy', p:0.14 }] }, { at:66, fx:[{ e:'enr', n:6, k:1.4 }] }, { at:33, fx:[{ e:'enr', n:10, k:1.7 }] }] },
-  b_vampire:{ n:'Comte sanguinaire',  ic:'🦇', h:'Draine ta vie, se régénère',                      hp:1.45, r:[{ every:5, fx:[{ e:'drain', p:0.08 }] }, { at:50, fx:[{ e:'heal', p:0.15 }, { e:'wall', n:2 }] }] },
-  b_mur:    { n:'Seigneur de guerre', ic:'⚔️', h:'Alterne carapace, sbires et fureur',              hp:1.6, pets:1, r:[{ every:7, fx:[{ e:'wall', n:2 }, { e:'call' }] }, { at:50, fx:[{ e:'enr', n:10, k:1.5 }] }, { at:25, fx:[{ e:'heavy', p:0.2 }, { e:'enr', n:8, k:1.5 }] }] }
+  /* chaque boss a SA mécanique : bz = fureur qui monte quand il perd de la vie ; cap = plafond de dégâts par coup ; se = enrage doux ; l’appel de sbires, le poison, le drain, la marque, les coups annoncés et les phases ne sont chacun qu’à UN boss */
+  b_rage:   { n:'Gorgrim l’Enragé',   ic:'🔥', h:'Plus il est blessé, plus il frappe fort',          hp:1.5, bz:1.2, r:[] },
+  b_sbires: { n:'Maître des meutes',  ic:'🐺', h:'Rappelle ses sbires et les soigne',               hp:1.4, pets:2, r:[{ every:5, fx:[{ e:'call' }] }, { at:40, fx:[{ e:'call' }, { e:'call' }] }] },
+  b_venin:  { n:'Reine des vipères',  ic:'🐍', h:'Poison de plus en plus virulent',                 hp:1.4, r:[{ every:4, fx:[{ e:'tox', p:0.035, n:5 }] }, { at:60, fx:[{ e:'tox', p:0.05, n:6 }] }, { at:30, fx:[{ e:'tox', p:0.07, n:8 }] }] },
+  b_roc:    { n:'Colosse de pierre',  ic:'🗿', h:'Aucun coup ne lui prend plus de 12 % de sa vie',  hp:1.8, cap:0.12, se:1, r:[{ every:7, fx:[{ e:'wall', n:3 }] }] },
+  b_ombre:  { n:'Spectre du glas',    ic:'👻', h:'Marque sa proie, l’étourdit, la fauche',           hp:1.3, r:[{ every:5, fx:[{ e:'mark', n:4, k:0.45 }] }, { every:8, fx:[{ e:'stun' }] }] },
+  b_foudre: { n:'Tyran de l’orage',   ic:'⚡', h:'Gros coups imparables, toujours annoncés',        hp:1.45, r:[{ every:5, fx:[{ e:'heavy', p:0.16 }] }, { at:50, fx:[{ e:'heavy', p:0.2 }] }] },
+  b_vampire:{ n:'Comte sanguinaire',  ic:'🦇', h:'Draine ta vie pour se soigner',                   hp:1.45, r:[{ every:4, fx:[{ e:'drain', p:0.08 }] }, { at:50, fx:[{ e:'heal', p:0.15 }] }] },
+  b_mur:    { n:'Seigneur de guerre', ic:'⚔️', h:'Deux phases : à mi-vie il appelle ses troupes et se déchaîne', hp:1.6, pets:1, r:[{ at:50, fx:[{ e:'call' }, { e:'wall', n:3 }, { e:'enr', n:14, k:1.6 }] }] }
 }, BOSSL = Object.keys(BOSSD);
 const ELITED = {
   x_rage:  { n:'Féroce',     ic:'💢', h:'Enragé sous 50 % de vie',      hp:1.15, r:[{ at:50, fx:[{ e:'enr', n:8, k:1.4 }] }] },
@@ -610,4 +611,11 @@ const ELITED = {
   x_brute: { n:'Brutal',     ic:'💥', h:'Coup imparable toutes les 6 actions', hp:1.15, r:[{ every:6, fx:[{ e:'heavy', p:0.12 }] }] }
 }, ELITEL = Object.keys(ELITED);
 
+/* aspect : sz = taille, tint = teinte du monstre (degrés), au = aura, hn = cornes ; les boss ont un autre dessin que les monstres ordinaires, les élites sont plus imposants */
+const BOSSV = {
+  b_rage:{ sz:1.35, tint:0, au:'#ff5a2a', hn:'#7a1f12' }, b_sbires:{ sz:1.32, tint:90, au:'#8fd14a', hn:'#4d5a2a' }, b_venin:{ sz:1.32, tint:130, au:'#4fe08d', hn:'#1f6b3d' },
+  b_roc:{ sz:1.45, tint:35, au:'#c8b79c', hn:'#6b5a46' }, b_ombre:{ sz:1.35, tint:255, au:'#a58bff', hn:'#3b2a7a' }, b_foudre:{ sz:1.35, tint:190, au:'#62d6ff', hn:'#235f8a' },
+  b_vampire:{ sz:1.35, tint:335, au:'#e8336f', hn:'#6b1030' }, b_mur:{ sz:1.4, tint:20, au:'#f2b33d', hn:'#7a5410' },
+  x_rage:{ sz:1.12, au:'#ff7a4a' }, x_cuir:{ sz:1.13, au:'#9fb4c8' }, x_venin:{ sz:1.1, au:'#7fdc6a' }, x_brute:{ sz:1.14, au:'#e0a040' }
+};
 const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04 }; /* réglage global : PV, coups imparables/poison, force des enragements */
