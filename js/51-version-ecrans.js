@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.794', b:'20/12 14:35' };
+const APP_VER = { v:'v1.795', b:'20/12 14:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1224,6 +1224,7 @@ function rulesHtml(){
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
+      <li>✨ <b>Cartes de classe d’équipe</b> : certaines attaquent la cible la plus dangereuse et posent des marqueurs ou un état — 🌋 Cuve de braise (🔥×2), 🧊 Pointe de givre (gel), 🐍 Morsure venimeuse (☠️×2), 🔩 Balle perforante (ignore les protections), ⛏️ Casse-armure (+16 % de dégâts subis, cumulable 3 fois). Elles se débloquent avec le niveau de classe. Un état posé 4 fois sur la même cible la fait <b>exploser</b> (🔥 Embrasement, ☠️ Virulence).</li>
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
