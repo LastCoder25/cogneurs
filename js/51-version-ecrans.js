@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.801', b:'20/12 15:48' };
+const APP_VER = { v:'v1.802', b:'20/12 16:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1243,7 +1243,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
-      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, expéditions : chef de la vague 10) : 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
+      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, expéditions : chef de la vague 10) : en Traversée solo, un gardien tient ≈ 45 actions (un combat normal ≈ 18) ; 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre (un choix obligatoire : deux gains, le moindre mal, un pari ou une sortie payante) · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>

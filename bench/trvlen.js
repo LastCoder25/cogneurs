@@ -5,6 +5,7 @@ const { chromium } = require('playwright');
 (async () => { const L = +process.argv[2] || 20, N = +process.argv[3] || 16, RK = (process.argv[4] || '1').split(',').map(Number), POL = process.argv[5] || 'hasard', br = await chromium.launch(), pg = await br.newPage(), errs = [];
  pg.on('pageerror', e => errs.push(String(e))); await pg.route(/^(?!file:)/, r => r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1200);
+ if (process.env.CFG) await pg.evaluate(c => (0, eval)(c), process.env.CFG);
  const out = await pg.evaluate(async ([L, N, RK, POL, CLS, SET]) => { console.warn = () => {}; if (SET) Object.assign(TRV, SET.TRV || {}); if (SET && SET.TRKR) Object.assign(TRKR, SET.TRKR); if (SET && SET.TRK) for (const i in SET.TRK) TRK[i].k = SET.TRK[i];
   const OPT = POL === 'opt', res = {};
   const wins = (T, o, foe, n) => { const C = JSON.parse(JSON.stringify(T.c)); C.__xp = 1; try { expAp(C, o); } catch (_) { return -1; } const sv = Math.random; let w = 0; for (let q = 0; q < n; q++) { Math.random = seeded(hash(T.sd + ':bq' + q)); try { const e = simulate(Object.assign({}, C, { hpNow:Math.max(T.hp, trvMax(T)*0.7) }), JSON.parse(JSON.stringify(foe))).at(-1); if (e.win === 0) w++; } catch (_) {} } Math.random = sv; return w; };

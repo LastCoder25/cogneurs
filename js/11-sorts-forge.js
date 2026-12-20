@@ -618,7 +618,7 @@ const BOSSV = {
   b_vampire:{ sz:1.35, tint:335, au:'#e8336f', hn:'#6b1030' }, b_mur:{ sz:1.4, tint:20, au:'#f2b33d', hn:'#7a5410' },
   x_rage:{ sz:1.12, au:'#ff7a4a' }, x_cuir:{ sz:1.13, au:'#9fb4c8' }, x_venin:{ sz:1.1, au:'#7fdc6a' }, x_brute:{ sz:1.14, au:'#e0a040' }
 };
-const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04, tm:0.5 }; /* tm : atténuation des pouvoirs en équipe (mêlée : Traversée à deux, expéditions) */ /* réglage global : PV, coups imparables/poison, force des enragements */
+const BOSSK = { dm:0.5, hp:1.0, p:0.4, k:0.5, soft:44, sr:0.04, tm:0.5 }; /* tm : atténuation des pouvoirs en équipe (mêlée : Traversée à deux, expéditions) */ /* réglage global : PV, coups imparables/poison, force des enragements */
 
 /* 20/12 : ESQUIVE selon l'Agilité. DODGE.on = false : ancienne formule (différence d'entiers × 0,025, bruit aux bas niveaux, écart plat). true : le RAPPORT des Agilités (ln), indépendant du niveau : un style d'esquive (Agilité ×1,3) compte autant à 10 qu'à 80 ; plafond de bonus ±DODGE.cap. À mesurer au banc (bench/agi.js, inj.js) avant activation. */
 /* 20/12 : MARQUEURS À EMPILER — chaque brûlure/poison appliqué sur une cible déjà atteinte ajoute un marqueur (🔥 brasier, ☠️ venin) : +b par marqueur sur les dégâts de l'état ; au plafond, brasier = embrasement (dégâts restants ×bx d'un coup), venin = virulence (+2 tours, ×vx). Éteint : MARK.on=false. */
