@@ -630,3 +630,7 @@ const dodgeAg = (dA, aA) => DODGE.on ? Math.max(-DODGE.cap, Math.min(DODGE.cap, 
 const SSB = { on:true, t:[3, 5, 7], v:[0.10, 0.20, 0.32] };
 function styleCount(f){ if (!f || !f.__xc || typeof XSTY === 'undefined') return 0; const [k, sid] = String(f.__xc).split(':'), S = (XSTY[k] || []).find(y => y.id === sid); if (!S) return 0; const own = new Set([...(f.sk || []), ...(Array.isArray(f.xs) ? f.xs : [])]), pool = new Set([...(S.pf || []), ...(S.key ? [S.key] : []), ...((S.xs || XCSW[k] || []))]); let n = 0; for (const id of pool) if (own.has(id)) n++; return n; }
 function styleBonus(f){ const n = styleCount(f); let b = 0; for (let i = 0; i < SSB.t.length; i++) if (n >= SSB.t[i]) b = SSB.v[i]; return b; }
+
+/* 20/12 : DÉFENSE ACTIVE du style Esquive (Tank, toutes races) : une attaque sur n est ESQUIVÉE à coup sûr (le décompte ne compte que les coups qui auraient touché) */
+const ESQG = { on:true, n:4 };
+function esqG(d){ if (!ESQG.on || !d || !d.f || !d.f.__xc || !/^[a-z]+:esq/.test(String(d.f.__xc))) return false; d.egc = (d.egc || 0) + 1; if (d.egc % ESQG.n === 0) { if (typeof announce === 'function') { try { announce(d, 'Pas esquivé'); } catch (_) {} } return true; } return false; }
