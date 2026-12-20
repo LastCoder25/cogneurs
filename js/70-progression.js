@@ -188,7 +188,7 @@ function cxClassesHtml(){
       <ul class="cbl">${S.map(y => `<li>🗡️ <b>${esc(y.n)}</b> · <span class="small dim">${y.w.map(wn).map(esc).join(' + ')}</span><br><span class="small dim">${esc(y.d)}${y.key && SK[y.key] ? ` · carte clé : <b>${esc(SK[y.key].n)}</b>` : y.key && XSUP[y.key] ? ` · carte clé : <b>${esc(XSUP[y.key].n)}</b>` : ''}</span></li>`).join('')}</ul>${cxSupHtml(k)}</details>`; }).join('');
 }
 function cxSupHtml(k){ const L = (XCSW[k] || []).filter(id => XSUP[id]).sort((a, b) => ((XCU[k] || {})[a] || 1) - ((XCU[k] || {})[b] || 1)); if (!L.length) return '';
-  return `<div class="small dim" style="margin:8px 0 4px">🃏 Cartes de soutien · niveau de classe requis</div><div class="cxsup">${L.map(id => `<span class="cxs" title="${esc(XSUP[id].d || '')}"><span class="cxsi">${XSUP[id].ic}</span>${esc(XSUP[id].n)}<b>${(XCU[k] || {})[id] || 1}</b></span>`).join('')}</div>`; }
+  return `<div class="small dim" style="margin:8px 0 4px">🃏 Cartes de soutien · niveau de classe requis</div><div class="cxsup">${L.map(id => `<span class="cxs" title="${esc(typeof xsDesc === 'function' ? xsDesc(id, 2) : (XSUP[id].d || ''))}"><span class="cxsi">${XSUP[id].ic}</span>${esc(XSUP[id].n)}<b>${(XCU[k] || {})[id] || 1}</b></span>`).join('')}</div>`; }
 function cxCostumesHtml(){
   const own = (shop().own || {}), RN = { humain:'👤 Humain', robot:'🤖 Robot', squelette:'💀 Squelette', orc:'👹 Orc', golem:'🗿 Golem', elem:'✨ Esprit' };
   const CL = { tank:'🛡️', heal:'💚', melee:'⚔️', dist:'🏹', mage:'✨', pois:'🧪', fun:'🎭' };
