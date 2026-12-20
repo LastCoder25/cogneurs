@@ -82,6 +82,7 @@ Object.assign(XSUP, {
   morsure:{ n:'Morsure venimeuse', ic:'🐍', r:2, tg:1, at:'p', el:'poison', ak:0.6, pn:2, d:'La cible la plus dangereuse perd {z} de sa vie maximale et reçoit 2 marqueurs ☠️ de venin (à 4 : virulence). Recharge 4 tours.' },
   estocade:{ n:'Estocade', ic:'🤺', r:2, tg:1, at:'p', ak:0.6, cr:0.4, cm:2.2, d:'Frappe la cible la plus dangereuse ({z} de sa vie max) : 40 % de chances de critique (×2,2). Recharge 4 tours.' },
   eclatv:{ n:'Éclat vengeur', ic:'🔆', r:2, tg:1, at:'p', ak:0.5, lm:2.5, d:'Frappe la cible la plus dangereuse ({z} de sa vie max), jusqu’à ×3,5 selon les vies perdues de ton équipe. Recharge 4 tours.' },
+  fiole:{ n:'Fiole d’alchimiste', ic:'⚗️', r:2, tg:1, at:'p', el:'poison', ak:0.45, pn:1, hl:0.12, d:'Une fiole éclate sur la cible la plus dangereuse ({z} de sa vie max, 1 marqueur ☠️) et son vent guérisseur soigne l’allié le plus blessé de 12 %. Recharge 4 tours.' },
   lumiere:{ n:'Lumière sacrée', ic:'☀️', r:2, tg:1, at:'p', ak:0.5, hl:0.15, d:'Un rayon frappe la cible la plus dangereuse ({z} de sa vie max) et soigne l’allié le plus blessé de 15 % de sa vie. Recharge 4 tours.' },
   rappel:{ n:'Rappel arcanique', ic:'🌀', r:2, tg:'all', d:'Quand au moins deux alliés ont des cartes en recharge, toutes les recharges de l’équipe baissent de 2 tours. Recharge 5 tours.' },
   braise:{ n:'Cuve de braise', ic:'🌋', r:2, tg:1, at:'p', el:'feu', ak:0.7, bn:2, d:'La cible la plus dangereuse perd {z} de sa vie maximale et reçoit 2 marqueurs 🔥 de brasier (à 4 : embrasement). Recharge 4 tours.' },
