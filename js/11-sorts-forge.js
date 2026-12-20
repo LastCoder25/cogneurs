@@ -610,4 +610,4 @@ const ELITED = {
   x_brute: { n:'Brutal',     ic:'💥', h:'Coup imparable toutes les 6 actions', hp:1.15, r:[{ every:6, fx:[{ e:'heavy', p:0.12 }] }] }
 }, ELITEL = Object.keys(ELITED);
 
-const BOSSK = { hp:0.8, p:0.6, k:0.7 }; /* réglage global : PV, coups imparables/poison, force des enragements */
+const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04 }; /* réglage global : PV, coups imparables/poison, force des enragements */

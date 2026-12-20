@@ -127,6 +127,8 @@ function simulate(A, B){
     else if (o.e === 'call') for (const p of a.pets) { if (p.hp <= 0) { p.hp = Math.round(p.max*0.6); p.rev = 1; } else p.hp = Math.min(p.max, p.hp + Math.round(p.max*0.3)); }
     push({ k:'combo', a:a.i, n:(o.e === 'enr' ? nm + (a.bs.n || '').split(' ').pop() : o.e === 'tox' ? 'Venin' : nm) }); };
   const bossTick = (a, d) => { const bs = a.bs; if (!bs || a.hp <= 0 || d.hp <= 0) return; a.bn = (a.bn || 0) + 1; if (a.bkN > 0) a.bkN--; a.bd = a.bd || {};
+    if (bs.hp >= 1.3 && a.bn > BOSSK.soft && !(a.bkN > 0)) { a.bk = 1 + BOSSK.sr*(a.bn - BOSSK.soft); a.bkN = 1; if (a.bn === BOSSK.soft + 1) push({ k:'combo', a:a.i, n:'Rage de fin de combat' }); } /* enrage doux : le boss tape de plus en plus fort après BOSSK.soft actions */
+    bs.r.forEach(r => { if (r.every && a.bn % r.every === r.every - 1 && r.fx.some(o => o.e === 'heavy') && a.hp > 0 && d.hp > 0) push({ k:'combo', a:a.i, n:'⚠️ Il prépare un coup écrasant' }); }); /* télégraphie : le coup imparable est annoncé une action avant */
     bs.r.forEach((r, i) => { if (a.hp <= 0 || d.hp <= 0) return; const go = r.every ? a.bn % r.every === 0 : (!a.bd[i] && a.hp <= a.max*r.at/100); if (!go) return; if (!r.every) a.bd[i] = 1; for (const o of r.fx) bossFx(a, d, o); }); };
   const react = (a, d, el, ref) => { // réaction : l'élément d'a rencontre l'état que d porte déjà (l'effet tombe après l'événement qui l'a causé)
     if (a === d || d.hp <= 0) return; let k = null, v = 0;
