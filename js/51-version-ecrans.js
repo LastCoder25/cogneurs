@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.797', b:'20/12 14:43' };
+const APP_VER = { v:'v1.798', b:'20/12 14:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1165,6 +1165,7 @@ function rulesHtml(){
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
+      <li>🎯 <b>Intention</b> (duel) : au-dessus du cogneur qui va agir, l’icône de sa <b>prochaine action</b> (couleur = rareté) et les dégâts prévus, sans esquive ni critique ; l’adversaire n’affiche la sienne qu’une fois la précédente jouée. Aura dorée = ultime.</li>
       <li>🧭 <b>Style de combat</b> (automatique, d’après tes cartes ; pastille « Style » sur ta fiche) : 🧪 <b>Tacticien</b> (beaucoup d’éléments : cherche les réactions), ⚔️ <b>Agressif</b> (surtout des armes : achève tôt), 🎯 <b>Opportuniste</b> (profite des cibles brûlées, empoisonnées ou gelées). Sur les récompenses, 🧭 « Dans ton style » repère les cartes qui renforcent ce style (simple repère, pas un classement). Variété de jeu, pas de bonus de puissance.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
@@ -1241,7 +1242,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
-      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée solo) : 8 gardiens uniques (Gorgrim l’Enragé, Reine des vipères, Colosse de pierre…) et des élites (Féroce, Cuirassé, Venimeux, Brutal) ; leur pouvoir (enragement, sbires, carapace, poison, coup imparable, drain) est annoncé au début du combat et se déclenche toutes les N actions ou à un seuil de vie.</li>
+      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, expéditions : chef de la vague 10) : 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre (un choix obligatoire : deux gains, le moindre mal, un pari ou une sortie payante) · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
