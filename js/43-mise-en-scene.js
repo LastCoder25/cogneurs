@@ -228,7 +228,7 @@ async function shootGun(A, D, h, e){
   const hd = handOf(A), mx = hd.x + A.dir*(two ? 62 : 46)*A.k, my = hd.y + 2*A.k;
   const shots = two ? 1 : (e.fast ? 1 : 2), tx = h.r === 'dodge' ? D.x + A.dir*170 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 16 : chest(D);
   for (let i = 0; i < shots; i++) {
-    sfx('bolt'); ring(mx, my, two ? 30 : 20, col, 4, 220); burst(mx, my, two ? 14 : 8, 'spark', 5, 3, { max:240 });
+    sfx(two ? 'gunbig' : 'gun'); ring(mx, my, two ? 30 : 20, col, 4, 220); burst(mx, my, two ? 14 : 8, 'spark', 5, 3, { max:240 });
     BEAMS.push({ x0:mx, y0:my, x1:tx, y1:ty + i*4, c:col, life:0, max:two ? 300 : 190, w:two ? 12 : 5 });
     tween(A, { lean:-0.18, arm:1.35 }, 60).then(() => tween(A, { lean:-0.06, arm:1.5 }, 110));
     await wait(two ? 160 : 110);
@@ -441,8 +441,11 @@ async function play(e){
   logHook(e); CWHY = e.why || '';
   SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : (e.ux || (e.k === 'ult' && e.id)) ? Math.max(0, Math.min(4, (typeof rarOf === 'function' ? rarOf(e.ux || e.id) : 0) || 0)) : 0; /* ultimes : la rareté de l'ultime */ if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
   if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
-  if (SFXK[e.k]) sfx(SFXK[e.k]);
-  if (e.fx) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
+  { const fa = fs[e.a ?? 0], fd = fs[1 - (e.a ?? 0)]; if (fa && fd) { PANA = -fa.dir*0.4; PAND = fa.dir*0.4; } } /* panoramique : lanceur à gauche = son à gauche */
+  const rsk0 = raceSkin(e), rsk = ['emp', 'missile', 'plasma'].includes(rsk0) ? rsk0 : '', beamS = e.k === 'bolt' && beamKind(e); /* faisceaux et sorts de race : leur propre son (plus le tonnerre générique) */
+  if (rsk === 'emp') sfx('emp'); else if (rsk === 'missile') sfx('missile'); else if (rsk === 'plasma') sfx('plasma');
+  if (SFXK[e.k] && !beamS && !rsk) sfx(SFXK[e.k]);
+  if (e.fx && !beamS && !rsk) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
   if (e.k === 'ult') ULTSEEN = false; else if (e.ux && await ultScene(e, A, D)) return;
   if (e.thr && e.follow && (e.k === 'melee' || e.k === 'wt')) { /* arme à distance après un coup de mêlée : on se remet en position avant de lancer */ const hm = A.home ?? homeX(e.a ?? 0); if (Math.abs(A.x - hm) > 12) { if (A.homeY != null) tween(A, { y:A.homeY }, 260, 'io'); await runTo(A, hm, true); } }
@@ -467,7 +470,7 @@ async function play(e){
     if (RG) { // tir à distance : le compagnon reste en place
       await tween(Pt, { lean:-0.25, bite:1 }, 110);
       const volley = RG.n || 1, fly1 = async (i) => {
-        const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx('swing');
+        const p = { kind:'shot', st:RG.st, c:RG.c, pk:RG.pk, x:Pt.x + Pt.dir*22*Pt.k, y:petMuzzle(Pt) + i*6, dir:Pt.dir }; PROJ.push(p); sfx(RG.st === 'missile' ? 'missile' : RG.st === 'laser' ? 'gun' : 'swing');
         if (RG.st === 'missile') { /* 19/12 : le missile part DROIT sur sa cible (plus d'arc) */
           await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, 330, 'in');
         } else await tween(p, { x:D.x - Pt.dir*14, y:chest(D) - 8 + i*8 }, RG.st === 'laser' ? 170 : 300);
@@ -785,21 +788,22 @@ async function play(e){
     }
     tween(G, { dark:0 }, 500); await wait(500);
   } else if (e.k === 'bolt' && beamKind(e)) { /* 19/12 : laser / plasma / rail (robots, etc.) : un FAISCEAU droit chargé au canon, pas un éclair du ciel */
-    const bc = beamKind(e), col = bc.c; cast(A, e.fn || 'Laser', col);
-    await tween(A, { arm:-1.45, armB:-1.3, sq:0.1, lean:0.08 }, 220);
-    const mx = A.x + A.dir*34*A.k, my = chest(A) - 6; ring(mx, my, 26, col, 5, 320);
+    const bc = beamKind(e), col = bc.c; cast(A, e.fn || 'Laser', col); sfx('charge');
+    const rbt = A.f && A.f.look && A.f.look.race === 'robot'; /* 20/12 : le robot tire de ses YEUX, bras immobiles (avant : bras tendus vers l'arrière, départ de la poitrine) */
+    if (rbt) await tween(A, { sq:0.05, lean:0.06 }, 200); else await tween(A, { arm:-1.45, armB:-1.3, sq:0.1, lean:0.08 }, 220);
+    const mx = rbt ? A.x + A.dir*18*A.k : A.x + A.dir*34*A.k, my = rbt ? A.y - 146*A.k : chest(A) - 6; ring(mx, my, rbt ? 14 : 26, col, 5, 320);
     await anim(300, () => { if (rnd() < 0.8) part({ x:mx + (rnd()-0.5)*36, y:my + (rnd()-0.5)*36, vx:-(mx - A.x)*0.01 + (rnd()-0.5)*1.5, vy:(rnd()-0.5)*1.5, size:3, max:220, kind:'spark' }); });
     const pulses = bc.n + (SPQ >= 3 ? 1 : 0), ex0 = D.x - A.dir*8, ey0 = chest(D);
     for (let i = 0; i < pulses; i++) {
       BEAMS.push({ x0:mx, y0:my, x1:ex0, y1:ey0 + (i - (pulses-1)/2)*6, c:col, life:0, max:bc.d, w:bc.w + SPQ, wob:bc.wob });
-      try { sfx('bolt'); } catch (_) {} screenFlash(col, 0.18); shake(0.35);
+      try { sfx(bc.wob ? 'plasma' : bc.n === 1 ? 'rail' : 'laser'); } catch (_) {} screenFlash(col, 0.18); shake(0.35);
       burst(ex0, ey0, 20, bc.pk, 7, 4, { max:380 }); ring(ex0, ey0, 70, col, 5, 300);
       D.flash = 1; tween(D, { flash:0 }, 240); D.sq = 0.12; tween(D, { sq:0 }, 200);
       await wait(bc.d*0.55); }
     D.hp = e.hp[1 - e.a]; fxPost(e, D);
     text(D.x, chest(D) - 60, String(e.dmg), col, e.sup ? 40 : 30);
     if (e.heal) healFx(A, e.heal);
-    await wait(260); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 240);
+    await wait(260); await tween(A, rbt ? { sq:0, lean:0 } : { arm:0.35, armB:0.2, sq:0, lean:0 }, 240);
   } else if (e.k === 'bolt') {
     cast(A, e.fn || 'Éclair', e.fx === 'ice' ? '#a8e8ff' : e.fx === 'tox' ? '#d4f06a' : '#ffe66b'); G.cloudX = D.x;
     await tween(A, { arm:-2.9, armB:-2.9, sq:-0.06 }, 200);

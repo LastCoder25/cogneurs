@@ -550,7 +550,7 @@ function renderNav(){
 }
 ovEl.addEventListener('mousedown', ev => { if (ev.target !== ovEl || !matchMedia('(hover:hover)').matches) return;
   if (ovc.querySelector('#tnext, [data-o]')) return; if (homeOpen) return; else if (ovEsc) ovEsc(); else closeOv(); });
-function openOv(html, opts = {}){ homeOpen = false;
+function openOv(html, opts = {}){ homeOpen = false; if (foesOpen) { foesOpen = false; document.body.classList.remove('foes'); } /* 20/12 : la feuille des adversaires (z-index 60) cachait la fenêtre qui s'ouvre (récompense, coffre) : écran « bloqué » après un donjon */
   if (ovEl.hidden) ovOpener = document.activeElement; ovc.innerHTML = html; ovEl.hidden = false; ovEl.scrollTop = 0; ovEsc = opts.esc || null;
   BG().forEach(el => { el.inert = true; });
   bindOffers(ovc); renderNav();
