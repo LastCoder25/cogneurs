@@ -103,6 +103,8 @@ function simulateMelee(TA, TB){
       cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0, xs:new Set((Array.isArray(f.xs) ? f.xs : []).filter(k => XSUP[k])), xcd:{}, bs:f.__bs ? (BOSSD[f.__bs] || ELITED[f.__bs] || null) : null }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
+  /* 20/12 : BONUS DE STYLE — 3 / 5 / 7 cartes du style (cartes favorites pf + carte clé + cartes de soutien de la classe) = +Force/Magie/PV (SSB) */
+  if (SSB.on && typeof XSTY !== 'undefined') for (const x of F) { const sb = styleBonus(x.f); if (sb > 0) { const m = 1 + sb; x.s.str *= m; x.s.mag *= m; x.s.hp *= m; x.hp = x.max = Math.round(x.s.hp); x.sbn = sb; } }
   /* classes d'expédition : cohésion plafonnée (cohC cartes de soutien) + bonus de DIVERSITÉ par classe différente (div) */
   { for (const side of [0, 1]) { let n = F.filter(x => x.side === side).reduce((p, x) => p + x.xs.size, 0); const cs = new Set(F.filter(x => x.side === side && x.f.__xc).map(x => String(x.f.__xc).split(':')[0])); if (cs.size) n = Math.min(n, XSK.cohC); const dv = cs.size > 1 ? XSK.div*(cs.size - 1) : 0; if (n || dv) for (const x of F) if (x.side === side) { const m = 1 + XSK.coh*n + dv; x.s.str *= m; x.s.mag *= m; x.s.hp *= m; x.hp = x.max = Math.round(x.s.hp); } }
     for (const x of F) if (x.xs.has('carapace')) { x.s.hp *= XSK.caraH; x.hp = x.max = Math.round(x.s.hp); } }
