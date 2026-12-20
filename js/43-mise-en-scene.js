@@ -53,6 +53,33 @@ function impact(D, dir, dmg, crit, color = '#ffffff'){
   shake(crit ? 0.6 : 0.36); stop(crit ? 140 : 75);
 }
 function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x + s.dir*30, chest(s) - 40, '+' + v, '#7dff9a', 22); }
+/* 20/12 : mort d'un familier. Animal : petit bond puis il s'affale sur le flanc (il reste au sol). Drone : court-circuit (étincelles, clignotement), explosion pour les drones d'attaque, chute, rebond, épave fumante. Créatures de race : flamme qui s'éteint, goutte qui s'étale, volant qui tombe sur le dos, marcheur qui s'affaisse. */
+async function petDie(p){
+  p.dead = true; const k = p.k || 1, dk = droneKind(p.id), cf = creatureForm(p.id), fly = !!(cf && FLYF[cf]);
+  sfx('hit'); text(p.x, chest(p) - 40, 'K.O.', '#ff9a8a', 20);
+  try {
+    if (dk) {
+      const at = () => ({ x:p.x, y:p.y - ((p.air || 0) + (dk === 'k' ? 20 : 44)*k)*(1 - (p.dd || 0)) - 8*k });
+      for (let i = 0; i < 6; i++) { p.flash = i % 2 ? 0 : 0.9; const c = at(); burst(c.x, c.y, 5, 'spark', 5, 3, { max:260 }); if (i % 2 === 0) burst(c.x, c.y, 3, 'elec', 4, 3, { max:240 }); await wait(75); }
+      p.flash = 0;
+      if (dk === 'a' || dk === 'b') { const c = at(); sfx('bomb'); burst(c.x, c.y, 18, 'fire', 6, 6, { max:420 }); burst(c.x, c.y, 10, 'smoke', 2, 8, { max:800, up:0.6 }); ring(c.x, c.y, 54*k, '#ffb347', 5, 320); shake(0.3); }
+      else { const c = at(); burst(c.x, c.y, 8, 'smoke', 2, 7, { max:800, up:0.6 }); ring(c.x, c.y, 34*k, '#4be3ff', 4, 260); }
+      await tween(p, { dd:1 }, 440, 'in'); sfx('hit'); shake(0.2);
+      burst(p.x, p.y - 4, 10, 'dust', 3, 6, { up:0.5, max:520 }); burst(p.x, p.y - 8*k, 6, 'spark', 4, 3, { max:260, up:0.8 });
+      tween(p, { jump:12 }, 110, 'out').then(() => tween(p, { jump:0 }, 140, 'in'));
+      await anim(3500, () => { if (rnd() < 0.2) part({ x:p.x + (rnd()-0.5)*14*k, y:p.y - 12*k, vx:(rnd()-0.5)*0.3, vy:-0.5 - rnd()*0.5, size:6 + rnd()*5, max:900, kind:'smoke' }); if (rnd() < 0.035) burst(p.x, p.y - 12*k, 3, 'spark', 3, 2, { max:200 }); });
+    } else if (cf === 'flame') {
+      burst(p.x, p.y - 20*k, 12, 'smoke', 2, 7, { max:800, up:0.8 }); await tween(p, { dd:1 }, 600, 'out'); await anim(2500, () => { if (rnd() < 0.12) part({ x:p.x, y:p.y - 8*k, vx:(rnd()-0.5)*0.2, vy:-0.4 - rnd()*0.4, size:5 + rnd()*4, max:800, kind:'smoke' }); });
+    } else if (cf === 'drop') {
+      burst(p.x, p.y - 12*k, 14, 'frost', 4, 4, { max:420 }); ring(p.x, p.y - 4, 40*k, '#5ab4ff', 4, 300); await tween(p, { dd:1 }, 380, 'out');
+    } else if (fly) {
+      burst(p.x, p.y - 40*k, 8, 'dust', 2, 5, { max:400 }); await tween(p, { dd:1 }, 460, 'in'); sfx('hit'); burst(p.x, p.y - 4, 10, 'dust', 3, 6, { up:0.5, max:520 }); tween(p, { jump:9 }, 100, 'out').then(() => tween(p, { jump:0 }, 120, 'in'));
+    } else {
+      burst(p.x, p.y - 10, 12, 'dust', 3, 6, { up:0.6, max:560 });
+      tween(p, { jump:16 }, 140, 'out').then(() => tween(p, { jump:0 }, 200, 'in')); await tween(p, { dd:1 }, 420, 'io'); burst(p.x, p.y - 4, 10, 'dust', 3, 6, { up:0.3, max:560 }); shake(0.12);
+    }
+  } catch (_) { p.dd = 1; }
+}
 function setHp(e){
   if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
@@ -60,7 +87,7 @@ function setHp(e){
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;
-      if (p.hp <= 0 && !p.dead) { p.dead = true; sfx('hit'); text(p.x, chest(p) - 40, 'K.O.', '#ff9a8a', 20); burst(p.x, p.y - 10, 14, 'dust', 3, 7, { up:0.6, max:600 }); tween(p, { down:1.3 }, 400, 'in').then(() => tween(p, { alpha:0 }, 700)); }
+      if (p.hp <= 0 && !p.dead) petDie(p);
     });
   });
 }

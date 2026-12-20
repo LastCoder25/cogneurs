@@ -534,11 +534,20 @@ function droneKind(id){ // tout compagnon de robot est un drone volant : attaque
   const t = +((/p(\d)\d$/.exec(id) || [0, 0])[1]), r = PETROLE[id];
   return r === 'D' ? 's' : r === 'S' ? 't' : t >= 3 ? 'b' : 'a';
 }
+/* 20/12 : drone détruit : fissures, plaque brûlée, voyant barré d'une croix rouge, étincelles qui crépitent */
+function droneWreck(p, now, kd){
+  const a = Math.min(1, ((p.dd || 0) - 0.35)/0.4); g.save(); g.globalAlpha = p.alpha*a; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.fillStyle = 'rgba(18,14,16,.5)'; ell(3, 1, 13, 8); g.fill();
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-11, -12); g.lineTo(-4, -3); g.lineTo(-10, 3); g.lineTo(-3, 12); g.stroke(); g.beginPath(); g.moveTo(13, -10); g.lineTo(7, -1); g.lineTo(14, 6); g.stroke();
+  const ex = (kd === 's' || kd === 't' || kd === 'w') ? 0 : 10; g.strokeStyle = '#ff5a4a'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(ex - 5, -6); g.lineTo(ex + 5, 4); g.moveTo(ex + 5, -6); g.lineTo(ex - 5, 4); g.stroke();
+  if (((now*0.012 + p.ph*10) % 3) < 0.6) { const sx = -6 + Math.sin(now*0.05)*10; g.strokeStyle = '#ffe14a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(sx, -12); g.lineTo(sx + 4, -18); g.lineTo(sx - 1, -21); g.lineTo(sx + 5, -28); g.stroke(); }
+  g.restore();
+}
 function drawDrone(p, now){
-  const kd = droneKind(p.id), ac = RPETD[p.id] ? '#4be3ff' : DRAC[Math.min(4, +((/p(\d)\d$/.exec(p.id) || [0, 0])[1]))], k = p.k, col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
-  const hov = kd === 'k' ? 0 : kd === 'w' ? (p.down ? 2 : 22 + Math.sin(now*0.006 + p.ph)*2) : p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph));
+  const kd = droneKind(p.id), dd = p.dd || 0, ac = RPETD[p.id] ? '#4be3ff' : DRAC[Math.min(4, +((/p(\d)\d$/.exec(p.id) || [0, 0])[1]))], k = p.k, col = c => { if (dd > 0.02) c = mix(c, '#2c2c34', 0.55*dd); return p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c; }, fc = c => { g.fillStyle = col(c); g.fill(); g.stroke(); };
+  const hov = kd === 'k' ? 0 : kd === 'w' ? (p.down ? 2 : 22 + Math.sin(now*0.006 + p.ph)*2) : p.down ? 12 : (p.sleep ? 14 : (kd === 't' ? 54 : kd === 's' ? 36 : 44) + Math.sin(now*0.005 + p.ph)*3), spin = Math.abs(Math.sin(now*0.06 + p.ph))*(1 - dd) + 0.12*dd; /* mort : hélices arrêtées */
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, 22*k*(1 - hov/200), 5*k); g.fill(); g.globalAlpha = p.alpha;
-  g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.6); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
+  g.translate(p.x, p.y - p.jump - ((p.air || 0) + hov*k)*(1 - dd) - (kd === 'k' ? 0 : 11*k)*dd); g.scale(p.dir*k, k); if (dd) g.rotate(dd*(p.ph > 3 ? -0.5 : 0.5)); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq); /* 20/12 : drone mort = tombé au sol, de travers */
   g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const rotor = (x, y, w) => { ell(x, y, w*(0.35 + 0.65*spin), 3); g.fillStyle = 'rgba(200,225,240,.7)'; g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); };
   if (kd === 'w') { // drone araignée : huit pattes articulées sous un corps rond
@@ -555,8 +564,9 @@ function drawDrone(p, now){
     g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(-2, -19, 3, 3); g.fillStyle = col(ac); g.fill(); g.restore(); }
   else if (kd === 'a') { rotor(-14, -20, 14); rotor(14, -20, 14); ell(0, 0, 22, 14); fc('#8fa4b8'); rr(4, 8, 16, 6, 3); fc('#4a5663'); ell(10, -1, 6.5, 6.5); fc('#17222c'); g.save(); g.shadowColor = ac; g.shadowBlur = 8; ell(11, -1, 3.5, 3.5); g.fillStyle = col(ac); g.fill(); g.restore(); }
   else if (kd === 'b') { rotor(-18, -26, 17); rotor(18, -26, 17); rr(-28, -15, 56, 30, 11); fc('#4a5260'); g.save(); rr(-28, -15, 56, 30, 11); g.clip(); g.fillStyle = col('#ffb02e'); for (let x = -34; x < 30; x += 14) { g.beginPath(); g.moveTo(x, 15); g.lineTo(x + 7, 5); g.lineTo(x + 14, 5); g.lineTo(x + 7, 15); g.fill(); } g.restore(); rr(24, -8, 18, 6, 2); fc('#33414f'); rr(24, 3, 18, 6, 2); fc('#33414f'); g.save(); g.shadowColor = '#ff3b2f'; g.shadowBlur = 10; ell(8, -4, 5, 5); g.fillStyle = col('#ff3b2f'); g.fill(); g.restore(); }
-  else if (kd === 's') { rotor(0, -22, 13); ell(0, 0, 26, 14); fc('#9db3c7'); ell(0, -4, 14, 7); fc('#5d6e7e'); g.save(); g.globalAlpha = p.alpha*(0.55 + 0.2*Math.sin(now*0.008 + p.ph)); ell(0, -2, 34, 30); g.fillStyle = 'rgba(120,170,235,.28)'; g.fill(); g.strokeStyle = '#8fc0ff'; g.lineWidth = 3; g.stroke(); g.restore(); }
+  else if (kd === 's') { rotor(0, -22, 13); ell(0, 0, 26, 14); fc('#9db3c7'); ell(0, -4, 14, 7); fc('#5d6e7e'); g.save(); g.globalAlpha = p.alpha*(0.55 + 0.2*Math.sin(now*0.008 + p.ph))*(1 - dd); ell(0, -2, 34, 30); g.fillStyle = 'rgba(120,170,235,.28)'; g.fill(); g.strokeStyle = '#8fc0ff'; g.lineWidth = 3; g.stroke(); g.restore(); }
   else { rotor(0, -24, 12); g.beginPath(); g.moveTo(0, -16); g.lineTo(0, -24); g.stroke(); ell(0, 0, 16, 16); fc('#f08a3c'); ell(4, -2, 7, 7); fc('#17222c'); g.save(); g.shadowColor = '#ffe14a'; g.shadowBlur = 8; ell(5, -2, 3, 3); g.fillStyle = col('#ffe14a'); g.fill(); g.restore(); g.strokeStyle = 'rgba(120,220,255,.8)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 18, 18, 5, 0, 0, 7); g.stroke(); }
+  if (dd > 0.35) droneWreck(p, now, kd);
   g.restore();
   petBar(p, kd === 'k' ? 52 : kd === 'w' ? 52 : 44 + 26, k);
 }
@@ -577,9 +587,12 @@ function drawCreature(p, now, F){
   const fly = F === 'bat' || F === 'gargoyle' || F === 'star' || F === 'crow' || F === 'sprite' || F === 'flame' || F === 'gust';
   const PAL = { flame:'#ff8a3c', drop:'#5ab4ff', gust:'#cfeeff', bat:'#4a3a6a', crow:'#2c2c3c', slab:'#8d8f8a', rockcrab:'#8a8680', sprite:'#8ec95a', squig:'#8fbf6a', ogre:'#7aa85a', gargoyle:'#8a8a86', star:'#ffe070' };
   const base = PAL[F] || '#e8e0c8', wk = Math.sin(p.walk)*0.55, br = Math.sin(now*0.006 + p.ph), fl = Math.sin(now*(F === 'bat' || F === 'crow' ? 0.03 : 0.012) + p.ph), open = p.bite > 0.3;
-  const hov = fly ? (p.down ? 4 : p.sleep ? 6 : 34 + Math.sin(now*0.005 + p.ph)*4) : 0;
+  const dd = p.dd || 0, hov = fly ? (p.down ? 4 : p.sleep ? 6 : 34 + Math.sin(now*0.005 + p.ph)*4)*(1 - dd) : 0;
   g.save(); g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (fly ? 16 : 26)*k*(1 - Math.min(hov, 100)/160), 5*k); g.fill(); g.globalAlpha = p.alpha;
-  g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.9); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq); if (p.sleep && !fly) g.scale(1, 0.82);
+  g.translate(p.x, p.y - p.jump - (p.air || 0) - hov*k); g.scale(p.dir*k, k); if (p.down) g.rotate(-p.down*0.9);
+  if (dd) { /* 20/12 : mort adaptée à la créature : flamme qui s'éteint, goutte qui s'étale, volant qui tombe sur le dos, marcheur qui s'affaisse à plat */
+    if (F === 'flame') g.scale(1 - 0.6*dd, 1 - 0.7*dd); else if (F === 'drop') g.scale(1 + 0.9*dd, 1 - 0.75*dd); else if (fly) { g.translate(0, -8*dd); g.rotate(2.7*dd); } else { g.scale(1 + 0.2*dd, 1 - 0.42*dd); g.rotate(0.1*dd); } }
+  g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq); if (p.sleep && !fly) g.scale(1, 0.82);
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const eye = (x, y, r, c) => { g.save(); g.shadowColor = c; g.shadowBlur = 6; ell(x, y, r, r); g.fillStyle = c; g.fill(); g.restore(); };
   const bone = (x1, y1, x2, y2, w) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = w + 3; g.strokeStyle = INK; g.stroke(); g.lineWidth = w; g.strokeStyle = col(base); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3.2; };
@@ -702,19 +715,20 @@ function drawPet0(p, now){
   { const cf = creatureForm(p.id); if (cf) { drawCreature(p, now, cf); return; } }
   const id = p.id, k = p.k, T = PETT[id] || 'dog', boar = T === 'boar', grz = T === 'bear', bear = boar || grz, tab = T === 'cat', cat = T === 'wolf' || tab, goat = T === 'goat', fox = T === 'fox', deer = T === 'deer';
   const baseC = PETC[id] || (deer ? '#c79a63' : grz ? '#6b4a32' : boar ? '#5a3b2a' : tab ? '#e09a48' : cat ? '#7d8590' : goat ? '#e8e2d4' : fox ? '#d9772e' : '#c98b4f');
-  const col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c;
+  const col = c => p.flash > 0.02 ? mix(c, '#ffffff', Math.min(1, p.flash)) : c, dd = p.dd || 0;
   const body = col(baseC), dark = col(shade(baseC, -0.3)), light = col(shade(baseC, 0.3));
   const legH = deer ? 30 : bear ? 26 : cat ? 24 : 22, by = -(legH + (bear ? 18 : 11)), rx = bear ? 40 : cat ? 38 : 30, ry = bear ? 24 : cat ? 12 : deer ? 12 : 15;
   g.save();
   g.globalAlpha = p.alpha*0.3; g.fillStyle = '#000000'; ell(p.x, p.y + 2, (rx + 6)*k, 6*k); g.fill();
   g.globalAlpha = p.alpha;
-  const elm = petRaceOf(id) === 'elem' && !p.sleep && !p.down; if (elm) g.globalAlpha = p.alpha*0.88;
+  const elm = petRaceOf(id) === 'elem' && !p.sleep && !p.down && !dd; if (elm) g.globalAlpha = p.alpha*0.88;
   g.translate(p.x, p.y - p.jump - (elm ? 10 + Math.sin(now*0.005 + p.ph)*3 : 0)); g.scale(p.dir*k, k);
+  if (dd) g.translate(0, (-by - ry - 1 + (bear ? 5 : 0))*dd); /* 20/12 : mort = couché sur le flanc : le corps tombe au sol, les pattes raides vers l'avant */
   if (p.down) g.rotate(-p.down); g.rotate(p.lean*0.3); g.scale(1 + p.sq, 1 - p.sq);
   if (p.sleep) g.translate(0, legH - 2); // couché dans la loge : pattes repliées sous le corps
   g.lineWidth = 3.2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round';
   const wk = Math.sin(p.walk)*0.55, br = Math.sin(now*(p.sleep ? 0.0025 : 0.006) + p.ph)*(p.sleep ? 1.6 : 1);
-  const leg = (x, a, far) => { if (p.sleep) return; g.save(); g.translate(x, by + 4); g.rotate(a); const lw = grz ? 17 : goat ? 8 : 11; rr(-lw/2, 0, lw, -by - 2, goat ? 3 : 6); g.fillStyle = far ? dark : body; g.fill(); g.stroke();
+  const leg = (x, a, far) => { if (p.sleep) return; g.save(); g.translate(x, by + 4); g.rotate(dd ? a*(1 - dd) - dd*(far ? 1.05 : 1.4) : a); const lw = grz ? 17 : goat ? 8 : 11; rr(-lw/2, 0, lw, -by - 2, goat ? 3 : 6); g.fillStyle = far ? dark : body; g.fill(); g.stroke();
     if (goat) { rr(-lw/2 - 0.5, -by - 9, lw + 1, 8, 2); g.fillStyle = far ? col('#2e2822') : col('#443b31'); g.fill(); g.stroke(); }
     if (grz) { const fy = -by - 4; ell(2, fy, 11, 5.5); g.fillStyle = far ? dark : body; g.fill(); g.stroke(); g.lineWidth = 1.3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(9 - i*0.5, fy - 4 + i*3.4); g.lineTo(15.5 - i*0.8, fy - 3 + i*3.8); g.lineTo(9 - i*0.5, fy - 0.6 + i*3.4); g.closePath(); g.fillStyle = col('#f3e6c8'); g.fill(); g.stroke(); } g.lineWidth = 3.2; }
     g.restore(); };
@@ -779,6 +793,7 @@ function drawPet0(p, now){
     if (open) { g.fillStyle = '#fffbe8'; g.lineWidth = 1.8; for (const fx of [0.72, 1.12]) { g.beginPath(); g.moveTo(hx + hr*fx, hy + hr*0.55); g.lineTo(hx + hr*(fx + 0.1), hy + hr*0.95); g.lineTo(hx + hr*(fx + 0.22), hy + hr*0.55); g.closePath(); g.fill(); g.stroke(); } g.lineWidth = 3.2; }
     g.lineWidth = 3.6; g.beginPath(); g.moveTo(hx + hr*0.02, hy - hr*0.62); g.lineTo(hx + hr*0.72, hy - hr*0.2); g.stroke(); g.lineWidth = 3.2;
   }
+  if (dd > 0.4) { const ex = hx + hr*0.42, ey = hy - hr*0.2; if (!cat && !bear && !fox && !deer && !goat) { g.fillStyle = col('#e88a9a'); ell(hx + hr*0.95, hy + hr*0.62, 3.4, 6); g.fill(); g.stroke(); } g.fillStyle = body; ell(ex, ey, 5.4, 5.2); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ex - 3.4, ey - 3.4); g.lineTo(ex + 3.4, ey + 3.4); g.moveTo(ex + 3.4, ey - 3.4); g.lineTo(ex - 3.4, ey + 3.4); g.stroke(); g.lineWidth = 3.2; } /* yeux en croix, langue pendante */
   if (goat) { g.save(); g.translate(hx - hr*0.65, hy - hr*0.1); g.rotate(0.35 + Math.sin(now*0.012 + p.ph)*0.06); g.beginPath(); g.moveTo(0, -4); g.lineTo(-hr*1.15, 1); g.lineTo(0, 6); g.closePath(); g.fillStyle = col('#d8cdb6'); g.fill(); g.stroke(); g.restore(); }
   if (!cat && !bear && !fox && !deer && !goat) { g.save(); g.translate(hx - hr*0.35, hy - hr*0.45); g.rotate(0.5 + Math.sin(now*0.01 + p.ph)*0.08); ell(0, 8, 6, 11); g.fillStyle = dark; g.fill(); g.stroke(); g.restore(); }
   g.restore();
