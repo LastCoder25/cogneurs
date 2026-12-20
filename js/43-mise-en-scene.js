@@ -15,7 +15,7 @@ const XSAN = {
   barriere:{ p:['dome', 'orbit'], gl:['🔮', '✦'], c:'#b58bff', e:'🔮' },
   chant:{ p:['rise', 'orbit'], gl:['🕊️', '✨'], c:'#fff0b0', n:9 }, beni:{ p:['beam', 'rise'], gl:['✨', '🙏'], c:'#ffd36b', n:7 }, hymne:{ p:['rise', 'orbit'], gl:['🎵', '🎶'], c:'#ffcf6b', n:10 }, hate:{ p:['streak'], gl:['💨'], c:'#bfe9ff', n:9 },
   celer:{ p:['streak', 'rise'], gl:['🪶', '💨'], c:'#e8f6ff', n:9 }, faucon:{ p:['rise', 'shock'], gl:['🦅', '👁️'], c:'#ffe08a', n:5 }, surcharge:{ p:['spark', 'orbit'], gl:['🔋', '⚡'], c:'#ffe85a', n:9 },
-  fleau:{ p:['ink'], gl:['☠️', '💀'], c:'#78c24a', n:8 }, malediction:{ p:['ink', 'orbit'], gl:['🕯️', '👁️'], c:'#a06cff', n:8 }, eclipse:{ p:['ink', 'dome'], gl:['🌑'], c:'#4a3a7a', e:'🌑', n:7, fl:'#1a1030' },
+  oeilmal:{ p:['ink', 'orbit'], gl:['🧿', '🕯️'], c:'#9a5cff', n:8 }, fleau:{ p:['ink'], gl:['☠️', '💀'], c:'#78c24a', n:8 }, malediction:{ p:['ink', 'orbit'], gl:['🕯️', '👁️'], c:'#a06cff', n:8 }, eclipse:{ p:['ink', 'dome'], gl:['🌑'], c:'#4a3a7a', e:'🌑', n:7, fl:'#1a1030' },
   lenteur:{ p:['fall', 'shock'], gl:['🐌', '💤'], c:'#7fb6ff', n:5, slow:1 }, entrave:{ p:['chain'], gl:['⛓️'], c:'#b0b8c8', n:7 }, piege:{ p:['chain', 'crack'], gl:['🪤', '⛓️'], c:'#c9a36b', n:5 },
   gel:{ p:['crack', 'fall'], gl:['❄️', '🧊'], c:'#bfeaff', n:9 }, balle:{ p:['streak', 'crack'], gl:['🔩', '💥'], c:'#ffd27a', n:5, sh:0.3 }, cassearm:{ p:['crack', 'slash'], gl:['⛏️', '💥'], c:'#ffb36b', n:6, sh:0.35 }, brise:{ p:['crack'], gl:['🔨', '💥'], c:'#ff9a5c', n:6, sh:0.4 }, fissure:{ p:['crack'], gl:['🪓', '🪨'], c:'#d9b06c', n:6, sh:0.4 },
   rompre:{ p:['crack', 'slash'], gl:['💢', '🛡️'], c:'#ff6b8a', n:5, sh:0.3 }, entaille:{ p:['slash'], gl:['🗡️'], c:'#ff6b6b', n:4 }, harcele:{ p:['slash', 'orbit'], gl:['🌀', '🗡️'], c:'#a8d8ff', n:4 },

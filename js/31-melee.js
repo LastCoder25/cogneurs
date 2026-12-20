@@ -42,6 +42,7 @@ const XSUP = {
   celer:{ n:'Célérité', ic:'🪶', r:1, tg:1, b:'buff', fx:'spd', sg:1, k:0.6, d:'Ton allié le plus offensif gagne +{s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
   entrave:{ n:'Entrave', ic:'⛓️', r:1, tg:1, b:'malus', fx:'spd', sg:-1, d:'L’adversaire le plus dangereux perd {s} de Vitesse pendant 3 tours. Recharge 4 tours.' },
   chant:{ n:'Chant sacré', ic:'🕊️', r:2, tg:'all', b:'buff', fx:'out', sg:1, k:0.55, stk:3, cdx:2, d:'Toute ton équipe inflige +{a} de dégâts ; les chants se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
+  oeilmal:{ n:'Mauvais œil', ic:'🧿', r:2, tg:1, b:'malus', fx:'out', sg:-1, k:0.45, stk:3, cdx:2, d:'L’adversaire le plus dangereux inflige −{s} de dégâts ; les malédictions se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   cassearm:{ n:'Casse-armure', ic:'⛏️', r:1, tg:1, b:'malus', fx:'in', sg:1, k:0.3, stk:3, cdx:2, d:'L’adversaire le plus dangereux subit +{s} de dégâts, qui se CUMULENT (3 fois au plus, 3 tours chacun). Recharge 2 tours.' },
   fissure:{ n:'Fissure', ic:'🪓', r:1, tg:1, b:'malus', fx:'in', sg:1, who:'hurt', d:'L’adversaire le plus blessé subit +{s} de dégâts pendant 3 tours. Recharge 4 tours.' },
   // 16/12 : ATTAQUES d'expédition, en zone ou sur une cible : personne n'est à l'abri (elles passent la provocation et le garde du corps)
