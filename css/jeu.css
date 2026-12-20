@@ -2575,3 +2575,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .sbn.on b{color:var(--gc,#e0b84a);filter:brightness(1.3)}.sbn.on u{color:#9dffb0}
 .sbn.off{background:linear-gradient(90deg,rgba(200,110,20,.4),rgba(0,0,0,.25));border:2px solid #ff9f3d;color:#ffe6c4}
 .sbn.off b{color:#ffb866}.sbn.off u{color:#ff8f84}
+
+.xpc-n .xpc-r{align-self:flex-start;font:800 11px/16px system-ui;font-style:normal;letter-spacing:.03em;padding:0 8px;margin:2px 0 1px;border:1px solid;border-radius:999px;background:#0003}
