@@ -618,4 +618,4 @@ const BOSSV = {
   b_vampire:{ sz:1.35, tint:335, au:'#e8336f', hn:'#6b1030' }, b_mur:{ sz:1.4, tint:20, au:'#f2b33d', hn:'#7a5410' },
   x_rage:{ sz:1.12, au:'#ff7a4a' }, x_cuir:{ sz:1.13, au:'#9fb4c8' }, x_venin:{ sz:1.1, au:'#7fdc6a' }, x_brute:{ sz:1.14, au:'#e0a040' }
 };
-const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04 }; /* réglage global : PV, coups imparables/poison, force des enragements */
+const BOSSK = { hp:0.6, p:0.4, k:0.5, soft:44, sr:0.04, tm:0.5 }; /* tm : atténuation des pouvoirs en équipe (mêlée : Traversée à deux, expéditions) */ /* réglage global : PV, coups imparables/poison, force des enragements */
