@@ -59,7 +59,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.95, 1.28, .85, 1.2, .9, 1.0, .68, .72, .56, .43], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.95, 1.28, .95, 1.15, .8, 1.1, 1.55, .5, .65, .32], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
