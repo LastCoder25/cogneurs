@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => { const br = await chromium.launch(), out = process.argv[2] || '/tmp/ttres', errs = []; require('fs').mkdirSync(out, { recursive:true });
  const pg = await br.newPage({ viewport:{ width:390, height:780 } }); pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
- const boot = async () => { await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' }); };
+ const boot = async () => { await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' }); await pg.evaluate(() => { TRVT.days = 1; }); };
  await boot();
  await pg.evaluate(() => { TRVT.days = 1; Math.random = seeded(hash('tt')); for (let i = 0; i < 3; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); baseSpeed = 8; });
  await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);
@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
  let fights = 0, reloaded = false, nodes = 0, rewardReload = false;
  for (let t = 0; t < 3000; t++) { await pg.waitForTimeout(100); const s = await step(); if (!s.T) break;
   if (s.c) { await pick(); if (s.T.ev && s.T.ev.k === 'reward' && !rewardReload && s.T.ev.i >= 1) { rewardReload = true; console.log('reload pendant récompense', JSON.stringify(s.T)); await boot(); console.log('après', JSON.stringify(await step())); await pg.evaluate(() => { baseSpeed = 8; DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400); await pg.click('[data-ttm="3"]'); } continue; }
+  { const q = await pg.evaluate(() => { const o = document.querySelector('[data-tre]'); if (o) { o.click(); return 1; } return 0; }); if (q) continue; }
   if (s.ok) { await pg.evaluate(() => document.querySelector('#trvok').click()); continue; }
   if (s.n) { await pg.evaluate(() => { const n = [...document.querySelectorAll('[data-trn]')], b = n.find(x => x.dataset.trn === 'b'); (b || n[Math.floor(Math.random()*n.length)]).click(); }); nodes++; continue; }
   if (s.cr) { if (!reloaded) { await pg.waitForTimeout(800); reloaded = true; console.log('reload en plein combat', JSON.stringify(await step())); await boot(); console.log('après', JSON.stringify(await step())); await pg.evaluate(() => { baseSpeed = 8; DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400); await pg.screenshot({ path:out + '/res_panel.png' }); await pg.click('[data-ttm="3"]'); continue; } await pg.evaluate(() => { skipNow = true; speed = 14; }); } }

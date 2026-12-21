@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.835', b:'21/12 09:12' };
+const APP_VER = { v:'v1.836', b:'21/12 09:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1220,6 +1220,7 @@ function rulesHtml(){
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Traversée en équipe', `<ul class="rul2">
+      <li>🗺️ <b>Sur la carte</b> : ⚔️ combat, 💀 élite, 👑 gardien, 🎁 coffre (une relique), 🔥 bivouac (soin d’équipe), ❓ <b>rencontre</b> (deux choix, jamais « passer » : le même événement pour toute l’équipe) et 🛒 <b>échoppe</b> (cartes, relique, potion). 🪙 Les écus sont <b>partagés</b> et gagnés en combat.</li>
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Carte de classe</b> : le niveau de classe (Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
