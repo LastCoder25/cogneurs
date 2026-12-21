@@ -15,5 +15,5 @@ const { chromium } = require('playwright');
   if (s.n) { if (nodes === 1) await pg.screenshot({ path:out + `/tt_map_${W}.png` }); await pg.evaluate(() => { const n = [...document.querySelectorAll('[data-trn]')], b = n.find(x => x.dataset.trn === 'b'); (b || n[Math.floor(Math.random()*n.length)]).click(); }); nodes++; continue; }
   if (s.cr) { if (fshot < 1 && picks >= N*3) { await pg.waitForTimeout(2000); await pg.screenshot({ path:out + `/tt_fight_${W}.png` }); fshot++; } await pg.evaluate(() => { skipNow = true; speed = 14; }); } }
  await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/tt_end_${W}.png` });
- console.log(N, W, 'choix', picks, 'cases', nodes, 'fin', end, JSON.stringify(await pg.evaluate(() => ({ T:st.trvT && { won:st.trvT.won, d:st.trvT.d, lv:st.trvT.lv, hp:st.trvT.hp }, H:st.trvTH && st.trvTH[0], atk:st.roster.map(b => b.atk && b.atk.x) }))));
+ console.log(N, W, 'choix', picks, 'cases', nodes, 'fin', end, JSON.stringify(await pg.evaluate(() => ({ T:st.trvT && { won:st.trvT.won, d:st.trvT.d, lv:st.trvT.lv, hp:st.trvT.hp }, H:st.trvTH && st.trvTH[0], atk:st.roster.map(b => b.atk && b.atk.x), sh:st.roster.map(b => b.sh || 0), xcx:st.xcx, txt:(document.querySelector('#ovc') || {}).innerText.slice(0, 260) }))));
  console.log('erreurs', errs.slice(0, 5)); await br.close(); })();
