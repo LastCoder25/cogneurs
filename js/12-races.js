@@ -310,6 +310,22 @@ const CLSD = [
   ['venin', 'Venin cumulé', '🐍', 'pois', [0.4, 0.5, 0.6], 'Tes coups d’arme peuvent empoisonner, et chaque empoisonnement renforce le suivant (4 au plus). Classe Empoisonneur.']
 ];
 for (const [id, n, ico, cls, up, d] of CLSD) { SK[id] = { n, k:'Passif', w:0, rar:0, c:'#f2b33d', cls, d }; UPG[id] = up; ICO[id] = ico; PASSK[id] = 'prob'; SQS.add(id); }
+/* 21/12 : cartes de classe SOLO de niveaux 3 et 8 (2 par classe, effets de dégâts/défense du moteur RPX) : proposées aux cogneurs de l'écurie comme les cartes de niveau 5 */
+const CLS2 = [
+  ['c_bastion', 'Bastion', '🏰', 'tank', 3, [0.18, 0.22, 0.26], 'Tant que tu tiens bon (plus de 60 % de vie), tu subis moins de dégâts. Classe Tank.'],
+  ['c_murvivant', 'Mur vivant', '🧱', 'tank', 8, [0.35, 0.42, 0.5], 'Acculé, tu deviens un mur : beaucoup moins de dégâts reçus sous 40 % de vie. Classe Tank.'],
+  ['c_lumiere', 'Lumière protectrice', '🌟', 'heal', 3, [0.22, 0.28, 0.34], 'Blessé, une lumière te protège : moins de dégâts reçus sous 50 % de vie. Classe Soigneur.'],
+  ['c_chatiment', 'Châtiment', '⚖️', 'heal', 8, [0.3, 0.4, 0.5], 'Tu punis les adversaires en pleine forme : dégâts en hausse contre une cible au-dessus de 80 % de vie. Classe Soigneur.'],
+  ['c_elan', 'Élan', '🏃', 'melee', 3, [0.15, 0.2, 0.25], 'Plus le combat dure, plus tu cognes : dégâts en hausse dès ta 3ᵉ action. Classe Mêlée.'],
+  ['c_boucher', 'Boucher', '🔪', 'melee', 8, [0.3, 0.4, 0.5], 'Tu achèves les blessés : dégâts en hausse contre une cible sous 50 % de vie. Classe Mêlée.'],
+  ['c_visee', 'Visée parfaite', '🎯', 'dist', 3, [0.4, 0.55, 0.7], 'Ton premier tir est parfaitement ajusté : gros bonus de dégâts. Classe Distance.'],
+  ['c_recul', 'Garde à distance', '↔️', 'dist', 8, [0.3, 0.38, 0.45], 'Tu gardes l’ennemi loin au début : moins de dégâts reçus pendant tes 3 premières actions. Classe Distance.'],
+  ['c_afflux', 'Afflux de mana', '🔷', 'mage', 3, [0.18, 0.24, 0.3], 'Tant que tu as plus de 70 % de vie, ta magie déborde : dégâts en hausse. Classe Mage.'],
+  ['c_voile', 'Voile de mana', '🛡️', 'mage', 8, [0.22, 0.3, 0.38], 'Un voile de mana te protège au-dessus de 70 % de vie : moins de dégâts reçus. Classe Mage.'],
+  ['c_contagion', 'Contagion', '🦠', 'pois', 3, [0.2, 0.28, 0.36], 'Tes coups sont plus durs contre un adversaire empoisonné. Classe Empoisonneur.'],
+  ['c_epuise', 'Épuisement', '😮‍💨', 'pois', 8, [0.22, 0.3, 0.38], 'Un adversaire empoisonné frappe moins fort. Classe Empoisonneur.']
+];
+for (const [id, n, ico, cls, lv, up, d] of CLS2) { SK[id] = { n, k:'Passif', w:0, rar:0, c:'#f2b33d', cls, d }; UPG[id] = up; ICO[id] = ico; PASSK[id] = 'prob'; SQS.add(id); CLSOLO[id] = { cls, lv, cap:CAPQ }; }
 const clsCap = id => { const c = CLSOLO[id]; if (!c) return 4; const n = typeof xcxOf === 'function' ? xcxOf(c.cls).n : 1; let q = 0; for (const [l, m] of c.cap) if (n >= l) q = m; return q; };
 // ---------- Cartes exclusives des donjons : introuvables ailleurs, avec un bonus de caractéristiques en plus ----------
 const STN = { str:'Force', agi:'Agilité', spd:'Vitesse', hp:'Vie', mag:'Magie' };

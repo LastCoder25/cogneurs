@@ -222,7 +222,20 @@ const RPX = {
   e_reso:{ k:'a', f:(a, d, u) => (d.tox > 0 || d.burn > 0 || d.frozen > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible brûlée, gelée ou empoisonnée` },
   e_halo:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   e_eclat:{ k:'a', f:(a, d, u) => a.nt === 1 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} sur ta toute première action` },
-  e_equi:{ k:'a', f:(a, d, u) => d.hp/d.max > a.hp/a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} quand l’adversaire a plus de vie (en %) que toi` } };
+  e_equi:{ k:'a', f:(a, d, u) => d.hp/d.max > a.hp/a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} quand l’adversaire a plus de vie (en %) que toi` },
+  /* 21/12 : cartes de classe SOLO supplémentaires (niv. 3 et 8 de classe du compte) */
+  c_bastion:{ k:'d', f:(d, a, u) => d.hp > d.max*0.6 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus au-dessus de 60 % de vie` },
+  c_murvivant:{ k:'d', f:(d, a, u) => d.hp < d.max*0.4 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 40 % de vie` },
+  c_lumiere:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
+  c_chatiment:{ k:'a', f:(a, d, u) => d.hp > d.max*0.8 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible au-dessus de 80 % de vie` },
+  c_elan:{ k:'a', f:(a, d, u) => (a.nt || 0) >= 3 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} à partir de ta 3ᵉ action` },
+  c_boucher:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible sous 50 % de vie` },
+  c_visee:{ k:'a', f:(a, d, u) => a.nt === 1 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} sur ta toute première action` },
+  c_recul:{ k:'d', f:(d, a, u) => (d.nt || 0) <= 3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus pendant tes 3 premières actions` },
+  c_afflux:{ k:'a', f:(a, d, u) => a.hp > a.max*0.7 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} tant que tu as plus de 70 % de vie` },
+  c_voile:{ k:'d', f:(d, a, u) => d.hp > d.max*0.7 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus au-dessus de 70 % de vie` },
+  c_contagion:{ k:'a', f:(a, d, u) => d.tox > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée` },
+  c_epuise:{ k:'d', f:(d, a, u) => a.tox > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} des dégâts d’un adversaire empoisonné` } };
 const rpxMul = (a, d, has, U) => { let m = 1; for (const id in RPX) { const X = RPX[id]; if (X.k === 'a') { if (has(a, id)) m *= X.f(a, d, U(a, id)); } else if (has(d, id)) m *= X.f(d, a, U(d, id)); } return m; };
 const PASSK = { s_fauche:'prob', s_pestil:'prob', s_osdur:'prob', s_danse:'prob', o_ecrase:'prob', o_peau:'prob', o_charge:'prob', o_massacre:'prob', g_granit:'prob', g_inertie:'prob', g_cristal:'prob', g_racine:'prob', e_reso:'prob', e_halo:'prob', e_eclat:'prob', e_equi:'prob', s_rancune:'prob', s_ossuaire:'prob', s_miasme:'prob', o_frenesie:'prob', g_strate:'prob', e_ether:'prob', e_flux:'prob', e_faille:'prob', g_secousse:'prob', g_revanche:'prob', o_hurle:'prob', o_fracas:'prob', r_surt:'prob', r_gyro:'prob', epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
