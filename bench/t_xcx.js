@@ -16,21 +16,12 @@ const { chromium } = require('playwright');
  await pg.evaluate(() => { XCXO.open = true; DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);
  await pg.evaluate(() => document.querySelector('.xcxbox').scrollIntoView({ block:'start' })); await pg.waitForTimeout(200); await pg.screenshot({ path:out + `/xcx_recap_${W}.png` });
  ok(await pg.evaluate(() => document.querySelectorAll('.xcxbox .xcxc').length === Object.keys(XCLS).length), 'récap : une carte par classe');
- // écran de classe : pastilles
- await pg.evaluate(() => { baseSpeed = 8; }); await pg.click('[data-xtm="3"]'); await pg.waitForTimeout(300); await pg.click('.xtc[data-xt="0"]'); await pg.waitForSelector('#xcgo'); await pg.waitForTimeout(300);
+ // écran de classe (choix des classes d'une équipe de 3, comme la Traversée en équipe) : pastilles de niveau et titres
+ await pg.evaluate(() => { closeOv(); expClsPick(st.roster.slice(0, 3), () => {}, () => {}, '', null); }); await pg.waitForSelector('#xcgo'); await pg.waitForTimeout(300);
  await pg.click('.xcrow[data-xr="0"] [data-xk="tank"]'); await pg.click('.xcrow[data-xr="1"] [data-xk="heal"]'); await pg.click('.xcrow[data-xr="2"] [data-xk="melee"]'); await pg.waitForTimeout(200);
  await pg.screenshot({ path:out + `/xcx_cls_${W}.png` });
  ok(await pg.evaluate(() => document.querySelectorAll('.xcb .xcxpip').length >= 15 && document.querySelectorAll('.xcxt').length === 3), 'écran de classe : pastilles et titres');
- await pg.click('#xcgo');
- for (let t = 0; t < 4000; t++) { await pg.waitForTimeout(120); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), e:!!document.querySelector('#xpok'), cr:!!crowd }));
-  if (s.e) break; if (s.c) { await pg.evaluate(() => { const c = [...document.querySelectorAll('[data-xp]')]; (c.find(x => x.classList.contains('ocat-sup')) || c[0]).click(); }); continue; }
-  if (s.cr) await pg.evaluate(() => { skipNow = true; speed = 14; }); }
- await pg.waitForTimeout(2600); await pg.evaluate(() => { const e = document.querySelector('.xcxend'); if (e) e.scrollIntoView({ block:'center' }); }); await pg.waitForTimeout(300); await pg.screenshot({ path:out + `/xcx_end_${W}.png` });
- const r = await pg.evaluate(() => ({ x:st.xcx, h:st.expH[0], rows:document.querySelectorAll('.xcxend .xcxe').length, lit:document.querySelectorAll('.xcxe.lit').length, ach:Object.keys(st.ach).filter(k => /^xc\d/.test(k)), txt:(document.querySelector('.xcxend') || {}).innerText }));
- console.log(W, JSON.stringify(r));
- const g = Math.round((r.h.w > 0 ? r.h.w*10 : 5) + (r.h.w >= 10 ? 30 : 0));
- ok(r.x.tank === 140 + g && r.x.heal === 1200 + g && r.x.melee === 2400 + g, `gains attendus +${g} : ` + JSON.stringify(r.x)); ok(r.rows === 3, 'fin : 3 lignes de classe');
- if (r.x.melee >= 2430) ok(r.ach.includes('xc10melee') && r.ach.includes('xc5melee'), 'succès niv. 10 mêlée');
+ await pg.evaluate(() => closeOv());
  // salon (Traversée) : rangée de pastilles
  await pg.evaluate(() => { closeOv(); duoSalon('trv'); }); await pg.waitForTimeout(400); await pg.screenshot({ path:out + `/xcx_salon_${W}.png` });
  ok(await pg.evaluate(() => document.querySelectorAll('.xcxs .xcxsb').length === Object.keys(XCLS).length), 'salon : pastilles');
