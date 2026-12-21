@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.885', b:'21/12 19:53' };
+const APP_VER = { v:'v1.886', b:'21/12 20:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -10,7 +10,7 @@ async function checkUpdate(){
   return { ok:false };
 }
 async function applyUpdate(){
-  try { save(); } catch (_) {}
+  try { saveLast = 0; save(); } catch (_) {}
   try { for (const r of (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? await navigator.serviceWorker.getRegistrations() : [])) await r.unregister(); for (const k of (window.caches ? await caches.keys() : [])) await caches.delete(k); } catch (_) {}
   try { const as = Array.from(document.querySelectorAll('script[src],link[rel=stylesheet]')).map(x => x.getAttribute('src') || x.getAttribute('href')).filter(Boolean); await Promise.all(as.map(u => fetch(u, { cache:'reload' }).catch(() => {}))); } catch (_) {} // les scripts et feuilles de style aussi : sinon la nouvelle page rechargeait les ANCIENS fichiers du cache HTTP (la version affichée ne changeait pas, le bandeau revenait)
   try { await fetch(location.pathname, { cache:'reload' }); await fetch('version.json?_=' + Date.now(), { cache:'reload' }); } catch (_) {} // force le rafraîchissement du cache HTTP du navigateur
@@ -39,7 +39,12 @@ function showSW(msg){ const el = document.getElementById('sw'); if (!msg) { el.h
 let staleTab = false;
 function lootAdopt(){ if (!st || !st.roster || !st.roster.length) return; if (!(st.gear && st.gear.length) && !(st.wpn && st.wpn.length)) { delete st.gear; delete st.wpn; return; } const f = st.roster[0]; // reliquats d'un ancien coffre commun : au premier cogneur, sans perte
   f.lt = [...(f.lt || []), ...(st.wpn || []).map(e => ({ t:'w', e })), ...(st.gear || []).map(it => ({ t:'g', it:gearClean(it) }))]; delete st.gear; delete st.wpn; }
-function save(){
+/* 21/12 (conseil de gamers, long terme) : save() est appelé très souvent et sérialise tout l'état (3 copies) : on espace les écritures (1 par seconde au plus, la dernière demande est toujours écrite) et on écrit tout de suite en quittant la page */
+let saveLast = 0, saveTm = 0;
+function save(){ const now = Date.now(); if (now - saveLast >= 1000) { saveLast = now; clearTimeout(saveTm); saveTm = 0; return saveNow(); } if (!saveTm) saveTm = setTimeout(() => { saveTm = 0; saveLast = Date.now(); saveNow(); }, 1000 - (now - saveLast)); }
+function saveFlush(){ if (saveTm) { clearTimeout(saveTm); saveTm = 0; saveLast = Date.now(); saveNow(); } }
+addEventListener('pagehide', saveFlush); addEventListener('beforeunload', saveFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) saveFlush(); });
+function saveNow(){
   if (staleTab) return;
   try { lootAdopt(); } catch (_) {}
   st.cur = cur;

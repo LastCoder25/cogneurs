@@ -111,3 +111,4 @@ function ttShop(){ const T = st.trvT, ev = T.ev, sup = T.xcs.length ? T.n : fals
   { const b = ovc.querySelector('#trvbr'); if (b) b.addEventListener('click', () => { if (!can(pRel)) return; T.ec -= pRel; ev.sold.push('r'); ttRel(T, ev.rel); sfx('rare'); save(); again(); }); }
   { const b = ovc.querySelector('#trvbh'); if (b) b.addEventListener('click', () => { if (!can(pHeal)) return; T.ec -= pHeal; ev.healed = 1; ttHeal(T, 0.3); sfx('pick'); save(); again(); }); }
   ovc.querySelector('#trvok').addEventListener('click', () => { T.ev = null; save(); ttOpen(); }); }
+bootGame();
