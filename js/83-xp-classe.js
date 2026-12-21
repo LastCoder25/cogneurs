@@ -3,7 +3,7 @@
    Gains : Expédition (par vague gagnée + bonus si les 10 vagues tombent, palier en plus) et Traversée (par victoire, élite, jour franchi, réussite, rang en plus) ;
    mêmes gains en équipe, en duo et à deux avec un compagnon : chaque joueur compte chez lui (aucun réseau).
    Niveaux 1 à 10. Récompenses SANS puissance : titre (Tank apprenti → Maître tank), cadre de rang coloré, succès aux niv. 5 et 10. Tous les styles restent ouverts.
-   Branché par enrobage des fonctions globales (expRun, trvEnd, twEnd, expSoloHtml, repair) et un observateur de la fenêtre (écran de classe, salon) : aucune modification de js/80-82. */
+   Branché par enrobage des fonctions globales (trvEnd, twEnd, expSoloHtml, repair) et un observateur de la fenêtre (écran de classe, salon) : aucune modification de js/80-82. */
 const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, tr:0.05, n0:150, nk:30, max:10, cap:99999 };
 /* courbe : passer du niv. n au niv. n+1 coûte n0 + nk·(n−1) XP → niv. 10 à 2 430 XP ≈ 30 expéditions (≈ 6,5 vagues, palier moyen) ou ≈ 10 Traversées réussies */
 /* 17/12 : récompenses de maîtrise. (1) éclats ✨ à chaque niveau de classe gagné : XCX.sh × niveau atteint × (1 + niv. du cogneur/60), versés au(x) cogneur(s) qui jouent la classe ; (2) niveau 10 (Maître) : petit bonus de départ XCX.mb (+3 % PV, Force, Magie du double), seulement hors ligne (Traversée solo, expédition d'équipe 3v3/5v5) : en duo/en direct les deux jeux doivent rester identiques (twHash), aucun bonus n'y est appliqué */
@@ -65,10 +65,6 @@ function xcxAnim(root, R){ R.forEach((r, i) => { const row = root.querySelector(
   setTimeout(go, 350 + i*200); }); }
 function xcxShow(R){ if (!R.length || typeof ovc === 'undefined') return; const ok = ovc.querySelector('#xpok, #trvok'), row = ok && ok.closest('.row'); if (!row) return;
   const box = document.createElement('div'); let ach = ''; try { if (achNew.length) ach = achHtml(); } catch (_) {} box.innerHTML = xcxEndHtml(R) + ach; while (box.firstChild) row.parentNode.insertBefore(box.firstChild, row); xcxAnim(ovc, R); }
-/* Expédition : fin de partie → classes jouées par CE joueur (équipe : toutes ; duo : la sienne) */
-{ const _run = expRun; expRun = async function(o){ const t0 = Date.now(), h0 = (st.expH || [])[0]; const r = await _run.apply(this, arguments);
-  try { const h = (st.expH || [])[0]; if (o && h && h !== h0 && h.t >= t0 && Array.isArray(o.cls)) { const mine = o.team ? o.cls : o.solo ? [o.cls[0]] : [o.cls[o.me | 0]], K = mine.map(xcxKeyOf).filter(Boolean);
-    if (K.length) { const R = xcxGive(K, xcxExpG(h.w | 0, o.xt)), bs = o.team ? (o.pks || []).filter(b => st.roster.includes(b)) : [o.pk && st.roster.includes(o.pk) ? o.pk : top5(st.roster)[0]]; xcxShow(xcxShards(R, bs, o.team ? o.cls : mine)); } } } catch (e) { console.warn('XP de classe (expédition)', e); } return r; }; }
 /* Traversée seule : T.xc ; à deux : W.cls[R.me] */
 { const _end = trvEnd; trvEnd = function(why){ const T = st.trv, b0 = T && trvRoster(T); const r = _end.apply(this, arguments);
   try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) xcxShow(xcxShards(xcxGive([k], xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), [b0], [T.xc])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
