@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.901', b:'21/12 22:02' };
+const APP_VER = { v:'v1.902', b:'21/12 22:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1233,6 +1233,7 @@ function rulesHtml(){
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Cogneur d’écurie</b> : pas de classe, mais à la montée de niveau il reçoit aussi les cartes de style de sa race que ton compte a débloquées (plus souvent s’il en a déjà une ; 3 cartes du même style +6 %, 5 cartes +12 % de stats). Plus ton niveau de classe est haut, plus elles peuvent être rares.</li>
       <li>🧬 <b>Styles de toutes les classes humaines</b> : un style = un jeu de cartes qui s’emboîtent (empiler, puis déclencher) ; 3 styles de 20 cartes chacun (Empoisonneur : ☠️ Venin cumulatif, 🕯️ Malédictions, ⚗️ Alchimiste ; Mage : 🔥 Brasier, ❄️ Cryomancien, 🔮 Arcaniste ; Mêlée : 🪓 Fureur, 🔨 Briseur, 🤺 Duelliste ; Tank : 🛡️ Rempart, 🗡️ Garde lourde, 💨 Esquive ; Soigneur : 🌿 Vie, 🙏 Gardien sacré, 🌅 Lumière ; Distance : 🏹 Tireur d’élite, 🪃 Harceleur, 🪤 Piégeur). La moitié est ouverte dès le niveau 1 de classe, le reste se débloque avec les niveaux (voir le Glossaire). Chaque carte indique sa portée : 🎯 1 cible ou 👥 toute l’équipe adverse.</li>
+      <li>🛡️ <b>Tank : Armure et Épines</b> : l’🛡️ armure absorbe les coups avant tes PV (80 % de tes PV max au plus) et se retourne en dégâts ; les 🌵 épines renvoient une part des coups reçus et se cumulent pendant le combat. Un sort qui fait perdre un tour (recharge 3 tours) est lancé dès qu’il est prêt.</li>
       <li>🤖 <b>Autres races</b> : environ 13 cartes par style, propres à la race (robot 11 styles, squelette 13, orc 11, golem 8, Esprit 8). Ton cogneur ne reçoit que les cartes de sa race.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
       <li>🏅 <b>Bonus de style</b> : avec 3 / 5 / 7 cartes de ton style (cartes favorites, carte clé, soutiens de ta classe), tes stats montent de +10 / +20 / +32 % en Traversée en équipe. Spécialise-toi !</li>
