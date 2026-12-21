@@ -2616,3 +2616,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .trvrl.trvrow{flex-direction:column;flex-wrap:nowrap}.trvrl.trvrow .trvrc{width:100%;flex:none}
 /* 21/12 : évolutions et maîtrises en pastilles */
 .dpx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}.dpx .dp{font-style:normal;font-size:13px;line-height:1.25;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);color:#e6dbc4;text-align:center}.dpx .dp b{color:#ffd66b;font-size:14px}
+.cxrc{display:flex;gap:4px;flex-wrap:nowrap;margin:6px 0 10px}.cxrb{display:flex;flex-direction:column;align-items:center;gap:0;flex:1;min-width:0;min-height:48px;padding:4px 2px;border-radius:12px;font-size:20px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.15)}.cxrb small{font-size:10px;color:#cdbf9f}.cxrb.on{border-color:var(--gold);background:rgba(242,179,61,.15)}.cxno{margin:8px 2px 0}
+.cxrb{padding:4px 0}.cxrb small{font-size:9px;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cxrb.on small{color:var(--gold);font-weight:700}

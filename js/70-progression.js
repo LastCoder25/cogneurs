@@ -180,13 +180,20 @@ function bindGloss(root){
 }
 /* 17/12 : Glossaire — classes d'expédition (styles, stats, cartes clés) et costumes (par race et par classe) */
 const cxPct = o => Object.keys(XCSTN).filter(k => o[k] && Math.abs(o[k] - 1) >= 0.04).map(k => { const v = Math.round((o[k] - 1)*100); return `<span class="cxpc ${v > 0 ? 'up' : 'dn'}">${XCSTN[k]} ${v > 0 ? '+' : ''}${v} %</span>`; }).join('');
-function cxClassesHtml(){
-  const wn = id => SK[id.replace('#2', '')] ? SK[id.replace('#2', '')].n : id;
-  return Object.entries(XCLS).map(([k, c]) => { const R = XROLE[c.r] || [], S = XSTY[k] || [];
+let CXRACE = 'humain';
+/* 21/12 : Glossaire des classes pour TOUTES les races : une rangée de races, puis les classes/styles de la race choisie (xcStyles), cartes de style incluses (xsuTab) */
+function cxClassesInner(){
+  const race = CXRACE, wn = id => SK[id.replace('#2', '')] ? SK[id.replace('#2', '')].n : id, rs = ['humain', 'robot', 'squelette', 'orc', 'golem', 'elem'];
+  const chips = `<div class="cxrc" role="group" aria-label="Race">${rs.filter(r => RACES[r]).map(r => `<button type="button" class="cxrb${r === race ? ' on' : ''}" data-cxrace="${r}" aria-pressed="${r === race}" title="${esc(RACES[r].n)}"><span aria-hidden="true">${RACES[r].i}</span><small>${esc(RACES[r].n)}</small></button>`).join('')}</div>`;
+  const no = [];
+  const body = Object.entries(XCLS).map(([k, c]) => { const R = XROLE[c.r] || [], S = xcStyles(k, race);
+    if (!S.length) { no.push(c.ic + ' ' + c.n); return ''; }
     return `<details class="cxd" style="--ac:${R[2] || '#c58bff'}"><summary><span class="cxdi">${c.ic}</span><span class="cxdt"><b>${esc(c.n)}</b><small>${R[0] || ''} ${R[1] || ''} · ${S.length} style${S.length > 1 ? 's' : ''}</small></span><span class="chev" aria-hidden="true">›</span></summary>
       <p class="small" style="margin:6px 0">${esc(c.d)}</p><div class="cxpcs">${cxPct(c.st)}</div>
-      <ul class="cbl">${S.map(y => `<li>🗡️ <b>${esc(y.n)}</b> · <span class="small dim">${y.w.map(wn).map(esc).join(' + ')}</span><br><span class="small dim">${esc(y.d)}${y.key && SK[y.key] ? ` · carte clé : <b>${esc(SK[y.key].n)}</b>` : y.key && XSUP[y.key] ? ` · carte clé : <b>${esc(XSUP[y.key].n)}</b>` : ''}</span>${cxUnlHtml(k, y)}</li>`).join('')}</ul>${cxSupHtml(k)}</details>`; }).join('');
-}
+      <ul class="cbl">${S.map(y => `<li>🗡️ <b>${esc(y.n)}</b> · <span class="small dim">${y.w.map(wn).map(esc).join(' + ')}</span><br><span class="small dim">${esc(y.d)}${y.key && SK[y.key] ? ` · carte clé : <b>${esc(SK[y.key].n)}</b>` : y.key && XSUP[y.key] ? ` · carte clé : <b>${esc(XSUP[y.key].n)}</b>` : ''}</span>${cxUnlHtml(k, y, race)}</li>`).join('')}</ul>${cxSupHtml(k)}</details>`; }).join('');
+  return chips + body + (no.length ? `<p class="small dim cxno">🔒 Pas pour cette race : ${no.join(' · ')}</p>` : ''); }
+const cxClassesHtml = () => `<div class="cxcls">${cxClassesInner()}</div>`;
+document.addEventListener('click', e => { const bt = e.target.closest && e.target.closest('[data-cxrace]'); if (!bt) return; CXRACE = bt.dataset.cxrace; const box = bt.closest('.cxcls'); if (box) box.innerHTML = cxClassesInner(); });
 function cxUnlHtml(k, y, race){ const U = typeof xsuTab === 'function' && xsuTab(race)[k + ':' + y.id]; if (!U) return ''; return `<div class="cxun" title="Niveau de style (par cogneur) : débloque ces cartes pour ce style seulement">🏅 <small class=\"dim\">niv. de style</small> ${Object.keys(U).sort((a, b) => U[a] - U[b]).filter(id => XSUP[id]).map(id => `<span class="cxs" title="${esc(typeof xsDesc === 'function' ? xsDesc(id, 2) : (XSUP[id].d || ''))}"><span class="cxsi">${XSUP[id].ic}</span>${esc(XSUP[id].n)}<b>${U[id]}</b></span>`).join('')}</div>`; }
 function cxSupHtml(k){ const L = (XCSW[k] || []).filter(id => XSUP[id]).sort((a, b) => ((XCU[k] || {})[a] || 1) - ((XCU[k] || {})[b] || 1)); if (!L.length) return '';
   return `<div class="small dim" style="margin:8px 0 4px">🃏 Cartes de soutien · niveau de classe requis</div><div class="cxsup">${L.map(id => `<span class="cxs" title="${esc(typeof xsDesc === 'function' ? xsDesc(id, 2) : (XSUP[id].d || ''))}"><span class="cxsi">${XSUP[id].ic}</span>${esc(XSUP[id].n)}<b>${(XCU[k] || {})[id] || 1}</b></span>`).join('')}</div>`; }
