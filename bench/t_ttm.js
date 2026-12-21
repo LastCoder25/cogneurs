@@ -5,14 +5,16 @@ const { chromium } = require('playwright');
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
  await pg.addInitScript(() => { window.__MAN = !!0; }); if (process.env.MAN) await pg.evaluate(() => { window.__MAN = true; });
+ if (process.env.DAYS) await pg.evaluate(d => { window.__DAYS = +d; }, process.env.DAYS);
  if (process.env.RACE) await pg.evaluate(r => { window.__RACE = r; }, process.env.RACE);
- await pg.evaluate(N => { TRVT.days = 1; if (window.__MAN) st.man = true; Math.random = seeded(hash('tt')); for (let i = 0; i < N; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn','Mira','Odo'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); }, N);
+ await pg.evaluate(N => { TRVT.days = +(window.__DAYS || 1); if (window.__MAN) st.man = true; Math.random = seeded(hash('tt')); for (let i = 0; i < N; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn','Mira','Odo'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); }, N);
  await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(500);
  await pg.evaluate(() => { baseSpeed = 8; }); await pg.screenshot({ path:out + `/tt_panel_${W}.png` }); await pg.click(`[data-ttm="${N}"]`); await pg.waitForSelector('#xcgo'); await pg.waitForTimeout(250); await pg.screenshot({ path:out + `/tt_cls_${W}.png` }); await pg.click('#xcgo');
  let mt = 0, picks = 0, nodes = 0, shot = 0, fshot = 0, end = '';
  for (let t = 0; t < 6000; t++) { await pg.waitForTimeout(100); const s = await pg.evaluate(() => ({ c:!!document.querySelector('[data-xp]'), n:!!document.querySelector('[data-trn]'), ok:!!document.querySelector('#trvok'), cr:!!crowd, e:(document.querySelector('#ovt') || {}).textContent || '' }));
   if (/Traversée réussie|Fin de la Traversée|abandonnée/.test(s.e)) { end = s.e; break; }
   if (s.c) { await pg.waitForTimeout(120); if (shot < 2 && picks === 0 || picks === N*3) await pg.screenshot({ path:out + `/tt_card_${W}_${shot++}.png` }); await pg.evaluate(() => { const c = [...document.querySelectorAll('[data-xp]')]; (c.find(x => x.classList.contains('ocat-sup')) || c[0]).click(); }); picks++; continue; }
+  { const bn = await pg.evaluate(() => { const o = document.querySelector('[data-ttbn]'); if (o) { o.click(); return 1; } return 0; }); if (bn) continue; }
   { const q = await pg.evaluate(() => { const o = document.querySelector('[data-tre]'); if (o) { const k = [...document.querySelectorAll('[data-tre]')]; k[Math.floor(Math.random()*k.length)].click(); return 'ev'; } return ''; }); if (q) { global.__ev = (global.__ev || 0) + 1; continue; } }
   if (s.ok && /Échoppe/.test(s.e)) { global.__sh = (global.__sh || 0) + 1; for (const q of ['.trvbb:not(.no)', '#trvbr:not([disabled])', '#trvbh:not([disabled])']) { await pg.evaluate(q => { const b = document.querySelector(q); if (b) b.click(); }, q); await pg.waitForTimeout(150); } global.__shb = (global.__shb || 0) + 1; }
   if (s.ok) { await pg.evaluate(() => document.querySelector('#trvok').click()); continue; }

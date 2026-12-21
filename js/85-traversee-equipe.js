@@ -69,7 +69,15 @@ async function ttFight(T, t, r, c){ const orig = Math.random; let ok = true;
   T.pend = null; T.cs.forEach((x, i) => { T.hp[i] = Math.max(1, Math.round(ttMax(T, i)*TRVT.lose)); }); if (r < TRV.rows) { T.path.pop(); const p = T.path.at(-1); T.r = p ? p[0] : -1; T.col = p ? p[1] : -1; } save(); await wait(400);
   if (T.lv <= 0) return ttEnd('dead');
   ttNote(T, '💔 Défaite', 'L’équipe se relève et peut choisir une autre route.'); }
-function ttDayEnd(){ const T = st.trvT; if (T.d >= TRVT.days - 1) return ttEnd('win'); T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d, T.rk); ttHeal(T, 1); save(); ttOpen(); }
+/* 21/12 : trophée du gardien d'équipe (comme la Traversée solo) : un bienfait pour TOUTE l'équipe, avant de passer au jour suivant */
+const TTB = [{ ic:'🫀', n:'Vigueur du gardien', d:'PV max +12 % pour toute l’équipe.', st:{ hp:1.12 } }, { ic:'⚔️', n:'Fureur du gardien', d:'Force et Magie +12 % pour toute l’équipe.', st:{ str:1.12, mag:1.12 } }];
+function ttBoons(){ const T = st.trvT; if (!T) return;
+  openOv(`<div class="trvw"><h2 id="ovt" class="res win">🏆 Gardien vaincu</h2><div class="trvrl trvrow">${TTB.map((B, j) => `<button type="button" class="trvrc" data-ttbn="${j}"><span aria-hidden="true">${B.ic}</span><b>${esc(B.n)}</b><small>${esc(B.d)}</small></button>`).join('')}</div></div>`, { esc:() => {} });
+  ovc.querySelectorAll('[data-ttbn]').forEach(bt => bt.addEventListener('click', () => { const B = TTB[+bt.dataset.ttbn]; sfx('rare');
+    T.cs.forEach((c, i) => { const m0 = ttMax(T, i); for (const q in B.st) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*B.st[q])); const m1 = ttMax(T, i); if (m1 > m0) T.hp[i] += m1 - m0; T.hp[i] = Math.min(T.hp[i], m1); });
+    T.bn = 1; save(); ttDayEnd(); }));
+  const f = ovc.querySelector('[data-ttbn]'); if (f) f.focus({ preventScroll:true }); }
+function ttDayEnd(){ const T = st.trvT; if (T.d >= TRVT.days - 1) return ttEnd('win'); if (!T.bn) return ttBoons(); T.bn = 0; T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d, T.rk); ttHeal(T, 1); save(); ttOpen(); }
 /* étape 2 : récompenses — éclats de forge par cogneur (formule de la Traversée solo, une fois par jour et par cogneur) et XP de classe (xcxTrvG) */
 function ttRewards(T, why){ const days = why === 'win' ? TRVT.days : T.d, bs = T.nm.map(n => st.roster.find(b => b && b.name === n)), out = [];
   T.cs.forEach((c, i) => { const b = bs[i]; if (!b) return; const L = c.lvl || 1, farm = b.ttSd === today(), sh = farm || (why !== 'win' && days < 1) ? 0 : Math.round(((2 + L/15)*(T.won + 2*T.el) + 12*days*(1 + L/30))*(TRVT.sh || 1)); if (sh) { b.sh = (b.sh || 0) + sh; b.ttSd = today(); } let gift = null; if (why === 'win' && !farm && lootCanTake(b)) { try { const Lg = b.lvl || L, q = trvGiftQ(Lg, T.lv >= TRVT.lives, 1), it = gearMake(b, Lg, q), rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('trophée (équipe)', e); } } out.push({ n:b.name, sh, farm, gift }); });
