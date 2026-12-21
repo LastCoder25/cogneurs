@@ -205,7 +205,26 @@ const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') retu
 // Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
 const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
-const PASSK = { s_rancune:'prob', s_ossuaire:'prob', s_miasme:'prob', o_frenesie:'prob', g_strate:'prob', e_ether:'prob', e_flux:'prob', e_faille:'prob', g_secousse:'prob', g_revanche:'prob', o_hurle:'prob', o_fracas:'prob', r_surt:'prob', r_gyro:'prob', epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
+/* 21/12 : PASSIFS EXCLUSIFS SUPPLÉMENTAIRES des races (squelette, orc, golem, Esprit) : un facteur sur les dégâts, côté attaquant (k:'a') ou côté défenseur (k:'d'). f(porteur, autre, valeur) ; lus dans mul() des deux moteurs. */
+const RPX = {
+  s_fauche:{ k:'a', f:(a, d, u) => d.hp < d.max*0.6 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible sous 60 % de vie` },
+  s_pestil:{ k:'a', f:(a, d, u) => d.tox > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée` },
+  s_osdur:{ k:'d', f:(d, a, u) => d.hp > d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus au-dessus de 50 % de vie` },
+  s_danse:{ k:'a', f:(a, d, u) => (a.nt || 0) <= 3 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} pendant tes 3 premières actions` },
+  o_ecrase:{ k:'a', f:(a, d, u) => d.max > a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre un adversaire plus costaud que toi` },
+  o_peau:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
+  o_charge:{ k:'a', f:(a, d, u) => a.nt === 1 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} sur ta toute première action` },
+  o_massacre:{ k:'a', f:(a, d, u) => d.hp < d.max*0.4 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible sous 40 % de vie` },
+  g_granit:{ k:'d', f:(d, a, u) => 1 - u, lab:'Défense', t:(u, pc) => `−${pc(u)} de tous les dégâts reçus` },
+  g_inertie:{ k:'a', f:(a, d, u) => (a.nt || 0) >= 4 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} à partir de ta 4ᵉ action` },
+  g_cristal:{ k:'a', f:(a, d, u) => a.hp > a.max*0.6 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts tant que tu as plus de 60 % de vie` },
+  g_racine:{ k:'d', f:(d, a, u) => d.hp > d.max*0.8 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus au-dessus de 80 % de vie` },
+  e_reso:{ k:'a', f:(a, d, u) => (d.tox > 0 || d.burn > 0 || d.frozen > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible brûlée, gelée ou empoisonnée` },
+  e_halo:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
+  e_eclat:{ k:'a', f:(a, d, u) => a.nt === 1 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} sur ta toute première action` },
+  e_equi:{ k:'a', f:(a, d, u) => d.hp/d.max > a.hp/a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} quand l’adversaire a plus de vie (en %) que toi` } };
+const rpxMul = (a, d, has, U) => { let m = 1; for (const id in RPX) { const X = RPX[id]; if (X.k === 'a') { if (has(a, id)) m *= X.f(a, d, U(a, id)); } else if (has(d, id)) m *= X.f(d, a, U(d, id)); } return m; };
+const PASSK = { s_fauche:'prob', s_pestil:'prob', s_osdur:'prob', s_danse:'prob', o_ecrase:'prob', o_peau:'prob', o_charge:'prob', o_massacre:'prob', g_granit:'prob', g_inertie:'prob', g_cristal:'prob', g_racine:'prob', e_reso:'prob', e_halo:'prob', e_eclat:'prob', e_equi:'prob', s_rancune:'prob', s_ossuaire:'prob', s_miasme:'prob', o_frenesie:'prob', g_strate:'prob', e_ether:'prob', e_flux:'prob', e_faille:'prob', g_secousse:'prob', g_revanche:'prob', o_hurle:'prob', o_fracas:'prob', r_surt:'prob', r_gyro:'prob', epines:'prob', pierre:'red', hargne:'plus', souffle:'prob', aiguise:'prob', cri:'red', rage:'plus', maitre:'plus', brise:'plus', bond:'plus', ombre:'plus', chaparde:'plus', second:'prob', acro:'prob', sang:'prob', phenix:'prob', contre:'prob', bouclier:'prob', vampire:'prob', pyro:'prob', potion:'prob', r_surcad:'prob', r_analyse:'prob', r_cible:'prob', r_nano:'prob', r_cond:'prob', r_para:'prob' };
 const rarK = (v, k, m) => k === 'red' ? Math.max(0.2, 1 - (1 - v)*m) : k === 'plus' ? 1 + (v - 1)*m : Math.min(0.9, v*m);
 // rareté du passif PORTÉ : un passif d'alias (ex. une version légendaire de « Brise-garde ») garde sa propre rareté (avant : la rareté de la carte de base, donc les 5 raretés d'un même passif étaient identiques : audit C4)
 /* Rareté PAR EXEMPLAIRE des sorts et techniques (comme les armes et les familiers) : b.sq[id] = 0..4 ; absent = rareté d'origine de la carte (les anciens cogneurs ne changent pas). Les évolutions héritent de celle du sort source. */
@@ -342,6 +361,7 @@ function lvText(id, L, b){
 function lvText0(id, L, b){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
   const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
+  if (RPX[id]) return RPX[id].t(u, pc);
   if (isWpn(id)) { const q = b ? wSc(b, id, false) : (SK[id].two ? 0.6 : 1.5), n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
   if (WT[id]) return `coup ×${fr(u, 2)}, ${WT[id].lv}`;
   if (isFus(id)) return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;

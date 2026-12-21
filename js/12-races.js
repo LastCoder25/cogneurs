@@ -277,6 +277,24 @@ const RULT3 = [
 for (const [id, race, rar, n, ico, eng, c, fl] of RULT3) RULT2.push({ id, race, rar, n, ico, eng, c, d:`${fl} : ${ENGD[eng]}` });
 for (const r of RULT2) if (r.eng === 'u_pluie' && !/étourdi/.test(r.d)) r.d = r.d.replace(/\.$/, '') + ', étourdit souvent.'; // 16/12 : la pluie étourdit (ULTP.pst)
 for (const r of RULT2) { SK[r.id] = { n:r.n, k:'Ultime', ult:true, ud:true, rar:r.rar, w:1, c:r.c, race:r.race, eng:r.eng, d:r.d }; UPG[r.id] = [1, 1.25, 1.5].map(x => +(x*ULTPM[r.rar]).toFixed(3)); ICO[r.id] = r.ico; ULTIDS.push(r.id); IDS.push(r.id); }
+RPAS.push(
+  { id:'s_fauche', race:'squelette', up:[0.35, 0.5, 0.65], n:'Faucheuse', w:10, c:'#c8b8ff', ico:'⚰️', d:'Elle achève : dégâts en hausse contre une cible sous 60 % de vie.' },
+  { id:'s_pestil', race:'squelette', up:[0.25, 0.35, 0.45], n:'Pestilence', w:10, c:'#9be15d', ico:'🦠', d:'Les morts adorent les malades : dégâts en hausse contre une cible empoisonnée.' },
+  { id:'s_osdur', race:'squelette', up:[0.2, 0.25, 0.3], n:'Os durs', w:10, c:'#e8e0c8', ico:'🛡️', d:'Tant que tes os tiennent (plus de 50 % de vie), tu subis moins de dégâts.' },
+  { id:'s_danse', race:'squelette', up:[0.15, 0.2, 0.25], n:'Danse macabre', w:8, c:'#d8c8ff', ico:'💃', d:'Les trois premières actions sont les plus vives : dégâts en hausse.' },
+  { id:'o_ecrase', race:'orc', up:[0.15, 0.2, 0.25], n:'Écrasement', w:10, c:'#9be15d', ico:'🦣', d:'Plus c’est gros, plus ça tombe : dégâts en hausse contre un adversaire plus costaud que toi.' },
+  { id:'o_peau', race:'orc', up:[0.25, 0.3, 0.35], n:'Peau coriace', w:10, c:'#c8a070', ico:'🛡️', d:'Acculé, l’orc tient bon : moins de dégâts reçus sous 50 % de vie.' },
+  { id:'o_charge', race:'orc', up:[0.4, 0.55, 0.7], n:'Charge sauvage', w:8, c:'#ff9a5a', ico:'🐗', d:'Ta toute première action est une charge : gros bonus de dégâts.' },
+  { id:'o_massacre', race:'orc', up:[0.5, 0.7, 0.9], n:'Massacre', w:10, c:'#ff6a5a', ico:'🪓', d:'Il flaire le sang : dégâts en hausse contre une cible sous 40 % de vie.' },
+  { id:'g_granit', race:'golem', up:[0.15, 0.18, 0.22], n:'Granit', w:10, c:'#b08a5a', ico:'🪨', d:'Du granit pur : tous les dégâts reçus sont réduits.' },
+  { id:'g_inertie', race:'golem', up:[0.12, 0.16, 0.2], n:'Inertie', w:10, c:'#c8b090', ico:'⏳', d:'Lent à démarrer, impossible à arrêter : dégâts en hausse à partir de la 4ᵉ action.' },
+  { id:'g_cristal', race:'golem', up:[0.2, 0.25, 0.3], n:'Éclat de cristal', w:10, c:'#9fe3ff', ico:'💎', d:'Cristal intact : dégâts en hausse tant que tu as plus de 60 % de vie.' },
+  { id:'g_racine', race:'golem', up:[0.3, 0.35, 0.4], n:'Racines', w:8, c:'#7fbf6a', ico:'🌿', d:'Bien planté : moins de dégâts reçus au-dessus de 80 % de vie.' },
+  { id:'e_reso', race:'elem', up:[0.2, 0.25, 0.3], n:'Résonance', w:10, c:'#d9b8ff', ico:'🔔', d:'Les éléments se répondent : dégâts en hausse contre une cible brûlée, gelée ou empoisonnée.' },
+  { id:'e_halo', race:'elem', up:[0.25, 0.3, 0.35], n:'Halo', w:10, c:'#b8e8ff', ico:'🌟', d:'Blessé, l’esprit s’auréole : moins de dégâts reçus sous 50 % de vie.' },
+  { id:'e_eclat', race:'elem', up:[0.25, 0.35, 0.45], n:'Premier éclat', w:8, c:'#ffe08a', ico:'✨', d:'Ton premier geste est un éclat pur : gros bonus de dégâts sur la 1ʳᵉ action.' },
+  { id:'e_equi', race:'elem', up:[0.15, 0.2, 0.25], n:'Équilibre', w:10, c:'#9fe3ff', ico:'⚖️', d:'Tu rattrapes l’adversaire : dégâts en hausse quand il a plus de vie (en %) que toi.' },
+);
 for (const r of RPAS) { SK[r.id] = { n:r.n, k:'Passif', w:r.w, c:r.c, race:r.race, d:r.d }; if (r.alias) SK[r.id].alias = r.alias; UPG[r.id] = r.alias ? UPG[r.alias] : r.up; ICO[r.id] = r.ico; }
 for (const r of RPAS) if (!r.alias) SQS.add(r.id); /* 18/12 : les passifs exclusifs de race ont une rareté PAR EXEMPLAIRE (b.sq), comme les sorts : offre tirée selon le niveau, cartes « amélioration de rareté » */
 for (const r of FUSR) if (r.race) SK[r.id].race = r.race;

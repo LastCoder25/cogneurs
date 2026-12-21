@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.838', b:'21/12 10:03' };
+const APP_VER = { v:'v1.839', b:'21/12 10:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -734,6 +734,7 @@ function combatHtml2(b){
   if (has('o_frenesie')) L.push(['Dégâts', `+${pc(U('o_frenesie'))} par coup reçu (5 au plus)`, 'Frénésie']);
   if (has('o_hurle')) L.push(['Terreur', `${pc(U('o_hurle'))} de chances par action`, 'Hurlement']);
   if (has('o_fracas')) L.push(['Affaiblir', `${pc(U('o_fracas'))} de chances par coup`, 'Fracasseur']);
+  for (const id in RPX) if (has(id)) L.push([RPX[id].lab, RPX[id].t(U(id), pc), SK[id].n]);
   if (has('s_miasme')) L.push(['Poison', `${pc(U('s_miasme'))} de chances par action`, 'Miasme']);
   if (has('r_surt')) L.push(['Dégâts', `+${pc(U('r_surt'))} contre une cible immobilisée`, 'Surtension']);
   if (has('r_gyro')) L.push(['Dégâts', `+${pc(U('r_gyro'))} au-dessus de 80 % de vie`, 'Gyroscope']);
