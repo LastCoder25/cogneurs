@@ -2639,3 +2639,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
   body.fighting .main{grid-template-columns:minmax(0,1fr)}
   body.fighting .stage .view,body.fighting .stage:not(:has(.cfeed)) .view{height:clamp(300px,68svh,640px)}
 }
+/* 22/12 : recharge + portée sur une même rangée */
+.offer .ohr{display:flex;flex-wrap:wrap;gap:4px 6px;align-self:flex-start}.offer .ohr .ohd{margin:0}
