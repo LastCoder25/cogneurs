@@ -435,7 +435,7 @@ function synTags(id){
   const v = SK[id]; if (!v) return []; const a = v.alias || id, r = FUSD[id] || FUSD[a], t = new Set();
   if (['feu', 'meteore', 'pyro'].includes(a)) t.add('feu'); if (a === 'givre') t.add('givre'); if (a === 'eclair') t.add('foudre'); if (a === 'poison') t.add('poison');
   if (a === 'vampire') t.add('vol'); if (['acro', 'felin'].includes(a)) t.add('esquive'); if (['sang', 'ombre'].includes(a)) t.add('crit');
-  if (r) { if (r.bn || r.fx === 'fire') t.add('feu'); if (r.fz || r.fx === 'ice') t.add('givre'); if (r.sn || r.fx === 'bolt') t.add('foudre'); if (r.tx || r.fx === 'tox' || r.fx === 'gas') t.add('poison'); if (r.lh || r.fx === 'vamp') t.add('vol'); }
+  { const fxv = v.arch ? '' : null; if (r) { const fx = fxv === null ? r.fx : ''; if (r.bn || fx === 'fire') t.add('feu'); if (r.fz || fx === 'ice') t.add('givre'); if ((r.sn && !r.ms) || fx === 'bolt') t.add('foudre'); if (r.tx || fx === 'tox' || fx === 'gas') t.add('poison'); if (r.lh || fx === 'vamp') t.add('vol'); } } /* 21/12 : le décor (fx) d'une carte d'archétype ne dit pas son élément */
   if (v.crit >= 0.1) t.add('crit');
   return [...t];
 }
