@@ -208,7 +208,7 @@ function codexPage(){
     ${glossHtml()}
     <details class="cbd"><summary class="kd">Combos à 2 cartes <span class="small dim">${c2}/${COMBOS.length} déclenchés</span></summary>
     <ul class="cbl">${COMBOS.map(c => `<li class="${st.combos[c.n] ? 'on' : ''}">${st.combos[c.n] ? '✅' : '◻️'} <b>${esc(c.n)}</b> <span class="small dim">${esc(SK[c.a].n)} + ${esc(SK[c.b].n)}</span><br><span class="small dim">${esc(c.d)}</span></li>`).join('')}</ul></details>
-    <details class="cbd"><summary class="kd">🎓 Classes d'expédition <span class="small dim">${Object.keys(XCLS).length}</span></summary>${cxClassesHtml()}</details>
+    <details class="cbd"><summary class="kd">🎓 Classes <span class="small dim">${Object.keys(XCLS).length}</span></summary>${cxClassesHtml()}</details>
     <details class="cbd"><summary class="kd">🎭 Costumes <span class="small dim">${COSTUMES.filter(c => (shop().own || {})['s_' + c.k]).length}/${COSTUMES.length}</span></summary>${cxCostumesHtml()}</details>
     <details class="cbd"><summary class="kd">⚗️ Réactions élémentaires <span class="small dim">4</span></summary>
     <ul class="cbl">${['shock', 'gas', 'cond', 'tox'].map(k => `<li>${RXI[k]} <b>${esc(RXN[k])}</b> <span class="small dim">${esc(RXD[k])}</span></li>`).join('')}</ul></details>
@@ -241,7 +241,7 @@ const WELC_ALL = () => [
   !unl('auto5') ? ['🎖️', 'Niveau d’entraîneur', 'Il monte en jouant (🎖️ en haut) et débloque vitesses, automatismes et tournois.'] : ['⚡', 'Enchaîner les combats', '<b>Jouer les jetons</b> enchaîne les combats. <b>Prudent</b> : le plus facile. <b>Rentable</b> : le plus d’XP.'],
   ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
   ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
-  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (1 par jour), 🧭 <b>Expéditions</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
+  ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (1 par jour), 🧭 <b>Traversée en équipe</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
   ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];

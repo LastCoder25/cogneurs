@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.831', b:'21/12 08:34' };
+const APP_VER = { v:'v1.832', b:'21/12 08:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -365,7 +365,7 @@ async function playMelee(e){
   await crowdSync(e.hpa);
 }
 
-/* 17/12 : JOURNAL DES COUPS sous l'arène (expéditions, Traversée à deux) : qui frappe, avec quoi, combien ; seulement l'équipe du joueur (cogneurs et familiers), les 4 dernières lignes */
+/* 17/12 : JOURNAL DES COUPS sous l'arène (Traversée en équipe et à deux) : qui frappe, avec quoi, combien ; seulement l'équipe du joueur (cogneurs et familiers), les 4 dernières lignes */
 let cfeed = null, meleeOn = false;
 function feedOpen(){ feedClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'cfeed'; el.setAttribute('aria-hidden', 'true'); (ordB && ordB.el.isConnected && ordB.el.classList.contains('duel') ? ordB.el : v).after(el); cfeed = el; }
 function feedClose(){ if (cfeed) { cfeed.remove(); cfeed = null; } }
@@ -1146,7 +1146,7 @@ function rulesHtml(){
     </div>
     ${sec('⚔️', 'Combats et jetons', `<ul class="rul2">
       <li>🎟️ <b>${FIGHTS} jetons</b> par cogneur, 1 revient toutes les <b>2 h</b>.</li>
-      <li>🧭 <b>Expédition</b> : <b>1 jeton PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h (⚒️ la Forge en vend, ✨). 🗺️ <b>Traversée</b> : sans jeton, autant de parties que tu veux. 🗝️ Donjons : des clés.</li>
+      <li>🧭 <b>Traversée en équipe</b> : <b>1 jeton PAR COGNEUR</b>, 1 toutes les ${ATK.x.h} h (⚒️ la Forge en vend, ✨). 🗺️ <b>Traversée</b> : sans jeton, autant de parties que tu veux. 🗝️ Donjons : des clés.</li>
       <li>🗺️ <b>Plusieurs Traversées</b> : une par cogneur. Une autre avec « ➕ Autre cogneur » ; la première reste en pause.</li>
       <li>⚡ Chaque adversaire montre sa puissance :
         <span class="rchips"><span class="est e2">Favorable</span><span class="est e1">Serré</span><span class="est e0">Risqué</span></span></li>
@@ -1214,28 +1214,28 @@ function rulesHtml(){
       <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
       <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
       <li>🌪️ <b>Zone</b> : en duel, Météore, Bombe, Tornade et certaines fusions touchent aussi les familiers adverses ; brûlure, poison et saignement de zone s’y propagent et courent à <b>leur</b> tour d’action.</li>
-      <li>🐾 <b>Familiers en équipe</b> : en mêlée, expédition et Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
-      <li>✨ <b>Éclats</b> (recyclage, expéditions, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
+      <li>🐾 <b>Familiers en équipe</b> : en mêlée et en Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
+      <li>✨ <b>Éclats</b> (recyclage, Traversée ; <b>plus à haut niveau</b>), <b>par cogneur</b> → ⚒️ <b>Forge</b> : remonter, réorienter, rareté +1, 🎟️ acheter un jeton.</li>
       <li>🎨 <b>Atelier</b> (⚒️ Forge) : <b>cadres</b> de portrait et <b>titres</b>, pur style ; achat unique par cogneur, +15 % à chaque achat.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
     ${sec('🧭', 'Traversée en équipe', `<ul class="rul2">
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
-      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
-      <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
+      <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
+      <li>🎓 <b>Carte de classe</b> : le niveau de classe (Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
-      <li>🏅 <b>Bonus de style</b> : avec 3 / 5 / 7 cartes de ton style (cartes favorites, carte clé, soutiens de ta classe), tes stats montent de +10 / +20 / +32 % en expédition (mêlée d’équipe). Spécialise-toi !</li>
+      <li>🏅 <b>Bonus de style</b> : avec 3 / 5 / 7 cartes de ton style (cartes favorites, carte clé, soutiens de ta classe), tes stats montent de +10 / +20 / +32 % en Traversée en équipe. Spécialise-toi !</li>
       <li>🔥 <b>Braise du Pyromane</b> (Traversée en solo) : chaque combat où tu brûles un adversaire te laisse 1 marqueur 🔥 (2 au plus) ; ils sont posés d’emblée sur le prochain adversaire que tu brûles. Un Embrasement les remet à zéro.</li>
       <li>✨ <b>Cartes de classe d’équipe</b> : certaines attaquent la cible la plus dangereuse et posent des marqueurs ou un état — 🌋 Cuve de braise (🔥×2), 🧊 Pointe de givre (gel), 🐍 Morsure venimeuse (☠️×2), 🔩 Balle perforante (ignore les protections), ⛏️ Casse-armure (+16 % de dégâts subis, cumulable 3 fois), ☀️ Lumière sacrée (Soigneur : frappe et soigne l’allié le plus blessé), 🌀 Rappel arcanique (Mage : −2 tours de recharge sur toute l’équipe), 🤺 Estocade (Mêlée : coup à 40 % de critique), 🔆 Éclat vengeur (Soigneur : plus fort quand l’équipe est blessée), ⚗️ Fiole d’alchimiste (Empoisonneur : poison + soin), 🩸 Furie sanglante (Mêlée : plus fort quand tu es blessé), 🎯 Tir multiple (Distance : une flèche sur 3 adversaires), 🪤 Pièges à mâchoires (Distance : dégâts de zone + ralentit), 🕊️ Chant sacré (Soigneur : bonus de dégâts d’équipe qui se cumule), 🧿 Mauvais œil (Empoisonneur : l’ennemi frappe moins fort, cumulable), 🧱 Muraille (Tank : rempart sur toute l’équipe), ⛓️ Aura de fer (Tank : se soigne et se protège sous 60 % de vie), 💃 Pas de danse (Tank : moins de dégâts et plus de Vitesse). Elles se débloquent avec le niveau de classe. Un état posé 4 fois sur la même cible la fait <b>exploser</b> (🔥 Embrasement, ☠️ Virulence).</li>
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
-      <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
+      <li>📜 <b>Journal des coups</b> sous l’arène (Traversée en équipe et à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>🗺️ <b>Traversée en équipe</b> (3 ou 5 cogneurs, sur la carte : ⚔️ combats, 💀 élites, 🎁 coffres, 🔥 bivouacs, 👑 gardien ; 1 vie, 3 jours) : 1 carte par cogneur après chaque combat gagné, reliques partagées. Chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
       <li>🏅 <b>Maîtrise de style</b> : chaque cogneur gagne de l’XP avec le style qu’il joue (niv. 1 à 5, barre sur l’écran de classe) : +1 % PV/Force/Magie par niveau, et chaque niveau débloque des cartes propres au style (exclusives), hors ligne seulement.</li>
-      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau peut débloquer une carte de la classe</b> (soutien, attaque…) : 3 cartes au niveau 1, puis 2 de plus aux niveaux 3, 5 et 7 : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
+      <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau peut débloquer une carte de la classe</b> (soutien, attaque…) : 3 cartes au niveau 1, puis 2 de plus aux niveaux 3, 5 et 7 : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton par cogneur engagé dans une Traversée en équipe.</li>
       <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare ou mieux à ton niveau si les gardiens tombent.</li>
@@ -1243,7 +1243,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
-      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, expéditions : chef de la vague 10) : en Traversée solo, un gardien tient ≈ 45 actions (un combat normal ≈ 18) ; 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
+      <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, tous modes) : en Traversée solo, un gardien tient ≈ 45 actions (un combat normal ≈ 18) ; 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
       <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre (un choix obligatoire : deux gains, le moindre mal, un pari ou une sortie payante) · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
@@ -1310,7 +1310,7 @@ function rulesHtml(){
       <p class="small dim" style="margin:4px 0 8px">Combats, vieux maître et annulation illimités. Visible seulement avec #dev à la fin de l’adresse.</p>
       <div class="seg" role="group" aria-label="Mode test"><button type="button" data-test="1" aria-pressed="${!!st.test}">Activé</button><button type="button" data-test="0" aria-pressed="${!st.test}">Désactivé</button></div>
       ${st.test ? '<button type="button" id="refill" style="margin-top:8px">Recharger tous les combats</button>' : ''}</div>` : ''}
-    ${sec('📚', 'Cartes, combos, réactions', `<p class="small">Toutes les cartes, les combos et les réactions sont dans le <b>Glossaire</b> (Ta progression) : recherche, filtres par famille et rareté, plus les 🎓 classes d’expédition et les 🎭 costumes.</p><button type="button" id="tocodex">Ouvrir le Glossaire</button>`, `${IDS.filter(id => st.got[id]).length}/${IDS.length} obtenues`)}
+    ${sec('📚', 'Cartes, combos, réactions', `<p class="small">Toutes les cartes, les combos et les réactions sont dans le <b>Glossaire</b> (Ta progression) : recherche, filtres par famille et rareté, plus les 🎓 classes et les 🎭 costumes.</p><button type="button" id="tocodex">Ouvrir le Glossaire</button>`, `${IDS.filter(id => st.got[id]).length}/${IDS.length} obtenues`)}
     ${sec('🔔', 'Rappels', `<p class="small">Reçois une notification quand un cogneur a récupéré un jeton, si le jeu reste ouvert en arrière-plan (onglet ou application installée).</p><div class="seg" role="group" aria-label="Rappels de jetons"><button type="button" data-nt="1" aria-pressed="${notifOn()}">Activés</button><button type="button" data-nt="0" aria-pressed="${!notifOn()}">Désactivés</button></div><p class="small dim" id="ntm">${'Notification' in window ? (Notification.permission === 'denied' ? 'Les notifications sont bloquées dans ton navigateur : autorise-les dans ses réglages.' : 'Fermer complètement le jeu arrête les rappels : ce n’est pas une vraie notification push.') : 'Ton navigateur ne gère pas les notifications.'}</p>`, notifOn() ? 'activés' : 'désactivés')}
     ${sec('💾', 'Ta sauvegarde', `<p class="small">Ta partie est gardée dans ce navigateur. <b>Copie ton code de temps en temps</b> : il permet de la retrouver sur un autre appareil ou après un nettoyage (Safari efface les données d’un site non ouvert depuis 7 jours).</p>
       <button type="button" id="exp">Copier mon code de sauvegarde</button>${hasBak() ? '<button type="button" id="expb" style="margin-top:6px">Copier la copie de secours</button>' : ''}<textarea id="expt" readonly hidden aria-label="Code de sauvegarde"></textarea><p class="small dim" id="expm"></p>
@@ -1774,7 +1774,7 @@ const ACHX = [
   ['ro10', 'Écurie pleine', 'Avoir 10 cogneurs en même temps', 1, () => st.roster.length >= 10],
   ['tl10', 'Entraîneur chevronné', 'Atteindre le niveau 10 d’entraîneur', 1, () => tLv() >= 10],
   ['lv100', 'Au sommet', 'Faire monter un cogneur au niveau 100', 2, () => [...st.roster, ...st.pantheon].some(b => (b.lvl || 0) >= 100)],
-  ['abime', 'Au bord de l’Abîme', 'Réussir l’expédition de l’Abîme (palier 11)', 2, () => (st.expAb | 0) >= 1],
+  ['ttvic', 'Équipe de choc', 'Réussir une Traversée en équipe (3 ou 5 cogneurs)', 2, () => (st.trvTH || []).some(h => h.ok)],
   ['qs60', 'Série de 60 jours', 'Une série de défis de 60 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 60],
   ['qs365', 'Un an de défis', 'Une série de défis de 365 jours', 2, () => ((st.qs && st.qs.best) || 0) >= 365],
   ['rq5', 'Toutes les raretés', 'Posséder une carte de chaque rareté', 1, () => { let m = 0; for (const k in (st.gotQ || {})) m |= st.gotQ[k] | 0; return (m & 31) === 31; }],
@@ -1785,7 +1785,7 @@ const ACHX = [
   ['co1', 'Première tenue', 'Acheter un costume', 0, () => COSTUMES.some(c => (shop().own || {})['s_' + c.k])],
   ['co10', 'Dandy', 'Acheter 10 costumes', 1, () => COSTUMES.filter(c => (shop().own || {})['s_' + c.k]).length >= 10],
   ['coall', 'Penderie complète', 'Acheter tous les costumes', 2, () => COSTUMES.every(c => (shop().own || {})['s_' + c.k])],
-  ['xc6', 'Toutes les classes', 'Jouer chaque classe d’expédition', 1, () => Object.keys(XCLS).every(k => ((st.xcx || {})[k] | 0) > 0)],
+  ['xc6', 'Toutes les classes', 'Jouer chaque classe', 1, () => Object.keys(XCLS).every(k => ((st.xcx || {})[k] | 0) > 0)],
   ['tl20', 'Entraîneur légendaire', 'Atteindre le niveau 20 d’entraîneur', 2, () => tLv() >= 20],
 ];
 ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
