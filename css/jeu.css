@@ -2634,3 +2634,8 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .trvw .tsticky{background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 22%);padding:16px 0 4px}.trvw .tsticky .go{width:100%;min-height:48px}.trvw{padding-bottom:6px}
 .trvbuy .trvbb{margin:8px 0 14px;border-radius:14px;border-top:2px solid var(--gold)}.trvbuy .trvbb.no{border-top-color:#6b4a33}
 .dpx .dp.dpa{opacity:.6}.dpx .dp.dpa::after{content:" ➜";font-weight:900}
+/* 21/12 : Z Fold déplié — en combat le panneau latéral est masqué : l'arène prend TOUTE la largeur (avant : la moitié) et une hauteur proportionnelle */
+@media(min-width:600px) and (max-width:899px) and (min-aspect-ratio:3/4){
+  body.fighting .main{grid-template-columns:minmax(0,1fr)}
+  body.fighting .stage .view,body.fighting .stage:not(:has(.cfeed)) .view{height:clamp(300px,68svh,640px)}
+}
