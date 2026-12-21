@@ -51,11 +51,11 @@ function ttNote(T, ttl, txt){ openOv(`<div class="trvw"><h2 id="ovt" class="res 
 /* ---------- combat ---------- */
 async function ttFight(T, t, r, c){ const orig = Math.random; let ok = true;
   for (const ph of t === 'b' ? [1, 2] : [1]) { const foes = ttFoes(T, t, r, c, ph), TA = T.cs.map((x, i) => Object.assign({}, x, { hpNow:T.hp[i], ucNow:T.rel.includes('orage') ? Math.round(UCH.full/2) : 0 }));
-    const XO = xrOrder(TA), TS = XO.T, sdF = hash(T.sd + ':ttf' + T.d + ':' + r + ':' + c + ':' + ph + ':' + T.won + ':' + T.lv); let evs;
-    Math.random = seeded(sdF); try { evs = simulateMelee(TS, foes); } finally { Math.random = orig; }
+    const XO = xrOrder(TA), TS = XO.T, sdF = hash(T.sd + ':ttf' + T.d + ':' + r + ':' + c + ':' + ph + ':' + T.won + ':' + T.lv); let evs, mdr = null; /* étape 3 : combat MANUEL (st.man) : tu choisis l'action de chacun de tes cogneurs ; sinon auto */
+    if (manOn()) { mdr = manDrvMelee(TS, foes, sdF, TS.map(x => x.name), null); evs = mdr.evs; } else { Math.random = seeded(sdF); try { evs = simulateMelee(TS, foes); } finally { Math.random = orig; } }
     closeOv(); tab = 'combat'; special = null; busy = true; refresh(); busy = false; skipBtn.disabled = false; speed = baseSpeed;
     const lab = t === 'b' ? (ph === 1 ? TRVD[T.d].g : '😡 Phase 2 : il se relève !') : t === 'x' ? `💀 ${foes[0].name}` : `⚔️ ${foes.length} monstres`; banner(lab, TRVN[t][2]); hint.textContent = `🗺️ Traversée en équipe · ${lab}`;
-    crowdExp = 1; try { evs = await meleeFight(TS, foes, evs, ['Ton équipe', TRVN[t][0] + ' ' + (t === 'b' ? 'Gardien' : t === 'x' ? 'Élite' : 'Monstres')], null); } finally { crowdExp = 0; } crowd = null; idle(); refresh();
+    crowdExp = 1; try { evs = await meleeFight(TS, foes, evs, ['Ton équipe', TRVN[t][0] + ' ' + (t === 'b' ? 'Gardien' : t === 'x' ? 'Élite' : 'Monstres')], mdr); } finally { crowdExp = 0; } crowd = null; idle(); refresh();
     const e = evs.at(-1); ok = e.win === 0 && !e.to; T.cs.forEach((x, i) => { T.hp[i] = Math.max(0, Math.min(ttMax(T, i), Math.round(e.hpa[XO.ix.indexOf(i)]))); });
     if (!ok) break; if (t === 'b' && ph === 1) { T.cs.forEach((x, i) => { if (T.hp[i] <= 0) T.hp[i] = Math.round(ttMax(T, i)*TRVT.rv); }); await wait(600); } }
   if (ok) { T.won++; if (t === 'x') T.el++; T.cs.forEach((x, i) => { const mx = ttMax(T, i); if (T.hp[i] <= 0) T.hp[i] = Math.round(mx*TRVT.rv); if (T.rel.includes('gourde')) T.hp[i] = Math.min(mx, T.hp[i] + Math.round(mx*0.08)); });
