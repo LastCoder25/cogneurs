@@ -2623,3 +2623,6 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .cxarch>summary::after{content:'▸';margin-left:auto;font-size:16px;opacity:.8}.cxarch[open]>summary::after{content:'▾'}
 .cxarch .cxs{position:relative}.cxarch .cxs::after{content:'';position:absolute;inset:-9px 0}.cxarch .cxsl{display:block;width:100%;margin:8px 0 4px;font-size:11px}
 .cxarch .cxs b{font-size:11px;background:rgba(255,255,255,.14);color:#ffe08a}
+
+/* v1.870 : indices compacts des cartes */
+.offer .rxp{display:block;width:fit-content;align-self:flex-start}.offer .stl{margin-top:2px}
