@@ -949,3 +949,9 @@ function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; const d
 /* 21/12 : améliorations de rareté en pastilles « avant → après » (moins de texte) */
 function mxHtml(m){ const pl = (r, x, cl) => r == null ? '<i class="mxp new">Nouveau</i>' : `<i class="mxp ${cl}" style="--rc:${RAR[r].c}" title="${esc(RAR[r].n)}">${m.pct ? '+' + x + ' %' : '×' + String(x).replace('.', ',')}</i>`;
   return `<span class="mxr" title="Avant → après">${pl(m.a, m.am, 'av')}<em aria-hidden="true">➜</em>${pl(m.b, m.bm, 'ap')}</span>`; }
+
+/* 21/12 : descriptions d'évolutions et de maîtrises en PASTILLES : la phrase est découpée en 2-4 clauses courtes, les nombres (+20 %, ×1,5, 3 tours) ressortent en gras ; texte complet en info-bulle */
+function dPills(d){ if (!d) return ''; const t = String(d).replace(/\s+/g, ' ').replace(/^Évolution de [^:]*:\s*/, '');
+  const cl = t.split(/[.;]\s+|\s+[·—]\s+/).map(x => x.trim().replace(/[\s.;,:]+$/, '')).filter(x => x.length > 2).slice(0, 3);
+  const em = x => esc(x).replace(/([+−×-]?\d[\d,.]*\s?(?:%|tours?|actions?|coups?|PV|fois)?)/g, '<b>$1</b>'), cut = x => x.length > 96 ? x.slice(0, 94).replace(/\s\S*$/, '') + '…' : x;
+  return `<span class="dpx" title="${esc(d)}">${cl.map(x => `<i class="dp">${em(cut(x))}</i>`).join('')}</span>`; }

@@ -2614,3 +2614,5 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .mxr .mxp.av{opacity:.75;font-size:14px}.mxr .mxp.ap{color:#fff;background:var(--rc)}.mxr{gap:10px}
 .mxr .mxs{font-size:13px;color:#d9c9a8;margin-right:2px}
 .trvrl.trvrow{flex-direction:column;flex-wrap:nowrap}.trvrl.trvrow .trvrc{width:100%;flex:none}
+/* 21/12 : évolutions et maîtrises en pastilles */
+.dpx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 10px}.dpx .dp{font-style:normal;font-size:13px;line-height:1.25;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);color:#e6dbc4;text-align:center}.dpx .dp b{color:#ffd66b;font-size:14px}
