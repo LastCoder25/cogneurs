@@ -2633,3 +2633,4 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 /* 21/12 : échoppe — le bouton « Partir » ne barbouille plus la dernière carte (fond opaque, pleine largeur) */
 .trvw .tsticky{background:linear-gradient(to bottom,transparent,var(--panel,#2a1c15) 22%);padding:16px 0 4px}.trvw .tsticky .go{width:100%;min-height:48px}.trvw{padding-bottom:6px}
 .trvbuy .trvbb{margin:8px 0 14px;border-radius:14px;border-top:2px solid var(--gold)}.trvbuy .trvbb.no{border-top-color:#6b4a33}
+.dpx .dp.dpa{opacity:.6}.dpx .dp.dpa::after{content:" ➜";font-weight:900}
