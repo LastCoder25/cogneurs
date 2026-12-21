@@ -207,6 +207,8 @@ const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.m
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
 /* 21/12 : PASSIFS EXCLUSIFS SUPPLÉMENTAIRES des races (squelette, orc, golem, Esprit) : un facteur sur les dégâts, côté attaquant (k:'a') ou côté défenseur (k:'d'). f(porteur, autre, valeur) ; lus dans mul() des deux moteurs. */
 const RPX = {
+  pm_ranc:{ k:'a', f:(a, d, u) => (d.wk2n > 0 || d.vuln > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible affaiblie ou marquée` },
+  pm_augure:{ k:'d', f:(d, a, u) => (a.wk2n > 0 || a.vuln > 0) ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire affaibli ou marqué` },
   s_fauche:{ k:'a', f:(a, d, u) => d.hp < d.max*0.6 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible sous 60 % de vie` },
   s_pestil:{ k:'a', f:(a, d, u) => d.tox > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée` },
   s_osdur:{ k:'d', f:(d, a, u) => d.hp > d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus au-dessus de 50 % de vie` },
