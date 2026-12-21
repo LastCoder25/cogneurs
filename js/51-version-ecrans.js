@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.861', b:'21/12 13:03' };
+const APP_VER = { v:'v1.862', b:'21/12 13:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1226,6 +1226,7 @@ function rulesHtml(){
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Carte de classe</b> : le niveau de classe (Traversée) débloque, aux niv. 3, 5 et 8, trois cartes par classe pour tes cogneurs en combat normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elles peuvent être rares.</li>
+      <li>🧬 <b>Styles de l’Empoisonneur</b> : 3 styles (☠️ Venin cumulatif, 🕯️ Malédictions, ⚗️ Alchimiste) de 20 cartes chacun. La moitié est ouverte dès le niveau 1 de classe, le reste se débloque avec les niveaux (voir le Glossaire). Chaque carte indique sa portée : 🎯 1 cible ou 👥 toute l’équipe adverse.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
       <li>🏅 <b>Bonus de style</b> : avec 3 / 5 / 7 cartes de ton style (cartes favorites, carte clé, soutiens de ta classe), tes stats montent de +10 / +20 / +32 % en Traversée en équipe. Spécialise-toi !</li>
       <li>🔥 <b>Braise du Pyromane</b> (Traversée en solo) : chaque combat où tu brûles un adversaire te laisse 1 marqueur 🔥 (2 au plus) ; ils sont posés d’emblée sur le prochain adversaire que tu brûles. Un Embrasement les remet à zéro.</li>

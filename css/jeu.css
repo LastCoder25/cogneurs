@@ -2619,3 +2619,7 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .cxrc{display:flex;gap:4px;flex-wrap:nowrap;margin:6px 0 10px}.cxrb{display:flex;flex-direction:column;align-items:center;gap:0;flex:1;min-width:0;min-height:48px;padding:4px 2px;border-radius:12px;font-size:20px;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.15)}.cxrb small{font-size:10px;color:#cdbf9f}.cxrb.on{border-color:var(--gold);background:rgba(242,179,61,.15)}.cxno{margin:8px 2px 0}
 .cxrb{padding:4px 0}.cxrb small{font-size:9px;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cxrb.on small{color:var(--gold);font-weight:700}
 .cxs.syn{opacity:.7;border-style:dashed}
+.cxarch>summary{cursor:pointer;list-style:none;padding:6px 0;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cxarch>summary::-webkit-details-marker{display:none}
+.cxarch>summary::after{content:'▸';margin-left:auto;font-size:16px;opacity:.8}.cxarch[open]>summary::after{content:'▾'}
+.cxarch .cxs{position:relative}.cxarch .cxs::after{content:'';position:absolute;inset:-9px 0}.cxarch .cxsl{display:block;width:100%;margin:8px 0 4px;font-size:11px}
+.cxarch .cxs b{font-size:11px;background:rgba(255,255,255,.14);color:#ffe08a}

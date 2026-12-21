@@ -207,6 +207,13 @@ const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.m
 // passifs et techniques : la rareté renforce l'effet (réduction de dégâts, bonus de dégâts, chances et fractions) avec le même multiplicateur ; les effets en nombres de coups, de tours ou de jetons ne bougent pas
 /* 21/12 : PASSIFS EXCLUSIFS SUPPLÉMENTAIRES des races (squelette, orc, golem, Esprit) : un facteur sur les dégâts, côté attaquant (k:'a') ou côté défenseur (k:'d'). f(porteur, autre, valeur) ; lus dans mul() des deux moteurs. */
 const RPX = {
+  pv_tenace:{ k:'a', f:(a, d, u) => (d.stV || 0) >= 3 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible portant au moins 3 marqueurs ☠️` },
+  pv_accout:{ k:'d', f:(d, a, u) => d.tox > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus tant que tu es toi-même empoisonné` },
+  pm_presage:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible sous 50 % de vie` },
+  pm_haine:{ k:'a', f:(a, d, u) => (d.vuln > 0 && d.wk2n > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible à la fois affaiblie ET marquée` },
+  ph_endurci:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
+  ph_dosage:{ k:'a', f:(a, d, u) => d.tox > 0 && a.hp > a.max*0.6 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée quand tu as plus de 60 % de vie` },
+  ph_labo:{ k:'a', f:(a, d, u) => (d.tox > 0 || d.burn > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée ou brûlée` },
   pv_sang:{ k:'d', f:(d, a, u) => a.tox > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire empoisonné` },
   pv_fragile:{ k:'a', f:(a, d, u) => (d.stV || 0) >= 2 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible portant au moins 2 marqueurs ☠️` },
   pv_acheve:{ k:'a', f:(a, d, u) => d.tox > 0 && d.hp < d.max*0.4 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible empoisonnée sous 40 % de vie` },
