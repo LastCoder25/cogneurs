@@ -12,10 +12,11 @@ const { chromium } = require('playwright');
   await pg.waitForTimeout(2600);
   const seen = new Set(), shot = async k => { if (seen.has(k)) return; seen.add(k); await pg.waitForTimeout(200); await pg.screenshot({ path:`${out}/twb_${k}_${W}.png` }); };
   for (let t = 0; t < 4000; t++) { await pg.waitForTimeout(150);
-   const s = await pg.evaluate(() => { const q = x => !!document.querySelector(x); return { me:q('.twturn.me'), map:q('.trvmap'), card:q('[data-tro]'), rel:q('[data-trp]'), ev:q('[data-tre]'), camp:q('#trvrest'), shop:q('.trvbuy'), ok:q('#trvok'), end:!st.tw && q('#trvok'), lob:q('.lobby'), busy, ttl:(document.querySelector('#ovt') || {}).textContent || '' }; });
+   const s = await pg.evaluate(() => { const q = x => !!document.querySelector(x); return { me:q('.twturn.me'), map:q('.trvmap'), card:q('[data-tro]'), rel:q('[data-trp]'), boon:q('[data-twb]'), ev:q('[data-tre]'), camp:q('#trvrest'), shop:q('.trvbuy'), ok:q('#trvok'), end:!st.tw && q('#trvok'), lob:q('.lobby'), busy, ttl:(document.querySelector('#ovt') || {}).textContent || '' }; });
    if (s.end) { await shot('end'); await pg.click('#trvok'); break; } if (s.busy) { await shot('fight'); continue; } if (s.lob) { await shot('lobby'); continue; }
    if (s.map && s.me && !seen.has('map_me')) { const c = await pg.evaluate(() => TWD.cur && [TWD.cur.rk, JSON.stringify(TWD.cur.W.cls), TWD.cur.P.map(x => x.c.sk.length + '/' + (x.c.xs || []).length).join(' ')]); console.log('duo : rang, classes, cartes/soutien', JSON.stringify(c)); }
    if (s.map && s.me) { await shot('map_me'); await pg.evaluate(() => document.querySelector('.trvn.av[data-trn]').click()); continue; } if (s.map) { await shot('map_wait'); continue; }
+   if (s.boon) { await shot('boon'); await pg.click('[data-twb]'); continue; }
    if (s.rel) { await shot('relic'); await pg.click('[data-trp]'); continue; } if (s.card) { await shot(/Départ/.test(s.ttl) ? 'start' : 'card'); await pg.click('[data-tro]'); continue; }
    if (s.ev) { await shot('event'); await pg.click('[data-tre]'); continue; } if (s.camp) { await shot('camp'); await pg.click('#trvtrain'); continue; }
    if (s.shop) { await shot('shop'); await pg.click('[data-trb].trvbb:not(.no)').catch(() => {}); await pg.waitForTimeout(100); await shot('shop2'); await pg.click('#trvok'); continue; } if (s.ok) { await shot('ok_' + s.ttl.replace(/[^a-zA-Zé]/g, '').slice(0, 10)); await pg.click('#trvok'); continue; } }
