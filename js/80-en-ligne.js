@@ -511,6 +511,8 @@ const XCEXC = { n:2, p:0.9 };
 const CGRP = { tank:'m', melee:'m', dist:'d', heal:'g', mage:'g', pois:'g' };
 const CTAG = { bond:'m', rafale:'m', cri:'m', chaparde:'m', ombre:'m', coupbas:'m', feinte:'m', taillade:'m', estoc:'m', fendre:'m', bourreau:'m', fracas:'m', briseos:'m', percee:'m', repousse:'m', tirvise:'d', fleche:'d',
   feu:'g', givre:'g', eclair:'g', poison:'g', tornade:'g', temps:'g', meteore:'g', pyro:'g', arcane:'g',
+  u_waaagh:'m', u_seisme:'m', u_blindage:'m', u_charge:'m', u_tourbillon:'m', u_granit:'m', u_h_poing:'m', u_h_rafale:'md', u_r_marteau:'m', u_s_os:'m', u_s_cliquet:'m', u_s_faux:'m', u_o_gourdin:'m', u_o_jet:'md', u_o_bagarre:'m', u_o_berserk:'m', u_o_boucliers:'m', u_o_seigneur:'m', u_o_haches:'md', u_g_poing:'m', u_g_eboulis:'m', u_g_ecrase:'m', u_g_montagne:'m', u_g_cristal:'m', u_g_cata:'m', u_r_calib:'md',
+  u_supernova:'g', u_orbitale:'g', u_linceul:'g', u_eruption:'g', u_ether:'g', u_astral:'g', u_h_foudre:'g', u_h_braise:'g', u_h_apoc:'g', u_r_sonde:'g', u_r_statique:'g', u_r_cryo:'g', u_r_missile:'g', u_r_armag:'g', u_r_fusion:'g', u_s_froid:'g', u_s_follet:'g', u_s_etreinte:'g', u_s_damnes:'g', u_o_totem:'g', u_g_lave:'g', u_g_gel:'g',
   u_titan:'m', u_tempete:'md', u_mur:'m', u_fureur:'m', u_sang:'m', u_jugement:'g', u_pluie:'g', u_zero:'g',
   acro:'md', rage:'m', contre:'m', bouclier:'m', epines:'m', hargne:'md', aiguise:'md', vampire:'md', sang:'m', brise:'m', maitre:'m', hercule:'md', felin:'md' };
 const cohOk = (c, id) => { const x = c && c.__xc; if (!x) return true; const g = CGRP[String(x).split(':')[0]], t = CTAG[(SK[id] && SK[id].alias) || id]; return !t || !g || t.includes(g); };
