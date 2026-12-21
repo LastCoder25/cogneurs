@@ -2601,3 +2601,4 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 
 /* 20/12 pastille du bonus de style */
 .xch.xsb{border-color:rgba(255,201,74,.5)}.xch.xsb.on{background:rgba(255,201,74,.16);border-color:#ffc94a;color:#ffe08a}
+.cxun{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}.cxun>small{font-size:12px}

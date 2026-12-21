@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.828', b:'21/12 07:55' };
+const APP_VER = { v:'v1.829', b:'21/12 08:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -760,6 +760,7 @@ function identityHtml(b){
   const on = COMBOS.filter(c => S.includes(c.a) && S.includes(c.b)), near = COMBOS.filter(c => S.includes(c.a) !== S.includes(c.b));
   if (on.length) T.push(`🔗 Combo${on.length > 1 ? 's' : ''} : ${on.slice(0, 2).map(c => c.n).join(', ')}${on.length > 2 ? ` +${on.length - 2}` : ''}`);
   const nr = near.slice(0, 2).map(c => `<strong>${esc(c.n)}</strong> (il manque ${esc(nm(S.includes(c.a) ? c.b : c.a))})`);
+  try { Object.keys(b.xsx || {}).forEach(k => { const a = k.split(':'), S0 = (XSTY[a[0]] || []).find(y => y.id === a[1]), L = xsxOf(b, k); if (S0 && b.xsx[k] > 0) T.push(`🏅 ${XCLS[a[0]].n} · ${S0.n} niv. ${L.n}`); }); } catch (_) {}
   return `<div class="box idb"><h3 style="margin:0 0 6px">Son profil : <span style="color:var(--gold)">${styleOf(b)}</span></h3>
       <div class="chips">${T.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
       ${nr.length ? `<p class="small dim" style="margin-top:6px">À une carte d’un combo : ${nr.join(' · ')}.</p>` : ''}</div>`;
