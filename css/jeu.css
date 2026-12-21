@@ -2641,3 +2641,6 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 }
 /* 22/12 : recharge + portée sur une même rangée */
 .offer .ohr{display:flex;flex-wrap:wrap;gap:4px 6px;align-self:flex-start}.offer .ohr .ohd{margin:0}
+/* 22/12 : cartes de sort plus compactes (revue UX) */
+@media (max-width:420px){.dpx{gap:4px}.dpx .dp{padding:2px 8px;font-size:12.5px}}
+.offer .ohr{justify-content:center;align-self:center}
