@@ -413,7 +413,7 @@ function liveRecv(ev, m){
         let pv = null; try { pv = m.pv && typeof m.pv === 'object' ? cleanFoe(m.pv) : null; } catch (_) {}
         I.lb = liveLobby({ mode:I.mode, n:I.n, me:pk || top5(st.roster)[0], mn:I.from, mate:pv, st:'wait', secs:15, onCancel:() => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); } });
         I.lb.set('wait', `Connexion avec ${I.from}`, 'La partie démarre dès que son jeu répond.');
-        I.tm = setTimeout(() => { if (LIVE.inv !== I) return; LIVE.inv = null; if (I.lb.alive()) I.lb.set('end', 'Connexion perdue.', `${I.from} ne répond plus (réseau ou jeu fermé).`); }, 15000); };
+        I.tm = setTimeout(() => { if (LIVE.inv !== I) return; LIVE.inv = null; if (I.lb.alive()) I.lb.set('end', 'Connexion perdue.', `${I.from} ne répond plus (réseau ou jeu fermé).`); }, 30000); };
       el.querySelector('#lva').addEventListener('click', () => { if (LIVE.inv !== I) return; liveBarOff(); if (I.n === 1 && st.roster.filter(b => !b.inDun).length > 1) livePick(I.mode, fmName(I.mode, 1), `Qui part avec <b>${esc(I.from)}</b> ?`, go, () => { if (LIVE.inv === I) { LIVE.inv = null; clearTimeout(I.tm); liveTell(I.fu, 'decline', { id:I.id, why:'refus' }); } closeOv(); }); else go(); });
       el.querySelector('#lvr').addEventListener('click', () => { if (LIVE.inv !== I) return; clearTimeout(I.tm); LIVE.inv = null; liveBarOff(); no('refus'); }); });
   } else if (ev === 'accept') {

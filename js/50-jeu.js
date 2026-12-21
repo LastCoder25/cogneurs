@@ -492,7 +492,7 @@ function repair(x){
     if (b.fus && typeof b.fus !== 'object') delete b.fus;
     if (b.rec != null && typeof b.rec !== 'string') b.rec = '';
     for (const k of ['hist','fh','tHist','troC']) if (b[k] != null) b[k] = Array.isArray(b[k]) ? b[k].filter(e => k === 'troC' ? e != null : e && typeof e === 'object') : [];
-    if (b.lives != null && !Array.isArray(b.lives)) delete b.lives;
+    if (b.lives != null && !Array.isArray(b.lives)) delete b.lives; else if (b.lives && b.lives.length > 40) b.lives = b.lives.slice(-40);
     if (b.gear != null) { if (typeof b.gear !== 'object' || Array.isArray(b.gear)) b.gear = {}; for (const k of Object.keys(b.gear)) { const g = b.gear[k]; if (!GSLOT[k] || !gearValid(g) || gtype(k) !== g.s) delete b.gear[k]; } }
     if (b.rivals != null && (!Array.isArray(b.rivals) || b.rivals.some(r => !r || typeof r !== 'object' || !r.look || !Array.isArray(r.sk)))) delete b.rivals;
     if (b.rivals) for (const r of b.rivals) { r.look = cleanLookCols(r.look, String(r.name || 'x')); fixHands(r); } // 16/12 : rivaux déjà tirés avec une arme à deux mains ET un bouclier (variantes non comptées) : le bouclier est retiré
@@ -508,7 +508,7 @@ function repair(x){
   }
   if (x.roster.length && ((x.gear && x.gear.length) || x.wpn.length)) { const f = x.roster[0]; f.lt = [...(f.lt || []), ...x.wpn.map(e => ({ t:'w', e })), ...x.gear.map(it => ({ t:'g', it:gearClean(it) }))]; x.gear = []; x.wpn = []; }
   if (x.roster.length) { delete x.gear; delete x.wpn; }
-  x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk));
+  x.pantheon = x.pantheon.filter(h => h && typeof h.name === 'string' && Array.isArray(h.sk)).slice(-300);
   for (const h of x.pantheon) h.look = cleanLookCols(h.look, h.name);
   for (const h of x.pantheon) { h.date = typeof h.date === 'string' ? h.date : today(); h.best ??= h.lvl || 1; h.w ??= 0; h.l ??= 0; h.sk = h.sk.filter(id => SK[id]); }
   x.legacy = []; // héritage supprimé
