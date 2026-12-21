@@ -250,8 +250,8 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.ros
   draw(); }
 
 /* ---------- 18/12 : 🤝 MULTIJOUEUR — un seul salon (tuile de l'écran Donjons) : ton cogneur, ton partenaire (ami en direct ou Boulon), puis l'activité à deux (expédition, Traversée, duel) et le mode Auto / Manuel ---------- */
-const MPACT = [['exp', '🧭', 'Expédition', '10 vagues, 1 carte par vague', 'x'], ['trv', '🗺️', 'Traversée', 'Carte à deux, 3 jours', 't'], ['solo', '🥊', 'Duel', 'Un contre un, sans XP', null]];
-function mpHtml(){ return `<button type="button" class="box dunbox mptile" id="xmp" style="--ac:#4aa3e6"><span class="dic" aria-hidden="true">🤝</span><span class="dtx"><b>Multijoueur</b><small>Invite un ami : expédition, Traversée, duel</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
+const MPACT = [['trv', '🗺️', 'Traversée', 'Carte à deux, 3 jours', 't'], ['solo', '🥊', 'Duel', 'Un contre un, sans XP', null]];
+function mpHtml(){ return `<button type="button" class="box dunbox mptile" id="xmp" style="--ac:#4aa3e6"><span class="dic" aria-hidden="true">🤝</span><span class="dtx"><b>Multijoueur</b><small>Invite un ami : Traversée, duel</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
 function mpSalon(pk0, par0){ if (busy) return; const P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
   let pk = pk0 && P.includes(pk0) ? pk0 : top5(P)[0] || P[0], par = par0 || null, open = false; const live = !!LIVE.up, fr = st.friends || [];
   const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => mpSalon(pk, par); reopen.ds = 1;

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.830', b:'21/12 08:23' };
+const APP_VER = { v:'v1.831', b:'21/12 08:34' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1219,10 +1219,8 @@ function rulesHtml(){
       <li>🎨 <b>Atelier</b> (⚒️ Forge) : <b>cadres</b> de portrait et <b>titres</b>, pur style ; achat unique par cogneur, +15 % à chaque achat.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
-    ${sec('🧭', 'Expéditions', `<ul class="rul2">
-      <li>🧭 <b>10 vagues</b>, 10 paliers (niv. 5 à 90) puis 🌀 <b>l’Abîme</b> (niv. 100), <b>dans l’ordre</b> : finir un palier (10/10) ouvre le suivant et rapporte une <b>prime d’éclats</b> (la 1ʳᵉ fois). À deux : le plus haut palier ouvert pour vous deux. Tout le monde <b>repart de zéro</b>.</li>
+    ${sec('🧭', 'Traversée en équipe', `<ul class="rul2">
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
-      <li>🃏 1 carte temporaire par vague gagnée, pour l’expédition seulement.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Expédition et Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🎓 <b>Carte de classe</b> : le niveau de classe (expéditions, Traversée) débloque, dès le niv. 5, une carte par classe pour tes cogneurs en duel normal (🧱 Tank, 🩹 Soigneur, 📍 Mêlée, 💨 Distance, 🧿 Mage, 🐍 Empoisonneur) ; plus ton niveau de classe est haut, plus elle peut être rare.</li>
       <li>🎭 <b>Classes</b> : chaque classe a ses propres cartes de soutien (aucune en commun) ; Mage, Soigneur et Empoisonneur frappent avec la Magie (un trait magique à la place du coup d’arme ; les améliorations d’arme le renforcent).</li>
@@ -1239,8 +1237,7 @@ function rulesHtml(){
       <li>🏅 <b>Maîtrise de style</b> : chaque cogneur gagne de l’XP avec le style qu’il joue (niv. 1 à 5, barre sur l’écran de classe) : +1 % PV/Force/Magie par niveau, et chaque niveau débloque des cartes propres au style (exclusives), hors ligne seulement.</li>
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Expédition, Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau peut débloquer une carte de la classe</b> (soutien, attaque…) : 3 cartes au niveau 1, puis 2 de plus aux niveaux 3, 5 et 7 : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
-      <li>🎟️ 🧭 1 jeton d’expédition par cogneur engagé (duo ou équipe).</li>
-      <li>🎼 <b>Combo de duo</b> : deux cogneurs qui se complètent (2 armes, 2 sorts, 2 meutes…) reçoivent une carte bonus pour toute l’expédition.</li>
+      <li>🎟️ 🧭 1 jeton par cogneur engagé dans une Traversée en équipe.</li>
       <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare ou mieux à ton niveau si les gardiens tombent.</li>
       <li>🌀 <b>Abîme</b> (palier 11, niv. 100) : ✨ ×1,5 par vague ; chaque réussite 10/10 verse une prime qui grandit.</li>
       </ul>`)}
@@ -1273,7 +1270,7 @@ function rulesHtml(){
     ${sec('🌐', 'En ligne', `<ul class="rul2">
       <li>🌐 <b>Pseudo</b> : demandé une fois au début (passable, modifiable depuis 🌐). Il te place au classement et permet de te défier : amical, ni XP ni jeton.</li>
       <li>👥 Ajoute des <b>amis</b> pour les duels et les modes à deux en direct.</li>
-      <li>🤝 <b>Multijoueur</b> (écran Donjons) : choisis ton partenaire (ami ou 🤖 Boulon), puis une activité : expédition, Traversée ou duel. 🎮 Manuel possible aussi avec un ami (vous jouez chacun votre cogneur).</li>
+      <li>🤝 <b>Multijoueur</b> (écran Donjons) : choisis ton partenaire (ami ou 🤖 Boulon), puis une activité : Traversée ou duel. 🎮 Manuel possible aussi avec un ami (vous jouez chacun votre cogneur).</li>
       <li>📡 <b>Inviter</b> : un seul invite (depuis la fiche de l’ami ou le salon). L’autre garde le jeu ouvert : un bandeau doré <b>« X t’invite »</b> apparaît en haut, il touche <b>Accepter</b>. Vous avez la même version du jeu, chacun a un jeton.</li>
       <li>⚠️ « Connexion en direct indisponible » : vérifie le pseudo, ton réseau (Wi-Fi/4G, pas de VPN) et que l’ami a le jeu ouvert. 🤖 Boulon joue quand même avec toi.</li>
       </ul>`)}
