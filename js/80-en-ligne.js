@@ -528,7 +528,7 @@ const XSU = { 'tank:rempart':{ muraille:2, rempart:3, egide:4 }, 'tank:lourd':{ 
   'dist:archer':{ balle:2, tirmulti:3, precis:4 }, 'dist:lanceur':{ machoires:2, piege:3, harcele:4 },
   'heal:baton':{ chant:2, aura:3, lien:4 }, 'heal:gardien':{ lumiere:2, eclatv:3, urgence:4 },
   'mage:baton':{ rappel:2, eclipse:3, nova:4 }, 'mage:lame':{ barriere:2, drain:3, surcharge:4 }, 'mage:pyro':{ brasier:2, braise:3, detonation:4 },
-  'pois:venin':{ morsure:2, fiole:3, miasme:4 }, 'pois:maudit':{ oeilmal:2, lenteur:3, fleau:4 }, 'pois:chef':{ hymne:2, hate:3, ordre:4 } };
+  'pois:venin':{ morsure:2, fiole:3, miasme:4 }, 'pois:maudit':{ oeilmal:2, lenteur:3, fleau:4 } };
 /* 21/12 : cartes de style des AUTRES RACES. XSUR[race]['classe:style'] = { carte:niveau de style } pour les styles propres à la race ; un style de race sans entrée reprend celui de l'humain portant le même id. Même règle d'exclusivité qu'en humain, calculée sur les styles de LA race. */
 const XSUR = {
   robot:{ 'tank:etau':{ ferme:2, seisme:3, egide:4 }, 'melee:broyeur':{ furie:2, cassearm:3, coupfatal:4 }, 'melee:lames':{ estocade:2, rompre:3, fissure:4 }, 'dist:canon':{ balle:2, tirmulti:3, precis:4 }, 'dist:tourelle':{ machoires:2, piege:3, harcele:4 }, 'heal:mecano':{ chant:2, aura:3, lien:4 }, 'heal:medic':{ lumiere:2, eclatv:3, urgence:4 }, 'mage:tesla':{ foudre:2, surcharge:3, nova:4 }, 'mage:batterie':{ rappel:2, barriere:3, eclipse:4 } },
@@ -579,8 +579,7 @@ const XSTY = {
   /* 17/12 : EMPOISONNEUR (rôle Soutien) — poison + malus sur l'ennemi + bonus d'équipe ; styles sans kit de race (rk) : humain seulement pour l'instant */
   pois:[{ id:'venin', n:'Venin', d:'Dague et bouclier : poison, frappes de l’ombre, malédictions.', w:['dague', 'bouclier'], st:{ mag:1.25, agi:1.1, hp:1.05, spd:0.9, str:0.7 }, pf:['poison', 'ombre', 'coupbas', 'pierre'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'poison' },
     { id:'maudit', n:'Malédictions', d:'Bâton à deux mains : affaiblit toute l’équipe adverse.', w:['baton'], st:{ mag:1.35, spd:1.05, hp:0.9, str:0.75, agi:0.95 }, pf:['poison', 'acro'], xs:['malediction', 'brise', 'lenteur', 'fleau', 'entrave'], key:'malediction' },
-    { id:'chimie', n:'Alchimiste', d:'Bâton et fioles : gaz, bombes et potions de zone.', w:['baton'], st:{ mag:1.3, hp:1, agi:1, spd:0.95, str:0.75 }, pf:['poison', 'bombe', 'sp_fiole', 'sp_gaz', 'sp_bombe'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'sp_fiole' },
-    { id:'chef', n:'Chef de guerre', d:'Fléau et bouclier : galvanise ton équipe.', w:['fleau', 'bouclier'], st:{ mag:1.2, hp:1.15, str:0.85, agi:0.9, spd:0.9 }, pf:['poison', 'souffle', 'pierre'], xs:['hymne', 'beni', 'hate', 'brise', 'malediction'], key:'hymne' }] };
+    { id:'chimie', n:'Alchimiste', d:'Bâton et fioles : gaz, bombes et potions de zone.', w:['baton'], st:{ mag:1.3, hp:1, agi:1, spd:0.95, str:0.75 }, pf:['poison', 'bombe', 'sp_fiole', 'sp_gaz', 'sp_bombe'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'sp_fiole' }] };
 const xcK = x => { const k = String(x || '').split(':')[0]; return k === 'esq' ? 'tank' : k; }; // « esq » (ancienne classe) = style Esquive du Tank
 const xcShield = race => race === 'humain' ? 'bouclier' : 'x_' + race + '_c00';
 function xcRaceW(kit, race, fill){ const P = racePool(race), w = (kit || []).filter(id => SK[id] && (isWpn(id) || isShield(id))); let h = w.reduce((n, id) => n + handsOf(id), 0);
