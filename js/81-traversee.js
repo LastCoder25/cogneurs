@@ -36,6 +36,10 @@ const trvRkOf = T => trvRkC(T && T.rk); /* anciennes courses sans rang : rang 1 
 const trvLives = rk => Math.max(1, TRV.lives + trvMods(rk).lives), trvSt0 = rk => Math.max(1, TRV.st0 + trvMods(rk).st0);
 const trvPrice = (rk, p) => Math.round(p*trvMods(rk).pr);
 /* durcit un adversaire selon le rang (PV, Force, Magie ; gardien en plus) — même calcul chez les deux joueurs */
+/* 21/12 : la maîtrise de classe/style fait la force du run : classe et style bas niveau = monstres plus coriaces (début difficile), maîtrise haute = niveau normal */
+const TRVM = { k:0.45 };
+function trvMast(f, c){ if (!f || !c || !c.__xc) return f; const xl = Math.max(1, Math.min(10, c.__xl || 1)), xs = Math.max(1, Math.min(5, c.__xsn || 1)), m = ((xl - 1)/9 + (xs - 1)/4)/2, k = 1 + TRVM.k*(1 - m); if (k <= 1) return f;
+  for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
 function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + M.bf : 1); if (k === 1 || !f) return f;
   for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
 /* pièce de fin : épique (rare avant le niv. 6) ; légendaire dès le niv. 12 sans perdre de vie, ou à partir du rang 5 */
@@ -107,7 +111,7 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
 function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), d, 1);
-  trvFoeK(f, rk, t === 'b'); if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
+  trvFoeK(f, rk, t === 'b'); trvMast(f, T.c); if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
 /* 20/12 : boss et élites à mécanique — choisi de façon reproductible (graine de la course, jour, case) ; mêmes dessin et nom à chaque fois */
 const trvBossId = (T, d, r, c, t) => { let h = 7; for (const ch of T.sd + ':' + d + ':' + r + ':' + c + t) h = (h*31 + ch.charCodeAt(0)) >>> 0; return t === 'b' ? BOSSL[(h + d) % BOSSL.length] : ELITEL[h % ELITEL.length]; };
 /* 20/12 : habillage commun (Traversée solo, à deux, expéditions) : mécanique (__bs), nom, taille, teinte, aura ; hpMul = false pour les modes en équipe (PV déjà réglés) */
