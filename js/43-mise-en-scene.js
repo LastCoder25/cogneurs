@@ -540,6 +540,7 @@ async function play(e){
   if (e.k === 'melee') {
     const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
     const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
+    if (W && !e.fast && !e.ux && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, e.ux ? SK[e.ux].n : 'Rafale', e.ux ? (SK[e.ux].c || '#ff8a8a') : '#ff8a8a'); await wait(e.ux ? 120 : 450); }
     if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
