@@ -76,3 +76,5 @@
 .xsxl{display:flex;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:nowrap}.xsxl b{white-space:nowrap}.xsxb{flex:1;min-width:48px;max-width:120px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.xsxb i{display:block;height:100%;background:linear-gradient(90deg,#f2b33d,#ffd77a)}
 /* 21/12 : prochaines cartes du niveau de style, sous la barre de style (compact, sans cadre) */
 .xcnx.xsxn{margin:2px 0 0;padding:0 2px;border:0;background:none;font-size:12px}
+/* 21/12 : Traversée en équipe — barres de PV des cogneurs sur une ligne repliable (3 ou 5 par rangée) */
+.trvst.tt{display:flex;flex-wrap:wrap;gap:4px}.trvst.tt .trvhp{flex:1 1 30%;min-width:0}.trvst.tt .trvhp b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

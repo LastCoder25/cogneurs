@@ -334,6 +334,7 @@ function bindHome(){
   { const xf = ovc.querySelector('#xdfr'); if (xf) xf.addEventListener('click', () => { if (typeof openFriends === 'function') openFriends(() => showHome('donjons')); }); }
   { const xm = ovc.querySelector('#xmdl'); if (xm) xm.addEventListener('click', () => { if (busy) return; const b = me(); if (!b) return; ovc.classList.remove('wide'); manDuel(b); }); }
   if (typeof trvBind === 'function') trvBind(ovc);
+  ovc.querySelectorAll('[data-ttm]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); ttStart(+bt.dataset.ttm); }));
   ovc.querySelectorAll('[data-xtm]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); expTeam(+bt.dataset.xtm); }));
   ovc.querySelectorAll('[data-tw]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.tw]; if (!x) return; dunY = ovEl.scrollTop; ovc.classList.remove('wide'); selectSlot(+bt.dataset.tw); if (busy || !me()) return; if (!me().pending && me().lvl >= TOWLV && !twDone(me())) backTours = 'dun'; /* 19/12 : à la fin de l'ascension on revient à l'écran Aventures (pour enchaîner avec un autre cogneur), pas à la fiche */ playTower(me()).catch(err => { console.error(err); backTours = false; refresh(); }); }));
   ovc.querySelectorAll('.dunbox').forEach(d => d.addEventListener('toggle', () => { d.open ? DUNOPEN.add(d.dataset.dk) : DUNOPEN.delete(d.dataset.dk); }));
