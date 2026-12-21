@@ -290,7 +290,7 @@ async function trvFight(t, r, c){ const T = st.trv, foe = trvFoe(T, T.d, Math.mi
   hint.textContent = `🧭 Traversée · ${TRVN[t][1]} : ${T.c.name} (${Math.round(T.hp)} PV) contre ${foe.name}, niveau ${foe.lvl}`; banner(foe.__bi ? foe.__bi[0] + ' ' + foe.name : TRVN[t][0] + ' ' + TRVN[t][1], TRVN[t][2]); if (foe.__bi) toast(foe.__bi[0] + ' ' + foe.__bi[1] + ' : ' + foe.__bi[2]);
   const A = Object.assign({}, T.c, { hpNow:T.hp, ucNow:trvHas('orage') ? Math.round(UCH.full/2) : 0 }); let evs;
   try { evs = await fight(A, foe, null, false, manOn() ? manDrvDuel(A, foe) : null); } catch (e) { console.warn('combat de Traversée', e); } finally { tourOn = false; busy = false; document.body.classList.remove('fighting'); skipBtn.disabled = true; speed = baseSpeed; }
-  idle(); refresh(); const e = evs && evs.at(-1), win = !!e && e.win === 0, mx = trvMax(T);
+  idle(); refresh(); const e = evs && evs.at(-1), win = !!e && e.win === 0 && !e.to, mx = trvMax(T);
   if (win) { T.hp = Math.max(1, Math.min(mx, Math.round(e.hp[0]))); if (trvHas('gourde')) T.hp = Math.min(mx, T.hp + Math.round(mx*0.08)); T.won++; if (t === 'x') T.el++;
     const g = t === 'b' ? TRV.ecb : ri(...(t === 'x' ? TRV.ecx : TRV.ec)), ec = Math.round(g*(trvHas('bourse') ? 1.4 : 1)*trvMods(T.rk).ec); T.ec += ec;
     T.ev = { k:'reward', t, ec, rel:t === 'x' || t === 'b' ? trvRelPick(T, t === 'b' ? 3 : 1) : [], offs:null }; save(); await wait(500); trvReward(); return; }
