@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.884', b:'21/12 18:50' };
+const APP_VER = { v:'v1.885', b:'21/12 19:53' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -51,6 +51,7 @@ function save(){
     localStorage.setItem(KEY, x);
     if (saveFail) { saveFail = false; showSW(''); }
   } catch (_) {
+    try { localStorage.removeItem(KEY + '-jour'); localStorage.removeItem(KEY + '-bak'); localStorage.setItem(KEY, JSON.stringify(st)); if (saveFail) { saveFail = false; showSW(''); } return; } catch (_2) {} /* 21/12 : quota plein → on libère les copies de secours puis on réessaie */
     if (!saveFail) { saveFail = true; showSW('Impossible d’enregistrer dans ce navigateur : ta progression sera perdue en fermant la page. Copie un code de sauvegarde (onglet Règles).'); }
   }
 }
@@ -1244,8 +1245,7 @@ function rulesHtml(){
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau de classe ouvre de nouvelles cartes de style</b> (30 dès le niveau 1, jusqu’à 60 au niveau 10 pour l’humain ; 🔒 3 = ouverte au niveau 3) et des cartes de soutien : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton par cogneur engagé dans une Traversée en équipe.</li>
-      <li>🏆 ✨ Éclats à chaque vague (plus à haut niveau), pièce rare ou mieux à ton niveau si les gardiens tombent.</li>
-      <li>🌀 <b>Abîme</b> (palier 11, niv. 100) : ✨ ×1,5 par vague ; chaque réussite 10/10 verse une prime qui grandit.</li>
+      <li>🏆 À la fin : ✨ éclats et 🎖️ XP de classe pour chaque cogneur, plus une pièce d’équipement de trophée (une fois par jour et par cogneur).</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>

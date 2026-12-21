@@ -186,10 +186,11 @@ async function twRun(W){ if (TWD.cur) return; const R = TWD.cur = twInit(W); let
   if (why === 'quit') return; twEnd(R, why); }
 function twQuit(R){ if (!R || R.end) return; twTell(R, 'tbye', {}); R.end = 'quit'; const w = R.wait; if (w) { clearInterval(w.iv); R.wait = null; } TWD.cur = null; twEnd(R, 'quit'); }
 function twEnd(R, why){ const W = st.tw; if (!W || W !== R.W) return; const b = st.roster.find(x => x && x.name === W.nm), days = why === 'win' ? TRV.days : R.d, L = R.P[R.me].c.lvl || 1;
-  const pre = Object.values(W.pd || {}).reduce((a, v) => a + (v | 0), 0), rk = trvRkC(R.rk), sh = why === 'desync' || why === 'err' ? 0 : Math.round(((2 + L/15)*(R.won + 2*R.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
+  const pre = Object.values(W.pd || {}).reduce((a, v) => a + (v | 0), 0), rk = trvRkC(R.rk), farm = !!(b && b.trvSd === today()), sh = why === 'desync' || why === 'err' || farm || (why !== 'win' && days < 1) ? 0 : Math.round(((2 + L/15)*(R.won + 2*R.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
   if (b && sh) b.sh = (b.sh || 0) + sh;
   if (why === 'win') unl = trvRkWin(rk); const rpz = why === 'win' ? trvRankPrime(b, rk) : 0;
-  if (why === 'win' && b && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, R.lv >= R.lvM, rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée à deux', e); } }
+  if (b && !farm && why !== 'desync' && why !== 'err' && (why === 'win' || days >= 1)) b.trvSd = today(); /* 21/12 (conseil de gamers) : même anti-farm quotidien qu'en solo */
+  if (why === 'win' && b && !farm && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, R.lv >= R.lvM, rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée à deux', e); } }
   st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:W.nm, d:days, w:R.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, p:W.pn, rk }); st.trvH.length = Math.min(st.trvH.length, 20);
   st.tw = null; save(); refresh();
   const ttl = why === 'win' ? '🏔️ Traversée réussie, à deux !' : why === 'dead' ? '💀 Fin de la Traversée' : why === 'quit' ? '🏳️ Traversée abandonnée' : why === 'desync' ? '⚠️ Partie interrompue' : '🧭 Traversée terminée';

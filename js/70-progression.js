@@ -280,7 +280,7 @@ function coachHtml(where){
   if (!tutoOn() || where === 'level') return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
     1: where === 'create' && '🎲 Change l’apparence ou le nom si tu veux, puis touche <b>Créer</b>.',
-    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : vert = Favorable, rouge = Risqué. Puis <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis un adversaire (vert = Sûr, rouge = Risqué).')),
+    2: (where === 'combat' || where === 'sheet') && b && !busy && !b.pending && b.fights && (where === 'sheet' ? 'Choisis un <b>adversaire</b>' + X(' : vert = Favorable, rouge = Risqué. Puis <b>⚔️ Attaquer</b>.') : 'Touche <b>Combattre</b>' + X(', puis un adversaire (vert = Favorable, rouge = Risqué).')),
     3: where === 'level' ? 'Ton cogneur monte de niveau ! Choisis <b>une carte</b> : elle reste à lui (annulable une fois par jour).' : where === 'combat' && b && !busy && !b.pending && `Bien joué ! Ce combat a utilisé un <b>jeton ⚔</b>.` + X(` 1 revient toutes les ${regenH(b) === 2 ? '2 h' : '1 h 30'}. Chaque niveau = 1 carte.`),
     4: where === 'combat' && !busy && `Touche <b>✕ Fermer</b> en haut` + X(` pour revenir à ta <b>liste de cogneurs</b>.`)
   }[n];
