@@ -698,7 +698,7 @@ const xcKitOf = (C, race) => { const k = Object.keys(XCLS).find(x => XCLS[x] ===
 const xcPair = (a, b) => (XCLS[xcK(a)] || XCLS[xcK(b)]) && xcV(a) && xcV(b) ? [a, b] : null; // duo : au moins une classe, l'autre peut être « Libre »
 const xcOk = (race, k) => !!XCLS[xcK(k)] && xcStyles(k, race).length > 0;
 const RACEPL = { humain:'humains', robot:'robots', squelette:'squelettes', orc:'orcs', golem:'golems', elem:'esprits' };
-function xcApply(c, x){ const k = xcK(x), C = XCLS[k], S = C && xcSt(x, raceOf(c)); if (!C || !S) return c; c.__xc = k + ':' + S.id; { const lv = Math.round(+String(x).split(':')[2]); if (lv >= 1 && lv <= 10) c.__xl = lv; else delete c.__xl; }
+function xcApply(c, x){ const k = xcK(x), C = XCLS[k], S = C && xcSt(x, raceOf(c)); if (!C || !S) return c; c.__xc = k + ':' + S.id; { const lv = Math.round(+String(x).split(':')[2]); if (lv >= 1 && lv <= 10) c.__xl = lv; else delete c.__xl; const sv = Math.round(+String(x).split(':')[3]); if (sv >= 1 && sv <= 5) c.__xsn = sv; /* 21/12 : le niveau de STYLE voyage aussi (duo en direct : mêmes cartes débloquées des deux côtés) */ }
   for (const q in S.st) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*S.st[q]));
   for (const id of S.w) if (SK[id] && !c.sk.includes(id)) c.sk.push(id); // les armes du style seulement (17/12 : plus de carte offerte)
   if (S.dg) c.__xd = +(S.dg*Math.min(1, Math.max(0, (XDG.L1 - (c.lvl || 1))/(XDG.L1 - XDG.L0)))).toFixed(3); /* style Esquive : esquive de style aux bas niveaux, qui s'efface quand l'Agilité (×1,35) suffit (voir XDG) */
@@ -740,7 +740,7 @@ function expClsPick(P, cb, onCancel, sub, def, alt){
       r.querySelectorAll('[data-xk]').forEach(bt => bt.addEventListener('click', () => { const q = bt.dataset.xk; if (q !== '-' && xcK(sel[i]) === q) return; sel[i] = q === '-' ? '-' : freeSt(q, i) || xcN(q, rc); redo(r, i, '.xcb.on'); }));
       r.querySelectorAll('[data-xs]').forEach(bt => bt.addEventListener('click', () => { sel[i] = xcK(sel[i]) + ':' + bt.dataset.xs; redo(r, i, '.xsty.on'); })); };
     ovc.querySelectorAll('.xcrow').forEach(bind);
-    ovc.querySelector('#xcx').addEventListener('click', () => onCancel && onCancel()); ovc.querySelector('#xcgo').addEventListener('click', () => cb(sel.map(x => x === '-' || typeof xcxOf !== 'function' ? x : String(x).split(':').slice(0, 2).join(':') + ':' + xcxOf(xcK(x)).n))); const al = ovc.querySelector('#xcalt'); if (al) al.addEventListener('click', () => cb(null)); };
+    ovc.querySelector('#xcx').addEventListener('click', () => onCancel && onCancel()); ovc.querySelector('#xcgo').addEventListener('click', () => cb(sel.map((x, i) => x === '-' || typeof xcxOf !== 'function' ? x : String(x).split(':').slice(0, 2).join(':') + ':' + xcxOf(xcK(x)).n + ((typeof xsxOf === 'function' && xsxKey(x)) ? ':' + xsxOf(P[i], x).n : '')))); const al = ovc.querySelector('#xcalt'); if (al) al.addEventListener('click', () => cb(null)); };
   draw();
 }
 const XTANK = new Set(['pierre', 'colosse', 'bouclier', 'riposte', 'second', 'phenix', 'acro', 'immortel', 'souffle', 'tetu', 'cri', 'vampire', 'potion']);

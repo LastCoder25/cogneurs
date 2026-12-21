@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.837', b:'21/12 09:53' };
+const APP_VER = { v:'v1.838', b:'21/12 10:03' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1235,7 +1235,7 @@ function rulesHtml(){
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
-      <li>🏅 <b>Maîtrise de style</b> : chaque cogneur gagne de l’XP avec le style qu’il joue (niv. 1 à 5, barre sur l’écran de classe) : +1 % PV/Force/Magie par niveau, et chaque niveau débloque des cartes propres au style (exclusives), hors ligne seulement.</li>
+      <li>🏅 <b>Maîtrise de style</b> : chaque cogneur gagne de l’XP avec le style qu’il joue (niv. 1 à 5, barre sur l’écran de classe) : chaque niveau débloque des cartes propres au style (exclusives) : en solo, en équipe et en duo (ton niveau voyage chez l’ami) ; le bonus de +1 % PV/Force/Magie par niveau ne vaut qu’hors ligne.</li>
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau peut débloquer une carte de la classe</b> (soutien, attaque…) : 3 cartes au niveau 1, puis 2 de plus aux niveaux 3, 5 et 7 : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton par cogneur engagé dans une Traversée en équipe.</li>
