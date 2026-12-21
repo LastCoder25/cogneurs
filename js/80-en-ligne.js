@@ -527,7 +527,7 @@ const XSU = { 'tank:rempart':{ muraille:2, rempart:3, egide:4 }, 'tank:lourd':{ 
   'melee:brute':{ furie:2, cassearm:3, coupfatal:4 }, 'melee:ecras':{ cassearm:2, brise:3, fissure:4 }, 'melee:lames':{ estocade:2, rompre:3, coupfatal:4 },
   'dist:archer':{ balle:2, tirmulti:3, precis:4 }, 'dist:lanceur':{ machoires:2, piege:3, harcele:4 },
   'heal:baton':{ chant:2, aura:3, lien:4 }, 'heal:gardien':{ lumiere:2, eclatv:3, urgence:4 },
-  'mage:baton':{ rappel:2, eclipse:3, nova:4 }, 'mage:lame':{ barriere:2, drain:3, surcharge:4 }, 'mage:pyro':{ brasier:2, braise:3, detonation:4 },
+  'mage:cryo':{ givrept:2, gel:3, entrave:4 }, 'mage:arcan':{ rappel:2, barriere:3, eclipse:4 }, 'mage:pyro':{ brasier:2, braise:3, detonation:4 },
   'pois:venin':{ morsure:2, fiole:3, miasme:4 }, 'pois:maudit':{ oeilmal:2, lenteur:3, fleau:4 } };
 /* 21/12 : cartes de style des AUTRES RACES. XSUR[race]['classe:style'] = { carte:niveau de style } pour les styles propres à la race ; un style de race sans entrée reprend celui de l'humain portant le même id. Même règle d'exclusivité qu'en humain, calculée sur les styles de LA race. */
 const XSUR = {
@@ -573,9 +573,9 @@ const XSTY = {
     { id:'lanceur', n:'Lanceur', d:'Boomerang et bouclier : de loin, bien protégé.', w:['boomerang', 'bouclier'], st:{ spd:1.25, hp:1.1, agi:1.05, str:0.8, mag:0.8 }, pf:['aiguise', 'hargne', 'pierre'], key:'aiguise' }],
   heal:[{ id:'baton', n:'Bâton', d:'Bâton à deux mains : soigne fort.', w:['baton'], st:{ mag:1.4, spd:1.05, hp:0.9, str:0.7, agi:0.95 }, pf:['souffle'], key:'soin' },
     { id:'gardien', n:'Gardien', nr:'Gardien', d:'Fléau et bouclier : soigne et tient debout.', w:['fleau', 'bouclier'], st:{ mag:1.25, hp:1.15, str:0.75, agi:0.85 }, pf:['souffle', 'pierre'], key:'soin', rk:'heal', fill:'sh' }],
-  mage:[{ id:'baton', n:'Bâton', d:'Bâton à deux mains : sorts puissants, peu de vie.', w:['baton'], st:{ mag:1.4, spd:1, hp:1, str:0.7, agi:0.9 }, pf:[], key:'feu', oc:1, on:2 },
-    { id:'lame', n:'Lame et bouclier', d:'Dague et bouclier : sorts, et de quoi tenir.', w:['dague', 'bouclier'], st:{ mag:1.3, hp:1.1, str:0.75, agi:0.85 }, pf:['pierre'], key:'feu', oc:0.6, on:2, rk:'mage', fill:'sh' },
-    { id:'pyro', n:'Pyromane', d:'Bâton et flammes : brûlures, marqueurs 🔥, embrasement.', w:['baton'], st:{ mag:1.4, spd:1, hp:1, str:0.7, agi:0.9 }, pf:['feu', 'sp_lance', 'sp_rideau', 'sp_deflag', 'pyro', 'meteore', 'bombe'], xs:['braise', 'brasier', 'detonation', 'surcharge', 'drain', 'entrave', 'barriere'], key:'feu', ex:true, oc:1, on:2 }],
+  mage:[{ id:'pyro', n:'Pyromane', d:'Bâton et flammes : brûlures, marqueurs 🔥, embrasement.', w:['baton'], st:{ mag:1.4, spd:1, hp:1, str:0.7, agi:0.9 }, pf:['feu', 'sp_lance', 'sp_rideau', 'sp_deflag', 'pyro', 'meteore', 'bombe'], xs:['braise', 'brasier', 'detonation', 'surcharge', 'drain', 'entrave', 'barriere'], key:'feu', ex:true, oc:1, on:2 },
+    { id:'cryo', n:'Cryomancien', d:'Bâton, givre et foudre : gèle, assomme, puis brise.', w:['baton'], st:{ mag:1.35, spd:1.05, hp:1, str:0.7, agi:0.9 }, pf:['givre', 'sp_pointe', 'sp_linceul', 'sp_eclatpol', 'sp_cage', 'sp_arc', 'sp_chaine', 'sp_orage'], xs:['givrept', 'gel', 'entrave', 'nova', 'foudre'], key:'sp_pointe', ex:true, oc:1, on:2 },
+    { id:'arcan', n:'Arcaniste', d:'Dague et bouclier : marque, entrave et vole le temps.', w:['dague', 'bouclier'], st:{ mag:1.3, hp:1.1, str:0.75, agi:0.85 }, pf:['pierre', 'arcane'], xs:['rappel', 'barriere', 'drain', 'surcharge', 'eclipse'], key:'sp_arc', ex:true, oc:0.6, on:2, rk:'mage', fill:'sh' }],
   /* 17/12 : EMPOISONNEUR (rôle Soutien) — poison + malus sur l'ennemi + bonus d'équipe ; styles sans kit de race (rk) : humain seulement pour l'instant */
   pois:[{ id:'venin', n:'Venin', d:'Dague et bouclier : poison, frappes de l’ombre, malédictions.', w:['dague', 'bouclier'], st:{ mag:1.25, agi:1.1, hp:1.05, spd:0.9, str:0.7 }, pf:['poison', 'ombre', 'coupbas', 'pierre'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'poison' },
     { id:'maudit', n:'Malédictions', d:'Bâton à deux mains : affaiblit toute l’équipe adverse.', w:['baton'], st:{ mag:1.35, spd:1.05, hp:0.9, str:0.75, agi:0.95 }, pf:['poison', 'acro'], xs:['malediction', 'brise', 'lenteur', 'fleau', 'entrave'], key:'malediction' },
