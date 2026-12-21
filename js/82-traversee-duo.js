@@ -32,7 +32,7 @@ function twInit(W, opt = {}){ const S = [W.A, W.B].map(cleanFoe), P = S.map((x, 
   const rk = trvRkC(W.rk);
   return { W, sd:W.sd, me:W.me, pn:W.pn, P, rk, lvM:trvLives(rk), L:Math.round((S[0].lvl + S[1].lvl)/2), d:0, r:-1, col:-1, path:[], map:trvMap(W.sd, 0, rk), lv:trvLives(rk), won:0, el:0, i:0, hl:!!opt.hl, end:null, ho:{}, hs:{}, wait:null, seen:Date.now(), note:'' }; }
 const twHas = (x, k) => x.rel.includes(k);
-const twHash = R => hash(JSON.stringify([R.rk, R.W.cls || 0, R.d, R.r, R.col, R.lv, R.P.map(x => [Math.round(x.hp), x.ec, x.rel.length, x.c.sk.length, (x.c.xs || []).length])]));
+const twHash = R => hash(JSON.stringify([R.rk, R.W.cls || 0, R.d, R.r, R.col, R.lv, R.P.map(x => [Math.round(x.hp), x.ec, x.rel.length, x.c.sk.map(k => typeof k === 'string' ? k : (k && k.id) || 0).join(','), (x.c.xs || []).join(','), x.rel.map(r => typeof r === 'string' ? r : (r && r.id) || 0).join(',')])]));
 const twView = R => ({ sd:R.sd, rk:R.rk, d:R.d, r:R.r, col:R.col, path:R.path, map:R.map, c:R.P[R.me].c, pin:'👥' });
 /* ---------- choix : moi (écran), le compagnon (message), ou le compagnon simulé ---------- */
 function twBot(R, p, kind, data, i){ return expSeed(R.sd, ':twb' + i + ':' + p, () => { const x = R.P[p], rnd = () => Math.random(), mx = trvMax(x);
