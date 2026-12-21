@@ -579,6 +579,7 @@ const XSTY = {
   /* 17/12 : EMPOISONNEUR (rôle Soutien) — poison + malus sur l'ennemi + bonus d'équipe ; styles sans kit de race (rk) : humain seulement pour l'instant */
   pois:[{ id:'venin', n:'Venin', d:'Dague et bouclier : poison, frappes de l’ombre, malédictions.', w:['dague', 'bouclier'], st:{ mag:1.25, agi:1.1, hp:1.05, spd:0.9, str:0.7 }, pf:['poison', 'ombre', 'coupbas', 'pierre'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'poison' },
     { id:'maudit', n:'Malédictions', d:'Bâton à deux mains : affaiblit toute l’équipe adverse.', w:['baton'], st:{ mag:1.35, spd:1.05, hp:0.9, str:0.75, agi:0.95 }, pf:['poison', 'acro'], xs:['malediction', 'brise', 'lenteur', 'fleau', 'entrave'], key:'malediction' },
+    { id:'chimie', n:'Alchimiste', d:'Bâton et fioles : gaz, bombes et potions de zone.', w:['baton'], st:{ mag:1.3, hp:1, agi:1, spd:0.95, str:0.75 }, pf:['poison', 'bombe', 'sp_fiole', 'sp_gaz', 'sp_bombe'], xs:['fleau', 'malediction', 'brise', 'entrave', 'lenteur'], key:'sp_fiole' },
     { id:'chef', n:'Chef de guerre', d:'Fléau et bouclier : galvanise ton équipe.', w:['fleau', 'bouclier'], st:{ mag:1.2, hp:1.15, str:0.85, agi:0.9, spd:0.9 }, pf:['poison', 'souffle', 'pierre'], xs:['hymne', 'beni', 'hate', 'brise', 'malediction'], key:'hymne' }] };
 const xcK = x => { const k = String(x || '').split(':')[0]; return k === 'esq' ? 'tank' : k; }; // « esq » (ancienne classe) = style Esquive du Tank
 const xcShield = race => race === 'humain' ? 'bouclier' : 'x_' + race + '_c00';
