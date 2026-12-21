@@ -353,7 +353,7 @@ function simulate(A, B){
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1])); if (F0.pets) { if (bn) pdot(d, 'burn'); if (tx) pdot(d, 'tox'); }
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh)); a.hp += v; hl += v; }
       if (F0.vl && d.hp > 0) { d.vuln = Math.max(d.vuln || 0, 3); d.vulnV = Math.max(d.vulnV || 0, F0.vl); announce(a,'Ciblage'); } if (F0.jam && d.hp > 0) { for (const s of (d.f.sk || [])) if (ACT.includes(s) && !WT[s]) (d.scd ||= {})[s] = Math.max(d.scd[s] || 0, F0.jam + 1); announce(a,'Brouillage'); } if (F0.pl) { a.pl = Math.min(RBK.plMax, (a.pl === undefined ? (has(a,'r_blind') ? Math.round(U(a,'r_blind')) : 0) : a.pl) + F0.pl); announce(a,'Plaque'); } /* robot : sorts de Ciblage, Brouillage, plaques */
-      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, a:a.i, dmg, fz, sn, bn, tx, heal:hl });
+      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, ...(F0.ms ? { ms:1 } : {}), a:a.i, dmg, fz, sn, bn, tx, heal:hl });
       if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }
       if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ k:'shout', a:a.i, v:d.weak }); }
     } else if (move === 'tornade') {
