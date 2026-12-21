@@ -2629,3 +2629,4 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 /* 21/12 : bloc de panoplie : titre et pastille ne se chevauchent plus (retour du responsable) ; pas de halo de toucher Android */
 .gsh{flex-wrap:wrap;row-gap:4px}.gsh b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.gsy{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.25}
 *{-webkit-tap-highlight-color:transparent}
+.cxarch .cxs.nogot{opacity:.55}
