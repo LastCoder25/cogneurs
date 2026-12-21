@@ -1,0 +1,6 @@
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const br = await chromium.launch(); const er = []; const pg = await br.newPage({ viewport:{ width:326, height:800 }, deviceScaleFactor:2 }); pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(1200); await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
+ await pg.evaluate(() => { const b = __B.player(30, 'hasard'); b.name = 'Zed'; st.roster = [b]; const R = xcxGive(['mage'], 400); xcxShards(R, [b], ['mage:pyro:3']); document.body.insertAdjacentHTML('beforeend', '<div id="zz" style="position:fixed;inset:0;background:#10141f;z-index:99999;padding:10px;overflow:auto">' + xcxEndHtml(R) + '</div>'); });
+ await pg.evaluate(() => document.querySelectorAll('#zz .xcxe').forEach(e => e.classList.add('lit'))); await pg.waitForTimeout(900); const t = await pg.evaluate(() => document.querySelector('#zz').innerText); console.log(t); await pg.screenshot({ path:'/tmp/xsu_326.png' }); console.log(er); await br.close(); })();
