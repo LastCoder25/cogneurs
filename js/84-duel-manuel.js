@@ -65,7 +65,7 @@ async function manDuel(b){
     for (;;) {
       const orig = Math.random; Math.random = seeded(sd); MANU = { side:0, ch:ch.slice(), pos:0, need:null }; let evs, need;
       try { evs = simulate(b, foe); } finally { Math.random = orig; need = MANU.need; MANU = null; }
-      for (let j = shown; j < evs.length; j++) { const e = evs[j]; if (e.k === 'need') break; await play(e); await wait(170); shown = j + 1; }
+      for (let j = shown; j < evs.length; j++) { const e = evs[j]; if (e.k === 'need') break; await play(e); if (!e.more) await wait(170); shown = j + 1; }
       const last = evs[evs.length - 1];
       if (last.k === 'end') { result = last.win === 0; break; }
       turn = ch.length + 1;
