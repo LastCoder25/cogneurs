@@ -27,12 +27,13 @@ const ttBack = () => { closeOv(); try { openHome('donjons'); } catch (_) { refre
 /* choix d'une carte pour UN cogneur (offres reproductibles : tirées de la graine, un rechargement redonne les mêmes) */
 async function ttPick(T, i, tag, k, ttl){ const c = T.cs[i], sup = T.xcs.length ? T.n : false, ev = T.ev;
   const offs = expSeed(T.sd, ':tto' + tag + ':' + i, () => { let L = []; try { L = expOffs(c, sup) || []; if (tag === 's' + TRVT.st0 && T.xcs[i] && T.xcs[i] !== '-' && typeof xcKeyIn === 'function') L = xcKeyIn(c, L, sup); } catch (e) { console.warn('offres d’équipe', e); } return L; });
-  if (!offs.length) return;
+  if (!offs.length) { if (ev) ev.i = i + 1; return; }
   const pr = expChoose(k, offs, c, '', null, '', TRVT.st0, ` <small class="xwho">${i + 1}/${T.n}</small>`); if (ttl) { const h = ovc.querySelector('#ovt'); if (h) h.textContent = ttl; } const v = await pr, x = offs[Math.max(0, Math.min(offs.length - 1, (v | 0) % 100))], rp = v >= 100 ? petsOf(c)[Math.floor(v/100) - 1] : null;
-  if (x) expSeed(T.sd, ':tta' + tag + ':' + i, () => expAp(c, x, rp)); T.hp[i] = Math.min(T.hp[i], ttMax(T, i)); sfx('pick'); save(); }
+  if (x) expSeed(T.sd, ':tta' + tag + ':' + i, () => expAp(c, x, rp)); T.hp[i] = Math.min(T.hp[i], ttMax(T, i)); sfx('pick'); if (ev) ev.i = i + 1; /* progression sauvée AVEC le choix : un rechargement ne le reproposera pas */ save(); }
 async function ttResume(){ const T = st.trvT; if (!T) return; if (!T.cs.every(c => c && c.name)) { st.trvT = null; save(); return; } const ev = T.ev;
-  if (ev && ev.k === 'start') { for (; ev.n > 0; ev.n--, ev.i = 0) for (; ev.i < T.n; ev.i++) await ttPick(T, ev.i, 's' + ev.n, 1 - ev.n); T.ev = null; save(); }
-  else if (ev && ev.k === 'reward') { for (; ev.i < T.n; ev.i++) await ttPick(T, ev.i, 'r' + T.won, T.won, ev.t === 'b' ? '👑 Gardien vaincu !' : ev.t === 'x' ? '💀 Élite vaincue !' : '⚔️ Victoire !'); T.ev = null; save(); if (ev.t === 'b') return ttDayEnd(); }
+  if (ev && ev.k === 'start') { for (; ev.n > 0; ev.n--, ev.i = 0) while (ev.i < T.n) await ttPick(T, ev.i, 's' + ev.n, 1 - ev.n); T.ev = null; save(); }
+  else if (ev && ev.k === 'reward') { while (ev.i < T.n) await ttPick(T, ev.i, 'r' + T.won, T.won, ev.t === 'b' ? '👑 Gardien vaincu !' : ev.t === 'x' ? '💀 Élite vaincue !' : '⚔️ Victoire !'); T.ev = null; save(); if (ev.t === 'b') return ttDayEnd(); }
+  else if (T.pend && !ev) { const q = T.pend; return ttFight(T, q.t, q.r, q.c); } /* combat interrompu par un rechargement : il est relancé (pas de victoire gratuite) */
   ttOpen(); }
 /* ---------- carte ---------- */
 function ttOpen(){ const T = st.trvT; if (!T) return; openOv(`<div class="trvw"><h2 id="ovt" class="trvtt">🗺️ Traversée en équipe</h2>${ttHead(T)}<div class="trvsc">${trvMapHtml(ttView(T))}</div>${trvLegend()}<div class="row trvft"><button type="button" id="trvab" class="trvab">Abandonner</button><button type="button" class="go" id="trvx">← Retour</button></div></div>`, { esc:ttBack });
@@ -41,7 +42,7 @@ function ttOpen(){ const T = st.trvT; if (!T) return; openOv(`<div class="trvw">
   ovc.querySelector('#trvx').addEventListener('click', ttBack);
   const ab = ovc.querySelector('#trvab'); ab.addEventListener('click', () => { if (!ab.dataset.ok) { ab.dataset.ok = 1; ab.textContent = 'Confirmer l’abandon'; ab.classList.add('warn'); return; } ttEnd('quit'); }); }
 function ttGo(r, c, t){ const T = st.trvT; if (r < TRV.rows) { T.r = r; T.col = c; T.path.push([r, c]); } save();
-  if (t === 'f' || t === 'x' || t === 'b') return ttFight(T, t, r, c);
+  if (t === 'f' || t === 'x' || t === 'b') { T.pend = { t, r, c }; save(); return ttFight(T, t, r, c); }
   if (t === 't') { /* coffre : une relique pour toute l'équipe */ const k = ttRelPick(T); if (k) ttRel(T, k); } else ttHeal(T, TRVT.hl); /* bivouac, échoppe, rencontre : soin d'équipe (étape 1) */
   save(); ttNote(T, t === 't' ? '🎁 Coffre' : '🔥 Bivouac', t === 't' ? 'L’équipe trouve une relique.' : `L’équipe récupère ${Math.round(TRVT.hl*100)} % de ses PV.`); }
 function ttHeal(T, f){ T.cs.forEach((c, i) => { T.hp[i] = Math.min(ttMax(T, i), Math.round(T.hp[i] + ttMax(T, i)*f)); if (T.hp[i] <= 0) T.hp[i] = Math.round(ttMax(T, i)*TRVT.rv); }); }
@@ -59,9 +60,9 @@ async function ttFight(T, t, r, c){ const orig = Math.random; let ok = true;
     const e = evs.at(-1); ok = e.win === 0 && !e.to; T.cs.forEach((x, i) => { T.hp[i] = Math.max(0, Math.min(ttMax(T, i), Math.round(e.hpa[XO.ix.indexOf(i)]))); });
     if (!ok) break; if (t === 'b' && ph === 1) { T.cs.forEach((x, i) => { if (T.hp[i] <= 0) T.hp[i] = Math.round(ttMax(T, i)*TRVT.rv); }); await wait(600); } }
   if (ok) { T.won++; if (t === 'x') T.el++; T.cs.forEach((x, i) => { const mx = ttMax(T, i); if (T.hp[i] <= 0) T.hp[i] = Math.round(mx*TRVT.rv); if (T.rel.includes('gourde')) T.hp[i] = Math.min(mx, T.hp[i] + Math.round(mx*0.08)); });
-    if (t === 'x' || t === 'b') { const k = ttRelPick(T); if (k) ttRel(T, k); } T.ev = { k:'reward', t, i:0 }; save(); await wait(400); return ttResume(); }
+    if (t === 'x' || t === 'b') { const k = ttRelPick(T); if (k) ttRel(T, k); } T.pend = null; T.ev = { k:'reward', t, i:0 }; save(); await wait(400); return ttResume(); }
   const mk = T.rel.indexOf('masque'); if (mk >= 0) T.rel.splice(mk, 1); else T.lv--;
-  T.cs.forEach((x, i) => { T.hp[i] = Math.max(1, Math.round(ttMax(T, i)*TRVT.lose)); }); if (r < TRV.rows) { T.path.pop(); const p = T.path.at(-1); T.r = p ? p[0] : -1; T.col = p ? p[1] : -1; } save(); await wait(400);
+  T.pend = null; T.cs.forEach((x, i) => { T.hp[i] = Math.max(1, Math.round(ttMax(T, i)*TRVT.lose)); }); if (r < TRV.rows) { T.path.pop(); const p = T.path.at(-1); T.r = p ? p[0] : -1; T.col = p ? p[1] : -1; } save(); await wait(400);
   if (T.lv <= 0) return ttEnd('dead');
   ttNote(T, '💔 Défaite', 'L’équipe se relève et peut choisir une autre route.'); }
 function ttDayEnd(){ const T = st.trvT; if (T.d >= TRVT.days - 1) return ttEnd('win'); T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d, T.rk); ttHeal(T, 1); save(); ttOpen(); }
