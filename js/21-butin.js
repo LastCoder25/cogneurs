@@ -601,6 +601,7 @@ function levelChoices0(b, n = 2, dep = 0){
   }
   if (st.roster.includes(b)) { /* 20/12 : cartes de CLASSE débloquées par le niveau de classe du compte (CLSOLO, js/12) : au plus une par offre, à la place d'une carte banale, rareté plafonnée par le niveau de classe */
     const cl = Object.keys(CLSOLO).filter(id => !b.sk.includes(id) && !seen.has(id) && xcxOf(CLSOLO[id].cls).n >= CLSOLO[id].lv);
+    for (const A of Object.values(ARCH)) if (A.race === rc) for (const [id, lc] of A.cards) if (SK[id] && !b.sk.includes(id) && !seen.has(id) && !cl.includes(id) && xcxOf(A.cls).n >= lc) cl.push(id); /* 21/12 : cartes d'archétype débloquées par la Traversée, proposées à l'écurie (cogneurs sans classe) */
     if (cl.length && rnd() < CLS_P && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
   if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
