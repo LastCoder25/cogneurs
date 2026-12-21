@@ -16,11 +16,12 @@ const RKT = +(process.env.RK || 3);
   console.log(W, 'classe', await pg.evaluate(() => st.trv && st.trv.xc)); console.log(W, 'rang joué', await pg.evaluate(() => st.trv && st.trv.rk + ' vies ' + st.trv.lv));
   const seen = new Set(), shot = async k => { if (seen.has(k)) return; seen.add(k); await pg.waitForTimeout(150); await pg.screenshot({ path:`${out}/trv_${k}_${W}.png` }); };
   for (let t = 0; t < 5000; t++) { await pg.waitForTimeout(200);
-   const s = await pg.evaluate(() => { const q = x => !!document.querySelector(x), T = st.trv; return { end:!T && q('#trvok'), map:q('.trvmap'), card:q('[data-tro]'), rel:q('[data-trp]'), ev:q('[data-tre]'), shop:q('.trvbuy') || (q('#trvok') && /Échoppe/.test(document.querySelector('#ovt') ? document.querySelector('#ovt').textContent : '')), camp:q('#trvrest'), ok:q('#trvok'), d:T ? T.d : -1, busy, ttl:(document.querySelector('#ovt') || {}).textContent || '' }; });
+   const s = await pg.evaluate(() => { const q = x => !!document.querySelector(x), T = st.trv; return { end:!T && q('#trvok'), map:q('.trvmap'), card:q('[data-tro]'), rel:q('[data-trp]'), boon:q('[data-trbn]'), ev:q('[data-tre]'), shop:q('.trvbuy') || (q('#trvok') && /Échoppe/.test(document.querySelector('#ovt') ? document.querySelector('#ovt').textContent : '')), camp:q('#trvrest'), ok:q('#trvok'), d:T ? T.d : -1, busy, ttl:(document.querySelector('#ovt') || {}).textContent || '' }; });
    if (process.env.DBG && t % 25 === 0) console.log(t, JSON.stringify(s));
    if (s.end) { await shot('end'); break; }
    if (s.busy) { if (!seen.has('fight')) { await pg.waitForTimeout(1800); await shot('fight'); } continue; }
    if (s.map) { if (!seen.has('map0')) { await pg.click('.trvh [data-trk]'); await pg.waitForTimeout(150); await shot('rkTip'); await pg.click('.trvh [data-trk]'); } await shot('map' + s.d); await pg.evaluate(() => { const av = [...document.querySelectorAll('[data-trn]')]; const pref = ['e', 's', 'c', 't', 'x', 'f']; let bt = null; for (const p of pref) { bt = av.find(b => b.dataset.trn === 'b' || (st.trv.map[+b.dataset.trn.split(':')[0]] || [])[+b.dataset.trn.split(':')[1]] && st.trv.map[+b.dataset.trn.split(':')[0]][+b.dataset.trn.split(':')[1]].t === p && !window['__v' + p]); if (bt) { if (bt.dataset.trn !== 'b') window['__v' + p] = 1; break; } } (bt || av[0]).click(); }); continue; }
+   if (s.boon) { await shot('boon'); await pg.click('[data-trbn]'); continue; }
    if (s.rel) { await shot('relic'); await pg.click('[data-trp]'); continue; }
    if (s.card) { await shot(/arme|main/.test(s.ttl) ? 'wpn' + (/main/.test(s.ttl) ? 2 : 1) : /Départ/.test(s.ttl) ? 'start' : 'card'); await pg.click('[data-tro]'); continue; }
    if (s.ev) { await shot('event'); await pg.click('[data-tre]'); continue; }
