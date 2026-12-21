@@ -601,7 +601,7 @@ function levelChoices0(b, n = 2, dep = 0){
     }
   }
   if (st.roster.includes(b)) { /* 20/12 : cartes de CLASSE débloquées par le niveau de classe du compte (CLSOLO, js/12) : au plus une par offre, à la place d'une carte banale, rareté plafonnée par le niveau de classe */
-    const cl = Object.keys(CLSOLO).filter(id => !b.sk.includes(id) && !seen.has(id) && xcxOf(CLSOLO[id].cls).n >= CLSOLO[id].lv);
+    const cl = []; /* 21/12 : les 18 anciennes cartes CLSOLO ne sont plus proposées (remplacées par les cartes d'archétype de la race ; celles déjà possédées restent) */
     for (const A of Object.values(ARCH)) if (A.race === rc) for (const [id, lc] of A.cards) if (SK[id] && !b.sk.includes(id) && !seen.has(id) && !cl.includes(id) && xcxOf(A.cls).n >= lc) cl.push(id); /* 21/12 : cartes d'archétype débloquées par la Traversée, proposées à l'écurie (cogneurs sans classe) */
     const own = cl.filter(id => SK[id] && SK[id].arch && Object.keys(ARCH).some(k => ARCH[k].cards.some(([x]) => b.sk.includes(x) && SK[id].arch === k))); /* archétype déjà entamé : ses cartes reviennent plus souvent */
     if (cl.length && rnd() < (own.length ? 0.55 : CLS_P) && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = own.length && rnd() < 0.7 ? pick(own) : pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
