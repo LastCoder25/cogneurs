@@ -230,7 +230,8 @@ function reincPanel(b){
       d.querySelectorAll('[data-rp]').forEach(x => x.addEventListener('click', () => { pet = x.dataset.rp; draw(); }));
       d.querySelector('#rcno').addEventListener('click', () => { d.remove(); res(null); });
       const go = d.querySelector('#rcgo'); setTimeout(() => { go.disabled = false; }, 700);
-      go.addEventListener('click', () => { if (go.disabled) return; d.remove(); res({ card, pet }); });
+      const nLk = (b.lt || []).filter(x => typeof lootLocked === 'function' && lootLocked(x)).length; let armed = false; // 21/12 : objets 🔒 perdus = 2ᵉ confirmation
+      go.addEventListener('click', () => { if (go.disabled) return; if (nLk && !armed) { armed = true; go.textContent = `⚠️ Confirmer : perdre ${nLk} objet${nLk > 1 ? 's' : ''} 🔒`; go.style.background = '#a8321f'; return; } d.remove(); res({ card, pet }); });
     };
     draw(); document.body.append(d);
   });
