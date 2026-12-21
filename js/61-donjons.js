@@ -47,7 +47,7 @@ function dunDraw(b, dk, L, taken){
   try {
     if (dk.ult) {
       const ul = b.sk.find(k => SK[k] && SK[k].ult), t = wr(sh(DUNT[L - 1])); // mêmes raretés que les autres donjons, mais un ultime propre à la classe du cogneur
-      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && ![...taken].some(t => SK[t] && dunFx(t) === dunFx(k)) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k)); // jamais un ultime déjà possédé : la montée de niveau a sa propre chance dans le coffre (dunChest)
+      const pool = ULTIDS.filter(k => (SK[k].race || 'humain') === rc && !taken.has(k) && ![...taken].some(t => SK[t] && dunFx(t) === dunFx(k)) && (!SK[k].needPet || b.sk.some(isPet)) && !b.sk.includes(k) && ultOk(b, k)); // jamais un ultime déjà possédé : la montée de niveau a sa propre chance dans le coffre (dunChest)
       if (!pool.length) return singleStat(b);
       let id = null; for (const u of [t, ...[...Array(t).keys()].reverse(), ...[1, 2, 3, 4].filter(x => x > t)]) { const C = pool.filter(k => rarOf(k) === u); if (C.length) { id = C[(rnd()*C.length) | 0]; break; } }
       const lv = 1;
@@ -64,7 +64,7 @@ const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
   DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !SK[id].bst && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
-  if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || f.sk.some(isPet))), 1);
+  if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || f.sk.some(isPet)) && ultOk(f, k)), 1);
   DUNOK = false;
   const m = (dk.ult ? DUNP.su : DUNP.sm)[L - 1]; // réglé pour qu'un cogneur au niveau requis réussisse environ une fois sur deux
   return m !== 1 ? scaleRival(f, m) : f;

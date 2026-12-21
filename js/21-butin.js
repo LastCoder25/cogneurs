@@ -500,7 +500,7 @@ function eff(b){ const P = statParts(b), m = 1 + archBonus(b); return { str:m > 
 // puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
 const SPLV = 1.0; /* les sorts suivent le niveau : jusqu'à +100 % de puissance entre les niveaux 45 et 90 (au-delà, les coups d'arme équipée les écrasaient) */
 const SPLK = { L0:45, L1:90, v:SPLV, h:1.3, cap:3.5 }; // h > 0 : les sorts suivent le coup d'arme (hitLv^h, plafond cap) au lieu de la rampe L0-L1 (avant v1.525 : un sort valait la moitié d'un coup d'arme au niv. 50) // rampe de SPLV (niveaux) ; v = SPLV (réglable)
-const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(f.sk && f.sk.includes('r_cond') ? 1 + upv(f, 'r_cond') : 1)*(f.sk && f.sk.includes('concentr') ? 1 + upv(f, 'concentr') : 1)*(SPLK.h ? Math.min(SPLK.cap || 99, Math.pow(hitLv(f.lvl || 1), SPLK.h)) : 1 + SPLK.v*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
+const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(f.__xc && typeof trvMs === 'function' ? trvMs(f) : 1)*(f.sk && f.sk.includes('r_cond') ? 1 + upv(f, 'r_cond') : 1)*(f.sk && f.sk.includes('concentr') ? 1 + upv(f, 'concentr') : 1)*(SPLK.h ? Math.min(SPLK.cap || 99, Math.pow(hitLv(f.lvl || 1), SPLK.h)) : 1 + SPLK.v*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
 const spw = a => spwOf(a.f, a.s); const spwM = (a, F) => F && F.ms ? Math.max(spw(a), spwOf(a.f, Object.assign({}, a.s, { mag:a.s.str }))) : spw(a); // sorts « martiaux » (ms) : puissance = max(Magie, Force)
 const spx = a => { const r = RACES[raceOf(a.f)]; return r && r.spx ? 1 + (r.spx - 1)*Math.max(0, Math.min(1, ((a.f.lvl || 1) - 30)/30)) : 1; }; /* sorts de race : bonus de puissance qui monte du niveau 30 au niveau 60 (les races de mêlée voyaient leurs sorts décrocher) */
 const maxHp = b => eff(b).hp;
@@ -730,7 +730,7 @@ function makeRival(lvl, race, prc){
     if (c.length) apply(b, { t:'sk', id:pick(c).id, rep:base }); }
   { const cap = lvl < 5 ? 0 : lvl < 15 ? 1 : lvl < 30 ? 2 : 3, ps = b.sk.filter(isPet); // comme pour le joueur : pas d'animal avant le donjon des animaux (niv. 5), puis une meute qui grandit lentement
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
-  if (lvl >= 10 && rnd() < 0.7*Math.min(1, (lvl - 10)/12) && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
+  if (lvl >= 10 && rnd() < 0.7*Math.min(1, (lvl - 10)/12) && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet)) && (typeof ultOk !== 'function' || ultOk(b, k))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; rivalDepth(b); rivalGear(b); if (RIVB.on) rivalBoost(b); rivalReinc(b, prc);
   { const ps = b.sk.filter(isPet); for (const id of ps.slice(3)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } } /* 19/12 : jamais plus de 3 familiers (un rival en avait jusqu'à 8 : approfondissement/renforts/réincarnations ajoutaient des familiers après le plafond) */
   return b;

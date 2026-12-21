@@ -511,8 +511,11 @@ const XCEXC = { n:2, p:0.9 };
 const CGRP = { tank:'m', melee:'m', dist:'d', heal:'g', mage:'g', pois:'g' };
 const CTAG = { bond:'m', rafale:'m', cri:'m', chaparde:'m', ombre:'m', coupbas:'m', feinte:'m', taillade:'m', estoc:'m', fendre:'m', bourreau:'m', fracas:'m', briseos:'m', percee:'m', repousse:'m', tirvise:'d', fleche:'d',
   feu:'g', givre:'g', eclair:'g', poison:'g', tornade:'g', temps:'g', meteore:'g', pyro:'g', arcane:'g',
+  u_titan:'m', u_tempete:'md', u_mur:'m', u_fureur:'m', u_sang:'m', u_jugement:'g', u_pluie:'g', u_zero:'g',
   acro:'md', rage:'m', contre:'m', bouclier:'m', epines:'m', hargne:'md', aiguise:'md', vampire:'md', sang:'m', brise:'m', maitre:'m', hercule:'md', felin:'md' };
 const cohOk = (c, id) => { const x = c && c.__xc; if (!x) return true; const g = CGRP[String(x).split(':')[0]], t = CTAG[(SK[id] && SK[id].alias) || id]; return !t || !g || t.includes(g); };
+/* 21/12 : ultimes cohérents — classe : CGRP ; cogneur d'écurie sans classe : selon ses points d'armes ou de sorts (specPts) */
+const ultOk = (b, id) => { try { const t = CTAG[(SK[id] && SK[id].alias) || id]; if (!t) return true; let g = b && b.__xc ? CGRP[String(b.__xc).split(':')[0]] : null; if (!g && b && b.sk) { const p = specPts(b); g = p.w > p.s*1.3 ? 'm' : p.s > p.w*1.3 ? 'g' : null; } return !g || t.includes(g); } catch (e) { return true; } };
 var ARCH_CP = 0.7, ARCH_OFF = true; // ARCH_OFF=false : ancien comportement (mesures) // chance qu'un emplacement d'offre soit une carte de l'archétype
 const expOffs = (c, sup) => { try { const L = (levelChoices(c, 3) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(c, x)));
   const [XC, XS] = xcCS(c); { const fit = x => xcFit(XC, x, raceOf(c), XS), nw = (XS && XS.on) || XCEXC.n, hv = XC ? L.filter(fit).length : nw; if (XC && L.length && hv < nw && Math.random() < ((XS && XS.oc) || XCEXC.p)) { const K = JSON.stringify, ex = (levelChoices(c, 6 + 3*(nw - 1)) || []).filter(x => x && !(typeof petFullFor === 'function' && petFullFor(c, x)) && fit(x) && !L.some(y => K(y) === K(x))); for (let j = 0, q = 0; j < L.length && q < ex.length && L.filter(fit).length < nw; j++) if (!fit(L[j])) L[j] = ex[q++]; } } // classe : une carte de la classe parmi les 3, 6 fois sur 10

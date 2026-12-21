@@ -37,8 +37,10 @@ const trvLives = rk => Math.max(1, TRV.lives + trvMods(rk).lives), trvSt0 = rk =
 const trvPrice = (rk, p) => Math.round(p*trvMods(rk).pr);
 /* durcit un adversaire selon le rang (PV, Force, Magie ; gardien en plus) — même calcul chez les deux joueurs */
 /* 21/12 : la maîtrise de classe/style fait la force du run : classe et style bas niveau = monstres plus coriaces (début difficile), maîtrise haute = niveau normal */
-const TRVM = { k:0.45 };
-function trvMast(f, c){ if (!f || !c || !c.__xc) return f; const xl = Math.max(1, Math.min(10, c.__xl || 1)), xs = Math.max(1, Math.min(5, c.__xsn || 1)), m = ((xl - 1)/9 + (xs - 1)/4)/2, k = 1 + TRVM.k*(1 - m); if (k <= 1) return f;
+const TRVM = { k:0.45, s:0.3 };
+/* sorts du double : −30 % à maîtrise basse (classe 1, style 1), pleins à maîtrise haute */
+function trvMs(f){ const xl = Math.max(1, Math.min(10, f.__xl || 1)), xs = Math.max(1, Math.min(5, f.__xsn || 1)), m = ((xl - 1)/9 + (xs - 1)/4)/2; return 1 - TRVM.s*(1 - m); }
+function trvMast(f, c){ const cs = (Array.isArray(c) ? c : [c]).filter(x => x && x.__xc); if (!f || !cs.length) return f; const m = cs.reduce((a, x) => a + (((Math.max(1, Math.min(10, x.__xl || 1)) - 1)/9 + (Math.max(1, Math.min(5, x.__xsn || 1)) - 1)/4)/2), 0)/cs.length, k = 1 + TRVM.k*(1 - m); if (k <= 1) return f;
   for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
 function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + M.bf : 1); if (k === 1 || !f) return f;
   for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
