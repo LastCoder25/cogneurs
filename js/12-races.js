@@ -571,7 +571,7 @@ const ELS = [
   { id:'sp_putref',  n:'Putréfaction',       ev:'bomb',  fx:'tox',  c:4,  k:0.9, tx:1, tm:1.5, det:'tox', detm:2.5, dn:'Putréfaction', rar:3, w:3, col:'#6f9a2a', ico:'☣️', d:'Fait éclater le poison en cours : ses dégâts restants tombent d’un coup (×2,5), puis réempoisonne.' },
 ];
 const ELSB = { sp_arc:3.4, sp_dard:3, sp_chaine:3.4, sp_orage:3, sp_linceul:3.4, sp_toxine:2.6, sp_putref:8, sp_eclatpol:4.5, sp_rideau:3.2 }; for (const r of ELS) { const m = ELSB[r.id] || 2.2; r.c = Math.round(r.c*m); r.k = +(r.k*m).toFixed(2); } // mesuré (bench/posture.js, niv. 30) : à ×1 les sorts d'élément perdaient 0 à 6 pts ; ×2,2 → +6 à +15 (Pointe), +12 (Lance) en rareté haute
-for (const r of ELS) { if (r.once) ONCE.push(r.id); SK[r.id] = { n:r.n, k:'Sort', w:r.w, rar:r.rar, c:r.col, d:r.d }; FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); IDS.push(r.id); }
+for (const r of ELS) { if (r.once) ONCE.push(r.id); SK[r.id] = { n:r.n, k:'Sort', w:r.w, rar:r.rar, c:r.col, d:r.d, zt:r.zt }; FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); IDS.push(r.id); }
 for (let m = 0; m < 2; m++) for (let t = 0; t < 5; t++) TIERWS[m][t] = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (m || !MSK.has(k))).reduce((a, k) => a + SK[k].w, 0); // le catalogue des tirages inclut les sorts d'élément
 for (const k in ARCH) for (const [id] of ARCH[k].cards) if (SK[id]) SK[id].arch = k; /* (les sorts d'élément existent seulement ici) */
 RACES.elem.ok = [...(RACES.elem.ok || []), ...ELS.map(r => r.id)]; // l'Esprit manie tous les éléments
