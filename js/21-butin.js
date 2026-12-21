@@ -495,7 +495,8 @@ function statParts(b){
   for (const g of gearSets(b)) { const o = GSETS[g.k].b[g.tier - 1]; for (const k in o) if (P[k]) add(k, 'g:set', Math.max(1, Math.round(o[k]*(1 + gMulS(b))))); }
   return P;
 }
-function eff(b){ const P = statParts(b); return { str:P.str.total, agi:P.agi.total, spd:P.spd.total, hp:P.hp.total, mag:P.mag.total }; }
+function archBonus(b){ if (!b || b.__xc || !b.sk || typeof ARCH === 'undefined') return 0; let best = 0; for (const k in ARCH) { let n = 0; for (const [id] of ARCH[k].cards) if (b.sk.includes(id)) n++; if (n > best) best = n; } return best >= 5 ? 0.12 : best >= 3 ? 0.06 : 0; } /* 21/12 : bonus de synergie d'archétype pour les cogneurs sans classe (3 cartes du même archétype +6 %, 5 cartes +12 % PV/Force/Magie) */
+function eff(b){ const P = statParts(b), m = 1 + archBonus(b); return { str:m > 1 ? Math.round(P.str.total*m) : P.str.total, agi:P.agi.total, spd:P.spd.total, hp:m > 1 ? Math.round(P.hp.total*m) : P.hp.total, mag:m > 1 ? Math.round(P.mag.total*m) : P.mag.total }; }
 // puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
 const SPLV = 1.0; /* les sorts suivent le niveau : jusqu'à +100 % de puissance entre les niveaux 45 et 90 (au-delà, les coups d'arme équipée les écrasaient) */
 const SPLK = { L0:45, L1:90, v:SPLV, h:1.3, cap:3.5 }; // h > 0 : les sorts suivent le coup d'arme (hitLv^h, plafond cap) au lieu de la rampe L0-L1 (avant v1.525 : un sort valait la moitié d'un coup d'arme au niv. 50) // rampe de SPLV (niveaux) ; v = SPLV (réglable)
@@ -602,7 +603,8 @@ function levelChoices0(b, n = 2, dep = 0){
   if (st.roster.includes(b)) { /* 20/12 : cartes de CLASSE débloquées par le niveau de classe du compte (CLSOLO, js/12) : au plus une par offre, à la place d'une carte banale, rareté plafonnée par le niveau de classe */
     const cl = Object.keys(CLSOLO).filter(id => !b.sk.includes(id) && !seen.has(id) && xcxOf(CLSOLO[id].cls).n >= CLSOLO[id].lv);
     for (const A of Object.values(ARCH)) if (A.race === rc) for (const [id, lc] of A.cards) if (SK[id] && !b.sk.includes(id) && !seen.has(id) && !cl.includes(id) && xcxOf(A.cls).n >= lc) cl.push(id); /* 21/12 : cartes d'archétype débloquées par la Traversée, proposées à l'écurie (cogneurs sans classe) */
-    if (cl.length && rnd() < CLS_P && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
+    const own = cl.filter(id => SK[id] && SK[id].arch && Object.keys(ARCH).some(k => ARCH[k].cards.some(([x]) => b.sk.includes(x) && SK[id].arch === k))); /* archétype déjà entamé : ses cartes reviennent plus souvent */
+    if (cl.length && rnd() < (own.length ? 0.55 : CLS_P) && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = own.length && rnd() < 0.7 ? pick(own) : pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
   if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(SK[o.id].race ? Math.max(mn, rarOf(o.id)) : mn);
