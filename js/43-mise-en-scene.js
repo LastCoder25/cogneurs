@@ -143,7 +143,7 @@ async function petDie(p){
 function setHp(e){
   if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
-    s.hp = e.hp[i]; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
+    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;

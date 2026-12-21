@@ -456,7 +456,9 @@ function simulateMelee(TA, TB){
     /* 17/12 : les familiers AGISSENT en mêlée : après l'action de son maître, chaque familier mord (cible vivante la plus blessée ou la cible du maître) ; en plus de l'aura (poison, garde, soutien) déjà portée par le maître */
     if (MPET.on && a.hp > 0 && a.mp.length && (a.nt % MPET.every === 0)) for (const mp of a.mp) { const dd = d.hp > 0 ? d : target(a); if (!dd || a.hp <= 0) break; let h;
       if (rnd() < clamp(0.08 + (dd.s.agi - a.s.agi*0.5)*0.015, 0.03, 0.4)) h = { r:'dodge' }; else h = { r:'hit', dmg:hurt(dd, mp.d*(0.85 + rnd()*0.3)), crit:false };
-      push({ k:'pet', pid:mp.uid, a:a.i, d:dd.i, p:mp.j, h }); if (over()) break; }
+      push({ k:'pet', pid:mp.uid, a:a.i, d:dd.i, p:mp.j, h });
+      if (h.r === 'hit' && h.dmg > 0 && a.hp > 0) { const tv = thornV(dd, has, U); if (tv > 0) { hurt(a, h.dmg*tv); dd.thr = (dd.thr || 0) + h.dmg*tv; } } /* 22/12 : épines sur la morsure du familier (en mêlée le familier n'a pas de PV : le maître encaisse) */
+      if (over()) break; }
     a.t += cost*(a.tempo - 1);
   }
   if (MANU && MANU.need) return ev;

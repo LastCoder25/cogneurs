@@ -92,7 +92,7 @@ function simulate(A, B){
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   /* 18/12 robot : Plaques (une plaque amortit 60 % d'un coup), Analyse (critiques qui montent sur la même cible) */
   const platesF = (d, o) => { if (o.ult) return 1; if (d.pl === undefined) d.pl = has(d,'r_blind') ? Math.max(1, Math.round(U(d,'r_blind'))) : 0; if (d.pl > 0) { d.pl--; d.plN = 0; announce(d,'Plaque'); return RBK.pf; } return 1; };
-  const stamp = e => { e.hp = snap(); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); { const cd = F.map(x => x.scd ? Object.keys(x.scd).filter(k => x.scd[k] > 0).map(k => [k, x.scd[k]]) : []); if (cd[0].length || cd[1].length) e.cd = cd; } ev.push(e); }; // cd : sorts en recharge [id, tours avant de pouvoir le relancer] (affichés dans le HUD)
+  const stamp = e => { e.hp = snap(); { const th = F.map(x => Math.round(thornV(x, has, U)*100)); if (th[0] > 0 || th[1] > 0) e.thp = th; } if (F[0].arm > 0 || F[1].arm > 0 || F[0].armS || F[1].armS) e.arm = F.map(x => Math.round(x.arm || 0)); e.php = psnap(); e.uc = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxs = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); { const cd = F.map(x => x.scd ? Object.keys(x.scd).filter(k => x.scd[k] > 0).map(k => [k, x.scd[k]]) : []); if (cd[0].length || cd[1].length) e.cd = cd; } ev.push(e); }; // cd : sorts en recharge [id, tours avant de pouvoir le relancer] (affichés dans le HUD)
   const addCh = (x, v) => { if (x.ul && !x.ucl && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
   for (const x of F) {
     if (both(x,'grizzly','colosse')) announce(x,'Force de la nature');
@@ -254,6 +254,8 @@ function simulate(A, B){
       if (PETROLE[p.id] === 'A' && p.bleed && h.r === 'hit' && d.hp > 0) d.tox = Math.max(d.tox, Math.min(5, 4 + p.bleed));
       if (p.id === 'chat' && p.lv >= 2 && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*(p.lv === 3 ? 0.05 : 0.03))); if (v > 0) { ow.hp += v; h.pheal = v; } }
       push({ k:'pet', pid:p.uid || p.id, a:p.side, p:F[p.side].pets.indexOf(p), h });
+      /* 22/12 : les épines renvoient aussi les morsures des familiers (sur le familier qui frappe) */
+      if (h.r === 'hit' && h.dmg > 0 && p.hp > 0) { const tv = thornV(d, has, U); if (tv > 0) { const tdm = Math.max(1, Math.round(h.dmg*tv)); p.hp = Math.max(0, p.hp - tdm); d.thr = (d.thr || 0) + h.dmg*tv; push({ k:'petdot', a:p.side, p:F[p.side].pets.indexOf(p), t:'tox', bl:1, dmg:tdm, left:0 }); } }
       if (!F[0].hp || !F[1].hp) break;
       continue;
     }

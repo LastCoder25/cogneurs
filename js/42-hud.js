@@ -106,6 +106,7 @@ function hud(){
     g.fillStyle = cr > 0.5 ? '#5fd068' : cr > 0.25 ? '#f2b33d' : '#ff5a3c'; g.fillRect(x + 2, by + 2, (bw - 4)*r, bh - 4);
     if (F) hpLoss(F, s, rc, x + 2, by + 2, bw - 4, bh - 4);
     if (GF) hpGain(GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
+    if (s.arm > 0) { const ar = Math.min(1, s.arm/s.max), ah = Math.max(4, (bh - 4)*0.5); g.fillStyle = '#19a7ff'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, ah); g.fillStyle = '#0a4f8a'; g.fillRect(x + 2, by + 2 + ah - 1.5, (bw - 4)*ar, 1.5); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, 1.5); }
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 2, by + 2, bw - 4, 3);
     g.restore();
     if (F || GF) hpOver(F || GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
@@ -126,6 +127,8 @@ function hud(){
     g.font = `800 ${Math.round(13*G2.z)}px Nunito, sans-serif`; g.fillStyle = '#fff1d6';
     const tags = [];
     if (own) tags.push(`${s.f.xp}/${xpNeed(s.f.lvl)} XP`);
+    if (s.arm > 0) tags.push(`🛡️ ${Math.round(s.arm)}`);
+    if (s.thp > 0) tags.push(`🌵 ${s.thp} %`);
     if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`${s.bld ? 'saigne' : 'empoisonné'}\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet'); if (s.cd) tags.push('⏳ ' + s.cd.map(([k, n]) => `${ICO[k] || (SK[k] && SK[k].i) || '✨'}${n}`).join(' ')); // sorts en recharge : prêts dans n tours
     g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(tags.join('  ·  '), tx, G2.tagY); g.fillText(tags.join('  ·  '), tx, G2.tagY);
   });

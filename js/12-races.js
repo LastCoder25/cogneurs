@@ -1378,3 +1378,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fr = (v, d = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits:d });
 function chance(id){ return `1 chance sur ${fr(Math.max(2, Math.round(1/pChance(id))))}`; }
 
+
+/* 22/12 : tout sort qui fait perdre un tour a une recharge de 3 tours (HDCD) : on le dit */
+for (const id in FUSD) if (FUSD[id].hd && SK[id] && SK[id].d && !/Recharge/.test(SK[id].d)) SK[id].d += ' Recharge : 3 tours.';
