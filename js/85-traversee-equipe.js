@@ -1,7 +1,7 @@
 /* 21/12 : TRAVERSÉE EN ÉQUIPE (3 ou 5 de tes cogneurs, hors ligne) — étape 1 de la fusion Expédition + Traversée (décision du responsable).
    Carte à chemins (trvMap, mêmes cases que la Traversée), monstres (twFoes0 de la Traversée à deux), combats de mêlée (simulateMelee), cartes de classe choisies par CHAQUE cogneur après chaque victoire.
    État séparé : st.trvT (jamais st.trv / st.tw). Éteint tant que TRVT.on est faux ; récompenses (éclats, XP de classe) = étape 2. */
-const TRVT = { on:false, m:{ 3:1.9, 5:4.5 }, days:3, st0:3, hl:0.35, rv:0.15, lose:0.3 };
+const TRVT = { on:true, m:{ 3:1.9, 5:4.5 }, days:3, st0:3, hl:0.35, rv:0.15, lose:0.3 };
 const ttMax = (T, i) => Math.max(1, maxHp(T.cs[i]));
 const ttView = T => ({ d:T.d, r:T.r, col:T.col, path:T.path, map:T.map, c:{ name:T.nm[0] }, pin:'👥' });
 const ttR = T => ({ sd:T.sd, d:T.d, L:T.L, rk:T.rk });

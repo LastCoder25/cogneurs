@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
  await pg.addInitScript(() => { window.__MAN = !!0; }); if (process.env.MAN) await pg.evaluate(() => { window.__MAN = true; });
- await pg.evaluate(N => { TRVT.on = true; TRVT.days = 1; if (window.__MAN) st.man = true; Math.random = seeded(hash('tt')); for (let i = 0; i < N; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn','Mira','Odo'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); }, N);
+ await pg.evaluate(N => { TRVT.days = 1; if (window.__MAN) st.man = true; Math.random = seeded(hash('tt')); for (let i = 0; i < N; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn','Mira','Odo'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); }, N);
  await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(500);
  await pg.evaluate(() => { baseSpeed = 8; }); await pg.screenshot({ path:out + `/tt_panel_${W}.png` }); await pg.click(`[data-ttm="${N}"]`); await pg.waitForSelector('#xcgo'); await pg.waitForTimeout(250); await pg.screenshot({ path:out + `/tt_cls_${W}.png` }); await pg.click('#xcgo');
  let mt = 0, picks = 0, nodes = 0, shot = 0, fshot = 0, end = '';

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.829', b:'21/12 08:05' };
+const APP_VER = { v:'v1.830', b:'21/12 08:23' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1232,7 +1232,7 @@ function rulesHtml(){
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (expéditions, Traversée à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et son style d’armes, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
-      <li>⚔️ <b>En équipe</b> : 3 ou 5 de tes cogneurs, chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
+      <li>🗺️ <b>Traversée en équipe</b> (3 ou 5 cogneurs, sur la carte : ⚔️ combats, 💀 élites, 🎁 coffres, 🔥 bivouacs, 👑 gardien ; 1 vie, 3 jours) : 1 carte par cogneur après chaque combat gagné, reliques partagées. Chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Style</b> : chaque classe propose 2 ou 3 styles = tes armes de départ et tes stats (Tank : Rempart épée + bouclier, Garde lourde espadon, Esquive deux dagues…). Puis les mêmes récompenses pour tous ; la carte clé de la classe est proposée dans la 1ʳᵉ.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
