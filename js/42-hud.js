@@ -339,8 +339,8 @@ function frame(ts){
 
 /* 16/12 : K.O. — étoiles qui tournent autour de la tête du vaincu (s.daze = opacité ; la tête suit la chute : pivot aux pieds, rotation −down) */
 /* Épines : petites pointes qui sortent du corps dans tous les sens, plus nombreuses et plus longues avec les épines cumulées (s.thp, en %) */
-function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 168*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
-  g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.85)'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
+function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 178*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
+  g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.96)'; g.strokeStyle = col; g.lineWidth = 3.5; g.shadowColor = col; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
   g.font = '19px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ic, x, y + 1); g.restore(); }
 function drawThorns(s, now){
   const g = ctx, k = s.k || 1, d = s.dir || 1, cx = s.x, cy = s.y - (s.jump || 0) - 68*k, rx = 40*k, ry = 66*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(10 + 14*lv), R = (typeof reduce !== 'undefined' && reduce);

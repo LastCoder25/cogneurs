@@ -2648,3 +2648,4 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 @media(max-width:899px) and (max-height:760px){body.fighting .stage .view{height:clamp(230px,36svh,380px)}body.fighting .cfeed{min-height:clamp(64px,14svh,250px);max-height:clamp(64px,15svh,260px)}}
 .xpl .xpg{color:var(--ok);font-weight:800}.xpb i{transition:width .8s ease-out}
 #wveil{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(20,12,8,.62);backdrop-filter:blur(2px)}#wveil[hidden]{display:none}.wvb{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 26px;border-radius:16px;background:#2a1a10;border:2px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.5)}.wvb b{font:800 16px Nunito,sans-serif;color:var(--ink)}.wvb .ldsp{width:42px;height:42px;border-width:5px}
+.xpb{margin-bottom:2px}.ovc .xpl{margin-bottom:2px}.ovc .msg{color:#e6d6b8}#wveil{background:rgba(14,8,5,.82)}
