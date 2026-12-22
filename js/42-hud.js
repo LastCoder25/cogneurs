@@ -25,8 +25,8 @@ function hpTrack(s){
   if (s.hp === s._lh) return;
   const to = Math.max(0, s.hp), from = s.hfx && s.hfx.loss ? s.shown : (s.hfx ? s.shown : s.shown), prev = s._lh; s._lh = s.hp;
   if (Math.abs(s.shown - to) < 0.01 || (prev <= to && s.shown >= to)) { s.hfx = null; return; }
-  if (to < from) s.hfx = { loss:true, from, to, t0:performance.now(), t:0, burst:false };
-  else s.hfx = { loss:false, from:s.shown, to, t0:performance.now(), t:0, burst:false };
+  if (to < from) s.hfx = { loss:true, from, to, t0:wt, t:0, burst:false };
+  else s.hfx = { loss:false, from:s.shown, to, t0:wt, t:0, burst:false };
 }
 function hpBolt(x1, y, x2, h, col, amp, n){ // éclair horizontal ou vertical en zigzag (x1 → x2)
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
@@ -35,7 +35,7 @@ function hpBolt(x1, y, x2, h, col, amp, n){ // éclair horizontal ou vertical en
   g.restore();
 }
 function hpLoss(F, s, rc, bx, by, bw, bh){
-  const t = performance.now() - F.t0; F.t = t; const x0 = bx + bw*F.to/s.max, x1 = bx + bw*F.from/s.max, w = x1 - x0;
+  const t = wt - F.t0; F.t = t; const x0 = bx + bw*F.to/s.max, x1 = bx + bw*F.from/s.max, w = x1 - x0;
   const T = { robot:[300, 220], humain:[0, 240], squelette:[0, 320], orc:[0, 280], golem:[0, 320], elem:[0, 260] }[rc] || [0, 240], tb = T[0] + T[1];
   const body = F.from/s.max > 0.5 ? '#5fd068' : F.from/s.max > 0.25 ? '#f2b33d' : '#ff5a3c', ph = 0.5 + 0.5*Math.sin(t*0.03);
   if (!F.burst) {
@@ -65,7 +65,7 @@ function hpLoss(F, s, rc, bx, by, bw, bh){
   if (t > tb + 220) s.hfx = null;
 }
 function hpGain(F, s, rc, bx, by, bw, bh){
-  const t = performance.now() - F.t0; F.t = t;
+  const t = wt - F.t0; F.t = t;
   const x0 = bx + bw*F.from/s.max, x1 = bx + bw*Math.min(s.max, F.to)/s.max, w = Math.max(1, x1 - x0), u = Math.min(1, t/450);
   g.fillStyle = `rgba(255,255,255,${0.55*(1 - u)})`; g.fillRect(x0, by, w, bh);
   if (!F.burst) { F.burst = true; const C = { robot:'#7dff8a', humain:'#7dff8a', squelette:'#c8f5e0', orc:'#b7e36a', golem:'#9ad06a', elem:'#ffd9ff' }[rc] || '#7dff8a';
