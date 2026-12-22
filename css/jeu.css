@@ -2671,3 +2671,36 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 @media (max-width:420px){.dkn{flex-basis:92px;font-size:12.5px}}
 .dkr>summary{flex-wrap:nowrap}.dks{flex:1;min-width:0}.dkr>summary::after{flex:0 0 auto;font-size:16px}
 .dki i{width:34px;height:32px;font-size:19px}
+
+/* 22/12 : cartes actives (plafond + inventaire) */
+.actp{margin:0 0 10px;border:1.5px solid #6b5230;border-radius:12px;background:rgba(0,0,0,.22);padding:0 8px 8px}
+.actp>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-weight:800}
+.actp>summary::-webkit-details-marker{display:none}
+.actp>summary b{margin-left:auto;background:#3a2c1c;border:1px solid #6b5230;border-radius:10px;padding:2px 9px}.actp>summary b.full{color:#ffd84a;border-color:#ffd84a}
+.actp>summary em{font-style:normal;font-size:13px;opacity:.85}
+.accl{display:flex;flex-wrap:wrap;gap:6px}
+.acc{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:5px;min-height:44px;max-width:100%;padding:3px 9px;border-radius:10px;border:1.5px solid var(--rc,#6b5230);background:#2a1f14;color:inherit;font:inherit;text-align:left}
+.acc i{font-style:normal;font-size:19px;grid-row:span 2}.acc b{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}.acc small{font-size:11px;opacity:.75}
+.acc:not(.on){opacity:.72;border-style:dashed}.acc.sel{outline:2px solid #ffd84a}
+.actn{margin:8px 0 0}
+.accl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.acc{display:flex;align-items:center;gap:5px;padding:3px 7px;min-height:44px;min-width:0}
+.acc i{font-size:18px;flex:none}.acc b{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+.acc small{flex:none;font-size:11px}
+.actp>summary span{white-space:nowrap}
+@media (min-width:560px){.accl{grid-template-columns:repeat(3,1fr)}}
+.acc{display:grid;grid-template-columns:auto 1fr;column-gap:6px;row-gap:0;align-items:center}
+.acc i{grid-row:span 2}
+.acc b{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.acc small{grid-column:2}
+.osl{font-weight:800}.osl.inv{color:#ffcf7a;border-color:#a8782a}.osl.eq{color:#9be39b;border-color:#3f8a4a}
+.rmb{display:block;width:100%;min-height:44px;margin:8px 0 0;border-radius:10px;border:1.5px solid #8a3a3a;background:#2a1414;color:#ffb0a0;font:inherit;font-weight:700;padding:6px 10px}.rmb small{opacity:.7;font-weight:400}.rmb.go{background:#7a2a2a;color:#fff}
+/* revue UX cartes actives */
+.actp>summary{gap:6px}.actp>summary em{white-space:nowrap;flex:none}.actp>summary b{flex:none}
+#skclose{flex:none;white-space:nowrap}.hpg h2{min-width:0;font-size:clamp(16px,5vw,20px)}
+.actn{font-size:12px;opacity:.7;line-height:1.3}
+.acc{align-content:center;row-gap:1px;position:relative}.acc i{grid-row:1/3}
+.acc.on{background:#22301f}.acc.on::after{content:'✓';position:absolute;top:1px;right:5px;font-size:10px;color:#9be39b}
+.acc:not(.on)::after{content:'＋';position:absolute;top:0;right:5px;font-size:12px;color:#ffcf7a}
+.acc.sel{outline:2px solid #fff}
+.acc b{padding-right:10px}

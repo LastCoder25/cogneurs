@@ -636,6 +636,7 @@ function levelChoices0(b, n = 2, dep = 0){
 }
 function apply(b, o){
   if (b.mag == null) b.mag = b.str;
+  try { if (o.t === 'sk' && o.id && !isWpn(o.id)) { if (o.rep && Array.isArray(b.sa) && b.sa.includes(o.rep)) b.sa = b.sa.map(s => s === o.rep ? o.id : s); else if (!o.rep) actGain(b, o.id); } } catch (_) {} /* 22/12 : plafond de cartes actives */
   if (o.t === 'gear') { lootPlace(b, { t:'g', it:o.it }, true); return; } // jamais détruit : coffre, ou file d'attente si plein
   if (o.store && isWpn(o.id)) { b.ar = (b.ar || []).filter(x => x.id !== o.id); const e = { id:o.id }; if (o.q) e.wq = o.q; if (o.r != null) e.wr = o.r; b.ar.push(e); if (b.ar.length > 12) b.ar.shift(); return; } // arme rangée directement au râtelier
   if (o.rep && isWpn(o.rep) && !(SK[o.id] && SK[o.id].evo === o.rep)) wStash(b, o.rep); // l'arme remplacée part au râtelier

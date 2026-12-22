@@ -1,0 +1,11 @@
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const br = await chromium.launch(); const er = []; const pg = await br.newPage({ viewport:{ width:326, height:800 }, deviceScaleFactor:2 }); pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(1200); await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
+ const o = await pg.evaluate(async () => { ovEl.hidden = true; const b = __B.player(30, 'hasard'); st.roster.push(b); const r = {};
+  const sp = Object.keys(SK).filter(i => SPELL1.includes(i) && !SK[i].inn && /^sp_h_|^f_|^feu|^givre|^eclair|^poison/.test(i)).slice(0, 16); b.sk = b.sk.filter(i => !isAct(i)); for (const i of sp.slice(0, 9)) b.sk.push(i);
+  delete b.sa; r.own0 = actOwned(b).length; r.dbg = [b.sa, actCap(b), b.sk.length]; r.eq0 = actEquipped(b).length; apply(b, { t:'sk', id:sp[9] }); apply(b, { t:'sk', id:sp[10] }); r.own = actOwned(b).length; r.eq = actEquipped(b).length; r.sa = Array.isArray(b.sa) ? b.sa.length : null; r.inv = actOwned(b).filter(x => !actEquipped(b).includes(x)).length;
+  const foe = makeRival(30, 'humain'); const ev = simulate(b, foe); const used = new Set(ev.filter(e => e.a === 0 && e.sp).map(e => e.sp)); r.cast = [...used].length;
+  skillsAll(b); await new Promise(q => setTimeout(q, 300)); r.panel = !!document.querySelector('.actp'); r.chips = document.querySelectorAll('.acc').length; r.floor = actFloor(b);
+  const bt = document.querySelector('.acc:not(.on)'); if (bt) bt.click(); await new Promise(q => setTimeout(q, 200)); r.sel = ACTSEL; const e1 = document.querySelector('.acc.on'); if (e1) e1.click(); await new Promise(q => setTimeout(q, 200)); r.eqAfter = actEquipped(b).length; r.invAfter = actOwned(b).length - r.eqAfter; return r; });
+ await pg.screenshot({ path:'/tmp/act_326.png' }); console.log(JSON.stringify(o), er); await br.close(); })();
