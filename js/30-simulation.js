@@ -144,7 +144,14 @@ function simulate(A, B){
   const pdot = (d, kind) => { for (const p of d.pets) if (p.hp > 0) { if (kind === 'burn' && d.burn > 0) { p.bn = 3; p.bnD = Math.max(1, d.burnD); } else if (kind === 'tox' && d.tox > 0) { p.tx = Math.max(2, d.tox); p.txD = Math.max(1, d.toxD); p.bl = !d.pois; } } }; // zone : le feu / le poison / le saignement se propagent aux familiers adverses, et courent à LEUR tour (voir la boucle des animaux)
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
+  /* 22/12 : passifs CONDITIONNELS actifs / inactifs à cet instant (colonne de passifs : gris = inactif, coloré = actif) */
+  const pasState = (a, d) => { const on = [], off = [], put = (id, v) => { if (has(a, id)) (v ? on : off).push(id); };
+    put('rage', a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)); put('r_cible', d.hp < d.max*0.5); put('r_gyro', a.hp > a.max*0.8); put('g_revanche', a.hp/a.max < d.hp/d.max); put('s_rancune', a.hp < a.max*0.95);
+    put('r_surt', !!(d.stun || d.frozen || d.net > 0)); put('r_surcad', (a.ht || 0) > 0); put('r_analyse', ((a.an && a.an[d.i]) || 0) > 0); put('e_flux', (a.fl || 0) > 0); put('o_frenesie', (a.oc || 0) > 0); put('g_strate', (a.gs || 0) > 0); put('s_ossuaire', ((a.pets || []).filter(p => p.hp === undefined || p.hp > 0)).length > 0);
+    try { for (const id in RPX) { const X = RPX[id]; if (X.k === 'a') { if (has(a, id)) (X.f(a, d, U(a, id)) !== 1 ? on : off).push(id); } else if (has(a, id)) { /* passif défensif : actif si le facteur sur les coups reçus change */ (X.f(a, d, U(a, id)) !== 1 ? on : off).push(id); } } } catch (er) {}
+    return [on, off]; };
   const push = e => {
+    if (F.length === 2 && !e.pi) { try { e.pi = [pasState(F[0], F[1]), pasState(F[1], F[0])]; } catch (er) {} }
     if (ULX && e.k !== 'ult') e.ux = ULX;
     if (e.q == null && !e.ux && (QSPK[e.k] || (e.k === 'wt' && e.tn)) && F[e.a]) { const q = sqOf(F[e.a].f, QSPK[e.k] || e.tn); if (q > 0) e.q = q; } /* 18/12 : rareté du sort, l'animation s'intensifie avec */
     if (e.a != null && F[e.a] && F[e.a].why && (QSPK[e.k] || e.fn)) { e.why = F[e.a].why; F[e.a].why = null; }

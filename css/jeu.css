@@ -2727,3 +2727,7 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .mdrow .mdtog{margin:0;min-height:44px;border-color:var(--line,#6b4a2a);background:rgba(60,38,20,.6);color:var(--txt,#f3e3c8)}
 .mdrow .mdtog.on{border-color:#e8b04a;background:rgba(80,55,15,.7)}
 .mdrow .mdtog::after{content:'⇄';margin-left:auto;font-size:18px;color:#e8b04a}
+/* 22/12 : passifs en colonne — inactif = gris, actif = couleur + liseré lumineux */
+.pcb{transition:filter .25s,opacity .25s,box-shadow .25s}
+.pcb.pas-off{filter:grayscale(1) brightness(.75);opacity:.5}
+.pcb.pas-on{opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 10px var(--rc)}

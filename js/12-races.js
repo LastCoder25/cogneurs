@@ -1615,27 +1615,28 @@ const PANTS = ['#4a3426','#33415c','#3f3a2e','#5b2b2b','#2f4a3a'];
 const SYL1 = ['Gro','Bal','Tor','Mak','Zul','Bru','Kra','Dor','Fen','Rok','Vil','Bar','Gna','Mor','Tag','Pil'];
 const SYL2 = ['nak','tor','gus','mir','dek','bo','zar','lin','ok','rus','ouf','ac','ard','eux','ine'];
 // Noms au hasard, accordés au personnage
-const NM_A = ['Gro','Bal','Tor','Mak','Zul','Bru','Kra','Dor','Fen','Rok','Vil','Bar','Gna','Mor','Tag','Pil','Bou','Gar','Ska','Tro','Gru','Zor','Ram','Ost','Kor','Dra','Fla','Bri','Tam','Vor','Ruk','Bok'];
-const NM_M = ['nak','tor','gus','dek','bo','zar','ok','rus','ouf','ard','ax','on','ul','rik','bert','mir','dan','ouk','ec','os'];
-const NM_F = ['ina','ette','ia','ella','a','ise','ine','anna','ita','ola','ilde','ka','lyne','ie','ane','ora','essa','ya'];
-const NM_T = { m:['le Terrible','la Masse','Poing-de-Fer','le Rugueux','Brise-Os','le Massif','Tête-Dure','le Cogneur','Gros-Bras','le Sanglier'],
-  f:['la Terrible','la Furie','Poing-de-Fer','la Tigresse','Brise-Os','la Teigne','Tête-Dure','la Cogneuse','la Louve','la Tornade'] };
+const NM_A = ['Gro','Bal','Tor','Mak','Zul','Bru','Kra','Dor','Fen','Rok','Vil','Bar','Gna','Mor','Tag','Pil','Bou','Gar','Ska','Tro','Gru','Zor','Ram','Ost','Kor','Dra','Fla','Bri','Tam','Vor','Ruk','Bok','Ale','Ber','Cla','Dam','Eri','Fab','Gil','Hec','Ivo','Jul','Léo','Mar','Nic','Oli','Pas','Rém','Sam','Tib','Val','Yan','Amé','Béa','Cél','Dia','Éli','Flo','Gis','Hél','Iris','Jos','Lou','Mél','Nad','Oph','Rap','Sév','Thé'];
+const NM_M = ['nak','tor','gus','dek','bo','zar','ok','rus','ouf','ard','ax','on','ul','rik','bert','mir','dan','ouk','ec','os','ien','ric','mond','ald','ime','ois','ard','eau','ain','as','iel','ard','ot','in'];
+const NM_F = ['ina','ette','ia','ella','a','ise','ine','anna','ita','ola','ilde','ka','lyne','ie','ane','ora','essa','ya','ienne','ée','oline','elle','ana','ène','ila','is','ona','ée'];
+const NM_T = { m:['le Terrible','la Masse','Poing-de-Fer','le Rugueux','Brise-Os','le Massif','Tête-Dure','le Cogneur','Gros-Bras','le Sanglier','le Roux','Main-de-Fer','le Hargneux','Cœur-d’Acier','le Balafré'],
+  f:['la Terrible','la Furie','Poing-de-Fer','la Tigresse','Brise-Os','la Teigne','Tête-Dure','la Cogneuse','la Louve','la Tornade','la Rousse','Main-de-Fer','la Hargneuse','Cœur-d’Acier'] };
 // Liste noire minimale (générateur et codes d'amis)
 const BAD = ['rambo','paki','nazi','pute','con ','bite','merd','fuck','shit','nigg','fag','pd ','encul','salop','batar','cul '];
 const badName = n => { const x = (n || '').toLowerCase() + ' '; return BAD.some(w => x.includes(w)); };
 // noms propres à chaque race (robots : désignations techniques ; squelettes : os et tombes ; orcs : sons rauques ; golems : roches ; esprits : souffles)
 const RACENM = {
-  robot:{ a:['Ax','Byte','Cyber','Dyna','Ferro','Giga','Hexa','Ion','Kilo','Lumi','Méca','Nano','Octo','Proto','Quanta','Servo','Techno','Volt','Zéta','Chrono','Turbo','Opti'], b:['tron','bot','ix','oïd','on','or','ex','is','us','max','core','nox'], num:true },
-  squelette:{ a:['Os','Skel','Crâne','Tibi','Fémur','Mort','Spec','Nécro','Grim','Cryp','Tomb','Rat','Osse','Pâle'], b:['mor','ton','ax','us','ior','ule','ald','imus','ard','eus','tos'], t:['le Livide','Sans-Chair','l’Ossu','Tombe-Nuit','le Décharné','le Cliquetant'] },
-  orc:{ a:['Gro','Thra','Mo','Ur','Gru','Zu','Ra','Du','Kra','Sna','Gho','Ug','Bo'], b:['k','sh','dush','gok','mash','zog','nak','uk','ug','ash'], bf:['ga','sha','ra','uka','za','nakha'], t:['Brise-Crâne','le Vert','Croc-Sanglant','Gueule-d’Ours','Fend-Tout'] },
-  golem:{ a:['Gra','Pier','Roc','Basal','Gran','Ardo','Mont','Cail','Sile','Marbro','Schis','Lava'], b:['nit','ron','dor','lithe','rock','os','mur','on','ite','ax'], t:['de Pierre','le Taciturne','Mousse-Dure','l’Ancien','le Stoïque'] },
-  elem:{ a:['Ael','Ser','Lum','Zeph','Ond','Ign','Aur','Sil','Nym','Eth','Orn','Vel'], b:['ia','ys','is','ael','ine','ora','ion','eth','ura','ene'], t:['du Vent','des Brumes','l’Éclat','la Lueur'] },
+  robot:{ a:['Ax','Byte','Cyber','Dyna','Ferro','Giga','Hexa','Ion','Kilo','Lumi','Méca','Nano','Octo','Proto','Quanta','Servo','Techno','Volt','Zéta','Chrono','Turbo','Opti','Algo','Bio','Cryo','Data','Echo','Flux','Gyro','Hydro','Iso','Jolt','Kine','Lazer','Mega','Neuro','Omni','Pixel','Rota','Syn','Tera','Ultra','Vecto','Xeno'], b:['tron','bot','ix','oïd','on','or','ex','is','us','max','core','nox','ator','ium','line','x','drive','wire','plex','tek'], num:true, mid:['-','-','·'], t:['Mk II','Mk III','Unité 7','v2'] },
+  squelette:{ a:['Os','Skel','Crâne','Tibi','Fémur','Mort','Spec','Nécro','Grim','Cryp','Tomb','Rat','Osse','Pâle','Cendr','Ossu','Sépul','Lugu','Spectr','Ténèb','Cimet','Rond','Maca','Ver','Glas','Vanit','Hanti','Ossi'], b:['mor','ton','ax','us','ior','ule','ald','imus','ard','eus','tos','ille','ard','ule','aire','ium','ique','ène','ard'], t:['le Livide','Sans-Chair','l’Ossu','Tombe-Nuit','le Décharné','le Cliquetant','Dents-Creuses','le Spectral','du Caveau','Cœur-Froid','le Revenant','Sans-Nom'] },
+  orc:{ a:['Gro','Thra','Mo','Ur','Gru','Zu','Ra','Du','Kra','Sna','Gho','Ug','Bo','Gar','Naz','Muk','Throg','Vor','Skar','Rag','Dur','Krom','Hag','Oz','Brak','Zug','Mag','Gor'], b:['k','sh','dush','gok','mash','zog','nak','uk','ug','ash','gul','rok','dak','bash','gar','mog','tuk','uz'], bf:['ga','sha','ra','uka','za','nakha','ula','esh','ka','dra','mia','gula'], t:['Brise-Crâne','le Vert','Croc-Sanglant','Gueule-d’Ours','Fend-Tout','Pied-de-Fer','le Hurleur','Mâche-Fer','Œil-Rouge','Casse-Dents','le Borgne'] },
+  golem:{ a:['Gra','Pier','Roc','Basal','Gran','Ardo','Mont','Cail','Sile','Marbro','Schis','Lava','Sable','Gneiss','Pyri','Jaspe','Obsi','Tuf','Calc','Gyps','Onyx','Quar','Mica','Argil','Terr','Falai','Gré'], b:['nit','ron','dor','lithe','rock','os','mur','on','ite','ax','ard','ule','ène','ium','ac','ouf','ar','ole'], t:['de Pierre','le Taciturne','Mousse-Dure','l’Ancien','le Stoïque','du Gouffre','Dos-de-Roc','l’Immobile','Cœur-de-Granit','le Moussu'] },
+  elem:{ a:['Ael','Ser','Lum','Zeph','Ond','Ign','Aur','Sil','Nym','Eth','Orn','Vel','Iri','Cael','Thal','Auré','Lys','Mir','Naï','Syl','Zéa','Oph','Eol','Vesp','Alis','Ély','Soli','Lun'], b:['ia','ys','is','ael','ine','ora','ion','eth','ura','ene','ira','alis','elle','yn','ana','ior','ée','ith'], t:['du Vent','des Brumes','l’Éclat','la Lueur','des Cimes','du Crépuscule','de l’Aube','des Flots','la Volute','l’Éphémère'] },
 };
 function raceName(race, sx){
   const R = RACENM[race]; let n = pick(R.a) + pick(race === 'orc' && sx === 'f' ? R.bf : R.b);
-  if (R.num && rnd() < 0.5) n += '-' + (rnd() < 0.3 ? pick(['Alpha', 'Beta', 'Delta', 'Sigma', 'Omega']) : ri(1, 99));
-  else if (R.t && rnd() < 0.3) { const t = n + ' ' + pick(R.t); if (t.length <= 16) n = t; }
-  return badName(n) ? raceName(race, sx) : n;
+  if (rnd() < 0.18 && race !== 'robot') n = pick(R.a) + pick(['a','o','i','e','u']) + pick(R.b); /* 3 syllabes */
+  if (R.num && rnd() < 0.5) n += '-' + (rnd() < 0.3 ? pick(['Alpha', 'Beta', 'Delta', 'Sigma', 'Omega', 'Prime', 'Zéro', 'Neo']) : ri(1, 99));
+  else if (R.t && rnd() < 0.35) { const t = n + ' ' + pick(R.t); if (t.length <= 14) n = t; }
+  return (badName(n) || n.length > 14) ? raceName(race, sx) : n;
 }
 function randName(sex, race){
   const sx = sex || (rnd() < 0.5 ? 'f' : 'm');

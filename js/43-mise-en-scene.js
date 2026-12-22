@@ -527,8 +527,9 @@ async function ultScene(e, A, D){
     if (!ULTSEEN && ['melee', 'bolt', 'meteor', 'ice', 'fire', 'potion'].includes(e.k)) { ULTSEEN = true; await ultPrelude(e, A, D, uid); } } catch (err) { console.warn('ultime', err); if (ULTBACK) ULTBACK(); }
   return false;
 }
+function paSync(e){ try { if (!e || !e.pi || typeof pcolBox === 'undefined') return; for (let i = 0; i < 2; i++) { const pc = pcolBox[i], st = e.pi[i]; if (!pc || !st) continue; pc.querySelectorAll('.pcb[data-k]').forEach(b => { const k = b.dataset.k, off = st[1].includes(k), on = st[0].includes(k); b.classList.toggle('pas-off', off); b.classList.toggle('pas-on', on); }); } } catch (er) {} } /* 22/12 : passifs grisés quand leur condition n'est pas remplie, colorés (liseré) quand ils jouent */
 async function play(e){
-  logHook(e); CWHY = e.why || '';
+  paSync(e); logHook(e); CWHY = e.why || '';
   SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : (e.ux || (e.k === 'ult' && e.id)) ? Math.max(0, Math.min(4, (typeof rarOf === 'function' ? rarOf(e.ux || e.id) : 0) || 0)) : 0; /* ultimes : la rareté de l'ultime */ if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
   if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
   { const fa = fs[e.a ?? 0], fd = fs[1 - (e.a ?? 0)]; if (fa && fd) { PANA = -fa.dir*0.4; PAND = fa.dir*0.4; } } /* panoramique : lanceur à gauche = son à gauche */
