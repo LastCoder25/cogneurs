@@ -251,14 +251,14 @@ async function playTournament(){
   b.tjDay = today(); b.tjWk = weekKey(); b.tjRes = null; st.tourDay = today(); stat('tours'); save();
   let xp = 0;
   const res = await runBracket({ b, field:tourField(b, 8, undefined, undefined, 0.92), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi de la semaine', settle:res => {
-    addRen(L*res.reached, 'tournoi de la semaine');
+    addRen(5*L*res.reached, 'tournoi de la semaine');
     histAdd(b, { t:'Tournoi de la semaine', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
-    if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); xp = giveXp.last; }
+    if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 1.4); giveXp(b, xp); xp = giveXp.last; }
     lootBeat(b, res, 2);
     if (res.reached >= 2) unlock('fin');
     st.tourRes = { name:b.name, reached:res.reached, fem:!!b.look.fem }; b.tjRes = res.reached; questProgress({ tour:true, b }); save(); } });
   await wait(400);
-  tourEnd(b, 'Tournoi de la semaine', res.champ ? `<strong>${esc(b.name)}</strong> remporte le tournoi de la semaine : un trophée de plus dans sa vitrine, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> est ${gx(b, 'éliminé', 'éliminée')} en ${res.RL[res.reached].toLowerCase()}. Revanche demain, avec un nouveau tableau.`, res);
+  tourEnd(b, 'Tournoi de la semaine', res.champ ? `<strong>${esc(b.name)}</strong> remporte le tournoi de la semaine : un trophée de plus dans sa vitrine, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> est ${gx(b, 'éliminé', 'éliminée')} en ${res.RL[res.reached].toLowerCase()}. Revanche la semaine prochaine, avec un nouveau tableau.`, res);
 }
 async function playCup(id){
   const E = EVW.find(x => x.id === id), b = me(), wk = weekKey();

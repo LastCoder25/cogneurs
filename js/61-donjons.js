@@ -463,7 +463,8 @@ function evPlayable(E){
 /* 22/12 : le tournoi « du jour » est HEBDOMADAIRE : un jour de la semaine par race (0 = lundi) ; tjDone = « rien à jouer maintenant » (déjà joué cette semaine OU ce n'est pas le jour de la race) */
 const TJRD = { humain:0, robot:1, squelette:2, orc:3, golem:4, elem:5 };
 const tjRaceDay = x => { const d = TJRD[raceOf(x)]; return d == null ? 0 : d; };
-const tjPlayed = x => x.tjWk === weekKey();
+const tjWkOf = d => { const [y, m, j] = String(d).split('-').map(Number), t = new Date(y, m - 1, j, 12); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; };
+const tjPlayed = x => x.tjWk === weekKey() || (!x.tjWk && !!x.tjDay && tjWkOf(x.tjDay) === weekKey()); /* anciennes sauvegardes : tjDay de la semaine en cours = déjà joué */
 const tjDone = x => tjPlayed(x) || dow() !== tjRaceDay(x);
 const tjTxt = x => { if (!tjPlayed(x)) return `jour de la race : ${DAYN[tjRaceDay(x)]}`; const r = x.tjRes; return r == null ? 'déjà joué' : r === 3 ? 'vainqueur 🏆' : ['quart de finale','demi-finale','finale'][r]; };
 const evCount = (E, ok) => { if (!unl(E.u)) return 0; const L = ok.filter(x => !evDone(E, x) && okL(x, E.id)); return E.id === 'cat' ? new Set(L.map(x => catOf(x).k)).size : L.length; };
@@ -654,7 +655,7 @@ function toursHtml(){
     const todo = x => !x.pending ? ((okL(x, 'jour') && !tjDone(x)) || (cupOn && okL(x, E.id) && !evDone(E, x))) : true;
     const rA = RS.filter(r => todo(r[0])), rB = RS.filter(r => !todo(r[0]));
     const wr = L => `<div class="trows c${cols}">${L.map(rowOf).join('')}</div>`, rows = wr(RS.filter(r => r[1] === tsel));
-    infoH = `<div class="tinfo" role="note"><p class="trule"><span>Règle de la semaine</span><b>${R.n}</b></p><div class="tgn"><span><b>🏆 Hebdo</b> ✨ 3×niv. · 🥇 +35 % XP</span>${cupOn && E.size ? `<span><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b> ✨ par tour · 🥇 +${E.size >= 32 ? 80 : 60} % XP</span>` : ''}</div><details class="fdet"><summary>ℹ️ Détails</summary><p class="small dim" style="margin:4px 0">✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) au vainqueur. 📦 Un tirage de butin par adversaire battu.${cupOn ? `<br>${E.i} ${E.n} : ${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}` : ''}</p></details></div>`;
+    infoH = `<div class="tinfo" role="note"><p class="trule"><span>Règle de la semaine</span><b>${R.n}</b></p><div class="tgn"><span><b>🏆 Hebdo</b> ✨ 15×niv. · 🥇 +140 % XP</span>${cupOn && E.size ? `<span><b>${E.i} ${E.id === 'cat' ? 'Catégorie' : E.id === 'grand' ? 'Grand' : 'Coupe'}</b> ✨ par tour · 🥇 +${E.size >= 32 ? 80 : 60} % XP</span>` : ''}</div><details class="fdet"><summary>ℹ️ Détails</summary><p class="small dim" style="margin:4px 0">✨ Renommée à chaque tour gagné. 🥇 XP (part d’un niveau) au vainqueur. 📦 Un tirage de butin par adversaire battu.${cupOn ? `<br>${E.i} ${E.n} : ${E.desc}${E.id === 'cat' ? ' Un seul cogneur par catégorie.' : ''}` : ''}</p></details></div>`;
     hs = `<div class="tcard solo">${(() => { const q = tourQueueAll();
         return q.length >= 2 ? `<div class="tall">${unl('auto5') ? `<button type="button" class="go" id="tall" data-q="${q.map(z => z.join(':')).join(',')}">▶ Tout enchaîner (${q.length})</button>` : lockBtn('auto5', 'Tout enchaîner')}${autoSkipBtn()}</div>` : ''; })()}${rows}</div>`; }
   { const lk = !unl(E.u), lv = (UNL.find(u => u[1] === E.u) || [0])[0];
