@@ -26,7 +26,7 @@ const SK = {
   meteore: { n:'Météore', k:'Sort', w:3, c:'#ff4d2e', d:'Une fois par combat, un rocher en feu : énormes dégâts, brûlure. Épique et plus : magma pendant 3 tours.' },
   // Techniques
   bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6. Recharge : 3 tours.' },
-  rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides. Avec deux armes, un coup de plus : elles frappent chacune leur tour.' },
+  rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides. Armes légères seulement (une main, ou Poing américain). Avec deux armes, un coup de plus : elles frappent chacune leur tour.' },
   filet:   { n:'Filet', k:'Technique', w:8, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
   potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous 50 % de vie : rend 50 % de vie (80 % au niv. 3), purge brûlure et poison, sans perdre son tour. Épique+ : bouclier 3 tours.' },
   bombe:   { n:'Bombe', k:'Technique', w:7, c:'#ff8a8a', d:'Lance une bombe : dégâts impossibles à bloquer, qui touchent aussi les animaux.' },
@@ -71,7 +71,7 @@ const SK = {
   shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:5, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
   marteau: { n:'Marteau', k:'Arme', two:true, w:6, c:'#d8dde6', dmg:7.5, tempo:1.1, stun:0.1, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et 10 % de chance d’étourdir.' },
   hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups : à deux mains, un seul coup mais ×1,8 plus fort.' },
-  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, avec les deux mains (un seul coup, ×1,8 plus fort). +4 % de critiques.' },
+  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, comme une paire d’armes identiques (un seul coup plus fort). Compatible avec la Rafale. +4 % de critiques.' },
   fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:7, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
   hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs : à deux mains, un seul coup mais ×1,8 plus fort.' },
   espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : un seul coup, mais ×1,8 plus fort, et +5 % de critiques. Occupe les deux mains.' },
@@ -783,6 +783,9 @@ function assoc(f){
 }
 const wLine = (id, q = 0) => `+${String(+(SK[id].dmg*([1, 1.2, 1.4, 1.65, 1.9][q] || 1)).toFixed(1)).replace('.', ',')} dégâts, vitesse ${tempoW(SK[id].tempo)}`;
 const weaponsOf = b => b.sk.filter(isWpn);
+/* 22/12 : la Rafale (série de coups) n'est possible qu'avec des armes LÉGÈRES : une main (ou le Poing américain, paire d'armes identiques), dégâts de base ≤ 8 et tempo ≤ 1,05 ; une arme à une main lourde (fléau, massue…) ou à deux mains l'exclut */
+const wLight = w => { const r = wRoot(w), s = SK[r]; return !!s && (!s.two || r === 'poingam') && (s.dmg || 0) <= 8 && (s.tempo || 1) <= 1.05; };
+const rafOk = b => { const ws = weaponsOf(b); return ws.length > 0 && ws.every(wLight); };
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
 const arsenal = b => hasHands(b) ? 0 : Math.max(0, weaponsOf(b).length - 1); // plus de bonus Arsenal pour l'humain : une arme par main, ou une arme à deux mains
 const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];

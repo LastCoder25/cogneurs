@@ -885,7 +885,7 @@ function aiCtx(a, d, s){
 }
 function turnPick(a, acts, U, d){
   let sp = acts.filter(s => SPELL1.includes(s) && !(a.scd && a.scd[s] > 0)); const hs = d && !(d.held > 0) && !d.stun ? sp.filter(s => FUSD[s] && FUSD[s].hd) : []; if (hs.length) sp = hs; /* 22/12 : un sort « la cible perd un tour » prêt est lancé SYSTÉMATIQUEMENT (tout bénéfice) tant que la cible n'est pas déjà figée */
-  const mt = acts.filter(s => !SPELL1.includes(s) && !(a.scd && a.scd[s] > 0));
+  const mt = acts.filter(s => !SPELL1.includes(s) && !(a.scd && a.scd[s] > 0) && !(s === 'rafale' && !rafOk(a.f)));
   const st = a.s || {}, spStr = (RACES[raceOf(a.f)] || {}).sp === 'str', m = st.mag || 0, f = st.str || 0, pm = a.tpm != null ? a.tpm : (a.tpm = turnPm(a, (TURN.val ? turnV(a, acts, U) : null) ?? (spStr ? 0.5 : Math.min(TURN.hi, Math.max(TURN.lo, m/Math.max(1, m + f))))));
   if (sp.length && (hs.length || rnd() < pm)) {
     const sw = spw(a), cx = AIS.on && d ? sp.map(s => aiCtx(a, d, s)) : null, fin = !!(cx && d.max && d.hp < d.max*((AIST[a.ast] && AIST[a.ast].finHp) || AIS.finHp)), w = sp.map((s, i) => { const c = spCoef(s); let v = Math.max(1, (c[0] + sw*c[1])*(U(a, s) || 1)); if (fin) v = Math.pow(v, 1 + AIS.fin*((AIST[a.ast] && AIST[a.ast].fin) || 1)); return Math.pow(v, TURN.pw)*(cx ? cx[i][0] : 1); }); let t = rnd()*w.reduce((x, y) => x + y, 0), j = 0; while (j < sp.length - 1 && (t -= w[j]) > 0) j++;
