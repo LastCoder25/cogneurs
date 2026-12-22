@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.934', b:'22/12 16:04' };
+const APP_VER = { v:'v1.935', b:'22/12 16:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -497,7 +497,7 @@ async function fight(A, B, tok, auto, drv){
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
-      if (!quiet) { ordShowD(evs, j); try { intentHide(e); } catch (_) {} } await play(e); /* 21/12 : 2e arme enchaînée sans pause (avant : 170 ms + attente du retour à la place, jusqu'à 1,6 s) */ if (!e.more) await wait(170); if (!quiet && !e.more) { try { const q = fs[e.a]; for (let t = 0; t < 40 && q && !skipNow && (Math.abs(q.x - (q.home ?? homeX(e.a))) > 6 || q.jump > 3); t++) await wait(40); } catch (_) {} /* la prochaine icône n'apparaît qu'une fois le cogneur revenu à sa place */ try { intentSet(evs, j + 1); } catch (_) {} }
+      if (!quiet) { ordShowD(evs, j); try { intentHide(e); } catch (_) {} } await play(e); /* 21/12 : 2e arme enchaînée sans pause (avant : 170 ms + attente du retour à la place, jusqu'à 1,6 s) */ if (!e.more) await wait(110); if (!quiet && !e.more) { try { const q = fs[e.a]; for (let t = 0; t < 16 && q && !skipNow && (Math.abs(q.x - (q.home ?? homeX(e.a))) > 6 || q.jump > 3); t++) await wait(40); } catch (_) {} /* la prochaine icône n'apparaît qu'une fois le cogneur revenu à sa place */ try { intentSet(evs, j + 1); } catch (_) {} }
     }
   } catch (err) { console.warn('combat interrompu', err); }
   finally { try { intentClear(); } catch (_) {} ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
