@@ -1242,7 +1242,8 @@ function crowdHud(){
     const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : 6, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;
     g.font = `800 ${Math.round(sm ? fsz*(nS <= 3 ? 1.25 : 1.05) : narrow ? fsz*1.7 : fsz)}px Nunito, sans-serif`; g.lineWidth = 3; g.strokeStyle = INK;
     const nm = sm ? nmL : narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
-    const nyo = sm && nS >= 4 ? (crowd.filter(x => x.side === s.side && x.x < s.x - 0.5).length % 2 ? 12 : 0) : 0; /* 4-5 par camp : un nom sur deux monte d'une ligne, ils ne se recouvrent plus */
+    const nyo = sm && nS >= 3 ? (crowd.filter(x => x.side === s.side && x.x < s.x - 0.5).length % 2 ? 12 : 0) : 0; /* 4-5 par camp : un nom sur deux monte d'une ligne, ils ne se recouvrent plus */
+    if (sm) { const mates = crowd.filter(x => x.side === s.side && x !== s), dx = mates.length ? Math.min(...mates.map(x => Math.abs(x.x - s.x))) : 999, maxW = Math.max(28, dx*1.9 - 4), tw = g.measureText(nm).width; if (tw > maxW) g.font = g.font.replace(/(\d+)px/, (m, a) => Math.max(8, Math.floor(a*maxW/tw)) + 'px'); } /* 22/12 : le nom tient dans l'écart entre voisins (décalé un sur deux) */
     g.strokeText(nm, s.x, top - 3 - nyo); g.fillStyle = s.side ? '#fff1d6' : '#ffe2a0'; g.fillText(nm, s.x, top - 3 - nyo);
   }
   g.globalAlpha = 1; g.textAlign = 'left';
