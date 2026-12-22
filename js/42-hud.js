@@ -290,11 +290,11 @@ function render(now){
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   for (const t of TXT) {
-    const u = t.life/t.max, pop = t.life < 120 ? 1.7 - 0.7*(t.life/120) : 1;
+    const tp = t.pop || 1.7, u = t.life/t.max, pop = t.life < 120 ? tp - (tp - 1)*(t.life/120) : 1;
     ctx.globalAlpha = u > 0.7 ? (1 - u)/0.3 : 1;
     ctx.font = `${Math.round(t.size*pop)}px "Luckiest Guy", Impact, sans-serif`; ctx.textAlign = 'center';
-    const st8 = (t.k || 0)*(t.size + 8), y = Math.max(HUD_END + 14 + t.size - OY + st8, t.y - (reduce ? 0 : EASE.out(u)*40) - st8);
-    ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(t.s, t.x, y); ctx.fillStyle = t.color; ctx.fillText(t.s, t.x, y);
+    const st8 = (t.k || 0)*(t.size + 8), y = Math.max(HUD_END + 14 + t.size - OY + st8, t.y - (reduce ? 0 : EASE.out(u)*(t.drift == null ? 40 : t.drift)) - st8);
+    ctx.lineWidth = t.ink ? 7 : 5; ctx.strokeStyle = t.ink || INK; ctx.strokeText(t.s, t.x, y); ctx.fillStyle = t.color; ctx.fillText(t.s, t.x, y);
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
   try { intentDraw(now); } catch (_) {}

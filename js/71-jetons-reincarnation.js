@@ -793,7 +793,7 @@ function start(data){
     console.error(err); try { localStorage.setItem(KEY + '-abimee', JSON.stringify(saved)); } catch (_) {} st = fresh(); loadWarn = 'Ta sauvegarde n’a pas pu être lue : elle a été mise de côté et une partie neuve démarre. Tu peux importer un code de sauvegarde dans l’onglet Règles.'; } }
   if (!DEV()) { st.test = false; st.cards = 3; }
   if (!st.lifo) { st.legacy.reverse(); st.lifo = true; } // l'héritage propose d'abord la retraite la plus récente
-  renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); sndUi();
+  renMigrate(); dunMigrate(); remRestore(); st.roster.forEach(prep); syncM(); sndUi(); fxUi();
   if (st.tuto == null && (st.roster.length || st.pantheon.length || st.stats.fights)) st.tuto = 'done';
   // combats interrompus (page fermée ou rechargée pendant l'animation) : on applique le résultat déjà tiré
   const cut = [];

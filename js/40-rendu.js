@@ -267,7 +267,7 @@ function shake(v){ trauma = Math.min(1, trauma + v); }
 function stop(ms){ hs = Math.max(hs, ms); }
 function part(o){ if (P.length < 900) P.push(Object.assign({ x:0, y:0, vx:0, vy:0, life:0, max:600, size:4, g:0, drag:0.95, kind:'fire', rot:rnd()*6, vr:(rnd()-0.5)*0.3 }, o)); }
 let SPQ = 0; /* rareté du sort en cours : plus de particules, d'éclats et d'ondes */
-function burst(x, y, n, kind, sp = 3, size = 5, o = {}){
+function burst(x, y, n, kind, sp = 3, size = 5, o = {}){ if (reduce) n = Math.ceil(n*0.5);
   if (SPQ > 0) { n = Math.round(n*(1 + 0.32*SPQ)); size *= 1 + 0.07*SPQ; }
   for (let i = 0; i < n; i++) {
     const a = o.ang != null ? o.ang + (rnd()-0.5)*(o.spread || 1) : rnd()*Math.PI*2, v = sp*(0.3 + rnd());
@@ -276,10 +276,10 @@ function burst(x, y, n, kind, sp = 3, size = 5, o = {}){
   }
 }
 function ring(x, y, r1, color, w = 4, max = 380){ if (SPQ > 0) { r1 *= 1 + 0.12*SPQ; w *= 1 + 0.1*SPQ; } RINGS.push({ x, y, r1, color, w, life:0, max }); }
-function text(x, y, s, color, size = 22, max = 900){
+function text(x, y, s, color, size = 22, max = 900, o = {}){
   size = Math.max(size, 16/K); // k : rang dans la pile des textes frais au même endroit (ex. « Critique ! » + « Étourdi »)
   const k = Math.min(3, TXT.filter(t => t.life < t.max*0.6 && Math.abs(t.x - x) < 80 && Math.abs(t.y - y) < 60).length);
-  TXT.push({ x:x + (rnd()-0.5)*14, y, s, color, size, life:0, max, k }); }
+  TXT.push({ x:x + (rnd()-0.5)*14, y, s, color, size, life:0, max, k, pop:o.pop || 1.7, ink:o.ink || null, drift:o.drift == null ? 40 : o.drift }); }
 // avancement d'un tournoi au-dessus de l'arène : tours gagnés ✓, tour en cours ⚔️, tours à venir
 function setStep(title, steps, sub){
   const el = document.getElementById('tstep'); if (!el) return;

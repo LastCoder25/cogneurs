@@ -107,12 +107,12 @@ function impact(D, dir, dmg, crit, color = '#ffffff'){
   burst(D.x - dir*10, chest(D), crit ? 26 : 14, 'spark', crit ? 8 : 6, 4, { ang:dir > 0 ? 0 : Math.PI, spread:2.2, max:300 });
   ring(D.x - dir*10, chest(D), crit ? 70 : 44, color, 5, 300);
   const hurtMe = fs.length > 1 && isOwn(D.isPet ? fs[D.side] : D);
-  text(D.x, chest(D) - 60, String(dmg), crit ? '#ffe66b' : hurtMe ? '#ff8a6a' : '#ffffff', crit ? 34 : 26);
-  if (crit) { text(D.x, chest(D) - 92, 'Critique !', '#ff7a2f', 22, 1000); screenFlash('#ffffff', 0.25); }
+  text(D.x, chest(D) - 60, crit ? dmg + ' !' : String(dmg), crit ? '#ffe66b' : hurtMe ? '#ff8a6a' : '#ffffff', crit ? 40 : 26, crit ? 1100 : 900, crit ? { pop:2.2, ink:'#8a4a00' } : {});
+  if (crit) { text(D.x, chest(D) - 94, 'Critique !', '#ff7a2f', 19, 1000); screenFlash('#ffffff', 0.25); }
   sfx(crit ? 'crit' : 'hit');
   shake(crit ? 0.6 : 0.36); stop(crit ? 140 : 75);
 }
-function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x + s.dir*30, chest(s) - 40, '+' + v, '#7dff9a', 22); }
+function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x - s.dir*26, chest(s) - 40, '♥ +' + v, '#7dff9a', 24, 1100, { pop:1.25, drift:60, ink:'#1c5a2e' }); }
 /* 20/12 : mort d'un familier. Animal : petit bond puis il s'affale sur le flanc (il reste au sol). Drone : court-circuit (étincelles, clignotement), explosion pour les drones d'attaque, chute, rebond, épave fumante. Créatures de race : flamme qui s'éteint, goutte qui s'étale, volant qui tombe sur le dos, marcheur qui s'affaisse. */
 async function petDie(p){
   p.dead = true; const k = p.k || 1, dk = droneKind(p.id), cf = creatureForm(p.id), fly = !!(cf && FLYF[cf]);
@@ -178,20 +178,22 @@ function outcome(A, D, h, e){
     if (!D.isPet && !['robot', 'squelette', 'golem'].includes(D.f && D.f.look && D.f.look.race) && h.dmg > 0) burst(D.x - dir*8, chest(D), h.crit ? 12 : 6, 'blood', 4, 3, { ang:dir > 0 ? 0 : Math.PI, spread:2, g:0.12, max:520, up:0.6 }); /* un peu de sang à l'impact (pas sur esquive ni parade : ce code ne tourne que sur un coup au but) */
     if (aw === 'poele') { text(D.x, chest(D) - 120, 'DONG !', '#ffd84a', 30, 1000); ring(D.x, chest(D) - 60, 60, '#ffffff', 6, 300); }
     if (aw === 'poireau') { text(D.x, chest(D) - 120, 'COUIC !', '#ffd84a', 28, 1100); burst(D.x, chest(D), 16, 'spark', 3, 4, { max:500 }); }
-    if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); text(D.x, chest(D) - 100, 'En feu !', '#ff9a3c', 20); }
-    if (h.tox) { D.tox = 4; D.bld = !!h.bleed; burst(D.x, chest(D), 20, h.bleed ? 'blood' : 'tox', 2, 5, { up:0.6, max:700 }); text(D.x, chest(D) - 100, h.bleed ? 'Saignement' : 'Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d', 20); }
-    if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); }
-    if (h.frz) { D.frozen = true; burst(D.x, chest(D), 22, 'frost', 4, 3, { max:700 }); text(D.x, chest(D) - 100, 'Gelé !', '#7fd3ff', 22, 1000); }
+    const ST8 = [];
+    if (h.burn) { D.burn = 3; burst(D.x, chest(D), 18, 'fire', 3, 8, { up:1, max:500 }); ST8.push(['🔥 En feu', '#ff9a3c']); }
+    if (h.tox) { D.tox = 4; D.bld = !!h.bleed; burst(D.x, chest(D), 20, h.bleed ? 'blood' : 'tox', 2, 5, { up:0.6, max:700 }); ST8.push([h.bleed ? '🩸 Saignement' : '☠ Empoisonné', h.bleed ? '#ff6a5a' : '#9be15d']); }
+    if (h.stun) { D.stun = true; ST8.push(['💫 Étourdi', '#ffe66b']); }
+    if (h.frz) { D.frozen = true; burst(D.x, chest(D), 22, 'frost', 4, 3, { max:700 }); ST8.push(['❄ Gelé', '#7fd3ff']); }
+    if (ST8.length) text(D.x, chest(D) - 112, ST8.map(a => a[0]).join(' · '), ST8[0][1], ST8.length > 1 ? 18 : 20, 1100);
     if (h.heal) { A.hp = Math.min(A.max, A.hp + h.heal); healFx(A, h.heal); }
   } else if (h.r === 'dodge') {
     const x0 = D.x;
     for (let i = 0; i < 4; i++) burst(D.x, D.y - 10, 2, 'dust', 1.5, 6, { up:0.5, max:500 });
-    text(D.x, chest(D) - 70, 'Esquive', '#9fe3ff', 22); sfx('dodge');
+    text(D.x, chest(D) - 70, '💨 Esquive', '#9fe3ff', 22); sfx('dodge'); for (let i = 1; i <= 3; i++) wait(i*45).then(() => burst(D.x - dir*i*14, chest(D), 3, 'dust', 1, 4, { max:260, up:0.2 }));
     tween(D, { x:x0 + dir*38, jump:22, lean:-0.3 }, 140).then(() => tween(D, { jump:0, lean:0 }, 120, 'in')).then(() => tween(D, { x:x0 }, 220, 'io'));
   } else {
     ring(D.x - dir*26, chest(D), 54, '#7fd3ff', 6, 320);
     burst(D.x - dir*26, chest(D), 18, 'spark', 6, 4, { ang:dir > 0 ? Math.PI : 0, spread:2, max:280 });
-    text(D.x, chest(D) - 70, h.guard ? 'Gardé !' : 'Bloqué', '#7fd3ff', 22); sfx('block');
+    text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block'); burst(D.x - dir*26, chest(D), 10, 'spark', 7, 3, { ang:dir > 0 ? Math.PI : 0, spread:1.2, max:220 });
     shake(0.25); stop(60);
     const x0 = D.x; tween(D, { x:x0 + dir*8 }, 70).then(() => tween(D, { x:x0 }, 160));
   }
@@ -486,7 +488,7 @@ async function ultSmash(e, A, D, uid){
 }
 /* 17/12 : mise en scène propre à chaque ultime (en plus de la mise en place générique) */
 function ultFlair(eng, A, D, col, Z){
-  const S = ultK(A), gD = D.y, gA = A.y, dir = A.dir, wt = (f, ms) => setTimeout(f, ms*Z);
+  const S = ultK(A), gD = D.y, gA = A.y, dir = A.dir, wt = (f, ms) => { wait(ms*Z).then(f); };
   if (eng === 'u_jugement') { /* pilier de lumière + foudre sur la cible */
     for (let i = 0; i < 70; i++) wt(() => part({ x:D.x + (rnd()-0.5)*26*S, y:gD - rnd()*LH, vx:(rnd()-0.5)*0.6, vy:-1 - rnd()*2, size:5 + rnd()*5, max:520, kind:'elec', drag:1 }), i*7);
     wt(() => { ultRg(S, D.x, gD + 4, 150, '#ffffff', 9, 520); ultRg(S, D.x, gD + 4, 230, col, 7, 700); screenFlash('#fff6c0', 0.6); shake(1); burst(D.x, chest(D), 40, 'spark', 10, 4, { max:520 }); }, 420);
@@ -511,9 +513,9 @@ function ultFlair(eng, A, D, col, Z){
 }
 async function ultPrelude(e, A, D, uid){
   const S = ultK(A), col = SK[uid].c || '#ffd36b', fast = kfastU(), Z = fast ? 0.35 : 1; e.fn = SK[uid].n;
-  screenFlash(col, 0.4); shake(0.5); if (!fast) tween(G, { dark:0.45 }, 200); const unspot = ultSpot(A, D); setTimeout(unspot, 1700*Z);
+  screenFlash(col, 0.4); shake(0.5); if (!fast) tween(G, { dark:0.45 }, 200); const unspot = ultSpot(A, D); wait(1700*Z).then(unspot);
   CIRC.push({ x:A.x, y:A.y + 2, c:col, r:110*A.k, life:0, max:1500 });
-  for (const [r, c, w, d] of [[120, '#ffffff', 6, 0], [190, col, 8, 120], [270, col, 5, 260]]) setTimeout(() => ultRg(S, A.x, A.y - 60*A.k, r, c, w, 600), d*Z);
+  for (const [r, c, w, d] of [[120, '#ffffff', 6, 0], [190, col, 8, 120], [270, col, 5, 260]]) wait(d*Z).then(() => ultRg(S, A.x, A.y - 60*A.k, r, c, w, 600));
   burst(A.x, A.y - 4, 40, 'spark', 7, 4, { ang:-Math.PI/2, spread:2.6, max:700, jx:40 });
   tween(A, { jump:30*S, sq:-0.06, arm:-2.7, armB:-2.7 }, 220*Z).then(() => tween(A, { jump:0, sq:0 }, 200*Z, 'in'));
   ultFlair(SK[uid].eng || uid, A, D, col, Z);
@@ -593,8 +595,8 @@ async function play(e){
     shake(0.85); stop(130);
     const h = e.h;
     if (h.r === 'hit') { D.hp = e.hp[1 - e.a]; D.net = false; impact(D, A.dir, h.dmg, true, '#ffe2b0'); if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); } if (h.heal) healFx(A, h.heal); }
-    else if (h.r === 'dodge') { text(D.x, chest(D) - 70, 'Esquive', '#9fe3ff', 22); sfx('dodge'); const dx = D.x; tween(D, { x:dx + A.dir*40, jump:26 }, 150).then(() => tween(D, { jump:0 }, 120, 'in')).then(() => tween(D, { x:dx }, 220)); }
-    else { text(D.x, chest(D) - 70, h.guard ? 'Gardé !' : 'Bloqué', '#7fd3ff', 22); sfx('block'); ring(D.x - A.dir*26, chest(D), 54, '#7fd3ff', 6, 320); }
+    else if (h.r === 'dodge') { text(D.x, chest(D) - 70, '💨 Esquive', '#9fe3ff', 22); sfx('dodge'); const dx = D.x; tween(D, { x:dx + A.dir*40, jump:26 }, 150).then(() => tween(D, { jump:0 }, 120, 'in')).then(() => tween(D, { x:dx }, 220)); }
+    else { text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block'); ring(D.x - A.dir*26, chest(D), 54, '#7fd3ff', 6, 320); }
     await tween(A, { sq:0, arm:0.35, armB:0.2 }, 220);
     await wait(180);
     A.dir *= -1; await anim(380, u => { A.x = tx + (home - tx)*u; A.jump = Math.sin(Math.PI*u)*40; }); A.jump = 0; A.dir *= -1;
@@ -624,7 +626,7 @@ async function play(e){
       ring(x, y, 90, '#9be15d', 7, 500); screenFlash('#9be15d', 0.15);
       burst(x, y, 40, 'tox', 3, 7, { max:1300, up:0.3, jx:40, jy:60, drag:0.97 }); burst(x, y, 20, 'heal', 3, 3, { max:500 });
       D.tox = e.hp[1 - e.a] > 0 ? 4 : 0; D.bld = false;
-      text(D.x, chest(D) - 60, String(e.dmg), '#c8ff8a', 26); text(D.x, chest(D) - 95, 'Empoisonné !', '#9be15d', 22, 1100);
+      text(D.x, chest(D) - 60, '☠ ' + e.dmg, '#c8ff8a', 20, 900, { pop:1.15, drift:24, ink:'#1d4a12' }); text(D.x, chest(D) - 95, 'Empoisonné !', '#9be15d', 22, 1100);
       if (SPQ >= 2) { burst(x, y, 14 + 6*SPQ, 'heal', 2, 5, { max:1500, up:1.4, jx:50, jy:30, drag:0.98 }); ring(x, y, 130, '#b8f06a', 5, 640); }
       if (SPQ >= 3) { CIRC.push({ x:D.x, y:D.y + 2, c:'#9be15d', r:80*D.k, life:0, max:1800 }); burst(x, y, 30, 'tox', 2, 9, { max:1700, up:0.6, jx:70, jy:50, drag:0.98 }); }
       if (SPQ >= 4) { await wait(120); ring(x, y, 210, '#d4ff7a', 10, 760); burst(x, y, 50, 'tox', 5, 8, { max:1200 }); screenFlash('#c8ff8a', 0.3); shake(0.6); }
@@ -747,7 +749,7 @@ async function play(e){
   } else if (e.k === 'shout') {
     text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Cri de guerre !', '#ff8a8a', 28, 1200);
     await tween(A, { arm:-2.15, armB:-2.15, sq:-0.08, lean:-0.15 }, 180);
-    for (let i = 0; i < 3; i++) setTimeout(() => ring(A.x + A.dir*20, chest(A) - 30, 170 + i*40, '#ff8a8a', 6, 520), i*120);
+    for (let i = 0; i < 3; i++) wait(i*120).then(() => ring(A.x + A.dir*20, chest(A) - 30, 170 + i*40, '#ff8a8a', 6, 520));
     shake(0.4); screenFlash('#ff8a8a', 0.15);
     await tween(D, { lean:0.3 }, 200); text(D.x, chest(D) - 90, `Frappe ${Math.round((1 - e.v)*100)}\u00a0% moins fort`, '#ff8a8a', 18, 1100);
     await wait(380); tween(D, { lean:0 }, 200); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 220);
@@ -975,7 +977,7 @@ async function play(e){
     box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'ULTIME')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '💥'}</span><b>${esc(A.f.name)} lance son ultime !</b><em>${esc(SK[e.id].n)}</em><span class="pbt">${esc(SK[e.id].d)}</span>`;
     box.style.setProperty('--pc', sc); box.style.setProperty('--sk', uc); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
     tween(A, { jump:20, sq:-0.06 }, 160).then(() => tween(A, { jump:0, sq:0 }, 140, 'in'));
-    await wait(fast ? 800 : 2800); box.hidden = true;
+    await wait(fast ? 800 : 1700); box.hidden = true;
     if (!fast) await tween(G, { dark:0 }, 200);
   } else if (e.k === 'petbuff') {
     const q = A.pets[e.p], v = SK[e.id], col = SIDEC[e.a] || v.c || '#7dff9a', box = pbuffEl();
@@ -984,7 +986,7 @@ async function play(e){
     burst(A.x, chest(A), 20, 'spark', 3, 3, { max:700, up:1 }); A.flash = 0.6; tween(A, { flash:0 }, 600);
     box.innerHTML = `<span class="pbk">${sideTag(A, e.a, 'SOUTIEN')}</span><span class="pbi" aria-hidden="true">${ICO[e.id] || '🐾'}</span><b>${esc(A.f.name)} · ${esc(v.n)}</b><em>${esc(e.n)}</em><span class="pbt">${esc(e.t)}</span>`;
     box.style.setProperty('--pc', col); box.style.setProperty('--sk', v.c || '#7dff9a'); box.hidden = false; box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
-    await wait(2800); box.hidden = true; await tween(G, { dark:0 }, 250);
+    await wait(1900); box.hidden = true; await tween(G, { dark:0 }, 250);
   } else if (e.k === 'combo') {
     const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
     banner(e.n + ' !', cc); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
@@ -993,7 +995,7 @@ async function play(e){
     await wait(mj ? 1400 : 1000);
   } else if (e.k === 'end') {
     const Wn = fs[e.win], Ls = fs[1 - e.win];
-    sfx('ko'); setTimeout(() => sfx(e.win === 0 ? 'win' : 'lose'), 650);
+    sfx('ko'); wait(650).then(() => sfx(e.win === 0 ? 'win' : 'lose'));
     Ls.burn = 0; Ls.tox = 0; Ls.frozen = false; Ls.stun = false; Ls.net = false; Ls.hp = 0;
     // Défaite : coup d'arrêt, recul en l'air, chute sur le dos avec rebond, poussière et étoiles
     const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;

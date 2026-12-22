@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.915', b:'22/12 11:29' };
+const APP_VER = { v:'v1.916', b:'22/12 11:41' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -142,6 +142,9 @@ setInterval(() => { if (!notifOn() || !st.roster.length) return; const ready = [
   if (ready.length && document.hidden) notifPing('⚔️ Jeton rechargé', ready.length === 1 ? `${ready[0]} peut de nouveau combattre.` : `${ready.slice(0, 3).join(', ')}${ready.length > 3 ? '…' : ''} peuvent de nouveau combattre.`); }, 20000);
 const sndBtn = document.getElementById('snd');
 function sndUi(){ const on = st.snd !== false; sndBtn.textContent = on ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', 'Son et vibrations'); }
+const fxBtn = document.getElementById('fxlite');
+function fxUi(){ const lite = st.fxl === true; reduce = rmq.matches || lite; fxBtn.textContent = '✨'; fxBtn.style.opacity = lite ? '0.45' : '1'; fxBtn.setAttribute('aria-pressed', String(lite)); fxBtn.title = lite ? 'Effets simples (touche pour tout afficher)' : 'Effets complets (touche pour les simplifier)'; }
+fxBtn.addEventListener('click', () => { st.fxl = st.fxl !== true; save(); fxUi(); toast(st.fxl ? 'Effets simples' : 'Effets complets'); });
 sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndUi(); if (st.snd) { const a = audio(); if (a) a.resume().then(() => sfx('pick')); } });
 
 let skipNow = false, quiet = false;
@@ -410,7 +413,7 @@ async function crowdSync(hpa, quick){
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
     if (s.hp <= 0 && !s.ko) { s.ko = true; s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
       if (!quick) { text(s.x, s.y - 150*s.k, 'K.O.', '#ff9a8a', 22, 1100); burst(s.x, s.y - 10, 16, 'dust', 3, 7, { up:0.6, max:600 }); sfx('hit'); }
-      if (!quick) { s.daze = 1; setTimeout(() => { if (s.ko) tween(s, { daze:0 }, 900); }, 2600); } tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
+      if (!quick) { s.daze = 1; wait(2600).then(() => { if (s.ko) tween(s, { daze:0 }, 900); }); } tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
     else if (s.hp > 0 && s.ko) { s.ko = false; s.daze = 0; tween(s, { down:0, alpha:1 }, 400); }
   }
 }
@@ -440,12 +443,12 @@ async function meleeFight(TA, TB, evs, names, drv){
   setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
   if (aSkip() && !drv) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
-    await wait(1500); // laisse l’écran s’installer avant le premier coup
+    await wait(1000); // laisse l’écran s’installer avant le premier coup
     for (let j = 0; j < evs.length; j++) { const e = evs[j];
       if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { const nn = e.hpa.map((h, i) => i < TA.length ? 0 : h); evs = evs.slice(0, j).concat([{ k:'end', win:1, hpa:nn, to:false }]); } else evs = n; j--; continue; }
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
-      ordShow(evs, j); try { await playMelee(e); } catch (err) { console.warn('animation de mêlée', err); try { await crowdSync(e.hpa, true); } catch (_) {} } await wait(110);
+      ordShow(evs, j); try { await playMelee(e); } catch (err) { console.warn('animation de mêlée', err); try { await crowdSync(e.hpa, true); } catch (_) {} } await wait(70);
     }
     const end = evs.at(-1); await crowdSync(end.hpa, skipNow);
     const W = crowd.filter(x => x.side === end.win && !x.ko);
