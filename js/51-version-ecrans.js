@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.918', b:'22/12 12:18' };
+const APP_VER = { v:'v1.919', b:'22/12 12:26' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -388,7 +388,7 @@ async function playMelee(e){
   if (move && !e.follow) tween(A, { y:D.y + 1 }, 260, 'io');
   await play(e2);
   if (move && !e.more) tween(A, { y:A.homeY }, 260, 'io');
-  if (e.also && A) for (const [i, dmg] of e.also) { const V = C[i]; V.hp = e.hpa[i]; knock(V, A.dir, 12); impact(V, A.dir, dmg, false, '#ffb347'); await wait(110); }
+  if (e.also && A) { let k = 0; for (const [i, dmg] of e.also) { const V = C[i]; V.hp = e.hpa[i]; wait(k++*45).then(() => { knock(V, A.dir, 12); impact(V, A.dir, dmg, false, '#ffb347'); }); } await wait(Math.max(60, (k - 1)*45 + 70)); } /* 22/12 : zone = victimes touchées en cascade de 45 ms (avant : 110 ms mortes par victime) */
   await crowdSync(e.hpa);
 }
 
