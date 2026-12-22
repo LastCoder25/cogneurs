@@ -689,7 +689,7 @@ function toursHtml(){
     <p class="small wkm">📆 Chaque mois : ${MEV.map(M => `${M.i} ${M.n} <b>${M.on() ? 'aujourd’hui' : fmtD(nextDate(M.id))}</b>`).join(' · ')}</p></section>`;
   const sp = tourSplit(), nRes = all0 => all0, nextM = MEV.filter(M => unl(M.u)).map(M => M.on() ? null : nextDate(M.id)), anyOn = MEV.some(M => unl(M.u) && M.on());
   const nm = nextM.filter(Boolean).sort((a, b) => a - b)[0], pd = st.roster.filter(x => x.pending).length;
-  const TT = [['jour', E.i, 'Aujourd’hui', pd ? `🎁 ${pd} à choisir` : sp.n ? `${sp.n} à jouer` : (st.roster.some(x => x.lvl >= 3) ? 'tout est fait ✓' : '🔒 dès le niv. 3'), sp.n + pd],
+  const TT = [['jour', E.i, 'Aujourd’hui', pd ? `🎁 ${pd} à choisir` : sp.n ? `${sp.n} à jouer` : (st.roster.some(x => x.lvl >= 5) ? 'tout est fait ✓' : '🔒 dès le niv. 5'), sp.n + pd],
     ['sem', '📅', 'Semaine', `${DAYN[(D + 1) % 7].slice(0, 3)}. : ${EVW[(D + 1) % 7].i}`, 0],
     ['mois', '📆', 'Chaque mois', anyOn ? 'aujourd’hui !' : nm ? `${nm.getDate()} ${HMOIS[nm.getMonth()]}` : '—', anyOn ? 1 : 0],
     ['res', '📜', 'Résultats', st.roster.some(x => (x.tHist || []).length) ? 'derniers' : 'aucun', 0]];

@@ -72,7 +72,7 @@ let MANU = null;
 const manZone = s => s === 'meteore' || s === 'bombe' || s === 'tornade' || !!(typeof FUSD !== 'undefined' && FUSD[s] && FUSD[s].pets);
 function manTiles(a, d, acts, pool){
   const T = [{ id:'atk', t:'atk', ok:true }], sk = a.f.sk;
-  for (const s of sk) if (WT[s]) { const cd = (a.tcd && a.tcd[s]) || 0, once = WT[s].once && a.used.has(s), rd = wtReady(a, d, s, pool); T.push({ id:s, t:'wt', ok:!cd && !once && rd, cd, why:once ? 'déjà utilisé' : !rd ? 'arme requise' : '' }); }
+  for (const s of sk) if (WT[s]) { const cd = (a.tcd && a.tcd[s]) || 0, once = WT[s].once && a.used.has(s), rd = wtReady(a, d, s, pool); T.push({ id:s, t:'wt', ok:!cd && !once && rd && acts.includes(s), cd, why:once ? 'déjà utilisé' : !rd ? 'arme requise' : '' }); }
   for (const s of sk) if (ACT.includes(s) && !WT[s]) { const cd = (a.scd && a.scd[s]) || 0, once = ONCE.includes(s) && a.used.has(s), blk = (s === 'chaparde' && !pool.length) || (s === 'filet' && (a.fcd > 0 || d.net > 0)); T.push({ id:s, t:'sp', z:manZone(s), ok:!cd && !once && !blk && acts.includes(s), cd, why:once ? 'déjà utilisé' : blk ? 'impossible' : '' }); }
   if (a.ul) T.push({ id:'ult', t:'ult', ok:a.uc >= UCH.full, pc:Math.min(100, Math.round(a.uc/UCH.full*100)), u:a.ul });
   return T;

@@ -20,10 +20,10 @@ const EVW = [
   { d:6, id:'cat', i:'🏅', n:'Coupes par catégorie', u:'cat', size:16, desc:'16 cogneurs par catégorie : Espoirs (niv. 3 à 9), Confirmés (10 à 19), Élite (20 et plus). Un seul représentant de l’écurie par catégorie : choisis le meilleur.' },
 ];
 // niveau minimum du cogneur pour s'inscrire (par épreuve)
-const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, champ:15, boss:20 };
+const MINL = { jour:5, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, champ:15, boss:20 };
 const minL = id => MINL[id] || 1, okL = (x, id) => x.lvl >= minL(id);
 // paliers annoncés à la montée de niveau et sur la fiche
-const LVSTEPS = () => [[3, [['🏆 Tournoi de la semaine', null], ['🏅 coupe des Espoirs', 'cat']]], [5, [['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
+const LVSTEPS = () => [[3, [['🏅 coupe des Espoirs', 'cat']]], [5, [['🏆 Tournoi de la semaine', null], ['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
   [10, [['👑 Grand tournoi à 32', 'hebdo'], ['🏅 coupe des Confirmés', 'cat']]],
   [15, [['👑 Championnat du mois', 'champ']]], [20, [['🧙 Défi du vieux maître', 'boss'], ['🏅 coupe Élite', 'cat']]]];
 const unlLv = k => (UNL.find(u => u[1] === k) || [1])[0];

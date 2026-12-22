@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.942', b:'22/12 16:53' };
+const APP_VER = { v:'v1.943', b:'22/12 16:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1268,7 +1268,7 @@ function rulesHtml(){
       <li>🏆 <b>Gardien du jour vaincu</b> : un bienfait au choix (PV max ou Force/Magie +12 %) pour toute l’équipe ; en solo, aussi une carte rare, et une 2ᵉ pièce d’équipement si tu finis les 3 jours.</li>
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
-      <li>🃏 <b>Cartes actives</b> : un cogneur équipe au plus 10 cartes actives (sorts, compétences, techniques ; pas l’ultime, les passifs, les armes ni les familiers). Les autres vont à l’🎒 inventaire (Compétences du cogneur) : toucher pour ranger ou équiper, gratuit hors combat, jamais sous un minimum qui monte avec le niveau. Le bâtiment 🃏 Bibliothèque du Domaine ajoute 1 emplacement par niveau. Les cartes d’amélioration de rareté disent si la carte est équipée ou en inventaire.</li>
+      <li>🃏 <b>Cartes actives</b> : un cogneur équipe au plus 10 cartes actives (sorts, compétences, techniques ; pas l’ultime, les passifs, les armes ni les familiers). Les autres vont à l’🎒 inventaire (Compétences du cogneur) : toucher pour ranger ou équiper, gratuit hors combat, jamais sous un minimum qui monte avec le niveau. Le bâtiment 🃏 Bibliothèque du Domaine ajoute 1 emplacement par niveau. Les cartes d’amélioration de rareté disent si la carte est équipée ou en inventaire. Quand tout est plein, choisir une nouvelle carte te demande laquelle remplacer (ou de la ranger). Les adversaires et les doubles de Traversée jouent leurs 10 cartes les plus fortes.</li>
       <li>🎓 <b>Cogneur d’écurie</b> : pas de classe, mais à la montée de niveau il reçoit aussi les cartes de style de sa race que ton compte a débloquées (plus souvent s’il en a déjà une ; 3 cartes du même style +6 %, 5 cartes +12 % de stats). Plus ton niveau de classe est haut, plus elles peuvent être rares.</li>
       <li>🧬 <b>Styles de toutes les classes humaines</b> : un style = un jeu de cartes qui s’emboîtent (empiler, puis déclencher) ; 3 styles de 20 cartes chacun (Empoisonneur : ☠️ Venin cumulatif, 🕯️ Malédictions, ⚗️ Alchimiste ; Mage : 🔥 Brasier, ❄️ Cryomancien, 🔮 Arcaniste ; Mêlée : 🪓 Fureur, 🔨 Briseur, 🤺 Duelliste ; Tank : 🛡️ Rempart, 🗡️ Garde lourde, 💨 Esquive ; Soigneur : 🌿 Vie, 🙏 Gardien sacré, 🌅 Lumière ; Distance : 🏹 Tireur d’élite, 🪃 Harceleur, 🪤 Piégeur). En Traversée tu ne choisis PAS de style : seul ton niveau de classe compte, et chaque niveau débloque des cartes de TOUS les styles de la classe (la moitié dès le niveau 1, voir le Glossaire) ; tu te spécialises en piochant, ou tu combines. Chaque carte indique sa portée : 🎯 1 cible ou 👥 toute l’équipe adverse.</li>
       <li>🛡️ <b>Tank : Armure et Épines</b> : l’🛡️ armure absorbe les coups avant tes PV (80 % de tes PV max au plus) et se retourne en dégâts ; les 🌵 épines renvoient une part des coups reçus et se cumulent pendant le combat. Un sort qui fait perdre un tour (recharge 3 tours) est lancé dès qu’il est prêt.</li>
@@ -1668,12 +1668,14 @@ const TIPS = [
   ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon.'],
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : sort, technique, arme, passif ou familier.'],
   ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et ses adversaires ont autant de vies que lui.`],
-  ['int', 'Au-dessus d’un cogneur, l’icône montre sa <b>prochaine action</b> et les dégâts prévus ; l’aura dorée annonce un <b>ultime</b>.']];
+  ['int', 'Au-dessus d’un cogneur, l’icône montre sa <b>prochaine action</b> et les dégâts prévus ; l’aura dorée annonce un <b>ultime</b>.'],
+  ['act', 'Un cogneur joue au plus <b>10 cartes actives</b> (🃏 sur la fiche) : les autres restent en <b>🎒 inventaire</b>, tu peux les échanger hors combat.']];
 const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
-  const n = st.stats.fights || 0, ok = [n >= 5, n >= 1, n >= 2, n >= 3];
-  if (n >= 25 || tLv() >= 4) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
+  const n = st.stats.fights || 0; let ov = false; try { ov = st.roster.some(b => ACTCAP.on && actOwned(b).length > actCap(b)); } catch (_) {}
+  const ok = [n >= 5, n >= 1, n >= 2, n >= 3, ov];
+  if ((n >= 25 || tLv() >= 4) && !ov) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
   const i = TIPS.findIndex((t, j) => ok[j] && !st.tips[t[0]]);
   return i < 0 ? '' : `<div class="tip" role="note"><span class="tipi">💡</span><p>${TIPS[i][1]}</p><button type="button" class="tipx" data-tip="${TIPS[i][0]}" aria-label="Compris, masquer ce conseil">×</button></div>`;
 }
@@ -1715,7 +1717,7 @@ function quests(){
   if (!st.q || st.q.day !== d) {
     const orig = Math.random; let ids = [];
     try { Math.random = seeded(hash('defis' + d)); const combo = st.roster.some(b => COMBOS.some(c => b.sk.includes(c.a) && b.sk.includes(c.b)));
-    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo) && (k !== 'tr' || st.roster.some(x => x.lvl >= 3 && !x.pending && dow() === tjRaceDay(x) && !tjPlayed(x)))); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
+    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo) && (k !== 'tr' || st.roster.some(x => x.lvl >= 5 && !x.pending && dow() === tjRaceDay(x) && !tjPlayed(x)))); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
     finally { Math.random = orig; }
     const qm = clamp(Math.ceil(st.roster.length/4), 1, 6); // les défis de volume suivent la taille de l'écurie
     st.q = { day:d, list:ids.map(id => { const base = QUESTS.find(x => x[0] === id)[2], g = id === 'w2' || id === 'cr' ? base*qm : id === 'two' ? clamp(2*qm, 2, Math.max(2, st.roster.length)) : base; return { id, n:0, done:0, g }; }), names:[] };
