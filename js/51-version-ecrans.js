@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.956', b:'22/12 22:06' };
+const APP_VER = { v:'v1.957', b:'22/12 22:36' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1285,6 +1285,7 @@ function rulesHtml(){
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et ses armes de départ, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
       <li>🗺️ <b>Traversée en équipe</b> (3 ou 5 cogneurs, sur la carte : ⚔️ combats, 💀 élites, 🎁 coffres, 🔥 bivouacs, 👑 gardien ; 1 vie, 3 cartes) : 1 carte par cogneur après chaque combat gagné, reliques partagées. Chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Armes de départ</b> : tu choisis ta classe puis tes armes (Tank : épée + bouclier, espadon, deux dagues…). Pas de style imposé : tes offres piochent dans tous les styles de la classe.</li>
+      <li>⚔️ <b>Sorts martiaux</b> (Tank, Mêlée, Distance) : leurs dégâts suivent ton <b>arme</b> (une arme à deux mains ou plus rare frappe plus fort, une dague moins ; mains nues = ×0,5).</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles de cartes (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
       <li>🏅 <b>Maîtrise de classe</b> : chaque partie fait monter le niveau de ta classe (niv. 1 à 10, par compte) : chaque niveau débloque des cartes dans tous ses styles, en solo, en équipe et à deux. Plus de niveau de style en Traversée.</li>
