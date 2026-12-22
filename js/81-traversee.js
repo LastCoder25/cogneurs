@@ -40,7 +40,7 @@ const trvPrice = (rk, p) => Math.round(p*trvMods(rk).pr);
 const TRVM = { k:0.3, s:0.3 };
 /* sorts du double : −30 % à maîtrise basse (classe 1, style 1), pleins à maîtrise haute */
 function trvMs(f){ const xl = Math.max(1, Math.min(10, f.__xl || 1)), xs = Math.max(1, Math.min(5, f.__xsn || 1)), m = f.__xf ? (xl - 1)/9 : ((xl - 1)/9 + (xs - 1)/4)/2; return 1 - TRVM.s*(1 - m); }
-var TRVC = { heal:1.1, tank:1.0, mage:0.95, melee:0.75, dist:0.7, pois:0.5 };
+var TRVC = { heal:1.1, tank:1.0, mage:0.95, melee:0.75, dist:0.7, pois:0.6 };
 function trvMast(f, c){ const cs = (Array.isArray(c) ? c : [c]).filter(x => x && x.__xc); if (!f || !cs.length) return f; const m = cs.reduce((a, x) => a + (x.__xf ? (Math.max(1, Math.min(10, x.__xl || 1)) - 1)/9 : ((Math.max(1, Math.min(10, x.__xl || 1)) - 1)/9 + (Math.max(1, Math.min(5, x.__xsn || 1)) - 1)/4)/2), 0)/cs.length, k = (1 + TRVM.k*(1 - m))*(cs.length === 1 ? (TRVC[String(cs[0].__xc).split(':')[0]] || 1) : 1); /* 22/12 : sans style, les classes n'ont plus le même poids : facteur par classe (solo) */ if (k === 1) return f;
   for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
 function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + M.bf : 1); if (k === 1 || !f) return f;
