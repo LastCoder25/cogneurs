@@ -1,5 +1,8 @@
 // ================== RENDU ==================
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+/* 22/12 : coût de rendu — les flous d'ombre (shadowBlur, très coûteux sur téléphone) sont réduits de SBF (1 = plein) ; baissé en foule (mêlée) et en « effets simples » */
+let SBF = 1;
+try { const sd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur'); if (sd && sd.set) Object.defineProperty(ctx, 'shadowBlur', { configurable:true, get(){ return sd.get.call(this); }, set(v){ sd.set.call(this, SBF === 1 ? v : v*SBF); } }); } catch (_) {}
 let g = ctx, W = 600, H = 300, K = 1, LW = 640, dpr = 1;
 let LH = 360, OY = 0; const GY = 304;
 const bgc = document.createElement('canvas'), bgx = bgc.getContext('2d');

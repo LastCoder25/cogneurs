@@ -1199,7 +1199,7 @@ let fs = [];
 let crowd = null, crowdNames = ['', ''];
 const MSLOT = [[0.06, -30], [0.14, 14], [0.22, -30], [0.30, 14], [0.38, -30]]; // couloir → [position x (fraction), profondeur]
 function setCrowd(TA, TB, names){
-  crowd = [...TA.map((f, j) => mkCrowd(f, 0, j)), ...TB.map((f, j) => mkCrowd(f, 1, j))]; crowdNames = names;
+  crowd = [...TA.map((f, j) => mkCrowd(f, 0, j)), ...TB.map((f, j) => mkCrowd(f, 1, j))]; crowdNames = names; SBF = 0.4;
   fs = [crowd[0], crowd[TA.length]]; waitF = null; layout(); renderBadges();
   try { cv.setAttribute('aria-label', `Mêlée : ${names[0]} contre ${names[1]}`); } catch (_) {}
 }
@@ -1257,7 +1257,7 @@ function stateFor(f, i){
 }
 function setFighters(A, B){ for (let i = PROJ.length - 1; i >= 0; i--) if (PROJ[i].kind === 'wdrop') PROJ.splice(i, 1);
   if (typeof meleeOn !== 'undefined' && meleeOn) return; /* 17/12 : un idle() tardif ne doit jamais effacer la mêlée en cours (animation coupée, victoire sans mort) */
-  crowd = null;
+  crowd = null; SBF = 1;
   if (arguments.length === 1 && A && st.roster.includes(A)) { waitF = A; const sg = waitF ? [waitF.name, waitF.sk.join(','), JSON.stringify(waitF.lv || {}), waitF.lvl, Math.round(LW), Math.round(LH)].join('|') : '', ch = sg !== waitSig; waitSig = sg; if (!arenaFresh) { arenaFresh = true; rollArena(); } else if (ch) buildWait(); }
   try { cv.setAttribute('aria-label', (arguments.length === 1 && A && st.roster.includes(A) ? roomOf(A).n + ' : ' : 'Arène : ') + [...arguments].filter(Boolean).map(f => `${f.name}, niveau ${f.lvl}`).join(' contre ')); } catch (_) {} fs = [A, B].filter(Boolean).map(stateFor); layout(); renderBadges(); renderHeroPills(); }
 // ---------- icônes des compétences sous la barre de vie ----------

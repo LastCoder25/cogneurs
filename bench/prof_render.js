@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async()=>{ const W=390; const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:W,height:844},deviceScaleFactor:3}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,150)));
+await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+const cdp=await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:__dirname+'/lib.js'});
+const res=await pg.evaluate(async()=>{ st.tuto='done'; ovEl.hidden=true; const out={}; const meas=async(label,setup)=>{ setup(); busy=true; const t=[]; const r0=render; let n=0; window.render=function(ts){ const a=performance.now(); r0.apply(this,arguments); t.push(performance.now()-a); }; await new Promise(r=>setTimeout(r,3500)); window.render=r0; t.sort((a,b)=>a-b); out[label]={n:t.length,med:+t[t.length>>1].toFixed(1),p95:+t[Math.floor(t.length*.95)].toFixed(1),max:+t[t.length-1].toFixed(1)}; };
+ await meas('duel',()=>{ const A=makeRival(60),B=makeRival(60); setFighters(A,B); const evs=simulate(A,B); (async()=>{ for(const e of evs.slice(0,40)) await play(e); })(); });
+ await meas('melee5',()=>{ const mk=n=>{const b=__B.player(60,'hasard'); b.name=n; return b;}; crowdExp=true; setCrowd([1,2,3,4,5].map(i=>mk('A'+i)),[1,2,3,4,5].map(i=>mk('B'+i)),['N','E']); const A=[1,2,3,4,5].map(i=>mk('a'+i)), B=[1,2,3,4,5].map(i=>mk('b'+i)); const evs=simulateMelee(A,B); (async()=>{ for(const e of evs.slice(0,40)) try{ await play(e);}catch(_){} })(); });
+ return out; });
+console.log(JSON.stringify(res), errs); await br.close(); })();
