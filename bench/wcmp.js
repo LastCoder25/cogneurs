@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
  const LS = (process.env.LS || '10,30,60').split(',').map(Number), Q = +(process.env.Q || 2);
  const R = await pg.evaluate(([LS, Q]) => { const sv = Math.random, o = [];
-  const C = { 'épée seule':['epee'], 'épée+dague':['epee','dague'], 'épée+bouclier':['epee','bouclier'], 'espadon':['espadon'], 'hache+marteau':['hache','marteau'] };
+  const C = { 'épée seule':['epee'], 'épée+dague':['epee','dague'], 'épée+bouclier':['epee','bouclier'], 'espadon':['espadon'], 'hache+marteau':['hache','marteau'], 'fléau seul':['fleau'], 'fléau+bouclier':['fleau','bouclier'], 'hache 2M':['hallebarde'] };
   for (const L of LS) { const res = {};
    for (let v = 0; v < 12; v++) { Math.random = seeded(hash('wc' + L + v)); const b = __B.player(L, 'hasard'); b.sk = b.sk.filter(i => !isWpn(i) && i !== 'bouclier'); b.wq = {}; b.lv = {}; b.wp = {};
     const R = []; for (let i = 0; i < 6; i++) { Math.random = seeded(hash('wcr' + L + v + i)); R.push(calibrate(b, makeRival(L, 'humain'), 0.5)); }
