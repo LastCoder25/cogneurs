@@ -671,7 +671,9 @@ var XSTYR = {
       { id:'source', n:'Source', d:'Bloc de pierre : soigne fort, encaisse un peu.', w:['g_bloc'], st:{ spd:1.25, hp:1.1, str:0.85, agi:0.8 }, pf:['colosse', 'second', 'g_lierre'], key:'soin' }],
     dist:null, mage:null, pois:null },
   elem:{
-    tank:[{ id:'rempart', n:'Égide', d:'Sceptre, garde de souffle et Prisme de givre : encaisse et gèle.', w:['e_sceptre', 'x_elem_c00', 'e_prisme'], st:{ hp:1.3, mag:1.1, agi:0.8, spd:0.8 }, pf:['pierre', 'contre', 'phenix', 'colosse'], key:'provoc' }],
+    tank:[{ id:'rempart', n:'Égide', d:'Sceptre, garde de souffle et Prisme de givre : encaisse et gèle.', w:['e_sceptre', 'x_elem_c00', 'e_prisme'], st:{ hp:1.3, mag:1.1, agi:0.8, spd:0.8 }, pf:['pierre', 'contre', 'phenix', 'colosse'], key:'provoc' },
+      { id:'esq', n:'Brise', d:'Bâton, garde et Braise vivante : esquive, glisse, riposte.', w:['e_baton', 'x_elem_c00', 'e_braise'], st:{ agi:1.2, spd:1.05, hp:1.0, mag:0.9 }, dg:0.2, pf:['acro', 'felin', 'vif', 'contre'], xs:['provoc', 'defi', 'marque', 'elan', 'entrave'], key:'defi' },
+      { id:'lourd', n:'Cristal vivant', d:'Sceptre et Prisme de givre : serre, gèle, tient le choc.', w:['e_sceptre', 'e_prisme'], st:{ hp:1.25, mag:1.1, agi:0.75, spd:0.8 }, pf:['colosse', 'pierre', 'contre', 'phenix'], key:'provoc' }],
     heal:[{ id:'source', n:'Source vive', d:'Bâton, garde et Braise vivante : soigne fort.', w:['e_baton', 'x_elem_c00', 'e_braise'], st:{ mag:1.3, hp:1.1, agi:0.6 }, pf:['arcane', 'phenix', 'second'], key:'soin' },
       { id:'gardien', n:'Gardien de cristal', d:'Sceptre, garde et Prisme de givre : soigne et tient.', w:['e_sceptre', 'x_elem_c00', 'e_prisme'], st:{ hp:1.25, mag:1.15, agi:0.6 }, pf:['pierre', 'phenix', 'second'], key:'soin' }],
     mage:[{ id:'arcan', n:'Arcaniste', d:'Bâton, garde et Braise vivante : sorts puissants.', w:['e_baton', 'x_elem_c00', 'e_braise'], st:{ mag:1.45, hp:0.95, agi:0.6 }, pf:['arcane', 'pyro', 'e_cataclysme'], key:'e_nova', oc:1, on:2 },
@@ -683,10 +685,18 @@ var XSTYR = {
    Note : les cartes de soutien Pluie de flèches / Tir du traqueur exigent une arme « thr » (xsOk) ; aucune arme de race (Bras-canon compris) n'est « thr » : ces deux cartes restent hors de portée des races. */
 var XSTYR_XD = true; /* 17/12 : validé par le responsable */
 var XSTYRX = {
-  squelette:[{ id:'lancier', n:'Archer d’os', d:'Arc d’os et garde : frappe de loin.', w:['s_arcos', 'x_squelette_c00'], st:{ agi:1.15, spd:1.2, hp:1.05, str:0.8, mag:0.8 }, pf:['felin', 'vif', 'premier', 's_spectre'], key:'s_spectre' }],
-  orc:[{ id:'tomahawk', n:'Lanceur de javelots', d:'Javelot et garde : de loin, bien protégé.', w:['o_javelot', 'x_orc_c00'], st:{ spd:1.1, agi:1.05, hp:1.05, str:0.95 }, pf:['felin', 'vif', 'premier', 'o_rocher'], key:'o_rocher' }],
-  elem:[{ id:'trait', n:'Archer astral', d:'Trait d’énergie et garde : frappe de loin.', w:['e_trait', 'x_elem_c00', 'e_prisme'], st:{ spd:1.2, agi:1.15, hp:1.0, mag:0.9 }, pf:['felin', 'vif', 'premier', 'e_braise'], key:'e_braise' }],
-  golem:[{ id:'pic', n:'Frondeur', d:'Fronde de roc et garde : frappe de loin.', w:['g_fronde', 'x_golem_c00'], st:{ spd:1.2, agi:1.15, hp:1.0, str:0.65 }, pf:['felin', 'vif', 'premier', 'g_magma'], key:'g_magma' }] };
+  squelette:[{ id:'lancier', n:'Archer d’os', d:'Arc d’os et garde : frappe de loin.', w:['s_arcos', 'x_squelette_c00'], st:{ agi:1.15, spd:1.2, hp:1.05, str:0.8, mag:0.8 }, pf:['felin', 'vif', 'premier', 's_spectre'], key:'s_spectre' },
+    { id:'lanceur', n:'Chasseur de tombes', d:'Arc d’os et fémur : tire, puis finit au corps à corps.', w:['s_arcos', 's_femur'], st:{ agi:1.1, spd:1.15, str:1.0, hp:0.95, mag:0.7 }, pf:['felin', 'vif', 'premier', 'sang'], key:'s_spectre' },
+    { id:'piege', n:'Spectre des os', d:'Arc d’os et crâne maudit : marque et affaiblit de loin.', w:['s_arcos', 's_crane'], st:{ agi:1.15, spd:1.1, mag:1.0, hp:0.9, str:0.7 }, pf:['s_malediction', 'vif', 'premier', 'felin'], key:'s_malediction' }],
+  orc:[{ id:'tomahawk', n:'Lanceur de javelots', d:'Javelot et garde : de loin, bien protégé.', w:['o_javelot', 'x_orc_c00'], st:{ spd:1.1, agi:1.05, hp:1.05, str:0.95 }, pf:['felin', 'vif', 'premier', 'o_rocher'], key:'o_rocher' },
+    { id:'lanceur', n:'Chasseur de trophées', d:'Javelot et os de géant : assomme de loin et de près.', w:['o_javelot', 'o_os'], st:{ str:1.1, spd:1.05, agi:1.0, hp:1.0 }, pf:['felin', 'vif', 'rage', 'o_rocher'], key:'o_rocher' },
+    { id:'piege', n:'Harceleur de la horde', d:'Javelot et massue : cris, marques, aucun répit.', w:['o_javelot', 'o_massue'], st:{ spd:1.15, agi:1.05, str:1.0, hp:0.9 }, pf:['o_rugissement', 'vif', 'premier', 'felin'], key:'o_rugissement' }],
+  elem:[{ id:'trait', n:'Archer astral', d:'Trait d’énergie et garde : frappe de loin.', w:['e_trait', 'x_elem_c00', 'e_prisme'], st:{ spd:1.2, agi:1.15, hp:1.0, mag:0.9 }, pf:['felin', 'vif', 'premier', 'e_braise'], key:'e_braise' },
+    { id:'lanceur', n:'Comète', d:'Trait d’énergie et Braise vivante : décharges et vitesse.', w:['e_trait', 'e_braise'], st:{ spd:1.25, agi:1.1, mag:1.0, hp:0.9 }, pf:['felin', 'vif', 'e_braise', 'premier'], key:'e_braise' },
+    { id:'piege', n:'Étoile glacée', d:'Trait d’énergie et Prisme de givre : ralentit et marque.', w:['e_trait', 'e_prisme'], st:{ spd:1.15, agi:1.1, mag:1.1, hp:0.9 }, pf:['e_prisme', 'vif', 'premier', 'felin'], key:'e_prisme' }],
+  golem:[{ id:'pic', n:'Frondeur', d:'Fronde de roc et garde : frappe de loin.', w:['g_fronde', 'x_golem_c00'], st:{ spd:1.2, agi:1.15, hp:1.0, str:0.65 }, pf:['felin', 'vif', 'premier', 'g_magma'], key:'g_magma' },
+    { id:'lanceur', n:'Tailleur de pierre', d:'Fronde et pioche : des éclats qui assomment.', w:['g_fronde', 'g_pioche'], st:{ str:1.0, spd:1.1, agi:1.0, hp:1.0 }, pf:['felin', 'vif', 'premier', 'g_magma'], key:'g_magma' },
+    { id:'piege', n:'Sentinelle de roc', d:'Fronde et bloc de pierre : tire de loin, ne bouge pas.', w:['g_fronde', 'g_bloc'], st:{ hp:1.2, spd:1.0, agi:0.9, str:0.9 }, pf:['pierre', 'felin', 'vif', 'premier'], key:'g_magma' }] };
 if (XSTYR_XD) for (const r in XSTYRX) XSTYR[r].dist = XSTYRX[r];
 /* CARTES DE CLASSE DE LA RACE (XCRF, lu par xcFit) : comptent pour la classe en plus des pf du style. Compagnons de race par rôle (Défense → Tank, Soutien → Soigneur), armes de jet de race → Distance, techniques de race → Mêlée/Mage, poisons de race → Empoisonneur. */
 (function(){ const pets = (r, role) => racePool(r).filter(id => SK[id] && !SK[id].dun && PETROLE[id] === role), reach = r => racePool(r).filter(id => SK[id] && !SK[id].dun && isWpn(id) && (SK[id].reach || SK[id].thr));
