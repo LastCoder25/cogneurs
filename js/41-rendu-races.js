@@ -1272,17 +1272,19 @@ cv.addEventListener('click', () => { btip.hidden = true; });
 /* 16/12 : recharge des sorts SUR leurs icônes (au-dessus de chaque cogneur) : icône assombrie + nombre de tours avant de pouvoir le relancer */
 function cdBadges(){ badgeBox.forEach((box, i) => { const s = fs[i], m = new Map((s && !crowd && s.cd) || []); box.querySelectorAll('.badge[data-k]').forEach(bt => { const k = bt.dataset.k, a = SK[k] && SK[k].alias, n = m.get(k) || (a ? m.get(a) : 0) || 0; let c = bt.querySelector('.bcd');
   bt.classList.toggle('cdw', n > 0); if (n > 0) { if (!c) { c = document.createElement('i'); c.className = 'bcd'; c.setAttribute('aria-hidden', 'true'); bt.appendChild(c); } c.textContent = n; bt.dataset.cdn = n; } else { if (c) c.remove(); delete bt.dataset.cdn; } }); }); }
+const pcolBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'pcol'; d.hidden = true; cv.parentElement.appendChild(d); return d; }); /* 22/12 : colonne des passifs de combat, au bord de l'arène derrière chaque cogneur */
 const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'badges'; cv.parentElement.appendChild(d); return d; });
 function renderBadges(){
   if (typeof renderHeroPills === 'function') renderHeroPills();
-  if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); return; }
+  if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); pcolBox.forEach(x => { x.hidden = true; }); return; }
   const bw = Math.min(230, LW*0.38);
   badgeBox.forEach((box, i) => {
     const s = fs[i];
     if (!s) { box.hidden = true; return; }
     const KO2 = ['Sort', 'Technique', ...KORD.filter(x => x !== 'Sort' && x !== 'Technique')]; let ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KO2.indexOf(kindShown(a)) - KO2.indexOf(kindShown(b))); /* 16/12 : sorts et techniques d'abord (recharge visible), puis le reste */ if (busy && typeof ACTCAP !== 'undefined' && ACTCAP.on) { const eqs = new Set(actEquipped(s.f)); ids = ids.filter(k => !isAct(k) || eqs.has(k)); } /* 22/12 : en combat, seules les cartes actives ÉQUIPÉES (l'inventaire ne se lance pas) */
     const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
-    box.hidden = !ids.length && !rest0.length;
+    const colIds = busy ? rest0.filter(k => !isPet(k) && kindShown(k) !== 'Ultime') : []; if (busy) rest0.length = 0; /* passifs → colonne ; familiers/ultime se voient déjà */
+    box.hidden = !ids.length && !colIds.length;
     const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = i ? LW - w - 14 : 14;
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
@@ -1296,7 +1298,7 @@ function renderBadges(){
     box.style.justifyContent = i ? 'flex-end' : 'flex-start';
     const mb = box.querySelector('.badge.more');
     if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); if (!busy) skillsAll(s.f); });
-    box.querySelectorAll('.badge:not(.more)').forEach(bt => bt.addEventListener('click', () => {
+    const bindTip = bt => bt.addEventListener('click', () => {
       const k = bt.dataset.k, v = SK[k];
       if (!btip.hidden && btip.dataset.k === i + ':' + k) { btip.hidden = true; btip.dataset.k = ''; clearTimeout(btipT); return; } /* 16/12 : retoucher l'icône referme l'info-bulle */
       btip.dataset.k = i + ':' + k;
@@ -1305,8 +1307,16 @@ function renderBadges(){
       btip.innerHTML = `<strong style="color:${v.c}">${ICO[k] || ''} ${esc(v.n)}${hasLv(k) ? ` niv. ${lv}${lvFull(s.f, k) ? " · MAX" : ""}` : ''}</strong> <span class="bt-r" style="color:${R.c}">${kindShown(k)} · ${R.n}</span><br>${isWpn(k) ? wLine(k) + '. ' : ''}${esc(v.d)}${lv > 1 ? ` <strong>Niveau ${lv} : ${lvText(k, lv)}.</strong>` : ''}`;
       btip.style.top = (box.offsetTop + box.offsetHeight + 6) + 'px';
       btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 6000);
-    }));
+    });
+    box.querySelectorAll('.badge:not(.more)').forEach(bindTip);
+    { const pc = pcolBox[i]; pc.hidden = !colIds.length; if (colIds.length) {
+      const sz = Math.max(22, Math.round(bs*0.95)), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12)), cap = Math.max(2, Math.floor((cv.clientHeight*0.74 - topPx - 6)/(sz + 6)));
+      const shown = colIds.length > cap ? colIds.slice(0, cap - 1) : colIds, hid = colIds.slice(shown.length);
+      pc.style.setProperty('--bs', sz + 'px'); pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '4px'; pc.style.right = i ? '4px' : 'auto';
+      pc.innerHTML = shown.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge pcb" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}"><span class="bic">${ICO[k] || '•'}</span></button>`; }).join('') + (hid.length ? `<button type="button" class="badge more pcb" style="--rc:var(--line)" title="${hid.map(k => esc(SK[k].n)).join(', ')}" aria-label="${hid.length} autres passifs">+${hid.length}</button>` : '');
+      pc.querySelectorAll('.badge:not(.more)').forEach(bindTip); const pm = pc.querySelector('.badge.more'); if (pm) pm.addEventListener('click', ev => { ev.stopPropagation(); }); } }
   });
+  { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
 }
 // pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi du jour
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);

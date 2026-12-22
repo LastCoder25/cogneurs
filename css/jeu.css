@@ -2714,3 +2714,9 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 /* 22/12 : deux rangées de cartes actives en combat : pastilles de niveau compactes dans le coin */
 .badges.rows2 .badge .blv.mx{left:auto;right:-3px;bottom:-4px;transform:none;font-size:9px;padding:1px 3px;border-width:1px;box-shadow:none}
 .badges.rows2 .badge .blv{font-size:9px;min-width:12px;padding:1px 2px}
+/* 22/12 : colonne des passifs de combat au bord de l'arène */
+.pcol{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none}
+.pcol[hidden]{display:none}
+.pcol .badge{opacity:.78;background:rgba(26,15,30,.5);border-width:1px;box-shadow:none}
+.pcol .badge::after{inset:-8px}
+.pcol .badge.more{opacity:.95;background:rgba(26,15,30,.85)}
