@@ -1281,7 +1281,7 @@ function renderBadges(){
   const bw = Math.min(230, LW*0.38);
   badgeBox.forEach((box, i) => {
     const s = fs[i];
-    if (!s) { box.hidden = true; return; }
+    if (!s) { box.hidden = true; pcolBox[i].hidden = true; return; } /* 22/12 : la colonne de passifs d'un ancien duel ne reste plus affichée (fiche : « Rage » fantôme) */
     const KO2 = ['Sort', 'Technique', ...KORD.filter(x => x !== 'Sort' && x !== 'Technique')]; let ids = [...new Set(s.f.sk)].filter(k => SK[k]).sort((a, b) => KO2.indexOf(kindShown(a)) - KO2.indexOf(kindShown(b))); /* 16/12 : sorts et techniques d'abord (recharge visible), puis le reste */ if (busy && typeof ACTCAP !== 'undefined' && ACTCAP.on) { const eqs = new Set(actEquipped(s.f)); ids = ids.filter(k => !isAct(k) || eqs.has(k)); } /* 22/12 : en combat, seules les cartes actives ÉQUIPÉES (l'inventaire ne se lance pas) */
     const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
     const colIds = busy ? rest0.filter(k => !isPet(k) && kindShown(k) !== 'Ultime') : []; if (busy) rest0.length = 0; /* passifs → colonne ; familiers/ultime se voient déjà */
