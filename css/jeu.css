@@ -2720,3 +2720,10 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .pcol .badge{opacity:.78;background:rgba(26,15,30,.5);border-width:1px;box-shadow:none}
 .pcol .badge::after{inset:-8px}
 .pcol .badge.more{opacity:.95;background:rgba(26,15,30,.85)}
+.mdrow{margin:6px 0 2px}
+.mdrow .mdtog{min-height:44px;padding:6px 12px;display:flex;align-items:center;gap:8px;width:100%}
+.mdrow .mdtog small{display:none}
+.mdrow{margin:4px 0 6px}
+.mdrow .mdtog{margin:0;min-height:44px;border-color:var(--line,#6b4a2a);background:rgba(60,38,20,.6);color:var(--txt,#f3e3c8)}
+.mdrow .mdtog.on{border-color:#e8b04a;background:rgba(80,55,15,.7)}
+.mdrow .mdtog::after{content:'⇄';margin-left:auto;font-size:18px;color:#e8b04a}
