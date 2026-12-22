@@ -2731,3 +2731,7 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .pcb{transition:filter .25s,opacity .25s,box-shadow .25s}
 .pcb.pas-off{filter:grayscale(1) brightness(.75);opacity:.5}
 .pcb.pas-on{opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 10px var(--rc)}
+/* 22/12 : Z Fold déplié — la rangée jetons/⚡ des tuiles de cogneurs débordait de la tuile (pastilles coupées, ⚡ sur la tuile voisine) : retour à la ligne, pastilles de jetons sur leur propre ligne */
+.htile .tl{flex-wrap:wrap;row-gap:4px;max-width:100%;white-space:normal;min-width:0}
+.htile .tl .tjt{flex:0 0 100%;justify-content:center}
+.htile .tl>*{min-width:0}
