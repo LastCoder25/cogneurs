@@ -755,6 +755,15 @@ function pqAsk(b, o){
     box.querySelectorAll('[data-p]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.p || null); }));
   });
 }
+function actAsk(b, o){ // 22/12 : emplacements de cartes actives pleins → remplacer une carte équipée ou ranger la nouvelle à l'inventaire
+  return new Promise(res => {
+    const eq = actEquipped(b), box = document.createElement('div'); box.className = 'box petpick actask'; box.style.cssText = 'margin:10px 0';
+    box.innerHTML = `<h3 style="margin:0 0 4px">🃏 ${esc(SK[o.id].n)} : équiper ?</h3><p class="small dim" style="margin:0 0 8px" title="La carte remplacée va à l’inventaire">${eq.length}/${actCap(b)} · touche une carte à remplacer</p><div class="actgrid">${eq.map(id => `<button type="button" data-ar="${esc(id)}" class="actb"><span class="acn">${esc(pickLabel(b, id))}</span></button>`).join('')}</div><div class="row" style="gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed #6b5a3a"><button type="button" data-ar="#inv">🎒 À l’inventaire</button></div>`;
+    ovc.appendChild(box); box.scrollIntoView({ block:'nearest' });
+    box.querySelectorAll('[data-ar]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.ar); }));
+  });
+}
+function pickLabel(b, id){ try { return SK[id].n; } catch (_) { return id; } }
 async function chooseOffer(i){
   const b = me(); if (!b || !b.pending || choosing) return; let o = b.pending[i], extra = null;
   if (o.t === 'sk' && isWpn(o.id) && o.rep && isWpn(o.rep) && hasHands(b) && !(SK[o.id] && SK[o.id].evo === o.rep) && !ovEl.hidden) {
@@ -765,6 +774,12 @@ async function chooseOffer(i){
   if (o.t === 'pq' && b.sk.includes(o.id) && st.roster.includes(b) && !ovEl.hidden) {
     choosing = true; let ans; try { ans = await pqAsk(b, o); } finally { choosing = false; }
     if (!ans || !b.pending) return; o = Object.assign({}, o, { mode:ans });
+  }
+  let actSet = null; // cartes actives pleines : remplacer ou inventaire
+  if (o.t === 'sk' && o.id && !o.rep && !isWpn(o.id) && ACTCAP.on && isAct(o.id) && st.roster.includes(b) && !ovEl.hidden && !b.sk.includes(o.id) && actEquipped(b).length >= actCap(b)) {
+    choosing = true; let ans; try { ans = await actAsk(b, o); } finally { choosing = false; }
+    if (!ans || !b.pending) return;
+    actSet = { eq:actEquipped(b).slice(), rm:ans === '#inv' ? null : ans };
   }
   let petPut = null; // familier reçu alors que les emplacements sont pleins : l'ancien part au Chenil (niveau et évolutions gardés), ou le nouveau y va directement
   if (petFullFor(b, o) && !ovEl.hidden) {
@@ -779,7 +794,7 @@ async function chooseOffer(i){
     if (w) { extra = w; toast(`🗃️ ${SK[w].n} passe au râtelier (mains pleines).`); } }
   if (extra) wStash(b, extra);
   const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
-  const pn = pickName(b, o); apply(b, o); if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
+  const pn = pickName(b, o); apply(b, o); if (actSet) b.sa = actSet.rm ? actSet.eq.filter(s => s !== actSet.rm).concat([o.id]) : actSet.eq; if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
   special = null; tab = 'combat'; idle(); refresh();
