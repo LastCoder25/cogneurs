@@ -98,7 +98,7 @@ async function startFight(i){
   skipBtn.disabled = false; hint.textContent = `${b.name} contre ${foe.name}`; speed = baseSpeed;
   const snapA = JSON.parse(JSON.stringify(b)), snapB = JSON.parse(JSON.stringify(foe));
   // le résultat est calculé et sauvegardé AVANT l'animation : recharger la page ne l'annule pas
-  const sd = fSeed(), man = manOn(), drv = man ? manDrvDuel(b, foe, sd) : null; /* 22/12 : combat manuel aussi pour les combats à jetons de l'écurie */
+  const sd = fSeed(), man = false, drv = null; /* 22/12 : plus de mode manuel en duel normal (décision du responsable) */ void manDrvDuel; /* 22/12 : combat manuel aussi pour les combats à jetons de l'écurie */
   let evs = man ? [{ k:'end', win:1, hp:[0, 1], php:[0, 0], uc:[-1, -1] }] : simSeed(b, foe, sd); /* manuel : tant que le combat n'est pas fini, un rechargement compte comme une DÉFAITE (pas de rejeu du meilleur tirage) */
   b.inFight = { A:snapA, foe:snapB, evs, sd, tier, lvl0, streak0, p:E0.p, man:man ? 1 : 0 }; save();
   if (man) { const fe = await fight(b, foe, null, false, drv); if (b.inFight && Array.isArray(fe) && fe.length) { b.inFight.evs = fe; save(); } }
