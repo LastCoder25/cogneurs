@@ -538,6 +538,7 @@ async function play(e){
   if (e.fx && !beamS && !rsk) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
   if (A && !quiet && !skipNow && !reduce && fs.length === 2) CIRC.push({ x:A.x, y:A.y + 2, c:'#ffd84a', r:40*A.k, life:0, max:520 }); /* anneau d'acteur */
+  if (A && D && !crowd && !quiet && !skipNow && !reduce && fs.length === 2 && !['potion', 'ult', 'wdrop'].includes(e.k) && D !== A) { CIRC.push({ x:D.x, y:D.y + 2, c:'#ff5a4a', r:46*D.k, life:0, max:620 }); } /* 22/12 : marqueur de CIBLE (anneau rouge au sol sous l'adversaire visé, en plus de l'anneau doré de l'acteur) */
   if (e.k === 'ult') ULTSEEN = false; else if (e.ux && await ultScene(e, A, D)) return;
   if (e.thr && e.follow && (e.k === 'melee' || e.k === 'wt')) { /* arme à distance après un coup de mêlée : on se remet en position avant de lancer */ const hm = A.home ?? homeX(e.a ?? 0); if (Math.abs(A.x - hm) > 12) { if (A.homeY != null) tween(A, { y:A.homeY }, 260, 'io'); await runTo(A, hm, true); } }
   if (e.k === 'melee') {
