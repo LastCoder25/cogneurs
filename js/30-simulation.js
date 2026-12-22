@@ -87,7 +87,7 @@ function simulate(A, B){
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
-  const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const hsOf = x => { let h = x.__hs; if (!h) { h = new Set(x.f.sk); for (const k of x.f.sk) { const q = SK[k]; if (q && q.evo) h.add(q.evo); } x.__hs = h; } return h; }, has = (x,s) => hsOf(x).has(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   /* 18/12 robot : Plaques (une plaque amortit 60 % d'un coup), Analyse (critiques qui montent sur la même cible) */
@@ -145,10 +145,16 @@ function simulate(A, B){
   const tfx = (a, d, w) => ({ burn, poison, hurt, addCh, react, base:() => base(a, w), pets:x => { for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - x); } });
   let ULX = null; // 17/12 : id de l'ultime en cours (les événements qu'il produit portent ux : animations spécifiques)
   /* 22/12 : passifs CONDITIONNELS actifs / inactifs à cet instant (colonne de passifs : gris = inactif, coloré = actif) */
-  const pasState = (a, d) => { const on = [], off = [], put = (id, v) => { if (has(a, id)) (v ? on : off).push(id); };
+  /* 22/12 (perf) : les passifs d'un cogneur ne changent pas pendant le combat : on filtre UNE fois ceux qu'il porte (has() sur toute la table RPX à chaque événement coûtait ≈ 70 % d'une simulation) */
+  const PSF = ['rage', 'r_cible', 'r_gyro', 'g_revanche', 's_rancune', 'r_surt', 'r_surcad', 'r_analyse', 'e_flux', 'o_frenesie', 'g_strate', 's_ossuaire'];
+  const pasState = (a, d) => { const on = [], off = [];
+    let own = a.__pcs; if (!own) { own = a.__pcs = { f:new Set(PSF.filter(id => has(a, id))), x:Object.keys(RPX).filter(id => has(a, id)) }; }
+    const put = (id, v) => { if (own.f.has(id)) (v ? on : off).push(id); };
+    if (own.f.size) {
     put('rage', a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)); put('r_cible', d.hp < d.max*0.5); put('r_gyro', a.hp > a.max*0.8); put('g_revanche', a.hp/a.max < d.hp/d.max); put('s_rancune', a.hp < a.max*0.95);
     put('r_surt', !!(d.stun || d.frozen || d.net > 0)); put('r_surcad', (a.ht || 0) > 0); put('r_analyse', ((a.an && a.an[d.i]) || 0) > 0); put('e_flux', (a.fl || 0) > 0); put('o_frenesie', (a.oc || 0) > 0); put('g_strate', (a.gs || 0) > 0); put('s_ossuaire', ((a.pets || []).filter(p => p.hp === undefined || p.hp > 0)).length > 0);
-    try { for (const id in RPX) { const X = RPX[id]; if (X.k === 'a') { if (has(a, id)) (X.f(a, d, U(a, id)) !== 1 ? on : off).push(id); } else if (has(a, id)) { /* passif défensif : actif si le facteur sur les coups reçus change */ (X.f(a, d, U(a, id)) !== 1 ? on : off).push(id); } } } catch (er) {}
+    }
+    try { for (const id of own.x) { const X = RPX[id]; (X.f(a, d, U(a, id)) !== 1 ? on : off).push(id); } } catch (er) {}
     return [on, off]; };
   const push = e => {
     if (F.length === 2 && !e.pi) { try { e.pi = [pasState(F[0], F[1]), pasState(F[1], F[0])]; } catch (er) {} }
