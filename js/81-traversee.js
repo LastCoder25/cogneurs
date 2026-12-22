@@ -303,7 +303,7 @@ async function trvFight(t, r, c){ const T = st.trv, foe = trvFoe(T, T.d, Math.mi
 /* choix d'une carte (départ, récompense, bivouac, rencontre) ; skip : bouton « Passer » */
 function trvPickCard(title, sub, done, skip = true, offs){ const T = st.trv; offs = offs || (T.ev && T.ev.offs) || trvOffs(T); if (T.ev) { T.ev.offs = offs; save(); }
   if (!offs.length) { done(null); return; }
-  openOv(`<div class="trvw"><h2 id="ovt">${title}</h2>${trvHead(T)}<p class="small dim" style="margin:6px 0 8px">${sub}</p><div class="lvx">${offs.map((o, j) => trvCardH(T.c, o, j)).join('')}</div>${skip ? '<div class="row tsticky"><button type="button" id="trvsk">Passer</button></div>' : ''}</div>`, { esc:() => {} });
+  openOv(`<div class="trvw"><h2 id="ovt">${title}</h2>${trvHead(T)}<p class="small dim" style="margin:6px 0 8px">${sub}</p>${deckHtml(T.c)}<div class="lvx">${offs.map((o, j) => trvCardH(T.c, o, j)).join('')}</div>${skip ? '<div class="row tsticky"><button type="button" id="trvsk">Passer</button></div>' : ''}</div>`, { esc:() => {} });
   trvRelBind(ovc); ovc.querySelectorAll('[data-tro]').forEach(bt => bt.addEventListener('click', async () => { const o = offs[+bt.dataset.tro]; let rp = null; if (xPetFull(T.c, o)) { rp = await xPetAsk(T.c, o); if (!rp) return; } if (T.ev) T.ev.offs = null; if (o) expAp(T.c, o, rp); T.hp = Math.min(T.hp, trvMax(T)); sfx('pick'); save(); done(o); }));
   const sk = ovc.querySelector('#trvsk'); if (sk) sk.addEventListener('click', () => { if (T.ev) T.ev.offs = null; save(); done(null); });
   const f = ovc.querySelector('[data-tro]'); if (f) f.focus(); }

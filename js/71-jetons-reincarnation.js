@@ -447,6 +447,15 @@ function synTags(id){
 /* passifs qui renforcent un élément (« sorts de givre », « brûlures et poisons »…) : le thème se lit dans le texte, pour dire au joueur s'il a un sort de cet élément */
 function descTags(id){ const v = SK[id]; if (!v || !(v.k === 'Passif' || v.alias || v.bst || /^b_/.test(id)) || ['phenix', 'second'].includes(v.alias || id)) return []; const d = (v.d || '').toLowerCase(), t = [];
   if (/givre|geler|\bgel\b/.test(d)) t.push('givre'); if (/br[uû]lure|\bfeu\b|flamme/.test(d)) t.push('feu'); if (/poison/.test(d)) t.push('poison'); if (/foudre|[ée]clair/.test(d)) t.push('foudre'); return t; }
+/* 22/12 : RÉCAPITULATIF DES CARTES du cogneur au choix d'une carte, regroupées par synergie (éléments, armes, familiers, défense, soutien…) : on voit d'un coup d'œil la direction prise */
+const DKG = [['feu', '🔥', 'Feu'], ['givre', '❄️', 'Givre'], ['foudre', '⚡', 'Foudre'], ['poison', '☠️', 'Poison'], ['arme', '⚔️', 'Armes'], ['pet', '🐾', 'Familiers'], ['def', '🛡️', 'Défense'], ['crit', '🎯', 'Critique'], ['sout', '🤝', 'Soutien'], ['sort', '✨', 'Sorts'], ['aut', '🃏', 'Autres']];
+function deckGroup(id){ const v = SK[id]; if (!v) return 'aut'; if (isWpn(id)) return 'arme'; if (isPet(id)) return 'pet'; const t = [...new Set([...synTags(id), ...descTags(id)])]; for (const g of ['feu', 'givre', 'foudre', 'poison']) if (t.includes(g)) return g; const a = v.alias || id, d = (v.d || '').toLowerCase();
+  if (DEF.includes(a) || /dégâts subis|armure|épine|régén|vie max|pv max|bouclier|esquive|soigne|soin/.test(d) || t.includes('esquive') || t.includes('vol')) return 'def'; if (t.includes('crit') || /critique/.test(d)) return 'crit'; if (v.k === 'Sort' || v.dmg) return 'sort'; return 'aut'; }
+function deckHtml(b){ try { if (!b || !b.sk) return ''; const G = {}; const add = (g, ic, n) => (G[g] = G[g] || []).push([ic, n]);
+  for (const id of b.sk) { const v = SK[id]; if (!v || v.inn) continue; add(deckGroup(id), ICO[id] || ICO[v.dup] || '•', v.n); }
+  for (const k of (b.xs || [])) if (XSUP[k]) add('sout', XSUP[k].ic, XSUP[k].n);
+  const L = DKG.filter(([g]) => G[g]); if (!L.length) return ''; const top = L.slice().sort((a, c) => G[c[0]].length - G[a[0]].length).slice(0, 3);
+  return `<details class="dkr"><summary title="Voir tes cartes"><span class="dkt">🃏 Tes cartes</span><span class="dks">${top.map(([g, ic]) => `<b>${ic} ${G[g].length}</b>`).join('')}</span></summary><div class="dkb">${L.map(([g, ic, n]) => `<div class="dkl"><span class="dkn">${ic} ${n} <small>${G[g].length}</small></span><span class="dki">${G[g].map(([i, nm]) => `<i title="${esc(nm)}" aria-label="${esc(nm)}" tabindex="0">${i}</i>`).join('')}</span></div>`).join('')}</div></details>`; } catch (e) { return ''; } }
 function synHints(b, o, P){
   const id = o.id, v = SK[id], S = [], rc = RACES[raceOf(b)] || {};
   for (const tag of [...new Set([...synTags(id), ...descTags(id)])]) { const dOnly = !synTags(id).includes(tag), own = b.sk.filter(x => x !== id && synTags(x).includes(tag) && (!dOnly || (!SK[x].alias && !isWpn(x) && !isPet(x)))); if (dOnly) S.push(own.length ? ['ok', `Tu as un sort de ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`] : ['warn', `Aucun sort de ${SYN[tag]}`]); else if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (!SK[id].evo && ['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
@@ -586,7 +595,7 @@ function openLevel(){
   const b = me(); if (!b || !b.pending) return;
   levelFx();
   openOv(`<h2 id="ovt">${esc(b.name)} passe au niveau ${b.lvl} !</h2>${coachHtml('level')}
-    ${cardsMsg(b) ? `<p class="msg dim lvlm">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}`, hubS && hubS.b === b ? { esc:hubShow } : {});
+    ${cardsMsg(b) ? `<p class="msg dim lvlm">${cardsMsg(b)}</p>` : ''}${deckHtml(b)}${offersHtml(b)}${lvUnlHtml(b)}`, hubS && hubS.b === b ? { esc:hubShow } : {});
 }
 /* ---- écran de résultat à tuiles (hubS) ---- */
 let hubS = null;
