@@ -796,9 +796,9 @@ async function play(e){
     await wait(160); await runTo(A, home, true);
   } else if (e.k === 'netted') {
     const T = fs[e.t], x0 = T.x;
-    text(T.x, chest(T) - 90, 'Empêtré, passe son tour', '#e0b27a', 18, 1000);
+    text(T.x, chest(T) - 90, e.left > 0 ? `Empêtré (encore ${e.left})` : 'Empêtré, passe son tour', '#e0b27a', 18, 1000);
     for (let i = 0; i < 6; i++) { await tween(T, { x:x0 + (i % 2 ? -5 : 5), lean:i % 2 ? 0.15 : -0.15 }, 70); }
-    T.x = x0; T.lean = 0; T.net = false; burst(T.x, chest(T), 24, 'rope', 4, 3, { max:800, g:0.15 }); await wait(250);
+    T.x = x0; T.lean = 0; if (!(e.left > 0)) T.net = false; burst(T.x, chest(T), e.left > 0 ? 8 : 24, 'rope', 4, 3, { max:800, g:0.15 }); await wait(250);
   } else if (e.k === 'bomb' && e.ms) { /* 21/12 : sort MARTIAL de classe (Tank, Mêlée, Distance…) : plus de bombe ni d'explosion de feu — le cogneur fonce au contact et frappe */
     const home = A.home ?? homeX(e.a); cast(A, e.fn || 'Coup', '#ffd36b');
     await runTo(A, D.x - A.dir*58);

@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(), W = +(process.argv[2]||390), H = +(process.argv[3]||780);
+ const pg = await br.newPage({ viewport:{ width:W, height:H }, deviceScaleFactor:1 }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
+ await pg.evaluate(() => { Math.random = seeded(hash('spd')); const b = __B.player(30, 'hasard'); b.name = 'Zed'; b.fights = 10; b.rivals = [makeRival(30, 'humain')]; st.roster.push(b); cur = 0; });
+ await pg.evaluate(() => { try { selectSlot(0); } catch (e) { console.log(String(e)); } try { closeOv(); } catch (_) {} special = null; tab = 'combat'; refresh(); });
+ await pg.waitForTimeout(500);
+ const probe = async tag => { const r = await pg.evaluate(() => { const e = document.getElementById('spd'), cs = getComputedStyle(e), r = e.getBoundingClientRect(), vis = cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0, cx = r.x + r.width/2, cy = r.y + r.height/2, top = vis ? document.elementFromPoint(cx, cy) : null;
+   return { vis, inView: r.bottom <= innerHeight && r.top >= 0 && r.right <= innerWidth, y: Math.round(r.y), h: innerHeight, covered: vis && top !== e && !e.contains(top), by: top && (top.id || top.className || top.tagName), body: document.body.className }; }); console.log(tag, JSON.stringify(r)); };
+ console.log(await pg.evaluate(() => { const b = me(); return JSON.stringify({ lv:b.lvl, busy, pend:!!b.pending, done:twDone(b), take:lootCanTake(b), TOWLV }); })); await pg.evaluate(() => { busy = false; playTower(me()); }); await pg.waitForTimeout(150); console.log('veil', await pg.evaluate(() => { const v = document.getElementById('wveil'); return v ? !v.hidden : 'none'; })); await pg.waitForTimeout(2500); await probe('tour');
+ await pg.screenshot({ path:'/tmp/spd_tour_' + W + '.png' });
+ console.log(errs); await br.close(); })();

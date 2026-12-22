@@ -178,6 +178,8 @@ function render(now){
   for (const s of order) (front && s === fs[0] ? drawFront : drawFighter)(s, now);
   if (duel) for (const s of fs) for (const p of (s.pets || []).slice().sort((a, b) => a.y - b.y)) if (p.y > s.y + 1) drawPet(p, now);
   for (const s of order) if (s.daze > 0.01) drawDaze(s, now);
+  for (const s of order) if (!(s.hp <= 0) && (s.frozen || s.net || s.stun)) drawLock(s, now); /* 22/12 : badge au-dessus de la tête tant que le cogneur est figé (gel, filet, étourdi) : on voit qu'il perd son tour jusqu'à ce qu'il se libère */
+  for (const s of order) if (s.thp > 0 && !(s.hp <= 0)) drawThorns(s, now);
   ctx.globalCompositeOperation = 'lighter';
   for (const p of PROJ) {
     const R = p.kind === 'meteor' ? (p.skin === 'rock' || p.skin === 'comet' ? 0 : 95) : p.kind === 'fire' || p.kind === 'ice' || p.kind === 'tox' ? 34 : 0; if (!R) continue;
@@ -336,6 +338,22 @@ function frame(ts){
 
 
 /* 16/12 : K.O. — étoiles qui tournent autour de la tête du vaincu (s.daze = opacité ; la tête suit la chute : pivot aux pieds, rotation −down) */
+/* Épines : petites pointes qui sortent du corps dans tous les sens, plus nombreuses et plus longues avec les épines cumulées (s.thp, en %) */
+function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 168*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
+  g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.85)'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
+  g.font = '19px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ic, x, y + 1); g.restore(); }
+function drawThorns(s, now){
+  const g = ctx, k = s.k || 1, d = s.dir || 1, cx = s.x, cy = s.y - (s.jump || 0) - 68*k, rx = 40*k, ry = 66*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(10 + 14*lv), R = (typeof reduce !== 'undefined' && reduce);
+  g.save(); g.lineJoin = 'round';
+  for (let i = 0; i < n; i++) {
+    const a = (i + 0.5)/n*Math.PI*2 + (i%2 ? 0.07 : -0.07), ph = R ? 1 : 0.7 + 0.3*Math.sin(now*0.006 + i*1.9), len = (9 + 11*lv)*k*(i%3 === 0 ? 1.35 : 1)*ph,
+      bx = cx + Math.cos(a)*rx, by = cy + Math.sin(a)*ry, nx = Math.cos(a), ny = Math.sin(a), w = 3.2*k;
+    g.beginPath(); g.moveTo(bx - ny*w, by + nx*w); g.lineTo(bx + nx*len, by + ny*len); g.lineTo(bx + ny*w, by - nx*w); g.closePath();
+    g.fillStyle = i%2 ? '#6b4a22' : '#4f7a2a'; g.strokeStyle = '#1b1208'; g.lineWidth = 1.6*k; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(bx + nx*len*0.55, by + ny*len*0.55); g.lineTo(bx + nx*len, by + ny*len); g.strokeStyle = '#f3e6b8'; g.lineWidth = 1.2*k; g.stroke();
+  }
+  g.restore();
+}
 function drawDaze(s, now){ const k = s.k || 1, a = -(s.down || 0) + (s.lean || 0)*0.4, H = 128, hx = s.x + (s.dir || 1)*k*H*Math.sin(a), hy = s.y - (s.jump || 0) - k*H*Math.cos(a) - 14*k, t = now*0.0042, g = ctx;
   for (let i = 0; i < 3; i++) { const ph = t + i*2.094, x = hx + Math.cos(ph)*30*k, y = hy + Math.sin(ph)*9*k, fr = Math.sin(ph) > 0, r = (fr ? 9 : 6.5)*k;
     g.save(); g.globalAlpha = s.daze*(fr ? 1 : 0.6)*(s.alpha ?? 1); g.translate(x, y); g.rotate(t*2 + i); g.beginPath();

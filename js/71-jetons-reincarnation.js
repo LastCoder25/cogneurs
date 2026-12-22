@@ -150,7 +150,7 @@ function resolveFight(b){
   let loot = []; // butin : 1 ou 2 objets par victoire sur un adversaire pas trop faible (niveau d'objet = niveau de l'adversaire ± 2), rangés dans le coffre du cogneur
   let lootDue = null; // butin différé : un niveau gagné = d'abord le choix de la carte, ensuite seulement le butin (rien n'est équipé avant)
   if (!retired && win && foe.lvl >= lvl0 - 1) { if (b.pending && !lootAutoOn()) lootDue = foe; else { try { loot = lootGive(b, foe); } catch (err) { console.error(err); } } }
-  return { win, gain, dbl, perf:perfXp, foe, ups, retired, saved, gift, b, sum, jr, loot, lootDue, blk };
+  return { win, gain, dbl, perf:perfXp, foe, ups, retired, saved, gift, b, sum, jr, loot, lootDue, blk, xp0:snapA.xp | 0, l0:snapA.lvl | 0 };
 }
 // adieu définitif : animation plein écran (touche pour passer), puis suppression
 function farewellFx(b){
@@ -637,6 +637,10 @@ function hubShow(){
 }
 function hubSoon(b){ let tries = 0; const go = () => { if (!hubS || hubS.b !== b) return; if (!busy && ovEl.hidden) hubShow(); else if (++tries < 40) setTimeout(go, 400); }; setTimeout(go, 650); }
 function hubReopen(){ if (hubS && ovEl.hidden && !busy) hubShow(); }
+function xpBarAnim(tries){ const el = (typeof ovc !== 'undefined' ? ovc : document).querySelector('.xpb[data-xa]'); if (!el) { if ((tries | 0) < 12) setTimeout(() => xpBarAnim((tries | 0) + 1), 250); return; }
+  const bar = el.querySelector('i'), steps = el.dataset.xa.split(',').map(Number); el.removeAttribute('data-xa'); let j = 0;
+  const go = () => { if (!bar.isConnected || j >= steps.length) return; const w = steps[j++]; if (w === 0) { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = ''; go(); return; } bar.style.transition = 'width .8s ease-out'; bar.style.width = w + '%'; setTimeout(go, 850); };
+  go(); }
 async function showToast(r){
   hubS = null; lootAfter = null; lootAfterB = null; lootDueG = r.lootDue ? { b:r.b, foe:r.lootDue } : null;
   const { win, gain, dbl, foe, ups, retired, saved, gift, b, sum, jr } = r;
@@ -650,7 +654,8 @@ async function showToast(r){
   if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
   if (!win && !retired) { try { const pf = await powerAsync(foe), pm = (await powerAsync(b), powerShown(b)); if (pf > pm*1.3) msg += ` <strong>Il était nettement plus fort (⚡${pf} contre ⚡${pm}) : vise un adversaire plus faible.</strong>`; } catch (_) {} }
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
-  if (!retired && !ups) msg += `<span class="xpb" role="img" aria-label="Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, Math.min(100, Math.round(100*b.xp/xpNeed(b.lvl))))}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`;
+  if (!retired) { const l0 = r.l0 || (b.lvl - (ups || 0)), x0 = Math.max(0, Math.min(r.xp0 || 0, xpNeed(l0) - 1)), pc = (x, l) => Math.max(0, Math.min(100, Math.round(100*x/xpNeed(l)))), st0 = pc(x0, l0), steps = []; for (let n = 0; n < (ups || 0); n++) steps.push(100, 0); steps.push(Math.max(3, pc(b.xp, b.lvl)));
+    msg += `<span class="xpb" data-xa="${steps.join(',')}" role="img" aria-label="${gain ? '+' + gain + ' XP. ' : 'Aucune XP. '}Encore ${xpNeed(b.lvl) - b.xp} XP avant le niveau ${b.lvl + 1}"><i style="width:${Math.max(3, st0)}%"></i></span><span class="xpl"><b>Niveau ${b.lvl}</b> · ${gain ? `<b class="xpg">+${gain} XP</b> · ` : ''}encore ${xpNeed(b.lvl) - b.xp} XP pour le ${b.lvl + 1}</span>`; setTimeout(xpBarAnim, 450); }
   const top = `<div class="row sp rtop"><span class="res ${win ? 'win' : 'loss'}" id="ovt">${retired ? 'Adieux' : win ? 'Victoire !' : ups ? 'Défaite… mais niveau gagné !' : 'Défaite'}</span>${retired ? '' : `<span class="num dim">+${gain} XP${dbl ? ' · 1ʳᵉ victoire ×2' : ''}${b.rc && lifeBest(b) && b.lvl - (ups || 0) < lifeBest(b) ? ` · ✦ ×${fmx(RCXM[Math.min(b.rc, RCXM.length - 1)])}` : ''}</span>`}</div><p class="msg">${msg}</p>${r.perf ? `<div class="perfb" role="status"><span class="perfi" aria-hidden="true">✨</span><span class="perft"><b>Sans une égratignure !</b><small>XP de combat doublée</small></span><span class="perfx">×2<small>+${r.perf} XP</small></span></div>` : ''}`, bkH = blkStripHtml([{ evs:r.blk || [] }]), head = () => top + lootStackHtml(r.loot) + bkH + achHtml() + `<details class="lvf"><summary><span>Détail du combat</span></summary><div class="lvfb">${sumHtml(sum)}</div></details>`;
   /* écran de résultat à tuiles : 🎉 Récompense de niveau, puis 🎁 Butin (verrouillé tant que la carte n'est pas choisie) ; chaque tuile ouvre son écran puis revient ici */
   const lootR = !retired && lootStackHtml(r.loot, {}) ? r.loot : null;

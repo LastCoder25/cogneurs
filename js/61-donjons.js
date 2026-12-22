@@ -213,12 +213,15 @@ async function dunAllRun(){
     openOv(`<div class="row sp"><span class="res ${w === res.length ? 'win' : 'mid'}" id="ovt">⚡ Tous les donjons</span></div><p class="msg">${res.length ? `<b>${w}</b> réussi${w > 1 ? 's' : ''} sur ${res.length}.` : 'Aucun donjon joué.'}</p><ul class="fsum">${res.map(r => `<li>${r.won ? '✅' : '❌'} ${esc(r.who)} · ${r.dk.i} ${esc(r.dk.n)} niv. ${r.L}${r.card ? ` · 🎁 ${esc(r.card)}` : ''}</li>`).join('')}</ul>${lootStackHtml(res.flatMap(r => r.loot || []), { named:true })}<div class="row tsticky"><button class="go" type="button" id="dalend">Continuer</button></div>`, { esc:() => { closeOv(); openHome('donjons'); } });
     lootBind(ovc); ovc.querySelector('#dalend').addEventListener('click', () => { closeOv(); openHome('donjons'); ovEl.scrollTop = dunY; }); }
 }
+/* 22/12 : écran d'attente (génération des adversaires) : un voile avec anneau et message, affiché AVANT le calcul bloquant (on laisse le navigateur dessiner) */
+async function waitVeil(msg){ let v = document.getElementById('wveil'); if (!v) { v = document.createElement('div'); v.id = 'wveil'; v.setAttribute('role', 'status'); v.innerHTML = '<div class="wvb"><i class="ldsp" aria-hidden="true"></i><b></b></div>'; document.body.appendChild(v); } v.querySelector('b').textContent = msg || 'Chargement…'; v.hidden = false; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); }
+function waitVeilOff(){ const v = document.getElementById('wveil'); if (v) v.hidden = true; }
 async function playDungeon(dk){ DUNLIVE++; FSBACK = 0; try { return await playDungeon0(dk); } finally { DUNLIVE--; FSBACK = 0; } } /* 19/12 : après un donjon la feuille des adversaires se rouvrait (rappel d'un ancien combat lancé depuis elle) par-dessus le coffre, qui n'apparaissait plus */
 async function playDungeon0(dk){
   const b = me(); if (!b || busy || b.pending) return;
   const I = dunInfo(dk, b); if (I.why) return;
   const L = I.L, n = dunRooms(L); if (!st.test) atkUse('d', b); b.inDun = { k:dk.k, L }; stat('dun'); save();
-  const foes = dunFoes(dk, b, L), dd = clamp(2*dunReq(dk, L)/Math.max(1, b.lvl), 0.25, 1); // un donjon bien en dessous du niveau du cogneur rapporte moins d'XP et de Renommée (jusqu'à ÷4)
+  await waitVeil('Préparation du donjon…'); let foes0; try { foes0 = dunFoes(dk, b, L); } finally { waitVeilOff(); } const foes = foes0, dd = clamp(2*dunReq(dk, L)/Math.max(1, b.lvl), 0.25, 1); // un donjon bien en dessous du niveau du cogneur rapporte moins d'XP et de Renommée (jusqu'à ÷4)
   closeOv(); special = null; tab = 'combat'; tourOn = true; busy = true;
   const mx = maxHp(b), log = []; let hp = mx, uc = 0, k = 0, xp = 0;
   tourView = { endu:{ k:0, hp, mx, best:0, foes, ttl:`${dk.i} ${dk.n} · niveau ${L}` } }; refresh();
@@ -327,7 +330,7 @@ async function playTower(b){
   closeOv(); special = null; tab = 'combat'; busy = true; refresh(); busy = false;
   let F = F0, xp = 0, ren = 0; const log = []; let lost = null, gifts = 0;
   for (;;) {
-    F++; let foe = towerFoe(b, F); hint.textContent = `🗼 Étage ${F} : préparation…`; foe = await twCal(b, foe, F);
+    F++; let foe = towerFoe(b, F); hint.textContent = `🗼 Étage ${F} : préparation…`; await waitVeil(`Étage ${F} : préparation…`); try { foe = await twCal(b, foe, F); } finally { waitVeilOff(); }
     skipBtn.disabled = false; speed = baseSpeed; hint.textContent = `🗼 Étage ${F} : ${b.name} contre ${foe.name}`; banner(twBoss(F) ? `Étage ${F} · ${foe.name}` : `Étage ${F}`, twBoss(F) ? '#ff5c7a' : '#8fd0ff');
     const quick = F <= b.lvl - 6 && !twBoss(F), /* étage très en dessous de ton niveau : résolu sans animation, sans question */ evs = quick ? simulate(ruled(b, null), foe) : await fight(ruled(b, null), foe), win = evs.at(-1).win === 0; useXp(b, evs);
     skipBtn.disabled = true; speed = baseSpeed;

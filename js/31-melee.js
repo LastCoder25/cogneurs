@@ -291,7 +291,7 @@ function simulateMelee(TA, TB){
     { const h0 = a.hp; const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle')))); if (has(a,'r_nano') && a.hp > 0 && a.hp < a.max*0.5) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'r_nano')))); if (a.hp > h0) push({ k:'potion', a:a.i, heal:a.hp - h0, src:'regen' }); } /* 17/12 : la régénération passive (Peau de pierre évoluée, Bon souffle) est maintenant annoncée (avant : PV qui montaient sans rien à l'écran) */
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
     if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
-    if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i }); continue; }
+    if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i, left:a.net }); continue; }
     if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); if (a.td > 0) { a.td--; push({ k:'tox', t:a.i, dmg:hurt(a, a.tdD), left:a.td }); if (a.hp <= 0) continue; } continue; }
     a.fimm = false; a.sonne = false; a.ucl = 0;
     if (a.dis && a.dis.n-- <= 0) { a.lost.delete(a.dis.w); a.dis = null; } // Chapardage : l’arme revient à son propriétaire
