@@ -367,6 +367,7 @@ const intIc = id => { const v = id && ICO[id]; return typeof v === 'string' && v
 const intH = h => h ? (h.ex != null ? h.ex : h.r === 'hit' ? Math.round((h.dmg || 0)/(h.crit ? 1.8 : 1)) : 0) : 0;
 function intNum(e){ const k = e.k; if (k === 'melee' && e.hits) { const v = e.hits.reduce((t, h) => t + intH(h), 0); return v > 0 ? v : null; } if ((k === 'smash' || k === 'shadow') && e.h) { const v = intH(e.h); return v > 0 ? v : null; } if (e.hits && e.hits.length) { const v = e.hits.reduce((t, h) => t + intH(h), 0); if (v > 0) return v; } if (typeof e.dmg === 'number' && e.dmg > 0 && k !== 'potion') return Math.round(e.dmg); return null; }
 function intentOf(e, f, evs, m){
+  if (e.k === 'pet') { const h = e.h || {}, pe = (fs && fs[e.a] && fs[e.a].pets && fs[e.a].pets[e.p]) || null; const sup = !!(h.pheal && !(h.dmg > 0)); return { ic: sup ? '💚' : (intIc(e.pid) || '🐾'), q: 0, n: sup ? null : (intH(h) || null), heal: sup ? h.pheal : 0, ult: false, t: 0, pet: e.p, pk: 1 }; }
   const k = e.k; let id = null, q = 0, heal = 0, ult = false;
   if (k === 'ult') { id = e.id; ult = true; q = rarOf(id) || 0; }
   else if (QSPK[k] && k !== 'smash') { id = QSPK[k]; q = e.q != null ? e.q : sqOf(f, id); }
@@ -380,12 +381,12 @@ function intentOf(e, f, evs, m){
   return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0 };
 }
 function intentSet(evs, j){ if (!INTENT_ON) return; /* 20/12 : UNE seule intention à la fois, celle du prochain cogneur qui agit (l'autre n'affiche rien) : un ultime ou une potion lointains ne spoilent plus ; l'adversaire apparaît une fois l'action précédente jouée */
-  let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !fs[e.a]) continue; nxt = intentOf(e, fs[e.a].f, evs, m); nxt.who = e.a; break; }
+  let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !(INTK.has(e.k) || e.k === 'pet') || e.follow || e.src || !fs[e.a]) continue; if (e.k === 'pet' && !(fs[e.a].pets && fs[e.a].pets[e.p])) continue; nxt = intentOf(e, fs[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = [null, null]; if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
 function intentSetM(evs, j){ if (!INTENT_ON || !crowd) return; /* 22/12 : mêlée / multi : l'icône de la PROCHAINE action (un seul cogneur à la fois, comme en duel) au-dessus de sa tête, pendant l'action en cours */
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end' || e.k === 'need') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !crowd[e.a] || crowd[e.a].ko) continue; nxt = intentOf(e, crowd[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = new Array(crowd.length).fill(null); if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
-function intentHide(e){ if (e && e.a != null && INTK.has(e.k) && !e.follow && !e.src) INTENT[e.a] = null; }
+function intentHide(e){ if (e && e.a != null && (INTK.has(e.k) || (e.k === 'pet' && !crowd)) && !e.follow && !e.src) INTENT[e.a] = null; }
 function intentClear(){ INTENT = [null, null]; }
 function intentDraw(now){
   if (INTENT_ON && crowd) { for (let i = 0; i < crowd.length; i++) { const it = INTENT[i], s = crowd[i]; if (!it || !s || s.ko || s.hp <= 0) continue;
@@ -399,7 +400,8 @@ function intentDraw(now){
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; return; }
   if (!INTENT_ON || crowd || fs.length !== 2) return;
   for (let i = 0; i < 2; i++) { const it = INTENT[i], s = fs[i]; if (!it || !s || s.down || s.ko || s.hp <= 0) continue;
-    const k = s.k, r = Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), cx = s.x, cy = Math.max(HUD_END + 36 - OY + r, s.y - 192*k - r*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + i), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
+    const pp = it.pk && s.pets ? s.pets[it.pet] : null; if (it.pk && (!pp || pp.hp <= 0 || pp.dead)) continue;
+    const k = s.k, r = pp ? Math.max(13, Math.min(18, 15*Math.sqrt(Math.max(0.8, k)))) : Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), cx = pp ? pp.x : s.x, cy = pp ? Math.max(HUD_END + 36 - OY + r, pp.y - (pp.cy || 36)*(pp.k || 1)*1.55 - r - 16) : Math.max(HUD_END + 36 - OY + r, s.y - 192*k - r*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + i), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
     ctx.save(); ctx.translate(cx, cy); ctx.scale(0.6 + 0.4*pop, 0.6 + 0.4*pop); ctx.globalAlpha = pop;
     if (it.ult) { /* aura animée, voyante : ultime */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2.3 + 0.4*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(0.5, col + '88'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill();
