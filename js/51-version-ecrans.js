@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.943', b:'22/12 16:59' };
+const APP_VER = { v:'v1.944', b:'22/12 17:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -462,10 +462,12 @@ async function meleeFight(TA, TB, evs, names, drv){
   if (aSkip() && !drv) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1000); // laisse l’écran s’installer avant le premier coup
+    try { intentSetM(evs, 0); } catch (_) {}
     for (let j = 0; j < evs.length; j++) { const e = evs[j];
       if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { const nn = e.hpa.map((h, i) => i < TA.length ? 0 : h); evs = evs.slice(0, j).concat([{ k:'end', win:1, hpa:nn, to:false }]); } else evs = n; j--; continue; }
       if (e.k === 'end') break;
       if (skipNow) { logHookM(e); continue; }
+      try { intentHide(e); intentSetM(evs, j + 1); } catch (_) {}
       ordShow(evs, j); try { await playMelee(e); } catch (err) { console.warn('animation de mêlée', err); try { await crowdSync(e.hpa, true); } catch (_) {} } await wait(70);
     }
     const end = evs.at(-1); await crowdSync(end.hpa, skipNow);
@@ -475,7 +477,7 @@ async function meleeFight(TA, TB, evs, names, drv){
     await wait(skipNow ? 400 : 1300);
     for (const s of W) { s.cheer = false; s.arm = 0.35; }
   } catch (err) { console.warn('mêlée interrompue', err); }
-  finally { meleeOn = false; ordClose(); feedClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { meleeOn = false; try { intentClear(); } catch (_) {} ordClose(); feedClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 // journal d'une action passée (« Passer ») : on ne garde que le texte
@@ -1210,7 +1212,7 @@ function rulesHtml(){
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire).</li>
-      <li>🎯 <b>Intention</b> (duel) : au-dessus du cogneur qui va agir, l’icône de sa <b>prochaine action</b> (couleur = rareté) et les dégâts prévus, sans esquive ni critique ; l’adversaire n’affiche la sienne qu’une fois la précédente jouée. Aura dorée = ultime.</li>
+      <li>🎯 <b>Intention</b> (duel et équipes, en ligne comprise) : au-dessus du cogneur qui va agir, l’icône de sa <b>prochaine action</b> (couleur = rareté) et les dégâts prévus, sans esquive ni critique ; l’adversaire n’affiche la sienne qu’une fois la précédente jouée. Aura dorée = ultime.</li>
       <li>🧭 <b>Style de combat</b> (automatique, d’après tes cartes ; pastille « Style » sur ta fiche) : 🧪 <b>Tacticien</b> (beaucoup d’éléments : cherche les réactions), ⚔️ <b>Agressif</b> (surtout des armes : achève tôt), 🎯 <b>Opportuniste</b> (profite des cibles brûlées, empoisonnées ou gelées). Sur les récompenses, 🧭 « Dans ton style » repère les cartes qui renforcent ce style (simple repère, pas un classement). Variété de jeu, pas de bonus de puissance.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
@@ -1265,7 +1267,7 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🧭', 'Traversée en équipe (masquée pour l’instant)', `<ul class="rul2">
       <li>🗺️ <b>Sur la carte</b> : ⚔️ combat, 💀 élite, 👑 gardien, 🎁 coffre (une relique), 🔥 bivouac (soin d’équipe), ❓ <b>rencontre</b> (deux choix, jamais « passer » : le même événement pour toute l’équipe) et 🛒 <b>échoppe</b> (cartes, relique, potion). 🪙 Les écus sont <b>partagés</b> et gagnés en combat.</li>
-      <li>🏆 <b>Gardien du jour vaincu</b> : un bienfait au choix (PV max ou Force/Magie +12 %) pour toute l’équipe ; en solo, aussi une carte rare, et une 2ᵉ pièce d’équipement si tu finis les 3 jours.</li>
+      <li>🏆 <b>Gardien du jour vaincu</b> : un bienfait au choix (PV max ou Force/Magie +12 %) pour toute l’équipe ; en solo, aussi une carte rare, et une 2ᵉ pièce d’équipement si tu finis les 3 cartes.</li>
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🃏 <b>Cartes actives</b> : un cogneur équipe au plus 10 cartes actives (sorts, compétences, techniques ; pas l’ultime, les passifs, les armes ni les familiers). Les autres vont à l’🎒 inventaire (Compétences du cogneur) : toucher pour ranger ou équiper, gratuit hors combat, jamais sous un minimum qui monte avec le niveau. Le bâtiment 🃏 Bibliothèque du Domaine ajoute 1 emplacement par niveau. Les cartes d’amélioration de rareté disent si la carte est équipée ou en inventaire. Quand tout est plein, choisir une nouvelle carte te demande laquelle remplacer (ou de la ranger). Les adversaires et les doubles de Traversée jouent leurs 10 cartes les plus fortes.</li>
@@ -1281,7 +1283,7 @@ function rulesHtml(){
       <li>🎯 <b>Combat manuel en équipe</b> : une attaque ou un sort ciblé te demande ta cible (tuiles avec PV et état, « ← Retour » pour changer d’action ; en duel, les familiers adverses sont ciblables) ; les sorts « 💥 Zone » touchent tout le monde, sans choix.</li>
       <li>📜 <b>Journal des coups</b> sous l’arène (Traversée en équipe et à deux) : qui agit, Arme / Technique / Sort / Soutien / Familier, les dégâts et l’effet (bonus, malus, soin). Seulement ton équipe.</li>
       <li>👥 <b>À deux</b> : dans le salon, ＋ invite un ami ; sans ami, un compagnon simulé t’accompagne. Chacun prend une <b>classe</b> et ses armes de départ, ou 🎲 <b>Libre</b> (choisit son arme parmi 3, une 2ᵉ s’il a pris une arme à une main, puis les mêmes choix que les classes).</li>
-      <li>🗺️ <b>Traversée en équipe</b> (3 ou 5 cogneurs, sur la carte : ⚔️ combats, 💀 élites, 🎁 coffres, 🔥 bivouacs, 👑 gardien ; 1 vie, 3 jours) : 1 carte par cogneur après chaque combat gagné, reliques partagées. Chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
+      <li>🗺️ <b>Traversée en équipe</b> (3 ou 5 cogneurs, sur la carte : ⚔️ combats, 💀 élites, 🎁 coffres, 🔥 bivouacs, 👑 gardien ; 1 vie, 3 cartes) : 1 carte par cogneur après chaque combat gagné, reliques partagées. Chacun sa <b>classe</b> (🛡️ Tank, 💚 Soigneur, ⚔️ Mêlée, 🏹 Distance, ✨ Mage = dégâts magiques, 🧪 Empoisonneur = poison, malus sur l’adversaire, bonus d’équipe).</li>
       <li>🗡️ <b>Armes de départ</b> : tu choisis ta classe puis tes armes (Tank : épée + bouclier, espadon, deux dagues…). Pas de style imposé : tes offres piochent dans tous les styles de la classe.</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles de cartes (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
       <li>🤖 <b>Robot</b> : des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
@@ -1296,7 +1298,7 @@ function rulesHtml(){
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>
       <li>👑 <b>Gardiens et élites à mécanique</b> (Traversée, tous modes) : en Traversée solo, un gardien tient ≈ 45 actions (un combat normal ≈ 18) ; 8 gardiens uniques, <b>chacun sa mécanique</b> — Gorgrim (fureur qui monte avec ses PV perdus), Maître des meutes (sbires), Reine des vipères (poison de plus en plus virulent), Colosse de pierre (plafond de dégâts par coup), Spectre (marque, étourdit), Tyran de l’orage (coups imparables annoncés), Comte (drain), Seigneur de guerre (2 phases) ; élites : Féroce, Cuirassé, Venimeux, Brutal. Leur pouvoir est annoncé au début du combat, ⚠️ un coup écrasant est prévenu une action avant. En équipe, ils sont atténués.</li>
       <li>⏱️ En combat d'équipe, la <b>bande d'ordre</b> (en haut) montre qui joue ensuite ; 🛡️ le tank se place <b>devant</b>, le mage derrière. Une classe ne propose plus d'armes, et jamais de Chapardage.</li>
-      <li>🗺️ <b>3 jours d’affilée</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
+      <li>🗺️ <b>3 cartes à la suite</b>, autant de parties que tu veux (✨ éclats et 🏆 trophée : 1 fois par jour et par cogneur ; XP de classe : toujours) : des chemins qui se croisent, un 👑 gardien en haut. Tu choisis ta route.</li>
       <li>⚔️ Combat · 💀 Élite (+ relique) · 🎁 Coffre · ❓ Rencontre (un choix obligatoire : deux gains, le moindre mal, un pari ou une sortie payante) · 🛒 Échoppe (🪙 écus) · 🔥 Bivouac (soin ou carte).</li>
       <li>❤️ Les <b>PV ne remontent pas</b> entre les combats, mais <b>reviennent au maximum chaque matin</b> (jour suivant). 💀 Une seule vie : une défaite met fin à la Traversée.</li>
       <li>🏺 <b>Reliques</b> : bonus pour toute la Traversée.</li>

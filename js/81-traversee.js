@@ -389,7 +389,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   if (why === 'win') unl = trvRkWin(rk); const rpz = why === 'win' ? trvRankPrime(b, rk) : 0;
   if (b && why !== 'gone' && !farm && (why === 'win' || days >= 1)) b.trvSd = today(); /* 18/12 : une mort ou un abandon AVANT la fin du 1er jour ne brûle plus la récompense du jour (conseil de gamers) */
   if (why === 'win' && b && !farm && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, T.lv >= trvLives(rk), rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée', e); } }
-  let gift2 = null; if (why === 'win' && gift && b && lootCanTake(b)) { try { const it2 = gearMake(b, b.lvl || 1, Math.max(2, gQ(gift) - 1)); const rs2 = lootStore(b, { t:'g', it:it2 }, false); gift2 = Object.assign({}, it2, { __eq:!!(rs2 && rs2.how === 'equip') }); } catch (e) { console.warn('bonus de Traversée', e); } } /* 21/12 : finir les 3 jours = une 2ᵉ pièce */
+  let gift2 = null; if (why === 'win' && gift && b && lootCanTake(b)) { try { const it2 = gearMake(b, b.lvl || 1, Math.max(2, gQ(gift) - 1)); const rs2 = lootStore(b, { t:'g', it:it2 }, false); gift2 = Object.assign({}, it2, { __eq:!!(rs2 && rs2.how === 'equip') }); } catch (e) { console.warn('bonus de Traversée', e); } } /* 21/12 : finir les 3 cartes = une 2ᵉ pièce */
   st.trvR = Math.max(st.trvR || 0, days); (st.trvH ||= []).unshift({ t:Date.now(), n:T.nm, d:days, w:T.won, ok:why === 'win' ? 1 : 0, sh, g:gift ? 1 : 0, rk }); st.trvH.length = Math.min(st.trvH.length, 20);
   st.trv = null; save(); refresh();
   const ttl = why === 'win' ? '🏔️ Traversée réussie !' : why === 'dead' ? '💀 Fin de la Traversée' : why === 'quit' ? '🏳️ Traversée abandonnée' : '🧭 Traversée terminée';
@@ -397,7 +397,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   ovc.querySelector('#trvok').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }); ovc.querySelector('#trvok').focus(); if (why === 'win') sfx('rare'); }
 /* ---------- encart dans l'écran Donjons ---------- */
 function trvHtml(){ trvPurge(); const T = st.trv;
-  const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 jours d’affilée · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
+  const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 cartes à la suite · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
   const P = st.roster.filter(b => b && !b.inDun), ok = atkAny('t');
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV pleins chaque matin</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>

@@ -382,9 +382,21 @@ function intentOf(e, f, evs, m){
 function intentSet(evs, j){ if (!INTENT_ON) return; /* 20/12 : UNE seule intention à la fois, celle du prochain cogneur qui agit (l'autre n'affiche rien) : un ultime ou une potion lointains ne spoilent plus ; l'adversaire apparaît une fois l'action précédente jouée */
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !fs[e.a]) continue; nxt = intentOf(e, fs[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = [null, null]; if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
+function intentSetM(evs, j){ if (!INTENT_ON || !crowd) return; /* 22/12 : mêlée / multi : l'icône de la PROCHAINE action (un seul cogneur à la fois, comme en duel) au-dessus de sa tête, pendant l'action en cours */
+  let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end' || e.k === 'need') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !crowd[e.a] || crowd[e.a].ko) continue; nxt = intentOf(e, crowd[e.a].f, evs, m); nxt.who = e.a; break; }
+  const old = INTENT; INTENT = new Array(crowd.length).fill(null); if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
 function intentHide(e){ if (e && e.a != null && INTK.has(e.k) && !e.follow && !e.src) INTENT[e.a] = null; }
 function intentClear(){ INTENT = [null, null]; }
 function intentDraw(now){
+  if (INTENT_ON && crowd) { for (let i = 0; i < crowd.length; i++) { const it = INTENT[i], s = crowd[i]; if (!it || !s || s.ko || s.hp <= 0) continue;
+      const r = Math.max(12, Math.min(17, 13*Math.sqrt(Math.max(0.8, s.k)))), cx = s.x, cy = s.y - (s.jump || 0) - 170*s.k - 12 - 46 - (crowdSmall() ? 12 : 0), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + i), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(0.6 + 0.4*pop, 0.6 + 0.4*pop); ctx.globalAlpha = pop;
+      if (it.ult) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2 + 0.3*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, r + 1.5, 0, 7); ctx.fillStyle = 'rgba(25,15,10,.92)'; ctx.fill(); ctx.lineWidth = it.ult ? 3.5 : 3; ctx.strokeStyle = col; ctx.stroke();
+      ctx.font = `${Math.round(r*1.1)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(it.ic, 0, 1);
+      const tx = it.heal ? '+' + it.heal : it.n != null ? String(it.n) : ''; if (tx) { ctx.font = `${Math.round(r*0.85)}px "Luckiest Guy", Impact, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.strokeText(tx, r + 4, 1); ctx.fillStyle = it.heal ? '#7be58a' : '#ffd66b'; ctx.fillText(tx, r + 4, 1); }
+      ctx.restore(); }
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; return; }
   if (!INTENT_ON || crowd || fs.length !== 2) return;
   for (let i = 0; i < 2; i++) { const it = INTENT[i], s = fs[i]; if (!it || !s || s.down || s.ko || s.hp <= 0) continue;
     const k = s.k, r = Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), cx = s.x, cy = Math.max(HUD_END + 36 - OY + r, s.y - 192*k - r*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + i), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
