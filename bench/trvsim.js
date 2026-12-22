@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   const ap = (T, o) => { if (!o) return; expAp(T.c, o, null); T.hp = Math.min(T.hp, trvMax(T)); };
   const RP = ['phenix', 'coeur', 'lame', 'grim', 'tambour', 'gourde', 'braise', 'masque', 'orage', 'bourse', 'carte', 'plume', 'trefle'];
   const pickRel = (T, rel) => OPT ? rel.slice().sort((a, b) => RP.indexOf(a) - RP.indexOf(b))[0] : rel[Math.floor(Math.random()*rel.length)];
-  async function course(sd, rk) { Math.random = seeded(hash('tv' + sd)); const b = { name:'S' + sd }, c = expSeed(sd, ':tc', () => expBlank(b.name, { race:'humain' }, L)), xc = CLS; const cl = trvCls(xc); if (cl) trvXc(c, xc); if (/^mage:pyro/.test(xc)) c.__emb = { n:0 };
+  async function course(sd, rk) { Math.random = seeded(hash('tv' + sd)); const b = { name:'S' + sd }, c = expSeed(sd, ':tc', () => expBlank(b.name, { race:(window.__RACE||'humain') }, L)), xc = CLS; const cl = trvCls(xc); if (cl) trvXc(c, xc); if (/^mage:pyro/.test(xc)) c.__emb = { n:0 };
     const T = st.trv = { v:1, sd, nm:b.name, c, hp:0, ec:0, rel:[], rk, xc, lv:trvLives(rk), d:0, r:-1, col:-1, path:[], map:trvMap(sd, 0, rk), won:0, el:0, mx:0, shEarly:0 }; T.hp = trvMax(T); let why = null;
     try { if (xc === '-') for (const h of [0, 1]) { const O = h && handsUsed(c) !== 1 ? [] : expWOffs(c, h); if (O.length) ap(T, pickCard(T, O)); }
       for (let i = 0; i < trvSt0(rk); i++) { let of = trvOffs(T); if (i === 0 && cl) of = trvKeyIn(c, of, false); ap(T, pickCard(T, of)); }
