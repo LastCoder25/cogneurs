@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.931', b:'22/12 15:22' };
+const APP_VER = { v:'v1.933', b:'22/12 15:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1263,7 +1263,7 @@ function rulesHtml(){
       <li>🎨 <b>Atelier</b> (⚒️ Forge) : <b>cadres</b> de portrait et <b>titres</b>, pur style ; achat unique par cogneur, +15 % à chaque achat.</li>
       <li>🗡️ <b>Enchanter une arme</b> (⚒️ Forge, éclats) : 🔥 ❄️ ⚡ ☠️ un élément visible sur l’arme et une petite chance de brûler, geler, assommer ou empoisonner ; 3 rangs.</li>
       </ul>`)}
-    ${sec('🧭', 'Traversée en équipe', `<ul class="rul2">
+    ${sec('🧭', 'Traversée en équipe (masquée pour l’instant)', `<ul class="rul2">
       <li>🗺️ <b>Sur la carte</b> : ⚔️ combat, 💀 élite, 👑 gardien, 🎁 coffre (une relique), 🔥 bivouac (soin d’équipe), ❓ <b>rencontre</b> (deux choix, jamais « passer » : le même événement pour toute l’équipe) et 🛒 <b>échoppe</b> (cartes, relique, potion). 🪙 Les écus sont <b>partagés</b> et gagnés en combat.</li>
       <li>🏆 <b>Gardien du jour vaincu</b> : un bienfait au choix (PV max ou Force/Magie +12 %) pour toute l’équipe ; en solo, aussi une carte rare, et une 2ᵉ pièce d’équipement si tu finis les 3 jours.</li>
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
@@ -1290,7 +1290,7 @@ function rulesHtml(){
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau de classe ouvre de nouvelles cartes de style</b> (30 dès le niveau 1, jusqu’à 60 au niveau 10 pour l’humain ; 🔒 3 = ouverte au niveau 3) et des cartes de soutien : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>
       <li>🎟️ 🧭 1 jeton par cogneur engagé dans une Traversée en équipe.</li>
-      <li>🏆 À la fin : ✨ éclats et 🎖️ XP de classe pour chaque cogneur, plus une pièce d’équipement de trophée (une fois par jour et par cogneur).</li>
+      <li>🏆 À la fin : ✨ éclats pour chaque cogneur, 🎖️ XP de classe partagée entre les classes de l’équipe (au prorata du nombre de cogneurs de chaque classe), plus une pièce d’équipement de trophée (une fois par jour et par cogneur).</li>
       </ul>`)}
     ${sec('🗺️', 'La Traversée', `<ul class="rul2">
       <li>🌱 Un <b>double</b> de ton cogneur part <b>de zéro</b> : 3 cartes au départ. Le vrai cogneur ne risque rien.</li>

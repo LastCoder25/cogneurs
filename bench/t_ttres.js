@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => { const br = await chromium.launch(), out = process.argv[2] || '/tmp/ttres', errs = []; require('fs').mkdirSync(out, { recursive:true });
  const pg = await br.newPage({ viewport:{ width:390, height:780 } }); pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
- const boot = async () => { await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' }); await pg.evaluate(() => { TRVT.days = 1; }); };
+ const boot = async () => { await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.evaluate(() => { TT_HIDE = false; }); await pg.addScriptTag({ path:__dirname + '/lib.js' }); await pg.evaluate(() => { TRVT.days = 1; }); };
  await boot();
  await pg.evaluate(() => { TRVT.days = 1; Math.random = seeded(hash('tt')); for (let i = 0; i < 3; i++) { const b = __B.player(25 + i*3, 'hasard'); b.name = ['Brakka','Ysolde','Tarn'][i]; b.fights = 10; b.rivals = [makeRival(25, 'humain')]; st.roster.push(b); } try { closeOv(); } catch (_) {} busy = false; save(); baseSpeed = 8; });
  await pg.evaluate(() => { DUNOPEN.add('xsolo'); openHome('donjons'); }); await pg.waitForTimeout(400);

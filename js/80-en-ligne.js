@@ -862,7 +862,8 @@ const xtAbyss = (b, n) => Math.ceil(EXPAB.p*xtBonus(EXPAB.i, b)*(1 + EXPAB.g*Mat
 // ---- 15/12 : EXPÉDITION SOLO — mêmes paliers, deux de tes cogneurs côte à côte (ou un compagnon d'armes s'il n'y en a pas d'autre) ; hors ligne ; 2 jetons par cogneur engagé ; éclats ×0,5 (l'expédition entre amis reste plus rentable) ----
 const EXPS = { cost:2, sh:0.5, lv:[0.84, 0.86, 0.84, 0.95, 1, 1, 1, 1.03, 1.04, 1.07] }; // lv : facteur de niveau de l'adversaire par palier en solo (1 contre 1 ; bench/exp1.js : réussite 35-58 %)
 const expTeamOk = n => st.roster.filter(b => !b.inDun && !b.pending && atkN('x', b)).sort((a, b) => (b.lvl || 1) - (a.lvl || 1));
-function expSoloHtml(){ // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
+let TT_HIDE = true; /* 22/12 : Traversée à 3/5 cogneurs MASQUÉE (décision du responsable) ; remettre false pour la rouvrir ; une partie déjà en cours reste reprenable */
+function expSoloHtml(){ if (TT_HIDE && !st.trvT) return ''; // encart « Expédition » de l'écran Donjons : à DEUX seulement (16/12 : plus de solo)
   const R = st.expR || {}, top = Object.keys(R).filter(k => R[k] >= EXPN && /^\d+$/.test(k)).map(Number), done = top.length ? Math.max(...top) + 1 : 0;
   return `<details class="box dunbox" data-dk="xsolo" style="--ac:#2f9e6b"${DUNOPEN.has('xsolo') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🧭</span><span class="dtx"><b>Traversée en équipe</b><small>3 ou 5 cogneurs · carte sur 3 jours</small></span></summary>
     ${fh('man', '🎮', '<b>Combats manuels</b> : touche 🤖 pour passer en 🎮 et choisis toi-même chaque action (et la cible en équipe).')}${manToggleHtml()}<p class="small dim" style="margin:2px 0 6px">🎮 Manuel : tu pilotes chacun de tes cogneurs.</p>

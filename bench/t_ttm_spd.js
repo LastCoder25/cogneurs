@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => { const br = await chromium.launch(), out = process.argv[2] || '/tmp/ttm', N = +(process.argv[3] || 3), W = +(process.argv[4] || 390), errs = []; require('fs').mkdirSync(out, { recursive:true });
  const pg = await br.newPage({ viewport:{ width:W, height:+(process.env.VH||780) } }); pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
- await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' }); await pg.addScriptTag({ path:'/tmp/spdhook.js' });
+ await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.evaluate(() => { TT_HIDE = false; }); await pg.addScriptTag({ path:__dirname + '/lib.js' }); await pg.addScriptTag({ path:'/tmp/spdhook.js' });
  await pg.addInitScript(() => { window.__MAN = !!0; }); if (process.env.MAN) await pg.evaluate(() => { window.__MAN = true; });
  if (process.env.DAYS) await pg.evaluate(d => { window.__DAYS = +d; }, process.env.DAYS);
  if (process.env.RACE) await pg.evaluate(r => { window.__RACE = r; }, process.env.RACE);
