@@ -110,7 +110,7 @@ function impact(D, dir, dmg, crit, color = '#ffffff'){
   text(D.x, chest(D) - 60, crit ? dmg + ' !' : String(dmg), crit ? '#ffe66b' : hurtMe ? '#ff8a6a' : '#ffffff', crit ? 40 : 26, crit ? 1100 : 900, crit ? { pop:2.2, ink:'#8a4a00' } : {});
   if (crit) { text(D.x, chest(D) - 94, 'Critique !', '#ff7a2f', 19, 1000); screenFlash('#ffffff', 0.25); }
   sfx(crit ? 'crit' : 'hit');
-  shake(crit ? 0.6 : 0.36); stop(crit ? 140 : 75);
+  shake(crit ? 0.6 : 0.36); stop(crit ? 140 : 75); if (crit) slowmo(260, 0.45);
 }
 function healFx(s, v){ if (!v) return; burst(s.x, chest(s), 14, 'heal', 1.5, 4, { up:1.2, max:800, jx:30, jy:50 }); text(s.x - s.dir*26, chest(s) - 40, '♥ +' + v, '#7dff9a', 24, 1100, { pop:1.25, drift:60, ink:'#1c5a2e' }); }
 /* 20/12 : mort d'un familier. Animal : petit bond puis il s'affale sur le flanc (il reste au sol). Drone : court-circuit (étincelles, clignotement), explosion pour les drones d'attaque, chute, rebond, épave fumante. Créatures de race : flamme qui s'éteint, goutte qui s'étale, volant qui tombe sur le dos, marcheur qui s'affaisse. */
@@ -537,6 +537,7 @@ async function play(e){
   if (SFXK[e.k] && !beamS && !rsk) sfx(SFXK[e.k]);
   if (e.fx && !beamS && !rsk) { const q = { fire:'fire', ice:'ice', gas:'tox', tox:'tox', bolt:'bolt' }[e.fx]; if (q) sfx(q); }
   const A = fs[e.a ?? 0], D = fs[1 - (e.a ?? 0)];
+  if (A && !quiet && !skipNow && !reduce && fs.length === 2) CIRC.push({ x:A.x, y:A.y + 2, c:'#ffd84a', r:40*A.k, life:0, max:520 }); /* anneau d'acteur */
   if (e.k === 'ult') ULTSEEN = false; else if (e.ux && await ultScene(e, A, D)) return;
   if (e.thr && e.follow && (e.k === 'melee' || e.k === 'wt')) { /* arme à distance après un coup de mêlée : on se remet en position avant de lancer */ const hm = A.home ?? homeX(e.a ?? 0); if (Math.abs(A.x - hm) > 12) { if (A.homeY != null) tween(A, { y:A.homeY }, 260, 'io'); await runTo(A, hm, true); } }
   if (e.k === 'melee') {
@@ -999,7 +1000,7 @@ async function play(e){
     Ls.burn = 0; Ls.tox = 0; Ls.frozen = false; Ls.stun = false; Ls.net = false; Ls.hp = 0;
     // Défaite : coup d'arrêt, recul en l'air, chute sur le dos avec rebond, poussière et étoiles
     const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;
-    stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0;
+    stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0; slowmo(450, 0.4);
     text(Ls.x, chest(Ls) - 120, 'K.O. !', '#ff8a7a', 34, 1500);
     Ls.daze = 1; // 16/12 : étoiles autour de la tête jusqu'à la fin
     // 18/12 : il s'affaisse vers l'AVANT : les genoux lâchent, il tombe à genoux, l'arme lui échappe des mains, puis il finit de tomber face contre terre

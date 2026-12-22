@@ -327,7 +327,7 @@ function boltPts(b){
 function frame(ts){
   const raw = ts - (last || ts), rdt = Math.min(50, raw); last = ts;
   if (busy && raw > 0 && raw < 200 && dprCap > 1 && (devicePixelRatio || 1) > 1) { qSum += raw; if (++qN >= 60) { if (qSum/qN > 26) { dprCap = dprCap > 1.5 ? 1.5 : 1; try { localStorage.setItem('cogneurs-q', String(dprCap)); } catch (_) {} resize(); } qSum = 0; qN = 0; } }
-  let dt = rdt*speed;
+  let dt = rdt*speed; if (slowMs > 0) { dt *= slowK; slowMs -= rdt; }
   if (hs > 0) { hs -= rdt*speed; dt = 0; }
   wt += dt; step(dt); updateFighters(dt, ts);
   { const w = isWaiting() ? 1 : 0; waitA = reduce ? w : waitA + (w - waitA)*Math.min(1, rdt*0.006); }

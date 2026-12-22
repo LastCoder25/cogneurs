@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.917', b:'22/12 11:45' };
+const APP_VER = { v:'v1.918', b:'22/12 12:18' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -109,7 +109,7 @@ function applySpd(){
 spdBtn.addEventListener('click', () => {
   if (typeof LIVEX !== 'undefined' && LIVEX) return toast(`En direct, la vitesse est fixée à ×${LIVEV.s} pour les deux joueurs.`);
   if (spdMax() < 2) return lockToast(unlLv('spd2'));
-  const o = [1, 2, 3, 4].filter(x => x <= spdMax()), v = o[(o.indexOf(spdVal()) + 1) % o.length];
+  const o = [1, 2, 3].filter(x => x <= spdMax()), v = o[(o.indexOf(spdVal()) + 1) % o.length];
   st.spd = v; save(); applySpd(); if (busy && !skipNow && speed < 14) speed = baseSpeed;
 });
 // annonce d'un bouton verrouillé : une ligne, sans changer de page
@@ -148,6 +148,24 @@ fxBtn.addEventListener('click', () => { st.fxl = st.fxl !== true; save(); fxUi()
 sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndUi(); if (st.snd) { const a = audio(); if (a) a.resume().then(() => sfx('pick')); } });
 
 let skipNow = false, quiet = false;
+/* 22/12 : renommer un cogneur de l'écurie (le nom sert d'identifiant à quelques parcours : refus pendant une aventure en cours) */
+function renBusy(b){ const n = b.name; return !!(b.inDun || trvRuns().some(T => T.nm === n) || (st.tw && st.tw.nm === n) || (st.trvT && st.trvT.nm.includes(n)) || st.wbPend === n); }
+function renameFighter(b, raw){
+  const n = String(raw || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  if (!n) return 'Le nom ne peut pas être vide.';
+  if (n === b.name) return '';
+  if (st.roster.some(x => x !== b && x.name.toLowerCase() === n.toLowerCase())) return 'Un autre cogneur porte déjà ce nom.';
+  if (renBusy(b)) return 'Termine d’abord son aventure en cours (Traversée, donjon…).';
+  if (RVPG[b.name] != null) { RVPG[n] = RVPG[b.name]; delete RVPG[b.name]; }
+  b.name = n; save(); return '';
+}
+function renameOpen(b){
+  openOv(`<h2 id="ovt" class="res">✏️ Renommer</h2><p class="small dim" style="margin:0 0 8px">Nouveau nom pour <b>${esc(b.name)}</b> (14 lettres max).</p><input id="rnin" maxlength="14" value="${esc(b.name)}" autocomplete="off" autocapitalize="words" spellcheck="false" class="rnin"><p id="rnmsg" class="small" style="color:#ff8a7a;min-height:18px;margin:6px 0"></p><div class="row vbtns pnav"><button class="go" type="button" id="rnok">Enregistrer</button><button type="button" id="rnno">Annuler</button></div>`);
+  const inp = document.getElementById('rnin'); if (inp) { inp.focus(); inp.select(); }
+  const go = () => { const m = renameFighter(b, inp.value); if (m) { document.getElementById('rnmsg').textContent = m; return; } closeOv(); try { renderSide(); } catch (_) {} toast('Renommé : ' + b.name); };
+  document.getElementById('rnok').onclick = go; document.getElementById('rnno').onclick = closeOv; inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-ren]'); if (!t) return; const b = st.roster[cur]; if (b) renameOpen(b); });
 // ---------- installation sur l'écran d'accueil (PWA) : seulement sur la vraie page du jeu, pas dans un aperçu ----------
 let installEv = null;
 const pwaOk = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && /^https?:$/.test(location.protocol);
@@ -946,7 +964,8 @@ function formDots(b){
 function statusHtml(b){
   const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0, ser = b.ws ? `<b class="win">${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée</b>` : b.streak ? `<b class="loss">${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée</b>` : '', rc = raceOf(b);
   const l1 = [b.rc ? `${rcTag(b)} Vie n°${b.rc + 1}` : '', rcXm(b) > 1 ? xpmChip(b) : '', b.heir ? `${gx(b, 'Héritier', 'Héritière')} de ${esc(b.heir)}` : '', troTxt(b) ? `<span class="tro">${troTxt(b)}</span>` : ''].filter(Boolean).join(' · ');
-  const idn = cosFrame(b) || cosTitle(b) ? `<div class="fid"><canvas data-home="${cur}" width="240" height="240" class="${cosFrCl(b).trim()}" aria-hidden="true"></canvas><span class="fin"><b>${esc(b.name)}</b>${cosTitle(b) ? `<small class="ttl">${esc(cosTitle(b).n)}</small>` : ''}</span></div>` : '';
+  const renB = st.roster.includes(b) ? `<button type="button" class="renb" data-ren="1" aria-label="Renommer ${esc(b.name)}" title="Renommer">✏️</button>` : '';
+  const idn = cosFrame(b) || cosTitle(b) ? `<div class="fid"><canvas data-home="${cur}" width="240" height="240" class="${cosFrCl(b).trim()}" aria-hidden="true"></canvas><span class="fin"><b>${esc(b.name)}</b>${cosTitle(b) ? `<small class="ttl">${esc(cosTitle(b).n)}</small>` : ''}</span>${renB}</div>` : `<div class="fid fid0"><span class="fin"><b>${esc(b.name)}</b></span>${renB}</div>`;
   return idn + `<div class="fband"><div class="fbp" title="Niveau de référence que ce cogneur bat une fois sur deux, × 10 (statistiques, cartes, armes, familiers). Se compare directement aux adversaires."><span class="fbi" aria-hidden="true">⚡</span><span class="fbt"><b class="fbv">${pwUi(b)}</b><small>Puissance</small></span></div>
     <div class="fbr">${l1 ? `<span class="fbl">${l1}</span>` : ''}<span class="fbs">${n ? `<b class="win">${b.w}</b> V · <b class="loss">${b.l}</b> D · <b>${pct} %</b>` : 'Pas encore de combat'}</span><span class="fbs dim">${rc !== 'humain' ? RACES[rc].i + ' ' + RACES[rc].n + ' · ' : ''}${styleOf(b)}${ser || b.bws ? ' · ' + [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : ''}</span><span class="ffl">${formDots(b)}</span></div>
     ${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;

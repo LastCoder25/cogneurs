@@ -126,7 +126,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [4, 'nuit', 'Arène de nuit', 'Un décor de plus pour l’arène.'],
   [3, 'spd3', 'Vitesse ×3', 'Le bouton de vitesse passe à ×3.'],
   [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],
-  [4, 'spd4', 'Vitesse ×4', 'Le bouton de vitesse passe à ×4.'],
   [5, 'auto5', 'Jouer les jetons', 'Un tap enchaîne tous les combats d’un cogneur, et « Tout enchaîner » les tournois.'],
   [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau à choisir ensuite.'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
@@ -214,8 +213,8 @@ function worldIntro(k){ // grande animation : un nouveau monde s'ouvre
 let apSkipAll = false; // « Passer la série » : les combats restants se jouent sans animation
 const aSkip = () => apSkipAll && !(typeof LIVEX !== 'undefined' && LIVEX), aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
-const spdMax = () => unl('spd4') ? 4 : unl('spd3') ? 3 : 2; // ×2 dès le départ
-const spdVal = () => Math.min(spdMax(), [1, 2, 3, 4].includes(st.spd) ? st.spd : 1);
+const spdMax = () => unl('spd3') ? 3 : 2; // ×2 dès le départ, ×3 au plafond (22/12 : plus de ×4)
+const spdVal = () => Math.min(spdMax(), [1, 2, 3].includes(st.spd) ? st.spd : st.spd > 3 ? 3 : 1);
 const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" class="lkb" data-lk="${L}" aria-label="${lbl}, se débloque au niveau ${L} d’entraîneur">🔒 ${lbl} · niv. ${L}</button>`; };
 const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
 const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];
