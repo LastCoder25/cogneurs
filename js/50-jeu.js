@@ -135,7 +135,6 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [6, 'banniere', 'Bannière d’écurie', 'Choisis la couleur et l’emblème de ton écurie : ils flottent dans l’arène.'],
   [7, 'maitre', 'Récompenses de maître', '4 nouvelles compétences entrent dans les tirages.'],
   [1, 'donjons', 'Aventures', 'Le Grand donjon : 1 donjon par jour et par cogneur. À la fin, un coffre de 3 cartes : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement, et parfois un ultime.'],
-  [12, 'melee', 'Grande mêlée', 'Le lundi, engage 5 cogneurs dans un tournoi de mêlées à 5 contre 5.'],
   [12, 'relais5', 'Relais à 5', 'Le tournoi relais du mercredi passe à 5 contre 5.'],
   [12, 'rr2', 'Plus d’adversaires', '« Autres adversaires » utilisable 2 fois par jour.'],
   [15, 'neige', 'Arène enneigée et lauriers', 'Un décor de plus, et une couronne de lauriers pour tes cogneurs de niveau 20 ou plus.'],
@@ -175,7 +174,7 @@ const domPts = () => domTot() - domSpent();
 const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMaxOf(d) && domPts() >= domCost(l + 1); });
 const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id = wpick(minT, race); if (test(id)) return id; } return null; };
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
-for (const [k, n] of [['equipe', 3], ['melee', 5], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
+for (const [k, n] of [['equipe', 3], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
 const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
 // ---------- Mondes : chaque race débloquée devient aussi une race d'adversaires ----------
 const RIVR = () => Object.keys(RACES).filter(k => k !== 'humain' && RACES[k].ready && unl('race_' + k)).sort((a, b) => RACES[a].lvl - RACES[b].lvl);

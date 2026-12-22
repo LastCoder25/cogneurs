@@ -1323,7 +1323,7 @@ function renderBadges(){
   });
   { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
 }
-// pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi du jour
+// pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi de la semaine
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);
 function renderHeroPills(){
   const b = me(), on = !!b && fs.length === 1 && isOwn(fs[0]) && !crowd && !busy && !tourOn && !tutoOn() && !special;
@@ -1336,7 +1336,7 @@ function renderHeroPills(){
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
     + (lootCnt(b) ? `<button type="button" class="hp lt${lootNP(b) ? ' pend' : lootFull(b) ? ' full' : lootWarn(b) ? ' warn' : ''}" data-hp="loot" aria-label="Coffre : ${lootN(b)} objet${lootN(b) > 1 ? 's' : ''} sur ${LOOTCAP}${lootNP(b) ? `. Butin en attente : ${esc(lootNm(b.lp[0]))}. Ouvrir le coffre` : lootWarn(b) ? ' (presque plein)' : ''}"><span class="hpi">📦<b>${lootN(b)}</b>${lootNP(b) ? '<i class="hpw" aria-hidden="true">⏳</i>' : lootWarn(b) ? '<i class="hpw" aria-hidden="true">!</i>' : ''}</span></button>` : '')
     + `<button type="button" class="hp fg" data-hp="forge" aria-label="${b.sh || 0} éclats de forge. Ouvrir la Forge"><span class="hpi">✨<b>${(b.sh || 0) >= 10000 ? Math.round(b.sh/1000) + 'k' : (b.sh || 0) >= 1000 ? (b.sh/1000).toFixed(1).replace('.0', '') + 'k' : (b.sh || 0)}</b></span></button>`
-    + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi du jour : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
+    + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi de la semaine : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
   hpills.hidden = false;
 }
 hpills.addEventListener('click', ev => {

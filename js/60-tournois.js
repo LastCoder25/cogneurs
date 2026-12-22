@@ -8,14 +8,14 @@ const TRULES = [
   { k:'magie', n:'Magie interdite', d:'aucun sort, ultime ni bombe' },
   { k:'menag', n:'Ménagerie', d:'les animaux mordent 50 % plus fort' },
 ];
-const dayRule = () => TRULES[hash('regle:' + today()) % TRULES.length];
+const dayRule = () => TRULES[hash('regle:' + weekKey()) % TRULES.length];
 // Un tournoi spécial par jour de la semaine (0 = lundi), joué seulement ce jour-là
 const EVW = [
-  { d:0, id:'melee', i:'⚔️', n:'Grande mêlée', u:'melee', team:5, desc:'5 contre 5 dans la même arène, 8 équipes : quarts, demies, finale.' },
+  { d:0, id:'aucun', i:'😌', n:'Pas d’épreuve spéciale', u:'donjons', desc:'' }, // 22/12 : la Grande mêlée est retirée (le code de playMeleeCup/openMelee reste inerte)
   { d:1, id:'nue', i:'✊', n:'Coupe à mains nues', u:'hebdo', size:16, rule:'nue', desc:'16 cogneurs, aucune arme : poings, sorts et animaux.' },
   { d:2, id:'equipe', i:'🔗', n:'Tournoi relais', u:'equipe', team:3, desc:'8 équipes. Chaque rencontre se joue en relais : le gagnant reste en piste avec la vie qu’il lui reste (+10 % entre deux combats) et affronte le suivant.' },
   { d:3, id:'menag', i:'🐾', n:'Coupe de la ménagerie', u:'hebdo', size:16, rule:'menag', desc:'16 cogneurs, les animaux mordent 50 % plus fort.' },
-  { d:4, id:'aucun', i:'😌', n:'Pas d’épreuve spéciale', u:'donjons', desc:'' }, // 20/12 : l’épreuve d’endurance est retirée (la Tour la remplace) ; le vendredi garde seulement le tournoi du jour
+  { d:4, id:'aucun', i:'😌', n:'Pas d’épreuve spéciale', u:'donjons', desc:'' }, // 20/12 : l’épreuve d’endurance est retirée (la Tour la remplace) ; le vendredi garde seulement le tournoi de la semaine
   { d:5, id:'grand', i:'👑', n:'Grand tournoi', u:'hebdo', size:32, desc:'32 cogneurs, des seizièmes à la finale. Le plus gros tableau.' },
   { d:6, id:'cat', i:'🏅', n:'Coupes par catégorie', u:'cat', size:16, desc:'16 cogneurs par catégorie : Espoirs (niv. 3 à 9), Confirmés (10 à 19), Élite (20 et plus). Un seul représentant de l’écurie par catégorie : choisis le meilleur.' },
 ];
@@ -23,8 +23,8 @@ const EVW = [
 const MINL = { jour:3, nue:5, menag:5, semaine:5, cat:3, grand:10, equipe:5, melee:10, champ:15, boss:20 };
 const minL = id => MINL[id] || 1, okL = (x, id) => x.lvl >= minL(id);
 // paliers annoncés à la montée de niveau et sur la fiche
-const LVSTEPS = () => [[3, [['🏆 Tournoi du jour', null], ['🏅 coupe des Espoirs', 'cat']]], [5, [['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
-  [8, [['⚔️ Grande mêlée', 'melee']]], [10, [['👑 Grand tournoi à 32', 'hebdo'], ['🏅 coupe des Confirmés', 'cat']]],
+const LVSTEPS = () => [[3, [['🏆 Tournoi de la semaine', null], ['🏅 coupe des Espoirs', 'cat']]], [5, [['✊ 🐾 Coupes à 16', 'hebdo'], ['🔗 tournoi relais', 'equipe']]],
+  [10, [['👑 Grand tournoi à 32', 'hebdo'], ['🏅 coupe des Confirmés', 'cat']]],
   [15, [['👑 Championnat du mois', 'champ']]], [20, [['🧙 Défi du vieux maître', 'boss'], ['🏅 coupe Élite', 'cat']]]];
 const unlLv = k => (UNL.find(u => u[1] === k) || [1])[0];
 const stepTxt = items => items.map(x => x[0]).join(' · ');
@@ -83,7 +83,7 @@ function friendHtml(){
 }
 // multiplicateur commun d'un tableau : 65 % d'après un cogneur de référence du même niveau, 35 % d'après le cogneur réel (comme l'arène)
 function fieldMult(b, pr, p){ if (TFM.pure) return clamp(calibrate(b, pr, p).hp/pr.hp, TFM.lo, TFM.hi); const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, TFM.lo, TFM.hi); }
-const TFM = { lo:0.2, hi:4, L:5, pure:true, pr:0.65, pm:0.65, tm:true }; /* v1.528 : pure = tableau calibré sur le cogneur seul (tournoi du jour : champion 41/44/41/31/28 % aux niv. 10-90, contre 31-72 % avec le mélange de références) ; hi 1,9 → 4 */ /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */
+const TFM = { lo:0.2, hi:4, L:5, pure:true, pr:0.65, pm:0.65, tm:true }; /* v1.528 : pure = tableau calibré sur le cogneur seul (tournoi de la semaine : champion 41/44/41/31/28 % aux niv. 10-90, contre 31-72 % avec le mélange de références) ; hi 1,9 → 4 */ /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */
 const teamMult = (team, foes, p) => { if (!TFM.tm) return fieldMult(team[0], foes[0], p); let s = 0; team.forEach((x, i) => { s += Math.log(fieldMult(x, foes[i % foes.length], p)); }); return Math.exp(s/team.length); }; /* v1.528 : équipe adverse recalée sur la moyenne (géométrique) de TOUTE l'équipe, pas seulement le 1er cogneur */
 const scaleTeam = (T, m) => m === 1 ? T : T.map(t => Object.assign({}, t, { members:t.members.map(x => scaleRival(x, m)) }));
 // Adversaires de tournoi calibrés sur la force réelle du cogneur (comme à l'arène) : p = chances visées par combat contre un adversaire type
@@ -248,17 +248,17 @@ function tourEnd(b, head, msg, res, daily, team){
 async function playTournament(){
   const b = me(); if (!b || busy || b.pending || tjDone(b) || !okL(b, 'jour')) return;
   const L = b.lvl, rule = dayRule();
-  b.tjDay = today(); b.tjRes = null; st.tourDay = today(); stat('tours'); save();
+  b.tjDay = today(); b.tjWk = weekKey(); b.tjRes = null; st.tourDay = today(); stat('tours'); save();
   let xp = 0;
-  const res = await runBracket({ b, field:tourField(b, 8, undefined, undefined, 0.92), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi du jour', settle:res => {
-    addRen(L*res.reached, 'tournoi du jour');
-    histAdd(b, { t:'Tournoi du jour', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
+  const res = await runBracket({ b, field:tourField(b, 8, undefined, undefined, 0.92), rule, key:'tm' + today() + ':' + L + ':' + b.name, title:'Tournoi de la semaine', settle:res => {
+    addRen(L*res.reached, 'tournoi de la semaine');
+    histAdd(b, { t:'Tournoi de la semaine', i:'🏆', w:res.champ, r:res.champ ? null : res.RL[res.reached].toLowerCase() });
     if (res.champ) { b.tro = (b.tro || 0) + 1; stat('tourW'); unlock('tour'); xp = lvXp(b, 0.35); giveXp(b, xp); xp = giveXp.last; }
     lootBeat(b, res, 2);
     if (res.reached >= 2) unlock('fin');
     st.tourRes = { name:b.name, reached:res.reached, fem:!!b.look.fem }; b.tjRes = res.reached; questProgress({ tour:true, b }); save(); } });
   await wait(400);
-  tourEnd(b, 'Tournoi du jour', res.champ ? `<strong>${esc(b.name)}</strong> remporte le tournoi du jour : un trophée de plus dans sa vitrine, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> est ${gx(b, 'éliminé', 'éliminée')} en ${res.RL[res.reached].toLowerCase()}. Revanche demain, avec un nouveau tableau.`, res);
+  tourEnd(b, 'Tournoi de la semaine', res.champ ? `<strong>${esc(b.name)}</strong> remporte le tournoi de la semaine : un trophée de plus dans sa vitrine, et <b>+${xp} XP</b>.` : `<strong>${esc(b.name)}</strong> est ${gx(b, 'éliminé', 'éliminée')} en ${res.RL[res.reached].toLowerCase()}. Revanche demain, avec un nouveau tableau.`, res);
 }
 async function playCup(id){
   const E = EVW.find(x => x.id === id), b = me(), wk = weekKey();

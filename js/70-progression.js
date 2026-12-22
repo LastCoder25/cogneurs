@@ -250,7 +250,7 @@ const WELC_ALL = () => [
   ['⚔️', 'Le Rival juré', 'Un rival un peu plus fort apparaîtra (⚔️). Bats-le <b>3 fois</b>.'],
   ['🔍', 'La fiche', 'Stats, ⚡, <b>équipement</b>, armes, familiers : touche un emplacement pour le changer.'],
   ['🧭', 'Plus tard', '🏠 <b>Domaine</b>, 🕳️ <b>Grand donjon</b> (1 par jour), 🧭 <b>Traversée en équipe</b>, 🌐 <b>classement</b>. Détails : 🎖️ profil › Règles.'],
-  ['🏆', 'Tournois', 'Un tournoi par jour (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
+  ['🏆', 'Tournois', 'Un tournoi par semaine et par cogneur, le jour de sa race (🏆 en bas), gratuit. Perdre ne fait <b>jamais</b> disparaître un cogneur.'],
   ['✦', 'Réincarnation', 'Dès le niv. 50 : retour au niv. 1, renforcé, XP ×1,5 à ×3. Ensuite : Tour, boss du monde, Apothéose.']
 ];
 // première ouverture : 1 écran (bienvenue + jetons) ; le reste se lit dans 🎖️ profil › Règles, ou en revoyant le tuto complet

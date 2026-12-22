@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.940', b:'22/12 16:40' };
+const APP_VER = { v:'v1.941', b:'22/12 16:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1348,7 +1348,7 @@ function rulesHtml(){
     ${sec('🏆', 'Tournois', `<ul class="rul2">
       <li>🆓 <b>Gratuits</b> : ni jeton, ni défaite.</li>
       <li>🎁 <b>Prix</b> : une pièce d’équipement à ton niveau, <b>au champion seulement</b> (en équipe : à chaque membre de l’équipe gagnante). La rareté suit la courbe de drop, avec un bonus de « niveaux virtuels » selon le tournoi (jour +5, Coupe +10, Grand tournoi et Championnat +15). Le niveau de la pièce ne change pas.</li>
-      <li>📅 <b>Tournoi du jour</b> (dès le niv. ${minL('jour')}) et un tournoi spécial par jour :</li></ul>
+      <li>📅 <b>Tournoi de la semaine</b> (dès le niv. ${minL('jour')}) : <b>une fois par semaine par cogneur</b>, le jour de sa race (${Object.keys(TJRD).map(r => (RACES[r] && RACES[r].n || r) + ' ' + DAYN[TJRD[r]].slice(0, 3) + '.').join(' · ')}). Développe tes cogneurs toute la semaine (donjons, Traversées), puis joue leur tournoi. Et un tournoi spécial par jour :</li></ul>
       <table class="rcal">${EVW.map(E => `<tr${E.d === D ? ' class="tod"' : ''}><td>${DAYN[E.d]}</td><td>${E.i} ${esc(E.n)}${E.d === D ? ' <b class="rtod">aujourd’hui</b>' : ''}</td></tr>`).join('')}</table>
       <ul class="rul2"><li>🗓️ Chaque mois : ${MEV.map(M => `${M.i} <b>${esc(M.n)}</b> ${M.when}`).join(' · ')}.</li>
       <li>🛡️ <b>Mêlée</b> : les 2 derniers de ton équipe sont en 1ʳᵉ ligne. Mets-y les plus solides.</li></ul>`)}
@@ -1693,7 +1693,7 @@ const ACH = [
   ['meute','Ménagerie','Avoir 3 animaux en même temps',1], ['zoo','Arche de Noé','Obtenir tous les animaux',1], ['arm','Armurier','Obtenir toutes les armes',2], ['poi','Couic !','Gagner avec le Poulet en caoutchouc',1],
   ['cx50','Explorateur','Découvrir la moitié du Codex',0], ['cx100','Encyclopédie','Découvrir tout le Codex',2],
   ['e5','Belle écurie','Avoir 5 cogneurs en même temps',0], ['jub','Jubilé','Envoyer au Panthéon un cogneur de niveau 10 ou plus',1], ['c100','Centurion','Envoyer au Panthéon un cogneur de 100 victoires',2],
-  ['fin','Finaliste','Atteindre la finale du tournoi du jour',0], ['tour','Coupe du jour','Remporter le tournoi du jour',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
+  ['fin','Finaliste','Atteindre la finale du tournoi de la semaine',0], ['tour','Coupe du jour','Remporter le tournoi de la semaine',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
   ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
   ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2],
   ['wmax','Arme maîtrisée','Une arme avec ses 3 blocs et tous ses niveaux',1], ['wlin','Lignée d’arme accomplie','Une arme évoluée dont la source et l’évolution ont leurs 3 blocs et tous leurs niveaux',2], ['smax','Sort maîtrisé','Un sort avec ses 3 blocs et son niveau maximum',1], ['slin','Lignée de sort accomplie','Un sort évolué dont la base et l’évolution ont leurs 3 blocs et tous leurs niveaux',2]];
@@ -1706,7 +1706,7 @@ const QUESTS = [
   ['w2', 'Gagner 3 combats', 3, c => c.fight && c.win],
   ['cb', 'Déclencher un combo', 1, c => c.fight && c.combo],
   ['cr', 'Réussir 4 coups critiques', 4, c => c.fight ? c.crits : 0],
-  ['tr', 'Jouer le tournoi du jour', 1, c => c.tour],
+  ['tr', 'Jouer le tournoi de la semaine', 1, c => c.tour],
   ['two', 'Faire combattre 2 cogneurs différents', 2, c => c.fight && c.newName],
   ['ex', 'Gagner un combat express (8 actions au plus)', 1, c => c.fight && c.win && c.short],
 ];
@@ -1715,7 +1715,7 @@ function quests(){
   if (!st.q || st.q.day !== d) {
     const orig = Math.random; let ids = [];
     try { Math.random = seeded(hash('defis' + d)); const combo = st.roster.some(b => COMBOS.some(c => b.sk.includes(c.a) && b.sk.includes(c.b)));
-    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo) && (k !== 'tr' || st.roster.some(x => x.lvl >= 3))); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
+    const pool = QUESTS.map(x => x[0]).filter(k => (k !== 'two' || st.roster.length > 1) && (k !== 'cb' || combo) && (k !== 'tr' || st.roster.some(x => x.lvl >= 3 && !x.pending && dow() === tjRaceDay(x) && !tjPlayed(x)))); while (ids.length < 2) { const k = pick(pool); if (!ids.includes(k)) ids.push(k); } }
     finally { Math.random = orig; }
     const qm = clamp(Math.ceil(st.roster.length/4), 1, 6); // les défis de volume suivent la taille de l'écurie
     st.q = { day:d, list:ids.map(id => { const base = QUESTS.find(x => x[0] === id)[2], g = id === 'w2' || id === 'cr' ? base*qm : id === 'two' ? clamp(2*qm, 2, Math.max(2, st.roster.length)) : base; return { id, n:0, done:0, g }; }), names:[] };
