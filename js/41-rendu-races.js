@@ -1236,7 +1236,11 @@ function crowdHud(){
     if (s.ul && !s.ko) { s.ucs += (s.uc - s.ucs)*0.18; const ur = clamp(s.ucs/100, 0, 1), full = s.uc >= 100, ph = reduce ? 1 : 0.5 + 0.5*Math.sin(performance.now()*0.012), uh = Math.max(3, h*0.55), uy = top + h + 2;
       g.fillStyle = INK; g.fillRect(x - 1.5, uy - 1, w + 3, uh + 2); g.fillStyle = '#3a2a24'; g.fillRect(x, uy, w, uh); g.fillStyle = full ? mix('#ffd23f', '#ffffff', ph*0.6) : '#ffb020'; g.fillRect(x, uy, w*ur, uh);
       if (full) { g.save(); g.globalAlpha = 0.4 + 0.4*ph; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.shadowColor = '#ffd23f'; g.shadowBlur = 8; g.strokeRect(x - 1, uy - 1, w + 2, uh + 2); g.restore(); } }
-    // écran étroit : le numéro dans l'équipe (1 à 5), plus gros, plutôt que des noms qui se chevauchent
+    /* 22/12 : pictogrammes d'états en mêlée : petite pastille sous la barre de vie (brûlure, poison/saignement, gel, filet, étourdissement) */
+    if (!s.ko) { const stIc = []; if (s.burn > 0) stIc.push('🔥'); if (s.tox > 0) stIc.push(s.bld ? '🩸' : '☠️'); if (s.frozen) stIc.push('❄️'); if (s.net) stIc.push('🕸️'); if (s.stun) stIc.push('💫');
+      if (stIc.length) { const fs2 = Math.round(Math.max(10, 10*z)), gp = fs2 + 2, uy2 = top + h + (s.ul ? Math.max(3, h*0.55) + 5 : 3), tw2 = stIc.length*gp + 4, bx = s.x - tw2/2;
+        g.save(); g.globalAlpha = 0.92; g.fillStyle = 'rgba(26,15,10,.85)'; g.beginPath(); g.roundRect ? g.roundRect(bx, uy2, tw2, fs2 + 4, 6) : g.rect(bx, uy2, tw2, fs2 + 4); g.fill();
+        g.font = `${fs2}px sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#fff'; stIc.forEach((ic, i) => g.fillText(ic, bx + 2 + gp*(i + 0.5), uy2 + (fs2 + 4)/2 + 1)); g.restore(); } }
     const narrow = innerWidth < 560, num = crowd.filter(x => x.side === s.side).indexOf(s) + 1;
     /* 17/12 : petites équipes (expédition, Traversée : ≤ 5 par camp) = le nom du cogneur au-dessus de lui, plus le numéro */
     const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : 6, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;

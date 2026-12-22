@@ -382,7 +382,9 @@ async function playWorld(b){
   await wait(400);
   tourEnd(b, 'Boss du monde', win ? `<strong>${esc(b.name)}</strong> terrasse <b>${esc(boss.name)}</b> ! <b>+${ren} Renommée, +${xp} XP, +${pt} point de Paragon</b>.` : `${esc(boss.name)} résiste. <b>+${ren} Renommée</b> pour le courage. Un nouveau boss arrive la semaine prochaine.`, { champ:win, log:[`${esc(b.name)} contre ${esc(boss.name)} (niv. ${boss.lvl}) : ${win ? '<b class="win">gagné</b>' : '<b class="loss">perdu</b>'}`] });
 }
+let TOWER_HIDE = true; /* 22/12 : La Tour MASQUÉE (décision du responsable : peu de gains, pression hebdomadaire) ; remettre false pour la rouvrir */
 function towerHtml(){
+  if (TOWER_HIDE) return '';
   st.roster.forEach(tzInit);
   const nTw = st.roster.filter(x => x.lvl >= TOWLV && !twDone(x) && !x.pending && (x.tw.cp || 0) < TWMAX).length, hi = st.roster.some(x => x.lvl >= TOWLV), wbHi = st.roster.some(x => x.lvl >= TOWMIN), best = Math.max(0, ...st.roster.map(twBest));
   const rows = st.roster.map((x, i) => x.lvl < TOWLV ? '' : `<button type="button" class="tch" data-tw="${i}"${twDone(x) || x.pending || (x.tw.cp || 0) >= TWMAX ? ' disabled' : ''}><b>${esc(x.name)}</b><small>niv. ${x.lvl} · record ${twBest(x) ? 'étage ' + twBest(x) : '–'} · départ ${(x.tw.cp || 0) >= TWMAX ? 'terminée' : 'étage ' + tzStart(x)}${twDone(x) ? ' · déjà monté aujourd’hui' : x.pending ? ' · choisis ta carte' : ''}</small></button>`).join('');
