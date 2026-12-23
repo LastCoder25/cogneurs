@@ -2735,3 +2735,11 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .htile .tl{flex-wrap:wrap;row-gap:4px;max-width:100%;white-space:normal;min-width:0}
 .htile .tl .tjt{flex:0 0 100%;justify-content:center}
 .htile .tl>*{min-width:0}
+
+/* 23/12 : tuiles d'armes de départ compactes (retour du responsable : « optimise la place des icônes des armes ») */
+.xstl .xsty{min-height:0;gap:3px;padding:6px 3px 5px}
+.xstl .xsw{min-height:0;gap:0}.xstl .xsw i{font-size:21px}
+.xstl .xsty b{font-size:11.5px;line-height:1.12;font-weight:800}
+.xstl .xsty small{font-size:10px}
+@media (max-width:360px){.xstl .xsty{padding:5px 2px 4px}.xstl .xsw i{font-size:19px}.xstl .xsty b{font-size:11px}}
+@media (max-width:480px){.xcrow .xcg{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.xcrow .xcg .xcb{flex-direction:column;gap:1px;min-height:52px;padding:4px 2px;font-size:11.5px}.xcrow .xcg .xcb i{font-size:19px}}
