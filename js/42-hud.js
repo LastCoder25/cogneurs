@@ -131,7 +131,8 @@ function hud(){
     if (s.thp > 0) tags.push(`🌵 ${s.thp} %`);
     if (s.rbq != null) tags.push(`🔋${s.rbq}`);
     if (s.osq != null) tags.push(`🦴${s.osq}`);
-    if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`${s.bld ? 'saigne' : 'empoisonné'}\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet'); if (s.cd) tags.push('⏳ ' + s.cd.map(([k, n]) => `${ICO[k] || (SK[k] && SK[k].i) || '✨'}${n}`).join(' ')); // sorts en recharge : prêts dans n tours
+    if (s.orq > 0) tags.push(`💢+${s.orq} %`);
+    if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`${s.bld ? 'saigne' : 'empoisonné'}\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet'); /* 23/12 : plus de liste ⏳ dans la ligne de pastilles : la recharge est déjà sur chaque icône de carte (évite le débordement) */ // sorts en recharge : prêts dans n tours
     { const tt = tags.join('  ·  '), mw = bw + 4, w0 = g.measureText(tt).width; /* 23/12 : police réduite si la ligne de pastilles dépasse la largeur de la barre (plus de chevauchement avec l'autre camp) */ if (w0 > mw) { const fz = Math.max(9, Math.floor(Math.round(13*G2.z)*mw/w0)); g.font = `800 ${fz}px Nunito, sans-serif`; }
       g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(tt, tx, G2.tagY); g.fillText(tt, tx, G2.tagY); }
   });
