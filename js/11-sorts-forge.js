@@ -865,9 +865,9 @@ const ROK = { on:true, k:0.3, kt:1.0 };
 /* 23/12 : MÉCANIQUE DE RACE — GOLEM « Roche » : chaque coup encaissé fait pousser de l'ARMURE (GOK.g de la vie max, plafond GOK.cap) ; elle absorbe ensuite les dégâts et nourrit les sorts à armure. Visible par la barre et la pastille 🛡️ existantes. GOK.on=false l'éteint. */
 const GOK = { on:true, g:0.005, cap:0.12 };
 /* 23/12 : MÉCANIQUE DE RACE — ESPRIT « Cycle élémentaire » : chaque élément DIFFÉRENT lancé dans le combat (feu, givre, foudre, poison) ajoute ESK.per (5 %) de dégâts à toutes tes actions suivantes (jusqu'à 4 éléments). ESK.on=false l'éteint. */
-const ESK = { on:true, per:0.05 };
+const ESK = { on:true, per:0.05, pt:0.2 };
 const ESI = { feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️' };
-function esCycle(a, move, ann){ const E = [...elsOfId(move)][0]; if (!E) return; if (!a.elks) a.elks = new Set(); if (!a.elks.has(E)) { a.elks.add(E); ann(a, 'Résonance'); } a.rbx = 1 + ESK.per*a.elks.size; }
+function esCycle(a, move, ann){ const E = [...elsOfId(move)][0]; if (!E) return; if (!a.elks) a.elks = new Set(); if (!a.elks.has(E)) { a.elks.add(E); ann(a, 'Résonance'); } a.rbx = 1 + (a.f && a.f.__xp ? ESK.pt : ESK.per)*a.elks.size; }
 const RMX = { on:true, gain:50, max:100, thr:50, mul:1.2 };
 const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
 const TCD = { bond:3, ombre:3, rafale:3, filet:4, chaparde:4, potion:4 }; /* 22/12 : TOUTE carte active a une recharge (seule l'attaque de base n'en a pas) */ /* 18/12 : recharge (en tours) des compétences martiales qui remplaçaient le coup à chaque tour : Bond écrasant = 3 tours */
