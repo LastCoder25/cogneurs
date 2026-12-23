@@ -143,7 +143,7 @@ async function petDie(p){
 function setHp(e){
   if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
-    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.osq) s.osq = e.osq[i] >= 0 ? e.osq[i] : null; if (e.orq) s.orq = e.orq[i] >= 0 ? e.orq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
+    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.osq) s.osq = e.osq[i] >= 0 ? e.osq[i] : null; if (e.elk) s.elk = e.elk[i]; if (e.orq) s.orq = e.orq[i] >= 0 ? e.orq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null; s.us = (e.us && e.us[i] && e.us[i].length) ? e.us[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;

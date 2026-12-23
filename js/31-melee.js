@@ -114,7 +114,7 @@ function simulateMelee(TA, TB){
   const F = [];
   [TA, TB].forEach((T, side) => T.forEach((f, lane) => { const s = eff(f);
     F.push({ f, s, side, lane, i:F.length, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:0, rise:false, reborn:false, potion:false,
-      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), rbq:RMX.on && raceOf(f) === 'robot' ? 0 : undefined, osq:RSK.on && raceOf(f) === 'squelette' ? 0 : undefined, orq:ROK.on && raceOf(f) === 'orc' ? 0 : undefined, gok:GOK.on && raceOf(f) === 'golem', used:new Set(),
+      t:f.sk.includes('premier') ? -0.01*rnd() : rnd()*2/(s.spd + 3), held:0, lost:new Set(), stolen:[], chg:false, weak:1, sec:false, seen:new Set(), rbq:RMX.on && raceOf(f) === 'robot' ? 0 : undefined, osq:RSK.on && raceOf(f) === 'squelette' ? 0 : undefined, orq:ROK.on && raceOf(f) === 'orc' ? 0 : undefined, esk:ESK.on && raceOf(f) === 'elem', gok:GOK.on && raceOf(f) === 'golem', used:new Set(),
       cur:pick(f.sk.filter(isWpn)) || null, tempo:1, ars:hasHands(f) ? 0 : Math.max(0, f.sk.filter(isWpn).length - 1),
       ul:ultOwn(f), uc:ultOwn(f) ? Math.max(0, Math.min(UCH.full, f.ucNow != null ? f.ucNow : UCH.start)) : 0, wall:0, fury:0, xs:new Set((Array.isArray(f.xs) ? f.xs : []).filter(k => XSUP[k])), xcd:{}, bs:f.__bs ? (BOSSD[f.__bs] || ELITED[f.__bs] || null) : null }); }));
   for (const x of F) { const m = x.side ? SB : SA; x.s = Object.assign({}, x.s); for (const k in m) if (m[k] !== 1) x.s[k] *= m[k]; x.hp = x.max = x.s.hp; }
@@ -350,6 +350,7 @@ function simulateMelee(TA, TB){
         if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, d:d.i, mv:c, tgt:E.map(x => ({ i:x.i, n:x.f.name, hp:Math.round(x.hp), mx:x.max, st:(x.stun ? 'étourdi' : x.frozen ? 'gelé' : x.burn > 0 ? 'brûle' : x.tox > 0 ? 'empoisonné' : '') })) }; stamp(e); ev.push(e); break; }
         MANU.pos++; const t = F[+String(tc).slice(1)]; if (t && t.hp > 0 && t.side !== a.side) d = t; } } }
     const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? (a.why = AIS.on ? aiCtx(a, d, rp)[1] : null, rp) : TURN.on ? turnPick(a, acts, U, d) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); if (move) a.used.add(move); a.ea = move ? elAff(a.f, move) : 1;
+    if (ESK.on && a.esk && move && (FUSD[move] || SPELL1.includes(move))) esCycle(a, move, announce);
     if (RMX.on && move && a.rbq >= RMX.thr && (FUSD[move] || SPELL1.includes(move))) { a.rbq -= RMX.thr; a.rbx = RMX.mul; announce(a, 'Surcharge'); }
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     const E = { a:a.i, d:d.i };

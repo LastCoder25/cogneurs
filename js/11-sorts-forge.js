@@ -864,6 +864,10 @@ const RSK = { on:true, n:5, dm:0.015, heal:0.05 };
 const ROK = { on:true, k:0.85 };
 /* 23/12 : MÉCANIQUE DE RACE — GOLEM « Roche » : chaque coup encaissé fait pousser de l'ARMURE (GOK.g de la vie max, plafond GOK.cap) ; elle absorbe ensuite les dégâts et nourrit les sorts à armure. Visible par la barre et la pastille 🛡️ existantes. GOK.on=false l'éteint. */
 const GOK = { on:true, g:0.012, cap:0.12 };
+/* 23/12 : MÉCANIQUE DE RACE — ESPRIT « Cycle élémentaire » : un sort lance un élément (feu, givre, foudre, poison) ; le sort SUIVANT d'un AUTRE élément gagne ESK.mul de puissance. ESK.on=false l'éteint. */
+const ESK = { on:true, mul:2 };
+const ESI = { feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️' };
+function esCycle(a, move, ann){ const E = [...elsOfId(move)][0]; if (!E) return; if (a.elk && a.elk !== E) { a.rbx = ESK.mul; ann(a, 'Cycle'); } a.elk = E; }
 const RMX = { on:true, gain:50, max:100, thr:50, mul:1.7 };
 const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
 const TCD = { bond:3, ombre:3, rafale:3, filet:4, chaparde:4, potion:4 }; /* 22/12 : TOUTE carte active a une recharge (seule l'attaque de base n'en a pas) */ /* 18/12 : recharge (en tours) des compétences martiales qui remplaçaient le coup à chaque tour : Bond écrasant = 3 tours */
