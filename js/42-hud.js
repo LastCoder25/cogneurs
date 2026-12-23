@@ -342,15 +342,17 @@ function frame(ts){
 function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.held ? '⏳' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.held ? '#9fb8ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 178*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
   g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.96)'; g.strokeStyle = col; g.lineWidth = 3.5; g.shadowColor = col; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
   g.font = '19px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ic, x, y + 1); g.restore(); }
-function drawThorns(s, now){
-  const g = ctx, k = s.k || 1, d = s.dir || 1, cx = s.x, cy = s.y - (s.jump || 0) - 68*k, rx = 40*k, ry = 66*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(10 + 14*lv), R = (typeof reduce !== 'undefined' && reduce);
-  g.save(); g.lineJoin = 'round';
+function drawThorns(s, now){ /* 23/12 : bouclier VERT d'épines, même design que le bouclier bleu (bulle translucide + double liseré), un peu plus grand pour se superposer à lui, avec des épines courbes réparties tout autour ; plus il y a d'épines cumulées, plus elles sont longues et nombreuses */
+  const g = ctx, k = s.k || 1, cx = s.x, cy = s.y - (s.jump || 0) - 84*k, rx = 62*k, ry = 106*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(14 + 10*lv), R = (typeof reduce !== 'undefined' && reduce), t = R ? 0 : now*0.001;
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = (s.alpha ?? 1)*(0.85 + (R ? 0 : 0.1*Math.sin(now*0.006 + 1.3)));
+  g.fillStyle = 'rgba(110,200,90,.26)'; g.strokeStyle = '#8ee06a'; g.lineWidth = 5.5*k; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); g.stroke();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(cx, cy, rx - 7*k, ry - 8*k, 0, 0, 7); g.stroke();
   for (let i = 0; i < n; i++) {
-    const a = (i + 0.5)/n*Math.PI*2 + (i%2 ? 0.07 : -0.07), ph = R ? 1 : 0.7 + 0.3*Math.sin(now*0.006 + i*1.9), len = (9 + 11*lv)*k*(i%3 === 0 ? 1.35 : 1)*ph,
-      bx = cx + Math.cos(a)*rx, by = cy + Math.sin(a)*ry, nx = Math.cos(a), ny = Math.sin(a), w = 3.2*k;
-    g.beginPath(); g.moveTo(bx - ny*w, by + nx*w); g.lineTo(bx + nx*len, by + ny*len); g.lineTo(bx + ny*w, by - nx*w); g.closePath();
-    g.fillStyle = i%2 ? '#6b4a22' : '#4f7a2a'; g.strokeStyle = '#1b1208'; g.lineWidth = 1.6*k; g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(bx + nx*len*0.55, by + ny*len*0.55); g.lineTo(bx + nx*len, by + ny*len); g.strokeStyle = '#f3e6b8'; g.lineWidth = 1.2*k; g.stroke();
+    const big = i%2 === 0, a = (i + 0.5)/n*Math.PI*2, ph = R ? 1 : 0.85 + 0.15*Math.sin(t*3 + i*1.7), len = (big ? 13 + 10*lv : 7 + 5*lv)*k*ph, w = (big ? 3.4 : 2.5)*k,
+      nx = Math.cos(a), ny = Math.sin(a), bx = cx + nx*rx, by = cy + ny*ry, ln = Math.hypot(nx*ry, ny*rx) || 1, ox = nx*ry/ln, oy = ny*rx/ln, cur = (i%4 < 2 ? 1 : -1)*len*0.25, tx = bx + ox*len - oy*cur, ty = by + oy*len + ox*cur;
+    g.beginPath(); g.moveTo(bx - oy*w, by + ox*w); g.quadraticCurveTo(bx + ox*len*0.5 - oy*cur*0.2, by + oy*len*0.5 + ox*cur*0.2, tx, ty); g.quadraticCurveTo(bx + ox*len*0.45 + oy*w*0.3, by + oy*len*0.45 - ox*w*0.3, bx + oy*w, by - ox*w); g.closePath();
+    g.fillStyle = big ? '#4a9a34' : '#3a7e2a'; g.strokeStyle = '#17300f'; g.lineWidth = 1.3*k; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(bx + (tx - bx)*0.45, by + (ty - by)*0.45); g.lineTo(tx, ty); g.strokeStyle = '#f6f0c8'; g.lineWidth = 1.4*k; g.stroke();
   }
   g.restore();
 }
