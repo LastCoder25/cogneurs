@@ -43,7 +43,7 @@ function trvMs(f){ const xl = Math.max(1, Math.min(10, f.__xl || 1)), xs = Math.
 var TRVRC = { robot:1.2, squelette:1.2, orc:1.15, golem:1.1, elem:1.25 }; /* 22/12 : parité des races en Traversée solo */
 var TRVRX = { 'orc:dist':0.65, 'squelette:mage':0.85, 'golem:dist':0.8, 'elem:tank':0.85, 'elem:heal':1.3, 'robot:tank':1.2, 'robot:dist':1.1, 'squelette:tank':1.15 }; /* 22/12 : parité race × classe (niv. 25) */
 var TRVRS = { 'golem:dist:piege':0.7, 'squelette:melee:lames':0.65, 'elem:tank:epines':1.15 }; /* 22/12 : styles restés faibles (niv. 25) */
-var TRVC = { heal:1.1, tank:0.9, mage:0.9, melee:0.65, dist:0.7, pois:0.6 };
+var TRVC = { heal:1.1, tank:0.9, mage:0.85, melee:0.65, dist:0.7, pois:0.6 };
 function trvMast(f, c){ const cs = (Array.isArray(c) ? c : [c]).filter(x => x && x.__xc); if (!f || !cs.length) return f; const m = cs.reduce((a, x) => a + (x.__xf ? (Math.max(1, Math.min(10, x.__xl || 1)) - 1)/9 : ((Math.max(1, Math.min(10, x.__xl || 1)) - 1)/9 + (Math.max(1, Math.min(5, x.__xsn || 1)) - 1)/4)/2), 0)/cs.length, k = (1 + TRVM.k*(1 - m))*(cs.length === 1 ? (TRVC[String(cs[0].__xc).split(':')[0]] || 1)*(TRVRC[raceOf(cs[0])] || 1)*(TRVRX[raceOf(cs[0]) + ':' + String(cs[0].__xc).split(':')[0]] || 1)*(TRVRS[raceOf(cs[0]) + ':' + String(cs[0].__xc)] || 1) : 1); /* 22/12 : sans style, les classes n'ont plus le même poids : facteur par classe (solo) */ if (k === 1) return f;
   for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*k)); if (f.hpNow) f.hpNow = Math.round(f.hpNow*k); return f; }
 function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + M.bf : 1); if (k === 1 || !f) return f;
