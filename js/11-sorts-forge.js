@@ -124,17 +124,19 @@ const pairK = (f, o) => o && o.ult ? 1 : (pairOn(f) ? PAIRK : 1);
 // la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
 function handRule(b){
   if (!hasHands(b)) return ''; const ws = weaponsOf(b).filter(k => SK[k].dmg), sh = b.sk.includes('bouclier'); if (!ws.length) return '';
+  if (ws.some(isFist)) return `<b>Deux poings</b> : la paire occupe les deux mains, chaque poing frappe à son tour.`;
   if (ws.some(k => SK[k].two)) return `<b>Deux mains</b> : une seule arme, donc un seul coup par attaque, mais <b>×${W2KT}</b> plus fort.`;
   if (ws.length >= 2) return `<b>Deux armes</b> : elles frappent toutes les deux, l’une après l’autre (main droite, puis main gauche), chacune avec sa vitesse et ses effets ; <b>+10 %</b> de dégâts avec les deux mains pleines.`;
   if (sh) return `<b>Arme + bouclier</b> : seule l’arme frappe (un seul coup, <b>+10 %</b>) ; le bouclier pare.`;
   return `<b>Une arme</b> : un seul coup par attaque. Une 2<sup>e</sup> arme, ou un bouclier, irait dans l’autre main.`;
 }
-const twoH = (f, w) => !!w && !!SK[w] && !!SK[w].two && hasHands(f);
+const isFist = w => !!w && !!SK[w] && wRoot(w) === 'poingam'; /* 23/12 : le poing américain est une arme à UNE main, mais la carte équipe les DEUX mains (une paire de poings : deux coups, un par main) */
+const twoH = (f, w) => !!w && !!SK[w] && !!SK[w].two && !isFist(w) && hasHands(f);
 // armes qui frappent pendant une attaque normale (ordre = main droite, main gauche), parmi les armes disponibles `pool` ; une race sans mains garde le tirage d'avant
-const strikeKit = (f, pool) => { if (!pool.length) return [null]; if (!hasHands(f)) return [pick(pool)]; const t = pool.find(w => SK[w] && SK[w].two); if (t) return [t]; return pool.slice(0, 2); };
+const strikeKit = (f, pool) => { if (!pool.length) return [null]; if (!hasHands(f)) return [pick(pool)]; const t = pool.find(w => SK[w] && SK[w].two); if (t) return isFist(t) ? [t, t] : [t]; return pool.slice(0, 2); };
 // armes affichées sur le cogneur : [main droite, main gauche]
 const setKit = (s, f) => { const k = handKit(f || s.f); s.weapon = k[0]; s.weapon2 = k[1]; }; // arme(s) visible(s) du sprite : [main droite, main gauche]
-const handKit = f => { const ws = weaponsOf(f); if (!ws.length) return [null, null]; if (!hasHands(f)) return [bestW(f), null]; const t = ws.find(w => SK[w].two); return t ? [t, null] : [ws[0], ws[1] || null]; };
+const handKit = f => { const ws = weaponsOf(f); if (!ws.length) return [null, null]; if (!hasHands(f)) return [bestW(f), null]; const t = ws.find(w => SK[w].two); return t ? [t, isFist(t) ? t : null] : [ws[0], ws[1] || null]; };
 const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
 // Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
 const QEVO = {
@@ -1106,10 +1108,10 @@ const WEVO = [
   { id:'v_w_halle2', evo:'hallebarde', n:'Hallebarde royale', rar:2, dmg:17, tempo:1.4, reach:true, pierce:true, two:true, prof:'lourd', ico:'🪓' },
   { id:'v_w_halle3', evo:'hallebarde', n:'Guisarme', rar:2, dmg:11, tempo:1.0, reach:true, crit:0.15, two:true, prof:'tranch', ico:'🪓' },
   { id:'v_w_halle4', evo:'hallebarde', n:'Fauchard', rar:2, dmg:6, tempo:0.85, reach:true, parry:0.12, two:true, prof:'garde', ico:'🪓' },
-  { id:'v_w_poing1', evo:'poingam', n:'Gantelet de fer', rar:2, dmg:13, tempo:1.2, stun:0.14, rg:1, two:true, prof:'lourd', ico:'🥊' },
-  { id:'v_w_poing2', evo:'poingam', n:'Griffes', rar:1, dmg:4, tempo:0.65, crit:0.12, rg:1, two:true, prof:'vif', ico:'🥊' },
-  { id:'v_w_poing3', evo:'poingam', n:'Gants de boxe', rar:1, dmg:9, tempo:0.9, parry:0.14, rg:1, two:true, prof:'garde', ico:'🥊' },
-  { id:'v_w_poing4', evo:'poingam', n:'Cestus à lames', rar:2, dmg:8, tempo:0.9, crit:0.08, pierce:true, rg:1, two:true, prof:'tranch', ico:'🥊' },
+  { id:'v_w_poing1', evo:'poingam', n:'Gantelet de fer', rar:2, dmg:11, tempo:1.2, stun:0.14, rg:1, two:true, prof:'lourd', ico:'🥊' },
+  { id:'v_w_poing2', evo:'poingam', n:'Griffes', rar:1, dmg:3.5, tempo:0.65, crit:0.12, rg:1, two:true, prof:'vif', ico:'🥊' },
+  { id:'v_w_poing3', evo:'poingam', n:'Gants de boxe', rar:1, dmg:7.5, tempo:0.9, parry:0.14, rg:1, two:true, prof:'garde', ico:'🥊' },
+  { id:'v_w_poing4', evo:'poingam', n:'Cestus à lames', rar:2, dmg:6.5, tempo:0.9, crit:0.08, pierce:true, rg:1, two:true, prof:'tranch', ico:'🥊' },
   { id:'v_w_espa1', evo:'espadon', n:'Zweihänder', rar:1, dmg:14, tempo:1.1, crit:0.1, two:true, prof:'tranch', ico:'⚔️' },
   { id:'v_w_espa2', evo:'espadon', n:'Lame des géants', rar:2, dmg:14, tempo:1.4, stun:0.14, two:true, prof:'lourd', ico:'⚔️' },
   { id:'v_w_espa3', evo:'espadon', n:'Claymore', rar:2, dmg:10, tempo:1.0, parry:0.15, two:true, prof:'garde', ico:'⚔️' },

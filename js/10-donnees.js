@@ -71,7 +71,7 @@ const SK = {
   shuriken:{ n:'Shuriken', k:'Arme', w:9, c:'#d8dde6', dmg:5, tempo:0.85, thr:true, d:'Se lance à distance : pas de riposte possible.' },
   marteau: { n:'Marteau', k:'Arme', two:true, w:6, c:'#d8dde6', dmg:7.5, tempo:1.1, stun:0.1, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et 10 % de chance d’étourdir.' },
   hache:   { n:'Hache', k:'Arme', two:true, w:4, c:'#d8dde6', dmg:7, tempo:1.05, d:'Énormes coups : à deux mains, un seul coup mais ×1,8 plus fort.' },
-  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:6, tempo:0.9, crit:0.04, d:'Des poings ferrés : on frappe vite, de près, comme une paire d’armes identiques (un seul coup plus fort). Compatible avec la Rafale. +4 % de critiques.' },
+  poingam: { n:'Poing américain', k:'Arme', two:true, rg:1, w:14, c:'#d8dde6', dmg:5, tempo:0.9, crit:0.04, d:'Une paire de poings ferrés : la carte équipe les deux mains (pas de mélange avec une autre arme) et chaque poing frappe à son tour. Compatible avec la Rafale. +4 % de critiques.' },
   fouet:   { n:'Fouet', k:'Arme', w:2.5, c:'#d8dde6', dmg:7, tempo:1, reach:true, crit:0.1, d:'Claque de loin, +10 % de critiques.' },
   hallebarde:{ n:'Hallebarde', k:'Arme', two:true, w:1.5, c:'#d8dde6', dmg:10, tempo:1.2, reach:true, d:'Frappe de loin, coups dévastateurs : à deux mains, un seul coup mais ×1,8 plus fort.' },
   espadon: { n:'Espadon', k:'Arme', two:true, w:14, c:'#d8dde6', dmg:9, tempo:1.2, crit:0.05, d:'Une immense lame à deux mains : un seul coup, mais ×1,8 plus fort, et +5 % de critiques. Occupe les deux mains.' },
