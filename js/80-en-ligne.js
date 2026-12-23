@@ -295,7 +295,13 @@ new ResizeObserver(() => { const v = cv.parentElement; if (Math.abs(v.clientWidt
 // écran à densité différente (fenêtre déplacée, zoom) : la taille CSS ne change pas, le canvas doit être refait
 { let dq = null; const wd = () => { if (dq) dq.onchange = null; dq = matchMedia(`(resolution: ${devicePixelRatio}dppx)`); dq.onchange = () => { resize(); wd(); }; }; wd(); }
 window.claude?.hot?.snapshot?.(() => st);
-function bootGame(){ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } /* 21/12 : appelé à la FIN du dernier script (js/85) : avant, start() tournait ici, au milieu de js/80, et une récompense de niveau en attente plantait (ultOk, XCLS… pas encore initialisés) : panneau vide */
+/* 23/12 : plus d'homonymes (retour : deux « Riposte ») — une carte d'archétype qui porte le nom d'une carte commune, ou d'une autre carte du même style, prend le nom de son style (« Peste noire · Malédictions », « Phylactère II ») ; ids inchangés, seul l'affichage change */
+function archDedupe(){ try { const arch = new Set(), by = {}; for (const k in ARCH) for (const t of ARCH[k].cards) arch.add(t[0]);
+  for (const id in SK) if (!arch.has(id) && SK[id] && SK[id].n) by[SK[id].n.trim().toLowerCase()] = 1;
+  for (const k in ARCH) { const A = ARCH[k], seen = {};
+    for (const t of A.cards) { const s = SK[t[0]]; if (!s || s.__dd) continue; s.__dd = 1; let n = s.n.trim(); const low = n.toLowerCase();
+      if (by[low]) n = n + ' · ' + A.n; const l2 = n.toLowerCase(); if (seen[l2]) n = n + ' II'; seen[n.toLowerCase()] = 1; s.n = n; } } } catch (e) { console.warn('archDedupe', e); } }
+function bootGame(){ archDedupe(); window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } /* 21/12 : appelé à la FIN du dernier script (js/85) : avant, start() tournait ici, au milieu de js/80, et une récompense de niveau en attente plantait (ultOk, XCLS… pas encore initialisés) : panneau vide */
 setTimeout(sharedFightOpen, 900);
 setTimeout(() => { if (st.online && st.online.pseudo && st.roster.length) onlinePublish().catch(() => {}); }, 4000);
 
