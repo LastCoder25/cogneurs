@@ -956,6 +956,8 @@ async function play(e){
     const T = fs[e.a].pets[e.p]; if (!T) return; const fire = e.t === 'burn', bl = !fire && !!e.bl; if (e.php) T.hp = e.php[e.a][e.p] ?? T.hp;
     burst(T.x, chest(T), 14, fire ? 'fire' : bl ? 'blood' : 'tox', fire ? 3 : 2, fire ? 7 : 5, { up:fire ? 1.2 : 0.6, max:500, jx:20, jy:30 });
     T.flash = 0.7; tween(T, { flash:0 }, 220); text(T.x, chest(T) - 40, String(e.dmg), fire ? '#ff9a3c' : bl ? '#ff5a5a' : '#9be15d', 20);
+    /* 23/12 : le tick est ANNONCÉ au-dessus du familier (comme pour son maître) */
+    { const lab = e.th ? '🌵 Épines' : fire ? '🔥 Brûlure' : bl ? '🩸 Saignement' : '☠ Poison', col = e.th ? '#9be36a' : fire ? '#ff9a3c' : bl ? '#ff7a7a' : '#9be15d'; text(T.x, chest(T) - 70, lab, col, 16, 900); }
     await wait(380);
   } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
     const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';

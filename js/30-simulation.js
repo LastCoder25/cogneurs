@@ -268,7 +268,7 @@ function simulate(A, B){
       if (p.id === 'chat' && p.lv >= 2 && ow.hp > 0 && ow.hp < ow.max) { const v = Math.min(ow.max - ow.hp, Math.round(ow.max*(p.lv === 3 ? 0.05 : 0.03))); if (v > 0) { ow.hp += v; h.pheal = v; } }
       push({ k:'pet', pid:p.uid || p.id, a:p.side, p:F[p.side].pets.indexOf(p), h });
       /* 22/12 : les épines renvoient aussi les morsures des familiers (sur le familier qui frappe) */
-      if (h.r === 'hit' && h.dmg > 0 && p.hp > 0) { const tv = thornV(d, has, U); if (tv > 0) { const tdm = Math.max(1, Math.round(h.dmg*tv)); p.hp = Math.max(0, p.hp - tdm); d.thr = (d.thr || 0) + h.dmg*tv; push({ k:'petdot', a:p.side, p:F[p.side].pets.indexOf(p), t:'tox', bl:1, dmg:tdm, left:0 }); } }
+      if (h.r === 'hit' && h.dmg > 0 && p.hp > 0) { const tv = thornV(d, has, U); if (tv > 0) { const tdm = Math.max(1, Math.round(h.dmg*tv)); p.hp = Math.max(0, p.hp - tdm); d.thr = (d.thr || 0) + h.dmg*tv; push({ k:'petdot', a:p.side, p:F[p.side].pets.indexOf(p), t:'tox', bl:1, th:1, dmg:tdm, left:0 }); } }
       if (!F[0].hp || !F[1].hp) break;
       continue;
     }
