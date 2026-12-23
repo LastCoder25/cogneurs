@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.996', b:'23/12 22:14' };
+const APP_VER = { v:'v1.997', b:'23/12 22:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -572,6 +572,7 @@ function petN(id){ return SK[id].n.toLowerCase(); }
 logHook = e => {
   if (!st.roster.length) return;
   const r = describe(e); if (!r) return; LOG.push(r);
+  try { const sr = document.getElementById('srlog'); if (sr) sr.textContent = String(r[0]).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); } catch (_) {} /* 23/12 (audit accessibilité) : le journal du combat est annoncé aux lecteurs d'écran */
   if (tab === 'journal' && !special) { const ol = bodyEl.querySelector('.log'); if (!ol) renderSide(); else { ol.insertAdjacentHTML('beforeend', `<li class="${r[1]}">${r[0]}</li>`); bodyEl.scrollTop = bodyEl.scrollHeight; } }
 };
 

@@ -265,17 +265,18 @@ function welcHtml(replay){
 }
 function openWelcome(replay){
   welcI = 0;
-  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) lockToast(0, 'Tu peux revoir le tuto dans 🎖️ profil › Règles.', 1); if (!st.test && !st.pseudoAsked && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function') setTimeout(openPseudoAsk, 250); } };
+  const end = skip => { closeOv(); if (!replay) { st.tuto = skip ? 'done' : 1; save(); refresh(); if (skip) lockToast(0, 'Tu peux revoir le tuto dans 🎖️ profil › Règles.', 1); } }; /* 23/12 : le pseudo en ligne n'est plus demandé avant le 1er combat (voir pseudoLater) */
   const bind = () => {
     ovc.querySelector('#wnext').addEventListener('click', () => { if (welcI >= WELC(replay).length - 1) return end(false); welcI++; ovc.innerHTML = welcHtml(replay); bind(); ovc.querySelector('#wnext').focus(); });
     const pv = ovc.querySelector('#wprev'); if (pv) pv.addEventListener('click', () => { welcI--; ovc.innerHTML = welcHtml(replay); bind(); });
-    const sk = ovc.querySelector('#wskip'); if (sk) sk.addEventListener('click', () => end(true));
+    const sk = ovc.querySelector('#wskip'); if (sk) sk.addEventListener('click', () => { if (replay || sk.dataset.ok) return end(true); sk.dataset.ok = '1'; sk.textContent = 'Sans aide ? Retouche'; setTimeout(() => { try { delete sk.dataset.ok; sk.textContent = 'Passer le tuto'; } catch (e) {} }, 3500); }); /* 23/12 : confirmation (le coach contextuel disparaît avec le tuto) */
   };
   openOv(welcHtml(replay), { esc:() => end(!replay) }); bind();
 }
 const tutoOn = () => typeof st.tuto === 'number';
 function coachHtml(where){
   if (st.tuto === 3 && (st.stats.fights || 0) >= 3) { st.tuto = 4; save(); }
+  if (st.tuto && !st.test && !st.pseudoAsked && (st.stats.fights || 0) >= 3 && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function' && ovEl && ovEl.hidden && !busy) { st.pseudoAsked = true; save(); setTimeout(openPseudoAsk, 600); } // pseudoLater : après 3 combats
   if (st.tuto === 4) { const f = st.stats.fights || 0; if (st.t4n == null) { st.t4n = f; save(); } else if (f > st.t4n) { st.tuto = 'done'; save(); } } // l’étape 4/4 se clôt au combat suivant
   if (!tutoOn() || where === 'level') return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {

@@ -1234,3 +1234,6 @@ const dodgeAg = (dA, aA) => DODGE.on ? Math.max(-DODGE.cap, Math.min(DODGE.cap, 
 const SSB = { on:true, t:[3, 5, 7], v:[0.10, 0.20, 0.32] };
 function styleCount(f){ if (!f || !f.__xc || typeof XSTY === 'undefined') return 0; const [k, sid] = String(f.__xc).split(':'), own = new Set([...(f.sk || []), ...(Array.isArray(f.xs) ? f.xs : [])]), cnt = S => { const pool = new Set([...(S.pf || []), ...(S.key ? [S.key] : []), ...((S.xs || XCSW[k] || []))]); let n = 0; for (const id of pool) if (own.has(id)) n++; return n; }; if (f.__xf) return Math.max(0, ...(XSTY[k] || []).map(cnt)); /* 22/12 : sans style, le style dominant (le plus de cartes) compte */ const S = (XSTY[k] || []).find(y => y.id === sid); return S ? cnt(S) : 0; }
 function styleBonus(f){ const n = styleCount(f); let b = 0; for (let i = 0; i < SSB.t.length; i++) if (n >= SSB.t[i]) b = SSB.v[i]; return b; }
+
+/* 23/12 (audit min-max) : plafond du produit de multiplicateurs de dégâts offensifs (mécaniques de race, passifs, boss) : au-delà de ×6 un build bien monté cassait le combat. */
+const MULCAP = 6;

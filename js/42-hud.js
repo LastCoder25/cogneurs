@@ -337,7 +337,7 @@ function frame(ts){
   wt += dt; step(dt); updateFighters(dt, ts);
   { const w = isWaiting() ? 1 : 0; waitA = reduce ? w : waitA + (w - waitA)*Math.min(1, rdt*0.006); }
   trauma = Math.max(0, trauma - rdt*0.0016);
-  if (homeOpen && !ovEl.hidden && !busy && ts - (frame.idle || 0) < 250) { /* page plein écran ouverte : l'arène derrière n'est pas visible */ } else { frame.idle = ts; render(ts); }
+  if (homeOpen && !ovEl.hidden && !busy && ts - (frame.idle || 0) < 250) { /* page plein écran ouverte : l'arène derrière n'est pas visible */ } else if (busy || ts - (frame.r || 0) >= 30) { frame.idle = ts; frame.r = ts; render(ts); } /* 23/12 (audit perf) : hors combat le canvas est redessiné à ~30 fps au lieu de 60 (batterie) */
   requestAnimationFrame(frame);
 }
 

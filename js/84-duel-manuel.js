@@ -115,7 +115,7 @@ async function manWaitRemote(rem, ch, e){
   el.innerHTML = `<div class="mdh"><b>⏳ ${esc(rem.pn)} choisit son action…</b></div>`; document.body.appendChild(el);
   try { for (;;) {
     while (Q.a.length) { const m = Q.a.shift(); if (m.i !== ch.length) continue; let c = m.c; if (c != null && c !== '<' && e.tiles && !e.tiles.some(t => t.id === c && t.ok)) c = 'atk'; return c; }
-    const left = 90000 - (Date.now() - t0); if (left <= 0) return null;
+    const left = 50000 - (Date.now() - t0); if (left <= 0) return null;
     await new Promise(res => { const tm = setTimeout(() => { Q.w = null; res(); }, Math.min(left, 1000)); Q.w = () => { clearTimeout(tm); res(); }; });
   } } finally { el.remove(); }
 }
