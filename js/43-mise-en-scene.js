@@ -171,6 +171,7 @@ function holdHand(A, w, hint){ if (!w) return 0; if (A.weapon === w) return 0; i
 function outcome(A, D, h, e){
   WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined); const aw = A.isPet ? null : CURW; // aw : l'arme qui frappe (une des deux mains)
   const dir = A.dir;
+  if (h.r === 'hit' && h.th && !A.isPet) { /* 23/12 : les épines sont annoncées au moment où elles piquent l'attaquant (texte sur celui qui frappe, éclats verts) */ text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY) + 6, '🌵 Épines !', '#9be36a', 24, 900); burst(A.x, chest(A), 10, 'shard', 5, 3, { max:380, c:'#7fd45a' }); }
   if (h.r === 'hit') {
     SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : aw ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
     D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
@@ -554,7 +555,7 @@ async function play(e){
       if (!(e.follow && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
       if (e.follow) { text(A.x + A.dir*10, chest(A) - 128, 'Et de l’autre main !', '#ffd36b', 15, 700); }
       for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (T.hp <= 0) break; if (e.fast) await wait(40); }
-      if (e.c) { await wait(120); holdHand(D, e.cw, 0); text(D.x, chest(D) - 110, 'Riposte !', '#f2b33d', 20); await strike(D, A, e.c, false, e, e.cw); }
+      if (e.c) { await wait(80); holdHand(D, e.cw, 0); /* 23/12 : la riposte est ANNONCÉE avant le coup (icône + nom, anneau doré, courte pause) */ text(D.x, Math.max(D.y - 168*D.k, HUD_END + 40 - OY) + 6, '↩️ Riposte !', '#ffd36b', 27, 1000); ring(D.x, D.y - 8, 70*D.k, '#ffd36b', 5, 420); sfx('swing'); await wait(kfastU() ? 120 : 380); await strike(D, A, e.c, false, e, e.cw); }
       if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
     }
     if (bare) { A.weapon = bare[0]; A.weapon2 = bare[1]; }
