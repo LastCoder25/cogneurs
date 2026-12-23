@@ -859,16 +859,16 @@ function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = S
 /* 18/12 : mécaniques exclusives du robot (Plaques, Surchauffe, Analyse, Nanobots, sorts de Ciblage / Brouillage / plaques) */
 /* 23/12 : MÉCANIQUE DE RACE — ROBOT « Batterie » : le châssis se charge à chaque action ; à 50 %, le prochain SORT est surchargé (puissance ×1,7) et vide 50 % de la batterie. Tous les styles du robot en profitent ; RMX.on=false l'éteint (mesures). */
 /* 23/12 : MÉCANIQUE DE RACE — SQUELETTE « Ossements » : chaque coup encaissé ramasse un os (max 5) ; chaque os = +RSK.dm de dégâts ; au 5ᵉ, « Réassemblage » : soigne RSK.heal de la vie max et remet les os à 0. RSK.on=false l'éteint. */
-const RSK = { on:true, n:5, dm:0.015, heal:0.05 };
+const RSK = { on:true, n:5, dm:0.01, heal:0.04 };
 /* 23/12 : MÉCANIQUE DE RACE — ORC « Sang chaud » : plus l'orc a perdu de vie, plus il frappe fort (dégâts × (1 + ROK.k × part de vie perdue)) ; visible en pastille « 💢+N % ». ROK.on=false l'éteint. */
-const ROK = { on:true, k:0.85 };
+const ROK = { on:true, k:0.3 };
 /* 23/12 : MÉCANIQUE DE RACE — GOLEM « Roche » : chaque coup encaissé fait pousser de l'ARMURE (GOK.g de la vie max, plafond GOK.cap) ; elle absorbe ensuite les dégâts et nourrit les sorts à armure. Visible par la barre et la pastille 🛡️ existantes. GOK.on=false l'éteint. */
-const GOK = { on:true, g:0.008, cap:0.12 };
+const GOK = { on:true, g:0.005, cap:0.12 };
 /* 23/12 : MÉCANIQUE DE RACE — ESPRIT « Cycle élémentaire » : chaque élément DIFFÉRENT lancé dans le combat (feu, givre, foudre, poison) ajoute ESK.per (5 %) de dégâts à toutes tes actions suivantes (jusqu'à 4 éléments). ESK.on=false l'éteint. */
 const ESK = { on:true, per:0.05 };
 const ESI = { feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️' };
 function esCycle(a, move, ann){ const E = [...elsOfId(move)][0]; if (!E) return; if (!a.elks) a.elks = new Set(); if (!a.elks.has(E)) { a.elks.add(E); ann(a, 'Résonance'); } a.rbx = 1 + ESK.per*a.elks.size; }
-const RMX = { on:true, gain:50, max:100, thr:50, mul:1.7 };
+const RMX = { on:true, gain:50, max:100, thr:50, mul:1.2 };
 const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
 const TCD = { bond:3, ombre:3, rafale:3, filet:4, chaparde:4, potion:4 }; /* 22/12 : TOUTE carte active a une recharge (seule l'attaque de base n'en a pas) */ /* 18/12 : recharge (en tours) des compétences martiales qui remplaçaient le coup à chaque tour : Bond écrasant = 3 tours */
 const scdTick = a => { if (a.scd) for (const k in a.scd) if (a.scd[k] > 0) a.scd[k]--; };
