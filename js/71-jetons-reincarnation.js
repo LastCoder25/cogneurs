@@ -355,12 +355,15 @@ function slotPill(b, o){ try { if (!ACTCAP.on || !b || !st.roster.includes(b) ||
 /* 23/12 : dégâts « base (+bonus) » sur les cartes de récompense : base = part fixe de la carte, bonus = part qui vient de ta Force / ta Magie (même formule que le combat, ÷ le facteur de durée des combats). Estimation au rang et à la rareté proposés. */
 function dmgSplit(b, o){
   try {
-    if (o.t !== 'sk' || !o.id || !SK[o.id]) return null;
+    if (!(o.t === 'sk' || o.t === 'wev') || !o.id || !SK[o.id]) return null;
     const id = o.id, dv = ttkDiv((b && b.lvl) || 1), q = o.q;
     const c = Object.assign({}, b, { sk:b.sk.includes(id) ? b.sk : b.sk.concat(id), lv:Object.assign({}, b.lv, b.lv && b.lv[id] ? {} : { [id]:o.lv || 1 }), sq:q != null ? Object.assign({}, b.sq, { [id]:q }) : b.sq, wq:isWpn(id) && q != null ? Object.assign({}, b.wq, { [id]:q }) : b.wq });
     const E = eff(c), a = { f:c, s:E }, rd = v => Math.round(v*10)/10, f1 = v => fr(rd(v), 1);
     let base, bonus, stat;
-    if (FUSD[id] && FUSD[id].c != null && FUSD[id].k != null) {
+    if (isPet(id) && o.t === 'sk') {
+      const L = Math.max(1, o.lv || 1), q = petStats(c, id, L), tot = q.d0 + q.bd, k = tot > 0 ? q.dmg/tot/dv : 0;
+      stat = q.mag ? 'Magie' : 'Force'; base = q.d0*k; bonus = q.bd*k;
+    } else if (FUSD[id] && FUSD[id].c != null && FUSD[id].k != null) {
       const F0 = FUSD[id], m = spx(a)*upv(c, id)*(F0.zn ? 1 + (F0.zk || 0.3) : 1)/dv;
       const martial = !!F0.ms; stat = martial ? (E.str >= E.mag ? 'Force' : 'Magie') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
       base = F0.c*m; bonus = spwM(a, F0)*F0.k*m;
