@@ -138,7 +138,7 @@ function simulateMelee(TA, TB){
     if (x.pl.biche >= 2) { x.s[isArc(x.f) ? 'mag' : 'str'] += x.pl.biche === 3 ? 2 : 1; if (x.pl.biche === 3) x.s.agi += 1; }
   }
   const ev = []; let pend = [];
-  const has = (x,s) => hasS(x.f.sk, s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const hsOf = x => { let h = x.__hs; if (!h) { h = new Set(x.f.sk); for (const k of x.f.sk) { const q = SK[k]; if (q && q.evo) h.add(q.evo); } x.__hs = h; } return h; }, has = (x,s) => hsOf(x).has(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
   const alive = side => F.filter(x => x.side === side && x.hp > 0), ally = x => F.filter(y => y !== x && y.side === x.side && y.hp > 0).reduce((p, q) => !p || q.hp/q.max < p.hp/p.max ? q : p, null); // l'allié le plus blessé
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };

@@ -560,6 +560,7 @@ async function play(e){
     if (bare) { A.weapon = bare[0]; A.weapon2 = bare[1]; }
   } else if (e.k === 'pet') {
     const Pt = fs[e.a].pets[e.p]; if (!Pt) return;
+    if (!e.fast && !(typeof meleeOn !== 'undefined' && meleeOn)) { const pn = SK[Pt.id] && SK[Pt.id].n; if (pn) text(Pt.x, Math.max(Pt.y - 120*(Pt.k || 1), HUD_END + 40 - OY), (ICO[Pt.id] || '🐾') + ' ' + ((fs[e.a].f.pnm && fs[e.a].f.pnm[Pt.id]) || pn), '#ffffff', 17, 800); } /* 23/12 : l'action d'un familier est annoncée au-dessus de lui (nom ou surnom) */
     const RG = petShot(Pt.id);
     if (RG) { // tir à distance : le compagnon reste en place
       await tween(Pt, { lean:-0.25, bite:1 }, 110);
