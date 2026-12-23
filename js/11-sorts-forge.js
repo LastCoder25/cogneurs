@@ -858,6 +858,8 @@ const spCoef = s => s === 'feu' ? [5, 0.9] : s === 'givre' ? [GIVP.a, GIVP.k] : 
 function turnPm(a, pm){ if (!TURN.iv || !a.f || !a.f.sk) return pm; const dw = SPEC.dw, ww = SPEC.ww, xm = /^(mage|heal|pois)\b/.test(a.f.__xc || ''); SPEC.dw = TURN.dw; if (xm) SPEC.ww = 1; let p; try { p = specPts(a.f); } finally { SPEC.dw = dw; SPEC.ww = ww; } /* 17/12 : en expédition, l'arme d'un Mage / Soigneur (bâton…) ne l'éloigne pas de la magie (compte ×1 au lieu de ×4) */ const t = p.s + p.w; if (t < 1) return pm; const x = (p.s - p.w)/t; return Math.min(TURN.hi2, Math.max(TURN.lo2, pm + TURN.iv*x)); }
 /* 18/12 : mécaniques exclusives du robot (Plaques, Surchauffe, Analyse, Nanobots, sorts de Ciblage / Brouillage / plaques) */
 /* 23/12 : MÉCANIQUE DE RACE — ROBOT « Batterie » : le châssis se charge à chaque action ; à 50 %, le prochain SORT est surchargé (puissance ×1,7) et vide 50 % de la batterie. Tous les styles du robot en profitent ; RMX.on=false l'éteint (mesures). */
+/* 23/12 : MÉCANIQUE DE RACE — SQUELETTE « Ossements » : chaque coup encaissé ramasse un os (max 5) ; chaque os = +RSK.dm de dégâts ; au 5ᵉ, « Réassemblage » : soigne RSK.heal de la vie max et remet les os à 0. RSK.on=false l'éteint. */
+const RSK = { on:true, n:5, dm:0.015, heal:0.05 };
 const RMX = { on:true, gain:50, max:100, thr:50, mul:1.7 };
 const RBK = { pf:0.5, regen:4, heat:5, an:5, plMax:4 };
 const TCD = { bond:3, ombre:3, rafale:3, filet:4, chaparde:4, potion:4 }; /* 22/12 : TOUTE carte active a une recharge (seule l'attaque de base n'en a pas) */ /* 18/12 : recharge (en tours) des compétences martiales qui remplaçaient le coup à chaque tour : Bond écrasant = 3 tours */

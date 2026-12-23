@@ -143,7 +143,7 @@ async function petDie(p){
 function setHp(e){
   if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
-    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
+    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.osq) s.osq = e.osq[i] >= 0 ? e.osq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null; s.us = (e.us && e.us[i] && e.us[i].length) ? e.us[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;
@@ -759,7 +759,7 @@ async function play(e){
     await tween(D, { lean:0.3 }, 200); text(D.x, chest(D) - 90, `Frappe ${Math.round((1 - e.v)*100)}\u00a0% moins fort`, '#ff8a8a', 18, 1100);
     await wait(380); tween(D, { lean:0 }, 200); await tween(A, { arm:0.35, armB:0.2, sq:0, lean:0 }, 220);
   } else if (e.k === 'second') {
-    text(A.x, Math.max(A.y - 168*A.k, 104 - OY), 'Second souffle !', '#7dff9a', 26, 1200);
+    text(A.x, Math.max(A.y - 168*A.k, 104 - OY), e.n ? '🦴 ' + e.n + ' !' : 'Second souffle !', '#7dff9a', 26, 1200);
     A.burn = 0; A.tox = 0;
     await anim(600, () => { part({ x:A.x + (rnd()-0.5)*60, y:A.y - rnd()*30, vx:(rnd()-0.5)*0.6, vy:-1.2 - rnd()*1.6, size:3 + rnd()*3, max:900, kind:'heal', drag:0.99 }); });
     A.hp = e.hp[e.a]; ring(A.x, chest(A), 110, '#7dff9a', 7, 500);
