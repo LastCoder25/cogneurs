@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.993', b:'23/12 20:40' };
+const APP_VER = { v:'v1.994', b:'23/12 21:14' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -451,11 +451,13 @@ function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Ma
   el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
 /* 17/12 : bande d'ordre aussi pour le DUEL : l'ordre des prochains actes (cogneur ou familier 🐾) lu dans les événements déjà calculés */
 const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 'fire', 'ice', 'bomb', 'net', 'tornado', 'meteor', 'combo', 'timestop', 'toxic', 'potion', 'pet']);
-function ordShowD(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(8, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = '';
-  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet']); last = key; }
-  /* ne pas spoiler la fin du combat : on prolonge la file en alternant les deux derniers acteurs */
-  while (q.length && q.length < n) { const l = q.at(-1), o = q.length > 1 ? q.at(-2) : [1 - l[0], 0]; q.push(o[0] === l[0] && o[1] === l[1] ? [1 - l[0], 0] : o); }
-  el.innerHTML = q.map(([a, pt], k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><img alt="" src="${img[a]}">${pt ? '<b class="ordp">🐾</b>' : ''}</i>`).join(''); }
+function ordShowD(evs, j){ if (!ordB) return; const { el, C } = ordB, n = Math.max(5, Math.min(8, Math.floor((el.parentElement.clientWidth - 16)/42))), q = []; let last = '';
+  /* 23/12 (demande du responsable) : bulles plus grandes, VERTES (toi) / ROUGES (adversaire), l'ICÔNE de l'action dedans (arme, sort, technique, ultime, potion), familiers en petites bulles (icône de leur attaque, 🐾 par défaut) */
+  const icOf = (e, i) => { try { const it = intentOf(e, C[e.a].f, evs, i); return { ic: it.ic || (e.k === 'pet' ? '🐾' : '⚔️'), q: it.q || 0, ult: !!it.ult, heal: !!it.heal }; } catch (_) { return { ic: e.k === 'pet' ? '🐾' : '⚔️', q: 0 }; } };
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet', icOf(e, i)]); last = key; }
+  /* ne pas spoiler la fin du combat : on prolonge la file en alternant les deux derniers acteurs (avec leur dernière icône) */
+  while (q.length && q.length < n) { const l = q.at(-1), o = q.length > 1 ? q.at(-2) : [1 - l[0], false, { ic: '⚔️', q: 0 }]; q.push(o[0] === l[0] && o[1] === l[1] ? [1 - l[0], false, { ic: '⚔️', q: 0 }] : o); }
+  el.innerHTML = q.map(([a, pt, it], k) => `<i class="ordc ordi ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}${it.ult ? ' ult' : ''} oq${it.q}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><b class="ico">${it.ic}</b></i>`).join(''); }
 async function meleeFight(TA, TB, evs, names, drv){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
   setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }

@@ -167,7 +167,7 @@ async function runTo(s, x, back){
 }
 let CURW = null; // arme de la frappe en cours (pour les effets propres à l'arme)
 // la main qui tient l'arme w : 0 = droite (devant), 1 = gauche (derrière) ; si elle n'est pas affichée (arme rendue après un vol), elle reprend la main indiquée
-function holdHand(A, w, hint){ if (!w) return 0; if (A.weapon === w) return 0; if (A.weapon2 === w) return 1; const h = hint ? 1 : 0; A[h ? 'weapon2' : 'weapon'] = w; return h; }
+function holdHand(A, w, hint){ if (!w) return 0; if (hint && A.weapon === w && A.weapon2 === w) return 1; /* 23/12 : paire de poings (même arme aux deux mains) : le 2ᵉ coup part de l'AUTRE poing */ if (A.weapon === w) return 0; if (A.weapon2 === w) return 1; const h = hint ? 1 : 0; A[h ? 'weapon2' : 'weapon'] = w; return h; }
 function outcome(A, D, h, e){
   WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined); const aw = A.isPet ? null : CURW; // aw : l'arme qui frappe (une des deux mains)
   const dir = A.dir;
@@ -273,6 +273,14 @@ function fxPost(e, D){
 async function strike(A, D, h, fast, e, wid, hand){
   const w = wid !== undefined ? wid : e && e.w, hd = hand != null ? hand : holdHand(A, w, e && e.hand), ak = hd ? 'armB' : 'arm', rest = hd ? 0.2 : 0.35; CURW = w || null;
   const stab = w && (WFAM[w] === 'pierce' || w === 'dague' || (SK[w] && SK[w].evo === 'dague')); // armes d'estoc : on recule le bras puis on pointe droit devant
+  if (w && /^(poingam|v_w_poing)/.test(w)) { /* 23/12 : poing américain = un vrai COUP DE POING : le poing recule, le buste se tord, puis jab droit devant (un poing après l'autre) */
+    await tween(A, { [ak]:-0.35, lean:hd ? 0.22 : -0.22, sq:0.07 }, fast ? 55 : (e && e.follow ? 70 : 130));
+    await tween(A, { [ak]:1.55, lean:hd ? -0.5 : 0.5, sq:-0.07 }, fast ? 38 : 52, 'in');
+    CURW = w || null; outcome(A, D, h, e);
+    if (h && h.r === 'hit') burst(D.x - A.dir*14, chest(D), 7, 'spark', 4, 3, { max:240 });
+    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 70 : 130);
+    return;
+  }
   if (stab) {
     await tween(A, { [ak]:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
     await tween(A, { [ak]:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
@@ -546,7 +554,7 @@ async function play(e){
   if (e.k === 'melee') {
     const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
     const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
-    if (W && !e.fast && !e.ux && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
+    if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, e.ux ? SK[e.ux].n : 'Rafale', e.ux ? (SK[e.ux].c || '#ff8a8a') : '#ff8a8a'); await wait(e.ux ? 120 : 450); }
     if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }

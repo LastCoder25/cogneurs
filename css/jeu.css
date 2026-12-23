@@ -2752,3 +2752,17 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .offer .dmgp b{font-weight:900}.offer .dmgp .dmb{color:#ff6b57;font-weight:800}
 /* 23/12 : un seul conteneur de pastilles (emplacement, dégâts, mains, recharge, portée), centré, sans marge propre */
 .offer .ohr{justify-content:center;align-self:center;align-items:center;margin:0 0 4px}.offer .ohr .dmgp,.offer .ohr .ohd{margin:0;align-self:auto}
+
+/* 23/12 : frise d'ordre du duel = bulles d'ICÔNES d'action (vert = toi, rouge = adversaire), familiers plus petits */
+.ordb.duel .ordc.ordi{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#3f9b4a,#1f5a2a);border-color:#7be08a}
+.ordb.duel .ordc.ordi.foe{background:radial-gradient(circle at 35% 30%,#c4483a,#6b1e17);border-color:#ff8a78}
+.ordb.duel .ordc.ordi.now{width:50px;height:50px;border-color:#ffd24a}
+.ordb.duel .ordc.ordi .ico{font:400 22px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 1px 1px #0008)}
+.ordb.duel .ordc.ordi.now .ico{font-size:28px}
+.ordb.duel .ordc.ordi.pet{width:28px;height:28px;border-style:solid;opacity:.92}.ordb.duel .ordc.ordi.pet .ico{font-size:15px}
+.ordb.duel .ordc.ordi.pet.now{width:34px;height:34px}.ordb.duel .ordc.ordi.pet.now .ico{font-size:18px}
+.ordb.duel .ordc.ordi.ult{box-shadow:0 0 0 2px #ffd24a,0 0 10px 2px #ffd24a}
+.ordb.duel .ordc.ordi{overflow:visible}.ordb.duel .ordc.ordi.foe{border-radius:30%}
+.ordb.duel .ordc.ordi:not(.oq0):after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;border:2px solid #0b0f1c;box-sizing:border-box}
+.ordb.duel .ordc.ordi.oq1:after{background:#5aa8ff}.ordb.duel .ordc.ordi.oq2:after{background:#4fd1a5}.ordb.duel .ordc.ordi.oq3:after{background:#c07cff}.ordb.duel .ordc.ordi.oq4:after{background:#ffb23a}
+.ordb.duel .ordc.ordi.pet:after{width:9px;height:9px}
