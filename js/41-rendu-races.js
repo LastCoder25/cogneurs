@@ -1276,7 +1276,7 @@ let btipT = 0;
 cv.addEventListener('click', () => { btip.hidden = true; });
 /* 16/12 : recharge des sorts SUR leurs icônes (au-dessus de chaque cogneur) : icône assombrie + nombre de tours avant de pouvoir le relancer */
 function cdBadges(){ badgeBox.forEach((box, i) => { const s = fs[i], m = new Map((s && !crowd && s.cd) || []); box.querySelectorAll('.badge[data-k]').forEach(bt => { const k = bt.dataset.k, a = SK[k] && SK[k].alias, n = m.get(k) || (a ? m.get(a) : 0) || 0; let c = bt.querySelector('.bcd');
-  bt.classList.toggle('cdw', n > 0); if (n > 0) { if (!c) { c = document.createElement('i'); c.className = 'bcd'; c.setAttribute('aria-hidden', 'true'); bt.appendChild(c); } c.textContent = n; bt.dataset.cdn = n; } else { if (c) c.remove(); delete bt.dataset.cdn; } }); }); }
+  bt.classList.toggle('usd', !!(s && s.us && (s.us.includes(k) || (a && s.us.includes(a))))); bt.classList.toggle('cdw', n > 0); if (n > 0) { if (!c) { c = document.createElement('i'); c.className = 'bcd'; c.setAttribute('aria-hidden', 'true'); bt.appendChild(c); } c.textContent = n; bt.dataset.cdn = n; } else { if (c) c.remove(); delete bt.dataset.cdn; } }); }); }
 const pcolBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'pcol'; d.hidden = true; cv.parentElement.appendChild(d); return d; }); /* 22/12 : colonne des passifs de combat, au bord de l'arène derrière chaque cogneur */
 const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'badges'; cv.parentElement.appendChild(d); return d; });
 function renderBadges(){

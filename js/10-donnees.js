@@ -38,7 +38,7 @@ const SK = {
   acro:    { n:'Acrobate', k:'Passif', w:18, c:'#f2b33d', d:'+15 % de chance d’esquiver.' },
   rage:    { n:'Rage', k:'Passif', w:13, c:'#f2b33d', d:'+80 % de dégâts quand il te reste moins de 40 % de vie.' },
   contre:  { n:'Riposte', k:'Passif', w:12, c:'#f2b33d', d:'45 % de chance de riposter quand on te frappe.' },
-  bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'Pare des coups (−25 % contre 2 mains). Un coup de bouclier peut suivre le tien : dégâts, étourdit.' },
+  bouclier:{ n:'Bouclier', k:'Passif', w:11, c:'#f2b33d', d:'Pare des coups (−25 % de dégâts reçus d’une arme à 2 mains). Un coup de bouclier peut suivre le tien : dégâts, étourdit.' },
   epines:  { n:'Épines', k:'Passif', w:14, rar:1, c:'#9bd36a', d:'Renvoie 50 % des dégâts de chaque coup reçu au corps à corps.' },
   hargne:  { n:'Hargne', k:'Passif', w:18, rar:0, c:'#f2b33d', d:'+20 % de dégâts sur tous tes coups.' },
   souffle: { n:'Bon souffle', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Tu récupères 7 % de ta vie maximale à chaque tour.' },
