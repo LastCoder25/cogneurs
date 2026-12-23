@@ -370,6 +370,7 @@ function intentOf(e, f, evs, m){
   if (e.k === 'pet') { const h = e.h || {}, pe = (fs && fs[e.a] && fs[e.a].pets && fs[e.a].pets[e.p]) || null; const sup = !!(h.pheal && !(h.dmg > 0)); return { ic: sup ? '💚' : (intIc(e.pid) || '🐾'), q: 0, n: sup ? null : (intH(h) || null), heal: sup ? h.pheal : 0, ult: false, t: 0, pet: e.p, pk: 1 }; }
   const k = e.k; let id = null, q = 0, heal = 0, ult = false;
   if (k === 'ult') { id = e.id; ult = true; q = rarOf(id) || 0; }
+  else if (e.sp && ICO[e.sp] && SK[e.sp] && k !== 'ult' && k !== 'potion') { id = e.sp; q = e.q != null ? e.q : sqOf(f, id); } /* 23/12 : sort de classe / martial : son icône et sa rareté, pas celles de la bombe générique */
   else if (QSPK[k] && k !== 'smash') { id = QSPK[k]; q = e.q != null ? e.q : sqOf(f, id); }
   else if (k === 'potion') { id = 'potion'; heal = e.heal || 0; }
   else if (k === 'steal') id = 'chaparde'; else if (k === 'net') id = 'filet'; else if (k === 'shadow') id = 'ombre';

@@ -807,6 +807,11 @@ async function play(e){
     T.x = x0; T.lean = 0; if (!(e.left > 0)) T.net = false; burst(T.x, chest(T), e.left > 0 ? 8 : 24, 'rope', 4, 3, { max:800, g:0.15 }); await wait(250);
   } else if (e.k === 'bomb' && e.ms) { /* 21/12 : sort MARTIAL de classe (Tank, Mêlée, Distance…) : plus de bombe ni d'explosion de feu — le cogneur fonce au contact et frappe */
     const home = A.home ?? homeX(e.a); cast(A, e.fn || 'Coup', '#ffd36b');
+    if (A.weapon && SK[A.weapon] && SK[A.weapon].thr) { /* 23/12 : un archer / lanceur tire (flèche, javelot…) au lieu de foncer au corps à corps */
+      await throwStar(A, D, { r:'hit', dmg:e.dmg }, { ...e, w:A.weapon, hand:0 });
+      for (const q of D.pets) if (!q.dead) { q.flash = 1; tween(q, { flash:0 }, 300); }
+      fxPost(e, D); if (e.heal) healFx(A, e.heal); await wait(120);
+    } else {
     await runTo(A, D.x - A.dir*58);
     await tween(A, { arm:-2.0, lean:-0.25 }, 130); tween(A, { arm:1.5, lean:0.3 }, 90, 'in'); await wait(70);
     D.hp = e.hp[1 - e.a]; knock(D, A.dir, 22); D.flash = 1; tween(D, { flash:0 }, 260);
@@ -816,6 +821,7 @@ async function play(e){
     text(D.x, chest(D) - 60, String(e.dmg), '#ffd36b', 30);
     if (e.heal) healFx(A, e.heal);
     await tween(A, { arm:0.35, lean:0 }, 160); await wait(140); await runTo(A, home, true);
+    }
   } else if (e.k === 'bomb') {
     cast(A, e.fn || 'Bombe', e.fx === 'gas' ? '#c8e86a' : '#ff8a8a');
     await tween(A, { arm:-2.15, lean:-0.2 }, 200);
