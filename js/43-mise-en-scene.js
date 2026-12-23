@@ -958,6 +958,7 @@ async function play(e){
     T.flash = 0.7; tween(T, { flash:0 }, 220); text(T.x, chest(T) - 40, String(e.dmg), fire ? '#ff9a3c' : bl ? '#ff5a5a' : '#9be15d', 20);
     /* 23/12 : le tick est ANNONCÉ au-dessus du familier (comme pour son maître) */
     { const lab = e.th ? '🌵 Épines' : fire ? '🔥 Brûlure' : bl ? '🩸 Saignement' : '☠ Poison', col = e.th ? '#9be36a' : fire ? '#ff9a3c' : bl ? '#ff7a7a' : '#9be15d'; text(T.x, chest(T) - 70, lab, col, 16, 900); }
+    if (e.th && fs[1 - e.a]) { const O = fs[1 - e.a]; text(O.x, Math.max(O.y - 168*O.k, HUD_END + 40 - OY) + 6, '🌵 Épines !', '#9be36a', 24, 900); } /* 23/12 : celui qui porte les épines l'annonce aussi quand elles piquent un familier */
     await wait(380);
   } else if (e.k === 'react') { // réaction élémentaire : texte, éclat de l'élément, dégâts
     const T = fs[e.t], col = { feu:'#c8e86a', givre:'#ffb070', eclair:'#ffe66b', poison:'#b6f06a' }[e.el] || '#fff';
