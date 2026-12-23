@@ -80,3 +80,8 @@
 .trvst.tt{display:flex;flex-wrap:wrap;gap:4px}.trvst.tt .trvhp{flex:1 1 30%;min-width:0}.trvst.tt .trvhp b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .xcxgn.zero{color:#c9b99a;font-weight:700}.xcxz{margin:4px 0 8px;text-align:center}
+
+/* 23/12 : plafond d'XP de classe du jour, bien visible */
+.xcxcap{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;padding:8px 10px;border-radius:12px;border:2px solid #e8a23a;background:rgba(232,162,58,.14)}.xcxcap b{color:#ffcf7a;font-size:14px}.xcxcap small{font-size:12.5px;color:#e6d6b8;opacity:1}
+.xcxcapl{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:13px;color:#d9c9a8;background:rgba(255,255,255,.06);text-align:center}.xcxcapl b{color:#ffe08a}.xcxcapl.full{border:2px solid #e8a23a;background:rgba(232,162,58,.14);color:#f3e2bf}.xcxcapl.full b{color:#ffcf7a}
+.xcb.xcxfull{position:relative}.xcxfl{position:absolute;top:2px;left:3px;font-size:13px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
