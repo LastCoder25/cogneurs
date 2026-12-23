@@ -290,7 +290,8 @@ function simulate(A, B){
     if (has(a,'r_blind') && a.pl !== undefined) { const mx = Math.round(U(a,'r_blind')); if (a.pl < mx && (a.plN = (a.plN || 0) + 1) >= RBK.regen) { a.pl++; a.plN = 0; } } /* une plaque se remet toutes les 4 actions */
     { const h0 = a.hp; const q = qe(a.f, 'pierre'); if (q && q.regen && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.round(a.max*q.regen*qaf(a.f, 'pierre'))); if (has(a,'souffle') && a.hp > 0 && a.hp < a.max) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'souffle')))); if (has(a,'r_nano') && a.hp > 0 && a.hp < a.max*0.5) a.hp = Math.min(a.max, a.hp + Math.max(1, Math.round(a.max*U(a,'r_nano')))); if (a.hp > h0) push({ k:'potion', a:a.i, heal:a.hp - h0, src:'regen' }); } /* 17/12 : régénération passive annoncée */
     if (a.frozen) { a.frozen = false; a.fimm = true; push({ k:'frozen', t:a.i }); continue; } // immunité : pas regelé avant d’avoir agi
-    if (a.stun) { a.stun = false; a.sonne = true; push({ k:'stunned', t:a.i }); continue; }
+    if (a.tcn > 0) a.tcn--; /* Terrain connu : le compteur baisse à chaque action de son porteur */
+    if (a.stun) { a.stun = false; a.sonne = true; for (const y of [d]) if (y && y.hp > 0 && has(y, 'dp_terrain')) y.tcn = 3; /* Terrain connu : tu as assommé ton adversaire, tu encaisses moins pendant 3 actions */ push({ k:'stunned', t:a.i }); continue; }
     if (a.net > 0) { a.net--; a.sonne = true; push({ k:'netted', t:a.i, left:a.net }); continue; }
     if (a.held > 0) { a.held--; a.sonne = true; push({ k:'held', t:a.i, left:a.held }); if (a.td > 0) { a.td--; push({ k:'tox', t:a.i, dmg:hurt(a, a.tdD), left:a.td }); if (a.hp <= 0) break; } continue; }
     a.fimm = false; a.sonne = false; a.ucl = 0;

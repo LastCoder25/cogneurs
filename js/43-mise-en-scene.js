@@ -770,14 +770,14 @@ async function play(e){
     CIRC.push({ x:D.x, y:D.y + 2, c:'#9fb8ff', r:90*D.k, life:0, max:1800 });
     ring(D.x, chest(D), 200, '#ffffff', 9, 700); ring(D.x, chest(D), 140, '#9fb8ff', 8, 900); screenFlash('#c9d6ff', 0.45); shake(0.3);
     burst(D.x, chest(D), 40, 'frost', 3, 3, { max:1200, drag:0.97 });
-    D.flash = 1; tween(D, { flash:0 }, 900, 'lin');
+    D.flash = 1; tween(D, { flash:0 }, 900, 'lin'); D.held = true; /* 23/12 : badge ⏳ tant qu'il est figé */
     text(D.x, chest(D) - 90, `Figé ${e.n} tours !`, '#9fb8ff', 26, 1300);
     await wait(800); tween(G, { dark:0 }, 450); await tween(A, { arm:0.35, armB:0.2, sq:0 }, 240);
   } else if (e.k === 'held') {
     const T = fs[e.t];
     text(T.x, chest(T) - 90, 'Figé dans le temps', '#9fb8ff', 18, 1000);
     T.flash = 0.8; tween(T, { flash:0 }, 600, 'lin'); burst(T.x, chest(T), 14, 'frost', 2, 3, { max:600 });
-    await wait(700);
+    await wait(700); if (!(e.left > 0)) T.held = false;
   } else if (e.k === 'wt') { await playWT(e, A, D);
   } else if (e.k === 'steal') {
     const home = A.home ?? homeX(e.a), mine = A.weapon, art = /^(Épée|Dague|Lance|Hache|Hallebarde|Cloche|Cognée|Masse|Chaîne)/.test(SK[e.w].n) ? 'e' : '';
@@ -876,7 +876,7 @@ async function play(e){
     await tween(A, { arm:0.35, lean:0 }, 220); await wait(200);
   } else if (e.k === 'phoenix') {
     const T = A, O = D;
-    T.burn = 0; T.tox = 0; T.frozen = false; T.stun = false; T.net = false;
+    T.burn = 0; T.tox = 0; T.frozen = false; T.stun = false; T.net = false; T.held = false;
     await tween(T, { down:1.4 }, 380, 'in'); shake(0.3);
     await wait(350);
     banner('Phénix !', '#ffb020'); G.dark = 0; tween(G, { dark:0.45 }, 300);
@@ -1000,7 +1000,7 @@ async function play(e){
   } else if (e.k === 'end') {
     const Wn = fs[e.win], Ls = fs[1 - e.win];
     sfx('ko'); wait(650).then(() => sfx(e.win === 0 ? 'win' : 'lose'));
-    Ls.burn = 0; Ls.tox = 0; Ls.frozen = false; Ls.stun = false; Ls.net = false; Ls.hp = 0;
+    Ls.burn = 0; Ls.tox = 0; Ls.frozen = false; Ls.stun = false; Ls.net = false; Ls.held = false; Ls.hp = 0;
     // Défaite : coup d'arrêt, recul en l'air, chute sur le dos avec rebond, poussière et étoiles
     const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;
     stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0; slowmo(450, 0.4);

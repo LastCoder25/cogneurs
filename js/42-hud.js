@@ -178,7 +178,7 @@ function render(now){
   for (const s of order) (front && s === fs[0] ? drawFront : drawFighter)(s, now);
   if (duel) for (const s of fs) for (const p of (s.pets || []).slice().sort((a, b) => a.y - b.y)) if (p.y > s.y + 1) drawPet(p, now);
   for (const s of order) if (s.daze > 0.01) drawDaze(s, now);
-  for (const s of order) if (!(s.hp <= 0) && (s.frozen || s.net || s.stun)) drawLock(s, now); /* 22/12 : badge au-dessus de la tête tant que le cogneur est figé (gel, filet, étourdi) : on voit qu'il perd son tour jusqu'à ce qu'il se libère */
+  for (const s of order) if (!(s.hp <= 0) && (s.frozen || s.net || s.stun || s.held)) drawLock(s, now); /* 22/12 : badge au-dessus de la tête tant que le cogneur est figé (gel, filet, étourdi) : on voit qu'il perd son tour jusqu'à ce qu'il se libère */
   for (const s of order) if (s.thp > 0 && !(s.hp <= 0)) drawThorns(s, now);
   ctx.globalCompositeOperation = 'lighter';
   for (const p of PROJ) {
@@ -339,7 +339,7 @@ function frame(ts){
 
 /* 16/12 : K.O. — étoiles qui tournent autour de la tête du vaincu (s.daze = opacité ; la tête suit la chute : pivot aux pieds, rotation −down) */
 /* Épines : petites pointes qui sortent du corps dans tous les sens, plus nombreuses et plus longues avec les épines cumulées (s.thp, en %) */
-function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 178*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
+function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️' : s.held ? '⏳' : s.net ? '🕸️' : '💫', col = s.frozen ? '#7fd3ff' : s.held ? '#9fb8ff' : s.net ? '#e0b27a' : '#ffe66b', x = s.x, y = s.y - (s.jump || 0) - 178*k + Math.sin(now*0.005 + s.ph)*3, r = 15;
   g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.96)'; g.strokeStyle = col; g.lineWidth = 3.5; g.shadowColor = col; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
   g.font = '19px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ic, x, y + 1); g.restore(); }
 function drawThorns(s, now){

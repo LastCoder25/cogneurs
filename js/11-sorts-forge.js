@@ -666,7 +666,7 @@ const RPX = {
   dl_harcel:{ k:'a', f:(a, d, u) => (d.vuln > 0 && d.wk2n > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible marquée ET affaiblie` },
   dp_amorce:{ k:'a', f:(a, d, u) => d.stun ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible assommée` },
   dp_proie:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible marquée` },
-  dp_terrain:{ k:'d', f:(d, a, u) => a.stun ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire assommé` },
+  dp_terrain:{ k:'d', f:(d, a, u) => d.tcn > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus pendant 3 actions après avoir assommé l’adversaire` },
   dp_patient:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible en forme` },
   dp_camou:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   dp_final:{ k:'a', f:(a, d, u) => (d.stun && d.hp < d.max*0.5) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} contre une cible assommée sous 50 % de vie` },

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.961', b:'23/12 08:48' };
+const APP_VER = { v:'v1.962', b:'23/12 09:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -429,7 +429,7 @@ async function crowdSync(hpa, quick){
   if (!crowd) return;
   for (const [i, s] of crowd.entries()) {
     s.hp = hpa[i]; if (quick) s.shown = s.chip = s.hp;
-    if (s.hp <= 0 && !s.ko) { s.ko = true; if (!quick) { try { shake(0.3); stop(100); } catch (_) {} } s.burn = s.tox = 0; s.frozen = s.stun = s.net = false; s.weapon = s.weapon2 = null;
+    if (s.hp <= 0 && !s.ko) { s.ko = true; if (!quick) { try { shake(0.3); stop(100); } catch (_) {} } s.burn = s.tox = 0; s.frozen = s.stun = s.net = s.held = false; s.weapon = s.weapon2 = null;
       if (!quick) { text(s.x, s.y - 150*s.k, 'K.O.', '#ff9a8a', 22, 1100); burst(s.x, s.y - 10, 16, 'dust', 3, 7, { up:0.6, max:600 }); sfx('hit'); }
       if (!quick) { s.daze = 1; wait(2600).then(() => { if (s.ko) tween(s, { daze:0 }, 900); }); } tween(s, { down:1.45, alpha:0.7 }, quick ? 1 : 420, 'in'); for (const p of (s.pets || [])) tween(p, { alpha:0 }, quick ? 1 : 420); }
     else if (s.hp > 0 && s.ko) { s.ko = false; s.daze = 0; tween(s, { down:0, alpha:1 }, 400); }
