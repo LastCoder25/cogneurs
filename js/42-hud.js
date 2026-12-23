@@ -129,6 +129,7 @@ function hud(){
     if (own) tags.push(`${s.f.xp}/${xpNeed(s.f.lvl)} XP`);
     if (s.arm > 0) tags.push(`🛡️ ${Math.round(s.arm)}`);
     if (s.thp > 0) tags.push(`🌵 ${s.thp} %`);
+    if (s.rbq != null) tags.push(`🔋${s.rbq}`);
     if (s.burn) tags.push(`brûlé\u00a0${s.burn}`); if (s.tox) tags.push(`${s.bld ? 'saigne' : 'empoisonné'}\u00a0${s.tox}`); if (s.frozen) tags.push('gelé'); if (s.stun) tags.push('étourdi'); if (s.net) tags.push('filet'); if (s.cd) tags.push('⏳ ' + s.cd.map(([k, n]) => `${ICO[k] || (SK[k] && SK[k].i) || '✨'}${n}`).join(' ')); // sorts en recharge : prêts dans n tours
     g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(tags.join('  ·  '), tx, G2.tagY); g.fillText(tags.join('  ·  '), tx, G2.tagY);
   });
