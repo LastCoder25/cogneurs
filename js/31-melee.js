@@ -338,7 +338,7 @@ function simulateMelee(TA, TB){
       if (did) continue; }
     let d = target(a); if (!d) break;
     if (a.bs) { bossTick(a, d); if (over()) break; if (a.hp <= 0 || d.hp <= 0) continue; }
-    if (RMX.on && raceOf(a.f) === 'robot') { a.rbq = Math.min(RMX.max, (a.rbq || 0) + RMX.gain); } a.rbx = 1;
+    if (RMX.on && raceOf(a.f) === 'robot') { a.rbq = Math.min(RMX.max, (a.rbq || 0) + RMX.gain); } a.rbx = a.elks ? 1 + ESK.per*a.elks.size : 1;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
     let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     let mc = null; /* mêlée manuelle : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix) */
