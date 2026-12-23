@@ -2766,3 +2766,13 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .ordb.duel .ordc.ordi:not(.oq0):after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;border:2px solid #0b0f1c;box-sizing:border-box}
 .ordb.duel .ordc.ordi.oq1:after{background:#5aa8ff}.ordb.duel .ordc.ordi.oq2:after{background:#4fd1a5}.ordb.duel .ordc.ordi.oq3:after{background:#c07cff}.ordb.duel .ordc.ordi.oq4:after{background:#ffb23a}
 .ordb.duel .ordc.ordi.pet:after{width:9px;height:9px}
+
+.ordb .ordc.ordi .ordw{position:absolute;left:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;border:2px solid #0b0f1c;background:#1a1f33;box-sizing:content-box}
+.ordb.duel.mel .ordc.ordi .ordw{display:block}
+.ordb .ordc.ordi:not(.oq0):after{content:"";position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #0b0f1c;box-sizing:border-box}
+.ordb .ordc.ordi.oq1:after{background:#5aa8ff}.ordb .ordc.ordi.oq2:after{background:#4fd1a5}.ordb .ordc.ordi.oq3:after{background:#c07cff}.ordb .ordc.ordi.oq4:after{background:#ffb23a}
+.ordb.duel .ordc.ordi .ordw{display:none}
+.ordb .ordc.ordi .ordw{width:22px;height:22px;left:-6px;bottom:-6px;border:2px solid #7be08a;box-shadow:0 1px 3px #000a}
+.ordb .ordc.ordi.foe .ordw{border-color:#ff8a78}
+.ordb .ordc.ordi.now{margin:0 4px}
+.ordb .ordc.ordi:not(.oq0):after{width:12px;height:12px;border-width:2px;right:-3px;top:-3px}

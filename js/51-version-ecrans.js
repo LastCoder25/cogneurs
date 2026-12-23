@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.994', b:'23/12 21:14' };
+const APP_VER = { v:'v1.995', b:'23/12 21:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -441,14 +441,16 @@ let ordB = null;
 function ordOpen(C, cls){ ordClose(); const v = document.querySelector('.view'); if (!v) return; const el = document.createElement('div'); el.className = 'ordb' + (cls ? ' ' + cls : ''); el.setAttribute('aria-hidden', 'true'); if (cls === 'duel' && v.parentElement) v.after(el); else v.appendChild(el);
   const img = C.map(x => { try { const c = document.createElement('canvas'); c.width = c.height = 64; portrait(c, x.f, 3); return c.toDataURL(); } catch (_) { return ''; } }); ordB = { el, img, C }; }
 function ordClose(){ if (ordB) { ordB.el.remove(); ordB = null; } }
-function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/38))), q = []; let last = -1;
+function ordShow(evs, j){ if (!ordB) return; const { el, img, C } = ordB, n = Math.max(5, Math.min(9, Math.floor((el.parentElement.clientWidth - 16)/44))), q = [], ics = {}; let last = -1;
   const h0 = (evs[j] && evs[j].hpa) || null, dead0 = h0 ? h0.map(x => x <= 0) : [];
-  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a >= 0 && a !== last && C[a]) { q.push(a); last = a; }
+  const icOf = (e, i, a) => { try { const it = intentOf(e, C[a].f, evs, i); return { ic: it.ic || '⚔️', q: it.q || 0, ult: !!it.ult }; } catch (_) { return { ic: '⚔️', q: 0 }; } };
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; const a = e.a != null && ORDK.has(e.k) && !e.follow ? e.a : -1; if (a >= 0 && a !== last && C[a]) { const it = icOf(e, i, a); q.push([a, it]); ics[a] = it; last = a; }
     if (e.hpa && e.hpa.some((x, k) => x <= 0 && !dead0[k])) break; } /* 18/12 : on s'arrête au 1er K.O. : la suite ne dit pas qui tombe */
   /* ne pas spoiler : la file est complétée avec les combattants ENCORE DEBOUT en répétant leur ordre (un ennemi qui va mourir n'en disparaît pas) */
-  { const seq = [...new Set(q)]; C.forEach((c, i) => { if (c && !c.ko && !dead0[i] && !seq.includes(i)) seq.push(i); }); const sq = seq.filter(i => !C[i].ko);
-    for (let k = 0; q.length && q.length < n && sq.length; k++) { let a = sq[k % sq.length]; if (a === q.at(-1) && sq.length > 1) a = sq[(k + 1) % sq.length]; q.push(a); } }
-  el.innerHTML = q.map((a, k) => `<i class="ordc ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}" title="${esc(C[a].f.name)}"><img alt="" src="${img[a]}"></i>`).join(''); }
+  { const seq = [...new Set(q.map(x => x[0]))]; C.forEach((c, i) => { if (c && !c.ko && !dead0[i] && !seq.includes(i)) seq.push(i); }); const sq = seq.filter(i => !C[i].ko);
+    for (let k = 0; q.length && q.length < n && sq.length; k++) { let a = sq[k % sq.length]; if (a === q.at(-1)[0] && sq.length > 1) a = sq[(k + 1) % sq.length]; q.push([a, ics[a] || { ic: '⚔️', q: 0 }]); } }
+  /* 23/12 : comme en duel, la bulle montre l'ICÔNE de l'action (vert = ton équipe, rouge = adversaires) ; un mini-portrait en coin dit QUI agit */
+  el.innerHTML = q.map(([a, it], k) => `<i class="ordc ordi ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${C[a].ko ? ' ko' : ''}${it.ult ? ' ult' : ''} oq${it.q}" title="${esc(C[a].f.name)}"><b class="ico">${it.ic}</b><img class="ordw" alt="" src="${img[a]}"></i>`).join(''); }
 /* 17/12 : bande d'ordre aussi pour le DUEL : l'ordre des prochains actes (cogneur ou familier 🐾) lu dans les événements déjà calculés */
 const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 'fire', 'ice', 'bomb', 'net', 'tornado', 'meteor', 'combo', 'timestop', 'toxic', 'potion', 'pet']);
 function ordShowD(evs, j){ if (!ordB) return; const { el, C } = ordB, n = Math.max(5, Math.min(8, Math.floor((el.parentElement.clientWidth - 16)/42))), q = []; let last = '';
@@ -460,7 +462,7 @@ function ordShowD(evs, j){ if (!ordB) return; const { el, C } = ordB, n = Math.m
   el.innerHTML = q.map(([a, pt, it], k) => `<i class="ordc ordi ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}${it.ult ? ' ult' : ''} oq${it.q}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><b class="ico">${it.ic}</b></i>`).join(''); }
 async function meleeFight(TA, TB, evs, names, drv){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
-  setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
+  setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); if (ordB) ordB.el.classList.add('mel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
   if (aSkip() && !drv) { skipNow = true; speed = 14; } else speed = Math.max(speed, baseSpeed);
   try {
     await wait(1000); // laisse l’écran s’installer avant le premier coup
