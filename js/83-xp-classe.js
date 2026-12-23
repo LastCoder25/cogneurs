@@ -45,7 +45,7 @@ const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >
 const XCXDAY = 500; /* plafond d'XP de classe par jour et par classe via les Traversées */
 const xcxLeft = k => { const t = today(); const u = st.xcxd && st.xcxd.d === t ? Math.max(0, st.xcxd[k] | 0) : 0; return Math.max(0, XCXDAY - u); }; /* 23/12 : XP de classe restante aujourd'hui */
 const xcxDayCap = (k, g) => { const t = today(); if (!st.xcxd || st.xcxd.d !== t) st.xcxd = { d:t }; const used = Math.max(0, st.xcxd[k] | 0), r = Math.max(0, Math.min(g, XCXDAY - used)); st.xcxd[k] = used + r; return r; };
-const xcxTrvG = (won, el, days, win, rk) => (win || days >= 1 ? 1 : 0)*Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(1 + XCX.tr*Math.max(0, (rk || 1) - 1)));
+const xcxTrvG = (won, el, days, win, rk) => Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(1 + XCX.tr*Math.max(0, (rk || 1) - 1)));
 /* succès : niv. 5 et niv. 10 de chaque classe (ajoutés à la liste du jeu, comme les succès de la Traversée) */
 for (const k of xcxKeys()) for (const [n, t] of [[5, 1], [10, 2]]) { const a = ['xc' + n + k, xcxTitle(k, n), `Atteindre la maîtrise ${n} en ${XCLS[k].s} (Expédition, Traversée)`, t, () => xcxOf(k).n >= n];
   if (typeof ACHX !== 'undefined' && !ACHX.some(x => x[0] === a[0])) ACHX.push(a); if (typeof ACH !== 'undefined' && !ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); }
@@ -71,7 +71,7 @@ function xcxAnim(root, R){ R.forEach((r, i) => { const row = root.querySelector(
   const go = () => { if (!bar.isConnected || j >= steps.length) { if (r.b.n > r.a.n && row.isConnected) row.classList.add('lit'); return; } const w = steps[j++]; if (w === 0) { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = ''; go(); return; } bar.style.width = w + '%'; setTimeout(go, 700); };
   setTimeout(go, 350 + i*200); }); }
 function xcxShow(R){ if (!R.length || typeof ovc === 'undefined') return; const ok = ovc.querySelector('#xpok, #trvok'), row = ok && ok.closest('.row'); if (!row) return;
-  const box = document.createElement('div'); let ach = ''; try { if (achNew.length) ach = achHtml(); } catch (_) {} box.innerHTML = xcxEndHtml(R) + (R.every(r => !r.g && xcxLeft(r.k) > 0) ? '<p class="small dim xcxz">0 XP : finis le jour 1 pour en gagner.</p>' : '') + ach; while (box.firstChild) row.parentNode.insertBefore(box.firstChild, row); xcxAnim(ovc, R); }
+  const box = document.createElement('div'); let ach = ''; try { if (achNew.length) ach = achHtml(); } catch (_) {} box.innerHTML = xcxEndHtml(R) + (R.every(r => !r.g && xcxLeft(r.k) > 0) ? '<p class="small dim xcxz">0 XP : aucun combat gagné.</p>' : '') + ach; while (box.firstChild) row.parentNode.insertBefore(box.firstChild, row); xcxAnim(ovc, R); }
 /* Traversée seule : T.xc ; à deux : W.cls[R.me] */
 { const _end = trvEnd; trvEnd = function(why){ const T = st.trv, b0 = T && trvRoster(T); const r = _end.apply(this, arguments);
   try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), true), [b0], [xcxDom(T.xc, T.c)])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
