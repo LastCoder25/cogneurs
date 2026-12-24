@@ -11,7 +11,7 @@ const TRVN = { f:['⚔️', 'Combat', '#d9a066'], x:['💀', 'Élite', '#ff6b5c'
 const TRVD = [{ n:'La Lande', ic:'🌾', g:'Gardien de la Lande', bg:'#3a2c17' }, { n:'Les Gorges', ic:'⛰️', g:'Seigneur des Gorges', bg:'#2a2620' }, { n:'Le Pic', ic:'🏔️', g:'Maître du Pic', bg:'#1f2430' }];
 /* ---------- 17/12 : RANGS DE DIFFICULTÉ (1 à 10, façon « Ascension ») ----------
    Rang 1 = la Traversée classique ; chaque rang ajoute SON modificateur, cumulé avec ceux des rangs d'avant.
-   Finir le rang N (gardien du jour 3 battu) ouvre le rang N+1. Progression du compte, commune au solo et au duo :
+   Finir le rang N (gardien de la carte 3 battu) ouvre le rang N+1. Progression du compte, commune au solo et au duo :
    st.trvRk = plus haut rang ouvert, st.trvRw = plus haut rang terminé, st.trvSel = rang choisi au salon.
    À deux, on joue le plus haut rang ouvert par les deux joueurs (invite.rk → accept.rm → go.rk : twRkInv, twRkMax, twRkGo). */
 const TRK = [
