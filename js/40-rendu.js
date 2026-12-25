@@ -1161,7 +1161,7 @@ function weaponElemOld(e, t, ph){ if (!e || !ELEM[e]) return; const T = t*0.012 
   g.restore(); }
 
 /* 19/12 : l'élément d'une arme enchantée couvre TOUTE l'arme (lame, hampe, bâton…) : la silhouette de l'arme est redessinée hors écran, teintée de l'élément (source-in), puis posée avec un halo ; le niveau (rang 1-3) renforce l'intensité (opacité, halo, particules). */
-let WEC = null, WEG = null; const WEB = new Map(), WES = 1.5, WESZ = 360;
+let WEC = null, WEG = null; const WEB = new Map(), WES = 1.2, WESZ = 560;
 function weaponElem(e, t, ph, id, col, lv){
   if (!e || !ELEM[e]) return; if (!id || typeof drawWeapon !== 'function') { weaponElemOld(e, t, ph); return; }
   const g0 = g; try {
