@@ -25,7 +25,7 @@ function vsDraw(lvl, kind, own){ // une carte au hasard : la rareté suit la cou
 function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une arme et une carte libre
   const own = S.sk.slice(), o = []; const add = kind => { const k = vsDraw(S.lvl, kind, own.concat(o)); if (k) o.push(k); };
   if (!S.sk.length) { for (let i = 0; i < 3; i++) add('s'); return o; }
-  add('s'); add('w'); add('p'); return vsMix(o); // un sort, une arme, un passif
+  add('s'); add('w'); add('p'); while (o.length < 3) { const n = o.length; add('s'); if (o.length === n) break; } /* une catégorie épuisée (armes, passifs) est remplacée par des sorts : toujours 3 choix */ return vsMix(o); // un sort, une arme, un passif
 }
 function vsRvSync(S, n){ // le rival fait ses choix niveau par niveau, avec les mêmes offres que toi ; ses choix sont gardés (S.rv = cartes, S.rvo = offre de chaque niveau)
   S.rv = Array.isArray(S.rv) ? S.rv : []; S.rvo = Array.isArray(S.rvo) ? S.rvo : [];
