@@ -30,7 +30,7 @@ function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une
 function vsRvSync(S, n){ // le rival fait ses choix niveau par niveau, avec les mêmes offres que toi ; ses choix sont gardés (S.rv = cartes, S.rvo = offre de chaque niveau)
   S.rv = Array.isArray(S.rv) ? S.rv : []; S.rvo = Array.isArray(S.rvo) ? S.rvo : [];
   if (S.rvo.length !== S.rv.length) { S.rv = []; S.rvo = []; }
-  while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); S.rv.push(O[Math.floor(Math.random()*O.length)]); }
+  while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); const pa = O.filter(k => !isWpn(k) && SK[k].k !== 'Sort'); /* le rival joue en joueur avisé : les passifs agissent à chaque combat sans prendre d'action (mesuré : un deck de passifs bat un rival aléatoire 59/60 au niv. 40) */ S.rv.push(pa.length && Math.random() < 0.5 ? pa[Math.floor(Math.random()*pa.length)] : O[Math.floor(Math.random()*O.length)]); }
   return S;
 }
 const vsRar = id => { const r = RAR[rarOf(id)] || RAR[0]; return `<span class="vsr" style="--rc:${r.c}">${r.n}</span>`; };
