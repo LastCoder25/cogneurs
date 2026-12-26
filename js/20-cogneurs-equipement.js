@@ -206,7 +206,7 @@ function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x 
   return `<span class="gtab${a ? ' gcm' : ''}" role="table" aria-label="Statistiques de la pièce${a ? ' et écart avec la pièce portée' : ''}">${head}${v}${d}</span>`; }
 const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
 const gearHead = (it, b, full) => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)}</span>${it.set ? gsBlock(it, b, full) : ''}`;
-const GSYC = { bru:'#ff8a5a', rem:'#5aa9ff', omb:'#6fe0a0', arc:'#c28bff' };
+const GSYC = { bru:'#ff5d6c', rem:'#7f8cff', omb:'#2fe0d2', arc:'#ff74d4' };
 function gsBlock(it, b, full){ const G = GSETS[it.set], bb = b || st.roster[cur], cc = {}; for (const x of (bb ? gearOf(bb) : [])) if (x.set) cc[x.set] = (cc[x.set] || 0) + 1; const n = cc[it.set] || 0, ne = gsCap(cc)[it.set] || 0, c = GSYC[G.sty], T = gsThr(G), mx = G.max || 8, t = gsTier(G, ne), capd = ne < n;
   const li = q => `<li class="${ne >= T[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${T[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && ne < T[q] ? `<em class="gsm">encore ${T[q] - ne}</em>` : ''}</span></li>`;
   const all = `<ul class="gst">${G.b.map((o, q) => li(q)).join('')}</ul>`;
