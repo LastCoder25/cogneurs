@@ -1,50 +1,60 @@
 /* 27/12 : VERSION SIMPLIFIÉE (test) — un cogneur niveau 0 contre un cogneur adverse, rien d'autre.
-   Seulement des SORTS et des ARMES, une seule version de chacun (pas de rareté, pas d'évolution, pas de familier, pas de passif),
-   aucune limite de cartes, mais chaque sort et chaque arme ne sert QU'UNE FOIS par combat (VSIMP, js/30). À chaque victoire : une nouvelle carte, qui se cumule.
+   Seulement des SORTS et des ARMES (tous ceux du jeu pour l'humain, avec leur rareté qui suit la courbe du niveau), ni évolution, ni familier, ni passif, aucune limite de cartes.
+   À chaque action le cogneur tire UNE de ses cartes au hasard (VSIMP + vsMove, js/30), sans recharge. À chaque victoire : niveau +1 et une nouvelle carte ; une défaite renvoie à zéro (record gardé).
    État dans localStorage (clé cogneurs-vs) : n'entre jamais dans la sauvegarde du jeu. */
-const VS = { K:'cogneurs-vs', SP:['feu','givre','eclair','poison','meteore','bombe','tornade','temps'], WP:['epee','dague','lance','trident','hache','marteau','arc','fleau','boomerang','shuriken','hallebarde','baton','fouet','gourdin'] };
-const vsSp = () => VS.SP.filter(k => SK[k]), vsWp = () => VS.WP.filter(k => SK[k] && isWpn(k) && !isShield(k));
-function vsLoad(){ try { const o = JSON.parse(localStorage.getItem(VS.K)); if (o && Number.isInteger(o.lvl) && Array.isArray(o.sk)) { const all = new Set([...vsSp(), ...vsWp()]); o.sk = o.sk.filter(k => all.has(k)); o.lvl = Math.max(0, Math.min(200, o.lvl)); return o; } } catch (_) {} return { lvl:0, sk:[], w:0, l:0 }; }
+const VS = { K:'cogneurs-vs' };
+let VSP = null; const vsPool = () => VSP || (VSP = racePool('humain').filter(k => SK[k] && !SK[k].ult && ((SK[k].k === 'Sort' && (ACT.includes(k) || SPELL1.includes(k))) || (isWpn(k) && !isShield(k)) || (['Passif', 'Booster'].includes(SK[k].k) && !isPet(k) && !SK[k].syn && !/^(d_|g_|b_)/.test(k) && !isShield(k)))));
+const vsSp = () => vsPool().filter(k => SK[k].k === 'Sort'), vsPa = () => vsPool().filter(k => SK[k].k !== 'Sort' && !isWpn(k)), vsWp = () => vsPool().filter(k => isWpn(k));
+function vsLoad(){ try { const o = JSON.parse(localStorage.getItem(VS.K)); if (o && Number.isInteger(o.lvl) && Array.isArray(o.sk)) { const all = new Set(vsPool()); o.sk = o.sk.filter(k => all.has(k)); o.lvl = Math.max(0, Math.min(200, o.lvl)); return o; } } catch (_) {} return { lvl:0, sk:[], w:0, l:0, best:0 }; }
 function vsSave(S){ try { localStorage.setItem(VS.K, JSON.stringify(S)); } catch (_) {} }
 function vsFighter(name, seed, lvl, cards){
-  const b = newFighter(name, 'm', String(seed), 'humain'); b.sk = cards.slice(); b.lvl = lvl + 1; b.sq = {}; b.wq = {}; // niveau d'affichage 0 = niveau moteur 1 ; toutes les cartes à la rareté de base
-  for (const id of cards) { if (isWpn(id)) b.wq[id] = 0; else b.sq[id] = 0; }
+  const b = newFighter(name, 'm', String(seed), 'humain'); b.sk = cards.slice(); b.lvl = lvl + 1; // niveau d'affichage 0 = niveau moteur 1 ; aucune évolution, familier ni passif
   lvGrow(b, 1); return b;
 }
-const vsMix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une arme et une carte libre
-  const sp = vsMix(vsSp().filter(k => !S.sk.includes(k))), wp = vsMix(vsWp().filter(k => !S.sk.includes(k)));
-  if (!S.sk.length) return sp.slice(0, 3);
-  const o = []; if (sp.length) o.push(sp.shift()); if (wp.length) o.push(wp.shift()); const rest = vsMix([...sp, ...wp]); while (o.length < 3 && rest.length) o.push(rest.shift());
-  return vsMix(o);
+function vsMove(a){ // une action = une carte tirée au hasard (sort ou arme), sans recharge ; une arme tirée frappe seule
+  const cs = a.f.sk.filter(k => (SK[k] && !isWpn(k) && (ACT.includes(k) || SPELL1.includes(k))) || (isWpn(k) && !a.lost.has(k))); if (!cs.length) { a.vsw = null; return null; }
+  const c = cs[Math.floor(rnd()*cs.length)]; if (isWpn(c)) { a.vsw = c; return null; } a.vsw = null; return c;
 }
+const vsMix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function vsDraw(lvl, kind, own){ // une carte au hasard : la rareté suit la courbe du niveau (comme les récompenses du jeu), puis un poids par carte
+  const rl = RL; RL = lvl + 1; let t; try { t = wRoll(0, 4); } finally { RL = rl; }
+  const P = (kind === 'w' ? vsWp() : kind === 's' ? vsSp() : kind === 'p' ? vsPa() : vsPool()).filter(k => !own.includes(k) && !own.some(o => (SK[o].n === SK[k].n && SK[o].k === SK[k].k) || (SK[k].alias && (SK[o].alias === SK[k].alias || o === SK[k].alias))));
+  if (!P.length) return null; let L = []; for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
+  let q = Math.random()*L.reduce((x, k) => x + (SK[k].w || 1), 0); for (const k of L) { q -= SK[k].w || 1; if (q <= 0) return k; } return L[L.length - 1];
+}
+function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une arme et une carte libre
+  const own = S.sk.slice(), o = []; const add = kind => { const k = vsDraw(S.lvl, kind, own.concat(o)); if (k) o.push(k); };
+  if (!S.sk.length) { for (let i = 0; i < 3; i++) add('s'); return o; }
+  add('s'); add('w'); add('p'); return vsMix(o); // un sort, une arme, un passif
+}
+const vsRar = id => { const r = RAR[rarOf(id)] || RAR[0]; return `<span class="vsr" style="--rc:${r.c}">${r.n}</span>`; };
 const vsIco = id => (typeof ICO !== 'undefined' && ICO[id]) || (isWpn(id) ? '🗡️' : '✨');
-const vsTag = id => isWpn(id) ? `🗡️ Arme · ${SK[id].two ? '2 mains' : '1 main'}` : '✨ Sort';
-function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : 's'}" title="${esc(SK[id].n)}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
+const vsTag = id => !isWpn(id) && SK[id].k !== 'Sort' ? '🛡️ Passif · agit tout seul' : isWpn(id) ? `🗡️ Arme · ${SK[id].two ? '2 mains' : '1 main'}` : '✨ Sort';
+function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${(RAR[rarOf(id)]||RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
 function vsOpen(){
   const S = vsLoad(), pick = S.sk.length < S.lvl + 1;
   if (pick) {
     const O = vsOffer(S), first = !S.sk.length;
     openOv(`<h2 id="ovt">🧪 ${first ? 'Choisis ton premier sort' : `Niveau ${S.lvl} : une nouvelle carte`}</h2>
-      <div class="vsc3">${O.map(id => `<button type="button" class="vsc ${isWpn(id) ? 'w' : 's'}" data-vc="${id}"><span class="vsci" aria-hidden="true">${vsIco(id)}</span><span class="vsct"><b>${esc(SK[id].n)}</b><em>${vsTag(id)}</em><small>${esc(SK[id].d || '')}</small></span></button>`).join('')}</div>
-      <p class="small dim vsnote">Une seule version, sans rareté. Utilisable une fois par combat.</p>
+      <div class="vsc3">${O.map(id => `<button type="button" class="vsc ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" data-vc="${id}"><span class="vsci" aria-hidden="true">${vsIco(id)}</span><span class="vsct"><b>${esc(SK[id].n)}</b><em>${vsTag(id)} ${vsRar(id)}</em><small>${esc(SK[id].d || '')}</small></span></button>`).join('')}</div>
+      <p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
       <div class="row"><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelectorAll('[data-vc]').forEach(bt => bt.addEventListener('click', () => { const S2 = vsLoad(); S2.sk.push(bt.dataset.vc); vsSave(S2); closeOv(); vsOpen(); }));
   } else {
     openOv(`<h2 id="ovt">🧪 Version simplifiée</h2>
-      <div class="vshd"><b>Niveau ${S.lvl}</b><span>${S.w} victoire${S.w > 1 ? 's' : ''} · ${S.l} défaite${S.l > 1 ? 's' : ''}</span></div>
-      <p class="small dim">Un cogneur contre un cogneur. Pas de rareté, pas d’évolution, pas de familier. Chaque sort et chaque arme ne sert <b>qu’une fois</b> par combat, ensuite il frappe à mains nues.</p>
+      <div class="vshd"><b>Niveau ${S.lvl}</b><span>🏆 Record : ${S.best || 0} combat${(S.best || 0) > 1 ? 's' : ''} gagné${(S.best || 0) > 1 ? 's' : ''} d’affilée</span></div>
+      <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, avec leur rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
       <div class="vsdeck">${vsChips(S)}</div>
       <div class="row" style="gap:8px"><button type="button" class="go" id="vsgo" data-autofocus>⚔️ Combattre</button><button type="button" id="vsrs">↺ Recommencer</button><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelector('#vsgo').addEventListener('click', vsFight);
-    ovc.querySelector('#vsrs').addEventListener('click', e => askSure(e.currentTarget, 'Confirmer : tout effacer', () => { vsSave({ lvl:0, sk:[], w:0, l:0 }); closeOv(); vsOpen(); }));
+    ovc.querySelector('#vsrs').addEventListener('click', e => askSure(e.currentTarget, 'Confirmer : tout effacer, record compris', () => { vsSave({ lvl:0, sk:[], w:0, l:0, best:0 }); closeOv(); vsOpen(); }));
   }
   const x = ovc.querySelector('#vsx'); if (x) x.addEventListener('click', closeOv);
 }
 async function vsFight(){
   if (busy) return; const S = vsLoad(); closeOv();
-  const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), n = S.sk.length, pool = vsMix([...vsSp(), ...vsWp()]);
-  const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, pool.slice(0, n)); // même niveau, autant de cartes tirées au hasard
+  const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = []; for (let i = 0; i < S.sk.length; i++) { const k = vsDraw(S.lvl, ['s', 'w', 'p'][Math.floor(Math.random()*3)], rc); if (k) rc.push(k); }
+  const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, rc); // même niveau, autant de cartes tirées au hasard (même courbe de rareté)
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
   busy = true; skipNow = false; quiet = false; document.body.classList.add('fighting'); if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(b, foe); hint.textContent = `Version simplifiée : niveau ${S.lvl}`; speed = baseSpeed;
   try {
@@ -55,7 +65,7 @@ async function vsFight(){
   finally { ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
   idle(); refresh();
   if (result == null) return;
-  const S2 = vsLoad(); if (result) { S2.w++; S2.lvl++; } else S2.l++; vsSave(S2);
-  openOv(`<h2 id="ovt" class="res ${result ? 'win' : 'loss'}">${result ? 'Victoire !' : 'Défaite…'}</h2><p class="small dim">${result ? `Niveau ${S2.lvl} : tu choisis une nouvelle carte.` : 'Même niveau, nouvel adversaire.'}</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>${result ? '🃏 Choisir ma carte' : '⚔️ Réessayer'}</button><button type="button" id="vsx">Fermer</button></div>`);
-  ovc.querySelector('#vsn').addEventListener('click', () => { closeOv(); if (result) vsOpen(); else vsFight(); }); ovc.querySelector('#vsx').addEventListener('click', closeOv);
+  const S2 = vsLoad(); const reached = S2.lvl; S2.best = Math.max(S2.best || 0, reached); if (result) { S2.w++; S2.lvl++; S2.best = Math.max(S2.best, S2.lvl); } else { S2.l++; S2.lvl = 0; S2.sk = []; } vsSave(S2); // défaite = on repart de zéro (comme la Traversée)
+  openOv(`<h2 id="ovt" class="res ${result ? 'win' : 'loss'}">${result ? 'Victoire !' : 'Défaite…'}</h2><p class="small dim">${result ? `Niveau ${S2.lvl} : tu choisis une nouvelle carte.` : `Série de ${reached} victoire${reached > 1 ? 's' : ''}. 🏆 Record : ${S2.best}${reached >= S2.best && reached > 0 ? ' (nouveau !)' : ''}. Tu repars de zéro.`}</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>${result ? '🃏 Choisir ma carte' : '🔁 Repartir de zéro'}</button><button type="button" id="vsx">Fermer</button></div>`);
+  ovc.querySelector('#vsn').addEventListener('click', () => { closeOv(); vsOpen(); }); ovc.querySelector('#vsx').addEventListener('click', closeOv);
 }

@@ -67,7 +67,7 @@ function wtBlow(X, a, d, id, w){
 }
 const frz = (d, a, rx) => { if (d.fimm) return false; if (rx && a) rx(a, d, 'givre'); if (!d.frozen) d.cond = false; d.frozen = true; return true; }; // gel : refusé juste après un gel subi ; sur une cible qui brûle : Choc thermique
 // Duel manuel (prototype) : MANU = { side, ch:[choix], pos, need } ; tuiles d'action du cogneur manuel
-let MANU = null, VSIMP = false; // VSIMP : version simplifiée (js/86) : chaque sort et chaque arme ne sert qu’une fois par combat
+let MANU = null, VSIMP = false; // VSIMP : version simplifiée (js/86) : à chaque action, une carte (sort ou arme) tirée au hasard parmi celles du cogneur
 /* sort/compétence de zone (touche aussi des voisins) : pas de choix de cible */
 const manZone = s => s === 'meteore' || s === 'bombe' || s === 'tornade' || !!(typeof FUSD !== 'undefined' && FUSD[s] && FUSD[s].pets);
 function manTiles(a, d, acts, pool){
@@ -109,7 +109,7 @@ function simulate(A, B){
     if (hasS(x.f.sk, 'r_servo')) { x.s.agi += upv(x.f, 'r_servo'); x.s.spd += upv(x.f, 'r_servo'); } // robot : Servomoteurs
     if (x.f.petMul) for (const p of x.pets) p.dmg *= x.f.petMul; // règle de tournoi « Ménagerie »
   }
-  const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w) && !(VSIMP && x.vsu && x.vsu.has(w))).concat(x.stolen); /* version simplifiée : chaque arme ne sert qu'une fois par combat */
+  const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w) && !(VSIMP && x.vsw && x.vsw !== w)).concat(x.stolen); /* version simplifiée : à une action d'arme, seule l'arme tirée frappe */
   // Second souffle : le soin s'applique au moment où son événement est montré (après le coup qui l'a déclenché)
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const DV = ttkDiv(((A.lvl || 1) + (B.lvl || 1))/2);
@@ -172,7 +172,7 @@ function simulate(A, B){
       stamp(o); flush();
     }
   };
-  const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; if (VSIMP && w) (x.vsu ||= new Set()).add(w); x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
+  const weapon = (x, fw) => { const ws = wpool(x); const w = fw !== undefined ? fw : !ws.length ? null : pick(ws); x.cur = w; x.tempo = w ? SK[w].tempo*(1 - bst(x.f, 'wt') - ((assoc(x.f) || {}).spd || 0)) : 1; return w; };
   const parry = d => gfx(d.f, 'parry') + (has(d,'bouclier') ? U(d,'bouclier') : 0) + (wpool(d).reduce((m, w) => Math.max(m, wxv(d.f, w, 'parry') + mfx(d.f, w, 'parry')), 0) + (wpool(d).length ? ((assoc(d.f) || {}).parry || 0) : 0)) + (wpool(d).includes('baton') && both(d,'baton','bouclier') ? 0.1 : 0);
   const mul = (a,d) => { let m = (a.rbx || 1)*(a.orq != null ? 1 + (a.f && a.f.__xp ? ROK.kt : ROK.k)*Math.max(0, 1 - a.hp/a.max) : 1)*(a.osq > 0 ? 1 + RSK.dm*a.osq : 1)*(a.nt === 1 && a.f && a.f.sk && a.f.sk.includes('premier') ? PREM.k : 1)*(a.ea || 1)*(a.bkN > 0 ? a.bk : 1)*(a.bs && a.f && BOSSD[a.f.__bs] ? BOSSK.dm : 1)*a.weak*(a.wk2n > 0 ? a.wk2 : 1)*(d.vuln > 0 ? 1 + d.vulnV : 1)*(a.rdm === undefined ? (a.rdm = 1 - (1 - ((RACES[raceOf(a.f)] || {}).dm || 1))*Math.min(1, (a.f.lvl || 1)/40)) : a.rdm); if (a.fury > 0) m *= 1 + ULTP.fm*U(a, a.ul); if (has(a,'rage') && a.hp < a.max*((qe(a.f,'rage') || {}).thr || 0.4)) m *= U(a,'rage'); if (has(d,'pierre') && !has(a,'brise') && !a.ig) m *= U(d,'pierre'); if (has(a,'brise')) m *= U(a,'brise'); if (has(a,'hargne')) m *= U(a,'hargne'); if (has(a,'r_surcad')) m *= 1 + U(a,'r_surcad')*(a.ht || 0); if (has(a,'r_analyse')) m *= 1 + U(a,'r_analyse')*((a.an && a.an[d.i]) || 0); if (has(a,'r_cible') && d.hp < d.max*0.5) m *= 1 + U(a,'r_cible'); if (has(a,'r_surt') && (d.stun || d.frozen || d.net > 0)) m *= 1 + U(a,'r_surt'); if (has(a,'s_rancune')) m *= 1 + U(a,'s_rancune')*(1 - Math.max(0, a.hp)/a.max); if (has(d,'g_strate')) m *= 1 - U(d,'g_strate')*(d.gs || 0); if (has(a,'g_revanche') && a.hp/a.max < d.hp/d.max) m *= 1 + U(a,'g_revanche'); if (has(a,'e_flux')) m *= 1 + U(a,'e_flux')*(a.fl || 0); if (has(a,'o_frenesie')) m *= 1 + U(a,'o_frenesie')*(a.oc || 0); if (has(a,'s_ossuaire')) m *= 1 + U(a,'s_ossuaire')*Math.min(3, ((a.pets || []).filter(p => p.hp === undefined || p.hp > 0)).length); if (has(a,'r_gyro') && a.hp > a.max*0.8) m *= 1 + U(a,'r_gyro'); m *= rpxMul(a, d, has, U); return Math.min(m, MULCAP); };
   const heal = (a,v) => {
@@ -307,7 +307,7 @@ function simulate(A, B){
     if (a.bs) { bossTick(a, d); if (!F[0].hp || !F[1].hp) break; if (d.hp <= 0 || a.hp <= 0) continue; }
     if (RMX.on && raceOf(a.f) === 'robot') { a.rbq = Math.min(RMX.max, (a.rbq || 0) + RMX.gain); } a.rbx = a.elks ? 1 + ESK.per*a.elks.size : 1;
     a.nt = (a.nt || 0) + 1; wtTick(a); scdTick(a); if (a.fcd > 0) a.fcd--; // recharge du filet : pas relancé tant que l'adversaire est pris, ni juste après
-    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(VSIMP && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
+    let acts = a.f.sk.filter(s => ACT.includes(s) && !(ONCE.includes(s) && a.used.has(s)) && !(s === 'chaparde' && !wpool(d).length) && !(s === 'filet' && (a.fcd > 0 || d.net > 0)) && !(WT[s] && (!WTX.old || !wtReady(a, d, s, wpool(a))))); acts = shuf(spSlotF(a, acts, U));
     let mc = null; // duel manuel : le choix du joueur remplace celui du moteur (rejoué à l'identique à chaque nouveau choix)
     if (MANU && (MANU.both || MANU.side === a.i)) {
       const c = MANU.ch[MANU.pos];
@@ -320,7 +320,7 @@ function simulate(A, B){
         if (tc == null) { MANU.need = []; const e = { k:'need', a:a.i, mv:c, tgt:[{ i:d.i, n:d.f.name, hp:Math.round(d.hp), mx:d.max, st:'' }, ...d.pets.map((q, qi) => q.hp > 0 ? { pet:1, pi:qi, i:-1, n:(SK[q.uid || q.id] || {}).n || 'Familier', hp:Math.round(q.hp), mx:Math.round(q.max || q.hp), st:'' } : null).filter(Boolean)], d:d.i }; stamp(e); ev.push(e); break; }
         MANU.pos++; if (/^p/.test(String(tc))) a.mpt = d.pets[+String(tc).slice(1)] || null; }
     }
-    const rp = RXPREF && rxPick(d, acts), move = mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? (a.why = AIS.on ? aiCtx(a, d, rp)[1] : null, rp) : TURN.on ? turnPick(a, acts, U, d) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); /* duel manuel : Bond, Ombre, Filet… ont aussi une recharge */ if (move) { a.used.add(move); addCh(a, UCH.spell); } a.ea = move ? elAff(a.f, move) : 1;
+    const rp = RXPREF && rxPick(d, acts), move = VSIMP ? vsMove(a) : mc ? (mc === 'atk' ? null : mc) : rp && rnd() < RXPREF ? (a.why = AIS.on ? aiCtx(a, d, rp)[1] : null, rp) : TURN.on ? turnPick(a, acts, U, d) : acts.find(s => rnd() < (a.used.has(s) ? 0.25 : 0.5)); if (mc && (SPELL1.includes(mc) || (ACT.includes(mc) && !WT[mc]))) (a.scd ||= {})[mc] = 1 + TURN.rest + ((sEv(mc) || FUSD[mc]) ? TURN.restE - TURN.rest : 0); /* duel manuel : Bond, Ombre, Filet… ont aussi une recharge */ if (move) { a.used.add(move); addCh(a, UCH.spell); } a.ea = move ? elAff(a.f, move) : 1;
     if (ESK.on && a.esk && move && (FUSD[move] || SPELL1.includes(move))) esCycle(a, move, announce);
     if (RMX.on && move && a.rbq >= RMX.thr && (FUSD[move] || SPELL1.includes(move))) { a.rbq -= RMX.thr; a.rbx = RMX.mul; announce(a, 'Surcharge'); }
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
