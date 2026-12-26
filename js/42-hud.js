@@ -386,8 +386,10 @@ function intentOf(e, f, evs, m){
   let ic = intIc(id) || (e.w && SK[e.w] && intIc(e.w)) || (e.w ? '🗡️' : '✨'); if (ic === '✨' && k === 'toxic') ic = '☠️';
   let n = k === 'potion' ? null : intNum(e);
   if (ult && evs) for (let x = m + 1; x < Math.min(evs.length, m + 4) && n == null; x++) { const e2 = evs[x]; if (e2.a === e.a && e2.k !== 'combo' && e2.k !== 'ult') n = intNum(e2); }
-  return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0 };
+  const rx = []; if (evs) for (let x = m + 1; x < Math.min(evs.length, m + 6); x++) { const e2 = evs[x]; if (!e2 || e2.k === 'end' || e2.k === 'need') break; if (e2.k === 'react' && e2.by === e.a && e2.n) rx.push({ n: e2.n, el: e2.el }); else if (e2.a != null && INTK.has(e2.k) && !e2.follow && !e2.src) break; } /* 26/12 : réaction annoncée AVANT (Conduction, Choc thermique…) */
+  return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0, rx };
 }
+const RXIC = { eclair:'⚡', feu:'🔥', givre:'❄️', poison:'☠️' };
 function intentSet(evs, j){ if (!INTENT_ON) return; /* 20/12 : UNE seule intention à la fois, celle du prochain cogneur qui agit (l'autre n'affiche rien) : un ultime ou une potion lointains ne spoilent plus ; l'adversaire apparaît une fois l'action précédente jouée */
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !(INTK.has(e.k) || e.k === 'pet') || e.follow || e.src || !fs[e.a]) continue; if (e.k === 'pet' && !(fs[e.a].pets && fs[e.a].pets[e.p])) continue; nxt = intentOf(e, fs[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = [null, null]; if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
@@ -418,6 +420,7 @@ function intentDraw(now){
     ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(0, 0, r + 4.5, 0, 7); ctx.stroke();
     ctx.font = `${Math.round(r*1.15)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(it.ic, 0, 1.5);
     const tx = it.heal ? '+' + it.heal : it.n != null ? String(it.n) : ''; if (tx) { ctx.font = `${Math.round(r*0.95)}px "Luckiest Guy", Impact, sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeText(tx, 0, r + 17); ctx.fillStyle = it.heal ? '#7be58a' : '#ffd66b'; ctx.fillText(tx, 0, r + 17); }
+    if (it.rx && it.rx.length) { const rt = it.rx.map(x => (RXIC[x.el] || '✨') + ' ' + x.n).join(' · '); ctx.font = `700 ${Math.max(11, Math.round(r*0.62))}px system-ui, sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.strokeText(rt, 0, r + (tx ? 36 : 22)); ctx.fillStyle = '#ffe9a8'; ctx.fillText(rt, 0, r + (tx ? 36 : 22)); }
     ctx.restore(); }
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }

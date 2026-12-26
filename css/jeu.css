@@ -2828,3 +2828,8 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .sli{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.22)}.sli b{font-size:13px}.sli b span{opacity:.7;margin-left:3px}
 .slg5.inv .slt{opacity:.82;border-style:dashed}
 .sli b{white-space:nowrap}.sli .dim{margin-left:auto;text-align:right}
+
+/* 26/12 : boutons Actives/Passifs et bandeau de passifs en surimpression dans l'arène */
+.ptog{position:absolute;left:8px;right:8px;bottom:6px;z-index:8;padding:0;gap:6px}
+.ptb{min-height:34px;font-size:12px;background:rgba(20,12,28,.78);backdrop-filter:blur(2px)}
+.pstrip{position:absolute;left:6px;right:6px;bottom:46px;z-index:8;padding:6px;border-radius:12px;background:rgba(12,8,20,.86);border:1.5px solid rgba(255,255,255,.2);max-height:46%;overflow:auto}
