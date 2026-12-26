@@ -31,11 +31,11 @@ const vsRar = id => { const r = RAR[rarOf(id)] || RAR[0]; return `<span class="v
 const vsIco = id => (typeof ICO !== 'undefined' && ICO[id]) || (isWpn(id) ? '🗡️' : '✨');
 const vsTag = id => !isWpn(id) && SK[id].k !== 'Sort' ? '🛡️ Passif · agit tout seul' : isWpn(id) ? `🗡️ Arme · ${SK[id].two ? '2 mains' : '1 main'}` : '✨ Sort';
 function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${(RAR[rarOf(id)]||RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
-function vsOpen(){
+function vsOpen(win){
   const S = vsLoad(), pick = S.sk.length < S.lvl + 1;
   if (pick) {
     const O = vsOffer(S), first = !S.sk.length;
-    openOv(`<h2 id="ovt">🧪 ${first ? 'Choisis ton premier sort' : `Niveau ${S.lvl} : une nouvelle carte`}</h2>
+    openOv(`<h2 id="ovt"${win ? ' class="res win"' : ''}>${first ? '🧪 Choisis ton premier sort' : `${win ? 'Victoire ! ' : '🧪 '}Niveau ${S.lvl} : une nouvelle carte`}</h2>
       <div class="vsc3">${O.map(id => `<button type="button" class="vsc ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" data-vc="${id}"><span class="vsci" aria-hidden="true">${vsIco(id)}</span><span class="vsct"><b>${esc(SK[id].n)}</b><em>${vsTag(id)} ${vsRar(id)}</em><small>${esc(SK[id].d || '')}</small></span></button>`).join('')}</div>
       <p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
       <div class="row"><button type="button" id="vsx">Fermer</button></div>`);
@@ -65,6 +65,7 @@ async function vsFight(){
   idle(); refresh();
   if (result == null) return;
   const S2 = vsLoad(); const reached = S2.lvl; S2.best = Math.max(S2.best || 0, reached); if (result) { S2.w++; S2.lvl++; S2.best = Math.max(S2.best, S2.lvl); } else { S2.l++; S2.lvl = 0; S2.sk = []; } vsSave(S2); // défaite = on repart de zéro (comme la Traversée)
-  openOv(`<h2 id="ovt" class="res ${result ? 'win' : 'loss'}">${result ? 'Victoire !' : 'Défaite…'}</h2><p class="small dim">${result ? `Niveau ${S2.lvl} : tu choisis une nouvelle carte.` : `Série de ${reached} victoire${reached > 1 ? 's' : ''}. 🏆 Record : ${S2.best}${reached >= S2.best && reached > 0 ? ' (nouveau !)' : ''}. Tu repars de zéro.`}</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>${result ? '🃏 Choisir ma carte' : '🔁 Repartir de zéro'}</button><button type="button" id="vsx">Fermer</button></div>`);
+  if (result) { vsOpen(true); return; } // victoire : on enchaîne directement sur le choix de la carte
+  openOv(`<h2 id="ovt" class="res loss">Défaite…</h2><p class="small dim">Série de ${reached} victoire${reached > 1 ? 's' : ''}. 🏆 Record : ${S2.best}${reached >= S2.best && reached > 0 ? ' (nouveau !)' : ''}. Tu repars de zéro.</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>🔁 Repartir de zéro</button><button type="button" id="vsx">Fermer</button></div>`);
   ovc.querySelector('#vsn').addEventListener('click', () => { closeOv(); vsOpen(); }); ovc.querySelector('#vsx').addEventListener('click', closeOv);
 }

@@ -8,6 +8,6 @@ const { chromium } = require('playwright');
  await pg.evaluate(() => vsOpen()); await pg.waitForTimeout(500); await pg.screenshot({ path:'/tmp/vs1_'+W+'.png' });
  await pg.click('[data-vc]'); await pg.waitForTimeout(500); await pg.screenshot({ path:'/tmp/vs2_'+W+'.png' });
  await pg.click('#vsgo'); await pg.waitForSelector('h2.res', { timeout:100000 }); await pg.screenshot({ path:'/tmp/vs3_'+W+'.png' });
- const t = await pg.evaluate(() => document.querySelector('h2.res').textContent); console.log('résultat', t);
- await pg.click('#vsn'); await pg.waitForTimeout(500); await pg.screenshot({ path:'/tmp/vs4_'+W+'.png' });
+ const t = await pg.evaluate(() => document.querySelector('h2.res').textContent); if (/Victoire/.test(t)) console.log('choix direct', await pg.evaluate(() => document.querySelectorAll('[data-vc]').length)); console.log('résultat', t);
+ await pg.waitForTimeout(500); await pg.screenshot({ path:'/tmp/vs4_'+W+'.png' });
  console.log('erreurs', errs); await br.close(); })();
