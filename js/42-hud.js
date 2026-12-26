@@ -348,7 +348,7 @@ function drawLock(s, now){ const g = ctx, k = s.k || 1, ic = s.frozen ? '❄️'
   g.save(); g.globalAlpha = 0.95*(s.alpha ?? 1); g.fillStyle = 'rgba(26,15,10,.96)'; g.strokeStyle = col; g.lineWidth = 3.5; g.shadowColor = col; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill(); g.stroke();
   g.font = '19px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ic, x, y + 1); g.restore(); }
 function drawThorns(s, now){ /* 23/12 : bouclier VERT d'épines, même design que le bouclier bleu (bulle translucide + double liseré), un peu plus grand pour se superposer à lui, avec des épines courbes réparties tout autour ; plus il y a d'épines cumulées, plus elles sont longues et nombreuses */
-  const g = ctx, k = s.k || 1, cx = s.x, cy = s.y - (s.jump || 0) - 84*k, rx = 62*k, ry = 106*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(14 + 10*lv), R = (typeof reduce !== 'undefined' && reduce), t = R ? 0 : now*0.001;
+  const g = ctx, k = s.k || 1, cx = s.x, cy = s.y - (s.jump || 0) - 80*k, rx = 46*k, ry = 82*k, lv = clamp(s.thp/120, 0.15, 1), n = Math.round(14 + 10*lv), R = (typeof reduce !== 'undefined' && reduce), t = R ? 0 : now*0.001;
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = (s.alpha ?? 1)*(0.85 + (R ? 0 : 0.1*Math.sin(now*0.006 + 1.3)));
   g.fillStyle = 'rgba(110,200,90,.26)'; g.strokeStyle = '#8ee06a'; g.lineWidth = 5.5*k; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); g.stroke();
   g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(cx, cy, rx - 7*k, ry - 8*k, 0, 0, 7); g.stroke();
