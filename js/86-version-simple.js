@@ -17,9 +17,8 @@ function vsMove(a){ // une action = une carte tirée au hasard (sort ou arme), s
 }
 const vsMix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function vsDraw(lvl, kind, own){ // une carte au hasard : la rareté suit la courbe du niveau (comme les récompenses du jeu), puis un poids par carte
-  const rl = RL; RL = lvl + 1; let t; try { t = wRoll(0, 4); } finally { RL = rl; }
   const P = (kind === 'w' ? vsWp() : kind === 's' ? vsSp() : kind === 'p' ? vsPa() : vsPool()).filter(k => !own.includes(k) && !own.some(o => (SK[o].n === SK[k].n && SK[o].k === SK[k].k) || (SK[k].alias && (SK[o].alias === SK[k].alias || o === SK[k].alias))));
-  if (!P.length) return null; let L = []; for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
+  if (!P.length) return null; /* 26/12 : pas de rareté : une seule version par carte (la plus commune) */ const mn = {}; for (const k of P) { const n = SK[k].n + '|' + SK[k].k; mn[n] = Math.min(mn[n] === undefined ? 9 : mn[n], rarOf(k)); } const L = P.filter(k => rarOf(k) === mn[SK[k].n + '|' + SK[k].k]);
   let q = Math.random()*L.reduce((x, k) => x + (SK[k].w || 1), 0); for (const k of L) { q -= SK[k].w || 1; if (q <= 0) return k; } return L[L.length - 1];
 }
 function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une arme et une carte libre
@@ -33,15 +32,15 @@ function vsRvSync(S, n){ // le rival fait ses choix niveau par niveau, avec les 
   while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); const pa = O.filter(k => !isWpn(k) && SK[k].k !== 'Sort'); /* le rival joue en joueur avisé : les passifs agissent à chaque combat sans prendre d'action (mesuré : un deck de passifs bat un rival aléatoire 59/60 au niv. 40) */ S.rv.push(pa.length && Math.random() < 0.5 ? pa[Math.floor(Math.random()*pa.length)] : O[Math.floor(Math.random()*O.length)]); }
   return S;
 }
-const vsRar = id => { const r = RAR[rarOf(id)] || RAR[0]; return `<span class="vsr" style="--rc:${r.c}">${r.n}</span>`; };
+const vsRar = id => '';
 const vsIco = id => (typeof ICO !== 'undefined' && ICO[id]) || (isWpn(id) ? '🗡️' : '✨');
 const vsTag = id => !isWpn(id) && SK[id].k !== 'Sort' ? '🛡️ Passif · agit tout seul' : isWpn(id) ? `🗡️ Arme · ${SK[id].two ? '2 mains' : '1 main'}` : '✨ Sort';
-function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${(RAR[rarOf(id)]||RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
+function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${'#8a93a6'}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
 function vsRvPick(S){ const i = S.rv.length - 1, O = S.rvo[i], k = S.rv[i]; if (!O || k == null) return '';
-  return `<div class="vsrv"><b>🤖 Le rival choisit</b><div class="vsrvo">${O.map(id => `<span class="vsch ${id === k ? 'pk' : 'no'}" style="--rc:${(RAR[rarOf(id)] || RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('')}</div></div>`; }
+  return `<div class="vsrv"><b>🤖 Le rival choisit</b><div class="vsrvo">${O.map(id => `<span class="vsch ${id === k ? 'pk' : 'no'}" style="--rc:${'#8a93a6'}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('')}</div></div>`; }
 function vsBar(b, foe){ // pendant le combat : les cartes des deux cogneurs sous l'arène (les rangées du haut ne montrent ni armes ni passifs)
   vsBarOff(); const el = document.createElement('div'); el.id = 'vsbar';
-  const row = (lab, f, cl) => `<div class="vsbr ${cl}"><b>${lab}</b>${f.sk.map(id => `<span class="vsbc" style="--rc:${(RAR[rarOf(id)] || RAR[0]).c}" title="${esc(SK[id].n)}"><i aria-hidden="true">${vsIco(id)}</i></span>`).join('')}</div>`;
+  const row = (lab, f, cl) => `<div class="vsbr ${cl}"><b>${lab}</b>${f.sk.map(id => `<span class="vsbc" style="--rc:${'#8a93a6'}" title="${esc(SK[id].n)}"><i aria-hidden="true">${vsIco(id)}</i></span>`).join('')}</div>`;
   el.innerHTML = row('Toi', b, 'me'); /* 26/12 : plus de cartes du rival en combat */ document.body.appendChild(el);
   const place = () => { const q = document.getElementById('vsbar'); if (!q) return; const par = spdBtn.parentElement, top = Math.round(Math.max(spdBtn.getBoundingClientRect().bottom, par ? par.getBoundingClientRect().bottom : 0) + 6); q.style.top = top + 'px'; q.style.maxHeight = Math.max(60, innerHeight - top - 104) + 'px'; };
   place(); vsBarT = setInterval(place, 400); // la mise en page de l'arène bouge au départ du combat : on recale la barre
@@ -59,7 +58,7 @@ function vsOpen(win){
   } else {
     openOv(`<h2 id="ovt">🧪 Version simplifiée</h2>
       <div class="vshd"><b>Niveau ${S.lvl}</b><span>🏆 Record : ${S.best || 0} combat${(S.best || 0) > 1 ? 's' : ''} gagné${(S.best || 0) > 1 ? 's' : ''} d’affilée</span></div>
-      <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, avec leur rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
+      <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, sans rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
       <div class="vsdeck">${vsChips(S)}</div>
       <div class="row" style="gap:8px"><button type="button" class="go" id="vsgo" data-autofocus>⚔️ Combattre</button><button type="button" id="vsrs">↺ Recommencer</button><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelector('#vsgo').addEventListener('click', vsFight);

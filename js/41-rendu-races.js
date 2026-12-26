@@ -1317,10 +1317,12 @@ function renderBadges(){
     });
     box.querySelectorAll('.badge:not(.more)').forEach(bindTip);
     { const pc = pcolBox[i]; pc.hidden = !colIds.length; if (colIds.length) {
-      const sz = Math.max(22, Math.round(bs*(DUELB ? 0.74 : 0.95))), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12)), cap = Math.max(2, Math.floor((cv.clientHeight*0.74 - topPx - 6)/(sz + 6)));
-      const cap2 = Math.min(5, cap)*2; /* 26/12 : 2 colonnes de 5 passifs */
+      const sz0 = Math.max(22, Math.round(bs*(DUELB ? 0.74 : 0.95))), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12));
+      /* 26/12 : 2 colonnes de 10 passifs : les icônes rétrécissent (min 15 px) pour que 10 rangées tiennent */
+      const avail = cv.clientHeight*0.74 - topPx - 6, rowsN = Math.min(10, Math.max(1, Math.ceil(colIds.length/2))), sz = Math.max(15, Math.min(sz0, Math.floor(avail/rowsN) - 4)), cap = Math.max(2, Math.min(10, Math.floor(avail/(sz + 4))));
+      const cap2 = cap*2;
       const shown = colIds.length > cap2 ? colIds.slice(0, cap2 - 1) : colIds, hid = colIds.slice(shown.length);
-      pc.style.setProperty('--bs', sz + 'px'); pc.style.gridTemplateRows = 'repeat(' + Math.min(5, cap) + ', auto)'; pc.style.direction = i ? 'rtl' : 'ltr'; pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '4px'; pc.style.right = i ? '4px' : 'auto';
+      pc.style.setProperty('--bs', sz + 'px'); pc.style.gridTemplateRows = 'repeat(' + Math.min(cap, Math.max(1, Math.ceil((shown.length + (hid.length ? 1 : 0))/2))) + ', auto)'; pc.style.direction = i ? 'rtl' : 'ltr'; pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '4px'; pc.style.right = i ? '4px' : 'auto';
       pc.innerHTML = shown.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge pcb" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}"><span class="bic">${ICO[k] || '•'}</span></button>`; }).join('') + (hid.length ? `<button type="button" class="badge more pcb" style="--rc:var(--line)" title="${hid.map(k => esc(SK[k].n)).join(', ')}" aria-label="${hid.length} autres passifs">+${hid.length}</button>` : '');
       pc.querySelectorAll('.badge:not(.more)').forEach(bindTip); const pm = pc.querySelector('.badge.more'); if (pm) pm.addEventListener('click', ev => { ev.stopPropagation(); }); } }
   });
