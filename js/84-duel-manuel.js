@@ -83,6 +83,7 @@ function duelsHtml(){ // encart « Duels » à part : bot (Boulon) et amis, sans
   return `<details class="box dunbox" data-dk="duels" style="--ac:#e0674f"${DUNOPEN.has('duels') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🥊</span><span class="dtx"><b>Duels</b><small>Boulon ou un ami · sans jeton ni XP</small></span><span class="chev" aria-hidden="true">›</span></summary>
     ${fh('duel', '🥊', '<b>Duel manuel</b> : à chaque tour, choisis ton action (arme, technique, sort, ultime). Les sorts ont une recharge. Sans jeton ni XP.')}<p class="small dim" style="margin:6px 0">🥊 <b>Duel manuel</b> (essai) : tu choisis chaque action, Boulon se défend (calibré sur toi).</p>
     <div class="row"><button type="button" class="xstm" id="xmdl">🥊 Duel manuel contre Boulon</button></div>
+    <div class="row"><button type="button" class="xstm" id="xvs">🧪 Version simplifiée (test)</button></div>
     <p class="small dim" style="margin:10px 0 6px">👥 <b>Amis</b> : défis amicaux et duels en direct depuis leur fiche.</p>
     <div class="row"><button type="button" class="xstm" id="xdfr">👥 Mes amis</button></div></details>`;
 }

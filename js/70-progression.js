@@ -340,6 +340,7 @@ function bindHome(){
   ovc.querySelectorAll('[data-wb]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; const x = st.roster[+bt.dataset.wb]; if (!x) return; askSure(bt, `Confirmer : ${x.name} affronte le boss, une seule tentative cette semaine`, () => { ovc.classList.remove('wide'); selectSlot(+bt.dataset.wb); playWorld(me()); }); }));
   { const xp = ovc.querySelector('#xmp'); if (xp) xp.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); mpSalon(); }); }
   { const xf = ovc.querySelector('#xdfr'); if (xf) xf.addEventListener('click', () => { if (typeof openFriends === 'function') openFriends(() => showHome('donjons')); }); }
+  { const xv = ovc.querySelector('#xvs'); if (xv) xv.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); vsOpen(); }); }
   { const xm = ovc.querySelector('#xmdl'); if (xm) xm.addEventListener('click', () => { if (busy) return; const b = me(); if (!b) return; ovc.classList.remove('wide'); manDuel(b); }); }
   if (typeof trvBind === 'function') trvBind(ovc);
   ovc.querySelectorAll('[data-ttm]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; ovc.classList.remove('wide'); ttStart(+bt.dataset.ttm); }));
