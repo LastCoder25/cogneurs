@@ -27,33 +27,41 @@ function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une
   if (!S.sk.length) { for (let i = 0; i < 3; i++) add('s'); return o; }
   add('s'); add('w'); add('p'); return vsMix(o); // un sort, une arme, un passif
 }
+function vsRvSync(S, n){ // le rival fait ses choix niveau par niveau, avec les mêmes offres que toi ; ses choix sont gardés (S.rv = cartes, S.rvo = offre de chaque niveau)
+  S.rv = Array.isArray(S.rv) ? S.rv : []; S.rvo = Array.isArray(S.rvo) ? S.rvo : [];
+  if (S.rvo.length !== S.rv.length) { S.rv = []; S.rvo = []; }
+  while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); S.rv.push(O[Math.floor(Math.random()*O.length)]); }
+  return S;
+}
 const vsRar = id => { const r = RAR[rarOf(id)] || RAR[0]; return `<span class="vsr" style="--rc:${r.c}">${r.n}</span>`; };
 const vsIco = id => (typeof ICO !== 'undefined' && ICO[id]) || (isWpn(id) ? '🗡️' : '✨');
 const vsTag = id => !isWpn(id) && SK[id].k !== 'Sort' ? '🛡️ Passif · agit tout seul' : isWpn(id) ? `🗡️ Arme · ${SK[id].two ? '2 mains' : '1 main'}` : '✨ Sort';
 function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${(RAR[rarOf(id)]||RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
+function vsRvPick(S){ const i = S.rv.length - 1, O = S.rvo[i], k = S.rv[i]; if (!O || k == null) return '';
+  return `<div class="vsrv"><b>🤖 Le rival choisit</b><div class="vsrvo">${O.map(id => `<span class="vsch ${id === k ? 'pk' : 'no'}" style="--rc:${(RAR[rarOf(id)] || RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('')}</div></div>`; }
 function vsOpen(win){
-  const S = vsLoad(), pick = S.sk.length < S.lvl + 1;
+  const S = vsLoad(), pick = S.sk.length < S.lvl + 1; vsRvSync(S, S.lvl + 1); vsSave(S);
   if (pick) {
     const O = vsOffer(S), first = !S.sk.length;
     openOv(`<h2 id="ovt"${win ? ' class="res win"' : ''}>${first ? '🧪 Choisis ton premier sort' : `${win ? 'Victoire ! ' : '🧪 '}Niveau ${S.lvl} : une nouvelle carte`}</h2>
       <div class="vsc3">${O.map(id => `<button type="button" class="vsc ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" data-vc="${id}"><span class="vsci" aria-hidden="true">${vsIco(id)}</span><span class="vsct"><b>${esc(SK[id].n)}</b><em>${vsTag(id)} ${vsRar(id)}</em><small>${esc(SK[id].d || '')}</small></span></button>`).join('')}</div>
-      <p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
+      ${vsRvPick(S)}<p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
       <div class="row"><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelectorAll('[data-vc]').forEach(bt => bt.addEventListener('click', () => { const S2 = vsLoad(); S2.sk.push(bt.dataset.vc); vsSave(S2); closeOv(); vsOpen(); }));
   } else {
     openOv(`<h2 id="ovt">🧪 Version simplifiée</h2>
       <div class="vshd"><b>Niveau ${S.lvl}</b><span>🏆 Record : ${S.best || 0} combat${(S.best || 0) > 1 ? 's' : ''} gagné${(S.best || 0) > 1 ? 's' : ''} d’affilée</span></div>
       <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, avec leur rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
-      <div class="vsdeck">${vsChips(S)}</div>
+      <div class="vsdeck">${vsChips(S)}</div><p class="small dim" style="margin:0 0 4px">🤖 Cartes du rival</p><div class="vsdeck">${vsChips({ sk:S.rv })}</div>
       <div class="row" style="gap:8px"><button type="button" class="go" id="vsgo" data-autofocus>⚔️ Combattre</button><button type="button" id="vsrs">↺ Recommencer</button><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelector('#vsgo').addEventListener('click', vsFight);
-    ovc.querySelector('#vsrs').addEventListener('click', e => askSure(e.currentTarget, 'Confirmer : tout effacer, record compris', () => { vsSave({ lvl:0, sk:[], w:0, l:0, best:0 }); closeOv(); vsOpen(); }));
+    ovc.querySelector('#vsrs').addEventListener('click', e => askSure(e.currentTarget, 'Confirmer : tout effacer, record compris', () => { vsSave({ lvl:0, sk:[], w:0, l:0, best:0, rv:[], rvo:[] }); closeOv(); vsOpen(); }));
   }
   const x = ovc.querySelector('#vsx'); if (x) x.addEventListener('click', closeOv);
 }
 async function vsFight(){
   if (busy) return; const S = vsLoad(); closeOv();
-  const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = []; for (let i = 0; i < S.sk.length; i++) { const O = vsOffer({ lvl:i, sk:rc }); if (O.length) rc.push(O[Math.floor(Math.random()*O.length)]); } // l'adversaire passe par les mêmes choix que toi : à chaque niveau, 3 cartes proposées (même courbe de rareté), il en prend une au hasard
+  vsRvSync(S, S.sk.length); vsSave(S); const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = S.rv.slice(0, S.sk.length);
   const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, rc); // même niveau, autant de cartes, choisies parmi les mêmes offres que toi
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
   hint.textContent = `Version simplifiée : niveau ${S.lvl}`; skipBtn.disabled = false; speed = baseSpeed; // vitesse choisie par le joueur (bouton ×1/×2/×3), comme les autres combats
@@ -64,7 +72,7 @@ async function vsFight(){
   finally { ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
   idle(); refresh();
   if (result == null) return;
-  const S2 = vsLoad(); const reached = S2.lvl; S2.best = Math.max(S2.best || 0, reached); if (result) { S2.w++; S2.lvl++; S2.best = Math.max(S2.best, S2.lvl); } else { S2.l++; S2.lvl = 0; S2.sk = []; } vsSave(S2); // défaite = on repart de zéro (comme la Traversée)
+  const S2 = vsLoad(); const reached = S2.lvl; S2.best = Math.max(S2.best || 0, reached); if (result) { S2.w++; S2.lvl++; S2.best = Math.max(S2.best, S2.lvl); } else { S2.l++; S2.lvl = 0; S2.sk = []; S2.rv = []; S2.rvo = []; } vsSave(S2); // défaite = on repart de zéro (comme la Traversée)
   if (result) { vsOpen(true); return; } // victoire : on enchaîne directement sur le choix de la carte
   openOv(`<h2 id="ovt" class="res loss">Défaite…</h2><p class="small dim">Série de ${reached} victoire${reached > 1 ? 's' : ''}. 🏆 Record : ${S2.best}${reached >= S2.best && reached > 0 ? ' (nouveau !)' : ''}. Tu repars de zéro.</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>🔁 Repartir de zéro</button><button type="button" id="vsx">Fermer</button></div>`);
   ovc.querySelector('#vsn').addEventListener('click', () => { closeOv(); vsOpen(); }); ovc.querySelector('#vsx').addEventListener('click', closeOv);
