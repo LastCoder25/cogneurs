@@ -53,14 +53,14 @@ function vsOpen(win){
     const O = vsOffer(S), first = !S.sk.length;
     openOv(`<h2 id="ovt"${win ? ' class="res win"' : ''}>${first ? '🧪 Choisis ton premier sort' : `${win ? 'Victoire ! ' : '🧪 '}Niveau ${S.lvl} : une nouvelle carte`}</h2>
       <div class="vsc3">${O.map(id => `<button type="button" class="vsc ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" data-vc="${id}"><span class="vsci" aria-hidden="true">${vsIco(id)}</span><span class="vsct"><b>${esc(SK[id].n)}</b><em>${vsTag(id)} ${vsRar(id)}</em><small>${esc(SK[id].d || '')}</small></span></button>`).join('')}</div>
-      ${vsRvPick(S)}<p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
+      <p class="small dim vsnote">À chaque action, le cogneur tire une de ses cartes au hasard.</p>
       <div class="row"><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelectorAll('[data-vc]').forEach(bt => bt.addEventListener('click', () => { const S2 = vsLoad(); S2.sk.push(bt.dataset.vc); vsSave(S2); closeOv(); vsOpen(); }));
   } else {
     openOv(`<h2 id="ovt">🧪 Version simplifiée</h2>
       <div class="vshd"><b>Niveau ${S.lvl}</b><span>🏆 Record : ${S.best || 0} combat${(S.best || 0) > 1 ? 's' : ''} gagné${(S.best || 0) > 1 ? 's' : ''} d’affilée</span></div>
       <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, avec leur rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
-      <div class="vsdeck">${vsChips(S)}</div><p class="small dim" style="margin:0 0 4px">🤖 Cartes du rival</p><div class="vsdeck">${vsChips({ sk:S.rv })}</div>
+      <div class="vsdeck">${vsChips(S)}</div>
       <div class="row" style="gap:8px"><button type="button" class="go" id="vsgo" data-autofocus>⚔️ Combattre</button><button type="button" id="vsrs">↺ Recommencer</button><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelector('#vsgo').addEventListener('click', vsFight);
     ovc.querySelector('#vsrs').addEventListener('click', e => askSure(e.currentTarget, 'Confirmer : tout effacer, record compris', () => { vsSave({ lvl:0, sk:[], w:0, l:0, best:0, rv:[], rvo:[] }); closeOv(); vsOpen(); }));
