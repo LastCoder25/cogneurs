@@ -74,7 +74,7 @@ async function vsFight(){
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
   hint.textContent = `Version simplifiée : niveau ${S.lvl}`; skipBtn.disabled = false; speed = baseSpeed; // vitesse choisie par le joueur (bouton ×1/×2/×3), comme les autres combats
   try {
-    VSIMP = true; const pr = fight(b, foe); VSIMP = false; vsBar(b, foe); /* même mise en scène et même vitesse que les autres combats (fight) : la simulation part en tête de fight, VSIMP n'a besoin d'être levé que là */
+    VSIMP = true; const pr = fight(b, foe); VSIMP = false; /* même mise en scène et même vitesse que les autres combats (fight) : la simulation part en tête de fight, VSIMP n'a besoin d'être levé que là */
     const evs = await pr, last = evs && evs[evs.length - 1]; if (last && last.k === 'end') result = last.win === 0;
   } catch (err) { console.warn('version simple', err && err.stack); }
   finally { vsBarOff(); ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
