@@ -39,6 +39,14 @@ const vsTag = id => !isWpn(id) && SK[id].k !== 'Sort' ? '🛡️ Passif · agit 
 function vsChips(S){ return S.sk.length ? S.sk.map(id => `<span class="vsch ${isWpn(id) ? 'w' : SK[id].k === 'Sort' ? 's' : 'p'}" title="${esc(SK[id].n)}" style="--rc:${(RAR[rarOf(id)]||RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('') : '<span class="small dim">Aucune carte</span>'; }
 function vsRvPick(S){ const i = S.rv.length - 1, O = S.rvo[i], k = S.rv[i]; if (!O || k == null) return '';
   return `<div class="vsrv"><b>🤖 Le rival choisit</b><div class="vsrvo">${O.map(id => `<span class="vsch ${id === k ? 'pk' : 'no'}" style="--rc:${(RAR[rarOf(id)] || RAR[0]).c}"><i aria-hidden="true">${vsIco(id)}</i>${esc(SK[id].n)}</span>`).join('')}</div></div>`; }
+function vsBar(b, foe){ // pendant le combat : les cartes des deux cogneurs sous l'arène (les rangées du haut ne montrent ni armes ni passifs)
+  vsBarOff(); const el = document.createElement('div'); el.id = 'vsbar';
+  const row = (lab, f, cl) => `<div class="vsbr ${cl}"><b>${lab}</b>${f.sk.map(id => `<span class="vsbc" style="--rc:${(RAR[rarOf(id)] || RAR[0]).c}" title="${esc(SK[id].n)}"><i aria-hidden="true">${vsIco(id)}</i></span>`).join('')}</div>`;
+  el.innerHTML = row('Toi', b, 'me') + row('🤖 Rival', foe, 'foe'); document.body.appendChild(el);
+  const place = () => { const q = document.getElementById('vsbar'); if (!q) return; const par = spdBtn.parentElement, top = Math.round(Math.max(spdBtn.getBoundingClientRect().bottom, par ? par.getBoundingClientRect().bottom : 0) + 6); q.style.top = top + 'px'; q.style.maxHeight = Math.max(60, innerHeight - top - 104) + 'px'; };
+  place(); vsBarT = setInterval(place, 400); // la mise en page de l'arène bouge au départ du combat : on recale la barre
+}
+let vsBarT = 0; const vsBarOff = () => { clearInterval(vsBarT); const e = document.getElementById('vsbar'); if (e) e.remove(); };
 function vsOpen(win){
   const S = vsLoad(), pick = S.sk.length < S.lvl + 1; vsRvSync(S, S.lvl + 1); vsSave(S);
   if (pick) {
@@ -66,10 +74,10 @@ async function vsFight(){
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
   hint.textContent = `Version simplifiée : niveau ${S.lvl}`; skipBtn.disabled = false; speed = baseSpeed; // vitesse choisie par le joueur (bouton ×1/×2/×3), comme les autres combats
   try {
-    VSIMP = true; const pr = fight(b, foe); VSIMP = false; /* même mise en scène et même vitesse que les autres combats (fight) : la simulation part en tête de fight, VSIMP n'a besoin d'être levé que là */
+    VSIMP = true; const pr = fight(b, foe); VSIMP = false; vsBar(b, foe); /* même mise en scène et même vitesse que les autres combats (fight) : la simulation part en tête de fight, VSIMP n'a besoin d'être levé que là */
     const evs = await pr, last = evs && evs[evs.length - 1]; if (last && last.k === 'end') result = last.win === 0;
   } catch (err) { console.warn('version simple', err && err.stack); }
-  finally { ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
+  finally { vsBarOff(); ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
   idle(); refresh();
   if (result == null) return;
   const S2 = vsLoad(); const reached = S2.lvl; S2.best = Math.max(S2.best || 0, reached); if (result) { S2.w++; S2.lvl++; S2.best = Math.max(S2.best, S2.lvl); } else { S2.l++; S2.lvl = 0; S2.sk = []; S2.rv = []; S2.rvo = []; } vsSave(S2); // défaite = on repart de zéro (comme la Traversée)
