@@ -1281,9 +1281,15 @@ const pcolBox = [0, 1].map(() => { const d = document.createElement('div'); d.cl
 const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'badges'; cv.parentElement.appendChild(d); return d; });
 /* 26/12 : en duel, les passifs sortent de l'arène : bandeau sous l'arène (un encadré par camp), pour ne plus couvrir les familiers au sol ni en l'air */
 const pStrip = document.createElement('div'); pStrip.className = 'pstrip'; pStrip.hidden = true;
-function pDockPlace(){ const v = document.querySelector('.view'); if (!v) return false; const an = document.querySelector('.ordb.duel') || v; if (pStrip.previousElementSibling !== an) an.after(pStrip); return true; }
+/* 26/12 : panneaux de cartes actives / passifs repliés par défaut en duel ; deux boutons sous l'arène les ouvrent */
+const PTOG = { a: false, p: false };
+const ptog = document.createElement('div'); ptog.className = 'ptog'; ptog.hidden = true;
+ptog.innerHTML = '<button type="button" class="ptb" data-pt="a" aria-expanded="false">🃏 Actives <i>▾</i></button><button type="button" class="ptb" data-pt="p" aria-expanded="false">🛡️ Passifs <i>▾</i></button>';
+ptog.addEventListener('click', ev => { const b = ev.target.closest('.ptb'); if (!b) return; PTOG[b.dataset.pt] = !PTOG[b.dataset.pt]; renderBadges(); if (typeof cdBadges === 'function') cdBadges(); });
+function ptogSync(on){ ptog.hidden = !on; if (!on) return; ptog.querySelectorAll('.ptb').forEach(b => { const o = PTOG[b.dataset.pt]; b.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('i').textContent = o ? '▴' : '▾'; }); }
+function pDockPlace(){ const v = document.querySelector('.view'); if (!v) return false; const an = document.querySelector('.ordb.duel') || v; if (ptog.previousElementSibling !== an) an.after(ptog); if (pStrip.previousElementSibling !== ptog) ptog.after(pStrip); return true; }
 function pDockSet(pc, i, n){ if (!pDockPlace()) return; if (pc.parentElement !== pStrip) pStrip.insertBefore(pc, i ? null : pStrip.firstChild); pc.classList.add('dock'); pc.style.top = pc.style.left = pc.style.right = ''; pc.style.gridTemplateRows = ''; pc.style.direction = 'ltr'; const halfW = Math.max(120, (pStrip.clientWidth || 360)/2 - 18); const sz = halfW >= 150 ? 26 : 22; pc.style.setProperty('--bs', sz + 'px'); pc.style.justifyContent = i ? 'flex-end' : 'flex-start'; pc.dataset.top = 0; }
-function pDockEnd(on){ if (!on) { pcolBox.forEach((pc, i) => { if (pc.parentElement === pStrip) { cv.parentElement.appendChild(pc); } pc.classList.remove('dock'); }); pStrip.hidden = true; return; } pStrip.hidden = pcolBox.every(x => x.hidden); }
+function pDockEnd(on){ if (!on) { pcolBox.forEach((pc, i) => { if (pc.parentElement === pStrip) { cv.parentElement.appendChild(pc); } pc.classList.remove('dock'); }); pStrip.hidden = true; ptogSync(false); return; } pDockPlace(); ptogSync(true); pStrip.hidden = pcolBox.every(x => x.hidden); }
 function renderBadges(){
   if (typeof renderHeroPills === 'function') renderHeroPills();
   if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); pcolBox.forEach(x => { x.hidden = true; }); pDockEnd(false); return; }
@@ -1295,6 +1301,7 @@ function renderBadges(){
     const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
     const colIds = busy ? rest0.filter(k => !isPet(k) && kindShown(k) !== 'Ultime') : []; if (busy) rest0.length = 0; /* passifs → colonne ; familiers/ultime se voient déjà */
     box.hidden = !ids.length && !colIds.length;
+    if (busy && fs.length > 1 && !PTOG.a) box.hidden = true; /* duel : cartes actives repliées par défaut */
     let w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = fs.length > 1 ? (i ? LW/2 + 5 : LW/2 - w - 5) : (i ? LW - w - 14 : 14); /* 26/12 : en duel, les cartes des deux camps se rejoignent au centre */
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
@@ -1321,7 +1328,7 @@ function renderBadges(){
       btip.hidden = false; clearTimeout(btipT); btipT = setTimeout(() => { btip.hidden = true; }, 6000);
     });
     box.querySelectorAll('.badge:not(.more)').forEach(bindTip);
-    { const pc = pcolBox[i]; pc.hidden = !colIds.length; if (colIds.length) {
+    { const pc = pcolBox[i]; pc.hidden = !colIds.length || (DUELB && !PTOG.p); if (colIds.length) {
       const sz0 = Math.max(22, Math.round(bs*(DUELB ? 0.74 : 0.95))), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12));
       /* 26/12 : 2 colonnes de 10 passifs : les icônes rétrécissent (min 15 px) pour que 10 rangées tiennent */
       const avail = cv.clientHeight*0.74 - topPx - 6, rowsN = Math.min(10, Math.max(1, Math.ceil(colIds.length/2))), sz = Math.max(15, Math.min(sz0, Math.floor(avail/rowsN) - 4)), cap = Math.max(2, Math.min(10, Math.floor(avail/(sz + 4))));

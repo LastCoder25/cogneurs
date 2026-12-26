@@ -2819,3 +2819,12 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .slt.free{border-style:dashed;border-color:#8a93a6;opacity:.8}.slt.free i{font-size:22px;color:#8a93a6}
 .slt.lock{border-style:dashed;border-color:#6b5230;opacity:.75}.slt.lock i{font-size:18px}
 .sln{margin:6px 0 0}
+
+/* 26/12 : boutons d'ouverture des cartes actives / passifs en duel */
+.ptog{display:flex;gap:8px;padding:6px 8px 0}.ptog[hidden]{display:none}
+.ptb{flex:1;min-height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(20,12,28,.6);color:var(--tx,#fff);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ptb i{font-style:normal;opacity:.8;margin-left:4px}.ptb.open{border-color:#ffd24a;background:rgba(60,44,14,.7)}
+
+.sli{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.22)}.sli b{font-size:13px}.sli b span{opacity:.7;margin-left:3px}
+.slg5.inv .slt{opacity:.82;border-style:dashed}
+.sli b{white-space:nowrap}.sli .dim{margin-left:auto;text-align:right}

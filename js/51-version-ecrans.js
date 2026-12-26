@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1024', b:'26/12 21:47' };
+const APP_VER = { v:'v1.1025', b:'26/12 22:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -953,19 +953,20 @@ function actPanelBind(b, again){ ovc.querySelectorAll('[data-rm]').forEach(bt =>
     if (eq.length < N) { b.sa = eq.concat([id]); ACTSEL = null; save(); sfx('pick'); again(); return; }
     ACTSEL = ACTSEL === id ? null : id; again(); })); }
 /* 26/12 : emplacements de cartes actives visibles sur la fiche (équipées, libres, à débloquer avec la Bibliothèque du Domaine) */
-function slotsHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; const N = actCap(b), eq = actEquipped(b), all = actOwned(b), inv = all.length - eq.length, dl = typeof domLv === 'function' ? domLv('arc') : 0, mx = 5, lock = Math.max(0, mx - dl), free = Math.max(0, N - eq.length);
+function slotsHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; const N = actCap(b), eq = actEquipped(b), all = actOwned(b), invIds = all.filter(x => !eq.includes(x)), inv = invIds.length, dl = typeof domLv === 'function' ? domLv('arc') : 0, mx = 5, lock = Math.max(0, mx - dl), free = Math.max(0, N - eq.length);
   const cell = id => { const v = SK[id], c = spCd(id); return `<button type="button" class="slt on" data-slots style="--rc:${RAR[rdOf(b, id)].c}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><i aria-hidden="true">${ICO[id] || ICO[v.dup] || '•'}</i>${c ? `<small>⏳${c}</small>` : ''}</button>`; };
   const cells = eq.map(cell).join('') + Array.from({ length: free }, () => `<button type="button" class="slt free" data-slots aria-label="Emplacement libre"><i aria-hidden="true">＋</i></button>`).join('') + Array.from({ length: lock }, (_, i) => `<button type="button" class="slt lock" data-gotodom aria-label="Emplacement à débloquer : Bibliothèque du Domaine niveau ${dl + i + 1}"><i aria-hidden="true">🔒</i><small>Bibli. ${dl + i + 1}</small></button>`).join('');
-  return `<div class="slots"><div class="slh"><b>🃏 Cartes actives</b><span class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</span>${inv > 0 ? `<em>🎒 ${inv}</em>` : ''}<button type="button" class="slg" data-slots>Gérer ›</button></div><div class="slg5">${cells}</div>${lock ? `<p class="small dim sln">🔒 ${lock} emplacement${lock > 1 ? 's' : ''} de plus avec la 🃏 Bibliothèque du Domaine (niv. ${dl}/${mx})</p>` : ''}</div>`; }
+  return `<div class="slots"><div class="slh"><b>🃏 Cartes actives</b><span class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</span>${inv > 0 ? `<em>🎒 ${inv}</em>` : ''}<button type="button" class="slg" data-slots>Gérer ›</button></div><div class="slg5">${cells}</div>${invIds.length ? `<div class="sli"><b>🎒 Inventaire <span>${invIds.length}</span></b><span class="dim small">touche pour équiper</span></div><div class="slg5 inv">${invIds.map(cell).join('')}</div>` : ''}${lock ? `<p class="small dim sln">🔒 ${lock} emplacement${lock > 1 ? 's' : ''} de plus avec la 🃏 Bibliothèque du Domaine (niv. ${dl}/${mx})</p>` : ''}</div>`; }
 document.addEventListener('click', e => { const t = e.target.closest('[data-slots]'); if (!t || busy) return; const b = me(); if (b) skillsAll(b); });
 function skillsAll(b){
   if (!b) return; const ORD = [...KORD, 'Ultime'], cb = comboIds(b);
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => ORD.indexOf(kindShown(x)) - ORD.indexOf(kindShown(y)) || rarOf(y) - rarOf(x));
+  const actEq = new Set(ACTCAP.on && st.roster.includes(b) ? actEquipped(b) : []), actInv = new Set(ACTCAP.on && st.roster.includes(b) ? actOwned(b).filter(x => !actEq.has(x)) : []);
   let last = '', out = '';
   for (const id of L) { const v = SK[id], R = RAR[wDyn(id) && b ? wq(b, id) : rdOf(b, id)];
     if (kindShown(id) !== last) { last = kindShown(id); out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => kindShown(x) === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
-    out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${rmOk(b, id) ? `<button type="button" class="rmb" data-rm="${id}">🗑️ Retirer · ${rmCost(b, id)} ✨ <small>(tu as ${b.sh || 0})</small></button>` : ''}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
+    out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}${actInv.has(id) ? ' · 🎒 inventaire' : actEq.has(id) ? ' · 🃏 équipée' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${rmOk(b, id) ? `<button type="button" class="rmb" data-rm="${id}">🗑️ Retirer · ${rmCost(b, id)} ✨ <small>(tu as ${b.sh || 0})</small></button>` : ''}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
   openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences ${de(b.name)}${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${actPanelHtml(b)}${out}</div>`, { esc:() => closeOv() });
   ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
   petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b)); actPanelBind(b, () => skillsAll(b));
