@@ -1279,9 +1279,14 @@ function cdBadges(){ badgeBox.forEach((box, i) => { const s = fs[i], m = new Map
   bt.classList.toggle('usd', !!(s && s.us && (s.us.includes(k) || (a && s.us.includes(a))))); bt.classList.toggle('cdw', n > 0); if (n > 0) { if (!c) { c = document.createElement('i'); c.className = 'bcd'; c.setAttribute('aria-hidden', 'true'); bt.appendChild(c); } c.textContent = n; bt.dataset.cdn = n; } else { if (c) c.remove(); delete bt.dataset.cdn; } }); }); }
 const pcolBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'pcol'; d.hidden = true; cv.parentElement.appendChild(d); return d; }); /* 22/12 : colonne des passifs de combat, au bord de l'arène derrière chaque cogneur */
 const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.className = 'badges'; cv.parentElement.appendChild(d); return d; });
+/* 26/12 : en duel, les passifs sortent de l'arène : bandeau sous l'arène (un encadré par camp), pour ne plus couvrir les familiers au sol ni en l'air */
+const pStrip = document.createElement('div'); pStrip.className = 'pstrip'; pStrip.hidden = true;
+function pDockPlace(){ const v = document.querySelector('.view'); if (!v) return false; const an = document.querySelector('.ordb.duel') || v; if (pStrip.previousElementSibling !== an) an.after(pStrip); return true; }
+function pDockSet(pc, i, n){ if (!pDockPlace()) return; if (pc.parentElement !== pStrip) pStrip.insertBefore(pc, i ? null : pStrip.firstChild); pc.classList.add('dock'); pc.style.top = pc.style.left = pc.style.right = ''; pc.style.gridTemplateRows = ''; pc.style.direction = 'ltr'; const halfW = Math.max(120, (pStrip.clientWidth || 360)/2 - 18); const sz = halfW >= 150 ? 26 : 22; pc.style.setProperty('--bs', sz + 'px'); pc.style.justifyContent = i ? 'flex-end' : 'flex-start'; pc.dataset.top = 0; }
+function pDockEnd(on){ if (!on) { pcolBox.forEach((pc, i) => { if (pc.parentElement === pStrip) { cv.parentElement.appendChild(pc); } pc.classList.remove('dock'); }); pStrip.hidden = true; return; } pStrip.hidden = pcolBox.every(x => x.hidden); }
 function renderBadges(){
   if (typeof renderHeroPills === 'function') renderHeroPills();
-  if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); pcolBox.forEach(x => { x.hidden = true; }); return; }
+  if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); pcolBox.forEach(x => { x.hidden = true; }); pDockEnd(false); return; }
   const bw = Math.min(230, LW*0.38);
   badgeBox.forEach((box, i) => {
     const s = fs[i];
@@ -1320,13 +1325,15 @@ function renderBadges(){
       const sz0 = Math.max(22, Math.round(bs*(DUELB ? 0.74 : 0.95))), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12));
       /* 26/12 : 2 colonnes de 10 passifs : les icônes rétrécissent (min 15 px) pour que 10 rangées tiennent */
       const avail = cv.clientHeight*0.74 - topPx - 6, rowsN = Math.min(10, Math.max(1, Math.ceil(colIds.length/2))), sz = Math.max(15, Math.min(sz0, Math.floor(avail/rowsN) - 4)), cap = Math.max(2, Math.min(10, Math.floor(avail/(sz + 4))));
-      const cap2 = cap*2;
+      const cap2 = DUELB ? 20 : cap*2;
       const shown = colIds.length > cap2 ? colIds.slice(0, cap2 - 1) : colIds, hid = colIds.slice(shown.length);
       pc.style.setProperty('--bs', sz + 'px'); pc.style.gridTemplateRows = 'repeat(' + Math.min(cap, Math.max(1, Math.ceil((shown.length + (hid.length ? 1 : 0))/2))) + ', auto)'; pc.style.direction = i ? 'rtl' : 'ltr'; pc.classList.toggle('pnl', DUELB); pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '10px'; pc.style.right = i ? '10px' : 'auto';
       pc.innerHTML = shown.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge pcb" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}"><span class="bic">${ICO[k] || '•'}</span></button>`; }).join('') + (hid.length ? `<button type="button" class="badge more pcb" style="--rc:var(--line)" title="${hid.map(k => esc(SK[k].n)).join(', ')}" aria-label="${hid.length} autres passifs">+${hid.length}</button>` : '');
+      if (DUELB) pDockSet(pc, i, shown.length); else { if (pc.parentElement === pStrip) cv.parentElement.appendChild(pc); pc.classList.remove('dock'); }
       pc.querySelectorAll('.badge:not(.more)').forEach(bindTip); const pm = pc.querySelector('.badge.more'); if (pm) pm.addEventListener('click', ev => { ev.stopPropagation(); }); } }
   });
-  { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
+  const dockOn = fs.length > 1 && busy; pDockEnd(dockOn);
+  if (!dockOn) { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
 }
 // pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi de la semaine
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);
