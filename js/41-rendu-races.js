@@ -1290,17 +1290,19 @@ function renderBadges(){
     const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
     const colIds = busy ? rest0.filter(k => !isPet(k) && kindShown(k) !== 'Ultime') : []; if (busy) rest0.length = 0; /* passifs → colonne ; familiers/ultime se voient déjà */
     box.hidden = !ids.length && !colIds.length;
-    const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = fs.length > 1 ? (i ? LW/2 + 5 : LW/2 - w - 5) : (i ? LW - w - 14 : 14); /* 26/12 : en duel, les cartes des deux camps se rejoignent au centre */
+    let w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = fs.length > 1 ? (i ? LW/2 + 5 : LW/2 - w - 5) : (i ? LW - w - 14 : 14); /* 26/12 : en duel, les cartes des deux camps se rejoignent au centre */
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
     const minB = LW*K > 700 ? 30 : 26;
     let rows = 1; if (ids.length > fit) { bs = Math.max(minB, Math.floor((W + gap)/ids.length - gap)); fit = Math.floor((W + gap)/(bs + gap)); if (busy && ids.length > fit) { rows = 2; const per = Math.ceil((ids.length + (rest0.length ? 1 : 0))/2), b0 = Math.round(clamp(34*K, 24, 40)); bs = Math.min(b0, Math.max(22, Math.floor((W + gap)/per - gap))); fit = 2*Math.floor((W + gap)/(bs + gap)); } } /* 22/12 : jusqu'à 2 rangées en combat : toutes les cartes actives (≤ 10) et leur recharge restent visibles */
+    const DUELB = fs.length > 1 && busy; /* 26/12 : duel, les deux camps identiques : 2 rangées de 5, même taille, collées au bord (joueur à gauche, adversaire à droite) */
+    if (DUELB) { const g5 = 5, bsC = Math.round(clamp(Math.floor(((LW/2 - 14)*K + g5)/5 - g5), 22, 40)); bs = bsC; rows = ids.length > 5 ? 2 : 1; fit = rows*5; w = (5*bsC + 4*g5)/K; left = i ? LW - w - 14 : 14; }
     const extra = (ids.length > fit - (rest0.length ? 1 : 0) ? ids.splice(fit - 1) : []).concat(rest0);
     const spK = k => /^(Sort|Technique)$/.test(kindShown(k)); box.innerHTML = ids.map((k, j) => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge${j && spK(ids[j - 1]) && !spK(k) ? ' bgap' : ''}" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}${hasLv(k) ? (lvFull(s.f, k) ? ', niveau maximum' : ', niveau ' + lvOf(s.f, k)) : ''}"><span class="bic">${ICO[k] || '•'}</span>${hasLv(k) ? (lvFull(s.f, k) ? `<i class="blv mx" aria-hidden="true">${bs >= 30 ? 'MAX' : (rows > 1 ? '' : '★') + lvOf(s.f, k)}</i>` : `<i class="blv" aria-hidden="true">${lvOf(s.f, k)}</i>`) : ''}</button>`; }).join('');
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px'); box.style.flexWrap = rows > 1 ? 'wrap' : 'nowrap'; box.style.rowGap = rows > 1 ? '9px' : ''; box.classList.toggle('rows2', rows > 1);
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K + (rows - 1)*(bs + 11)/K); }
-    box.style.justifyContent = fs.length > 1 ? (i ? 'flex-start' : 'flex-end') : (i ? 'flex-end' : 'flex-start');
+    box.style.justifyContent = DUELB ? 'flex-start' : fs.length > 1 ? (i ? 'flex-start' : 'flex-end') : (i ? 'flex-end' : 'flex-start');
     const mb = box.querySelector('.badge.more');
     if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); if (!busy) skillsAll(s.f); });
     const bindTip = bt => bt.addEventListener('click', () => {
@@ -1315,9 +1317,10 @@ function renderBadges(){
     });
     box.querySelectorAll('.badge:not(.more)').forEach(bindTip);
     { const pc = pcolBox[i]; pc.hidden = !colIds.length; if (colIds.length) {
-      const sz = Math.max(22, Math.round(bs*0.95)), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12)), cap = Math.max(2, Math.floor((cv.clientHeight*0.74 - topPx - 6)/(sz + 6)));
-      const shown = colIds.length > cap ? colIds.slice(0, cap - 1) : colIds, hid = colIds.slice(shown.length);
-      pc.style.setProperty('--bs', sz + 'px'); pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '4px'; pc.style.right = i ? '4px' : 'auto';
+      const sz = Math.max(22, Math.round(bs*(DUELB ? 0.74 : 0.95))), topPx = (box.hidden ? 0 : Math.max(parseFloat(box.style.top) + rows*bs + (rows - 1)*9 + 10, box.offsetTop + box.offsetHeight + 12)), cap = Math.max(2, Math.floor((cv.clientHeight*0.74 - topPx - 6)/(sz + 6)));
+      const cap2 = Math.min(5, cap)*2; /* 26/12 : 2 colonnes de 5 passifs */
+      const shown = colIds.length > cap2 ? colIds.slice(0, cap2 - 1) : colIds, hid = colIds.slice(shown.length);
+      pc.style.setProperty('--bs', sz + 'px'); pc.style.gridTemplateRows = 'repeat(' + Math.min(5, cap) + ', auto)'; pc.style.direction = i ? 'rtl' : 'ltr'; pc.style.top = topPx + 'px'; pc.dataset.top = topPx; pc.style.left = i ? 'auto' : '4px'; pc.style.right = i ? '4px' : 'auto';
       pc.innerHTML = shown.map(k => { const R = RAR[rarOf(k)]; return `<button type="button" class="badge pcb" data-k="${k}" style="--rc:${R.c}" title="${esc(SK[k].n)} (${kindShown(k)}, ${R.n}) : ${esc(SK[k].d)}" aria-label="${esc(SK[k].n)}"><span class="bic">${ICO[k] || '•'}</span></button>`; }).join('') + (hid.length ? `<button type="button" class="badge more pcb" style="--rc:var(--line)" title="${hid.map(k => esc(SK[k].n)).join(', ')}" aria-label="${hid.length} autres passifs">+${hid.length}</button>` : '');
       pc.querySelectorAll('.badge:not(.more)').forEach(bindTip); const pm = pc.querySelector('.badge.more'); if (pm) pm.addEventListener('click', ev => { ev.stopPropagation(); }); } }
   });
