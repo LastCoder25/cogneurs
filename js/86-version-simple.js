@@ -56,12 +56,11 @@ async function vsFight(){
   const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = []; for (let i = 0; i < S.sk.length; i++) { const k = vsDraw(S.lvl, ['s', 'w', 'p'][Math.floor(Math.random()*3)], rc); if (k) rc.push(k); }
   const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, rc); // même niveau, autant de cartes tirées au hasard (même courbe de rareté)
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
-  busy = true; skipNow = false; quiet = false; document.body.classList.add('fighting'); if (!arenaFresh) rollArena(); arenaFresh = false; setFighters(b, foe); hint.textContent = `Version simplifiée : niveau ${S.lvl}`; speed = baseSpeed;
+  hint.textContent = `Version simplifiée : niveau ${S.lvl}`;
   try {
-    let evs; try { evs = simulate(b, foe); } finally { VSIMP = false; }
-    for (const e of evs) { await play(e); if (!e.more) await wait(170); }
-    const last = evs[evs.length - 1]; if (last && last.k === 'end') result = last.win === 0;
-  } catch (err) { console.warn('version simple', err && err.stack); VSIMP = false; }
+    VSIMP = true; const pr = fight(b, foe); VSIMP = false; /* même mise en scène et même vitesse que les autres combats (fight) : la simulation part en tête de fight, VSIMP n'a besoin d'être levé que là */
+    const evs = await pr, last = evs && evs[evs.length - 1]; if (last && last.k === 'end') result = last.win === 0;
+  } catch (err) { console.warn('version simple', err && err.stack); }
   finally { ACTCAP.on = cap; VSIMP = false; busy = false; document.body.classList.remove('fighting'); }
   idle(); refresh();
   if (result == null) return;
