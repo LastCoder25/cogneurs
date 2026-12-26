@@ -1290,7 +1290,7 @@ function renderBadges(){
     const rest0 = []; if (busy) { const isSp = k => /^(Sort|Technique)$/.test(kindShown(k)), keep = ids.some(isSp) ? isSp : k => kindShown(k) !== 'Arme'; for (let j = ids.length - 1; j >= 0; j--) if (!keep(ids[j])) { const [x] = ids.splice(j, 1); if (kindShown(x) !== 'Arme') rest0.unshift(x); } } /* en combat, jamais les armes (elles se voient en main) */ /* 16/12 : pendant un combat, seuls les sorts et techniques (ceux qui ont une recharge) restent dans la rangée ; le reste passe dans « +N » */
     const colIds = busy ? rest0.filter(k => !isPet(k) && kindShown(k) !== 'Ultime') : []; if (busy) rest0.length = 0; /* passifs → colonne ; familiers/ultime se voient déjà */
     box.hidden = !ids.length && !colIds.length;
-    const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = i ? LW - w - 14 : 14;
+    const w = fs.length === 1 ? Math.min(LW*0.5, bw*1.4) : busy ? Math.min(LW*0.46, 260) : bw, left = fs.length > 1 ? (i ? LW/2 + 5 : LW/2 - w - 5) : (i ? LW - w - 14 : 14); /* 26/12 : en duel, les cartes des deux camps se rejoignent au centre */
     // une seule rangée : on rétrécit les badges, puis on regroupe le reste dans « +N »
     const W = w*K, gap = 5; let bs = Math.round(clamp(34*K, 24, 40)), fit = Math.floor((W + gap)/(bs + gap));
     const minB = LW*K > 700 ? 30 : 26;
@@ -1300,7 +1300,7 @@ function renderBadges(){
     if (extra.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="badge more" style="--rc:var(--line)" title="${extra.map(k => esc(SK[k].n)).join(', ')}" aria-label="${extra.length} autres compétences">+${extra.length}</button>`);
     box.style.setProperty('--bs', bs + 'px'); box.style.flexWrap = rows > 1 ? 'wrap' : 'nowrap'; box.style.rowGap = rows > 1 ? '9px' : ''; box.classList.toggle('rows2', rows > 1);
     box.style.left = (left*K) + 'px'; box.style.width = (w*K) + 'px'; { const G2 = hudGeom(isOwn(s) && Number.isFinite(s.f.xp), !!s.ul); box.style.top = (G2.end*K) + 'px'; HUD_END = Math.max(i ? HUD_END : 0, G2.end + bs/K + (rows - 1)*(bs + 11)/K); }
-    box.style.justifyContent = i ? 'flex-end' : 'flex-start';
+    box.style.justifyContent = fs.length > 1 ? (i ? 'flex-start' : 'flex-end') : (i ? 'flex-end' : 'flex-start');
     const mb = box.querySelector('.badge.more');
     if (mb) mb.addEventListener('click', ev => { ev.stopPropagation(); if (!busy) skillsAll(s.f); });
     const bindTip = bt => bt.addEventListener('click', () => {
