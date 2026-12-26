@@ -53,8 +53,8 @@ function vsOpen(){
 }
 async function vsFight(){
   if (busy) return; const S = vsLoad(); closeOv();
-  const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = []; for (let i = 0; i < S.sk.length; i++) { const k = vsDraw(S.lvl, ['s', 'w', 'p'][Math.floor(Math.random()*3)], rc); if (k) rc.push(k); }
-  const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, rc); // même niveau, autant de cartes tirées au hasard (même courbe de rareté)
+  const b = vsFighter('Toi', 101 + S.lvl, S.lvl, S.sk), rc = []; for (let i = 0; i < S.sk.length; i++) { const O = vsOffer({ lvl:i, sk:rc }); if (O.length) rc.push(O[Math.floor(Math.random()*O.length)]); } // l'adversaire passe par les mêmes choix que toi : à chaque niveau, 3 cartes proposées (même courbe de rareté), il en prend une au hasard
+  const foe = vsFighter('Rival', Math.floor(Math.random()*1e6), S.lvl, rc); // même niveau, autant de cartes, choisies parmi les mêmes offres que toi
   let result = null; const cap = ACTCAP.on; ACTCAP.on = false; VSIMP = true;
   hint.textContent = `Version simplifiée : niveau ${S.lvl}`;
   try {
