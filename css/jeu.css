@@ -2806,3 +2806,16 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .pcol.dock::before{display:none}
 .pcol.dock[hidden]{display:none}
 .pcol.dock .badge{opacity:.9}
+/* 26/12 : emplacements de cartes actives sur la fiche */
+.slots{margin:8px 0;padding:8px;border:1.5px solid #6b5230;border-radius:12px;background:rgba(0,0,0,.22)}
+.slh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.slh>span{background:#3a2c1c;border:1px solid #6b5230;border-radius:10px;padding:2px 9px;font-weight:800}.slh>span.full{color:#ffd84a;border-color:#ffd84a}
+.slh em{font-style:normal;font-size:13px;opacity:.85}
+.slh .slg{margin-left:auto;min-height:44px;padding:0 12px;border-radius:10px;font-weight:800}
+.slg5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.slt{position:relative;min-height:44px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;border:2px solid var(--rc,#6b5230);background:rgba(20,12,28,.55);padding:0}
+.slt i{font-style:normal;font-size:24px}
+.slt small{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;line-height:1;opacity:.9}
+.slt.free{border-style:dashed;border-color:#8a93a6;opacity:.8}.slt.free i{font-size:22px;color:#8a93a6}
+.slt.lock{border-style:dashed;border-color:#6b5230;opacity:.75}.slt.lock i{font-size:18px}
+.sln{margin:6px 0 0}

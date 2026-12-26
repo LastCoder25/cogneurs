@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1021', b:'26/12 21:17' };
+const APP_VER = { v:'v1.1022', b:'26/12 21:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -952,6 +952,12 @@ function actPanelBind(b, again){ ovc.querySelectorAll('[data-rm]').forEach(bt =>
     if (on) { if (ACTSEL) { b.sa = eq.map(s => s === id ? ACTSEL : s); ACTSEL = null; save(); sfx('pick'); again(); return; } if (eq.length <= actFloor(b)) { toast(`Minimum ${actFloor(b)} cartes actives équipées à ce niveau.`); return; } b.sa = eq.filter(s => s !== id); ACTSEL = null; save(); again(); return; }
     if (eq.length < N) { b.sa = eq.concat([id]); ACTSEL = null; save(); sfx('pick'); again(); return; }
     ACTSEL = ACTSEL === id ? null : id; again(); })); }
+/* 26/12 : emplacements de cartes actives visibles sur la fiche (équipées, libres, à débloquer avec la Bibliothèque du Domaine) */
+function slotsHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; const N = actCap(b), eq = actEquipped(b), all = actOwned(b), inv = all.length - eq.length, dl = typeof domLv === 'function' ? domLv('arc') : 0, mx = 5, lock = Math.max(0, mx - dl), free = Math.max(0, N - eq.length);
+  const cell = id => { const v = SK[id], c = spCd(id); return `<button type="button" class="slt on" data-slots style="--rc:${RAR[rdOf(b, id)].c}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><i aria-hidden="true">${ICO[id] || ICO[v.dup] || '•'}</i>${c ? `<small>⏳${c}</small>` : ''}</button>`; };
+  const cells = eq.map(cell).join('') + Array.from({ length: free }, () => `<button type="button" class="slt free" data-slots aria-label="Emplacement libre"><i aria-hidden="true">＋</i></button>`).join('') + Array.from({ length: lock }, (_, i) => `<button type="button" class="slt lock" data-gotodom aria-label="Emplacement à débloquer : Bibliothèque du Domaine niveau ${dl + i + 1}"><i aria-hidden="true">🔒</i><small>Bibli. ${dl + i + 1}</small></button>`).join('');
+  return `<div class="slots"><div class="slh"><b>🃏 Cartes actives</b><span class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</span>${inv > 0 ? `<em>🎒 ${inv}</em>` : ''}<button type="button" class="slg" data-slots>Gérer ›</button></div><div class="slg5">${cells}</div>${lock ? `<p class="small dim sln">🔒 ${lock} emplacement${lock > 1 ? 's' : ''} de plus avec la 🃏 Bibliothèque du Domaine (niv. ${dl}/${mx})</p>` : ''}</div>`; }
+document.addEventListener('click', e => { const t = e.target.closest('[data-slots]'); if (!t || busy) return; const b = me(); if (b) skillsAll(b); });
 function skillsAll(b){
   if (!b) return; const ORD = [...KORD, 'Ultime'], cb = comboIds(b);
   const L = [...new Set(b.sk)].filter(id => SK[id]).sort((x, y) => ORD.indexOf(kindShown(x)) - ORD.indexOf(kindShown(y)) || rarOf(y) - rarOf(x));
@@ -1017,6 +1023,7 @@ function ficheHtml(){
     ${(() => { const QP = qParts(); return `<div class="fdef">${QP.btn}</div>${QP.body}`; })()}
 `}
     ${fTab === 'equip' ? '' : `
+    ${slotsHtml(b)}
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} cartes sur ${IDS.filter(id => okRace(raceOf(b), id)).length} possibles${(() => { const n = activeCombos(b).length; return n ? ` · ✦ ${n} combo${n > 1 ? 's' : ''} actif${n > 1 ? 's' : ''}` : ''; })()}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">${hasHands(b) ? '✋ ' + handRule(b) : 'À chaque attaque, ton cogneur prend une de ses armes au hasard.'}${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
