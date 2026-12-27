@@ -299,7 +299,9 @@ function render(now){
     ctx.globalAlpha = u > 0.7 ? (1 - u)/0.3 : 1;
     ctx.font = `${Math.round(t.size*pop)}px "Luckiest Guy", Impact, sans-serif`; ctx.textAlign = 'center';
     const st8 = (t.k || 0)*(t.size + 8), y = Math.max(HUD_END + 14 + t.size - OY + st8, t.y - (reduce ? 0 : EASE.out(u)*(t.drift == null ? 40 : t.drift)) - st8);
-    ctx.lineWidth = t.ink ? 7 : 5; ctx.strokeStyle = t.ink || INK; ctx.strokeText(t.s, t.x, y); ctx.fillStyle = t.color; ctx.fillText(t.s, t.x, y);
+    let tw = ctx.measureText(t.s).width; if (tw > LW*0.92) { ctx.font = `${Math.max(10, Math.round(t.size*pop*LW*0.92/tw))}px "Luckiest Guy", Impact, sans-serif`; tw = ctx.measureText(t.s).width; } /* 28/12 : texte flottant jamais rogné par les bords de l'arène */
+    const tx = Math.min(LW - tw/2 - 6, Math.max(tw/2 + 6, t.x));
+    ctx.lineWidth = t.ink ? 7 : 5; ctx.strokeStyle = t.ink || INK; ctx.strokeText(t.s, tx, y); ctx.fillStyle = t.color; ctx.fillText(t.s, tx, y);
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
   try { intentDraw(now); } catch (_) {}

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1054', b:'27/12 13:49' };
+const APP_VER = { v:'v1.1055', b:'27/12 13:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1229,7 +1229,7 @@ function rulesHtml(){
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants, puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire).</li>
-      <li>🎯 <b>Intention</b> (duel et équipes, en ligne comprise) : au-dessus du cogneur qui va agir, l’icône de sa <b>prochaine action</b> (couleur = rareté) et les dégâts prévus, sans esquive ni critique ; l’adversaire n’affiche la sienne qu’une fois la précédente jouée. Aura dorée = ultime.</li>
+      <li>🎯 <b>Intention</b> (duel et équipes, en ligne comprise) : au-dessus du cogneur, les <b>actions qu’il va enchaîner</b> (1, 2, 3… avec celles de ses familiers ; couleur = rareté) et les dégâts prévus, sans esquive ni critique ; la réaction attendue (⚡ Conduction…) s’affiche dessous. La pastille de l’action en cours glisse vers sa source (main, familier, ciel) avant de partir. Duel : toutes les actions du camp ; équipes : une seule à la fois. Aura dorée = ultime.</li>
       <li>💥 <b>Dégâts sur les cartes</b> : « 7,5 <b style="color:#ff6b57">(+2,4 💪)</b> » = la part fixe de la carte, puis ce que ta Force (💪) ou ta Magie (🔮) y ajoute. Estimation par coup à ton niveau.</li>
       <li>🧭 <b>Style de combat</b> (automatique, d’après tes cartes ; pastille « Style » sur ta fiche) : 🧪 <b>Tacticien</b> (beaucoup d’éléments : cherche les réactions), ⚔️ <b>Agressif</b> (surtout des armes : achève tôt), 🎯 <b>Opportuniste</b> (profite des cibles brûlées, empoisonnées ou gelées). Sur les récompenses, 🧭 « Dans ton style » repère les cartes qui renforcent ce style (simple repère, pas un classement). Variété de jeu, pas de bonus de puissance.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
