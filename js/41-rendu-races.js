@@ -1230,7 +1230,10 @@ function crowdHud(){
   /* 28/12 : noms en équipe : chaque nom prend la 1re ligne (0, 12 ou 24 px au-dessus) où il ne recouvre pas son voisin de gauche (avant : une ligne sur deux, insuffisant quand 3 monstres sont tassés) */
   const NROW = new Map(), nS0 = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length);
   if (innerWidth < 560 && crowdSmall() && nS0 >= 3) { const cut0 = nS0 <= 3 ? 9 : nS0 <= 4 ? 6 : 5; g.font = `800 ${Math.round(fsz*(nS0 <= 3 ? 1.25 : 1.05))}px Nunito, sans-serif`;
-    for (const side of [0, 1]) { const ends = []; for (const s of crowd.filter(x => x.side === side).sort((u, v) => u.x - v.x)) { const nm0 = s.f.name.length > cut0 ? s.f.name.slice(0, cut0 - 1) + '…' : s.f.name, w0 = g.measureText(nm0).width + 4; let r = 0; while (r < 3 && ends[r] != null && ends[r] > s.x - w0/2) r++; ends[r] = s.x + w0/2; NROW.set(s, r); } } }
+    const placed = []; for (const side of [0, 1]) for (const s of crowd.filter(x => x.side === side).sort((u, v) => u.x - v.x)) { const nm0 = s.f.name.length > cut0 ? s.f.name.slice(0, cut0 - 1) + '…' : s.f.name, w0 = g.measureText(nm0).width + 4, top0 = s.y + OY - s.jump - 170*s.k - 12; let r = 0;
+      /* 28/12 : on teste le rectangle réel (x, y) : les monstres de tailles différentes ont des barres à des hauteurs différentes */
+      while (r < 4 && placed.some(q => Math.abs(q.x - s.x) < (q.w + w0)/2 && Math.abs(q.y - (top0 - 3 - r*12)) < 11)) r++;
+      placed.push({ x:s.x, y:top0 - 3 - r*12, w:w0 }); NROW.set(s, r); } }
   const NDRAW = [];
   for (const s of crowd) {
     const top = s.y + OY - s.jump - 170*s.k - 12, w = 46, x = s.x - w/2, h = 6*Math.min(z, 1.4);
