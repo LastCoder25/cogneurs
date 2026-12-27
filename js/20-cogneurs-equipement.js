@@ -88,7 +88,7 @@ const gearRace = () => { try { return st.roster && st.roster[cur] ? raceOf(st.ro
 const GFAM = { rem:{ n:'de rempart', t:'défense', s:{ hp:0.5, str:0.3 } }, bru:{ n:'de brute', t:'attaque', s:{ str:0.5, mag:0.5 } }, fuy:{ n:'de fuyard', t:'agilité', s:{ agi:0.5, spd:0.5 } }, mix:{ n:'de conquérant', t:'équilibre', s:{ hp:0.35, str:0.25, agi:0.2, spd:0.2 } }, arc:{ n:'d’arcaniste', t:'magie', s:{ mag:0.6, hp:0.2, spd:0.2 } }, vit:{ n:'de coursier', t:'vitesse', s:{ spd:1 } } };
 const GFAM3 = ['rem', 'bru', 'fuy'];
 // Raretés des pièces : commun à légendaire, plus la rareté « Set » (verte, comme dans les jeux de butin) : des pièces de panoplie, rares, dont les bonus s'additionnent quand on en porte 2, 3 ou 4 de la même panoplie.
-const GRAR = RAR.concat([{ n:'Set', c:'#3ddc84' }]), GSET = 5;
+const GRAR = RAR.concat([{ n:'Set', c:'#ff4fa3' }]), GSET = 5;
 // 19 panoplies : 3 à 4 styles par palier de niveau (20, 40, 60, 80, 90). Chaque panoplie donne, à 2, 3 et 4 pièces, des pourcentages de statistiques
 // et des effets de combat (w dégâts des armes, wc critique des armes, wt cadence des armes, s puissance des sorts, sd dégâts sur la durée, p familiers, dodge esquive, parry parade).
 // Brute = dégâts, Défense = PV / parade / esquive, Arcane = sorts et familiers.
@@ -196,7 +196,7 @@ const fp = v => { v = Math.round(v*10)/10; return String(Math.abs(v) >= 10 ? Mat
 const gearTxt = it => { const r = gearRows(it), t = x => x.pc ? `+${x.v} % ${GKEY[x.k]}` : `+${x.v} ${GKEY[x.k]}`, p = r.filter(x => x.p).map(t), q = r.filter(x => !x.p).map(t); return p.join(', ') + (q.length ? ' · ' + q.join(', ') : ''); }; // texte brut : principales, puis secondaires après « · »
 // puces de stats d'une pièce : principales (dorées, en avant) puis secondaires (grises) ; une pièce v2 s'écrit en % de la stat de base (« +7 % Force »), rng = ajoute les points réels pour ce porteur ; b = porteur ; cmp = pièce équipée du même emplacement : ▲ / ▼ par stat, en points réels (les stats qu'elle a en plus apparaissent en « perdues »)
 // 16/12 : une valeur fixe d'équipement montrée aussi en % de la stat de base du porteur (« +1 Force · +20 % ») : les stats de base sont petites, un +1 pèse lourd
-const gearPctH = (r, b) => { if (r.pc || !b) return ''; const B = gearBase(b, r.k); if (!(B > 0)) return ''; const p = Math.round(100*r.v/B); return p >= 1 ? `<small class="gpc" title="${p} % de ta ${STATN[r.k] || r.k} de base">+${p} %</small>` : ''; };
+const gearPctH = (r, b) => { if (r.pc || !b) return ''; const B = gearBase(b, r.k); if (!(B > 0)) return ''; const p = Math.round(100*r.v/B); return p >= 1 ? `<small class="gpp" title="${p} % de ta ${STATN[r.k] || r.k} de base">+${p} %</small>` : ''; };
 // 18/12 : TABLEAU des stats, toujours 5 colonnes dans le même ordre (PV, Force, Agilité, Vitesse, Magie) : ligne 1 = la pièce (doré = principale, gris = secondaire, « · » = absente), ligne 2 = écart en points réels face à la pièce portée (▲ vert / ▼ rouge) quand il y a une pièce à comparer. Mêmes colonnes d'une carte à l'autre : tout est aligné.
 const GTK = ['hp', 'str', 'agi', 'spd', 'mag'], GTL = { hp:'PV', str:'FOR', agi:'AGI', spd:'VIT', mag:'MAG' };
 function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x ? gearStats(x) : null, a = pt(cmp), c = pt(it), R = {}; for (const r of gearRows(it)) R[r.k] = r;
@@ -206,7 +206,7 @@ function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x 
   return `<span class="gtab${a ? ' gcm' : ''}" role="table" aria-label="Statistiques de la pièce${a ? ' et écart avec la pièce portée' : ''}">${head}${v}${d}</span>`; }
 const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
 const gearHead = (it, b, full) => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)}</span>${it.set ? gsBlock(it, b, full) : ''}`;
-const GSYC = { bru:'#ff5d6c', rem:'#7f8cff', omb:'#2fe0d2', arc:'#ff74d4' };
+const GSYC = { bru:'#ff6a3d', rem:'#8f9bff', omb:'#22d3ee', arc:'#e879f9' };
 function gsBlock(it, b, full){ const G = GSETS[it.set], bb = b || st.roster[cur], cc = {}; for (const x of (bb ? gearOf(bb) : [])) if (x.set) cc[x.set] = (cc[x.set] || 0) + 1; const n = cc[it.set] || 0, ne = gsCap(cc)[it.set] || 0, c = GSYC[G.sty], T = gsThr(G), mx = G.max || 8, t = gsTier(G, ne), capd = ne < n;
   const li = q => `<li class="${ne >= T[q] ? 'on' : q === t ? 'nx' : ''}"><span class="gsn">${T[q]}</span><span class="gsx">${gsTxt(G.b[q]).split(', ').map(x => `<i>${x}</i>`).join('')}${q === t && ne < T[q] ? `<em class="gsm">encore ${T[q] - ne}</em>` : ''}</span></li>`;
   const all = `<ul class="gst">${G.b.map((o, q) => li(q)).join('')}</ul>`;

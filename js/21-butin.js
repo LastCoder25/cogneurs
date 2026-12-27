@@ -820,7 +820,7 @@ function frgDo(b, it, kind){
   else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
   return p;
 }
-const frgChips = (g, o, b) => Object.keys(g).map(k => { const d = o ? g[k] - (o[k] || 0) : 0, B = b ? gearBase(b, k) : 0, pc = B > 0 ? Math.round(100*g[k]/B) : 0; return `<span class="fgs${o && !o[k] ? ' nw' : d > 0 ? ' up' : ''}"${pc ? ` title="${pc} % de ta ${STATN[k]} de base"` : ''}><span aria-hidden="true">${FSI[k]}</span> +${g[k]}${pc ? `<small class="gpc">${pc} %</small>` : ''}${d > 0 && o[k] ? `<small class="fgup">▲${d}</small>` : ''}<span class="sr"> ${STATN[k]}</span></span>`; }).join('');
+const frgChips = (g, o, b) => Object.keys(g).map(k => { const d = o ? g[k] - (o[k] || 0) : 0, B = b ? gearBase(b, k) : 0, pc = B > 0 ? Math.round(100*g[k]/B) : 0; return `<span class="fgs${o && !o[k] ? ' nw' : d > 0 ? ' up' : ''}"${pc ? ` title="${pc} % de ta ${STATN[k]} de base"` : ''}><span aria-hidden="true">${FSI[k]}</span> +${g[k]}${pc ? `<small class="gpp">${pc} %</small>` : ''}${d > 0 && o[k] ? `<small class="fgup">▲${d}</small>` : ''}<span class="sr"> ${STATN[k]}</span></span>`; }).join('');
 // Enchantement d'arme (éclats ✨) : remplace l'imprégnation d'arme de la Forge des sorts. Rang 1 = élément au choix, rangs 2-3 = mêmes chances que l'ancienne imprégnation (IMBP), donc déjà équilibrés. x:1 = enchantement (ne rend aucun sort).
 const ENC = { c:[60, 110, 180], ch:0.5, L:30 };
 const encMul = b => 1 + (b.lvl || 1)/ENC.L;

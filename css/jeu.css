@@ -1482,7 +1482,7 @@ body.foes .foesheet>.fshint:empty,body.foes .foesheet>.kbd:empty{display:none}
 .mqw .eqs:active{transform:scale(.97)}.mqw .eqs:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mqf{display:flex;align-items:center;justify-content:center;gap:var(--g);margin:8px auto 0;flex-wrap:wrap}.mqf .eqs{flex:none}
 .mqfl{flex-basis:100%;text-align:center;font:800 10px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);opacity:.8;margin-bottom:-2px}
-.mqset{display:block;margin-top:6px;color:#3ddc84}
+.mqset{display:block;margin-top:6px;color:#ff4fa3}
 @media(max-width:380px){.mq,.mqf{--g:6px}.mq{padding:10px 4px}.mqw .eqs .eql{font-size:8.5px;letter-spacing:0}}
 @media(min-width:600px){.mqw{max-width:520px}.mq,.mqf{--g:10px;--s:min(104px,calc((100cqw - 2*var(--g))/3))}.mq{padding:16px 12px}.mqw .eqs .eqi{font-size:42px}.mqw .eqs.tall .eqi{font-size:54px}.mqw .eqs .eql{font-size:10.5px}}
 /* coffre : bloc de filtres repliable (v1.387) */
@@ -1910,7 +1910,7 @@ button.cx.gl.sel{outline:2px solid #ffd36b;outline-offset:1px}
 @media (max-width:400px){.xtc{grid-template-columns:38px minmax(0,1fr);row-gap:4px}.xtn{grid-row:1/3}.xtg{grid-column:2;justify-self:start}}
 .xtc{flex-shrink:0}
 .xtl{position:relative}
-.gpc{margin-left:4px;padding:0 5px;border-radius:999px;background:#f2b33d1f;color:#f2b33d;font:700 10.5px/15px system-ui}.fgs .gpc{margin-left:2px}
+.gpp{margin-left:4px;padding:0 5px;border-radius:999px;background:#f2b33d1f;color:#f2b33d;font:700 10.5px/15px system-ui}.fgs .gpp{margin-left:2px}
 .fgs .fgup{margin-left:4px;color:#5fd068;font-weight:800}
 .chfrg{white-space:nowrap;flex:0 0 auto}.chfg .chsd{min-width:0}
 /* cartes de soutien de l'expédition à deux (16/12) */
