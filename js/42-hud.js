@@ -390,11 +390,11 @@ function intentOf(e, f, evs, m){
   return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0, rx };
 }
 const RXIC = { eclair:'⚡', feu:'🔥', givre:'❄️', poison:'☠️' };
-function intentSet(evs, j){ if (!INTENT_ON) return; /* 27/12 : les DEUX prochaines actions (rang 1 puis 2) : chacune au-dessus de son acteur avec un petit numéro ; si les deux sont du même cogneur, la 2ᵉ est posée à côté de la 1ʳᵉ */
-  const L = []; for (let m = j; m < evs.length && L.length < 2; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !(INTK.has(e.k) || e.k === 'pet') || e.follow || e.src || !fs[e.a]) continue; if (e.k === 'pet' && !(fs[e.a].pets && fs[e.a].pets[e.p])) continue; const it = intentOf(e, fs[e.a].f, evs, m); it.who = e.a; it.rk = L.length + 1; L.push(it); }
-  const old = INTENT; INTENT = [null, null]; const keep = (it, o) => { it.t0 = o && o.ic === it.ic ? o.t0 : performance.now(); };
-  const prev = w => { const o = old[w]; return o ? [o, o.nx].filter(Boolean) : []; };
-  for (const it of L) { const o = prev(it.who).find(x => x.ic === it.ic); keep(it, o); if (!INTENT[it.who]) INTENT[it.who] = it; else INTENT[it.who].nx = it; } }
+function intentSet(evs, j){ if (!INTENT_ON) return; /* 28/12 : TOUTES les actions que le camp va enchaîner (cogneur + familiers) jusqu'à ce que l'adversaire reprenne la main, numérotées 1, 2, 3… au-dessus du COGNEUR (5 au plus) */
+  const L = []; let who = null; for (let m = j; m < evs.length && L.length < 5; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !(INTK.has(e.k) || e.k === 'pet') || e.follow || e.src || !fs[e.a]) continue; if (e.k === 'pet' && !(fs[e.a].pets && fs[e.a].pets[e.p])) continue; if (who == null) who = e.a; else if (e.a !== who) break; const it = intentOf(e, fs[e.a].f, evs, m); it.who = e.a; it.rk = L.length + 1; L.push(it); }
+  const old = INTENT; INTENT = [null, null]; const o0 = []; for (const h of old) for (let x = h; x; x = x.nx) o0.push(x);
+  for (let q = 0; q < L.length; q++) { const it = L[q], o = o0.find(x => x.ic === it.ic && x.who === it.who && !x.__u); if (o) o.__u = 1; it.t0 = o ? o.t0 : performance.now(); if (q) L[q - 1].nx = it; }
+  if (L.length) INTENT[L[0].who] = L[0]; }
 function intentSetM(evs, j){ if (!INTENT_ON || !crowd) return; /* 22/12 : mêlée / multi : l'icône de la PROCHAINE action (un seul cogneur à la fois, comme en duel) au-dessus de sa tête, pendant l'action en cours */
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end' || e.k === 'need') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !crowd[e.a] || crowd[e.a].ko) continue; nxt = intentOf(e, crowd[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = new Array(crowd.length).fill(null); if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
@@ -411,10 +411,11 @@ function intentDraw(now){
       ctx.restore(); }
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; return; }
   if (!INTENT_ON || crowd || fs.length !== 2) return;
-  for (let i = 0; i < 4; i++) { const it = i < 2 ? INTENT[i] : (INTENT[i - 2] && INTENT[i - 2].nx), s = fs[i % 2]; if (!it || !s || s.down || s.ko || s.hp <= 0) continue;
-    const pp = it.pk && s.pets ? s.pets[it.pet] : null; if (it.pk && (!pp || pp.hp <= 0 || pp.dead)) continue;
-    const k = s.k, r = pp ? Math.max(13, Math.min(18, 15*Math.sqrt(Math.max(0.8, k)))) : Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), cx = (pp ? pp.x : s.x) + (i >= 2 ? (i % 2 ? -1 : 1)*2.7*(pp ? 15 : 20)*Math.sqrt(Math.max(0.8, s.k)) : 0), cy = pp ? Math.max(HUD_END + 36 - OY + r, pp.y - (pp.cy || 36)*(pp.k || 1)*1.55 - r - 16) : Math.max(HUD_END + 36 - OY + r, s.y - 192*k - r*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + i), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
-    ctx.save(); ctx.translate(cx, cy); const rk2 = it.rk === 2 ? 0.8 : 1; ctx.scale((0.6 + 0.4*pop)*rk2, (0.6 + 0.4*pop)*rk2); ctx.globalAlpha = pop*(it.rk === 2 ? 0.88 : 1);
+  for (let w = 0; w < 2; w++) { const s = fs[w]; if (!s || s.down || s.ko || s.hp <= 0) continue; const chain = []; for (let x = INTENT[w]; x; x = x.nx) chain.push(x); const n = chain.length; if (!n) continue;
+   const fit = Math.min(1, 4.6/Math.max(1, n)*0.9 + 0.12), k = s.k, rb = Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), gap = 2*rb*fit*1.18;
+   for (let q = 0; q < n; q++) { const it = chain[q], i = w, pp = null, isP = !!it.pk;
+    const r = isP ? rb*0.86 : rb, cx = Math.max(r + 6, Math.min(LW - r - 6, s.x + (q - (n - 1)/2)*gap)), cy = Math.max(HUD_END + 36 - OY + rb, s.y - 192*k - rb*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + q), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
+    ctx.save(); ctx.translate(cx, cy); const rk2 = fit*(q ? 0.9 : 1); ctx.scale((0.6 + 0.4*pop)*rk2, (0.6 + 0.4*pop)*rk2); ctx.globalAlpha = pop*(q ? 0.9 : 1);
     if (it.ult) { /* aura animée, voyante : ultime */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2.3 + 0.4*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(0.5, col + '88'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill();
       ctx.rotate(now*0.0016); ctx.fillStyle = 'rgba(255,240,170,.55)'; for (let q = 0; q < 8; q++) { ctx.rotate(Math.PI/4); ctx.beginPath(); ctx.moveTo(r*1.1, -2.5); ctx.lineTo(r*(2.1 + 0.5*pu), 0); ctx.lineTo(r*1.1, 2.5); ctx.closePath(); ctx.fill(); } ctx.restore(); }
@@ -423,6 +424,6 @@ function intentDraw(now){
     ctx.font = `${Math.round(r*1.15)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(it.ic, 0, 1.5); { const br = Math.max(8, r*0.46), bx = -r - 1, by = -r - 1; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fillStyle = it.rk === 2 ? '#3a4a6a' : '#ffd24a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.font = `${Math.round(br*1.25)}px "Luckiest Guy", Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = it.rk === 2 ? '#fff' : '#2a1608'; ctx.fillText(String(it.rk || 1), bx, by + 1); }
     const tx = it.heal ? '+' + it.heal : it.n != null ? String(it.n) : ''; if (tx) { ctx.font = `${Math.round(r*0.95)}px "Luckiest Guy", Impact, sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeText(tx, 0, r + 17); ctx.fillStyle = it.heal ? '#7be58a' : '#ffd66b'; ctx.fillText(tx, 0, r + 17); }
     if (it.rx && it.rx.length) { const rt = it.rx.map(x => (RXIC[x.el] || '✨') + ' ' + x.n).join(' · '); ctx.font = `700 ${Math.max(11, Math.round(r*0.62))}px system-ui, sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.strokeText(rt, 0, r + (tx ? 36 : 22)); ctx.fillStyle = '#ffe9a8'; ctx.fillText(rt, 0, r + (tx ? 36 : 22)); }
-    ctx.restore(); }
+    ctx.restore(); } }
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }
