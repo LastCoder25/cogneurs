@@ -2843,3 +2843,8 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
   body.fighting.barop .bar>.hint,body.fighting.barop .bar>.grow{display:none}
   body.fighting .bar:has(#apstop:not([hidden]),#apall:not([hidden]))~.gearb{display:none!important}
 }
+/* 27/12 : panneaux Actives/Passifs en duel : fond quasi transparent (l'animation reste visible derrière), simple liseré ; camp de droite aligné à droite */
+.badges.pnl::before,.pcol.pnl::before{background:rgba(20,12,28,.10);box-shadow:none}
+.pstrip{background:rgba(12,8,20,.12)}
+.pcol.dock{background:rgba(20,12,28,.14)}
+body.fighting .pstrip .pcol.dock:last-child{justify-content:flex-end}

@@ -13,7 +13,7 @@ const DUNCATS = [
 ];
 const DUNCAT = ['arme', 'comp', 'sort', 'bete', 'equip'], DUNCATD = Object.fromEntries(DUNCATS.map(d => [d.k, d]));
 // 17/12 (responsable, option B) : UN SEUL Grand donjon (les 5 anciens donjons deviennent des catégories de cartes dans son coffre ; l'Abîme des ultimes est intégré : ultime rare dans le coffre, garanti après DUNPITY coffres)
-const DUN = [{ k:'grand', ac:'#f2b33d', sh:'Cartes de donjon et ultimes', i:'🕳️', n:'Grand donjon', d:'Un seul donjon par jour et par cogneur (1 clé, qui revient en 24 h). Coffre : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement… et, parfois, un ultime.', f:id => true, grand:true }];
+const DUN = [{ k:'grand', ac:'#f2b33d', sh:'Cartes de donjon et ultimes', i:'🕳️', n:'Grand donjon', d:'Jusqu’à 3 clés par cogneur, 1 revient toutes les 24 h. Coffre : passifs d’armes, de compétences, de sorts, d’animaux, d’équipement… et, parfois, un ultime.', f:id => true, grand:true }];
 const DBP = 0.4, DUNPUL = 0.10, DUNPITY = 10, DUNULV = 2; /* 19/12 : 0,055/20/3 → 0,10/10/2 : 1er ultime en moyenne ≈ niv. 16 (avant ≈ 25) */ // chance d'un ultime par coffre (niveau de donjon ≥ DUNULV), garanti au DUNPITY-ième coffre sans ultime
 
 const dunUsed = (b, dk) => !st.test && !atkN('d', b); // 1 clé par cogneur, qui revient en 24 h
@@ -271,7 +271,7 @@ function cogPick(attr, sel, off, bub, tip){
 const TOURSEL = { i:-1 };
 function dunHtml(){
   const now = Date.now(), pen = st.roster.filter(x => x.noRg > now); let hid = 0;
-  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 donjon par jour et par cogneur. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
+  return `<div class="dunintro" id="dinfop" hidden><span aria-hidden="true">🔑</span><p class="small" style="margin:0">1 clé = 1 donjon ; 3 clés au plus par cogneur, 1 revient en 24 h. Niveau au choix.<br><b>Défaite : clé perdue.</b></p></div>${dunAllHtml()}${pen.length ? `<p class="small" style="color:var(--gold)">⏳ ${pen.map(x => `${esc(x.name)} : jetons gelés encore ${dur(x.noRg - now)}`).join(' · ')}</p>` : ''}` + DUN.map(dk => {
     const free = st.roster.filter(x => !dunUsed(x, dk)).length;
     const rows = dunNums(dk).map(L => { const tbl = DUNT[L - 1], r = tbl.map((v, i) => v ? `<span style="color:${RAR[i].c}">${RAR[i].n.replace('Peu commun', 'Peu c.')}</span> ${v} %` : '').filter(Boolean).join(' · '); return `<li><b>Niv. ${L}</b> <span class="dim">(cogneur niv. ${dunReq(dk, L)}+ · ${dunRooms(L)} salles)</span><br>${r}</li>`; }).join('');
     /* 17/12 : UNE ligne d'icônes de cogneurs (humains, puis autres races) ; toucher un cogneur affiche SES salles seulement ; sans clé = grisé */
@@ -708,7 +708,7 @@ function homeHtml(){
   if (homeView === 'tours') return top('🏆 Tournois') + fh('tours', '🏆', 'Un tournoi par semaine et par cogneur, le jour de sa race.') + toursHtml();
   if (homeView === 'domaine') return top('🏰 Domaine') + fh('dom', '🏰', 'Dépense tes <b>points de Domaine</b> : les bonus valent pour <b>tous</b> tes cogneurs.') + domHtml();
   if (homeView === 'donjons') { const sec = (ic, t, s) => `<h3 class="asec"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${s}</small></h3>`;
-    return top('🧭 Aventures') + sec('🕳️', 'Donjon', '1 par jour et par cogneur · cartes sans limite') + dunHtml() + sec('🧭', 'Aventures', 'cartes temporaires, repars de zéro') + (typeof trvHtml === 'function' ? trvHtml() : '') + expSoloHtml() + towerHtml() + sec('🤝', 'À plusieurs', 'amis, Boulon, duels') + (typeof mpHtml === 'function' ? mpHtml() : '') + (typeof duelsHtml === 'function' ? duelsHtml() : ''); }
+    return top('🧭 Aventures') + sec('🕳️', 'Donjon', '3 clés au plus par cogneur · cartes sans limite') + dunHtml() + sec('🧭', 'Aventures', 'cartes temporaires, repars de zéro') + (typeof trvHtml === 'function' ? trvHtml() : '') + expSoloHtml() + towerHtml() + sec('🤝', 'À plusieurs', 'amis, Boulon, duels') + (typeof mpHtml === 'function' ? mpHtml() : '') + (typeof duelsHtml === 'function' ? duelsHtml() : ''); }
   if (homeView === 'forge') return (forgeSel != null && st.roster[forgeSel] ? top('🔥 Forge des sorts').replace(/<button type="button" id="hback">[^<]*<\/button>/, '') : top('🔥 Forge des sorts')) + forgeHtml();
   const seL = st.roster.length ? seasonLine() : '', seBtn = seL ? '<button type="button" class="dinfo" id="dinfo" aria-expanded="false" aria-controls="dinfop" aria-label="Saison de la semaine" title="Saison de la semaine">i</button>' : ''; /* la saison tient dans une bulle d'info au bout de la ligne de titre (plus d'encart) */
   return top('🥊 Mes cogneurs', ` <span class="dim small">${rosTxt()}</span>`).replace(/<\/div>$/, seBtn + '</div>') + `${seL ? `<div class="dunintro" id="dinfop" hidden><p class="small" style="margin:0">${seL}</p></div>` : ''}

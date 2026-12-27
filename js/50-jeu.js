@@ -60,7 +60,7 @@ const canCreateRace = k => st.test ? st.roster.length < SLOTS : raceFree(k) > 0;
 const rosTxt = () => st.roster.length > slots() ? `${st.roster.length} (${slots()} place${slots() > 1 ? "s" : ""})` : `${st.roster.length}/${slots()}`;
 const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 /* 17/12 : JETONS D'ACTIVITÉ PAR COGNEUR (« chaque cogneur a son expérience de vie ») : 🧭 expédition (duo, équipe 3v3/5v5) et 🗺️ Traversée (seul, à deux), 1 chacun, 1 revient toutes les 8 h, 1 de plus achetable à la Forge (b.atk). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
-const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:1, bf:0, h:24, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
+const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:3, bf:0, h:24, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
 function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.atk || typeof b.atk !== 'object') b.atk = {}; let o = b.atk[k];
   if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
