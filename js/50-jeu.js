@@ -383,14 +383,18 @@ const RVBG = new WeakMap(), rivalsBusy = b => RVBG.has(b);
 /* 27/12 : LISTE PROVISOIRE instantanée (demande : « on attend que tous les adversaires soient calculés ») : sans liste valide, 9 adversaires aux niveaux tirés autour du tien (aucune simulation), affichés tout de suite ; le calcul calibré les remplace en tâche de fond (b.rvDraft = 1 tant que c'est provisoire) */
 const RIV_DRAFT = [0, 0, 1, 1, 2, 3, 4, 6, 9];
 function rivalsDraft(b){ const nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1; return RIV_R.map((_, i) => { const race = i === fi ? nw : rivalRace(), o = Math.random; Math.random = seeded(hash('rvd' + b.name + ':' + i + ':' + (b.rc || 0))); try { return makeRival(clamp((b.lvl || 1) + (RIV_DRAFT[i] || 0), 1, RIV_MAXL), race, b.rc || 0); } finally { Math.random = o; } }); }
+/* 27/12 : la liste n'est refaite que si ton cogneur a CHANGÉ (niveau, cartes, équipement, paliers : pwrKey, + rival juré) ; avant elle était recalculée de zéro (≈ 7-9 s de simulations) après CHAQUE combat, même sans rien de nouveau */
+const rvSig = b => { try { return pwrKey(b) + '|' + (b.rc || 0) + '|' + (b.rj ? b.rj.w + ':' + b.rj.l + ':' + (b.rj.f && b.rj.f.lvl) : '') + '|' + RIVR().length; } catch (_) { return null; } };
 function rivalsBg(b, done){
+  const sg = rvSig(b);
+  if (sg && b.rvs === sg && rivalsOk(b) && !b.rvDraft && b.rvv === RIV_VER) { if (done) done(); return; }
   if (!rivalsOk(b) && st.roster.includes(b)) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} }
   const tok = {}, g = rivalsG(b, true); RVBG.set(b, tok);
   const step = () => { if (RVBG.get(b) !== tok) return;
     const t0 = performance.now(); let s;
     try { do { s = g.next(); } while (!s.done && performance.now() - t0 < 10); }
     catch (e) { console.error(e); RVBG.delete(b); try { if (!rivalsOk(b)) b.rivals = rivalsFor(b); } catch (_) {} if (done) done(); return; }
-    if (s.done) { RVBG.delete(b); if (st.roster.includes(b)) { b.rivals = s.value; b.rvv = RIV_VER; delete b.rvDraft; } if (done) done(); return; }
+    if (s.done) { RVBG.delete(b); if (st.roster.includes(b)) { b.rivals = s.value; b.rvv = RIV_VER; b.rvs = rvSig(b); delete b.rvDraft; } if (done) done(); return; }
     setTimeout(step, 0); };
   setTimeout(step, 0);
 }

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1041', b:'27/12 10:15' };
+const APP_VER = { v:'v1.1042', b:'27/12 10:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1411,7 +1411,7 @@ function bindSide(R = bodyEl){
   on('#fspend', () => { const bb = me(); if (busy && bb && bb.inFight) return; busy = false; foesOpen = false; document.body.classList.remove('foes'); if (hubS && hubS.b !== me()) hubS = null; openLevel(); });
   on('#fsopen', () => { if (busy) return; foesOpen = true; renderSide(); requestAnimationFrame(() => { fitRem(); requestAnimationFrame(fitRem); const x = document.getElementById('fsclose'); if (x) x.focus({ preventScroll:true }); }); const c = R.querySelector('.foesheet'); if (c) c.scrollTop = 0; });
   on('#fsclose', () => { foesOpen = false; renderSide(); const x = document.getElementById('fsopen'); if (x) x.focus({ preventScroll:true }); });
-  on('#reroll', () => { const b = me(); if (!b || busy || (!st.test && b.rrDay === today() && (b.rrN || 1) >= (unl('rr2') ? 2 : 1))) return; if (b.rrDay === today()) b.rrN = (b.rrN || 1) + 1; else { b.rrDay = today(); b.rrN = 1; } rivalsBg(b, () => { save(); rvDone(b); }); stat('rerolls'); save(); renderSide(); });
+  on('#reroll', () => { const b = me(); if (!b || busy || (!st.test && b.rrDay === today() && (b.rrN || 1) >= (unl('rr2') ? 2 : 1))) return; if (b.rrDay === today()) b.rrN = (b.rrN || 1) + 1; else { b.rrDay = today(); b.rrN = 1; } delete b.rvs; rivalsBg(b, () => { save(); rvDone(b); }); stat('rerolls'); save(); renderSide(); });
   on('#playnext', () => selectSlot(+R.querySelector('#playnext').dataset.nx));
   R.querySelectorAll('[data-tuto]').forEach(btn => btn.addEventListener('click', () => { if (btn.dataset.tuto === 'skip') st.tuto = 'done'; else tutoStep(3, 4); save(); renderSide(); }));
   R.querySelectorAll('[data-apm]').forEach(btn => btn.addEventListener('click', () => { st.apMode = btn.dataset.apm; modeOpen = false; save(); renderSide(); const m = document.getElementById('apmode'); if (m) m.focus({ preventScroll:true }); }));
