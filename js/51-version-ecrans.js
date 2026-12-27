@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1068', b:'27/12 19:42' };
+const APP_VER = { v:'v1.1069', b:'27/12 19:58' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1162,7 +1162,7 @@ function createHtml(){
   return head + coachHtml('create') + `
     ${raceHtml()}
     <div class="mkrow"><canvas id="mkpv" width="200" height="220" aria-hidden="true"></canvas>
-      <div class="mkopt"><div class="hview sexsel" role="group" aria-label="Masculin ou féminin">${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
+      <div class="mkopt"><div class="hview sexsel" role="group" aria-label="Masculin ou féminin"${mkRace !== 'humain' ? ' style="display:none"' : ''}>${[['f','Féminin'],['m','Masculin']].map(([k, n]) => `<button type="button" data-sex="${k}" aria-pressed="${mkSex() === k}">${n}</button>`).join('')}</div>
       <button type="button" id="lkdice" class="lkd">🎲 Autre visuel</button>
       <button type="button" id="lkcust" class="lkd" hidden>🎨 Personnaliser</button>
       <div id="cspan">${csPick()}</div>
@@ -1526,7 +1526,7 @@ function bindSide(R = bodyEl){
   const lk = R.querySelector('#lkdice'); if (lk) lk.addEventListener('click', () => { mkSeed = newSeed(); mkLk = null; custRender(); preview(); });
   R.querySelectorAll('[data-sex]').forEach(btn => btn.addEventListener('click', () => { st.sex = btn.dataset.sex; mkSeed = newSeed(); mkLk = null; save(); R.querySelectorAll('[data-sex]').forEach(o => o.setAttribute('aria-pressed', String(o === btn))); custRender(); preview(); }));
   R.querySelectorAll('[data-race]').forEach(btn => btn.addEventListener('click', () => {
-    mkRace = btn.dataset.race; legSel = -1; legPicks = []; R.querySelectorAll('[data-race]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+    mkRace = btn.dataset.race; legSel = -1; legPicks = []; { const sx = R.querySelector('.sexsel'); if (sx) sx.style.display = mkRace !== 'humain' ? 'none' : ''; } /* 28/12 : choix masculin/féminin pour les humains seulement */ R.querySelectorAll('[data-race]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
     { const go = R.querySelector('#mkgo'); if (go && !form.dataset.done) { go.disabled = !raceOpen(mkRace) || !canCreateRace(mkRace); go.textContent = !raceOpen(mkRace) ? `🔒 ${RACES[mkRace].n} : niveau ${RACES[mkRace].lvl}` : !canCreateRace(mkRace) ? `Places ${RACES[mkRace].n} pleines` : 'Créer'; } }
     const rp = R.querySelector('#racepan'); if (rp) { rp.innerHTML = racePanel(mkRace); bindRacePan(R); }
     const sl = R.querySelector('#legslot'); if (sl) { sl.innerHTML = legacyHtml(); bindLegacy(); }
