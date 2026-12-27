@@ -1271,7 +1271,7 @@ function stateFor(f, i){
     weapon:handKit(f)[0], weapon2:handKit(f)[1], hp:h0, max:m, shown:h0, chip:h0, burn:0, tox:0, net:false, frozen:false, stun:false, cheer:false, px:0, moving:false,
     pets:f.sk.filter(isPet).map((uid, j) => { const id = SK[uid].dup || uid; return { id, uid, j, nick:petNick(f, uid) || petNick(f, id), side:i, isPet:true, k:PETK[id], cy:BIGP.has(id) ? 50 : 36, x:0, y:GY, hx:0, px:0, dir:i ? -1 : 1, walk:0, flash:0, sq:0, lean:0, jump:0, bite:0, alpha:1, down:0, dd:0, ph:rnd()*6, hp:petHp(f, uid), max:petHp(f, uid), dead:false }; }) };
 }
-function setFighters(A, B){ for (let i = PROJ.length - 1; i >= 0; i--) if (PROJ[i].kind === 'wdrop') PROJ.splice(i, 1);
+function setFighters(A, B){ try { G.dark = 0; } catch (_) {} for (let i = PROJ.length - 1; i >= 0; i--) if (PROJ[i].kind === 'wdrop') PROJ.splice(i, 1);
   if (typeof meleeOn !== 'undefined' && meleeOn) return; /* 17/12 : un idle() tardif ne doit jamais effacer la mêlée en cours (animation coupée, victoire sans mort) */
   crowd = null; SBF = 1;
   if (arguments.length === 1 && A && st.roster.includes(A)) { waitF = A; const sg = waitF ? [waitF.name, waitF.sk.join(','), JSON.stringify(waitF.lv || {}), waitF.lvl, Math.round(LW), Math.round(LH)].join('|') : '', ch = sg !== waitSig; waitSig = sg; if (!arenaFresh) { arenaFresh = true; rollArena(); } else if (ch) buildWait(); }
