@@ -1229,8 +1229,8 @@ function crowdHud(){
   g.textAlign = 'center';
   /* 28/12 : noms en équipe : chaque nom prend la 1re ligne (0, 12 ou 24 px au-dessus) où il ne recouvre pas son voisin de gauche (avant : une ligne sur deux, insuffisant quand 3 monstres sont tassés) */
   const NROW = new Map(), nS0 = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length);
-  if (innerWidth < 560 && crowdSmall() && nS0 >= 3) { const cut0 = nS0 <= 3 ? 9 : 6; g.font = `800 ${Math.round(fsz*(nS0 <= 3 ? 1.25 : 1.05))}px Nunito, sans-serif`;
-    for (const side of [0, 1]) { const ends = []; for (const s of crowd.filter(x => x.side === side).sort((u, v) => u.x - v.x)) { const nm0 = s.f.name.length > cut0 ? s.f.name.slice(0, cut0 - 1) + '…' : s.f.name, w0 = g.measureText(nm0).width + 4; let r = 0; while (r < 2 && ends[r] != null && ends[r] > s.x - w0/2) r++; ends[r] = s.x + w0/2; NROW.set(s, r); } } }
+  if (innerWidth < 560 && crowdSmall() && nS0 >= 3) { const cut0 = nS0 <= 3 ? 9 : nS0 <= 4 ? 6 : 5; g.font = `800 ${Math.round(fsz*(nS0 <= 3 ? 1.25 : 1.05))}px Nunito, sans-serif`;
+    for (const side of [0, 1]) { const ends = []; for (const s of crowd.filter(x => x.side === side).sort((u, v) => u.x - v.x)) { const nm0 = s.f.name.length > cut0 ? s.f.name.slice(0, cut0 - 1) + '…' : s.f.name, w0 = g.measureText(nm0).width + 4; let r = 0; while (r < 3 && ends[r] != null && ends[r] > s.x - w0/2) r++; ends[r] = s.x + w0/2; NROW.set(s, r); } } }
   for (const s of crowd) {
     const top = s.y + OY - s.jump - 170*s.k - 12, w = 46, x = s.x - w/2, h = 6*Math.min(z, 1.4);
     g.globalAlpha = s.ko ? 0.4 : 1;
@@ -1247,7 +1247,7 @@ function crowdHud(){
         g.font = `${fs2}px sans-serif`; g.textBaseline = 'middle'; g.fillStyle = '#fff'; stIc.forEach((ic, i) => g.fillText(ic, bx + 2 + gp*(i + 0.5), uy2 + (fs2 + 4)/2 + 1)); g.restore(); } }
     const narrow = innerWidth < 560, num = crowd.filter(x => x.side === s.side).indexOf(s) + 1;
     /* 17/12 : petites équipes (expédition, Traversée : ≤ 5 par camp) = le nom du cogneur au-dessus de lui, plus le numéro */
-    const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : 6, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;
+    const sm = narrow && crowdSmall(), nS = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length), cut = nS <= 3 ? 9 : nS <= 4 ? 6 : 5, nmL = s.f.name.length > cut ? s.f.name.slice(0, cut - 1) + '…' : s.f.name;
     g.font = `800 ${Math.round(sm ? fsz*(nS <= 3 ? 1.25 : 1.05) : narrow ? fsz*1.7 : fsz)}px Nunito, sans-serif`; g.lineWidth = 3; g.strokeStyle = INK;
     const nm = sm ? nmL : narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
     const nyo = sm && nS >= 3 ? (NROW.get(s) || 0)*12 : 0; /* 4-5 par camp : un nom sur deux monte d'une ligne, ils ne se recouvrent plus */
