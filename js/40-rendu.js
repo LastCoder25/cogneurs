@@ -4,7 +4,7 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 let SBF = 1;
 try { const sd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur'); if (sd && sd.set) Object.defineProperty(ctx, 'shadowBlur', { configurable:true, get(){ return sd.get.call(this); }, set(v){ sd.set.call(this, SBF === 1 ? v : v*SBF); } }); } catch (_) {}
 let g = ctx, W = 600, H = 300, K = 1, LW = 640, dpr = 1;
-let LH = 360, OY = 0; const GY = 304;
+let LH = 360, OY = 0; const GY = 304; const ARENA_CY = 0.5;
 const bgc = document.createElement('canvas'), bgx = bgc.getContext('2d');
 const rmq = matchMedia('(prefers-reduced-motion: reduce)'); let reduce = rmq.matches; rmq.addEventListener('change', () => { reduce = rmq.matches; });
 const hxC = {};
@@ -18,7 +18,7 @@ function resize(){
   W = Math.max(200, v.clientWidth); H = Math.max(180, v.clientHeight);
   dpr = Math.min(dprCap, devicePixelRatio || 1);
   cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-  K = Math.min(H/360, W/(W < 500 ? 440 : 520)); LW = W/K; LH = H/K; OY = LH - 360;
+  K = Math.min(H/360, W/(W < 500 ? 440 : 520)); LW = W/K; LH = H/K; OY = Math.max(0, (LH - 360)*ARENA_CY); /* 28/12 : la scène (360) est CENTRÉE dans la hauteur (ARENA_CY 0,5) : décor au-dessus ET sol en dessous, au lieu de tout le décor en haut */
   buildBg(); layout(); if (typeof renderBadges === 'function' && fs.length) { renderBadges(); }
 }
 function rr(x,y,w,h,r){ g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); }
@@ -50,7 +50,7 @@ function buildBg(){
   const A = curArena(), BN = curBan();
   bgc.width = cv.width; bgc.height = cv.height;
   const b = bgx; b.setTransform(dpr*K,0,0,dpr*K,0,0);
-  b.fillStyle = A.top; b.fillRect(0,0,LW,OY + 4);
+  { const gt = b.createLinearGradient(0,0,0,OY + 4); gt.addColorStop(0, A.top); gt.addColorStop(1, A.sky[0]); b.fillStyle = gt; } b.fillRect(0,0,LW,OY + 4);
   { const r0 = seeded(11); b.fillStyle = 'rgba(255,240,220,.8)'; for (let i = 0; i < OY/3; i++) { b.globalAlpha = r0()*0.8; b.fillRect(r0()*LW, r0()*OY, 1.5, 1.5); } b.globalAlpha = 1; }
   b.translate(0, OY);
   let gr = b.createLinearGradient(0,0,0,190);
@@ -89,7 +89,7 @@ function buildBg(){
   }
   // sable
   gr = b.createLinearGradient(0,222,0,360); gr.addColorStop(0,A.sand[0]); gr.addColorStop(0.35,A.sand[1]); gr.addColorStop(1,A.sand[2]);
-  b.fillStyle = gr; b.fillRect(0,222,LW,138);
+  b.fillStyle = gr; b.fillRect(0,222,LW,138 + Math.max(0, LH - 360 - OY)); /* 28/12 : le sable continue jusqu'au bas du canevas (scène centrée) */
   b.fillStyle = 'rgba(0,0,0,.18)'; b.fillRect(0,222,LW,5);
   for (let i = 0; i < LW*0.5; i++) { b.fillStyle = r() < 0.5 ? A.grain[0] : A.grain[1]; b.fillRect(r()*LW, 228 + r()*130, 2, 1.5); }
   b.strokeStyle = 'rgba(255,235,200,.18)'; b.lineWidth = 3;
