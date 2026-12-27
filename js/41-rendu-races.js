@@ -179,13 +179,15 @@ function costumeFiche(b){ /* choix du costume dans la fiche : costumes achetés 
   if (!L.length) return '';
   return `<div class="cstm csf">${L.map(c => { const w = cur !== c.k && costumeWorn(c.k, b); return `<button type="button" class="small csb" data-cs="${c.k}" aria-pressed="${cur === c.k}"><span class="csbi">${c.i}</span><span class="csbt"><b>${esc(c.n)}</b>${w ? '<small>porté par ' + esc(w.name) + '</small>' : csChip(c)}</span><span class="csba">${cur === c.k ? 'Retirer' : w ? 'Prendre' : 'Mettre'}</span></button>`; }).join('')}</div>`;
 }
+const CSXC = ['boots', 'belt', 'band']; /* 28/12 : bottes, ceinture et bandeau choisis à la création ne recolorent pas un costume humain (mémorisés dans old, rendus au retrait) */
+function csDropCols(L){ if (!L.cs || L.race || !L.old) return; for (const f of CSXC) if (L[f] != null) { if (!(f in L.old)) L.old[f] = L[f]; delete L[f]; } }
 function costumeApply(b, k){ // met (ou retire) un costume : l'apparence d'origine est mémorisée pour pouvoir la retrouver
   const L = b.look, C = COSTUMES.find(c => c.k === k); if (!C || C.race !== raceOf(b) || !csFits(C, b.look && b.look.fem)) return;
   const w0 = costumeWorn(k, b); if (w0 && L.cs !== k) costumeApply(w0, k); // transfert : le porteur actuel retrouve son apparence d'origine
   if (costumeWorn(k, b) && L.cs !== k) return;
   if (L.old && L.cs !== k) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; } // d'un costume à l'autre : on repasse par l'apparence d'origine
   if (L.old) { for (const f of Object.keys(L.old)) { if (L.old[f] == null) delete L[f]; else L[f] = L.old[f]; } delete L.old; delete L.cs; }
-  else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); }
+  else { L.old = {}; for (const f of Object.keys(C.f)) L.old[f] = L[f] == null ? null : JSON.parse(JSON.stringify(L[f])); L.cs = k; Object.assign(L, JSON.parse(JSON.stringify(C.f))); csDropCols(L); }
   mixC.delete(L);
 }
 let CSFEM = false; /* 19/12 : pas de barbe de costume sur une femme */
@@ -593,7 +595,7 @@ function drawFighter(s, now){
   const f = s.f, L = f.look, k = s.k, D = dnaOf(f), fx = s.fx || (s.fx = skillFx(f));
   const zapOn = s.zap > 0.05 && ((now/45) | 0) % 2 === 0;
   const toxT = s.tox > 0 && now ? 0.24 + 0.1*Math.sin(now*0.006 + s.ph) : 0, burnT = s.burn > 0 && now ? 0.1 + 0.05*Math.sin(now*0.03 + s.ph) : 0;
-  const tn = L.race && L.tint ? tintFn(L.tint) : null, col = c0 => { const c = tn ? tn(c0) : c0; return zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,s.bld ? '#c8323a' : '#7fcf3a',s.bld ? toxT*0.6 : toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c; };
+  const tn = L.race && L.tint && !L.cs ? tintFn(L.tint) : null, /* 28/12 : un costume garde SES couleurs (la teinte choisie à la création ne s'y applique pas) */ col = c0 => { const c = tn ? tn(c0) : c0; return zapOn ? mix(c,'#e6f7ff',0.75) : s.flash > 0.02 ? mix(c,'#ffffff',Math.min(1,s.flash)) : s.frozen ? mix(c,'#a8e4ff',0.45) : toxT ? mix(c,s.bld ? '#c8323a' : '#7fcf3a',s.bld ? toxT*0.6 : toxT) : burnT ? mix(c,'#ff8a3c',burnT) : c; };
   const skin = col(L.skin), skinD = col(shade(L.skin,-0.2)), cloth = col(L.cloth), clothD = col(shade(L.cloth,-0.28)), RC = L.race && RDRAW[L.race];
   g.save();
   if (fs.length > 1 && (crowd ? s.side === 0 : isOwn(s))) { g.globalAlpha = s.alpha*0.55; g.strokeStyle = '#f2b33d'; g.lineWidth = 3; ell(s.x, s.y - 2*k, 46*k, 10*Math.min(1, k + 0.3)); g.stroke(); }
@@ -1085,7 +1087,7 @@ for (const R of Object.values(RDRAW)) {
 }
 // Vue de face (loge) d'une race : mêmes pièces, centrées
 function drawRaceFront(L, br, fx){
-  const RC = RDRAW[L.race], id = L.tint ? tintFn(L.tint) : c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
+  const RC = RDRAW[L.race], id = L.tint && !L.cs ? tintFn(L.tint) : c => c, hb = fx.hercule ? 1.5 + fx.hercule : 0, ax = RC.tw(L)/2 + 6 + hb;
   g.lineWidth = 3;
   for (const [x, far] of [[-11, true], [11, false]]) { g.save(); g.translate(x, -44); RC.leg(L, id, far); g.restore(); }
   for (const sd of [-1, 1]) { g.save(); g.translate(sd*ax, -92); RC.arm(L, id, sd > 0, hb); g.restore(); RC.shoulder(L, id, sd*ax, sd > 0, hb); }
