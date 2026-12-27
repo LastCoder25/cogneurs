@@ -2894,3 +2894,12 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 /* 27/12 : liste d'adversaires affichée tout de suite, mise à jour en tâche de fond */
 .rvupd{display:flex;align-items:center;gap:8px;margin:4px 0 6px;padding:4px 10px;border-radius:999px;background:rgba(255,210,74,.08);border:1px dashed rgba(255,210,74,.35);font-size:11px;color:#d9c7a0;width:max-content;max-width:100%}
 .rvupd .ldsp{width:12px;height:12px;flex:none}
+/* 28/12 : dégâts sur la durée (brûlure, poison, saignement) dans la frise d'ordre : LOSANGE à la couleur de l'état (le contour garde la couleur du camp), plus petit que les actions, distinct des bulles rondes (actions) et des petits ronds (familiers) */
+.ordb.duel .ordc.ordi.dot{width:24px;height:24px;border-radius:5px;transform:rotate(45deg);margin:0 5px;border-width:2px;opacity:1}
+.ordb.duel .ordc.ordi.dot .ico{font-size:13px;transform:rotate(-45deg)}
+.ordb.duel .ordc.ordi.dot.now{width:30px;height:30px}.ordb.duel .ordc.ordi.dot.now .ico{font-size:16px}
+.ordb.duel .ordc.ordi.dot:after{display:none}
+.ordb.duel .ordc.ordi.dot-fire,.ordb.duel .ordc.ordi.foe.dot-fire{background:radial-gradient(circle at 35% 30%,#ffb347,#b3420f);box-shadow:0 0 6px 1px rgba(255,140,40,.55)}
+.ordb.duel .ordc.ordi.dot-tox,.ordb.duel .ordc.ordi.foe.dot-tox{background:radial-gradient(circle at 35% 30%,#9be564,#2f7d1e);box-shadow:0 0 6px 1px rgba(120,220,70,.55)}
+.ordb.duel .ordc.ordi.dot-bl,.ordb.duel .ordc.ordi.foe.dot-bl{background:radial-gradient(circle at 35% 30%,#ff6b6b,#7a0f1c);box-shadow:0 0 6px 1px rgba(255,70,70,.55)}
+.ordb.duel .ordc.ordi.foe.dot{border-radius:5px}
