@@ -389,13 +389,17 @@ function intentOf(e, f, evs, m){
   let n = k === 'potion' ? null : intNum(e);
   if (ult && evs) for (let x = m + 1; x < Math.min(evs.length, m + 4) && n == null; x++) { const e2 = evs[x]; if (e2.a === e.a && e2.k !== 'combo' && e2.k !== 'ult') n = intNum(e2); }
   const rx = []; if (evs) for (let x = m + 1; x < Math.min(evs.length, m + 6); x++) { const e2 = evs[x]; if (!e2 || e2.k === 'end' || e2.k === 'need') break; if (e2.k === 'react' && e2.by === e.a && e2.n) rx.push({ n: e2.n, el: e2.el }); else if (e2.a != null && INTK.has(e2.k) && !e2.follow && !e2.src) break; } /* 26/12 : réaction annoncée AVANT (Conduction, Choc thermique…) */
-  return { ic, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0, rx };
+  return { ic, id, q: Math.max(0, Math.min(4, q || 0)), n: n != null ? Math.round(n) : null, heal, ult, t: 0, rx };
 }
 const RXIC = { eclair:'⚡', feu:'🔥', givre:'❄️', poison:'☠️' };
+/* 28/12 : la carte active qui va agir DESCEND de la barre des cartes actives (en haut) jusqu'à sa place dans la file au-dessus du cogneur ; replié : depuis le haut de l'arène, côté du cogneur */
+function intSrc(w, id){ try { const box = badgeBox[w], r = id && box && !box.hidden ? box.querySelector('.badge[data-k="' + id + '"]') : null, c = cv.getBoundingClientRect();
+  if (r) { const b = r.getBoundingClientRect(); if (b.width > 0 && K > 0) return { x: (b.left + b.width/2 - c.left)/K, y: (b.top + b.height/2 - c.top)/K - OY }; }
+  return { x: w ? LW*0.8 : LW*0.2, y: -OY + 18 }; } catch (_) { return null; } }
 function intentSet(evs, j){ if (!INTENT_ON) return; /* 28/12 : TOUTES les actions que le camp va enchaîner (cogneur + familiers) jusqu'à ce que l'adversaire reprenne la main, numérotées 1, 2, 3… au-dessus du COGNEUR (5 au plus) */
   const L = []; let who = null; for (let m = j; m < evs.length && L.length < 5; m++) { const e = evs[m]; if (!e || e.k === 'end') break; if (e.a == null || !(INTK.has(e.k) || e.k === 'pet') || e.follow || e.src || !fs[e.a]) continue; if (e.k === 'pet' && !(fs[e.a].pets && fs[e.a].pets[e.p])) continue; if (who == null) who = e.a; else if (e.a !== who) break; const it = intentOf(e, fs[e.a].f, evs, m); it.who = e.a; it.rk = L.length + 1; L.push(it); }
   const old = INTENT; INTENT = [null, null]; const o0 = []; for (const h of old) for (let x = h; x; x = x.nx) o0.push(x);
-  for (let q = 0; q < L.length; q++) { const it = L[q], o = o0.find(x => x.ic === it.ic && x.who === it.who && !x.__u); if (o) o.__u = 1; it.t0 = o ? o.t0 : performance.now(); if (q) L[q - 1].nx = it; }
+  for (let q = 0; q < L.length; q++) { const it = L[q], o = o0.find(x => x.ic === it.ic && x.who === it.who && !x.__u); if (o) o.__u = 1; it.t0 = o ? o.t0 : performance.now(); if (o) it.src = o.src; else if (!it.pk) it.src = intSrc(it.who, it.id); if (q) L[q - 1].nx = it; }
   if (L.length) INTENT[L[0].who] = L[0]; }
 function intentSetM(evs, j){ if (!INTENT_ON || !crowd) return; /* 22/12 : mêlée / multi : l'icône de la PROCHAINE action (un seul cogneur à la fois, comme en duel) au-dessus de sa tête, pendant l'action en cours */
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end' || e.k === 'need') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !crowd[e.a] || crowd[e.a].ko) continue; nxt = intentOf(e, crowd[e.a].f, evs, m); nxt.who = e.a; break; }
@@ -424,7 +428,9 @@ function intentDraw(now){
   for (let w = 0; w < 2; w++) { const s = fs[w]; if (!s || s.down || s.ko || s.hp <= 0) continue; const chain = []; for (let x = INTENT[w]; x; x = x.nx) chain.push(x); const n = chain.length; if (!n) continue;
    const fit = Math.min(1, 4.6/Math.max(1, n)*0.9 + 0.12), k = s.k, rb = Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), gap = 2*rb*fit*1.18;
    for (let q = 0; q < n; q++) { const it = chain[q], i = w, pp = null, isP = !!it.pk;
-    const r = isP ? rb*0.86 : rb; let cx = Math.max(r + 6, Math.min(LW - r - 6, s.x + (q - (n - 1)/2)*gap)), cy = Math.max(HUD_END + 36 - OY + rb, s.y - 192*k - rb*1.35), fp = 0; if (it.fly) { fp = Math.min(1, (performance.now() - it.fly.t0)/it.fly.dur); const ee = fp*fp*(3 - 2*fp); cx += (it.fly.tx - cx)*ee; cy += (it.fly.ty - cy)*ee; } const  col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + q), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
+    const r = isP ? rb*0.86 : rb; let cx = Math.max(r + 6, Math.min(LW - r - 6, s.x + (q - (n - 1)/2)*gap)), cy = Math.max(HUD_END + 36 - OY + rb, s.y - 192*k - rb*1.35), fp = 0; if (it.fly) { fp = Math.min(1, (performance.now() - it.fly.t0)/it.fly.dur); const ee = fp*fp*(3 - 2*fp); cx += (it.fly.tx - cx)*ee; cy += (it.fly.ty - cy)*ee; } let ap = 1; if (it.src && !fp) { ap = Math.min(1, (performance.now() - (it.t0 || 0))/(520/(speed || 1))); if (ap < 1) { const e2 = 1 - Math.pow(1 - ap, 3); cx = it.src.x + (cx - it.src.x)*e2; cy = it.src.y + (cy - it.src.y)*e2 - Math.sin(Math.PI*ap)*16; } }
+    const col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + q), pop = it.src && ap < 1 ? Math.min(1, ap*4) : Math.min(1, (performance.now() - (it.t0 || 0))/180);
+    if (it.src && ap < 1 && !reduce) { ctx.save(); ctx.globalAlpha = 0.35*(1 - ap); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(it.src.x, it.src.y); ctx.lineTo(cx, cy); ctx.stroke(); ctx.restore(); }
     ctx.save(); ctx.translate(cx, cy); const rk2 = fit*(q ? 0.94 : 1)*(1 - 0.4*fp); ctx.scale((0.6 + 0.4*pop)*rk2, (0.6 + 0.4*pop)*rk2); ctx.globalAlpha = pop;
     if (it.ult) { /* aura animée, voyante : ultime */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2.3 + 0.4*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(0.5, col + '88'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill();
