@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1052', b:'27/12 12:54' };
+const APP_VER = { v:'v1.1053', b:'27/12 13:40' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -260,11 +260,12 @@ function sl(k, fam, w, t, pv){
     case 'meteor': smp('earth', t + 0.4, 1.1, 0.85); smp('rock-crumbling-01', t + 0.5, 0.7, 0.95); return false;
     case 'ult': smp('blast', t + 0.55, 1.0, 0.8); return false;
     case 'pet': { const n = SPET[w]; return n ? smp(n, t, w === 'biche' ? 1.1 : 1, w === 'chien3' ? pv : pv*(w === 'chien2' ? 0.85 : 1)) : false; }
-    case 'block': if (fam !== 'pet') { smp(pick1(['metal01', 'metal03', 'metal05']), t, 0.7, pv); smp(pick1(['iron-gate-01', 'chainmail-01']), t + 0.01, 0.45, pv); } return false;
+    case 'block': if (w === 'soft') { return smp('punch2', t, 0.7, pv*0.8); } if (fam !== 'pet') { smp(pick1(['metal01', 'metal03', 'metal05']), t, 0.7, pv); smp(pick1(['iron-gate-01', 'chainmail-01']), t + 0.01, 0.45, pv); } return false;
     case 'hit': case 'crit': {
       const c = k === 'crit';
-      if (fam === 'blade' || fam === 'pierce' || fam === 'whip') { smp('slice', t, 0.8, pv); if (fam === 'pierce') smp(c ? 'arrow-impact-01' : 'knife-stab-01', t, 0.55, pv); if (c) smp('metal01', t + 0.02, 0.6, pv); }
+      if (fam === 'blade' || fam === 'pierce' || fam === 'whip') { smp('slice', t, 0.8, pv); if (fam === 'pierce') smp(c ? 'arrow-impact-01' : 'knife-stab-01', t, 0.55, pv); if (c) smp(fam === 'pierce' ? 'arrow-impact-01' : 'knife-stab-01', t + 0.01, 0.6, pv); }
       else if (fam === 'axe' || fam === 'hammer') { smp('punch1', t, c ? 1.2 : 1, pv); smp(fam === 'axe' ? 'chopping-01' : 'hammer-01', t, c ? 0.8 : 0.6, pv); if (c) smp('impact-slam-35', t + 0.01, 0.6, pv); }
+      else if (fam === 'pet') { const pid = (WSND || '').slice(1), big = /ours|grizzly|panthere|sanglier|taureau|golem|g_/.test(pid), claw = /chat|panthere|loup|ours|grizzly|chien3|aigle|faucon|corbeau/.test(pid), mech = /^(r_|drone|robot)/.test(pid); if (!mech) { smp(big ? 'punch1' : 'punch2', t, c ? 0.9 : 0.6, pv*(big ? 0.9 : 1.15)); if (claw) smp('slice', t + 0.01, 0.55, pv*1.1); else smp('stylized-bone-crack-01', t + 0.01, 0.3, pv*1.3); } }
       else if (fam === 'wood' || fam === 'chain' || fam === 'fist' || fam === 'throw') { smp('punch2', t, c ? 1.1 : 0.9, pv); if (fam === 'throw') smp('arrow-impact-01', t, 0.6, pv); else if (c) smp('stylized-bone-crack-01', t + 0.01, 0.5, pv); }
       return false; }
   }

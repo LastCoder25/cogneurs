@@ -194,7 +194,7 @@ function outcome(A, D, h, e){
   } else {
     ring(D.x - dir*26, chest(D), 54, '#7fd3ff', 6, 320);
     burst(D.x - dir*26, chest(D), 18, 'spark', 6, 4, { ang:dir > 0 ? Math.PI : 0, spread:2, max:280 });
-    text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block'); burst(D.x - dir*26, chest(D), 10, 'spark', 7, 3, { ang:dir > 0 ? Math.PI : 0, spread:1.2, max:220 });
+    text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block', (isShield(D.weapon) || isShield(D.weapon2)) ? 'shield' : 'soft'); burst(D.x - dir*26, chest(D), 10, 'spark', 7, 3, { ang:dir > 0 ? Math.PI : 0, spread:1.2, max:220 });
     shake(0.25); stop(60);
     const x0 = D.x; tween(D, { x:x0 + dir*8 }, 70).then(() => tween(D, { x:x0 }, 160));
   }
@@ -609,7 +609,7 @@ async function play(e){
     const h = e.h;
     if (h.r === 'hit') { D.hp = e.hp[1 - e.a]; D.net = false; impact(D, A.dir, h.dmg, true, '#ffe2b0'); if (h.stun) { D.stun = true; text(D.x, chest(D) - 100, 'Étourdi', '#ffe66b', 20); } if (h.heal) healFx(A, h.heal); }
     else if (h.r === 'dodge') { text(D.x, chest(D) - 70, '💨 Esquive', '#9fe3ff', 22); sfx('dodge'); const dx = D.x; tween(D, { x:dx + A.dir*40, jump:26 }, 150).then(() => tween(D, { jump:0 }, 120, 'in')).then(() => tween(D, { x:dx }, 220)); }
-    else { text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block'); ring(D.x - A.dir*26, chest(D), 54, '#7fd3ff', 6, 320); }
+    else { text(D.x, chest(D) - 70, h.guard ? '🛡 Gardé !' : '🛡 Bloqué', '#7fd3ff', 22); sfx('block', (isShield(D.weapon) || isShield(D.weapon2)) ? 'shield' : 'soft'); ring(D.x - A.dir*26, chest(D), 54, '#7fd3ff', 6, 320); }
     await tween(A, { sq:0, arm:0.35, armB:0.2 }, 220);
     await wait(180);
     A.dir *= -1; await anim(380, u => { A.x = tx + (home - tx)*u; A.jump = Math.sin(Math.PI*u)*40; }); A.jump = 0; A.dir *= -1;
