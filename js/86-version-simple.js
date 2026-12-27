@@ -2,7 +2,7 @@
    Seulement des SORTS et des ARMES (tous ceux du jeu pour l'humain, avec leur rareté qui suit la courbe du niveau), ni évolution, ni familier, ni passif, aucune limite de cartes.
    À chaque action le cogneur tire UNE de ses cartes au hasard (VSIMP + vsMove, js/30), sans recharge. À chaque victoire : niveau +1 et une nouvelle carte ; une défaite renvoie à zéro (record gardé).
    État dans localStorage (clé cogneurs-vs) : n'entre jamais dans la sauvegarde du jeu. */
-const VS = { K:'cogneurs-vs' };
+const VS = { K:'cogneurs-vs' }, VSTUN = { pp:10, rvp:0.3, wk:3.5 }; /* réglages mesurés (bench) : pp = un passif proposé tous les pp niveaux ; rvp = chance que le rival prenne un passif offert */
 let VSP = null; const vsPool = () => VSP || (VSP = racePool('humain').filter(k => SK[k] && !SK[k].ult && ((SK[k].k === 'Sort' && (ACT.includes(k) || SPELL1.includes(k))) || (isWpn(k) && !isShield(k)) || (['Passif', 'Booster'].includes(SK[k].k) && !isPet(k) && !SK[k].syn && !/^(d_|g_|b_)/.test(k) && !isShield(k)))));
 const vsSp = () => vsPool().filter(k => SK[k].k === 'Sort'), vsPa = () => vsPool().filter(k => SK[k].k !== 'Sort' && !isWpn(k)), vsWp = () => vsPool().filter(k => isWpn(k));
 function vsLoad(){ try { const o = JSON.parse(localStorage.getItem(VS.K)); if (o && Number.isInteger(o.lvl) && Array.isArray(o.sk)) { const all = new Set(vsPool()); o.sk = o.sk.filter(k => all.has(k)); o.lvl = Math.max(0, Math.min(200, o.lvl)); return o; } } catch (_) {} return { lvl:0, sk:[], w:0, l:0, best:0 }; }
@@ -24,12 +24,12 @@ function vsDraw(lvl, kind, own){ // une carte au hasard : la rareté suit la cou
 function vsOffer(S){ // 3 cartes : au départ trois sorts ; ensuite un sort, une arme et une carte libre
   const own = S.sk.slice(), o = []; const add = kind => { const k = vsDraw(S.lvl, kind, own.concat(o)); if (k) o.push(k); };
   if (!S.sk.length) { for (let i = 0; i < 3; i++) add('s'); return o; }
-  add('s'); add('w'); add('p'); while (o.length < 3) { const n = o.length; add('s'); if (o.length === n) break; } /* une catégorie épuisée (armes, passifs) est remplacée par des sorts : toujours 3 choix */ return vsMix(o); // un sort, une arme, un passif
+  add('s'); add('w'); if (!(VSTUN.pp > 1) || S.lvl % VSTUN.pp === 0) add('p'); while (o.length < 3) { const n = o.length; add('s'); if (o.length === n) break; } /* une catégorie épuisée (armes, passifs) est remplacée par des sorts : toujours 3 choix */ return vsMix(o); // un sort, une arme, un passif
 }
 function vsRvSync(S, n){ // le rival fait ses choix niveau par niveau, avec les mêmes offres que toi ; ses choix sont gardés (S.rv = cartes, S.rvo = offre de chaque niveau)
   S.rv = Array.isArray(S.rv) ? S.rv : []; S.rvo = Array.isArray(S.rvo) ? S.rvo : [];
   if (S.rvo.length !== S.rv.length) { S.rv = []; S.rvo = []; }
-  while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); const pa = O.filter(k => !isWpn(k) && SK[k].k !== 'Sort'); /* le rival joue en joueur avisé : les passifs agissent à chaque combat sans prendre d'action (mesuré : un deck de passifs bat un rival aléatoire 59/60 au niv. 40) */ S.rv.push(pa.length && Math.random() < 0.5 ? pa[Math.floor(Math.random()*pa.length)] : O[Math.floor(Math.random()*O.length)]); }
+  while (S.rv.length < n) { const O = vsOffer({ lvl:S.rv.length, sk:S.rv }); if (!O.length) break; S.rvo.push(O); const pa = O.filter(k => !isWpn(k) && SK[k].k !== 'Sort'); /* le rival joue en joueur avisé : les passifs agissent à chaque combat sans prendre d'action (mesuré : un deck de passifs bat un rival aléatoire 59/60 au niv. 40) */ S.rv.push(pa.length && Math.random() < VSTUN.rvp ? pa[Math.floor(Math.random()*pa.length)] : O[Math.floor(Math.random()*O.length)]); }
   return S;
 }
 const vsRar = id => '';
@@ -58,7 +58,7 @@ function vsOpen(win){
   } else {
     openOv(`<h2 id="ovt">🧪 Version simplifiée</h2>
       <div class="vshd"><b>Niveau ${S.lvl}</b><span>🏆 Record : ${S.best || 0} combat${(S.best || 0) > 1 ? 's' : ''} gagné${(S.best || 0) > 1 ? 's' : ''} d’affilée</span></div>
-      <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, sans rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs agissent tout seuls. Une défaite te renvoie à zéro.</p>
+      <p class="small dim">Un cogneur contre un cogneur. Des sorts, des armes et des passifs, sans rareté (pas de familier ni de carte de donjon). À chaque action, ton cogneur <b>tire un sort ou une arme au hasard</b> parmi les siens ; les passifs (rares : un tous les 10 niveaux) agissent tout seuls. Une défaite te renvoie à zéro.</p>
       <div class="vsdeck">${vsChips(S)}</div>
       <div class="row" style="gap:8px"><button type="button" class="go" id="vsgo" data-autofocus>⚔️ Combattre</button><button type="button" id="vsrs">↺ Recommencer</button><button type="button" id="vsx">Fermer</button></div>`);
     ovc.querySelector('#vsgo').addEventListener('click', vsFight);

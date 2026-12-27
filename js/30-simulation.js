@@ -180,7 +180,7 @@ function simulate(A, B){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
+  const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl)*(VSIMP ? VSTUN.wk : 1); /* 27/12 : version simplifiée : coup d'arme réglable (js/86) */
   function hit(a, d, m, w, o = {}){ /* 20/12 : ex = dégâts PRÉVUS (sans esquive, parade ni critique) pour l'icône d'intention au-dessus de la tête */
     let ex = 0; try { const kk = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); ex = Math.max(1, Math.round(base(a, w)*kk*m*mul(a, d)/DV)); } catch (_) {}
     const r0 = hit0(a, d, m, w, o); if (r0 && typeof r0 === 'object') r0.ex = ex; return r0; }
