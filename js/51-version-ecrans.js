@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1063', b:'27/12 17:19' };
+const APP_VER = { v:'v1.1064', b:'27/12 17:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -457,10 +457,10 @@ const DORDK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt',
 function ordShowD(evs, j){ if (!ordB) return; const { el, C } = ordB, n = Math.max(4, Math.min(8, Math.floor((el.parentElement.clientWidth - 76)/44) + 1)), q = []; let last = '';
   /* 23/12 (demande du responsable) : bulles plus grandes, VERTES (toi) / ROUGES (adversaire), l'ICÔNE de l'action dedans (arme, sort, technique, ultime, potion), familiers en petites bulles (icône de leur attaque, 🐾 par défaut) */
   const icOf = (e, i) => { try { const it = intentOf(e, C[e.a].f, evs, i); return { ic: it.ic || (e.k === 'pet' ? '🐾' : '⚔️'), q: it.q || 0, ult: !!it.ult, heal: !!it.heal }; } catch (_) { return { ic: e.k === 'pet' ? '🐾' : '⚔️', q: 0 }; } };
-  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet', icOf(e, i)]); last = key; }
+  for (let i = j; i < evs.length && q.length < n; i++) { const e = evs[i]; if (e.k === 'end') break; if ((e.k === 'burn' || e.k === 'tox') && C[e.t]) { const kd = e.t + 'd'; if (kd !== last) { q.push([e.t, 'dot', { ic: e.k === 'burn' ? '🔥' : e.bl ? '🩸' : '☠️', q: 0 }]); last = kd; } continue; } /* 28/12 : poison/feu/saignement dans l'ordre */ if (e.a == null || !DORDK.has(e.k) || e.follow || !C[e.a]) continue; const key = e.a + (e.k === 'pet' ? 'p' : ''); if (key === last) continue; q.push([e.a, e.k === 'pet', icOf(e, i)]); last = key; }
   /* ne pas spoiler la fin du combat : on prolonge la file en alternant les deux derniers acteurs (avec leur dernière icône) */
   while (q.length && q.length < n) { const l = q.at(-1), o = q.length > 1 ? q.at(-2) : [1 - l[0], false, { ic: '⚔️', q: 0 }]; q.push(o[0] === l[0] && o[1] === l[1] ? [1 - l[0], false, { ic: '⚔️', q: 0 }] : o); }
-  el.innerHTML = q.map(([a, pt, it], k) => `<i class="ordc ordi ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}${it.ult ? ' ult' : ''} oq${it.q}" title="${esc(C[a].f.name)}${pt ? ' (familier)' : ''}"><b class="ico">${it.ic}</b></i>`).join(''); }
+  el.innerHTML = q.map(([a, pt, it], k) => `<i class="ordc ordi ${C[a].side ? 'foe' : 'own'}${k ? '' : ' now'}${pt ? ' pet' : ''}${it.ult ? ' ult' : ''} oq${it.q}" title="${esc(C[a].f.name)}${pt === 'dot' ? ' (poison, feu)' : pt ? ' (familier)' : ''}"><b class="ico">${it.ic}</b></i>`).join(''); }
 async function meleeFight(TA, TB, evs, names, drv){
   busy = true; skipNow = false; if (!arenaFresh) rollArena(); arenaFresh = false;
   setCrowd(TA, TB, names); document.body.classList.add('fighting'); meleeOn = true; if (TA.length + TB.length > 2) try { ordOpen(crowd, 'duel'); if (ordB) ordB.el.classList.add('mel'); } catch (_) { ordB = null; } /* 18/12 : sous l'arène, plus par-dessus */ if (crowdExp) try { feedOpen(); } catch (_) { cfeed = null; }
@@ -507,7 +507,7 @@ async function fight(A, B, tok, auto, drv){
       if (!quiet) { ordShowD(evs, j); if (!skipNow && !e.more) { try { const it = INTENT[e.a]; if (it && (INTK.has(e.k) || e.k === 'pet') && !e.follow && !e.src) { const rem = 1100 - (performance.now() - (it.t0 || 0))*(speed || 1); if (rem > 60) await wait(rem); } } catch (_) {} } /* 26/12 : l'action est affichée plusieurs secondes AVANT de partir */ try { if (!skipNow && !e.more && !crowd) { const it = INTENT[e.a]; if (it && (INTK.has(e.k) || e.k === 'pet') && !e.follow && !e.src) { const fl = intentFly(it, e); if (fl) await wait(fl); } } } catch (_) {} try { intentHide(e); if (!e.more) intentSet(evs, j + 1); /* 27/12 : les 2 prochaines apparaissent dès que l'action en cours PART (avant : seulement après son retour à la place) */ } catch (_) {} } await play(e); /* 21/12 : 2e arme enchaînée sans pause (avant : 170 ms + attente du retour à la place, jusqu'à 1,6 s) */ if (!e.more) await wait(110); if (!quiet && !e.more) { try { const q = fs[e.a]; for (let t = 0; t < 16 && q && !skipNow && (Math.abs(q.x - (q.home ?? homeX(e.a))) > 6 || q.jump > 3); t++) await wait(40); } catch (_) {} /* la prochaine icône n'apparaît qu'une fois le cogneur revenu à sa place */ try { intentSet(evs, j + 1); } catch (_) {} }
     }
   } catch (err) { console.warn('combat interrompu', err); }
-  finally { try { intentClear(); } catch (_) {} ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
+  finally { try { intentClear(); } catch (_) {} try { if (!tourOn || fs.length < 2) pDockEnd(false); } catch (_) {} /* 28/12 : boutons Actives/Passifs et bandeau de passifs retirés à la fin du combat (ils restaient par-dessus le butin) */ ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat
   return evs;
 }
 async function demoLoop(){
