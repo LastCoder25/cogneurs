@@ -442,8 +442,30 @@ function drawWeaponB(id, col){ /* marteaux et massues à deux mains : dessin agr
   g.save(); g.translate(0, 18); g.scale(1.3, 1.3); g.translate(0, -18); drawWeapon0(id, col); g.restore();
 }
 /* 28/12 : ZONE DE L'ÉLÉMENT D'ARME : l'élément d'une arme enchantée ne couvre que la partie qui frappe (lame, fer, tête). Rectangles dans le repère local du dessin (poignée vers y≈0-40, lame vers +y) ; absent = toute l'arme (bâtons, massues…). */
+/* 28/12 : CHAÎNE DU FLÉAU À MAILLONS : simulation de Verlet dans le repère de l'écran (gravité vers le bas) ; le pivot suit la main, la chaîne et la boule traînent, balancent et retombent. L'état est gardé par arme tenue (WFL = {s, k, now}, posé par drawFighter) ; hors combat (cartes, icônes) : chaîne pendante statique. */
+let WFL = null;
+function flailChain(){
+  const N = 6, SEG = 6.4, PIV = [0, 68], M = g.getTransform(), sc = Math.hypot(M.a, M.b) || 1;
+  const stat = () => { const o = [], gx = -Math.cos(ARMA), gy = -Math.sin(ARMA); for (let i = 0; i <= N; i++) o.push([PIV[0] + gx*SEG*i, PIV[1] + gy*SEG*i]); return o; };
+  if (!WFL) return stat();
+  const S = (WFL.s.__fl = WFL.s.__fl || {}), st = S[WFL.k] || (S[WFL.k] = {});
+  if (WZON) return st.loc || stat();
+  const inv = M.inverse(), W = (x, y) => [M.a*x + M.c*y + M.e, M.b*x + M.d*y + M.f], P = W(PIV[0], PIV[1]);
+  const dtr = st.t == null ? 1 : (WFL.now - st.t)/1000; st.t = WFL.now;
+  if (!st.p || dtr > 0.4 || dtr < 0 || st.sc !== sc) { st.sc = sc; st.p = []; st.q = []; for (let i = 0; i <= N; i++) { st.p.push([P[0], P[1] + SEG*sc*i]); st.q.push([P[0], P[1] + SEG*sc*i]); } }
+  else {
+    const dt = Math.min(0.05, Math.max(0.001, dtr)), steps = 3, h = dt/steps, grav = 1500*sc, ds = SEG*sc, p = st.p, q = st.q;
+    for (let k = 0; k < steps; k++) {
+      p[0][0] = P[0]; p[0][1] = P[1]; q[0][0] = P[0]; q[0][1] = P[1];
+      for (let i = 1; i <= N; i++) { const x = p[i][0], y = p[i][1]; p[i][0] += (x - q[i][0])*0.985; p[i][1] += (y - q[i][1])*0.985 + grav*h*h*(i === N ? 1.8 : 1); q[i][0] = x; q[i][1] = y; }
+      for (let it = 0; it < 6; it++) for (let i = 1; i <= N; i++) { const a = p[i-1], b = p[i]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1e-6, df = (d - ds)/d; if (i === 1) { b[0] -= dx*df; b[1] -= dy*df; } else { a[0] += dx*df*0.5; a[1] += dy*df*0.5; b[0] -= dx*df*0.5; b[1] -= dy*df*0.5; } }
+    }
+  }
+  st.loc = st.p.map(q => { const dx = q[0] - M.e, dy = q[1] - M.f; return [inv.a*q[0] + inv.c*q[1] + inv.e, inv.b*q[0] + inv.d*q[1] + inv.f]; });
+  st.loc[0] = PIV.slice(); return st.loc;
+}
 let WZON = false;
-const WZ = { epee:[[-20,44,20,100]], dague:[[-9,41,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-90,70,90,220]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
+const WZ = { epee:[[-20,44,20,100]], dague:[[-9,41,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-120,-150,-5,260],[5,-150,120,260],[-5,68,5,260],[-5,-150,5,10]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
   r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
   s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
@@ -514,10 +536,11 @@ function drawWeapon00(id, col){
     g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6,46); g.quadraticCurveTo(-10,66,-6,80); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
   } else if (id === 'fleau') { /* manche + chaîne souple + boule à piques : la chaîne relie juste la boule au manche, la boule tombe sous la gravité */
     rr(-2.5,12,5,54,2); g.fillStyle = col('#6b3f1f'); g.fill(); g.stroke(); rr(-4.5,62,9,6,2); g.fillStyle = col('#7d8590'); g.fill(); g.stroke();
-    const gx = -Math.cos(ARMA), gy = -Math.sin(ARMA), CL = 38, ch = [];
-    for (let i = 0; i <= 6; i++) { const u = i/6, w = u*u*(3 - 2*u); ch.push([(0*(1 - w) + gx*w)*CL*u, 68 + ((1)*(1 - w) + gy*w)*CL*u]); }
-    g.lineWidth = 2; g.strokeStyle = col('#8a929c'); for (let i = 1; i < ch.length; i++) { const m = [(ch[i][0] + ch[i-1][0])/2, (ch[i][1] + ch[i-1][1])/2]; ell(m[0], m[1], 2.4, 3.4); g.stroke(); }
-    const b = ch[ch.length - 1], bx = b[0] + gx*9, by = b[1] + gy*9; g.strokeStyle = INK; g.lineWidth = 2.5; g.fillStyle = col('#7d8590');
+    const ch = flailChain(); let bx, by, gx, gy;
+    { const q = ch[ch.length - 1], r = ch[ch.length - 2]; let dx = q[0] - r[0], dy = q[1] - r[1]; const dl = Math.hypot(dx, dy) || 1; gx = dx/dl; gy = dy/dl; bx = q[0] + gx*9; by = q[1] + gy*9; }
+    /* chaîne à maillons : chaque maillon suit l'angle de son segment, un sur deux de profil */
+    for (let i = 1; i < ch.length; i++) { const x1 = ch[i-1][0], y1 = ch[i-1][1], x2 = ch[i][0], y2 = ch[i][1], an = Math.atan2(y2 - y1, x2 - x1); g.save(); g.translate((x1 + x2)/2, (y1 + y2)/2); g.rotate(an); g.lineWidth = 2; g.strokeStyle = col('#8a929c'); ell(0, 0, i % 2 ? 4.4 : 3.6, i % 2 ? 2.2 : 2.9); g.stroke(); g.strokeStyle = INK; g.lineWidth = 0.8; ell(0, 0, i % 2 ? 5.2 : 4.4, i % 2 ? 3 : 3.7); g.stroke(); g.restore(); }
+    g.strokeStyle = INK; g.lineWidth = 2.5; g.fillStyle = col('#7d8590');
     for (let i = 0; i < 8; i++) { const a = i*Math.PI/4; g.beginPath(); g.moveTo(bx + Math.cos(a - 0.3)*9, by + Math.sin(a - 0.3)*9); g.lineTo(bx + Math.cos(a)*16, by + Math.sin(a)*16); g.lineTo(bx + Math.cos(a + 0.3)*9, by + Math.sin(a + 0.3)*9); g.closePath(); g.fill(); g.stroke(); }
     ell(bx,by,10,10); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.3)'; ell(bx - 3,by - 4,3.5,3); g.fill();
   } else if (id === 'boomerang') { g.save(); g.translate(0,42); g.rotate(0.5); boomerang(col); g.restore(); }
