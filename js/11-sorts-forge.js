@@ -940,9 +940,9 @@ function lvText(id, L, b){
   const u = UPG[id] ? UPG[id][L - 1] : 1, base = t || (FUSD[id] ? (u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`) : '');
   { const bt = bonTxt(v, L); return (base ? base + (bt ? ' · ' : '') : '') + bt; }
 }
-function lvText0(id, L, b){
+function lvText0(id, L, b, uo){
   if (SK[id] && SK[id].alias) id = SK[id].alias;
-  const u = UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
+  const u = uo != null ? uo : UPG[id] ? UPG[id][L - 1] : 0, pc = v => `${fr(v*100)}\u00a0%`;
   if (RPX[id]) return RPX[id].t(u, pc);
   if (PVXT[id]) return PVXT[id](u, pc);
   if (isWpn(id)) { const q = b ? wSc(b, id, false) : (SK[id].two ? 0.6 : 1.5), n = x => fr(+(x*q).toFixed(1), 1); const mid = SK[id].two && L >= 3 ? Math.round(SK[id].dmg*0.5) : 0; return `+${fr(+(SK[id].dmg + mid + 2*(L - 1)*q).toFixed(1), 1)} dégâts par coup${L > 1 ? `, +${n(6*(L - 1))}\u00a0% de critique, +${n(3*(L - 1))}\u00a0% de précision` : ''}`; }
