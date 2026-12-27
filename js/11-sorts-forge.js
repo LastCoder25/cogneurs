@@ -986,7 +986,7 @@ function lvText0(id, L, b){
     case 'venin': return `${pc(u)} de chances d’empoisonner par coup, +${pc(CLSK.ven)} par application (4 au plus)`;
     case 'posture': return `−${pc(u)} de dégâts de l’adversaire (3 actions, tous les 2 coups reçus)`;
     case 'r_blind': return `${u} plaques (50 % d’un coup chacune)`;
-    case 'r_surcad': return `+${pc(u)} de dégâts par action, surchauffe à la 5ᵉ`;
+    case 'r_surcad': return `+${pc(u)} de dégâts à chaque action ; la 5ᵉ action le fait surchauffer : 1 tour perdu, chaleur remise à 0`;
     case 's_rancune': return `+${pc(u)} de dégâts à 0 % de vie (selon les PV perdus)`;
     case 's_ossuaire': return `+${pc(u)} de dégâts par compagnon debout`;
     case 'e_ether': return `${pc(u)} de chances de laisser passer un coup`;
