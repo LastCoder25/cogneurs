@@ -2848,3 +2848,21 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .pstrip{background:rgba(12,8,20,.12)}
 .pcol.dock{background:rgba(20,12,28,.14)}
 body.fighting .pstrip .pcol.dock:last-child{justify-content:flex-end}
+/* 27/12 : feuille du bas « emplacements pleins » (remplacer / inventaire) */
+.actsheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,4,12,0);transition:background .18s}
+.actsheet.on{background:rgba(8,4,12,.62)}
+.actsh{width:100%;max-width:560px;max-height:88dvh;overflow:auto;box-sizing:border-box;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#2c1d12,#20140c);border:2px solid #ffd24a;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .2s ease-out}
+.actsheet.on .actsh{transform:none}
+.actsh .acth{display:flex;align-items:center;gap:10px}
+.actsh .acti{flex:none;display:grid;place-items:center;width:52px;height:52px;font-size:28px;border-radius:50%;background:#140c08;border:3px solid var(--rc);box-shadow:0 0 12px var(--rc)}
+.actsh .actt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.actsh .actt b{font-size:17px;color:#ffe9b8}.actsh .actt small{font-size:12px;color:var(--rc,#ccc)}
+.actsh .actx{flex:none;width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}
+.actsh .actp{margin:10px 0 6px;font-size:14px;color:#f3dcc0}
+.actsh .actst{margin:12px 0 6px;font-weight:800;font-size:13px;color:#ffd24a}.actsh .actst small{font-weight:600;color:#b9a58a}
+.actsh .actgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.actsh .actb{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 8px;text-align:left;font-size:12px;line-height:1.15;border:2px solid var(--rc);border-radius:10px;background:#1a110b;position:relative}
+.actsh .actb .aci{flex:none;font-size:20px}.actsh .actb .acn{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.actsh .actb i{flex:none;font-style:normal;color:#ffd24a;font-size:15px}
+.actsh .actb:active{background:#3a2814}
+.actsh .actinv{display:flex;flex-direction:column;align-items:center;width:100%;min-height:52px;font-size:15px;font-weight:800;border:2px solid #7bd27b;border-radius:12px;background:#1f3320;color:#d8f5d8}.actsh .actinv small{font-weight:600;font-size:11px;opacity:.8}
+.actsh .actno{display:block;width:100%;min-height:44px;margin-top:10px;background:transparent;border:1px dashed #6b5a3a;color:#cdb998;border-radius:10px}
