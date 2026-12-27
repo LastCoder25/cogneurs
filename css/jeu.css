@@ -2885,3 +2885,9 @@ body.fighting .pstrip .pcol.dock:last-child{justify-content:flex-end}
 /* 27/12 : inventaire en encart séparé, Potion hors plafond */
 .actp.inv{border-color:#4a5a3a;background:rgba(20,30,16,.25)}.actp.inv>summary b{background:#2a3a22}
 .acc.fx{border-style:dashed}.acc.fx::after{content:'∞'!important;color:#9be39b}
+/* 27/12 : cadres qui épousent les tuiles (SVG, voir hugFrame js/41) */
+svg.hug{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+.hugged{isolation:isolate}
+.pcol.dock.hugged{position:relative;background:none!important;border-color:transparent!important}
+.badges.pnl.hugged::before,.pcol.pnl.hugged::before{display:none!important}
+body.fighting .pstrip{background:none!important;border-color:transparent!important}

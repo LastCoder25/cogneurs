@@ -1290,6 +1290,20 @@ function ptogSync(on){ ptog.hidden = !on; if (!on) return; ptog.querySelectorAll
 function pDockPlace(){ const v = cv.parentElement; if (!v) return false; if (ptog.parentElement !== v) v.appendChild(ptog); if (pStrip.parentElement !== v) v.appendChild(pStrip); return true; } /* 26/12 : boutons et bandeau de passifs DANS l'arène (le bas de l'écran était hors de vue sur téléphone) */
 function pDockSet(pc, i, n){ if (!pDockPlace()) return; if (pc.parentElement !== pStrip) pStrip.insertBefore(pc, i ? null : pStrip.firstChild); pc.classList.add('dock'); pc.style.top = pc.style.left = pc.style.right = ''; pc.style.gridTemplateRows = ''; pc.style.direction = 'ltr'; const halfW = Math.max(120, (pStrip.clientWidth || 360)/2 - 18); const sz = halfW >= 150 ? 26 : 22; pc.style.setProperty('--bs', sz + 'px'); pc.style.justifyContent = i ? 'flex-end' : 'flex-start'; pc.dataset.top = 0; }
 function pDockEnd(on){ if (!on) { pcolBox.forEach((pc, i) => { if (pc.parentElement === pStrip) { cv.parentElement.appendChild(pc); } pc.classList.remove('dock'); }); pStrip.hidden = true; ptogSync(false); return; } pDockPlace(); ptogSync(true); pStrip.hidden = pcolBox.every(x => x.hidden); }
+/* 27/12 : cadre des cartes actives / passifs qui ÉPOUSE les tuiles (L si la 2e rangée est incomplète) : union des tuiles élargies, tracée en SVG (halo translucide + liseré = union élargie moins union) */
+let HUGN = 0;
+function hugFrame(el, pad = 4, rad = 8){
+  if (!el || el.hidden) return; const E = el.getBoundingClientRect(); let sv = el.querySelector(':scope > svg.hug');
+  const R = [...el.children].filter(c => c.tagName !== 'svg' && !c.hidden).map(c => c.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+  if (!R.length || E.width <= 0) { if (sv) sv.remove(); el.classList.remove('hugged'); return; }
+  if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'hug'); sv.setAttribute('aria-hidden', 'true'); el.insertBefore(sv, el.firstChild); }
+  el.classList.add('hugged'); const ox = E.left + el.clientLeft, oy = E.top + el.clientTop, id = sv.dataset.m || (sv.dataset.m = 'hg' + (++HUGN)), sw = 1.5;
+  const rc = (r, g) => `<rect x="${(r.left - ox - g).toFixed(1)}" y="${(r.top - oy - g).toFixed(1)}" width="${(r.width + 2*g).toFixed(1)}" height="${(r.height + 2*g).toFixed(1)}" rx="${rad + g - pad}"/>`;
+  sv.innerHTML = `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-40" width="${(E.width + 80).toFixed(0)}" height="${(E.height + 80).toFixed(0)}"><g fill="#fff">${R.map(r => rc(r, pad + sw)).join('')}</g><g fill="#000">${R.map(r => rc(r, pad)).join('')}</g></mask></defs><g fill="rgba(20,12,28,.12)">${R.map(r => rc(r, pad)).join('')}</g><rect x="-40" y="-40" width="${(E.width + 80).toFixed(0)}" height="${(E.height + 80).toFixed(0)}" fill="rgba(255,255,255,.34)" mask="url(#${id})"/>`;
+}
+const hugAll = () => { document.querySelectorAll('.badges.pnl, .pcol.dock').forEach(e => hugFrame(e)); };
+let hugT = 0; const hugSoon = () => { hugAll(); cancelAnimationFrame(hugT); hugT = requestAnimationFrame(hugAll); };
+window.addEventListener('resize', () => requestAnimationFrame(hugAll));
 function renderBadges(){
   if (typeof renderHeroPills === 'function') renderHeroPills();
   if (crowd) { badgeBox.forEach(x => { x.hidden = true; }); pcolBox.forEach(x => { x.hidden = true; }); pDockEnd(false); return; }
@@ -1341,6 +1355,7 @@ function renderBadges(){
   });
   const dockOn = fs.length > 1 && busy; pDockEnd(dockOn);
   if (!dockOn) { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
+  hugSoon();
 }
 // pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi de la semaine
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);

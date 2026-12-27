@@ -32,6 +32,9 @@ function renPage(){
 const SHOP = [ // [clé, nom, prix en Renommée, famille]
   ['a_desert', 'Canyon', 150, 'a'], ['a_foret', 'Clairière', 150, 'a'], ['a_port', 'Port au couchant', 200, 'a'], ['a_ruines', 'Ruines antiques', 250, 'a'], ['a_volcan', 'Volcan', 300, 'a'], ['a_crep', 'Crépuscule', 200, 'a'], ['a_nuit', 'Nuit étoilée', 400, 'a'], ['a_neige', 'Col enneigé', 400, 'a'],
   ['r_tente', 'Tente de campement', 100, 'r'], ['r_grange', 'Grange', 100, 'r'], ['r_taverne', 'Cave de taverne', 150, 'r'], ['r_cour', 'Cour d’entraînement', 150, 'r'], ['r_forge', 'Armurerie', 200, 'r']];
+/* 27/12 : prix des costumes plafonnés à COSK niveaux d'entraîneur de Renommée (au niveau où ils tombent) : avant, les derniers coûtaient 8 à 10 niveaux (jusqu'à 20 pour les plus chers) alors que les premiers en coûtaient 3 */
+const COSKP = 5, cosLvOf = pr => { let n = 1, t = pr; while (n < 99 && t >= RNEED(n)) { t -= RNEED(n); n++; } return n; };
+COSTUMES.forEach(c => { c.p = Math.min(c.p, Math.round(COSKP*RNEED(cosLvOf(c.p))/100)*100); });
 SHOP.push(...COSTUMES.map(c => ['s_' + c.k, `${RACES[c.race].i} ${c.n}`, c.p, 's']));
 const shopCash = () => Math.max(0, Math.round((st.ren || 0) - (shop().spent || 0)));
 function shopHtml(){
