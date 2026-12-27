@@ -399,6 +399,14 @@ function intentSetM(evs, j){ if (!INTENT_ON || !crowd) return; /* 22/12 : mêlé
   let nxt = null; for (let m = j; m < evs.length; m++) { const e = evs[m]; if (!e || e.k === 'end' || e.k === 'need') break; if (e.a == null || !INTK.has(e.k) || e.follow || e.src || !crowd[e.a] || crowd[e.a].ko) continue; nxt = intentOf(e, crowd[e.a].f, evs, m); nxt.who = e.a; break; }
   const old = INTENT; INTENT = new Array(crowd.length).fill(null); if (nxt) { const o = old[nxt.who]; nxt.t0 = o && o.ic === nxt.ic ? o.t0 : performance.now(); INTENT[nxt.who] = nxt; } }
 function intentHide(e){ if (e && e.a != null && (INTK.has(e.k) || (e.k === 'pet' && !crowd)) && !e.follow && !e.src) INTENT[e.a] = null; }
+/* 28/12 : la pastille d'action VOLE jusqu'à ce qui déclenche l'action (familier, arme, ciel pour foudre/météore/tornade, mains du lanceur pour les autres sorts), puis l'action part ; retourne la durée d'attente (temps de jeu) */
+const INTSKY = new Set(['bolt', 'meteor', 'tornado', 'timestop']);
+function intentFly(it, e){ try { const s = fs[e.a], d = fs[1 - e.a]; if (!s || !d) return 0; const dir = e.a === 0 ? 1 : -1, k = s.k; let tx, ty;
+  if (e.k === 'pet') { const p = s.pets && s.pets[e.p]; if (!p) return 0; tx = p.x; ty = p.y - 30*(p.k || 0.5)*2; }
+  else if (INTSKY.has(e.k)) { tx = d.x; ty = Math.max(10, HUD_END - OY + 24); }
+  else if (e.k === 'melee' || e.k === 'smash' || e.k === 'shadow' || e.k === 'steal' || e.k === 'wt' || e.k === 'net') { tx = s.x + dir*34*k; ty = s.y - 96*k; }
+  else { tx = s.x + dir*22*k; ty = s.y - 112*k; }
+  const dur = 300/(speed || 1); it.fly = { t0: performance.now(), dur, tx, ty }; return 300; } catch (_) { return 0; } }
 function intentClear(){ INTENT = [null, null]; }
 function intentDraw(now){
   if (INTENT_ON && crowd) { for (let i = 0; i < crowd.length; i++) { const it = INTENT[i], s = crowd[i]; if (!it || !s || s.ko || s.hp <= 0) continue;
@@ -414,8 +422,8 @@ function intentDraw(now){
   for (let w = 0; w < 2; w++) { const s = fs[w]; if (!s || s.down || s.ko || s.hp <= 0) continue; const chain = []; for (let x = INTENT[w]; x; x = x.nx) chain.push(x); const n = chain.length; if (!n) continue;
    const fit = Math.min(1, 4.6/Math.max(1, n)*0.9 + 0.12), k = s.k, rb = Math.max(18, Math.min(26, 20*Math.sqrt(Math.max(0.8, k)))), gap = 2*rb*fit*1.18;
    for (let q = 0; q < n; q++) { const it = chain[q], i = w, pp = null, isP = !!it.pk;
-    const r = isP ? rb*0.86 : rb, cx = Math.max(r + 6, Math.min(LW - r - 6, s.x + (q - (n - 1)/2)*gap)), cy = Math.max(HUD_END + 36 - OY + rb, s.y - 192*k - rb*1.35), col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + q), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
-    ctx.save(); ctx.translate(cx, cy); const rk2 = fit*(q ? 0.9 : 1); ctx.scale((0.6 + 0.4*pop)*rk2, (0.6 + 0.4*pop)*rk2); ctx.globalAlpha = pop*(q ? 0.9 : 1);
+    const r = isP ? rb*0.86 : rb; let cx = Math.max(r + 6, Math.min(LW - r - 6, s.x + (q - (n - 1)/2)*gap)), cy = Math.max(HUD_END + 36 - OY + rb, s.y - 192*k - rb*1.35), fp = 0; if (it.fly) { fp = Math.min(1, (performance.now() - it.fly.t0)/it.fly.dur); const ee = fp*fp*(3 - 2*fp); cx += (it.fly.tx - cx)*ee; cy += (it.fly.ty - cy)*ee; } const  col = RAR[it.q].c, pu = 0.5 + 0.5*Math.sin(now*0.006 + q), pop = Math.min(1, (performance.now() - (it.t0 || 0))/180);
+    ctx.save(); ctx.translate(cx, cy); const rk2 = fit*(q ? 0.9 : 1)*(1 - 0.4*fp); ctx.scale((0.6 + 0.4*pop)*rk2, (0.6 + 0.4*pop)*rk2); ctx.globalAlpha = pop*(q ? 0.9 : 1);
     if (it.ult) { /* aura animée, voyante : ultime */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2.3 + 0.4*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(0.5, col + '88'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill();
       ctx.rotate(now*0.0016); ctx.fillStyle = 'rgba(255,240,170,.55)'; for (let q = 0; q < 8; q++) { ctx.rotate(Math.PI/4); ctx.beginPath(); ctx.moveTo(r*1.1, -2.5); ctx.lineTo(r*(2.1 + 0.5*pu), 0); ctx.lineTo(r*1.1, 2.5); ctx.closePath(); ctx.fill(); } ctx.restore(); }
