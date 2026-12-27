@@ -794,17 +794,24 @@ function actAsk(b, o){ // 27/12 : emplacements pleins → FEUILLE du bas (fond a
     const rc = id => { try { return RAR[Math.max(0, Math.min(4, rdOf(b, id) | 0))].c; } catch (_) { return '#888'; } };
     const ic = id => (typeof ICO !== 'undefined' && ICO[id]) || (SK[id] && SK[id].i) || '✨';
     const q = Math.max(0, Math.min(4, o.q | 0)), C = RAR[q] || RAR[0];
+    const info = (id, oo) => { let dm = ''; try { const d = dmgSplit(b, oo && oo.t ? oo : { t:'sk', id }); if (d) dm = d.h; } catch (_) {} let cd = ''; try { const c = spCd(id); if (c) cd = `<span class="ohd">⏳ Recharge ${c}</span>`; } catch (_) {} const r = Math.max(0, Math.min(4, (oo && oo.q != null ? oo.q : rdOf(b, id)) | 0));
+      return `<div class="aih"><b>${esc(pickLabel(b, id))}</b><span class="aiq" style="color:${(RAR[r] || RAR[0]).c}">${esc((RAR[r] || RAR[0]).n)}</span></div><div class="aip">${dm}${cd}</div><p class="aid">${esc((SK[id] && SK[id].d) || '')}</p>`; };
     ov.innerHTML = `<div class="actsh" role="dialog" aria-modal="true" aria-label="Emplacements de cartes pleins">
       <div class="acth"><span class="acti" style="--rc:${C.c}">${ic(o.id)}</span><div class="actt"><b>${esc(SK[o.id].n)}</b><small>${esc(C.n)} · nouvelle carte</small></div><button type="button" class="actx" data-ar="#no" aria-label="Annuler">✕</button></div>
+      <div class="actinfo new">${info(o.id, o)}</div>
       <p class="actp"><b>Tes ${cap} emplacements sont pleins.</b> Choisis :</p>
-      <div class="actst">① Remplacer une carte <small>(elle va à l’inventaire)</small></div>
-      <div class="actgrid">${eq.map(id => `<button type="button" data-ar="${esc(id)}" class="actb" style="--rc:${rc(id)}"><span class="aci">${ic(id)}</span><span class="acn">${esc(pickLabel(b, id))}</span><i aria-hidden="true">⇄</i></button>`).join('')}</div>
+      <div class="actst">① Remplacer une carte <small>(touche-la pour voir son effet)</small></div>
+      <div class="actgrid">${eq.map(id => `<button type="button" data-sel="${esc(id)}" class="actb" style="--rc:${rc(id)}"><span class="aci">${ic(id)}</span><span class="acn">${esc(pickLabel(b, id))}</span></button>`).join('')}</div>
+      <div class="actinfo cur" id="actcur"><span class="dim small">Touche une de tes cartes pour voir ce qu’elle fait avant de la remplacer.</span></div>
+      <button type="button" class="actrep" id="actrep" data-ar="" disabled>⇄ Remplacer</button>
       <div class="actst">② Ou la garder pour plus tard</div>
       <button type="button" class="actinv" data-ar="#inv">🎒 Envoyer à l’inventaire<small>Tu pourras l’équiper depuis la fiche</small></button>
       <button type="button" class="actno" data-ar="#no">← Choisir une autre carte</button></div>`;
     document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
     const done = v => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 180); res(v === '#no' ? null : v); };
-    ov.querySelectorAll('[data-ar]').forEach(bt => bt.addEventListener('click', () => done(bt.dataset.ar)));
+    ov.querySelectorAll('[data-ar]').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.ar) done(bt.dataset.ar); }));
+    const rep = ov.querySelector('#actrep'), cur = ov.querySelector('#actcur');
+    ov.querySelectorAll('[data-sel]').forEach(bt => bt.addEventListener('click', () => { ov.querySelectorAll('[data-sel]').forEach(x => x.classList.toggle('sel', x === bt)); const id = bt.dataset.sel; cur.innerHTML = info(id); rep.disabled = false; rep.dataset.ar = id; rep.innerHTML = `⇄ Remplacer <b>${esc(pickLabel(b, id))}</b> par <b>${esc(SK[o.id].n)}</b>`; cur.scrollIntoView({ block:'nearest' }); }));
     ov.addEventListener('click', ev => { if (ev.target === ov) done('#no'); });
     const first = ov.querySelector('.actinv'); if (first) first.focus({ preventScroll:true });
   });
