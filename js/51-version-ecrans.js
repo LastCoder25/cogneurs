@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1061', b:'27/12 15:36' };
+const APP_VER = { v:'v1.1062', b:'27/12 17:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -972,8 +972,8 @@ function skillsAll(b){
     if (kindShown(id) !== last) { last = kindShown(id); out += `<h3 class="skg">${KPL[last] || last} <span class="dim">${L.filter(x => kindShown(x) === last).length}</span></h3>`; }
     const lv = lvOf(b, id);
     out += `<details class="skc" style="--rc:${R.c}"><summary><span class="sci" aria-hidden="true">${ICO[id] || '•'}</span><span class="scn"><span style="color:${v.c}">${esc(v.n)}</span><small>${R.n}${cb.has(id) ? ' · ✦ combo' : ''}${actInv.has(id) ? ' · 🎒 inventaire' : actEq.has(id) ? ' · 🃏 équipée' : id === 'potion' ? ' · 🃏 toujours active' : ''}</small></span>${canUp(id) && lv > 1 ? `<span class="scl">niv. ${lv}</span>` : ''}<span class="scc" aria-hidden="true">▾</span></summary><div class="skmod">${skTipHtml(b, id)}${rmOk(b, id) ? `<button type="button" class="rmb" data-rm="${id}">🗑️ Retirer · ${rmCost(b, id)} ✨ <small>(tu as ${st.sh || 0})</small></button>` : ''}${EVOB.includes(id) || sEv(id) ? `<button type="button" class="btn-src" data-sptree="${id}">🧬 Arbre d’évolution</button>` : ''}</div></details>`; }
-  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences ${de(b.name)}${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${actPanelHtml(b)}${out}</div>`, { esc:() => closeOv() });
-  ovc.querySelector('#skclose').addEventListener('click', () => closeOv());
+  openOv(`<div class="row hpg"><button type="button" id="skclose">← Retour</button><h2 id="ovt" style="margin:0">🧰 Compétences ${de(b.name)}${esc(b.name)} <span class="dim small">${L.length}</span></h2></div><div class="sab">${actPanelHtml(b)}${out}</div>`, { esc:() => { closeOv(); refresh(); } });
+  ovc.querySelector('#skclose').addEventListener('click', () => { closeOv(); refresh(); }); /* 27/12 : la fiche se met à jour après un changement de cartes actives */
   petPanelBind(b, () => skillsAll(b)); weaponPanelBind(b, () => skillsAll(b)); actPanelBind(b, () => skillsAll(b));
   ovc.querySelectorAll('[data-sptree]').forEach(bt => bt.addEventListener('click', () => spellSource(b, bt.dataset.sptree, () => skillsAll(b))));
 }
