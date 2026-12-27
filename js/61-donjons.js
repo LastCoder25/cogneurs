@@ -740,7 +740,7 @@ function* pwrRateG(b, L, D = PW_DRAW){
 const pwrKey = b => JSON.stringify([raceOf(b), b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0, b.wq || 0, b.wl || 0, b.wr || 0, b.we || 0, b.sq || 0, b.dboost || 0, b.wsl || 0, b.rk || 0, b.qevo || 0, b.pevo || 0, b.timb || 0, b.pq || 0, b.wp || 0, b.wsp || 0, b.kn || 0, b.rv || 0, b.gear ? Object.values(b.gear).filter(Boolean).map(x => [x.s, x.q, x.l, x.f, x.set, x.m, x.g]) : 0]);
 const powerCached = b => PWR.get(pwrKey(b));
 /* 17/12 : calcul de puissance EN ARRIÈRE-PLAN (tranches de 10 ms, un cogneur à la fois) : fiche, tuiles, adversaires ne se figent plus 2 à 6 s après un niveau / une carte */
-function pwUi(b){ if (powerCached(b) != null) return powerShown(b); pwBg(b, () => { if (me() === b) document.querySelectorAll('.fbv,.mpv').forEach(e => { e.textContent = powerShown(b); }); }); return b.pwS ? b.pwS.v : '…'; } /* affichage : valeur connue, sinon la dernière + mise à jour en arrière-plan */
+function pwUi(b){ if (powerCached(b) != null) return powerShown(b); pwBg(b, () => { if (me() === b) document.querySelectorAll('.fbv,.mpv').forEach(e => { e.textContent = powerShown(b); }); fillPw(); }); return b.pwS ? b.pwS.v : '…'; } /* affichage : valeur connue, sinon la dernière + mise à jour en arrière-plan */
 const PWBQ = []; let PWBT = 0, PWBG = null;
 function pwBg(b, cb){ if (powerCached(b) != null) { try { cb(); } catch (_) {} return; } PWBQ.push([b, cb]); if (!PWBT) PWBT = setTimeout(pwBgRun, 0); }
 function pwBgRun(){ PWBT = 0; const t = PWBQ[0]; if (!t) return;
@@ -814,7 +814,9 @@ const pwTag = (b, r, i) => { let pr = powerCached(r);
   if (pr != null && powerCached(b) == null && pm0) return `<span class="est e${pwTier(pm0, pr)}" title="Puissance de l’adversaire (la tienne : ${pm0}).">⚡ ${pr}</span>`;
   if (pr == null && pm0 && RIV_R[i] != null) { const pm = pm0, es = Math.round(pm*(RIV_PR[i] != null ? RIV_PR[i] : RIV_R[i])); return `<span class="est e${pwTier(pm, es)} pwq" data-pwi="${i}" title="Estimation d’après ton ⚡ et le rang de cet adversaire (± 15 %)">⚡ ≈ ${es}</span>`; } /* estimation immédiate d'après le rang visé, remplacée par la mesure */
   if (pr == null || powerCached(b) == null) return `<span class="est e1 pwq" data-pwi="${i}" title="Puissance de l’adversaire : calcul en cours">⚡ …</span>`; const pm = powerShown(b); const d = pr - pm; return `<span class="est e${pwTier(pm, pr)}" title="Puissance de l’adversaire (la tienne : ${pm}). Plus elle est haute, plus il est fort.">⚡ ${pr}</span>`; };
-function fillPw(){ /* 28/12 : plus de mesure automatique du ⚡ des adversaires : 4 à 20 s de simulation CHACUN (mesuré, PC) = jamais prête sur téléphone ; l'estimation « ≈ N » (RIV_PR) suffit, une valeur déjà mesurée ailleurs est utilisée */ }
+function fillPw(){ /* 28/12 : plus de mesure automatique du ⚡ des adversaires (4 à 20 s chacun) ; on remplace seulement les « … » par l'estimation « ≈ N » dès que TON ⚡ est connu */
+  const b = me(); if (!b || !b.rivals) return;
+  document.querySelectorAll('.pwq').forEach(el => { const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) return; const t = pwTag(b, r, i); if (t.indexOf('…') < 0) el.outerHTML = t; }); }
 const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
 // ⚡ de chaque cogneur sur sa tuile : valeur déjà connue tout de suite, sinon calcul différé (un cogneur à la fois, sans bloquer l'affichage) ; le tri par puissance se réordonne une fois les calculs finis

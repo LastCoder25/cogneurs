@@ -221,7 +221,9 @@ const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];
 const MILE = [[10, 50], [20, 150], [30, 300], [40, 500], [50, 800], [60, 1000], [80, 1500], [100, 2500]];
 const parRk = id => (st.par && st.par.buy && st.par.buy[id]) || 0;
 let renLog = [], renUps = [];
-function syncM(){ const m = unl('maitre'); if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); for (const x of st.roster || []) delete x.pwS; } }
+let MON_INIT = false;
+/* 28/12 : au 1er appel (chargement) MON valait « faux » : tout joueur ayant le déblocage « maître » voyait la puissance sauvegardée de CHAQUE cogneur effacée à chaque ouverture du jeu (⚡ recalculé 2-13 s, estimations des adversaires impossibles) */
+function syncM(){ const m = unl('maitre'); if (!MON_INIT) { MON_INIT = true; MON = m; return; } if (m !== MON) { MON = m; POT.clear(); REF.clear(); EST.clear(); for (const x of st.roster || []) delete x.pwS; } }
 function addRen(v, why){
   v = Math.round(v*(1 + 0.06*domLv('tro') + 0.05*parRk('ren'))); if (!(v > 0)) return 0;
   const n0 = tLv(); st.ren = (st.ren || 0) + v; renLog.push([v, why]);
