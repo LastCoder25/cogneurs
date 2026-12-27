@@ -1231,6 +1231,7 @@ function crowdHud(){
   const NROW = new Map(), nS0 = Math.max(crowd.filter(x => !x.side).length, crowd.filter(x => x.side).length);
   if (innerWidth < 560 && crowdSmall() && nS0 >= 3) { const cut0 = nS0 <= 3 ? 9 : nS0 <= 4 ? 6 : 5; g.font = `800 ${Math.round(fsz*(nS0 <= 3 ? 1.25 : 1.05))}px Nunito, sans-serif`;
     for (const side of [0, 1]) { const ends = []; for (const s of crowd.filter(x => x.side === side).sort((u, v) => u.x - v.x)) { const nm0 = s.f.name.length > cut0 ? s.f.name.slice(0, cut0 - 1) + '…' : s.f.name, w0 = g.measureText(nm0).width + 4; let r = 0; while (r < 3 && ends[r] != null && ends[r] > s.x - w0/2) r++; ends[r] = s.x + w0/2; NROW.set(s, r); } } }
+  const NDRAW = [];
   for (const s of crowd) {
     const top = s.y + OY - s.jump - 170*s.k - 12, w = 46, x = s.x - w/2, h = 6*Math.min(z, 1.4);
     g.globalAlpha = s.ko ? 0.4 : 1;
@@ -1252,8 +1253,10 @@ function crowdHud(){
     const nm = sm ? nmL : narrow ? String(num) : s.f.name.length > 9 ? s.f.name.slice(0, 8) + '…' : s.f.name;
     const nyo = sm && nS >= 3 ? (NROW.get(s) || 0)*12 : 0; /* 4-5 par camp : un nom sur deux monte d'une ligne, ils ne se recouvrent plus */
     if (sm) { const mates = crowd.filter(x => x.side === s.side && x !== s && (NROW.get(x) || 0) === (NROW.get(s) || 0)), dx = mates.length ? Math.min(...mates.map(x => Math.abs(x.x - s.x))) : 999, maxW = Math.max(28, dx*1.9 - 4), tw = g.measureText(nm).width; if (tw > maxW) g.font = g.font.replace(/(\d+)px/, (m, a) => Math.max(8, Math.floor(a*maxW/tw)) + 'px'); } /* 22/12 : le nom tient dans l'écart entre voisins (décalé un sur deux) */
-    g.strokeText(nm, s.x, top - 3 - nyo); g.fillStyle = s.side ? '#fff1d6' : '#ffe2a0'; g.fillText(nm, s.x, top - 3 - nyo);
+    NDRAW.push({ nm, x:s.x, y:top - 3 - nyo, side:s.side, font:g.font, al:g.globalAlpha });
   }
+  /* 28/12 : noms dessinés APRÈS toutes les barres de vie (une barre voisine ne les recouvre plus) */
+  for (const d of NDRAW) { g.font = d.font; g.globalAlpha = d.al; g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(d.nm, d.x, d.y); g.fillStyle = d.side ? '#fff1d6' : '#ffe2a0'; g.fillText(d.nm, d.x, d.y); }
   g.globalAlpha = 1; g.textAlign = 'left';
 }
 function stateFor(f, i){
