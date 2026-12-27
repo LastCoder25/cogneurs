@@ -42,7 +42,7 @@ function xcxGive(keys, g, keep){ g = Math.max(0, Math.round(g)); const out = [];
   if (out.length && g) { try { checkAchX(); } catch (_) {} save(); } return out; }
 const xcxKeyOf = x => typeof x === 'string' && x !== '-' && XCLS[xcK(x)] ? xcK(x) : null;
 const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >= EXPN ? XCX.eb : 0))*(1 + XCX.xp*(xt || 0));
-const XCXDAY = 500; /* plafond d'XP de classe par jour et par classe via les Traversées */
+const XCXDAY = 1e9; /* 27/12 : PLUS de plafond d'XP de classe journalier (demande du responsable : pas de pression à jouer chaque jour) ; la constante reste pour le code qui la lit */
 const xcxLeft = k => { const t = today(); const u = st.xcxd && st.xcxd.d === t ? Math.max(0, st.xcxd[k] | 0) : 0; return Math.max(0, XCXDAY - u); }; /* 23/12 : XP de classe restante aujourd'hui */
 const xcxDayCap = (k, g) => { const t = today(); if (!st.xcxd || st.xcxd.d !== t) st.xcxd = { d:t }; const used = Math.max(0, st.xcxd[k] | 0), r = Math.max(0, Math.min(g, XCXDAY - used)); st.xcxd[k] = used + r; return r; };
 const xcxTrvG = (won, el, days, win, rk) => Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(1 + XCX.tr*Math.max(0, (rk || 1) - 1)));
@@ -83,7 +83,7 @@ function xcxDeco(){ if (typeof ovc === 'undefined' || !ovc) return;
     row.querySelectorAll('.xcb[data-xk]').forEach(bt => { const k = bt.dataset.xk; if (!XCLS[k]) return; const L = xcxOf(k); bt.classList.add('xcxd'); bt.insertAdjacentHTML('beforeend', xcxPip(k, L)); bt.setAttribute('aria-label', `${XCLS[k].s}${xcxSr(k, L)}`); if (xcxLeft(k) <= 0) { bt.classList.add('xcxfull'); bt.insertAdjacentHTML('beforeend', '<span class="xcxfl" aria-hidden="true">⏸</span>'); } });
     const on = row.querySelector('.xcb.on[data-xk]'), k = on && on.dataset.xk, who = row.querySelector('.xcwho');
     if (k && XCLS[k] && who) { const L = xcxOf(k), t = xcxTier(L.n); row.classList.add('xcxr'); row.style.setProperty('--tc', XCXT[t].c); row.dataset.xct = t; who.insertAdjacentHTML('beforeend', `<span class="xcxt t${t}" style="--tc:${XCXT[t].c}">${XCLS[k].ic} ${esc(xcxTitle(k, L.n))}</span>`); }
-    if (k && XCLS[k]) { const lf = xcxLeft(k), box = row.querySelector('.xcwho') || row; const m = lf <= 0 ? `<p class="xcxcapl full"><b>⏸ Plafond d’XP du jour atteint</b> (${esc(XCLS[k].s)}) : plus d’XP de classe avant demain.</p>` : lf < XCXDAY ? `<p class="xcxcapl">XP de classe aujourd’hui : <b>${XCXDAY - lf}/${XCXDAY}</b></p>` : ''; if (m) (row.querySelector('.xcwho') || row).insertAdjacentHTML('afterend', m); } });
+    if (k && XCLS[k]) { const lf = xcxLeft(k), box = row.querySelector('.xcwho') || row; const m = lf <= 0 ? `<p class="xcxcapl full"><b>⏸ Plafond d’XP du jour atteint</b> (${esc(XCLS[k].s)}) : plus d’XP de classe avant demain.</p>` : false ? `<p class="xcxcapl">XP de classe aujourd’hui : <b>${XCXDAY - lf}/${XCXDAY}</b></p>` : ''; if (m) (row.querySelector('.xcwho') || row).insertAdjacentHTML('afterend', m); } });
   ovc.querySelectorAll('.dsal .lbc.me:not([data-xcx])').forEach(c => { c.dataset.xcx = 1; const K = xcxKeys().filter(k => xcxOf(k).n > 1 || (st.xcx || {})[k]); const row = c.closest('.lbrow'); if (!row) return;
     const best = K.slice().sort((a, b) => ((st.xcx || {})[b] || 0) - ((st.xcx || {})[a] || 0))[0];
     if (best) { const t = xcxTier(xcxOf(best).n); c.classList.add('xcxr'); c.style.setProperty('--tc', XCXT[t].c); c.dataset.xct = t; }
