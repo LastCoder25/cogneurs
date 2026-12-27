@@ -121,7 +121,7 @@ function resolveFight(b){
   const saved = false; // plus de retraite forcée : la série de défaites n'a plus de conséquence
   let gain = 0, dbl = false, ups = 0, jr = null, blk = [], perfXp = 0;
   if (!retired) {
-    const base = xpGain(b, foe, win), perf = win && base > 0 && foe.lvl >= lvl0 && end.hp[0] >= eff(snapA).hp ? base : 0; // exploit : victoire SANS ÉGRATIGNURE contre un adversaire de ton niveau ou plus = XP DOUBLÉE (un cogneur qui ne perd pas un PV n'est pas à sa place : il monte plus vite) ; s'ajoute à la 1re victoire du jour (×3 au total, pas ×4)
+    const base = end.dbl ? Math.ceil(xpGain(b, foe, true)/2) /* 27/12 : égalité à 0 PV = moitié de l'XP de victoire */ : xpGain(b, foe, win), perf = win && base > 0 && foe.lvl >= lvl0 && end.hp[0] >= eff(snapA).hp ? base : 0; // exploit : victoire SANS ÉGRATIGNURE contre un adversaire de ton niveau ou plus = XP DOUBLÉE (un cogneur qui ne perd pas un PV n'est pas à sa place : il monte plus vite) ; s'ajoute à la 1re victoire du jour (×3 au total, pas ×4)
     dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today(); perfXp = perf;
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
     gain = base + perfXp + (dbl ? base : 0); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan

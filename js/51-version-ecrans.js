@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1027', b:'26/12 23:11' };
+const APP_VER = { v:'v1.1028', b:'27/12 09:08' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -563,7 +563,7 @@ function describe(e){
     case 'xatk': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} : ${e.hits.map(([i, v]) => `${cn(i)} −${v}`).join(', ')}`, 'sp-combo']; }
     case 'xfx': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} sur ${e.tg.map(cn).join(', ')}`, 'sp-combo']; }
     case 'combo': return [`${isMajor(e.n) ? 'Combo majeur' : 'Combo'} de ${a} : ${esc(e.n)} !`, 'sp-combo'];
-    case 'end': return [`Victoire de ${nm(e.win)}`, 'sp-end'];
+    case 'end': return [e.dbl ? 'Égalité : les deux tombent' : `Victoire de ${nm(e.win)}`, 'sp-end'];
   }
   return null;
 }

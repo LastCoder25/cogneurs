@@ -1023,6 +1023,7 @@ async function play(e){
     const kfast = skipNow || speed >= 4, kx0 = Ls.x, kd = kfast ? 0.6 : 1;
     stop(kfast ? 60 : 170); shake(0.3); Ls.sq = 0; slowmo(450, 0.4);
     text(Ls.x, chest(Ls) - 120, 'K.O. !', '#ff8a7a', 34, 1500);
+    let wfall = null; if (e.dbl) { /* 27/12 : égalité à 0 PV = les DEUX tombent */ Wn.burn = 0; Wn.tox = 0; Wn.frozen = false; Wn.stun = false; Wn.hp = 0; Wn.daze = 1; text(Wn.x, chest(Wn) - 120, 'K.O. !', '#ff8a7a', 34, 1500); wfall = (async () => { const x1 = Wn.x; await anim(kfast ? 260 : 560, u => { Wn.lean = 0.12 + 0.5*EASE.io(u); Wn.sq = 0.2*EASE.io(u); Wn.jump = 0; Wn.arm = 0.5 + 0.5*u; }); await anim(kfast ? 300 : 520, u => { Wn.down = -1.58*EASE.in(u); Wn.lean = 0.62*(1 - EASE.in(u)); Wn.x = x1 - Wn.dir*(70*(Wn.k || 1)*EASE.io(u)); Wn.jump = 0; }); Wn.down = -1.58; Wn.lean = 0; sfx('hit'); })(); }
     Ls.daze = 1; // 16/12 : étoiles autour de la tête jusqu'à la fin
     // 18/12 : il s'affaisse vers l'AVANT : les genoux lâchent, il tombe à genoux, l'arme lui échappe des mains, puis il finit de tomber face contre terre
     { const x1 = Ls.x, k0 = Ls.k; Ls.arm = 0.5; Ls.armB = 0.7;
@@ -1044,14 +1045,17 @@ async function play(e){
       burst(Ls.x + Ls.dir*40, Ls.y, 10, 'dust', 3, 6, { ang:-Math.PI/2, spread:3, max:500, g:0.1 }); }
     if (!kfast) { burst(Ls.x + Ls.dir*60, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x + Ls.dir*60, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     if (!kfast) { burst(Ls.x - Ls.dir*70, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x - Ls.dir*70, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
+    if (e.dbl) { await wfall; banner('Égalité : les deux tombent !', '#f2b33d'); await wait(fast0() ? 300 : 900); }
+    else {
     Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);
     banner('Victoire de ' + Wn.f.name, '#f2b33d');
     burst(Wn.x, Wn.y - 120, 50, 'conf', 7, 1, { up:3, g:0.15, max:1600, drag:0.97 });
     const fast = skipNow || speed >= 4;
     for (let i = 0; i < (fast ? 1 : 2); i++) { await tween(Wn, { jump:26 }, 180); await tween(Wn, { jump:0 }, 160, 'in'); }
-    await wait(fast ? 200 : 500);
+    await wait(fast ? 200 : 500); }
   }
   if (e.hp) setHp(e);
 }
 
+const fast0 = () => typeof skipNow !== 'undefined' && (skipNow || speed >= 4);
 const kfastU = () => typeof skipNow !== 'undefined' && (skipNow || speed >= 4);

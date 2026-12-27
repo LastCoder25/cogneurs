@@ -442,6 +442,6 @@ function simulate(A, B){
   }
   if (MANU && MANU.need) return ev;
   const win = F[0].hp <= 0 && F[1].hp <= 0 ? 1 : (F[0].hp / F[0].max >= F[1].hp / F[1].max ? 0 : 1); /* 23/12 (audit) : double K.O. = défaite (comme en mêlée), plus une victoire */
-  ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1), ...(F[0].hp && F[1].hp ? { to:1 } : {}) }); // to = fin au temps (21/12)
+  ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1), ...(F[0].hp && F[1].hp ? { to:1 } : {}), ...(F[0].hp <= 0 && F[1].hp <= 0 ? { dbl:1 } : {}) }); // to = fin au temps (21/12)
   return ev;
 }
