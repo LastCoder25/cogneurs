@@ -441,7 +441,16 @@ function drawWeaponB(id, col){ /* marteaux et massues à deux mains : dessin agr
   if (art !== 'marteau' && art !== 'gourdin') { drawWeapon0(id, col); return; }
   g.save(); g.translate(0, 18); g.scale(1.3, 1.3); g.translate(0, -18); drawWeapon0(id, col); g.restore();
 }
+/* 28/12 : ZONE DE L'ÉLÉMENT D'ARME : l'élément d'une arme enchantée ne couvre que la partie qui frappe (lame, fer, tête). Rectangles dans le repère local du dessin (poignée vers y≈0-40, lame vers +y) ; absent = toute l'arme (bâtons, massues…). */
+let WZON = false;
+const WZ = { epee:[[-20,44,20,100]], dague:[[-9,41,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-90,70,90,220]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
+  r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
+  s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
+  if (WZON) { let r = id; if (!RWDRAW[r] && !ART0.has(r) && SK[r]) r = artOf(r); const z = WZ[r]; if (z) { g.save(); g.beginPath(); for (const q of z) g.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); g.clip(); drawWeapon00(id, col); g.restore(); return; } }
+  drawWeapon00(id, col);
+}
+function drawWeapon00(id, col){
   g.lineWidth = 2.5;
   if (!RWDRAW[id] && !ART0.has(id) && SK[id]) id = artOf(id);
   if (RWDRAW[id]) { RWDRAW[id](col); return; }
@@ -1168,7 +1177,7 @@ function weaponElem(e, t, ph, id, col, lv){
     if (!WEC) { WEC = document.createElement('canvas'); WEC.width = WEC.height = WESZ; WEG = WEC.getContext('2d'); }
     const T = t*0.012 + ph, c = ELEM[e].c, L = Math.max(1, Math.min(3, lv || 1)), I = (L - 1)/2, H = WESZ/2;
     WEG.setTransform(1, 0, 0, 1, 0, 0); WEG.globalCompositeOperation = 'source-over'; WEG.clearRect(0, 0, WESZ, WESZ); WEG.globalAlpha = 1; WEG.shadowBlur = 0;
-    g = WEG; g.save(); g.translate(H, H); g.scale(WES, WES); drawWeapon(id, col || (x => x)); g.restore();
+    g = WEG; g.save(); g.translate(H, H); g.scale(WES, WES); WZON = true; try { drawWeapon(id, col || (x => x)); } finally { WZON = false; } g.restore();
     /* boîte englobante de l'arme (calculée une fois par arme) */
     let B = WEB.get(id); if (!B) { const d = WEG.getImageData(0, 0, WESZ, WESZ).data; let x0 = WESZ, x1 = 0, y0 = WESZ, y1 = 0; for (let y = 0; y < WESZ; y += 2) for (let x = 0; x < WESZ; x += 2) if (d[(y*WESZ + x)*4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } B = { x0:(x0 - H)/WES, x1:(x1 - H)/WES, y0:(y0 - H)/WES, y1:(y1 - H)/WES }; WEB.set(id, B); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in';
@@ -1188,8 +1197,8 @@ function weaponElem(e, t, ph, id, col, lv){
     g = g0;
     /* pose sur l'écran : halo (plus fort avec le niveau) puis l'arme teintée */
     const fl = e === 'feu' ? 0.85 + 0.15*Math.sin(T*3.1) + 0.08*Math.sin(T*7.3) : e === 'eclair' ? (Math.sin(T*11) > 0.6 ? 1.15 : 0.9) : 0.9 + 0.1*Math.sin(T*1.6);
-    g.save(); g.shadowColor = c; g.shadowBlur = (7 + 9*I)*fl; g.globalAlpha = Math.min(1, (0.55 + 0.35*I)*fl); g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
-    g.shadowBlur = 0; g.globalAlpha = 0.25 + 0.2*I; g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
+    g.save(); g.shadowColor = c; g.shadowBlur = (6 + 12*I)*fl; g.globalAlpha = Math.min(1, (0.28 + 0.5*I)*fl); g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
+    g.shadowBlur = 0; g.globalAlpha = 0.1 + 0.2*I; g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
     /* particules autour de l'arme (nombre selon le niveau) */
     const nP = 2 + 3*L; g.shadowBlur = 0;
     for (let k = 0; k < nP; k++) { const u = (T*0.25 + k/nP) % 1, ry = Math.sin(k*127.1)*43758.5453, rx = Math.sin(k*311.7)*12543.1, fy = ry - Math.floor(ry), fx = rx - Math.floor(rx);
