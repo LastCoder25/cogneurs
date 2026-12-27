@@ -52,7 +52,7 @@ function trvFoeK(f, rk, boss){ const M = trvMods(rk), k = (1 + M.f)*(boss ? 1 + 
 const trvGiftQ = (Lg, noLoss, rk) => prizeQ({ lvl:Lg }, 15 + (noLoss ? 10 : 0) + 2*(rk || 1), 2); // pièce de fin : rare au moins ; épique / légendaire selon la courbe d'un niveau virtuel (+15, +10 sans perdre de vie, +2 par rang)
 /* 17/12 : prime de rang — 1re fois qu'un cogneur TERMINE un rang (par cogneur, b.trvRc = plus haut rang fini) : 14 × (1 + 0,5 × (rang − 1)) × (1 + niv./60) éclats ✨ ; distincte de la prime de gardien (rangs 6-10, versée à chaque gardien) */
 const TRKR3 = { b:14, g:0.5 };
-function trvRankPrime(b, rk){ rk = trvRkC(rk); if (!b || (b.trvRc | 0) >= rk) return 0; b.trvRc = rk; const v = Math.ceil(TRKR3.b*(1 + TRKR3.g*(rk - 1))*(1 + (b.lvl || 1)/60)); b.sh = (b.sh || 0) + v; return v; }
+function trvRankPrime(b, rk){ rk = trvRkC(rk); if (!b || (b.trvRc | 0) >= rk) return 0; b.trvRc = rk; const v = Math.ceil(TRKR3.b*(1 + TRKR3.g*(rk - 1))*(1 + (b.lvl || 1)/60)); st.sh = (st.sh || 0) + v; return v; }
 const trvShMul = rk => 1 + TRKR.sh*(trvRkC(rk) - 1);
 /* 17/12 : prime de gardien — rangs 6 à 10 : chaque gardien battu AVANT la victoire finale (jours 1 et 2) verse tout de suite des éclats ✨ (même si la course échoue ensuite) : 6 × (1 + niv./30) × (rang − 5) ; rang 10 niv. 30 : 60 par gardien */
 const TRKR2 = { b:6, from:6 };
@@ -329,7 +329,7 @@ function trvBoons(next){ const T = st.trv; if (!T) return next();
   const f = ovc.querySelector('[data-trbn]'); if (f) f.focus({ preventScroll:true }); }
 function trvDayEnd(){ const T = st.trv, mx = trvMax(T); T.mx = Math.max(T.mx || 0, T.d + 1);
   if (T.d >= TRV.days - 1) { trvEnd('win'); return; }
-  const bb0 = trvRoster(T), pb = bb0 && (bb0.trvSd === today() || (bb0.bossSd && bb0.bossSd.d === today() && bb0.bossSd.n >= 3)) ? 0 : trvBossSh(T.c.lvl, T.rk), bb = pb ? bb0 : null; if (bb) { /* 23/12 : prime plafonnée à 3 gardiens par jour et par cogneur, posée DÈS le paiement (avant : seulement en fin de partie) */ bb.bossSd = (bb.bossSd && bb.bossSd.d === today()) ? { d:today(), n:bb.bossSd.n + 1 } : { d:today(), n:1 }; bb.sh = (bb.sh || 0) + pb; T.shE = (T.shE || 0) + pb; }
+  const bb0 = trvRoster(T), pb = bb0 && (bb0.trvSd === today() || (bb0.bossSd && bb0.bossSd.d === today() && bb0.bossSd.n >= 3)) ? 0 : trvBossSh(T.c.lvl, T.rk), bb = pb ? bb0 : null; if (bb) { /* 23/12 : prime plafonnée à 3 gardiens par jour et par cogneur, posée DÈS le paiement (avant : seulement en fin de partie) */ bb.bossSd = (bb.bossSd && bb.bossSd.d === today()) ? { d:today(), n:bb.bossSd.n + 1 } : { d:today(), n:1 }; st.sh = (st.sh || 0) + pb; T.shE = (T.shE || 0) + pb; }
   T.hp = mx; /* 17/12 : repart avec tous ses PV chaque matin */ T.d++; T.r = -1; T.col = -1; T.path = []; T.map = trvMap(T.sd, T.d, T.rk); T.dd = today(); save();
   openOv(`<div class="trvw"><h2 id="ovt" class="res win">🌙 Carte ${T.d} terminée</h2>${trvHead(T)}<p>${esc(T.c.name)} dort au camp : <b>PV au maximum</b> à la carte suivante.</p>${pb && bb ? `<p class="trvbs">✨ <b>+${pb}</b> éclats de forge : prime de gardien (rang ${trvRkC(T.rk)}).</p>` : ''}<p class="small dim">${TRV.gate ? `<b>Le jour ${T.d + 1} (${TRVD[T.d].ic} ${TRVD[T.d].n}) s’ouvre demain</b> : 🧭 1 jeton d’aventure au départ.` : `En route vers ${TRVD[T.d].ic} ${TRVD[T.d].n} (🧭 1 jeton d’aventure).`}</p><div class="row tsticky"><button type="button" class="go" id="trvok">Voir la carte</button></div></div>`, { esc:() => trvOpen() });
   ovc.querySelector('#trvok').addEventListener('click', () => trvOpen()); ovc.querySelector('#trvok').focus(); T.pay = 0; save(); }
@@ -390,7 +390,7 @@ function trvEvent(){ const T = st.trv, ev = T.ev, E = TRVE[ev.e] || TRVE[0];
 /* ---------- fin de course : récompenses du vrai cogneur ---------- */
 function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), days = why === 'win' ? TRV.days : T.d, L = T.c.lvl || 1;
   const rk = trvRkOf(T), farm = !!(b && b.trvSd === today()), sh = why === 'gone' || farm || (why !== 'win' && days < 1) ? 0 : Math.round(((2 + L/15)*(T.won + 2*T.el) + 12*days*(1 + L/30))*trvShMul(rk)); let gift = null, unl = '';
-  if (b && sh) b.sh = (b.sh || 0) + sh;
+  if (b && sh) st.sh = (st.sh || 0) + sh;
   if (why === 'win') unl = trvRkWin(rk); const rpz = why === 'win' ? trvRankPrime(b, rk) : 0;
   if (b && why !== 'gone' && !farm && (why === 'win' || days >= 1)) b.trvSd = today(); /* 18/12 : une mort ou un abandon AVANT la fin du 1er jour ne brûle plus la récompense du jour (conseil de gamers) */
   if (why === 'win' && b && !farm && lootCanTake(b)) { try { const Lg = b.lvl || 1, q = trvGiftQ(Lg, T.lv >= trvLives(rk), rk), it = gearMake(b, Lg, q); const rs = lootStore(b, { t:'g', it }, false); gift = Object.assign({}, it, { __eq:!!(rs && rs.how === 'equip') }); } catch (e) { console.warn('récompense de Traversée', e); } }

@@ -416,7 +416,7 @@ function prep(b){
   if (b.inDun && typeof b.inDun === 'object') { b.inDun.xp = clamp(Math.round(+b.inDun.xp || 0), 0, 1e6); b.inDun.r = clamp(Math.round(+b.inDun.r || 0), 0, 99); }
   evMigrate(b);
   for (const k of ['lt', 'lp']) if (b[k] != null) { b[k] = Array.isArray(b[k]) ? b[k].filter(lootValid).slice(0, LOOTMAX) : []; for (const d of b[k]) if (d.t === 'g') gearClean(d.it); if (!b[k].length) delete b[k]; }
-  if (b.sh != null) { b.sh = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; if (!b.sh) delete b.sh; }
+  if (b.sh != null) { const v = Number.isFinite(+b.sh) ? clamp(Math.round(+b.sh), 0, 1e9) : 0; st.sh = clamp((st.sh || 0) + v, 0, 1e9); delete b.sh; } /* 27/12 : les éclats de forge sont une réserve du JOUEUR (st.sh) ; ceux des cogneurs y sont versés */
   if (b.cos != null) { b.cos = cosClean(b.cos); if (!b.cos || !Object.keys(b.cos.own).length) delete b.cos; }
   if (b.lp) lootPump(b); // un objet en attente entre dès qu'il y a de la place
   if (b.gf != null && (typeof b.gf !== 'object' || Array.isArray(b.gf))) delete b.gf;

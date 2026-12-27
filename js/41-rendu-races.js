@@ -1354,7 +1354,7 @@ function renderHeroPills(){
   const todo = !b.pending && tourQueueAll().some(q => q[1] === cur), did = !b.pending && !todo && okL(b, 'jour') && tjDone(b);
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
     + (lootCnt(b) ? `<button type="button" class="hp lt${lootNP(b) ? ' pend' : lootFull(b) ? ' full' : lootWarn(b) ? ' warn' : ''}" data-hp="loot" aria-label="Coffre : ${lootN(b)} objet${lootN(b) > 1 ? 's' : ''} sur ${LOOTCAP}${lootNP(b) ? `. Butin en attente : ${esc(lootNm(b.lp[0]))}. Ouvrir le coffre` : lootWarn(b) ? ' (presque plein)' : ''}"><span class="hpi">📦<b>${lootN(b)}</b>${lootNP(b) ? '<i class="hpw" aria-hidden="true">⏳</i>' : lootWarn(b) ? '<i class="hpw" aria-hidden="true">!</i>' : ''}</span></button>` : '')
-    + `<button type="button" class="hp fg" data-hp="forge" aria-label="${b.sh || 0} éclats de forge. Ouvrir la Forge"><span class="hpi">✨<b>${(b.sh || 0) >= 10000 ? Math.round(b.sh/1000) + 'k' : (b.sh || 0) >= 1000 ? (b.sh/1000).toFixed(1).replace('.0', '') + 'k' : (b.sh || 0)}</b></span></button>`
+    + `<button type="button" class="hp fg" data-hp="forge" aria-label="${st.sh || 0} éclats de forge. Ouvrir la Forge"><span class="hpi">✨<b>${(st.sh || 0) >= 10000 ? Math.round(st.sh/1000) + 'k' : (st.sh || 0) >= 1000 ? (st.sh/1000).toFixed(1).replace('.0', '') + 'k' : (st.sh || 0)}</b></span></button>`
     + (todo || did ? `<button type="button" class="hp tr ${todo ? 'todo' : 'did'}" data-hp="tours" aria-label="Tournoi de la semaine : ${todo ? 'à jouer' : 'déjà joué'}. Ouvrir les tournois"><span class="hpi">🏆${did ? '<i aria-hidden="true">✓</i>' : ''}</span></button>` : '');
   hpills.hidden = false;
 }

@@ -214,7 +214,7 @@ function reincPanel(b){
         <div class="rck"><h3>✔ Tu gardes</h3><ul>
           <li><b>+${B}</b> à chaque statistique et <b>+${B*3} PV</b>, pour toujours${b.rbon ? ` (total <b>+${tot}</b>)` : ''}</li>
           <li>Nom, apparence, victoires et trophées</li>
-          <li>✨ Ses <b>éclats de forge</b>${b.sh ? ` (<b>${b.sh}</b>)` : ''} : ils appartiennent à sa lignée, d’une vie à l’autre</li>
+          <li>✨ Tes <b>éclats de forge</b>${st.sh ? ` (<b>${st.sh}</b>)` : ''} : réserve du joueur, ils restent</li>
           ${S >= 1 ? `<li>🏰 Sanctuaire : <b>${S >= 2 ? 'une carte au choix' : 'ta meilleure carte'}</b>${S >= 4 ? ' et un familier' : ''}${S >= 3 ? ', avec ses évolutions' : ''}</li>` : ''}
           <li class="rcxp">⚡ <b>XP ×${fmx(RCXM[Math.min((b.rc || 0) + 1, RCXM.length - 1)])}</b> à chaque victoire jusqu’au niveau ${Math.max(lifeBest(b), b.lvl)} (ton record) : tu remontes plus vite${(b.rc || 0) + 1 >= RCXM.length - 1 ? ' (maximum)' : ''}</li>
           ${S >= 5 ? '<li>🏰 Sanctuaire : <b>+50 % d’XP</b> jusqu’au niveau 20</li>' : ''}</ul></div>
