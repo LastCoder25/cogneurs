@@ -465,7 +465,7 @@ function flailChain(){
   st.loc[0] = PIV.slice(); return st.loc;
 }
 let WZON = false;
-const WZ = { epee:[[-20,44,20,100]], dague:[[-9,41,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-120,-150,-5,260],[5,-150,120,260],[-5,68,5,260],[-5,-150,5,10]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
+const WZ = { epee:[[-20,46.5,20,100]], dague:[[-9,43.5,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-120,-150,-5,260],[5,-150,120,260],[-5,68,5,260],[-5,-150,5,10]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
   r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
   s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
@@ -1220,7 +1220,7 @@ function weaponElem(e, t, ph, id, col, lv){
     g = g0;
     /* pose sur l'écran : halo (plus fort avec le niveau) puis l'arme teintée */
     const fl = e === 'feu' ? 0.85 + 0.15*Math.sin(T*3.1) + 0.08*Math.sin(T*7.3) : e === 'eclair' ? (Math.sin(T*11) > 0.6 ? 1.15 : 0.9) : 0.9 + 0.1*Math.sin(T*1.6);
-    g.save(); g.shadowColor = c; g.shadowBlur = (6 + 12*I)*fl; g.globalAlpha = Math.min(1, (0.28 + 0.5*I)*fl); g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
+    g.save(); g.shadowColor = c; g.shadowBlur = (3 + 6*I)*fl; g.globalAlpha = Math.min(1, (0.28 + 0.5*I)*fl); g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
     g.shadowBlur = 0; g.globalAlpha = 0.1 + 0.2*I; g.drawImage(WEC, -H/WES, -H/WES, WESZ/WES, WESZ/WES);
     /* particules autour de l'arme (nombre selon le niveau) */
     const nP = 2 + 3*L; g.shadowBlur = 0;
