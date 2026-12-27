@@ -276,6 +276,7 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
 const RIV_VER = 7; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
 /* 17/12 : liste CENTRÉE SUR LA PUISSANCE ⚡ : 9 adversaires de ⚡ = ton ⚡ × ratio (de plus faible à plus fort). Un adversaire « typique » de niveau L vaut ≈ 10·L ⚡ (la puissance est définie ainsi), donc son niveau = ⚡ visée ÷ (10·RIV_K) : plus de calibrage par simulation, la liste apparaît tout de suite ; les pastilles se remplissent ensuite en arrière-plan. */
+const RIV_PR = [0.81, 0.86, 0.93, 0.89, 0.99, 1.03, 1.08, 1.08, 1.35]; /* 28/12 : rapport MESURÉ ⚡ adversaire / ⚡ du cogneur par rang (3 cogneurs niv. 12/30/60 ; juré = rang 3) : sert à l'estimation « ≈ N » sans simulation */
 const RIV_R = [0.55, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.9], RIV_P = [0.95, 0.88, 0.78, 0.66, 0.5, 0.4, 0.3, 0.2, 0.12], RIV_K = 1.05, RIV_MAXL = 150, RIV_LV = RIV_R;
 /* 17/12 : calculs lourds (adversaires) en GÉNÉRATEURS : `drive` les exécute d'un trait (même résultat qu'avant), `rivalsBg` les découpe en tranches de 10 ms pour ne plus figer l'écran */
 const drive = g => { let s; while (!(s = g.next()).done); return s.value; };
