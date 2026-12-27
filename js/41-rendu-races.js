@@ -1181,7 +1181,7 @@ function star(x, y, r){
   g.closePath(); g.fill(); g.stroke();
 }
 function drawCircle(c, now){
-  const u = c.life/c.max, a = u < 0.2 ? u/0.2 : u > 0.75 ? (1 - u)/0.25 : 1, r = c.r*(0.7 + 0.3*Math.min(1, u*4));
+  const u = c.life/c.max, a = u < 0.2 ? u/0.2 : u > 0.75 ? (1 - u)/0.25 : 1, r = Math.min(c.r, LW*0.3)*(0.7 + 0.3*Math.min(1, u*4)); /* 28/12 : cercle jamais plus large que l'arène */
   g.save(); g.translate(c.x, c.y); g.scale(1, 0.32); g.globalAlpha = a;
   g.strokeStyle = c.c; g.lineWidth = 5; ell(0,0,r,r); g.stroke();
   g.lineWidth = 2.5; ell(0,0,r*0.72,r*0.72); g.stroke();
@@ -1387,7 +1387,7 @@ function layout(){
   fs.forEach((s,i) => {
     s.x = fs.length === 1 ? Math.max(LW*0.5, 14 + Math.min(LW*0.5, Math.min(230, LW*0.38)*1.4) + 70) : (i ? LW*0.73 : LW*0.27); s.px = s.x;
     if (fs.length === 2) { /* 17/12 : duel : les familiers au PREMIER PLAN, au pied du cogneur, alignés le long de son profil : 1er devant lui, 2e devant le 1er, 3e derrière le 1er */
-      const DY = [14, 28, 2, 40]; s.pets.forEach((p, j) => { p.x = p.hx = p.px = s.x + s.dir*(BIGP.has(p.id) ? 40 : 34); p.y = Math.min(LH - 6, GY + (DY[j] != null ? DY[j] : 4 + 10*j)); p.hy = p.y; }); dronesPlace(s); return; }
+      const DY = [14, 28, 2, 40]; s.pets.forEach((p, j) => { if (W < 360) p.k = PETK[p.id]*0.85; /* 28/12 : écran étroit, familiers plus petits (ils masquaient le cogneur) */ p.x = p.hx = p.px = s.x + s.dir*(BIGP.has(p.id) ? 40 : 34); p.y = Math.min(LH - 6, GY + (DY[j] != null ? DY[j] : 4 + 10*j)); p.hy = p.y; }); dronesPlace(s); return; }
     let off = 58; for (const p of s.pets) { off += BIGP.has(p.id) ? 14 : 0; p.x = p.hx = p.px = s.x - s.dir*off; off += BIGP.has(p.id) ? 50 : p.id === 'chat' ? 26 : 32; }
     dronesPlace(s);
   });
