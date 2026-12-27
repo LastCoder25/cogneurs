@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1064', b:'27/12 17:25' };
+const APP_VER = { v:'v1.1065', b:'27/12 17:33' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -497,6 +497,7 @@ async function fight(A, B, tok, auto, drv){
   try {
     if (!quiet && !skipNow) try { ordOpen([{ f:A, side:0 }, { f:B, side:1 }], 'duel'); } catch (_) { ordB = null; }
     if (!quiet && !skipNow) try { intentClear(); intentSet(evs, 0); } catch (_) {}
+    if (!quiet) try { const e0 = evs.find(x => x && x.hp && x.thp); if (e0) fs.forEach((q, i) => { q.thp = e0.thp[i] || 0; if (e0.arm) q.arm = e0.arm[i] || 0; }); const e1 = evs.find(x => x && x.pi); if (e1) { paSync(e1); setTimeout(() => paSync(e1), 120); setTimeout(() => paSync(e1), 400); } } catch (_) {} /* 28/12 : bouclier d'épines, armure et passifs actifs visibles dès le départ (avant : seulement après le 1er coup) */
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
       const e = evs[j];
