@@ -326,19 +326,19 @@ function simulate(A, B){
     if (RMX.on && move && a.rbq >= RMX.thr && (FUSD[move] || SPELL1.includes(move))) { a.rbq -= RMX.thr; a.rbx = RMX.mul; announce(a, 'Surcharge'); }
     const tm0 = mc ? (WT[move] ? move : null) : !WTX.old && (!move || (SPELL1.includes(move) && !TURN.on)) ? wtPick(a, d, wpool(a)) : WT[move] ? move : null; // technique du tour (le coup)
     if (move === 'feu') {
-      let v = (5 + spw(a)*0.9) * U(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
+      let v = (5 + spw(a)*0.9) * U(a,'feu') * spSetM(a,'feu') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const th = d.frozen && both(a,'feu','givre');
       if (th) { v *= 2; d.frozen = false; announce(a,'Fonte'); }
       const dmg = hurt(d, v); if (d.hp > 0) burn(a, d, 1 + 0.25*(lvOf(a.f, 'feu') - 1));
       push({ k:'fire', a:a.i, dmg, thermal:th, heal:heal(a,dmg) });
     } else if (move === 'givre') {
-      const dmg = hurt(d, (GIVP.a + spw(a)*GIVP.k) * U(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); if (d.hp > 0) react(a, d, 'givre'); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d, a, react)) fz = false;
+      const dmg = hurt(d, (GIVP.a + spw(a)*GIVP.k) * U(a,'givre') * spSetM(a,'givre') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a)); if (d.hp > 0) react(a, d, 'givre'); let fz = d.hp > 0 && rnd() < Math.min(0.95, FRZ[lvOf(a.f,'givre') - 1] + bst(a.f, 'sf')); if (fz && !frz(d, a, react)) fz = false;
       push({ k:'ice', a:a.i, dmg, freeze:fz, heal:heal(a,dmg) });
     } else if (move === 'eclair') {
-      let v = (ECLP.a + spw(a)*ECLP.k) * U(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = cold(d) && !d.cond && both(a,'givre','eclair');
+      let v = (ECLP.a + spw(a)*ECLP.k) * U(a,'eclair') * spSetM(a,'eclair') * (0.9 + rnd()*0.2) * mul(a,d) * tri(a); const sup = cold(d) && !d.cond && both(a,'givre','eclair');
       if (sup) { v *= 2.5; d.frozen = false; d.cond = true; announce(a,'Supraconducteur'); pend.push({ k:'react', by:a.i, t:d.i, rx:'cond', n:'Supraconducteur', el:'eclair', dmg:0 }); } // Supraconducteur = la Conduction renforcée (×2,5, gel consommé)
       const cd = cold(d), dmg = hurt(d, v); if (cd && d.hp > 0) react(a, d, 'eclair', dmg); if (d.hp > 0 && !cd && rnd() < 0.15*(lvOf(a.f, 'eclair') - 1)) d.stun = true; push({ k:'bolt', a:a.i, dmg, sup, heal:heal(a,dmg) });
     } else if (move === 'poison') {
-      const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a, d, 1 + 0.25*(lvOf(a.f, 'poison') - 1));
+      const dmg = hurt(d, (3 + spw(a)*0.5) * U(a,'poison') * spSetM(a,'poison') * (0.9 + rnd()*0.2) * mul(a,d)); if (d.hp > 0) poison(a, d, 1 + 0.25*(lvOf(a.f, 'poison') - 1));
       push({ k:'toxic', a:a.i, dmg, heal:heal(a,dmg) });
     } else if (move === 'meteore') {
       let v = (12 + spw(a)*SPLP.mk) * U(a,'meteore') * (0.9 + rnd()*0.2) * mul(a,d); const apo = both(a,'feu','meteore');
@@ -369,7 +369,7 @@ function simulate(A, B){
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
-      const F0 = FUSD[move], dmg = hurt(d, spExtra(a, F0, DV) + (F0.c + spwM(a, F0)*F0.k) * spx(a) * U(a,move) * elMul(F0, d) * (F0.zn ? 1 + (F0.zk || 0.3) : 1) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
+      const F0 = FUSD[move], dmg = hurt(d, spExtra(a, F0, DV) + (F0.c + spwM(a, F0)*F0.k) * spx(a) * U(a,move) * elMul(F0, d) * spSetM(a, move) * (F0.zn ? 1 + (F0.zk || 0.3) : 1) * (0.9 + rnd()*0.2) * mul(a,d) * (F0.ev === 'bolt' || F0.ev === 'fire' || F0.ev === 'ice' ? tri(a) : 1)), al = d.hp > 0;
       let fz = al && (!!F0.fz || (!!F0.fzp && rnd() < F0.fzp*(a.ea || 1))), sn = al && !!F0.sn && rnd() < F0.sn*(a.ea || 1), bn = al && !!F0.bn, tx = al && !!F0.tx;
       if (F0.det && al) { const dv = elDet(F0, d); if (dv > 0) pend.push({ k:'react', by:a.i, t:d.i, rx:F0.det === 'tox' ? 'gas' : 'shock', n:F0.dn || 'Détonation', el:F0.det === 'tox' ? 'poison' : 'feu', dmg:dv }); } const zp = al && cold(d) && elsOfId(move).has('eclair'); if (zp) react(a, d, 'eclair', dmg); if (fz && !frz(d, a, react)) fz = false; if (bn) for (let q = 0; q < (F0.bn2 || 1); q++) burn(a,d,F0.bm || 1); if (sn && !zp) d.stun = true; if (tx) for (let q = 0; q < (F0.tn || 1); q++) poison(a,d,F0.tm || 1); if (F0.cat && d.tox > 0 && d.pois) { d.stV = Math.min(MARK.cap, Math.max(1, d.stV || 0)*2); d.toxD = Math.round(d.toxD*1.4); announce(a, '☠️ Catalyseur ×' + d.stV); } if (F0.wt && d.hp > 0) { d.wk2 = Math.min(d.wk2n > 0 ? d.wk2 : 1, F0.wt[0]); d.wk2n = Math.max(d.wk2n || 0, F0.wt[1]); announce(a, F0.wn || 'Affaibli'); }
       if (F0.pets) for (const p of d.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - ri(F0.pets[0], F0.pets[1])); if (F0.pets) { if (bn) pdot(d, 'burn'); if (tx) pdot(d, 'tox'); }

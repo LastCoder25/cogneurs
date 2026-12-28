@@ -1,0 +1,5 @@
+const { chromium } = require('playwright'); const W=+process.argv[2]||326;
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:W,height:780},deviceScaleFactor:2}); const er=[]; pg.on('pageerror',e=>er.push(String(e))); await pg.route(/^(?!file:)/,r=>r.abort()); await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:'/home/user/cogneurs/bench/lib.js'});
+await pg.evaluate(()=>{ const b=__B.player(30,'hasard'); b.name='Zed'; const ids=ELS.filter(r=>r.fx==='fire'&&r.rar<=1&&r.w>0&&!/^sp_(el|or|sq|go|r)/.test(r.id)).map(r=>r.id).slice(0,4).concat(['givre','eclair']); for(const i of ids) if(!b.sk.includes(i)) b.sk.push(i); st.roster=[b]; st.sel=0; try{ACTCAP.on=true}catch(e){} document.getElementById('app')&&0; window.__b=b; });
+const h=await pg.evaluate(()=>slotsHtml(__b)+spSetChip(__b)); await pg.setContent('<link rel=stylesheet href="file:///home/user/cogneurs/css/jeu.css"><body style="background:#14202e;color:#fff;width:'+(W-20)+'px">'+h); await pg.screenshot({path:'/tmp/spset_'+W+'.png'}); console.log(er);
+await br.close(); })();

@@ -2946,3 +2946,6 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 
 /* 30/12 niveaux de cartes actives */
 .lvb .lvm{font-weight:700;opacity:.7;margin-left:1px}.ohd.olv{border-color:#6aa6d8;color:#bfe0ff}
+
+/* 30/12 : panoplies de sorts (fiche) */
+.spsr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}.spsc{background:rgba(255,215,106,.14);border:1px solid rgba(255,215,106,.45);border-radius:999px;padding:4px 10px;font-size:12px;color:#fff3c9}.spsc b{color:#ffd76a}.spsn{font-size:11px;color:#9fb0c8;text-align:center}
