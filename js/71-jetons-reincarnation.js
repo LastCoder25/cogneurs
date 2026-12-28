@@ -380,7 +380,7 @@ function dmgSplit(b, o){
       stat = 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (E.str*1.2 + arsenal(c))*k;
     } else return null;
     if (!(base > 0)) return null;
-    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique.">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmb">(+${f1(bonus)} ${stat === 'Force' ? '💪' : '🔮'})</b>` : ''}</span>` };
+    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique.">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${stat === 'Force' ? '💪' : '🔮'})</b>` : ''}</span>` };
   } catch (_) { return null; }
 }
 function cardHtml(b, o, i){
