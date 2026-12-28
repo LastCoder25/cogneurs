@@ -5,5 +5,5 @@ const r=await pg.evaluate(()=>{const b=newFighter('Brakka','m');b.lvl=30;st.rost
  const base=gearMake(b,30,1);base.g={hp:30,str:5};const slot=Object.keys(GSLOT).find(k=>gtype(k)===base.s);b.gear={};b.gear[slot]=base;
  const w={s:'casque',f:'rem',q:1,l:30,g:{hp:20,str:2}};const d={t:'g',it:w};
  const orig=lootDrop;lootDrop=()=>{const w=gearMake(b,30,1);w.s=base.s;w.g={hp:20,str:2};return {t:'g',it:w};};
- const out=lootGive(b,null,3);lootDrop=orig;return {n:st.arwN,s:st.arwS,out:out.length,chest:lootBin(b).length};});
+ LOOTSUM=new Map();const out=lootGive(b,null,3);const R=LOOTSUM.get(b);LOOTSUM=null;lootDrop=orig;return {R,n:st.arwN,s:st.arwS,out:out.length,chest:lootBin(b).length};});
 console.log(JSON.stringify(r),JSON.stringify(er));await br.close();})();
