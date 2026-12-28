@@ -745,10 +745,18 @@ function rivalBoost(b){
   b.dboost = {}; for (const id of dbEligible(b)) b.dboost[id] = q;
   rivalDun(b);
 }
+/* 28/12 : RIVAUX À STYLE — un archétype de leur race (ARCH), choisi à leur création ; à chaque niveau, une carte du style (débloquée au niveau de classe MOYEN du compte, au moins 1) remplace la carte normale avec la chance RIVA.p */
+const RIVA = { on:true, p:0.3 };
+function rivalArch(b){ if (!RIVA.on || typeof ARCH === 'undefined') return; const rc = raceOf(b), K = Object.keys(ARCH).filter(k => ARCH[k].race === rc); if (K.length) b.ra = pick(K); }
+function accLv(){ try { const cl = ['pois', 'mage', 'melee', 'tank', 'heal', 'dist'].map(k => xcxOf(k).n); return Math.max(1, Math.round(cl.reduce((a, x) => a + x, 0)/cl.length)); } catch (_) { return 1; } }
+function rivalArchCard(b){ const A = ARCH[b.ra]; if (!A || rnd() >= RIVA.p) return null; const L = accLv(), seenN = new Set(b.sk.map(k => SK[k] && SK[k].n));
+  const P = A.cards.filter(([id, lc]) => SK[id] && !b.sk.includes(id) && lc <= L && !seenN.has(SK[id].n) && !(SK[id].alias && b.sk.some(k => SK[k] && SK[k].alias === SK[id].alias))); if (!P.length) return null;
+  const id = pick(P)[0]; return { t:'sk', id, q:SQS.has(id) ? wRoll(rarOf(id), typeof clsCap === 'function' ? clsCap(id) : 4) : undefined }; }
 function makeRival(lvl, race, prc){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
+  rivalArch(b); // 28/12 : un rival joue un style de sa race (cartes de la Traversée débloquées selon le niveau de classe moyen du compte)
   for (let i = 1; i < lvl; i++) { b.lvl = i + 1; const c = levelChoices(b, 2); // le niveau atteint compte (paliers de 5, armes améliorables…), comme pour un cogneur du joueur
-    apply(b, RIVP.on ? rivalPickCard(b, c) : c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c)); }
+    { const ac = b.ra ? rivalArchCard(b) : null; apply(b, ac || (RIVP.on ? rivalPickCard(b, c) : c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c))); } }
   if (lvl >= EVOMIN) for (const base of b.sk.filter(k => isWpn(k) && SK[k].dmg && !SK[k].evo)) { // les évolutions d'armes ne sont plus des cartes : on évolue les armes des rivaux comme avant (≈ 19 % des armes à 10, 28 % à 20, 32 % dès 30 ; une branche)
     if (rnd() >= Math.min(0.9, 0.3 + 0.0075*lvl)) continue; const c = WEVO.filter(r => r.evo === base && (raceOf(b) === 'humain' || SK[base].race === raceOf(b)));
     if (c.length) apply(b, { t:'sk', id:pick(c).id, rep:base }); }
