@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1085', b:'28/12 13:41' };
+const APP_VER = { v:'v1.1086', b:'28/12 13:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1232,6 +1232,8 @@ function rulesHtml(){
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort prêt, choisi surtout parmi les plus puissants (les plus faibles servent aussi de temps en temps), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
+      <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
+      <li>🧭 <b>Adversaires à style</b> : chaque rival joue un style de sa race (pastille orange sur sa tuile) avec des cartes de la Traversée, débloquées selon le niveau de classe moyen de ton compte.</li>
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire).</li>
       <li>🎯 <b>Intention</b> (duel et équipes, en ligne comprise) : au-dessus du cogneur, les <b>actions qu’il va enchaîner</b> (1, 2, 3… avec celles de ses familiers ; couleur = rareté) et les dégâts prévus, sans esquive ni critique ; la réaction attendue (⚡ Conduction…) s’affiche dessous. La pastille de l’action en cours glisse vers sa source (main, familier, ciel) avant de partir. Duel : toutes les actions du camp ; équipes : une seule à la fois. Aura dorée = ultime. Dans la frise d’ordre, 🔥 brûlure, ☠️ poison et 🩸 saignement sont des <b>losanges colorés</b> (actions = bulles rondes, familiers = petits ronds).</li>
       <li>💥 <b>Dégâts sur les cartes</b> : « 7,5 <b style="color:#ff6b57">(+2,4 💪)</b> » = la part fixe de la carte, puis ce que ta Force (💪) ou ta Magie (🔮) y ajoute. Estimation par coup à ton niveau.</li>
