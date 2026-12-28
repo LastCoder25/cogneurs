@@ -156,12 +156,15 @@ function lootDominated(b, d){
 /* 17/12 : rythme du butin des combats à jetons selon le niveau du cogneur : 0,6 objet par victoire sous le niv. 20 (0 ou 1), montée jusqu'à 1,25 au niv. 30 (1, ou 2 avec LT.two) */
 const lootMean = L => L < 20 ? 0.6 : L < 30 ? 0.6 + 0.065*(L - 20) : 1 + LT.two;
 const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); return f + (rnd() < m - f ? 1 : 0); };
+/* 28/12 (responsable) : cas RARES à plus de butin : une victoire a 4 % de chances de « butin exceptionnel » (+2 objets), 15 % contre un adversaire Risqué (≤ 35 % de chances) ; seulement les combats à jetons */
+const LTJ = { p:0.04, pr:0.15, n:2 };
+const lootJack = foe => rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p) ? LTJ.n : 0;
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n){
   const out = []; if (!b || !st.roster.includes(b)) return out;
   if (WLOOT.on && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
     if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
-  for (let i = 0, N = n != null ? n : lootCount(b); i < N; i++) {
+  for (let i = 0, N = n != null ? n : lootCount(b) + lootJack(foe); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
     else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
@@ -368,7 +371,7 @@ function lootStatChips(b, d){
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
 const CHS = { op:new Set(), fo:0, ax:0, q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };
 const CHT = [['all', 'Tous les types'], ['w', '🗡️ Armes'], ['e', '🧬 Évolutions'], ['g', '🛡️ Pièces (toutes)'], ...Object.keys(GTYPES).map(k => ['g:' + k, GTYPES[k][1] + ' ' + GTYPES[k][0]])];
-const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['set', '🧩 Panoplie (regrouper)'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
+const CHSO = [['pw', '⚡ Meilleur pour ce cogneur'], ['dps', '💥 Armes : meilleur DPS'], ['set', '🧩 Panoplie (regrouper)'], ['rar', 'Rareté'], ['lvl', 'Niveau d’objet'], ...GST5.map(k => ['st:' + k, 'Valeur de ' + GKEY[k]])];
 const CHSF = [['', 'Toutes les stats'], ...GST5.map(k => [k, 'a ' + GKEY[k]]), ...GST5.map(k => [k + '!', GKEY[k] + ' en principale'])]; // filtre par stat : présente (a Force) ou principale (Force en principale)
 const chEvo = d => d.t === 'w' && !!SK[d.e.id].evo;
 const lootRN = d => d.t === 'w' ? RAR[d.e.q].n : GRAR[gQ(d.it)].n;
@@ -423,9 +426,10 @@ function lootOpen(b, back, o = {}){
   lootPump(b);
   const L = lootBin(b), P = b.lp || [], bk = () => back ? back() : closeOv(), N = L.length, full = N >= LOOTCAP, warn = lootWarn(b), nm = esc(b.name);
   const est = new Map(); if (CHS.so === 'pw') for (const d of L) est.set(d, lootEst(b, d));
+  const dpsM = new Map(); if (CHS.so === 'dps') for (const d of L) { let v = -1; if (d.t === 'w' && !SK[d.e.id].evo) { try { v = lootKit(b, d).n; } catch (_) { v = 0; } } dpsM.set(d, v); } /* tri par DPS de l'ensemble d'armes si on l'équipe ; pièces à la fin */
   const sv = CHS.so.startsWith('st:') ? CHS.so.slice(3) : null, svo = d => d.t === 'g' ? (gearPts(d.it, b)[sv] || 0) : -1; // tri par la valeur d'une stat : les pièces qui ne l'ont pas, puis les armes, à la fin
   const setO = d => d.t === 'g' && d.it.set ? Object.keys(GSETS).indexOf(d.it.set) : 99;
-  const cmp = sv ? (x, y) => (svo(y) - svo(x)) || (lootRank(y) - lootRank(x)) : { set:(x, y) => (setO(x) - setO(y)) || (lootRank(y) - lootRank(x)), pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
+  const cmp = sv ? (x, y) => (svo(y) - svo(x)) || (lootRank(y) - lootRank(x)) : { set:(x, y) => (setO(x) - setO(y)) || (lootRank(y) - lootRank(x)), pw:(x, y) => (est.get(y) - est.get(x)) || (lootRank(y) - lootRank(x)), dps:(x, y) => (dpsM.get(y) - dpsM.get(x)) || (lootRank(y) - lootRank(x)), rar:(x, y) => lootRank(y) - lootRank(x), lvl:(x, y) => (lootLv(y) - lootLv(x)) || (lootQ(y) - lootQ(x)) }[CHS.so] || (() => 0);
   const view = L.map((d, i) => ({ d, i })).filter(x => chMatch(x.d)).sort((x, y) => cmp(x.d, y.d)), act = chActive();
   const nBet = L.filter(d => lootBetter(b, d)).length, nAll = L.filter(d => !lootLocked(d)).length, nFil = view.filter(x => !lootLocked(x.d)).length, domL = L.filter(d => lootDominated(b, d)), domSh = domL.reduce((t, d) => t + lootShards(d), 0), nLk = L.filter(lootLocked).length;
   const cnt = [0, 0, 0, 0, 0, 0]; for (const d of L) cnt[Math.min(5, lootQ(d))]++;
