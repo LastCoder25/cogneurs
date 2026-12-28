@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1114', b:'28/12 20:44' };
+const APP_VER = { v:'v1.1115', b:'28/12 20:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1260,11 +1260,12 @@ function rulesHtml(){
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
       <li>${WLOOT.on ? '⚔️ Une arme n’a <b>pas de niveau d’usage</b> : sa force vient de sa <b>rareté</b> et de son <b>niveau d’objet</b> (celui de l’adversaire ±2). Elle ne monte pas : on la remplace, ou on l’améliore aux éclats ✨ (⚒️ Forge : remonter le niveau d’objet, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
-      <li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
-      <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>
+      ${CLV.on ? `<li>⬆️ <b>Sorts, techniques et compétences</b> ont un <b>niveau</b> : max <b>${CLV.max.join(' · ')}</b> (commun → légendaire). Chaque niveau augmente <b>dégâts et effets</b>.</li>
+      <li>⏱️ L’XP vient de <b>chaque combat</b> où la carte est <b>équipée</b> (+ un bonus quand elle est lancée). Les montées s’affichent dans le bilan.</li>` : `<li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
+      <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>`}
       <li>✦ Objet au max : <b>maîtrises</b> aux niv. 10, 30, 50, 70, 90.</li>
       <li>🧬 <b>Évolutions</b> : sorts dès 2 blocs ; armes, techniques, passifs, familiers une fois maxés. L’évolution garde le niveau.</li>
-      <li>📦 Un objet rangé garde ses blocs mais ne progresse pas.</li>
+      <li>📦 Un objet rangé garde ${CLV.on ? 'son niveau' : 'ses blocs'} mais ne progresse pas.</li>
       </ul>`)}
     ${sec('🛡️', 'Armes et équipement', `<ul class="rul2">
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups, +10 % de paire). 🛡️ Le bouclier prend 1 main et pare (arme + bouclier : +10 %). Mains pleines : une arme à 2 mains peut être proposée en remplacement.</li>
