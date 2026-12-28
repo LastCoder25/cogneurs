@@ -145,7 +145,7 @@ function dunChest(b, dk, L){
   const up = eq.filter(id => cardUp(id) && lvOf(b, id) < maxLv(id)); if (up.length && Math.random() < 0.3) offers[1] = { t:'up', id:up[(Math.random()*up.length) | 0], to:0 }, offers[1].to = lvOf(b, offers[1].id) + 1;
   const sqc = eq.filter(id => sqOf(b, id) < 4 && dunQok(b, sqOf(b, id) + 1)); // amélioration de rareté d'une carte de donjon équipée : toujours proposée, +1 seulement
   if (sqc.length) { const id = sqc[(Math.random()*sqc.length) | 0], c0 = sqOf(b, id); if (Math.random() < rarUpP(b, c0 + 1)) offers[2] = { t:'sq', id, q:c0 + 1, from:c0 }; }
-  if (hasHands(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
+  if (hasHands(b) && !wlOn(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
   { const el = dbEligible(b); if (el.length && Math.random() < DBP) { /* renfort : le niveau du cogneur borne la rareté (comme partout), +1 seulement */ const id = el[(Math.random()*el.length) | 0], c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (dunQok(b, q) && Math.random() < rarUpP(b, q)) offers[1] = { t:'boost', id, q, from:c0 < 0 ? null : c0 }; } }
   if (L >= DUNULV && b.lvl >= DUNLU[0]) { b.dup = (b.dup || 0) + 1; if (Math.random() < DUNPUL || b.dup >= DUNPITY) { const u = dunDraw(b, DUNCATS.find(d => d.ult), L, taken); if (u && (u.t === 'ult' || u.t === 'sk' || u.t === 'up')) { offers[1] = u; b.dup = 0; } } }
   return dunChestUi(b, dk, L, offers, eq);
@@ -157,10 +157,10 @@ function dunChestOld(b, dk, L){
   if (rep && !dk.ult && sqOf(b, rep) < 4) { /* 17/12 : rejouer un donjon améliore la carte de donjon équipée : toujours proposé (rareté +1, +2 possible dès le niveau 6 du donjon ; épique dès le niv. 6 du cogneur, légendaire dès le niv. 12) */
     const lv = b.lvl || 1, ok = q => !((q === 4 && lv < 12) || (q === 3 && lv < 6)), c0 = sqOf(b, rep); let q = Math.min(4, c0 + 1); /* 17/12 : seulement la rareté juste au-dessus */ while (q > c0 && !ok(q)) q--;
     if (q > c0) offers[2] = { t:'sq', id:rep, q, from:c0 }; }
-  if (dk.k === 'arme' && hasHands(b) && Math.random() < 0.5) { /* farm ciblé (14/12) : le Donjon des armes peut offrir l'amélioration de rareté d'une arme portée (une rareté au-dessus, deux au niveau 6+ du donjon) */
+  if (dk.k === 'arme' && hasHands(b) && !wlOn(b) && Math.random() < 0.5) { /* farm ciblé (14/12) : le Donjon des armes peut offrir l'amélioration de rareté d'une arme portée (une rareté au-dessus, deux au niveau 6+ du donjon) */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
     if (w) { let q = Math.min(4, wq(b, w) + 1); while (q > wq(b, w) + 1 && ((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6))) q--; if (!((q === 4 && (b.lvl || 1) < 12) || (q === 3 && (b.lvl || 1) < 6)) && q > wq(b, w)) offers[0] = { t:'wq', id:w, q, from:wq(b, w) }; } }
-  if (dk.k === 'arme' && hasHands(b) && offers.every(o => o.t === 'st' || o.t === 'st2')) { /* plus aucun passif d'arme à gagner : plutôt que deux cartes de statistiques, on propose l'amélioration de rareté d'une arme portée */
+  if (dk.k === 'arme' && hasHands(b) && !wlOn(b) && offers.every(o => o.t === 'st' || o.t === 'st2')) { /* plus aucun passif d'arme à gagner : plutôt que deux cartes de statistiques, on propose l'amélioration de rareté d'une arme portée */
     const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && !((wq(b, k) + 1 === 4 && (b.lvl || 1) < 12) || (wq(b, k) + 1 === 3 && (b.lvl || 1) < 6))), w = ws.length ? ws[Math.floor(Math.random()*ws.length)] : null;
     if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
   if (dk.ult) { const ul = b.sk.find(k => SK[k] && SK[k].ult); if (ul && lvOf(b, ul) < 3 && Math.random() < DUNUP) offers[1] = { t:'up', id:ul, from:lvOf(b, ul), to:lvOf(b, ul) + 1 }; }
