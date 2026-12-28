@@ -534,7 +534,23 @@ function repair(x){
   if (x.cards !== 3) x.cards = 2;
   blkMig(x);
   wlvMig(x);
+  clvMig(x);
   return x;
+}
+/* 30/12 MIGRATION des niveaux de cartes actives (CLV, éteint tant que CLV.on est faux : au 1er chargement après l'allumage). Une carte avec blocs/niveau d'effet de l'ancien modèle (effet = UPG[niveau] × (0,7 + 0,1×blocs)) reçoit le PLUS PETIT niveau de carte dont l'effet est au moins égal : aucune baisse ; jamais sous le niveau « par défaut » du cogneur ; borné par le max de sa rareté. L'XP en cours est remise à 0. Données invalides de b.cl / b.cx nettoyées à chaque chargement. */
+function clvMig(x){
+  if (typeof CLV === 'undefined' || !CLV.on) return x;
+  const fix = f => { if (!f || typeof f !== 'object' || !Array.isArray(f.sk)) return;
+    const clean = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (SK[k] && Number.isFinite(+o[k]) && +o[k] >= 0) r[k] = Math.min(999, +o[k]); return r; };
+    f.cl = clean(f.cl); f.cx = clean(f.cx);
+    if (!x.clm) for (const id of f.sk) { if (!clvOk(id) || f.cl[id]) continue;
+      const bk = f.wp && f.wp[id] != null ? Math.max(0, Math.min(BK, Math.round(+f.wp[id]) || 0)) : BK, L0 = Math.max(1, Math.min(UPG[id].length, Math.round(+(f.lv && f.lv[id]) || 1)));
+      const old = UPG[id][L0 - 1]*(0.7 + 0.1*bk), per = (UPG[id][2] || 1.5)/1.5, M = clMax(f, id);
+      let L = 1; while (L < M && (CLV.s0 + CLV.g*(L - 1))*per < old - 1e-9) L++;
+      f.cl[id] = Math.max(L, clDef(f, id)); delete f.cx[id]; }
+    if (f.inFight && f.inFight.A) fix(f.inFight.A); };
+  for (const f of x.roster || []) fix(f);
+  x.clm = 1; return x;
 }
 let saveFail = false, loadWarn = '';
 const hasBak = () => { try { return !!localStorage.getItem(KEY + '-bak'); } catch (_) { return false; } };
