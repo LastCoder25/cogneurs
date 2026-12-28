@@ -416,7 +416,9 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
 const WLOOT = { on:false, w:0.2, v:0.012 };
 /* étape 3 (suite) : compétences martiales par FAMILLE d'armes (humain d'abord) : sans arme d'une de ces familles en main, la carte est dormante */
 const MSKF = { bond:['marteau', 'hache', 'epee', 'lance'], ombre:['dague', 'epee'], filet:['arc', 'lance'], chaparde:['dague'] };
-const mskOk = (f, id) => !MSKF[id] || (f.sk || []).some(k => isWpn(k) && MSKF[id].includes(wfam(k)));
+const RWFAM = { r_clef:'marteau', r_scie:'hache', r_pince:'marteau', r_canon:'marteau', r_taser:'dague', r_piqueur:'lance', r_aiguille:'arc', r_fusil:'arc', s_femur:'marteau', s_sabre:'epee', s_faux:'hache', s_crane:'marteau', s_arcos:'arc', o_massue:'marteau', o_machette:'epee', o_hache:'hache', o_os:'marteau', o_javelot:'lance', g_fronde:'arc', g_bloc:'marteau', g_pioche:'hache', g_tronc:'marteau', g_maillet:'marteau', e_lame:'epee', e_trait:'arc' }; /* armes de race : famille pour les compétences martiales (SEULEMENT la logique de cartes ; le dessin garde wfam). Chaîne, fouet, orbe, sceptre, bâton : sans famille */
+const wfamL = id => { const f = wfam(id); if (f) return f; const r = typeof wRoot === 'function' ? wRoot(id) : id; return RWFAM[r] || null; };
+const mskOk = (f, id) => !MSKF[id] || (f.sk || []).some(k => isWpn(k) && MSKF[id].includes(wfamL(k)));
 const mskNames = id => (MSKF[id] || []).map(x => WTFS[x]).join(', ');
 const actDormant = (f, id) => !!(wlOn(f) && ((typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)) || (MSKF[id] && !mskOk(f, id)))); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
 const wlOn = b => !!(WLOOT.on && b && (b.__wl || b.__xp || (typeof st !== 'undefined' && st.roster && st.roster.includes(b)))); // __wl : posé par simulate sur le cogneur de l'écurie avant le clonage (rAl)
