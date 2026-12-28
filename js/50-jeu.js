@@ -438,6 +438,7 @@ function prep(b){
   // sauvegardes d'avant la refonte : des cartes d'arme, d'équipement ou de statistique en attente sont retirées et retirées au sort (plus de telles cartes pour l'écurie)
   { const oldCard = o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'; /* 14/12 : les cartes d'arme (nouvelle arme, rareté) reviennent pour l'écurie : on ne les retire plus */
     if (b.pending && b.pending.length > Math.max(3, st.cards || 3) && !b.pending.some(o => o && o.t === 'grk')) b.pending = b.pending.slice(0, Math.max(3, st.cards || 3));
+    if (WLOOT.on && st.roster.includes(b) && Array.isArray(b.pending) && b.pending.some(o => o && (o.t === 'wq' || o.t === 'wev' || (o.t === 'sk' && SK[o.id] && isWpn(o.id))))) { b.pending = levelChoices(b, st.cards); b.sage = null; } /* armes en butin : une récompense de niveau en attente avec une carte d'arme est retirée au sort (plus de telles cartes) */
     if (b.pending && (!b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || o.t === 'gear' || SK[o.id])) || (st.roster.includes(b) && b.pending.some(oldCard)))) { b.pending = levelChoices(b, st.cards); b.sage = null; } }
   if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
   if (b.ft != null && (!Number.isFinite(b.ft) || b.ft > Date.now() + regenH(b)*3600e3)) b.ft = Date.now();
@@ -485,6 +486,7 @@ function repair(x){
   x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
   x.roster.forEach(b => { const n = b.name.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (n && n !== b.name) b.name = n; }); /* 23/12 (audit) : nom importé nettoyé (plus de HTML dans un code de sauvegarde piégé) */
   for (const b of x.roster) {
+    delete b.__wl; /* marqueur de simulation (armes en butin) : jamais conservé */
     { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;
     b.lvl = clamp(Math.floor(b.lvl), 1, 999); b.xp = clamp(b.xp, 0, 1e6); for (const k of ['hp','agi','spd']) b[k] = clamp(Math.round(b[k]), 1, 9999); b.str = clamp(Math.round(b.str), 0, 9999); b.mag = clamp(Math.round(Number.isFinite(b.mag) ? b.mag : (Array.isArray(b.sk) ? eff(b).str : b.str)), 0, 9999);

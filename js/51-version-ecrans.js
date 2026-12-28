@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1101', b:'28/12 18:50' };
+const APP_VER = { v:'v1.1102', b:'28/12 19:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -50,6 +50,7 @@ function saveNow(){
   st.cur = cur;
   try { (st.roster || []).forEach(petSync); } catch (_) {}
   try {
+    for (const r of st.roster || []) if (r && r.__wl) delete r.__wl; /* marqueur de simulation (WLOOT) : jamais enregistré */
     const x = JSON.stringify(st), prev = localStorage.getItem(KEY);
     if (prev && prev !== x) localStorage.setItem(KEY + '-bak', prev);
     { const d = today(); if (prev && localStorage.getItem(KEY + '-jourd') !== d) { localStorage.setItem(KEY + '-jour', prev); localStorage.setItem(KEY + '-jourd', d); } } // copie de la veille : l'état d'avant la première sauvegarde du jour, pour rattraper un bug qui aurait abîmé la partie
@@ -1439,7 +1440,7 @@ function bindSide(R = bodyEl){
   on('#chalgo', () => { const foe = readFighter(R.querySelector('#chal').value), m = R.querySelector('#chalm'); if (!foe) { m.textContent = 'Code illisible : il doit commencer par CGB1.'; m.className = 'small warnt'; return; } exhibition(foe); });
   on('#share', () => copyOut(fighterCode(me()), R.querySelector('#sharet'), R.querySelector('#sharem')));
   on('#expb', () => { try { copyOut('CGN1.' + b64e(localStorage.getItem(KEY + '-bak')), R.querySelector('#expt'), R.querySelector('#expm')); } catch (_) {} });
-  on('#exp', () => { stat('exports'); save(); copyOut('CGN1.' + b64e(JSON.stringify(st)), R.querySelector('#expt'), R.querySelector('#expm')); });
+  on('#exp', () => { stat('exports'); for (const r of st.roster || []) if (r && r.__wl) delete r.__wl; save(); copyOut('CGN1.' + b64e(JSON.stringify(st)), R.querySelector('#expt'), R.querySelector('#expm')); });
   const ib = R.querySelector('#imp');
   if (ib) ib.addEventListener('click', () => {
     const m = R.querySelector('#impm'), v = readSave(R.querySelector('#impt').value);
