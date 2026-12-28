@@ -12,7 +12,7 @@ console.log(JSON.stringify(await pg.evaluate(()=>{ Math.random=seeded(hash('wloo
  // offres : plus de carte d'arme pour l'écurie
  let wc=0,tot=0,wqn=0; for(let i=0;i<300;i++){ for(const x of levelChoices(c,3)){ tot++; if(x.t==='sk'&&isWpn(x.id)) wc++; if(x.t==='wq'||x.t==='wev') wqn++; } } o.offers={tot,weaponCards:wc,wqwev:wqn};
  // migration : arme périmée remise au niveau du cogneur une seule fois
- const m=__B.player(40,'armes2'); st.roster.push(m); const wp=weaponsOf(m)[0]; m.wl={[wp]:5}; delete m.wlm; o.migr={ before:5, after:wIl(m,wp), wlm:m.wlm };
+ const m=__B.player(40,'armes2'); st.roster.push(m); let wp=weaponsOf(m)[0]; if(!wp){ m.sk.push('epee'); wp='epee'; } m.wl={[wp]:5}; delete m.wlm; o.migr={ before:5, after:wIl(m,wp), wlm:m.wlm };
  m.wl[wp]=33; o.stale={ lvl:m.lvl, il:wIl(m,wp), st:+wStale(m,wp).toFixed(2) };
  // une arme de drop garde son niveau
  const e=weaponLoot(m,m.lvl+2); const dm0=wDmg(m,wp); lootEquipW(m,{...e,id:wp,q:Math.max(4,wq_(m,wp))}); o.dropLv=e&&e.l;

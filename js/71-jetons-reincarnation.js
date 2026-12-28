@@ -349,7 +349,7 @@ function styleFit(b, o){
   } catch (_) { return ''; }
 }
 /* 22/12 : plafond de cartes actives — dire où va la carte (équipée / inventaire), et pour une amélioration de rareté si la carte concernée est équipée ou en inventaire */
-function slotPill(b, o){ try { if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const eq = ACTCAP.split ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b);
+function slotPill(b, o){ try { if (o && o.id && o.t === 'sk' && WT[o.id] && wlOn(b) && !wtHas(b, o.id)) return '<span class="ohd" title="Tu n’as pas d’arme de cette famille : la carte reste à l’inventaire (grisée) jusqu’à ce que tu en portes une">🎒 Inventaire · arme absente</span>'; if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const eq = ACTCAP.split ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b);
   if (o.t === 'sk' && !o.rep && !b.sk.includes(o.id)) return eq.length >= N ? `<span class="ohd osl inv" title="Tes ${N} emplacements de cartes actives sont pleins : la carte ira à l’inventaire (tu pourras l’équiper en rangeant une autre)">🎒 Plein ${eq.length}/${N} → inventaire</span>` : `<span class="ohd osl eq" title="Emplacement libre : la carte sera équipée">🃏 Équipée ${eq.length + 1}/${N}</span>`;
   if (['sq', 'up', 'pa'].includes(o.t) && b.sk.includes(o.id)) return eq.includes(o.id) ? `<span class="ohd osl eq" title="La carte à améliorer est équipée">✔ Équipée</span>` : `<span class="ohd osl inv" title="La carte à améliorer est dans ton inventaire (non équipée)">🎒 En inventaire</span>`; } catch (_) {} return ''; }
 
