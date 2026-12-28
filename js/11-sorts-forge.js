@@ -947,6 +947,10 @@ const hasLv = id => !!SK[id] && (canUp(id) || isPet(id));
 const lvFull = (b, id) => hasLv(id) && blkFull(b, id);
 function stoFighter(x){ const o = { sk:[x.id] }; for (const f of WARF) if (x[f] !== undefined) o[f] = { [x.id]:x[f] }; if (x.lv > 1) o.lv = { [x.id]:x.lv }; if (x.pq != null) o.pq = { [x.id]:x.pq }; if (x.pu != null && x.wp === undefined) o.wp = { [x.id]:x.pu }; if (x.wq === undefined && x.q != null) o.wq = { [x.id]:x.q }; return o; } // un objet rangé (râtelier, Chenil) vu comme un cogneur qui le porte
 function lvB(b, id, o = {}){
+  if (b && CLV.on && clvOk(id)) { /* niveaux de cartes actives : niveau / max selon la rareté, effet et XP en info-bulle */
+    const L = clOf(b, id), M = clMax(b, id), x = (b.cx && b.cx[id]) || 0, nd = clNeed(L), full = L >= M, tt = `×${clMul(b, id).toFixed(2)} d’effet${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP vers le niveau ${L + 1}`}`;
+    if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
+    return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, ${tt}</span>`}<span aria-hidden="true">niv. ${L}<small class="lvm">/${M}</small></span></span>`; }
   if (!b || !hasLv(id)) return '';
   const full = lvFull(b, id), S = hasPot(id) ? blkState(b, id, false) : null, L = S ? blkLv(S) : lvOf(b, id), M = S ? blkLvMax(S) : mxl(b, id);
   const tt = S ? `${70 + 10*S.bk} % des stats` : '';

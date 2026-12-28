@@ -2943,3 +2943,6 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 
 /* 28/12 : carte endormie (arme absente) dans l'inventaire des cartes actives */
 .acc.dorm{opacity:.62;filter:grayscale(.45)}.acc.dorm small{color:#e8c77a}
+
+/* 30/12 niveaux de cartes actives */
+.lvb .lvm{font-weight:700;opacity:.7;margin-left:1px}.ohd.olv{border-color:#6aa6d8;color:#bfe0ff}
