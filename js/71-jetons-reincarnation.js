@@ -349,7 +349,7 @@ function styleFit(b, o){
   } catch (_) { return ''; }
 }
 /* 22/12 : plafond de cartes actives — dire où va la carte (équipée / inventaire), et pour une amélioration de rareté si la carte concernée est équipée ou en inventaire */
-function slotPill(b, o){ try { if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const eq = actEquipped(b), N = actCap(b);
+function slotPill(b, o){ try { if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const eq = ACTCAP.split ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b);
   if (o.t === 'sk' && !o.rep && !b.sk.includes(o.id)) return eq.length >= N ? `<span class="ohd osl inv" title="Tes ${N} emplacements de cartes actives sont pleins : la carte ira à l’inventaire (tu pourras l’équiper en rangeant une autre)">🎒 Plein ${eq.length}/${N} → inventaire</span>` : `<span class="ohd osl eq" title="Emplacement libre : la carte sera équipée">🃏 Équipée ${eq.length + 1}/${N}</span>`;
   if (['sq', 'up', 'pa'].includes(o.t) && b.sk.includes(o.id)) return eq.includes(o.id) ? `<span class="ohd osl eq" title="La carte à améliorer est équipée">✔ Équipée</span>` : `<span class="ohd osl inv" title="La carte à améliorer est dans ton inventaire (non équipée)">🎒 En inventaire</span>`; } catch (_) {} return ''; }
 
@@ -793,7 +793,7 @@ function pqAsk(b, o){
 }
 function actAsk(b, o){ // 27/12 : emplacements pleins → FEUILLE du bas (fond assombri) : la nouvelle carte, remplacer une carte équipée (grille d'icônes) ou la ranger à l'inventaire, ou annuler
   return new Promise(res => {
-    const eq = actEquipped(b), cap = actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
+    const eqAll = actEquipped(b), eq = ACTCAP.split ? eqAll.filter(x => actKind(x) === actKind(o.id)) : eqAll, cap = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
     const rc = id => { try { return RAR[Math.max(0, Math.min(4, rdOf(b, id) | 0))].c; } catch (_) { return '#888'; } };
     const ic = id => (typeof ICO !== 'undefined' && ICO[id]) || (SK[id] && SK[id].i) || '✨';
     const q = Math.max(0, Math.min(4, o.q | 0)), C = RAR[q] || RAR[0];
@@ -832,7 +832,7 @@ async function chooseOffer(i){
     if (!ans || !b.pending) return; o = Object.assign({}, o, { mode:ans });
   }
   let actSet = null; // cartes actives pleines : remplacer ou inventaire
-  if (o.t === 'sk' && o.id && !o.rep && !isWpn(o.id) && ACTCAP.on && isAct(o.id) && st.roster.includes(b) && !ovEl.hidden && !b.sk.includes(o.id) && actEquipped(b).length >= actCap(b)) {
+  if (o.t === 'sk' && o.id && !o.rep && !isWpn(o.id) && ACTCAP.on && isAct(o.id) && st.roster.includes(b) && !ovEl.hidden && !b.sk.includes(o.id) && actFull(b, o.id)) {
     choosing = true; let ans; try { ans = await actAsk(b, o); } finally { choosing = false; }
     if (!ans || !b.pending) return;
     actSet = { eq:actEquipped(b).slice(), rm:ans === '#inv' ? null : ans };
