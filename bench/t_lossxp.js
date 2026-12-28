@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:390,height:844}}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:__dirname+'/lib.js'});
+const o=await pg.evaluate(async()=>{ st.tuto='done'; ovEl.hidden=true; const b=__B.player(26,'hasard'); b.name='Vilbo'; b.fights=3; b.xp=35; st.roster.push(b); cur=st.roster.length-1;
+ const r=scaleRival(makeRival(27,'humain',3),3); b.rivals=[r]; b.rvv=RIV_VER; b.rvSig=null; const x0=b.xp, g0=xpGain(b,r,false);
+ busy=false; baseSpeed=3; speed=3; await Promise.race([startFight(0), new Promise(r=>setTimeout(r,95000))]);
+ await new Promise(r=>setTimeout(r,2500));
+ return { fights:b.fights, pend:!!b.pending, busy, inF:!!b.inFight, nriv:(b.rivals||[]).length, xp0:x0, xp1:b.xp, gl:g0, lvl:b.lvl, l:b.l, ovHidden:ovEl.hidden, ovTxt:(ovc.innerText||'').replace(/\n+/g,' ').slice(0,200), toast:(document.querySelector('.toast')||{}).innerText||null, last:b.last&&JSON.stringify(b.last).slice(0,120), foeLvl:r.lvl, foeHp:eff(r).hp }; });
+console.log(JSON.stringify(o)); console.log('erreurs',JSON.stringify(errs)); await br.close(); })();
