@@ -49,6 +49,12 @@ function wtBlow(X, a, d, id, w){
     else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
     else if (T.ef === 'bas') { o.sure = true; if (imm(d) || d.frozen) { m *= 2*fef; ex = true; } }
     else if (T.ef === 'thru') a.ig = true;
+    else if (T.ef === 'rage') m *= 1 + 0.9*fef*Math.max(0, 1 - a.hp/a.max); /* 30/12 : nouvelles techniques par famille */
+    else if (T.ef === 'open') { if (d.hp >= d.max*0.8) { m *= T.xm; ex = true; } }
+    else if (T.ef === 'pmax') m *= 1 + Math.min(0.7, 0.3*d.max/Math.max(1, a.max))*fef;
+    else if (T.ef === 'stack') m *= 1 + 0.2*Math.min(4, a.wtc || 0)*fef;
+    else if (T.ef === 'crit') o.cb = 0.8*fef;
+    else if (T.ef === 'shatter') { if (d.arm > 0) { m *= 1 + 0.4*fef; d.arm = 0; ex = true; } }
     const r = X.hit(a, d, m, w, o); a.ig = false; if (ex) r.ex = true;
     if (r.r === 'hit' && d.hp > 0) {
       if (T.ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(r.dmg*0.3*fef*(X.dv || 1)))); r.tox = r.bleed = true; } }
@@ -58,8 +64,11 @@ function wtBlow(X, a, d, id, w){
       else if (T.ef === 'weak') { d.wk2 = Math.max(0.5, 1 - 0.25*fef); d.wk2n = 4; r.wk = true; }
       else if (T.ef === 'ghost') { a.ghost = Math.min(2, (a.ghost || 0) + Math.round(fef)); r.gh = true; }
       else if (T.ef === 'thru') { r.al = X.thru(a, d, r.dmg*0.5*fef); r.thr2 = true; }
+      else if (T.ef === 'drain') { const g = Math.round(r.dmg*0.45*fef); a.hp = Math.min(a.max, a.hp + g); r.lh = g; }
+      else if (T.ef === 'delay') { if (d.t != null) d.t += 0.5*fef; r.dl = true; }
       else if (T.ef === 'knock') { d.held = Math.max(d.held, Math.min(2, Math.round(fef))); d.frozen = false; r.held = true; }
     }
+    if (T.ef === 'stack') a.wtc = r.r === 'hit' ? (a.wtc || 0) + 1 : 0;
     return r; };
   const r1 = blow(1); let r2 = null;
   if (M.te.ap && d.hp > 0 && a.hp > 0) r2 = blow(0.5);
