@@ -57,7 +57,7 @@ function lootDrop(b, foe, win){
   if (!win || !b) return null;
   const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1) + wBump(), (b.lvl || 1) + 2)); /* 17/12 : jamais plus de 2 niveaux au-dessus du cogneur : niveau requis = niveau d’objet − 2, donc toujours équipable tout de suite */
   const x = rnd();
-  const PW = WLOOT.on ? WLOOT.w : LT.w, PV = WLOOT.on ? WLOOT.v : LT.v;
+  const WH = WLOOT.on && raceOf(b) === 'humain', PW = WH ? WLOOT.w : LT.w, PV = WH ? WLOOT.v : LT.v;
   if (x < PW && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
   else if (x < PW + PV*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
   return { t:'g', it:gearLoot(b, L) };
@@ -162,7 +162,7 @@ const lootJack = foe => rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n){
   const out = []; if (!b || !st.roster.includes(b)) return out;
-  if (WLOOT.on && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
+  if (WLOOT.on && raceOf(b) === 'humain' && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
     if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
   for (let i = 0, N = n != null ? n : lootCount(b) + lootJack(foe); i < N; i++) {
     let rec;

@@ -438,7 +438,7 @@ function prep(b){
   // sauvegardes d'avant la refonte : des cartes d'arme, d'équipement ou de statistique en attente sont retirées et retirées au sort (plus de telles cartes pour l'écurie)
   { const oldCard = o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'; /* 14/12 : les cartes d'arme (nouvelle arme, rareté) reviennent pour l'écurie : on ne les retire plus */
     if (b.pending && b.pending.length > Math.max(3, st.cards || 3) && !b.pending.some(o => o && o.t === 'grk')) b.pending = b.pending.slice(0, Math.max(3, st.cards || 3));
-    if (WLOOT.on && st.roster.includes(b) && Array.isArray(b.pending) && b.pending.some(o => o && (o.t === 'wq' || o.t === 'wev' || (o.t === 'sk' && SK[o.id] && isWpn(o.id))))) { b.pending = levelChoices(b, st.cards); b.sage = null; } /* armes en butin : une récompense de niveau en attente avec une carte d'arme est retirée au sort (plus de telles cartes) */
+    if (wlOn(b) && st.roster.includes(b) && Array.isArray(b.pending) && b.pending.some(o => o && (o.t === 'wq' || o.t === 'wev' || (o.t === 'sk' && SK[o.id] && isWpn(o.id))))) { b.pending = levelChoices(b, st.cards); b.sage = null; } /* armes en butin : une récompense de niveau en attente avec une carte d'arme est retirée au sort (plus de telles cartes) */
     if (b.pending && (!b.pending.every(o => o && (o.t === 'st' || o.t === 'st2' || o.t === 'gear' || SK[o.id])) || (st.roster.includes(b) && b.pending.some(oldCard)))) { b.pending = levelChoices(b, st.cards); b.sage = null; } }
   if (Number.isFinite(b.fights)) b.fights = clamp(Math.floor(b.fights), 0, maxF(b) + 1); else b.fights = maxF(b);
   if (b.ft != null && (!Number.isFinite(b.ft) || b.ft > Date.now() + regenH(b)*3600e3)) b.ft = Date.now();

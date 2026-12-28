@@ -69,7 +69,7 @@ function newFighter(name, sex, seed, race){
 }
 const bkStart = b => { for (const id of b.sk) if (hasPot(id)) b.wp = Object.assign({}, b.wp, { [id]:0 }); return b; }; // 13/12 : la carte de départ d'un cogneur du joueur commence au niveau 0 (70 % de ses stats, 3 blocs à gagner) ; les rivaux gardent leurs cartes de départ à 100 %
 function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6 ? RSKL.filter(k => SK[k].race === rc && !SK[k].ult && !isFus(k) && !SK[k].inn && rarOf(k) <= 1) : null; let id;
-  const nw = k => MKC && WLOOT.on && SK[k] && SK[k].dmg; /* étape 2 : le cogneur du joueur ne commence pas avec une arme (elle tombe à la 1re victoire) */
+  const nw = k => MKC && WLOOT.on && rc === 'humain' && SK[k] && SK[k].dmg; /* étape 2 : le cogneur du joueur ne commence pas avec une arme (elle tombe à la 1re victoire) */
   if (ex) ex.splice(0, ex.length, ...ex.filter(k => !nw(k)));
   if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
   do id = wpick(0, rc); while (blocked(b, id) || nw(id)); return id; }
