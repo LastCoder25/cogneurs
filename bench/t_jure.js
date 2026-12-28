@@ -1,0 +1,4 @@
+const { chromium } = require('playwright');
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage(); const er=[]; pg.on('pageerror',e=>er.push(String(e))); await pg.route(/^(?!file:)/,r=>r.abort()); await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:'/home/user/cogneurs/bench/lib.js'});
+console.log(JSON.stringify(await pg.evaluate(()=>{ st.xcx=Object.assign({}, st.xcx, {pois:4000,mage:4000,melee:4000,tank:4000,heal:4000,dist:4000}); const o=[]; for (const L of [10,26,50]) for (let i=0;i<3;i++){ const b=__B.player(L,'hasard'); st.roster.push(b); const j=jureFor(b); const ids=j.ra?new Set(ARCH[j.ra].cards.map(c=>c[0])):new Set(); const n=makeRival(L+1,'humain'); o.push({L,jra:j.ra||null,arch:j.sk.filter(k=>ids.has(k)).length,hp:eff(j).hp,normalRa:n.ra||null, sim:(()=>{try{simulate(b,j);return 'ok';}catch(e){return String(e);}})()}); } return o; })), er);
+await br.close(); })();

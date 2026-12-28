@@ -277,7 +277,7 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
 const RIV_CAP = [0, 0, 1, 2, 4, 6, 8, 10, 12]; /* niveaux au-dessus du tien, par rang */
-const RIV_VER = 8; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
+const RIV_VER = 9; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
 /* 17/12 : liste CENTRÉE SUR LA PUISSANCE ⚡ : 9 adversaires de ⚡ = ton ⚡ × ratio (de plus faible à plus fort). Un adversaire « typique » de niveau L vaut ≈ 10·L ⚡ (la puissance est définie ainsi), donc son niveau = ⚡ visée ÷ (10·RIV_K) : plus de calibrage par simulation, la liste apparaît tout de suite ; les pastilles se remplissent ensuite en arrière-plan. */
 const RIV_PR = [0.81, 0.86, 0.93, 0.89, 0.99, 1.03, 1.08, 1.08, 1.35]; /* 28/12 : rapport MESURÉ ⚡ adversaire / ⚡ du cogneur par rang (3 cogneurs niv. 12/30/60 ; juré = rang 3) : sert à l'estimation « ≈ N » sans simulation */
 const RIV_R = [0.55, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.9], RIV_P = [0.95, 0.88, 0.78, 0.66, 0.5, 0.4, 0.3, 0.2, 0.12], RIV_K = 1.05, RIV_MAXL = 150, RIV_LV = RIV_R;
@@ -309,9 +309,9 @@ const calibrate = (b, r, target) => drive(calibrateG(b, r, target));
 const RIV_JURE = 0.6; // chances visées contre le rival juré (jamais une victoire acquise)
 const JURE_WINS = 3; // victoires pour le vaincre pour de bon
 function jureFor(b){
-  if (!b.rj || !b.rj.f) b.rj = { f:makeRival(b.lvl + 1), w:0, l:0 };
+  if (!b.rj || !b.rj.f) { RIVA.next = true; try { b.rj = { f:makeRival(b.lvl + 1, undefined, b.rc || 0), w:0, l:0 }; } finally { RIVA.next = false; } }
   const f = b.rj.f;
-  while (f.lvl < b.lvl + 1) { f.lvl++; const c = levelChoices(f, 2), sk = c.filter(o => o.t === 'sk' || o.t === 'up'); apply(f, sk.length && rnd() < 0.7 ? pick(sk) : pick(c)); }
+  while (f.lvl < b.lvl + 1) { f.lvl++; const c = levelChoices(f, 2), sk = c.filter(o => o.t === 'sk' || o.t === 'up'), ac = f.ra ? rivalArchCard(f) : null; if (ac) { apply(f, ac); continue; } apply(f, sk.length && rnd() < 0.7 ? pick(sk) : pick(c)); }
   f.hpNow = undefined;
   return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
 }
@@ -381,7 +381,7 @@ function* rivalsG(b, warm){
     else if (best && i < 3 && best.lvl <= b.lvl + 1) { const q0 = yield* quickPG(b, best, 12); if (q0 < RIV_P[i] - 0.2) best = yield* calibrateG(b, best, RIV_P[i]); } /* filet : un cogneur FAIBLE garde des rivaux de son niveau abordables (affaiblis seulement si la chance brute est très sous la cible) */ /* 29/12 : plus de stats gonflées pour les rivaux de la liste (décision du responsable) : seuls les tout premiers combats restent calibrés ; la difficulté vient du NIVEAU */
     // // tout premiers combats : les deux premiers adversaires sont de vrais favoris (le niveau 1 est le plancher, ils ne peuvent pas descendre plus bas)
     L.push(best || mk(g)); }
-  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
+  if (b.lvl >= 5 && st.roster.includes(b)) L[3] = jureFor(b); /* 28/12 : plus de stats gonflées : le juré garde ses propres stats (cartes, équipement, passifs de donjon) */ void RIV_JURE; // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
   return L;
 }
 function rivalsFor(b){ const L = drive(rivalsG(b)); if (st.roster.includes(b)) b.rvv = RIV_VER; return L; }
