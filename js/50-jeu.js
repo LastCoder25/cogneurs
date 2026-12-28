@@ -127,7 +127,7 @@ const UNL = [ // [niveau d'entraîneur, clé, nom, effet]
   [3, 'spd3', 'Vitesse ×3', 'Le bouton de vitesse passe à ×3.'],
   [3, 'skip', 'Bouton « Passer »', 'Saute le combat en cours et affiche le résultat.'],
   [5, 'auto5', 'Jouer les jetons', 'Un tap enchaîne tous les combats d’un cogneur, et « Tout enchaîner » les tournois.'],
-  [7, 'routine', 'Routine du jour', 'Tournois puis jetons de toute l’écurie d’un tap, et récompenses de niveau à choisir ensuite.'],
+  [7, 'routine', 'Routine du jour', 'Jetons d’un côté, tournois de toute l’écurie de l’autre (en auto, après tes jetons).'],
   [3, 'cat', 'Coupes par catégorie', 'Le dimanche : Espoirs, Confirmés ou Élite, chaque cogneur dans sa catégorie.'],
   [5, 'hebdo', 'Coupes de la semaine', 'Mardi, jeudi et samedi : des coupes à 16 ou 32 cogneurs, une inscription par cogneur.'],
   [5, 'domaine', 'Domaine de l’écurie', 'Dépense tes points de Domaine dans 8 bâtiments : salle, dortoir, chenil, forge des sorts, reliquaire, infirmerie, salle des trophées et sanctuaire.'],

@@ -2543,7 +2543,7 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .wsx .wsm b{overflow-wrap:break-word;word-break:normal;hyphens:manual}.wsx .wsd{flex:none;text-align:right}.wsx .wsd .small{display:block;white-space:nowrap}.bkx{gap:3px 4px}.bkx .bkl{margin-right:2px;white-space:nowrap}.bkx u{width:11px;height:11px;margin:0 3px 0 2px}
 
 /* 19/12 : « Passer » masqué (SKIP_OFF) */
-#skip[hidden],#apall[data-off],#apall{display:none!important}
+#skip[hidden],.bar>#apall[data-off],.bar>#apall{display:none!important}
 
 /* 19/12 : pastille ✨ éclats de forge dans la bande du cogneur (ouvre la Forge) */
 .hp.fg .hpi{border-color:#c79bff;font-size:15px;position:relative;width:auto;min-width:var(--hpw,36px);padding:0 8px;gap:3px;display:inline-flex;align-items:center;justify-content:center}.hp.fg .hpi b{color:#ecd9ff;font-size:13px}
