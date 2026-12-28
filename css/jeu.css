@@ -2933,3 +2933,10 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .bbrk{flex:0 0 100%;height:0;order:0}
 .badge.bgu{filter:grayscale(1) brightness(.7);opacity:.55;transform:scale(.92)}
 .badge.bgu.usd{opacity:1}
+/* 30/12 carte de butin d'arme : une pastille par mesure (valeur + écart ▲/▼ ensemble, sans retour à la ligne) */
+.lts .lpr{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap;font:800 12px/1.5 Nunito,sans-serif;padding:1px 4px 1px 9px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+.lts .lpr b{font-weight:900}.lts .lpr:not(:has(.wdl)){padding-right:9px}
+.lts .lpr .wdl{padding:0 6px;border:0;font:800 11px/1.5 Nunito,sans-serif;background:rgba(255,255,255,.1)}
+.lts .lpr .wdl.up{background:rgba(43,138,62,.3);color:#8dffa8}.lts .lpr .wdl.dn{background:rgba(184,58,46,.3);color:#ffa898}
+@media (max-width:360px){.lts .lpr{font-size:11.5px}}
+.lts .lpr .wdl.dn{color:#ffb3a8;background:rgba(214,70,60,.32)}

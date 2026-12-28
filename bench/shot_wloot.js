@@ -1,0 +1,11 @@
+const { chromium } = require('playwright'); const w = +process.argv[2] || 390;
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:w, height:900 }, deviceScaleFactor:1 }); const er = []; pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1800); await pg.evaluate(() => { ovEl.hidden = true; });
+ await pg.evaluate(() => { WLOOT.on = true; const b = newFighter('Brakka', 'm'); b.lvl = 30; st.roster.push(b); cur = st.roster.length - 1;
+  b.sk.push('epee'); b.wq = { epee:1 }; const mk = (id, q, l) => ({ t:'w', e:{ id, q, r:0.5, l, pu:0, u:Date.now() } });
+  const ds = [mk('espadon', 3, 32), mk('hache', 0, 28), mk('dague', 4, 30)]; b.lt = ds.slice();
+  openLootScreen(b, ds.map(d => ({ b, d, how:'chest' })), () => {}); });
+ await pg.waitForTimeout(1200); await pg.screenshot({ path:'/tmp/wl_' + w + '.png' });
+ await pg.evaluate(() => { closeOv(); const b = st.roster[cur]; b.sk.push('taillade'); b.sk.push('fendre'); }); await pg.waitForTimeout(300);
+ console.log(w, er, await pg.evaluate(() => { const b = st.roster[cur]; return slotPill(b, { t:'sk', id:'fendre' }).replace(/<[^>]+>/g, ''); })); await br.close(); })();

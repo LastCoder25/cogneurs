@@ -79,6 +79,7 @@ const lootOwns = (b, id) => b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(id)) |
 function lootBetter(b, d){
   if (d.t === 'g') { const it = d.it; if (!gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !cur || lootGv(b, it) > lootGv(b, cur)*1.04; }
   const e = d.e; if (SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return false;
+  if (wlOn(b)) { try { const k = lootKit(b, d); return k.o == null || k.n > k.o*1.03; } catch (_) {} }
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return true;
   return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2;
 }
@@ -185,7 +186,7 @@ const lootPd = (b, d) => { const id = 'pd' + (pdN++); pdQ.push([id, b, d, 3]); i
 /* verdict de tête de carte : comparé à la pièce portée sur le même emplacement, à partir du ⚡ mesuré (lootPwD : panoplies comprises) ; |Δ⚡| ≤ LVQ = équivalent (bruit de mesure ±1–2) ; pièce non évaluable = aucun verdict */
 const LVQ = 2;
 /* 18/12 : plus de ⚡ sur le butin : le verdict vient des statistiques (valeur de la pièce, ou rareté/main libre pour une arme) */
-function lootCheap(b, d){ try { if (d.t === 'g') { const cur = (b.gear || {})[lootSlot(b, d.it)]; if (!cur) return 5; const x = lootGv(b, d.it) - lootGv(b, cur); return x > 0.001 ? 5 : x < -0.001 ? -5 : 0; } return lootBetter(b, d) ? 5 : -5; } catch (_) { return 0; } }
+function lootCheap(b, d){ try { if (d.t === 'g') { const cur = (b.gear || {})[lootSlot(b, d.it)]; if (!cur) return 5; const x = lootGv(b, d.it) - lootGv(b, cur); return x > 0.001 ? 5 : x < -0.001 ? -5 : 0; } if (wlOn(b) && !SK[d.e.id].evo) { const k = lootKit(b, d); if (k.o != null && k.o > 0) { const r = k.n/k.o; return r > 1.03 ? 5 : r < 0.97 ? -5 : 0; } } return lootBetter(b, d) ? 5 : -5; } catch (_) { return 0; } }
 function lootVerdictKind(b, d){
   if (d.t === 'g') { if (!gearOk(b, d.it)) return null; return (b.gear || {})[lootSlot(b, d.it)] ? 'cmp' : 'new'; }
   const e = d.e; if (!d.e || SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return null;
@@ -359,9 +360,9 @@ function lootKit(b, d){ const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) 
 function lootStatChips(b, d){
   if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
     const kk = lootKit(b, d), n = kk.n, o = kk.o, ex = wBon(b, e.id); // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
-    let hit = '', spd = ''; try { const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)) || weaponsEq(b)[0], c = kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw), r = wStrikeAvg(c, e.id), r0 = cw && SK[cw] ? wStrikeAvg(b, cw) : null, ok0 = r0 && Number.isFinite(r0.h) && Number.isFinite(r0.t), f1 = x => String(+x.toFixed(1)).replace('.', ',');
-      hit = `<i title="Dégâts moyens par coup (critiques comprises, sans esquive)">⚔️ <b>${f1(r.h)}</b> / coup</i>${ok0 ? dlt(r.h - r0.h) : ''}`; spd = `<i title="Coups par seconde de jeu : plus c’est haut, plus l’arme frappe vite">⏱ <b>${String(+(1/r.t).toFixed(2)).replace(".", ",")}</b> /s</i>${ok0 ? dlt(1/r.t - 1/r0.t) : ''}`; } catch (_) {}
-    return `<span class="lts"><i class="dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}${hit}${spd}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
+    let hit = '', spd = ''; try { const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)) || weaponsEq(b)[0], c = kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw), r = wStrikeAvg(c, e.id), r0 = cw && SK[cw] ? wStrikeAvg(b, cw) : null, ok0 = r0 && Number.isFinite(r0.h) && Number.isFinite(r0.t), f1 = (x, n = 1) => String(+x.toFixed(n)).replace('.', ','), dl1 = (d, n) => Math.abs(d) < Math.pow(10, -n)/2 ? '<i class="wdl eq">＝</i>' : `<i class="wdl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${f1(Math.abs(d), n)}</i>`;
+      hit = `<span class="lpr" title="Dégâts moyens par coup (critiques comprises, sans esquive)">⚔️ <b>${f1(r.h)}</b> / coup${ok0 ? dl1(r.h - r0.h, 1) : ''}</span>`; spd = `<span class="lpr" title="Coups par seconde de jeu : plus c’est haut, plus l’arme frappe vite">⏱ <b>${f1(1/r.t, 2)}</b> /s${ok0 ? dl1(1/r.t - 1/r0.t, 2) : ''}</span>`; } catch (_) {}
+    return `<span class="lts"><span class="lpr dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS${o != null ? dlt(n - o) : ''}</span>${hit}${spd}${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
   return gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
 }
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
