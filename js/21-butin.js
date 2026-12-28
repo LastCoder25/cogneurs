@@ -308,6 +308,10 @@ function lcSync(b, ex){
 }
 // boutons des cartes : « Équiper » (l'ancienne pièce va au coffre) / « Au coffre » ; ⚡ calculé à l'ouverture d'une carte repliée
 function lootBind(root){
+  root.querySelectorAll('[data-invclean]').forEach(bt => bt.addEventListener('click', () => { /* 28/12 : nettoyage de l'inventaire : recycle les pièces strictement moins bonnes que la pièce portée */
+    const b = me(); if (!b || bt.disabled) return; const L = lootBin(b).filter(d => lootDominated(b, d)); if (!L.length) { toast('Rien à nettoyer.'); return; }
+    if (bt.dataset.ok !== '1') { const h = bt.innerHTML; bt.dataset.ok = '1'; bt.innerHTML = `Confirmer : recycler ${L.length} pièce${L.length > 1 ? 's' : ''} · +${L.reduce((t, d) => t + lootShards(d), 0)} ✨`; bt.classList.add('conf'); setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = h; bt.classList.remove('conf'); } }, 3500); return; }
+    const r = lootRecycle(b, L); st.arwN = (st.arwN | 0) + r.n; st.arwS = (st.arwS | 0) + (r.sh | 0); save(); refresh(); toast(`🧹 ${r.n} pièce${r.n > 1 ? 's' : ''} moins bonne${r.n > 1 ? 's' : ''} recyclée${r.n > 1 ? 's' : ''} · +${r.sh} ✨`); }));
   [...(root.matches('.lcd') ? [root] : []), ...root.querySelectorAll('.lcd')].forEach(el => el.addEventListener('toggle', () => { const x = LCM.get(+el.dataset.lc); if (!el.open || !x || x.pwOn || x.how === 'equip' || x.b.lvl < lootReq(x.d)) return; x.pwOn = true; const w = lcPw(x), p = el.querySelector('.ltpw'), bb = el.querySelector('.lcpb'); if (p) p.innerHTML = w.pw; if (bb) bb.innerHTML = w.badge; }));
   root.querySelectorAll('[data-lca]').forEach(bt => bt.addEventListener('click', ev => { ev.preventDefault(); const [a, k] = bt.dataset.lca.split(':'), x = LCM.get(+k); if (!x || !st.roster.includes(x.b)) return; const b = x.b, d = x.d, el = bt.closest('.lcd');
     if (a === 'rc' && x.how !== 'equip') { if (lootLocked(d)) return; if (lootQ(d) >= 2 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer · +${lootShards(d)} ✨`; setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = `♻️ Recycler · +${lootShards(d)} ✨`; } }, 3000); return; }

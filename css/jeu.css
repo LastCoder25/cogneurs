@@ -2903,3 +2903,9 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .ordb.duel .ordc.ordi.dot-tox,.ordb.duel .ordc.ordi.foe.dot-tox{background:radial-gradient(circle at 35% 30%,#9be564,#2f7d1e);box-shadow:0 0 6px 1px rgba(120,220,70,.55)}
 .ordb.duel .ordc.ordi.dot-bl,.ordb.duel .ordc.ordi.foe.dot-bl{background:radial-gradient(circle at 35% 30%,#ff6b6b,#7a0f1c);box-shadow:0 0 6px 1px rgba(255,70,70,.55)}
 .ordb.duel .ordc.ordi.foe.dot{border-radius:5px}
+/* 28/12 : nettoyage de l'inventaire (retire les pièces moins bonnes partout que la pièce portée) */
+.invcl{margin:0;padding:2px 8px 8px}
+.invclb{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #b8902f;background:linear-gradient(#4a3a1a,#33270f);color:#ffe9a8;font:inherit;font-weight:700;cursor:pointer;line-height:1.25}
+.invclb b{color:#fff;font-weight:800}
+.invclb.conf{background:linear-gradient(#a8322a,#7c1f19);border-color:#ff8d84;color:#fff}
+.invclb:disabled{opacity:.45;cursor:default}

@@ -603,8 +603,8 @@ const mqSvg = k => `<svg class="mqa" viewBox="0 0 64 64" aria-hidden="true" focu
 const INVN = 12;
 function invHtml(b){
   const bin = lootBin(b); if (!bin.length) return '';
-  const sc = d => (lootBetter(b, d) ? 1e6 : 0) + lootRank(d), L = bin.slice().sort((p, q) => sc(q) - sc(p)), nb = L.filter(d => lootBetter(b, d)).length;
-  return `<details class="invx" open><summary><span>🎒 Inventaire</span><span class="invn">${bin.length} objet${bin.length > 1 ? 's' : ''}${nb ? ` · <b class="invb">★ ${nb} mieux</b>` : ''}</span></summary><section class="lcs">${L.slice(0, INVN).map(d => lcCard({ b, d, how:'box' }, false)).join('')}${L.length > INVN ? `<p class="small dim invm">+ ${L.length - INVN} autre${L.length - INVN > 1 ? 's' : ''} dans le coffre (filtres, tri, recyclage groupé)</p>` : ''}</section></details>`;
+  const sc = d => (lootBetter(b, d) ? 1e6 : 0) + lootRank(d), L = bin.slice().sort((p, q) => sc(q) - sc(p)), nb = L.filter(d => lootBetter(b, d)).length, wr = bin.filter(d => lootDominated(b, d)), wsh = wr.reduce((t, d) => t + lootShards(d), 0);
+  return `<details class="invx" open><summary><span>🎒 Inventaire</span><span class="invn">${bin.length} objet${bin.length > 1 ? 's' : ''}${nb ? ` · <b class="invb">★ ${nb} mieux</b>` : ''}</span></summary><div class="invcl"><button type="button" class="invclb" data-invclean="1"${wr.length ? '' : ' disabled'} title="Recycle les pièces du coffre qui sont moins bonnes sur TOUTES les stats que la pièce portée au même emplacement. Une stat meilleure = tu gardes. Jamais les panoplies ni les objets 🔒.">🧹 Nettoyer : retirer les moins bons${wr.length ? ` <b>(${wr.length} · +${wsh} ✨)</b>` : ''}</button></div><section class="lcs">${L.slice(0, INVN).map(d => lcCard({ b, d, how:'box' }, false)).join('')}${L.length > INVN ? `<p class="small dim invm">+ ${L.length - INVN} autre${L.length - INVN > 1 ? 's' : ''} dans le coffre (filtres, tri, recyclage groupé)</p>` : ''}</section></details>`;
 }
 function equipHtml(b){
   const hum = hasHands(b), hi = weaponsEq(b), ps = petsOf(b), cap = petCap(b), ar = b.ar || [], kn = b.kn || [], rc = raceOf(b);
