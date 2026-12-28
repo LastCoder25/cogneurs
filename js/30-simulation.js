@@ -97,7 +97,7 @@ function simulate(A, B){
   });
   const ev = [], snap = () => [F[0].hp, F[1].hp], psnap = () => F.map(x => x.pets.map(p => p.hp));
   let pend = [];
-  const hsOf = x => { let h = x.__hs; if (!h) { h = new Set(x.f.sk); for (const k of x.f.sk) { const q = SK[k]; if (q && q.evo) h.add(q.evo); } x.__hs = h; } return h; }, has = (x,s) => hsOf(x).has(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => upv(x.f, id), all3 = (x,L) => L.every(k => has(x,k));
+  const hsOf = x => { let h = x.__hs; if (!h) { h = new Set(x.f.sk); for (const k of x.f.sk) { const q = SK[k]; if (q && q.evo) h.add(q.evo); } x.__hs = h; } return h; }, has = (x,s) => hsOf(x).has(s), both = (x,a,b) => has(x,a) && has(x,b), U = (x,id) => { if (PASC.on) { const o = PASC.n[x.i] || (PASC.n[x.i] = {}); o[id] = (o[id] || 0) + 1; } return upv(x.f, id); }, all3 = (x,L) => L.every(k => has(x,k));
   const FORGE = ['marteau','hache','gourdin'], tri = x => { if (!all3(x, ['feu','givre','eclair'])) return 1; announce(x, 'Trinité élémentaire'); return 1.8; };
   const announce = (x,n) => { if (!x.seen.has(n)) { x.seen.add(n); pend.push({ k:'combo', a:x.i, n }); } };
   /* 18/12 robot : Plaques (une plaque amortit 60 % d'un coup), Analyse (critiques qui montent sur la même cible) */

@@ -45,6 +45,8 @@ const ELAF = { elem:{ feu:1.2, givre:1.2, eclair:1.25, poison:1.15 }, robot:{ fe
 const elAff = (f, id) => { const t = ELAF[(f && ((f.look && f.look.race) || f.race)) || 'humain']; if (!t) return 1; const S = [...elsOfId(id)]; return S.length ? S.reduce((s, e) => s + (t[e] || 1), 0)/S.length : 1; };
 const elMul = (F0, d) => F0.if && ({ burn:d.burn > 0, tox:d.tox > 0, frz:!!d.frozen, stun:!!d.stun })[F0.if] ? 1 + (F0.ifm || 0.5) : 1; // bonus si la cible porte déjà l'état
 /* 30/12 : PANOPLIES DE SORTS — 2 sorts ou plus du même élément ÉQUIPÉS : +SPSET.per de dégâts par sort en plus du 1er, sur tous les sorts de cet élément */
+/* 30/12 : COMPTEUR D'EFFETS DES PASSIFS (mesure seulement, éteint) : PASC.n[camp][id] = nombre de fois où la valeur du passif a été lue par le moteur (= effet évalué) ; PASC.on = true pour compter */
+const PASC = { on:false, n:{} };
 const SPSET = { on:true, per:0.05, names:{ fire:'Feu', ice:'Givre', bolt:'Foudre', tox:'Poison' }, ico:{ fire:'🔥', ice:'❄️', bolt:'⚡', tox:'☠️' } };
 const spElOf = id => { const F = typeof FUSD !== 'undefined' ? FUSD[id] : null; if (F && SPSET.names[F.fx]) return F.fx; return id === 'feu' ? 'fire' : id === 'givre' ? 'ice' : id === 'eclair' ? 'bolt' : id === 'poison' ? 'tox' : null; };
 const spSetCount = f => { const o = { fire:0, ice:0, bolt:0, tox:0 }; for (const id of actEquipped(f)) { const v = SK[id]; if (!v || v.k !== 'Sort' && !SPELL1.includes(id)) continue; const e = spElOf(id); if (e) o[e]++; } return o; };
