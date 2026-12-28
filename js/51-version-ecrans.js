@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1089', b:'28/12 14:15' };
+const APP_VER = { v:'v1.1090', b:'28/12 15:10' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1231,7 +1231,7 @@ function rulesHtml(){
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, arme, évolution, maîtrise. Tes stats montent seules.</li>
-      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (coup d’arme ou technique). Plus tu investis en sorts, plus la Magie sort.</li>
+      <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (un 2ᵉ sac : compétences martiales et techniques d’arme tournent aussi sans remise ; le coup d’arme normal reste hors sac et sert quand rien n’est prêt). Plus tu investis en sorts, plus la Magie sort.</li>
       <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
       <li>🧭 <b>Adversaires à style</b> : chaque rival joue un style de sa race (pastille orange sur sa tuile) avec des cartes de la Traversée, débloquées selon le niveau de classe moyen de ton compte.</li>
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire).</li>

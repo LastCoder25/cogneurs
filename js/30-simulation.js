@@ -36,7 +36,7 @@ const wtReady = (a, d, id, pool) => pool.some(w => wfam(w) === WT[id].fam); // u
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
 const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
 const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
-const wtPick = (a, d, pool) => { const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && wtReady(a, d, s, pool)); return L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; };
+const wtPick = (a, d, pool) => { const bw = BAG.on && BAG.w ? (a.bagW || (a.bagW = new Set())) : null; const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && !(bw && bw.has(s)) && wtReady(a, d, s, pool)); const r = L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; if (r && bw) bw.add(r); return r; };
 const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
 const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[k]--; };
 // X : outils du moteur en cours { hit, poison, thru, U } ; renvoie [coup, coup d'apex ou null]
