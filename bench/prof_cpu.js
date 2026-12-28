@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});
+await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+const cdp=await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:__dirname+'/lib.js'});
+await cdp.send('Profiler.enable'); await cdp.send('Profiler.start');
+await pg.evaluate(async()=>{ st.tuto='done'; ovEl.hidden=true; const A=__B.player(60,'hasard'), B=makeRival(60); busy=true; setFighters(A,B); const evs=simulate(A,B); await fight(A,B,evs.slice(0,30)); });
+const {profile}=await cdp.send('Profiler.stop'); const self={}; const dt=profile.timeDeltas; const byId={}; profile.nodes.forEach(n=>byId[n.id]=n);
+profile.samples.forEach((id,i)=>{ const n=byId[id], k=n.callFrame.functionName+' '+n.callFrame.url.split('/').pop()+':'+n.callFrame.lineNumber; self[k]=(self[k]||0)+dt[i]; });
+console.log(Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,18).map(([k,v])=>Math.round(v/1000)+'ms '+k).join('\n')); await br.close(); })();

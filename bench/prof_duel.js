@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:390,height:844},deviceScaleFactor:3}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+const cdp=await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate',{rate:+process.env.CPU||4});
+await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:__dirname+'/lib.js'});
+const res=await pg.evaluate(async()=>{ st.tuto='done'; ovEl.hidden=true; const out={};
+ const run=async(label,mod)=>{ const A=__B.player(60,'hasard'), B=makeRival(60); if(mod) mod(A,B); busy=true; setFighters(A,B); const evs=simulate(A,B); const gaps=[]; let last=performance.now(); const raf=()=>{ const n=performance.now(); gaps.push(n-last); last=n; if(!stop) requestAnimationFrame(raf); }; let stop=false; requestAnimationFrame(raf);
+  const t0=performance.now(); await fight(A,B,evs.slice(0,30)).catch(e=>out[label+'err']=String(e)); stop=true; const g=gaps.slice(5).sort((a,b)=>a-b);
+  out[label]={ms:Math.round(performance.now()-t0), frames:g.length, p50:Math.round(g[g.length>>1]), p95:Math.round(g[Math.floor(g.length*.95)]), max:Math.round(g[g.length-1]), over100:g.filter(x=>x>100).length}; };
+ await run('plain');
+ await run('enchant',(A)=>{ const w=(A.ar||[])[0]; A.imb=A.imb||{}; const id=(A.ws||[])[0]||(A.ar&&A.ar[0]&&A.ar[0].id); for(const k of Object.keys(A.sk||{})){} A.imb={}; for(const x of (A.ar||[]).concat(A.w||[])) { const i=x.id||x; A.imb[i]={e:'fire',l:3,sl:1,x:1}; } });
+ return out; });
+console.log(JSON.stringify(res), errs); await br.close(); })();
