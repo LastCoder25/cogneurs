@@ -414,8 +414,12 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
 // niveau d'objet d'une arme portée (b.wl[id]) : manquant = suit le niveau du cogneur (adversaires, anciennes sauvegardes jusqu'à la prochaine montée de niveau) ; qualité × niveau d'objet = « grade » de l'arme
 /* 30/12 ÉTAPE 2 « armes dans le butin » (interrupteur, ÉTEINT) : on = une arme du butin garde son NIVEAU D'OBJET (b.wl, comme une pièce d'équipement : niveau de drop = adversaire ±2) ; les dégâts suivent wLs(niveau d'objet) et la péremption wStale ; les cartes d'arme (nouvelle arme, amélioration de rareté, évolution) ne sont plus offertes aux cogneurs de l'écurie ; évolutions d'arme et armes tombent en butin ; une arme aléatoire tombe à la 1re victoire. Les armes déjà portées sont remises au niveau du cogneur une seule fois (b.wlm). */
 const WLOOT = { on:false, w:0.2, v:0.012 };
-const actDormant = (f, id) => !!(wlOn(f) && typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
-const wlOn = b => !!(WLOOT.on && b && typeof st !== 'undefined' && st.roster && st.roster.includes(b));
+/* étape 3 (suite) : compétences martiales par FAMILLE d'armes (humain d'abord) : sans arme d'une de ces familles en main, la carte est dormante */
+const MSKF = { bond:['marteau', 'hache', 'epee', 'lance'], ombre:['dague', 'epee'], filet:['arc', 'lance'], chaparde:['dague'] };
+const mskOk = (f, id) => !MSKF[id] || (f.sk || []).some(k => isWpn(k) && MSKF[id].includes(wfam(k)));
+const mskNames = id => (MSKF[id] || []).map(x => WTFS[x]).join(', ');
+const actDormant = (f, id) => !!(wlOn(f) && ((typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)) || (MSKF[id] && !mskOk(f, id)))); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
+const wlOn = b => !!(WLOOT.on && b && (b.__wl || (typeof st !== 'undefined' && st.roster && st.roster.includes(b)))); // __wl : posé par simulate sur le cogneur de l'écurie avant le clonage (rAl)
 const wIl = (b, w) => { if (wlOn(b)) { if (!b.wlm) { b.wlm = 1; b.wl = Object.assign({}, b.wl); for (const k of (b.sk || [])) if (SK[k] && SK[k].dmg) b.wl[k] = b.lvl || 1; } if (b.wl && b.wl[w] != null) return b.wl[w]; } return (b && b.lvl) || 1; }; /* 14/12 : le niveau d'objet des armes ne compte plus (la rareté seule) : l'arme suit le niveau du cogneur, plus d'arme « périmée » */
 const wSetIl = (b, id, l) => { b.wl = Object.assign({}, b.wl); if (Number.isFinite(l) && l >= 1) b.wl[id] = Math.round(l); else delete b.wl[id]; };
 const wGr = (q, l) => WQM[q || 0]*wLs(l || 1);

@@ -78,6 +78,7 @@ function manTiles(a, d, acts, pool){
   return T;
 }
 function simulate(A, B){
+  if (WLOOT.on) for (const x of [A, B]) if (x && !x.__wl && st.roster.includes(x)) Object.defineProperty(x, '__wl', { value:1, enumerable:true, writable:true, configurable:true });
   const F = [rAl(A), rAl(B)].map((f,i) => {
     const s = eff(f);
     return { f, s, i, hp:f.hpNow != null ? Math.max(1, Math.min(s.hp, Math.round(f.hpNow))) : s.hp, max:s.hp, burn:0, burnD:0, tox:0, toxD:0, frozen:false, stun:false, net:false, rise:false, reborn:false, potion:false,
