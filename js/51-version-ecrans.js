@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1106', b:'28/12 19:30' };
+const APP_VER = { v:'v1.1107', b:'28/12 19:35' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -948,7 +948,7 @@ const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.in
 /* 22/12 : panneau « Cartes actives » (plafond, inventaire, échanges) */
 let ACTSEL = null;
 function actPanelHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; const all = actOwned(b), N = actCap(b), eq = actEquipped(b), es = new Set(eq), inv = all.filter(x => !es.has(x)), fl = actFloor(b);
-  const chip = (id, on) => { const v = SK[id], c = spCd(id); return `<button type="button" class="acc${on ? ' on' : ''}${ACTSEL === id ? ' sel' : ''}" data-act="${id}" aria-label="${esc(v.n)}${on ? ' (équipée)' : ' (inventaire)'}" style="--rc:${RAR[rdOf(b, id)].c}"><i aria-hidden="true">${ICO[id] || ICO[v.dup] || '•'}</i><b>${esc(v.n)}</b>${c ? `<small>⏳ ${c}</small>` : ''}</button>`; };
+  const chip = (id, on) => { const v = SK[id], c = spCd(id), dm = !on && actDormant(b, id); return `<button type="button" class="acc${on ? ' on' : ''}${dm ? ' dorm' : ''}${ACTSEL === id ? ' sel' : ''}" data-act="${id}" aria-label="${esc(v.n)}${on ? ' (équipée)' : dm ? ' (endormie : arme absente)' : ' (inventaire)'}"${dm ? ' title="Endormie : il faut une arme de sa famille en main"' : ''} style="--rc:${RAR[rdOf(b, id)].c}"><i aria-hidden="true">${ICO[id] || ICO[v.dup] || '•'}</i><b>${esc(v.n)}</b>${dm ? '<small>🔒 arme absente</small>' : c ? `<small>⏳ ${c}</small>` : ''}</button>`; };
   const fx = b.sk.includes('potion') ? ['potion'] : [], chipF = id => { const v = SK[id], c = spCd(id); return `<button type="button" class="acc on fx" data-actfix="${id}" aria-label="${esc(v.n)} (toujours active)" style="--rc:${RAR[rdOf(b, id)].c}"><i aria-hidden="true">${ICO[id] || '•'}</i><b>${esc(v.n)}</b><small>${c ? `⏳ ${c} · ` : ''}libre</small></button>`; };
   if (!all.length && !fx.length) return '';
   return `<details class="actp" open><summary><span>🃏 Cartes actives</span><b class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</b></summary>

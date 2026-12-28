@@ -2940,3 +2940,6 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .lts .lpr .wdl.up{background:rgba(43,138,62,.3);color:#8dffa8}.lts .lpr .wdl.dn{background:rgba(184,58,46,.3);color:#ffa898}
 @media (max-width:360px){.lts .lpr{font-size:11.5px}}
 .lts .lpr .wdl.dn{color:#ffb3a8;background:rgba(214,70,60,.32)}
+
+/* 28/12 : carte endormie (arme absente) dans l'inventaire des cartes actives */
+.acc.dorm{opacity:.62;filter:grayscale(.45)}.acc.dorm small{color:#e8c77a}
