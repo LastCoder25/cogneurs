@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1082', b:'28/12 12:17' };
+const APP_VER = { v:'v1.1083', b:'28/12 12:38' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -501,12 +501,14 @@ async function fight(A, B, tok, auto, drv){
     if (!quiet) try { const e0 = evs.find(x => x && x.hp && x.thp); if (e0) fs.forEach((q, i) => { q.thp = e0.thp[i] || 0; if (e0.arm) q.arm = e0.arm[i] || 0; }); const e1 = evs.find(x => x && x.pi); if (e1) { paSync(e1); setTimeout(() => paSync(e1), 120); setTimeout(() => paSync(e1), 400); } } catch (_) {} /* 28/12 : bouclier d'épines, armure et passifs actifs visibles dès le départ (avant : seulement après le 1er coup) */
     await wait(quiet ? 500 : 1500); // laisse l’écran s’installer (noms, barres, décor) avant le premier coup
     for (let j = 0; j < evs.length; j++) {
+    try {
       const e = evs[j];
       if (e.k === 'need' && drv) { const n = await drv.next(e); if (!n) { const lw = drv.lw === 1 ? 1 : 0, h0 = e.hp ? e.hp : [1, 1]; evs = evs.slice(0, j).concat([{ k:'end', win:1 - lw, hp:lw === 0 ? [0, h0[1]] : [h0[0], 0], php:e.php, uc:e.uc }]); j--; continue; } evs = n; j--; continue; }
       if (tok != null && tok !== demo) break;
       if (skipNow && e.k !== 'end') { logHook(e); continue; }
       if (skipNow && j) setHp(evs[j - 1]);
       if (!quiet) { try { ordShowD(evs, j); } catch (_) {} if (!skipNow && !e.more) { try { const it = INTENT[e.a]; if (it && (INTK.has(e.k) || e.k === 'pet') && !e.follow && !e.src) { const rem = 1100 - (performance.now() - (it.t0 || 0))*(speed || 1); if (rem > 60) await wait(rem); } } catch (_) {} } /* 26/12 : l'action est affichée plusieurs secondes AVANT de partir */ try { if (!skipNow && !e.more && !crowd) { const it = INTENT[e.a]; if (it && (INTK.has(e.k) || e.k === 'pet') && !e.follow && !e.src) { const fl = intentFly(it, e); if (fl) await wait(fl); } } } catch (_) {} try { intentHide(e); if (!e.more) intentSet(evs, j + 1); /* 27/12 : les 2 prochaines apparaissent dès que l'action en cours PART (avant : seulement après son retour à la place) */ } catch (_) {} } try { await play(e); } catch (err) { FIGHTERR.push(String(err && err.stack || err).slice(0, 300)); console.warn('animation : événement ignoré', e && e.k, err); /* 29/12 : une erreur d'animation ne coupe plus le combat (avant : la boucle s'arrêtait et la défaite déjà calculée tombait en pleine animation) */ } try { if (G.dark > 0.01) tween(G, { dark:0 }, 250); } catch (_) {} /* 28/12 : filet : une scène (ultime, sort) qui laissait l'écran assombri ne le rétablit plus jamais */ /* 21/12 : 2e arme enchaînée sans pause (avant : 170 ms + attente du retour à la place, jusqu'à 1,6 s) */ if (!e.more) await wait(110); if (!quiet && !e.more) { try { const q = fs[e.a]; for (let t = 0; t < 16 && q && !skipNow && (Math.abs(q.x - (q.home ?? homeX(e.a))) > 6 || q.jump > 3); t++) await wait(40); } catch (_) {} /* la prochaine icône n'apparaît qu'une fois le cogneur revenu à sa place */ try { intentSet(evs, j + 1); } catch (_) {} }
+    } catch (err2) { FIGHTERR.push(String(err2 && err2.stack || err2).slice(0, 300)); console.warn('animation : étape ignorée', err2); } /* 29/12 : TOUTE la boucle est protégée (avant : une erreur coupait l'animation et la défaite déjà calculée s'affichait pendant que le combat tournait encore) */
     }
   } catch (err) { console.warn('combat interrompu', err); }
   finally { try { G.dark = 0; } catch (_) {} try { intentClear(); } catch (_) {} try { if (!tourOn || fs.length < 2) pDockEnd(false); } catch (_) {} /* 28/12 : boutons Actives/Passifs et bandeau de passifs retirés à la fin du combat (ils restaient par-dessus le butin) */ ordClose(); busy = tourOn; if (!tourOn) document.body.classList.remove('fighting'); for (const q of fs) if (isOwn(q) && !q.ko) setKit(q); } // jamais l’arme volée ou lancée pendant le combat

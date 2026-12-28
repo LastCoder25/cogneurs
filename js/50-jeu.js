@@ -276,7 +276,8 @@ const midnightMs = () => { const d = new Date(); return new Date(d.getFullYear()
 // Adversaires calibrés sur la force réelle du cogneur : quelle que soit sa construction, il garde un mélange
 // Facile / Serré / Risqué (chances du joueur). Le niveau des adversaires (donc l'XP) ne change pas : seules leurs statistiques
 // sont ajustées (de ×0,5 à ×1,8, pour qu'un cogneur très fort retrouve de vrais « Risqué » ; un cogneur faible n'est pas étouffé).
-const RIV_VER = 7; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
+const RIV_CAP = [0, 0, 1, 2, 4, 6, 8, 10, 12]; /* niveaux au-dessus du tien, par rang */
+const RIV_VER = 8; /* change quand la liste d'adversaires change de forme : les listes enregistrées sont refaites une fois */
 /* 17/12 : liste CENTRÉE SUR LA PUISSANCE ⚡ : 9 adversaires de ⚡ = ton ⚡ × ratio (de plus faible à plus fort). Un adversaire « typique » de niveau L vaut ≈ 10·L ⚡ (la puissance est définie ainsi), donc son niveau = ⚡ visée ÷ (10·RIV_K) : plus de calibrage par simulation, la liste apparaît tout de suite ; les pastilles se remplissent ensuite en arrière-plan. */
 const RIV_PR = [0.81, 0.86, 0.93, 0.89, 0.99, 1.03, 1.08, 1.08, 1.35]; /* 28/12 : rapport MESURÉ ⚡ adversaire / ⚡ du cogneur par rang (3 cogneurs niv. 12/30/60 ; juré = rang 3) : sert à l'estimation « ≈ N » sans simulation */
 const RIV_R = [0.55, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.9], RIV_P = [0.95, 0.88, 0.78, 0.66, 0.5, 0.4, 0.3, 0.2, 0.12], RIV_K = 1.05, RIV_MAXL = 150, RIV_LV = RIV_R;
@@ -374,8 +375,11 @@ function* rivalsG(b, warm){
     let g = clamp(Math.round(P*RIV_R[i]/(10*RIV_K)), 1, RIV_MAXL), lo = Math.max(1, Math.floor(g*0.35)), hi = Math.min(RIV_MAXL, Math.ceil(g*2.8)), best = null, bd = 9;
     for (let it = 0; it < 5 && bd > 0.1; it++) { const lv = it ? clamp(Math.round(Math.sqrt(lo*hi)), 1, RIV_MAXL) : g, r = mk(lv), q = yield* quickPG(b, r, 12), d = Math.abs(q - RIV_P[i]); if (d < bd) { bd = d; best = r; } if (q > RIV_P[i]) lo = Math.max(lo, lv + 1); else hi = Math.min(hi, lv - 1); if (lo > hi) break; }
     if (best && best.lvl < b.lvl - 1) best = mk(Math.max(1, b.lvl - 1)); /* 18/12 : jamais plus de 1 niveau sous le tien (0 XP au-delà) : on reste à niv−1 et ce sont les stats qui sont calibrées */
+    { const cp = b.lvl + Math.round(RIV_CAP[i]*(1 + b.lvl/100)); if (best && best.lvl > cp) best = mk(cp); } /* 29/12 : plafond de niveau par rang (un build fort ne vise plus niv. +34) */
     { const fl = i < 3 ? b.lvl + (i === 2 ? 1 : 0) : 0; if (fl && best && best.lvl !== fl && b.lvl > 2) best = mk(fl), best.__fl = 1; } /* 18/12 : toujours des adversaires de TON niveau (puis +1) : un build fort voyait toute la liste plus haut ; ce sont les stats qui sont calibrées */
-    if (best && (b.lvl <= 2 && i < 2 || best.lvl === b.lvl - 1 || best.__fl)) best = yield* calibrateG(b, best, RIV_P[i]); // tout premiers combats : les deux premiers adversaires sont de vrais favoris (le niveau 1 est le plancher, ils ne peuvent pas descendre plus bas)
+    if (best && b.lvl <= 2 && i < 2) best = yield* calibrateG(b, best, RIV_P[i]);
+    else if (best && i < 3 && best.lvl <= b.lvl + 1) { const q0 = yield* quickPG(b, best, 12); if (q0 < RIV_P[i] - 0.2) best = yield* calibrateG(b, best, RIV_P[i]); } /* filet : un cogneur FAIBLE garde des rivaux de son niveau abordables (affaiblis seulement si la chance brute est très sous la cible) */ /* 29/12 : plus de stats gonflées pour les rivaux de la liste (décision du responsable) : seuls les tout premiers combats restent calibrés ; la difficulté vient du NIVEAU */
+    // // tout premiers combats : les deux premiers adversaires sont de vrais favoris (le niveau 1 est le plancher, ils ne peuvent pas descendre plus bas)
     L.push(best || mk(g)); }
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = yield* calibrateG(b, jureFor(b), RIV_JURE); // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
   return L;
