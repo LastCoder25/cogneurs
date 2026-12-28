@@ -84,3 +84,42 @@ async function vsFight(){
   openOv(`<h2 id="ovt" class="res loss">Défaite…</h2><p class="small dim">Série de ${reached} victoire${reached > 1 ? 's' : ''}. 🏆 Record : ${S2.best}${reached >= S2.best && reached > 0 ? ' (nouveau !)' : ''}. Tu repars de zéro.</p><div class="row" style="gap:8px"><button type="button" class="go" id="vsn" data-autofocus>🔁 Repartir de zéro</button><button type="button" id="vsx">Fermer</button></div>`);
   ovc.querySelector('#vsn').addEventListener('click', () => { closeOv(); vsOpen(); }); ovc.querySelector('#vsx').addEventListener('click', closeOv);
 }
+
+/* ===== 28/12 : MANNEQUIN D'ENTRAÎNEMENT (fiche > cartes actives) : calcul pur, aucun jeton, aucune sauvegarde ===== */
+const DUM = { acts: 20, runs: 8, duels: 40 };
+function dummyFoe(b, hp){ const d = makeRival(b.lvl, 'humain'); d.sk = []; d.pets = []; d.gear = {}; d.hp = hp; d.str = 1; d.agi = 0; d.spd = 1; d.mag = 0; d.ul = null; return d; }
+function dummyRun(b){ // un passage : dégâts par source sur les N premières actions du cogneur
+  const evs = simulate(b, dummyFoe(b, 1e6)), src = {}; let acts = 0, dmg = 0;
+  const add = (k, ic, dm, n = 1) => { const s = src[k] || (src[k] = { ic, dmg: 0, n: 0 }); s.dmg += dm; s.n += n; };
+  const ACT = new Set(['melee', 'bolt', 'bomb', 'tornado', 'meteor', 'ult', 'rafale', 'wt', 'shuriken', 'shadow', 'bond', 'wd']);
+  for (const e of evs) { if (e.k === 'end') break;
+    if (e.a === 0 && !['pet', 'combo', 'react', 'burn', 'tox', 'petdot', 'second', 'potion', 'stunned'].includes(e.k)) { if (acts >= DUM.acts) break; acts++; }
+    if (e.k === 'melee' && e.a === 0) { const dm = (e.hits || []).reduce((s, h) => s + (h.dmg || 0), 0), id = e.w || e.cw, nm = id && SK[id] ? SK[id].n : 'Coup d’arme'; add('w:' + (id || ''), (id && ICO[id]) || '🗡️', dm); dmg += dm; }
+    else if (e.a === 0 && e.sp && e.dmg > 0) { const nm = e.fn || (SK[e.sp] && SK[e.sp].n) || e.sp; add('s:' + e.sp, (ICO[e.sp]) || '✨', e.dmg); src['s:' + e.sp].nm = nm; dmg += e.dmg; }
+    else if (e.k === 'pet' && e.a === 0 && e.h && e.h.dmg) { add('p:' + e.pid, (ICO[e.pid]) || '🐾', e.h.dmg); src['p:' + e.pid].nm = (SK[e.pid] && SK[e.pid].n) || 'Familier'; dmg += e.h.dmg; }
+    else if ((e.k === 'burn' || e.k === 'tox') && e.t === 1 && e.dmg) { add('d:' + e.k, e.k === 'burn' ? '🔥' : '☠️', e.dmg); src['d:' + e.k].nm = e.k === 'burn' ? 'Brûlure' : 'Poison / saignement'; dmg += e.dmg; }
+    else if (e.k === 'react' && e.by === 0 && e.dmg) { add('r:' + (e.n || ''), '⚗️', e.dmg); src['r:' + (e.n || '')].nm = e.n || 'Réaction'; dmg += e.dmg; }
+  }
+  for (const k in src) if (!src[k].nm) { const id = k.slice(2); src[k].nm = (SK[id] && SK[id].n) || 'Coup d’arme'; }
+  return { src, dmg, acts };
+}
+function dummyStats(b){ // moyenne sur DUM.runs passages
+  const tot = {}; let dm = 0, ac = 0;
+  for (let i = 0; i < DUM.runs; i++) { const r = dummyRun(b); dm += r.dmg; ac += r.acts; for (const k in r.src) { const t = tot[k] || (tot[k] = { ic: r.src[k].ic, nm: r.src[k].nm, dmg: 0, n: 0 }); t.dmg += r.src[k].dmg; t.n += r.src[k].n; } }
+  const rows = Object.values(tot).map(t => ({ ic: t.ic, nm: t.nm, dmg: t.dmg / DUM.runs, n: t.n / DUM.runs })).sort((a, c) => c.dmg - a.dmg);
+  return { rows, dmg: dm / DUM.runs, acts: ac / DUM.runs };
+}
+function dummyWin(b){ let w = 0; for (let i = 0; i < DUM.duels; i++) { const f = makeRival(b.lvl, raceOf(b)); const ev = simulate(b, f), end = ev[ev.length - 1]; if (end && end.win === 1 && !end.to) w++; } return Math.round(100 * w / DUM.duels); }
+function dummyOpen(b){
+  if (!b || busy) return;
+  const save = { hpNow: b.hpNow, ucNow: b.ucNow }; b.hpNow = null;
+  openOv(`<div class="row hpg"><button type="button" id="dmclose">← Retour</button><h2 id="ovt" style="margin:0">🎯 Mannequin</h2></div><div class="dmbody"><p class="dim small">Calcul…</p></div>`, { esc: () => closeOv() });
+  ovc.querySelector('#dmclose').addEventListener('click', () => closeOv());
+  setTimeout(() => { let r, w; try { r = dummyStats(b); w = dummyWin(b); } catch (err) { console.warn('mannequin', err); r = { rows: [], dmg: 0, acts: 1 }; w = 0; } b.hpNow = save.hpNow;
+    const mx = Math.max(1, ...r.rows.map(x => x.dmg)), tot = Math.max(1, r.dmg), per = r.dmg / Math.max(1, r.acts);
+    const rows = r.rows.map(x => `<div class="dmr"><i>${x.ic}</i><span class="dmn">${esc(x.nm)}</span><span class="dmb"><u style="width:${Math.max(3, Math.round(100 * x.dmg / mx))}%"></u></span><b>${Math.round(100 * x.dmg / tot)} %</b><em>${x.n.toFixed(1)}×</em></div>`).join('');
+    const bd = ovc.querySelector('.dmbody'); if (!bd) return;
+    bd.innerHTML = `<div class="dmtop"><div><b>${Math.round(per * 10) / 10}</b><small>dégâts / action</small></div><div><b>${Math.round(r.dmg)}</b><small>sur ${DUM.acts} actions</small></div><div><b>${w} %</b><small>victoires vs un rival brut niv. ${b.lvl}</small></div></div><h3 class="skg">Qui fait les dégâts</h3>${rows || '<p class="dim small">Aucun dégât mesuré.</p>'}<p class="small dim dmfoot">Mannequin sans défense, moyenne de ${DUM.runs} passages. Aucun jeton dépensé, rien n’est enregistré. Change tes cartes puis relance pour comparer.</p><button type="button" class="slg dmgo" id="dmagain">↻ Relancer</button>`;
+    bd.querySelector('#dmagain').addEventListener('click', () => { closeOv(); dummyOpen(b); }); }, 60);
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-dummy]'); if (!t || busy) return; const b = me(); if (b) dummyOpen(b); });

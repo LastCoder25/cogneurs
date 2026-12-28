@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const W=+process.argv[2]||390;
+(async()=>{ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:W,height:844},deviceScaleFactor:2}); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({path:'/home/user/cogneurs/bench/lib.js'});
+await pg.evaluate(()=>{ st.tuto='done'; const b=__B.player(30,'sorts2'); st.roster.push(b); st.sel=st.roster.indexOf(b); if(typeof selectSlot==='function') selectSlot(st.roster.indexOf(b)); refresh&&refresh(); });
+await pg.evaluate(()=>{ovEl.hidden=true;}); await pg.waitForTimeout(800);
+const has=await pg.evaluate(()=>!!document.querySelector('[data-dummy]')); console.log('bouton',has);
+await pg.evaluate(()=>{ ovEl.hidden=true; busy=false; const b=me(); dummyOpen(b); }); await pg.waitForFunction(()=>document.querySelector('.dmr'),null,{timeout:60000}).catch(()=>{});
+await pg.waitForTimeout(300); await pg.screenshot({path:'/tmp/dummy_'+W+'.png'});
+console.log('erreurs',JSON.stringify(errs)); await br.close(); })();

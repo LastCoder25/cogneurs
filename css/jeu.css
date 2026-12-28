@@ -2909,3 +2909,21 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .invclb b{color:#fff;font-weight:800}
 .invclb.conf{background:linear-gradient(#a8322a,#7c1f19);border-color:#ff8d84;color:#fff}
 .invclb:disabled{opacity:.45;cursor:default}
+
+/* 28/12 : mannequin d'entraînement */
+.dmbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:1px dashed #d6b45a;border-radius:12px;background:rgba(214,180,90,.10);color:#f5dd9a;font:inherit;font-weight:700;font-size:14px}
+.dmbtn small{font-weight:500;opacity:.75;font-size:11px}
+.dmbody{padding:6px 2px 14px}
+.dmtop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.dmtop>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 4px;text-align:center}
+.dmtop b{display:block;font-size:22px;color:#ffd96a;line-height:1.1}
+.dmtop small{display:block;font-size:10.5px;opacity:.8;line-height:1.2;margin-top:3px}
+.dmr{display:grid;grid-template-columns:28px minmax(0,1.9fr) minmax(0,.6fr) 38px 36px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.dmr i{font-style:normal;font-size:20px;text-align:center}
+.dmn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmb{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.dmb u{display:block;height:100%;background:linear-gradient(90deg,#e08a3c,#ffd96a);border-radius:5px}
+.dmr b{text-align:right;color:#ffd96a}
+.dmr em{font-style:normal;text-align:right;opacity:.7;font-size:11.5px}
+.dmfoot{margin-top:10px}
+.dmgo{width:100%;min-height:44px;margin-top:6px}
