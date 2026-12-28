@@ -412,7 +412,10 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
 }
 // arme équipée (forme de base) pouvant être remplacée par un exemplaire de meilleure qualité ; renvoie son id
 // niveau d'objet d'une arme portée (b.wl[id]) : manquant = suit le niveau du cogneur (adversaires, anciennes sauvegardes jusqu'à la prochaine montée de niveau) ; qualité × niveau d'objet = « grade » de l'arme
-const wIl = (b, w) => (b && b.lvl) || 1; /* 14/12 : le niveau d'objet des armes ne compte plus (la rareté seule) : l'arme suit le niveau du cogneur, plus d'arme « périmée » */
+/* 30/12 ÉTAPE 2 « armes dans le butin » (interrupteur, ÉTEINT) : on = une arme du butin garde son NIVEAU D'OBJET (b.wl, comme une pièce d'équipement : niveau de drop = adversaire ±2) ; les dégâts suivent wLs(niveau d'objet) et la péremption wStale ; les cartes d'arme (nouvelle arme, amélioration de rareté, évolution) ne sont plus offertes aux cogneurs de l'écurie ; évolutions d'arme et armes tombent en butin ; une arme aléatoire tombe à la 1re victoire. Les armes déjà portées sont remises au niveau du cogneur une seule fois (b.wlm). */
+const WLOOT = { on:false, w:0.2, v:0.012 };
+const wlOn = b => !!(WLOOT.on && b && typeof st !== 'undefined' && st.roster && st.roster.includes(b));
+const wIl = (b, w) => { if (wlOn(b)) { if (!b.wlm) { b.wlm = 1; b.wl = Object.assign({}, b.wl); for (const k of (b.sk || [])) if (SK[k] && SK[k].dmg) b.wl[k] = b.lvl || 1; } if (b.wl && b.wl[w] != null) return b.wl[w]; } return (b && b.lvl) || 1; }; /* 14/12 : le niveau d'objet des armes ne compte plus (la rareté seule) : l'arme suit le niveau du cogneur, plus d'arme « périmée » */
 const wSetIl = (b, id, l) => { b.wl = Object.assign({}, b.wl); if (Number.isFinite(l) && l >= 1) b.wl[id] = Math.round(l); else delete b.wl[id]; };
 const wGr = (q, l) => WQM[q || 0]*wLs(l || 1);
 const wqTarget = (b, o) => { if (!o || o.t !== 'wq') return null; const id = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(o.id)); return id && wGr(o.q, o.l != null ? o.l : b.lvl) > wGr(wq(b, id), wIl(b, id)) + 1e-9 ? id : null; };

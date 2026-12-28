@@ -57,8 +57,9 @@ function lootDrop(b, foe, win){
   if (!win || !b) return null;
   const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1) + wBump(), (b.lvl || 1) + 2)); /* 17/12 : jamais plus de 2 niveaux au-dessus du cogneur : niveau requis = niveau d’objet − 2, donc toujours équipable tout de suite */
   const x = rnd();
-  if (x < LT.w && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
-  else if (x < LT.w + LT.v*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
+  const PW = WLOOT.on ? WLOOT.w : LT.w, PV = WLOOT.on ? WLOOT.v : LT.v;
+  if (x < PW && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
+  else if (x < PW + PV*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
   return { t:'g', it:gearLoot(b, L) };
 }
 const lootQ = d => d.t === 'w' ? d.e.q : gQ(d.it), lootLv = d => d.t === 'w' ? (d.e.l || 1) : gearLv(d.it);
@@ -157,6 +158,8 @@ const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); 
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n){
   const out = []; if (!b || !st.roster.includes(b)) return out;
+  if (WLOOT.on && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
+    if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
   for (let i = 0, N = n != null ? n : lootCount(b); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
@@ -356,7 +359,9 @@ function lootKit(b, d){ const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) 
 function lootStatChips(b, d){
   if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
     const kk = lootKit(b, d), n = kk.n, o = kk.o, ex = wBon(b, e.id); // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
-    return `<span class="lts"><i class="dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
+    let hit = '', spd = ''; try { const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)) || weaponsEq(b)[0], c = kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw), r = wStrikeAvg(c, e.id), r0 = cw && SK[cw] ? wStrikeAvg(b, cw) : null, ok0 = r0 && Number.isFinite(r0.h) && Number.isFinite(r0.t), f1 = x => String(+x.toFixed(1)).replace('.', ',');
+      hit = `<i title="Dégâts moyens par coup (critiques comprises, sans esquive)">⚔️ <b>${f1(r.h)}</b> / coup</i>${ok0 ? dlt(r.h - r0.h) : ''}`; spd = `<i title="Coups par seconde de jeu : plus c’est haut, plus l’arme frappe vite">⏱ <b>${String(+(1/r.t).toFixed(2)).replace(".", ",")}</b> /s</i>${ok0 ? dlt(1/r.t - 1/r0.t) : ''}`; } catch (_) {}
+    return `<span class="lts"><i class="dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS</i>${o != null ? dlt(n - o) : ''}${hit}${spd}<i>${handsOf(e.id) > 1 ? '2 mains' : '1 main'}</i>${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
   return gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
 }
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
@@ -594,10 +599,10 @@ function levelChoices(b, n = 2, dep = 0){
 function levelChoices0(b, n = 2, dep = 0){
   const offFx = id => { const s = SK[id]; return s && s.n ? 'n:' + (s.k || '') + '|' + s.n : (s && s.alias) || id; }, out = [], seen = new Set(), rc = raceOf(b), RS = st.roster.includes(b) || !!(b && b.__xp); // RS : cogneur de l'écurie. Ses cartes = des CAPACITÉS (sorts, passifs, techniques, familiers, évolutions, maîtrises, améliorations) ; le matériel vient du butin, les statistiques de la croissance automatique
   let tries = 0;
-  const wBan = id => RS && isWpn(id) && ((b.ar || []).some(x => x.id === id) || rc !== 'humain' || rnd() > 0.5 || (b.lvl || 1) < 2); /* armes en cartes pour l'écurie (humain) : ~10 % des cartes ; jamais pour les races à armes propres */
+  const WL = wlOn(b), wBan = id => RS && isWpn(id) && (WL || (b.ar || []).some(x => x.id === id) || rc !== 'humain' || rnd() > 0.5 || (b.lvl || 1) < 2); /* armes en cartes pour l'écurie (humain) : ~10 % des cartes ; jamais pour les races à armes propres */
   RB = st.roster.includes(b) ? domLv('rel') : 0; RL = Math.max(0, Math.round(b.lvl || 0)); // la rareté des cartes suit le niveau
   const isSt = RS ? (o => (o.t === 'sk' && !o.rep && !isPet(o.id) && !SK[o.id].ult) || (o.t === 'up' && !isPet(o.id))) : (o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'); // cartes « remplaçables » (une carte de capacité banale pour l'écurie ; les cartes de statistiques pour les adversaires)
-  const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b), RS ? wevOffer(b) : null].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
+  const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b), RS && !wlOn(b) ? wevOffer(b) : null].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
   { const GO = gOffer(b); // maîtrise disponible (niveaux 10, 30, 50, 70, 90) : le choix entre deux options remplace les cartes habituelles, une carte d'équipement ou de statistique reste proposée
     if (GO && !dep && rnd() < 0.7) { const ex = n >= 3 ? (RS ? levelChoices(b, 1, 1) : [singleStat(b)]) : []; RB = 0; RL = 0; return shuf(GO.concat(ex)).slice(0, Math.max(n, 3)); } }
   for (let i = 0; i < n; i++) {
@@ -616,7 +621,7 @@ function levelChoices0(b, n = 2, dep = 0){
     else out.push(RS ? singleStat(b) : doubleStat(b)); // (dernier recours, pratiquement jamais atteint)
   }
   // humain aux mains pleines : de temps en temps, une autre arme qui REMPLACE une des siennes (elle part au râtelier, niveau gardé) : on peut changer d'arme si elle ne convient pas
-  if (hasHands(b) && handsUsed(b) >= 1 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (handsUsed(b) >= 2 ? 0.16 : 0.08)) {
+  if (!WL && hasHands(b) && handsUsed(b) >= 1 && !out.some(o => o.t === 'sk' && isWpn(o.id)) && rnd() < (handsUsed(b) >= 2 ? 0.16 : 0.08)) {
     const ows = weaponsOf(b), oall = weaponsEq(b); if (ows.length) {
       const mn = Math.min(...ows.map(k => lvOf(b, k))), rep = pick(ows.filter(k => lvOf(b, k) === mn)), c = Object.assign({}, b, { sk:b.sk.filter(k => !oall.includes(k)) }); /* 19/12 : l'arme proposée peut AUSSI être à deux mains (elle remplace alors les deux armes) ou un bouclier : on la teste mains libres */
       let id = null; for (let k = 0; k < 30 && !id; k++) { const q = wpick(0, rc); if (isWpn(q) && !oall.includes(q) && (handsUsed(b) >= 2 || handsOf(q) === 2) && !seen.has(offFx(q)) && !blocked(c, q)) id = q; }
@@ -632,7 +637,7 @@ function levelChoices0(b, n = 2, dep = 0){
     const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(SK[o.id].race ? Math.max(mn, rarOf(o.id)) : mn);
     const ows = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4);
-    if (ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && upOk(q) && !(q === 4 && RL < 12) && !(q === 3 && RL < 6) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
+    if (!WL && ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && upOk(q) && !(q === 4 && RL < 12) && !(q === 3 && RL < 6) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { /* rareté par exemplaire des sorts (toutes les races : les sorts et techniques communs à plusieurs races ont la même courbe) et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
     for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = wRoll(rarOf(o.id)); /* jamais sous la rareté de la carte (Frappe de l’ombre = épique, pas commune) */
