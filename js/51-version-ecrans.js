@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1108', b:'28/12 19:38' };
+const APP_VER = { v:'v1.1109', b:'28/12 19:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1259,7 +1259,7 @@ function rulesHtml(){
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
-      <li>⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).</li>
+      <li>${WLOOT.on ? '⚔️ Une arme n’a <b>pas de niveau d’usage</b> : sa force vient de sa <b>rareté</b> et de son <b>niveau d’objet</b> (celui de l’adversaire ±2). Elle ne monte pas : on la remplace, ou on l’améliore aux éclats ✨ (⚒️ Forge : remonter le niveau d’objet, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
       <li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
       <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>
       <li>✦ Objet au max : <b>maîtrises</b> aux niv. 10, 30, 50, 70, 90.</li>

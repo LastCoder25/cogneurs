@@ -290,7 +290,7 @@ const wN0 = (b, id, src) => { const v = SK[id]; if (v.race) { const q = Math.min
 const wSc = (b, id, src) => (wN0(b, id, src) - 1)/2*(SK[id].two ? 0.4 : 1); // gain de « niveau d'arme » par niveau : × le nombre de niveaux franchis (0 à 2)
 const wSrcMax = (b, id) => MAXLV;
 const wEvoMax = (b, id) => { const v = SK[id]; if (!isWpn(id)) return Math.max(MAXLV, lvOf(b, id)); if (v.race) return Math.max(maxLv(id), lvOf(b, id)); return Math.max(MAXLV, lvOf(b, id)); };
-const wSrcLv = (b, id) => wEv(id) ? ((b.wsl && b.wsl[id]) || wSrcMax(b, id)) : lvOf(b, id); // une évolution déjà portée sans niveau de source enregistré : source considérée au maximum
+const wSrcLv = (b, id) => wEv(id) ? ((WLOOT.on && wlOn(b)) ? 3 : null) ??  ((b.wsl && b.wsl[id]) || wSrcMax(b, id)) : lvOf(b, id); // une évolution déjà portée sans niveau de source enregistré : source considérée au maximum
 const wSrcXp = (b, id) => wEv(id) ? ((b.wsx && b.wsx[id]) || 0) : ((b.wx && b.wx[id]) || 0);
 const wSrcM = (b, id) => Math.max(wSrcMax(b, id), wSrcLv(b, id));
 const wSrcFull = (b, id) => !stepNext(hasPot(id) ? blkN(potSrcU(b, id)) : BK, wSrcLv(b, id), wSrcM(b, id)); // tout acquis : 3 blocs et niveau d'effet au plafond
@@ -324,9 +324,9 @@ const rSp = id => { const v = SK[id]; return !!(v && FUSD[id] && UPG[id] && (v.k
 const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || rSp(id) || isPet(id);
 const blkN = u => u == null ? BK : Math.max(0, Math.min(BK, Math.round(+u) || 0)); // nombre de blocs acquis (absent = 3)
 const potF = (u, id) => u == null ? 1 : 0.7 + BKP*blkN(u);
-const potU = (b, id) => b && b.wp && b.wp[id] != null ? b.wp[id] : null;
+const potU = (b, id) => (WLOOT.on && SK[id] && isWpn(id) && wlOn(b)) ? BK : b && b.wp && b.wp[id] != null ? b.wp[id] : null;
 const potOf = (b, id) => hasPot(id) ? potF(potU(b, id), id) : 1;
-const potSrcU = (b, id) => wEv(id) ? (b && b.wsp && b.wsp[id] != null ? b.wsp[id] : null) : potU(b, id);
+const potSrcU = (b, id) => wEv(id) ? ((WLOOT.on && wlOn(b)) ? BK : b && b.wsp && b.wsp[id] != null ? b.wsp[id] : null) : potU(b, id);
 const potDmg = (b, id) => wEv(id) ? (potF(potSrcU(b, id), id) + potOf(b, id))/2 : potOf(b, id);
 const potPct = (u, id) => Math.round(potF(u, id)*100);
 const xpNeedU = (b, id, L = lvOf(b, id)) => Math.round((isWpn(id) ? 70*XPQ[Math.min(4, Math.max(0, wEv(id) ? weQ(b, id) : wq(b, id)))] : isPet(id) ? 30 : id === 'bouclier' ? 25 : 30)*L*(hasPot(id) ? 0.75 : 1)); // 13/12 : blocs ≈ aussi rapides que l’ancien rodage (210 / 90 / 100 usages en tout)
@@ -335,7 +335,7 @@ const stepNext = (bk, L, M) => { if (bk >= BK && L >= M) return null; const nb =
 function gainUse(b, uses){ // renvoie les paliers franchis [{id, bk, L, du, lup, src}] ; dans une lignée d'arme, la source et l'évolution active gagnent chacune de l'XP
   const ups = [];
   const run = (id, bk, L, x, M, src) => { for (let g = 0; g < 40; g++) { const nx = stepNext(bk, L, M); if (!nx) { x = 0; break; } const nd = xpNeedU(b, id, L); if (x < nd) break; x -= nd; ups.push({ id, src, bk:nx.bk, L:nx.L, du:nx.bk > bk, lup:nx.L > L }); bk = nx.bk; L = nx.L; } return [bk, L, x]; };
-  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id)) continue;
+  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id) || (WLOOT.on && isWpn(id) && wlOn(b))) continue; /* armes du butin : pas d'XP */
     const add = uses[id]*USEXP(id), pot = hasPot(id);
     if (wEv(id)) {
       const sM = wSrcM(b, id), sbk = pot ? blkN(potSrcU(b, id)) : BK;

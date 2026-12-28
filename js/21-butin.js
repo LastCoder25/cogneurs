@@ -857,6 +857,19 @@ function frgDo(b, it, kind){
   else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
   return p;
 }
+/* 30/12 (responsable) : une arme du butin n'a plus de niveau d'usage : rareté + niveau d'objet seulement, améliorables aux éclats comme l'équipement (remonter le niveau d'objet, rareté +1) */
+function wfPlan(b, w, kind){
+  if (!WLOOT.on || !wlOn(b) || !isWpn(w) || !b.sk.includes(w) || SK[w].evo) return { no:'?' };
+  const q = wq(b, w), L = wIl(b, w);
+  if (kind === 'lv') { const L2 = Math.min(120, b.lvl || 1); if (L2 <= L) return { no:'Déjà au niveau de ' + b.name };
+    const gain = (wLs(L2)/(wLs(L)*wStale(b, w)) - 1); if (gain < 0.02) return { no:'Rien à gagner pour l’instant : réessaie quelques niveaux plus tard' };
+    return { cost:Math.max(1, Math.round(SHB[Math.min(4, q)]*(1 + L2/20)*FRG.lv*2*Math.min(3, gain))), l:L2, from:L }; }
+  if (kind === 'rq') { if (q >= 4) return { no:'Déjà légendaire' }; const q2 = q + 1; if (q2 === 3 && (b.lvl || 1) < 6) return { no:'Épique : à partir du niveau 6' }; if (q2 === 4 && (b.lvl || 1) < 12) return { no:'Légendaire : à partir du niveau 12' };
+    return { cost:Math.max(1, Math.round(SHB[q2]*(1 + L/20)*FRG.rq)), q:q2, from:q }; }
+  return { no:'?' };
+}
+function wfDo(b, w, kind){ const p = wfPlan(b, w, kind); if (p.no || (st.sh || 0) < p.cost) return null; st.sh -= p.cost; if (!st.sh) delete st.sh;
+  if (kind === 'lv') wSetIl(b, w, p.l); else b.wq = Object.assign({}, b.wq, { [w]:p.q }); return p; }
 const frgChips = (g, o, b) => Object.keys(g).map(k => { const d = o ? g[k] - (o[k] || 0) : 0, B = b ? gearBase(b, k) : 0, pc = B > 0 ? Math.round(100*g[k]/B) : 0; return `<span class="fgs${o && !o[k] ? ' nw' : d > 0 ? ' up' : ''}"${pc ? ` title="${pc} % de ta ${STATN[k]} de base"` : ''}><span aria-hidden="true">${FSI[k]}</span> +${g[k]}${pc ? `<small class="gpp">${pc} %</small>` : ''}${d > 0 && o[k] ? `<small class="fgup">▲${d}</small>` : ''}<span class="sr"> ${STATN[k]}</span></span>`; }).join('');
 // Enchantement d'arme (éclats ✨) : remplace l'imprégnation d'arme de la Forge des sorts. Rang 1 = élément au choix, rangs 2-3 = mêmes chances que l'ancienne imprégnation (IMBP), donc déjà équilibrés. x:1 = enchantement (ne rend aucun sort).
 const ENC = { c:[60, 110, 180], ch:0.5, L:30 };
@@ -932,6 +945,9 @@ function frgOpen(b, back){
   const wcard = w => { const im = imbOf(b, w), on = w === wsel, q = wq(b, w), ec = im ? ELEM[im.e].c : RAR[q].c;
     const sub = im ? `<span style="color:${ELEM[im.e].c}">${ELEM[im.e].ic} ${encUc(ELEM[im.e].n)}</span> ${encRk(im.l)}${im.x ? '' : ' · Forge des sorts'}` : '<span class="dim">Sans élément</span>';
     let body = '';
+    const wfa = (kind, lbl, ic, txt) => { const p = wfPlan(b, w, kind); if (p.no) return `<div class="fga off"><span class="fgi" aria-hidden="true">${ic}</span><span class="fgt"><b>${lbl}</b><small>${esc(p.no)}</small></span></div>`; const can = sh >= p.cost;
+      return `<div class="fga"><span class="fgi" aria-hidden="true">${ic}</span><span class="fgt"><b>${lbl}</b><small>${kind === 'lv' ? `Niveau d’objet ${p.from} → ${p.l}` : `<span style="color:${RAR[p.q].c}">${RAR[p.q].n}</span> · ${wN(w, p.q)}`}</small></span><button type="button" class="${can ? 'go' : ''}" data-wf="${kind}"${can ? '' : ' disabled'} aria-label="${lbl} pour ${p.cost} éclats">✨ ${p.cost}${can ? '' : `<small>il manque ${p.cost - sh}</small>`}</button></div>`; };
+    const wfb = on && WLOOT.on && wlOn(b) && !SK[w].evo ? wfa('lv', 'Remonter', '⬆️') + wfa('rq', 'Rareté +1', '🌟') : '';
     if (on) { const p0 = encPlan(b, w, im ? null : 'feu');
       if (p0.old) body = `<div class="fga off"><span class="fgi" aria-hidden="true">🔥</span><span class="fgt"><b>Imprégnée</b><small>${esc(p0.no)}</small></span></div>`;
       else if (!im) { const c = encCost(b, 1), can = sh >= c;
@@ -941,14 +957,14 @@ function frgOpen(b, back){
           : `<div class="fga"><span class="fgi" aria-hidden="true">⬆️</span><span class="fgt"><b>Rang ${pu.l}</b><small>${encUc(encTxt(im.e, pu.l))}</small></span><button type="button" class="${sh >= pu.cost ? 'go' : ''}" data-en="+"${sh >= pu.cost ? '' : ' disabled'} aria-label="Rang ${pu.l} pour ${pu.cost} éclats">✨ ${pu.cost}${sh >= pu.cost ? '' : `<small>il manque ${pu.cost - sh}</small>`}</button></div>`;
         const cs = Math.round(encCost(b, 1)*ENC.ch), can = sh >= cs;
         body += `<div class="fga ro"><span class="fgi" aria-hidden="true">🔄</span><span class="fgt"><b>Changer d’élément · ✨ ${cs}</b><small>Garde le rang ${im.l}.${can ? '' : ` Il manque ${cs - sh} ✨.`}</small></span><span class="encel">${Object.keys(ELEM).filter(e => e !== im.e).map(e => `<button type="button" class="${can ? 'go' : ''}" data-en="${e}" style="--ec:${ELEM[e].c}"${can ? '' : ' disabled'}><span aria-hidden="true">${ELEM[e].ic}</span>${encUc(ELEM[e].n)}<small>${encTxt(e, im.l)}</small></button>`).join('')}</span></div>`; } }
-    return `<div class="fgc${on ? ' on' : ''}" style="--rc:${ec}"><button type="button" class="fgh" data-fw="${esc(w)}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${ICO[w] || '🗡️'}</span><span class="fgn"><b>${esc(wN(w, q))}</b><small>${sub}</small></span></button>${on ? `<div class="fgx">${body}</div>` : ''}</div>`; };
+    return `<div class="fgc${on ? ' on' : ''}" style="--rc:${ec}"><button type="button" class="fgh" data-fw="${esc(w)}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${ICO[w] || '🗡️'}</span><span class="fgn"><b>${esc(wN(w, q))}</b><small>${sub}</small></span></button>${on ? `<div class="fgx">${wfb}${body}</div>` : ''}</div>`; };
   const card = (r, i) => { const it = r.it, q = gQ(it), on = i === sel;
     return `<div class="fgc${on ? ' on' : ''}" style="--rc:${GRAR[q].c}"><button type="button" class="fgh" data-fi="${i}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${GTYPES[it.s][1]}</span><span class="fgn"><b>${esc(gearName(it))}</b><small><span style="color:${GRAR[q].c}">${GRAR[q].n}</span> · niv. ${gearLv(it)}${r.eq ? ' · <b class="fgeq">portée</b>' : ''}</small></span><span class="fgcs">${frgChips(it.g, null, b)}</span></button>
       ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}</div>` : ''}</div>`; };
   openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
     <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage, en expédition et en Traversée</span></div>
     ${fh('frg', '⚒️', '<b>Les éclats ✨ de ce cogneur</b> servent ici : améliorer une pièce, enchanter une arme ou se faire beau (🎨 Atelier).')}
-    ${wps.length ? `<h3 class="fgh3">🗡️ Enchanter une arme</h3><div class="fgl">${wps.map(wcard).join('')}</div><h3 class="fgh3">🧥 Équipement</h3>` : ''}
+    ${wps.length ? `<h3 class="fgh3">🗡️ ${WLOOT.on ? 'Armes' : 'Enchanter une arme'}</h3><div class="fgl">${wps.map(wcard).join('')}</div><h3 class="fgh3">🧥 Équipement</h3>` : ''}
     ${rows.length ? `<p class="small dim fgintro">Choisis une pièce : remonte-la à ton niveau, change une stat, ou monte sa rareté.</p><div class="fgl">${rows.map(card).join('')}</div>` : `<div class="box"><p class="dim" style="margin:0">Aucune pièce à forger : équipe ou garde une pièce d’équipement au coffre.</p></div>`}
     ${cosHtml(b)}`, { esc:() => back && back() });
   const atl = ovc.querySelector('#atel'); if (atl) atl.addEventListener('toggle', e => { if (e.target === atl) FGS.at = atl.open; }); ovc.querySelectorAll('.atc').forEach(d => d.addEventListener('toggle', () => { FGS['c' + d.dataset.atc] = d.open; }));
@@ -957,6 +973,7 @@ function frgOpen(b, back){
   ovc.querySelector('#fgback').addEventListener('click', () => back && back());
   ovc.querySelectorAll('[data-atb]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.atb, p = atbBuy(b, k); if (!p) return; stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ATK[k].ic} +1 jeton ${ATK[k].n} · −${p.cost} ✨`); }));
   ovc.querySelectorAll('[data-fw]').forEach(bt => bt.addEventListener('click', () => { const w = bt.dataset.fw; FGS.w = FGS.w === w ? null : w; FGS.i = null; again(); }));
+  ovc.querySelectorAll('[data-wf]').forEach(bt => bt.addEventListener('click', () => { const w = wsel; if (!w) return; const k = bt.dataset.wf, p = wfDo(b, w, k); if (!p) return; stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'lv' ? `⬆️ ${wN(w, wq(b, w))} : niveau d’objet ${p.l}` : `🌟 ${wN(w, p.q)}`); }));
   ovc.querySelectorAll('[data-en]').forEach(bt => bt.addEventListener('click', () => { const w = wsel; if (!w) return; const k = bt.dataset.en, p = encDo(b, w, k === '+' ? null : k); if (!p) return;
     stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ELEM[p.e].ic} ${wN(w, wq(b, w))} : ${p.up ? 'rang ' + p.l : p.sw ? ELEM[p.e].n : 'enchantée (' + ELEM[p.e].n + ')'}`); }));
   ovc.querySelectorAll('[data-fi]').forEach(bt => bt.addEventListener('click', () => { const r = rows[+bt.dataset.fi]; FGS.i = FGS.i === r.it.id ? null : r.it.id; FGS.w = null; again(); }));

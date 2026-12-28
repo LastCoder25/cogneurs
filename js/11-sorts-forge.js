@@ -137,7 +137,7 @@ const strikeKit = (f, pool) => { if (!pool.length) return [null]; if (!hasHands(
 // armes affichées sur le cogneur : [main droite, main gauche]
 const setKit = (s, f) => { const k = handKit(f || s.f); s.weapon = k[0]; s.weapon2 = k[1]; }; // arme(s) visible(s) du sprite : [main droite, main gauche]
 const handKit = f => { const ws = weaponsOf(f); if (!ws.length) return [null, null]; if (!hasHands(f)) return [bestW(f), null]; const t = ws.find(w => SK[w].two); return t ? [t, isFist(t) ? t : null] : [ws[0], ws[1] || null]; };
-const lvOf = (b, id) => (b.lv && b.lv[id]) || 1;
+const lvOf = (b, id) => (WLOOT.on && SK[id] && isWpn(id) && wlOn(b)) ? 3 : (b.lv && b.lv[id]) || 1; /* 30/12 : armes du butin = rareté + niveau d'objet seulement, plus de niveau d'usage : toujours à leur plein développement */
 // Passifs : évolution latérale (un effet en plus plutôt qu'une valeur brute). b.qevo[id] = { f, af }.
 const QEVO = {
   pierre:{ fer:{ n:'Peau de fer', d:'Dégâts subis encore réduits, mais −1 Vitesse.', v:(v, af) => v*(af ? 0.89 : 0.92), st:{ spd:-1 } }, ecorce:{ n:'Écorce', d:'Un peu moins de protection, mais régénère 2 % de PV à chaque action.', v:(v, af) => v + (af ? 0.06 : 0.07), regen:0.02 } },
