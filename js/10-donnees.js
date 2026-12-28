@@ -332,10 +332,10 @@ const potPct = (u, id) => Math.round(potF(u, id)*100);
 const xpNeedU = (b, id, L = lvOf(b, id)) => Math.round((isWpn(id) ? 70*XPQ[Math.min(4, Math.max(0, wEv(id) ? weQ(b, id) : wq(b, id)))] : isPet(id) ? 30 : id === 'bouclier' ? 25 : 30)*L*(hasPot(id) ? 0.75 : 1)); // 13/12 : blocs ≈ aussi rapides que l’ancien rodage (210 / 90 / 100 usages en tout)
 // palier suivant d'un objet à l'état (bk blocs, niveau d'effet L, plafond M) : un bloc de plus ; à partir du bloc 2 le niveau d'effet monte aussi ; bloc 3 atteint : seuls restent les niveaux d'arme
 const stepNext = (bk, L, M) => { if (bk >= BK && L >= M) return null; const nb = Math.min(BK, bk + 1); return { bk:nb, L:(nb >= 2 || bk >= BK) && L < M ? L + 1 : L }; };
-function gainUse(b, uses){ // renvoie les paliers franchis [{id, bk, L, du, lup, src}] ; dans une lignée d'arme, la source et l'évolution active gagnent chacune de l'XP
+function gainUse(b, uses){ if (CLV.on && b && st.roster.includes(b)) { try { clGain(b, uses); } catch (_) {} } /* niveaux de cartes actives : modèle à part (XP par combat), les blocs ne bougent plus pour ces cartes */ // renvoie les paliers franchis [{id, bk, L, du, lup, src}] ; dans une lignée d'arme, la source et l'évolution active gagnent chacune de l'XP
   const ups = [];
   const run = (id, bk, L, x, M, src) => { for (let g = 0; g < 40; g++) { const nx = stepNext(bk, L, M); if (!nx) { x = 0; break; } const nd = xpNeedU(b, id, L); if (x < nd) break; x -= nd; ups.push({ id, src, bk:nx.bk, L:nx.L, du:nx.bk > bk, lup:nx.L > L }); bk = nx.bk; L = nx.L; } return [bk, L, x]; };
-  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id) || (WLOOT.on && isWpn(id) && wlOn(b))) continue; /* armes du butin : pas d'XP */
+  for (const id of Object.keys(uses)) { if (!b.sk.includes(id) || !SK[id] || !canUp(id) || (WLOOT.on && isWpn(id) && wlOn(b)) || (CLV.on && clvOk(id) && !isWpn(id))) continue; /* armes du butin : pas d'XP */
     const add = uses[id]*USEXP(id), pot = hasPot(id);
     if (wEv(id)) {
       const sM = wSrcM(b, id), sbk = pot ? blkN(potSrcU(b, id)) : BK;
