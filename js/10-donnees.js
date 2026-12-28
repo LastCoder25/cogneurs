@@ -390,7 +390,7 @@ function blkStripHtml(groups){
     return `<div class="bkcd">${many && c.who ? `<span class="bkw0">${esc(c.who)}</span>` : ''}<span class="bkring${c.n ? ' pop' : ''}" style="--c1:${col(0)};--c2:${col(1)};--c3:${col(2)}" aria-hidden="true"><span>${ICO[root] || ICO[c.id] || '✨'}</span></span><b class="bkn1" title="${esc(SK[root].n)}">${esc(nm)}</b>${c.n ? `<span class="bkp">+${10*c.n} %</span>` : ''}${c.lup ? `<span class="bkl">niveau ${c.L}</span>` : ''}<span class="bks2">${pct} % des stats</span></div>`; }).join('')}</div></div>`;
 }
 const USE_IDS = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'temps', 'cri', 'filet', 'ombre', 'bouclier', ...Object.keys(WT)]);
-const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id) && !rSp(id); // armes, sorts lancés et bouclier montent à l'usage, plus par carte
+const cardUp = id => canUp(id) && !isWpn(id) && !isPet(id) && !USE_IDS.has(id) && !sEv(id) && !rSp(id) && !(CLV.on && clvOk(id)); // sous CLV les cartes actives montent par XP de combat : plus de carte « +1 niveau » ; armes, sorts lancés et bouclier montent à l'usage, plus par carte
 // Évolutions d'arme : chaque évolution porte sa propre qualité (rareté) et son jet, qui font varier ses bonus (critiques, parade, étourdissement)
 const EVQM = [0.8, 1, 1.2, 1.45, 1.7], EVQT = [0.92, 1, 1.1, 1.22, 1.4];
 /* Évolution portée : plafonnée par le développement de la copie de base (une copie plus rare, moins avancée, fait baisser l'évolution jusqu'à 70 %) */

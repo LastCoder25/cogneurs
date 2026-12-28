@@ -653,7 +653,7 @@ function levelChoices0(b, n = 2, dep = 0){
     const own = b.sk.filter(k => SK[k] && SK[k].k === 'Passif' && !SK[k].dun), ps = pick(own.length ? own : [null]);
     if (ps) { const al = offFx(ps), cur = rarOf(ps), want = wRoll(cur + 1), W = Object.keys(SK).filter(x => SK[x].k === 'Passif' && !SK[x].dun && offFx(x) === al && rarOf(x) > cur && okRace(rc, x) && !b.sk.includes(x)), r2 = W.map(rarOf).filter(r => r >= want).sort()[0], V = W.filter(x => rarOf(x) === r2), i = out.findIndex(o => isSt(o));
       if (V.length && i >= 0 && upOk(want)) out[i] = { t:'pa', id:pick(V), old:ps }; } }
-  { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
+  { const fu = b.sk.filter(k => isFus(k) && lvOf(b, k) < MAXLV && !(CLV.on && clvOk(k))); if (fu.length && out.length && rnd() < 0.2) { const q = pick(fu); out[Math.floor(rnd()*out.length)] = { t:'up', id:q, to:lvOf(b, q) + 1 }; } }
   RB = 0;
   if (st.roster.includes(b) && petsOf(b).length < petCap(b) && rnd() < 0.8) { /* un 2e exemplaire d'un familier déjà possédé, s'il reste une place */ const have = k => b.sk.includes(k) || (b.kn || []).some(x => x.id === k), own = b.sk.concat((b.kn || []).map(x => x.id)).filter(k => isPet(k) && !SK[k].dup && SK[k + DUPW] && !have(k + DUPW)), i = out.findIndex(o => isSt(o));
     if (own.length && i >= 0 && !out.some(o => o.t === 'sk' && isPet(o.id))) out[i] = { t:'sk', id:pick(own) + DUPW }; }
