@@ -5,7 +5,7 @@ const o=await pg.evaluate(()=>{ const out={}; st.xcx=Object.assign({}, st.xcx, {
  for (const race of ['humain','robot','squelette','orc','golem','elem']) { const row={};
   for (const on of [false,true]) { RIVA.on=on; let inA=0, n=0, win=0, N=0; const P=[];
    for (let i=0;i<30;i++){ const L=[12,30,60][i%3]; const r=makeRival(L, race); n++; if(r.ra){ const ids=new Set(ARCH[r.ra].cards.map(c=>c[0])); inA+=r.sk.filter(k=>ids.has(k)).length; } P.push(r); }
-   for (let i=0;i<30;i++){ const L=[12,30,60][i%3]; const pl=__B.player(L,'hasard'); const r=makeRival(L, race); const ev=simulate(pl,r); N++; if(ev[ev.length-1].win===1) win++; }
+   for (let i=0;i<30;i++){ const L=[12,30,60][i%3]; const pl=__B.player(L,'hasard'); const r=makeRival(L, race); const ev=simulate(pl,r); N++; if(ev[ev.length-1].win===0) win++; }
    row[on?'on':'off']={arch:+(inA/n).toFixed(1), winPlayer:Math.round(100*win/N)}; }
   out[race]=row; }
  return out; });
