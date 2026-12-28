@@ -1588,6 +1588,12 @@ for (const k in ARCH) for (const [id] of ARCH[k].cards) if (SK[id]) SK[id].arch 
 RACES.elem.ok = [...(RACES.elem.ok || []), ...ELS.map(r => r.id)]; // l'Esprit manie tous les éléments
 /* 19/12 (audit toutes races) : sorts d'élément propres à chaque race, selon son affinité (ELAF) */
 const ELRC = { robot:['sp_arc','sp_chaine','sp_orage'], squelette:['sp_dard','sp_toxine','sp_putref','sp_pointe','sp_linceul'], orc:['sp_lance','sp_rideau','sp_deflag'], golem:['sp_lance','sp_deflag','sp_cage'] };
+/* 30/12 : les sorts d'élément des lots 1-2 (pool de base) aussi pour les races non humaines, selon leurs affinités ELAF (avant : 3 à 5 sorts d'élément seulement) */
+{ const EF = ['sp_braise','sp_lave','sp_rampant','sp_pluief','sp_soleil2','sp_l2_cendre','sp_l2_lbraise','sp_l2_cyclone','sp_l2_merfeu'], EG = ['sp_eclgl','sp_bisec','sp_gelprof','sp_tempgl','sp_ageglace','sp_l2_flocon','sp_l2_givram','sp_l2_lgivre','sp_l2_hiver'], EB = ['sp_etinc','sp_fourche','sp_rafale','sp_bfoudre','sp_colere','sp_l2_relais','sp_l2_sourd','sp_l2_fouet','sp_l2_divine','sp_l2_primor'], EP = ['sp_spore','sp_brumem','sp_lent','sp_miasme2','sp_hydre','sp_l2_piqure','sp_l2_nuage','sp_l2_seve','sp_l2_ombre','sp_l2_reine'];
+  ELRC.robot.push(...EB, 'sp_braise','sp_rampant','sp_soleil2', 'sp_eclgl','sp_gelprof','sp_ageglace', 'sp_spore','sp_lent','sp_hydre');
+  ELRC.golem.push(...EF, 'sp_eclgl','sp_gelprof','sp_tempgl', 'sp_spore','sp_lent','sp_miasme2','sp_hydre','sp_l2_nuage');
+  ELRC.squelette.push(...EP, ...EG);
+  ELRC.orc.push(...EF, 'sp_spore','sp_lent','sp_l2_nuage','sp_hydre', 'sp_etinc','sp_rafale','sp_colere'); }
 for (const rc in ELRC) if (RACES[rc]) RACES[rc].ok = [...(RACES[rc].ok || []), ...ELRC[rc]];
 // affinités élémentaires affichées dans la fiche de race (effet : ELAF, js/11)
 { const T = { elem:['🌀 Éléments +20 % (foudre +25 %)', null], robot:[null, '🔌 Feu, givre et poison −15 %'], orc:[null, '🪓 Givre −20 %, foudre −15 %, poison −10 %'], golem:['🌋 Feu +10 %', '🗿 Foudre −20 %, givre −15 %, poison −10 %'], squelette:['☠️ Poison +20 %, givre +10 %', '🔥 Feu −20 %'] };
