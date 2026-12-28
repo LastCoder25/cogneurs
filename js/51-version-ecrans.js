@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1074', b:'27/12 21:29' };
+const APP_VER = { v:'v1.1075', b:'28/12 11:02' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1277,7 +1277,7 @@ function rulesHtml(){
       <li>📦 <b>Coffre de 200</b> par cogneur. 🔒 Verrou = jamais recyclé.</li>
       <li>🏺 <b>Reliquaire</b> partagé : dépose-y une pièce de panoplie (🏺 dans le coffre, ou depuis la pièce équipée), un autre cogneur la prend. On déplace, jamais de copie.</li>
       <li>⏳ Coffre plein : rien n’est jeté, le butin <b>attend</b>.</li>
-      <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> : options du coffre, jamais par défaut.</li>
+      <li>🤖 <b>Tri auto</b> et ♻️ <b>communs auto</b> et ♻️ <b>moins bons</b> (pièce moins bonne sur TOUTES les stats que celle portée : recyclée ; une seule stat meilleure et tu gardes) : options du coffre, jamais par défaut.</li>
       <li>🏷️ <b>Nomme tes familiers</b> : touche le familier dans la fiche, puis « Nom du familier ». Le nom s'affiche près de lui en combat.</li>
       <li>🌪️ <b>Zone</b> : en duel, Météore, Bombe, Tornade et certaines fusions touchent aussi les familiers adverses ; brûlure, poison et saignement de zone s’y propagent et courent à <b>leur</b> tour d’action.</li>
       <li>🐾 <b>Familiers en équipe</b> : en mêlée et en Traversée, chaque familier mord après trois actions de son maître (les attaquants à pleine force, les autres un peu moins).</li>
