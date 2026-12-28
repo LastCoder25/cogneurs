@@ -2928,3 +2928,8 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .dmfoot{margin-top:10px}
 .dmgo{width:100%;min-height:44px;margin-top:6px}
 .rrace.rsty{font-weight:700;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(255,160,60,.18);border:1px solid rgba(255,190,100,.45);color:#ffd9a0}
+/* 28/12 : deux sacs en combat : sorts (violet) / côté arme (orange) ; une carte déjà sortie du sac est grisée jusqu'au remplissage */
+.badge.gs{box-shadow:inset 0 -3px 0 #b07cff}.badge.gw{box-shadow:inset 0 -3px 0 #ff9a4d}
+.bbrk{flex:0 0 100%;height:0;order:0}
+.badge.bgu{filter:grayscale(1) brightness(.7);opacity:.55;transform:scale(.92)}
+.badge.bgu.usd{opacity:1}
