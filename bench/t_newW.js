@@ -1,0 +1,7 @@
+// 12 armes neuves : simulation duel + mêlée sans erreur, famille, icône unique, butin
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const br = await chromium.launch(); const pg = await br.newPage(); const er = []; pg.on('pageerror', e => er.push(String(e))); await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(1500); await pg.addScriptTag({ path: path.join(__dirname, 'lib.js') });
+ console.log(JSON.stringify(await pg.evaluate(() => { const N = ['cimeterre','serpe','pertuisane','sagaie','esponton','fronde','sarbacane','couteaux','nunchaku','kusarigama','cravache','lasso']; const o = {}; let hits = 0, tot = 0;
+  for (const w of N) { const b = __B.player(20, 'hasard'); b.sk = b.sk.filter(k => !(SK[k] && SK[k].dmg && isWpn(k))); b.sk.push(w); b.wq = { [w]:1 }; b.wl = { [w]:20 }; b.wlm = 1; st.roster.push(b); let wins = 0; for (let i = 0; i < 6; i++) { if (simulate(b, makeRival(20)).at(-1).win === 0) wins++; } try { simulateMelee([b], [makeRival(20)]); } catch (e) { o[w] = 'MELEE ' + e; continue; } o[w] = wcls(w) + ' ' + ICO[w] + ' ' + wins + '/6'; st.roster.splice(st.roster.indexOf(b), 1); }
+  for (let i = 0; i < 400; i++) { const b = __B.player(20, 'hasard'); const e = weaponLoot(b, 20); tot++; if (e && N.includes(e.id)) hits++; } o.lootPart = hits + '/' + tot; return o; })), er); await br.close(); })();

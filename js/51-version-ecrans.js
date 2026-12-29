@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1138', b:'29/12 14:53' };
+const APP_VER = { v:'v1.1139', b:'29/12 15:05' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1272,7 +1272,7 @@ function rulesHtml(){
     ${sec('🛡️', 'Armes et équipement', `<ul class="rul2">
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups, +10 % de paire). 🛡️ Le bouclier prend 1 main et pare (arme + bouclier : +10 %). Mains pleines : une arme à 2 mains peut être proposée en remplacement.</li>
       <li>🥊 <b>Poing américain</b> : la carte équipe une paire (les 2 mains, pas de mélange avec une autre arme) ; chaque poing frappe à son tour.</li>
-      <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). Ta toute première victoire t’en donne une, tirée au hasard.' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage et les techniques d’arme demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Sans elle, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille.</li>' : ''}
+      <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). Ta toute première victoire t’en donne une, tirée au hasard.' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage et les techniques d’arme demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Sans elle, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille. Sur chaque arme (butin, inventaire), la pastille de <b>famille</b> montre 🧰 combien de cartes tu as pour elle : touche-la pour les voir.</li>' : ''}
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>

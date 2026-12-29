@@ -2949,3 +2949,20 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 
 /* 30/12 : panoplies de sorts (fiche) */
 .spsr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}.spsc{background:rgba(255,215,106,.14);border:1px solid rgba(255,215,106,.45);border-radius:999px;padding:4px 10px;font-size:12px;color:#fff3c9}.spsc b{color:#ffd76a}.spsn{font-size:11px;color:#9fb0c8;text-align:center}
+
+/* 30/12 : famille d'une arme + compétences associées (butin, inventaire, mannequin) */
+.wfp{display:inline-flex;align-items:center;gap:8px;margin:0 6px 6px 0;padding:6px 10px;min-height:32px;border-radius:999px;border:2px solid rgba(242,179,61,.55);background:rgba(242,179,61,.12);color:#ffe9b0;font:800 12.5px/1 inherit;cursor:pointer;position:relative}
+.wfp::after{content:"";position:absolute;inset:-6px}
+.wfp.none{opacity:.75;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#e9e2d0}
+.wfp .wfn{padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.35);font-size:12px}
+.wfn.mini{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:rgba(0,0,0,.45);font-size:10.5px;font-weight:800}
+.wfs{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;justify-content:flex-end}
+.wfsb{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.wfsc{position:relative;max-height:70vh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#2b1d12;border:2px solid #f2b33d;border-bottom:0;color:#fff4dc}
+.wfsc h4{margin:0 34px 6px 0;font:400 18px/1.2 'Luckiest Guy',inherit}.wfsc h4 small{font:700 12px/1 inherit;opacity:.8}
+.wfx{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px}
+.wfl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.wfr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.wfr.on{border-color:#5fd068;background:rgba(95,208,104,.12)}
+.wfi{font-size:22px;width:30px;text-align:center}.wfm{flex:1;min-width:0;display:flex;flex-direction:column}.wfm b{font-size:14px}.wfm small{opacity:.75;font-size:11.5px}
+.wfs2{font-size:11.5px;font-weight:800;white-space:nowrap;opacity:.9}
