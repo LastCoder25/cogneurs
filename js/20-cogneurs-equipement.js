@@ -176,7 +176,7 @@ const gearName = (it, race) => `${gtName(it.s, race || gearRace())} ${it.set ? G
 const gearOf = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(it => it && (it.rv || gearOk(b, it))) : []; // seules les pièces dont le niveau requis est atteint comptent (après une réincarnation, les pièces trop hautes dorment)
 const gearAll = b => b && b.gear ? Object.keys(GSLOT).map(k => b.gear[k]).filter(Boolean) : [];
 
-const gearOk = (b, it) => (b.lvl || 1) >= (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2));
+const gearOk = (b, it) => (!it.req || !b.stp || reqMeet(reqTotNG(b), it.req)) && (b.lvl || 1) >= (it.set ? GSETS[it.set].lv : Math.max(1, (it.l || 1) - 2));
 const gearLv = it => it.set ? GSETS[it.set].lv : it.l;
 // Bonus de panoplie : 2, 3, 4, puis 6 et 8 pièces de la même panoplie (en pourcentage des statistiques du cogneur)
 const GBK = { hp:'PV', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie', w:'de dégâts des armes', wc:'de critique', wt:'de cadence des armes', s:'de puissance des sorts', sd:'de dégâts sur la durée', p:'de force des familiers', dodge:'d’esquive', parry:'de parade' };

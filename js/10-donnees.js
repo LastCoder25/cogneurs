@@ -545,7 +545,8 @@ function wfSheet(b, id){ const c = wcls(id); if (!c) return; document.querySelec
   document.body.appendChild(d); const kill = () => d.remove(); d.querySelector('.wfx').onclick = kill; d.querySelector('.wfsb').onclick = kill; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wfk]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); const b = st.roster[+t.dataset.wfb] || me(); if (b) wfSheet(b, t.dataset.wfk); }, true);
 const mskNames = id => (MSKF[id] || []).map(x => WTFS[x]).join(', ');
-const actDormant = (f, id) => !!(wlOn(f) && ((typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)) || (MSKF[id] && !mskOk(f, id)))); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
+const actDormant = (f, id) => !reqOk(f, id) || actDormantW(f, id);
+const actDormantW = (f, id) => !!(wlOn(f) && ((typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)) || (MSKF[id] && !mskOk(f, id)))); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
 const wlOn = b => !!(WLOOT.on && b && raceOf(b) === 'humain' && (b.__wl || b.__xp || (typeof st !== 'undefined' && st.roster && st.roster.includes(b)))); // __wl : posé par simulate sur le cogneur de l'écurie avant le clonage (rAl)
 const wIl = (b, w) => { if (wlOn(b)) { if (!b.wlm) { b.wlm = 1; b.wl = Object.assign({}, b.wl); for (const k of (b.sk || [])) if (SK[k] && SK[k].dmg) b.wl[k] = b.lvl || 1; for (const e of (b.ar || [])) if (e && SK[e.id] && SK[e.id].dmg && e.wl == null) e.wl = b.lvl || 1; } if (b.wl && b.wl[w] != null) return b.wl[w]; } return (b && b.lvl) || 1; }; /* 14/12 : le niveau d'objet des armes ne compte plus (la rareté seule) : l'arme suit le niveau du cogneur, plus d'arme « périmée » */
 const wSetIl = (b, id, l) => { b.wl = Object.assign({}, b.wl); if (Number.isFinite(l) && l >= 1) b.wl[id] = Math.round(l); else delete b.wl[id]; };

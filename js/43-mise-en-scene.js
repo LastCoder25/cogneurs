@@ -1073,6 +1073,7 @@ async function play(e){
       burst(Ls.x + Ls.dir*40, Ls.y, 10, 'dust', 3, 6, { ang:-Math.PI/2, spread:3, max:500, g:0.1 }); }
     if (!kfast) { burst(Ls.x + Ls.dir*60, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x + Ls.dir*60, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     if (!kfast) { burst(Ls.x - Ls.dir*70, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x - Ls.dir*70, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
+    if (e.dr) { banner('Égalité : le temps est écoulé', '#f2b33d'); await wait(fast0() ? 300 : 900); }
     if (e.dbl) { await wfall; banner('Égalité : les deux tombent !', '#f2b33d'); await wait(fast0() ? 300 : 900); }
     else {
     Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);

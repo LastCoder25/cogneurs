@@ -124,7 +124,7 @@ function simulate(A, B){
   // Second souffle : le soin s'applique au moment où son événement est montré (après le coup qui l'a déclenché)
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const DV = ttkDiv(((A.lvl || 1) + (B.lvl || 1))/2);
-  const hurt = (d,v,c) => { v /= DV; if (VSIMP) v = Math.min(v, Math.max(1, d.max*0.4)); /* version simplifiée : aucun coup ne retire plus de 40 % de la vie max (cartes de classe très fortes dès le niv. 1) */ if (d.bs && d.bs.cap) v = Math.min(v, Math.max(1, d.max*d.bs.cap)); if (set4(d.f) === 'mil') v *= 0.92; if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); let ab = 0; if (d.arm > 0) { ab = Math.min(d.arm, v); d.arm -= ab; } d.hp = Math.max(0, d.hp - (v - ab)); if (d.hp > 0 && !d.s4 && d.hp < d.max*0.3 && set4(d.f) === 'vei') { d.s4 = 1; d.hp = Math.min(d.max, d.hp + Math.round(d.max*0.1)); try { announce(d, 'Second vent'); } catch (_) {} } if (!d.hp && !d.s8 && set8(d.f) === 'rem') { d.s8 = 1; d.hp = 1; try { announce(d, 'Dernier rempart'); } catch (_) {} } if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
+  let ENRV = 1; const hurt = (d,v,c) => { v /= DV*(1/ENRV); if (VSIMP) v = Math.min(v, Math.max(1, d.max*0.4)); /* version simplifiée : aucun coup ne retire plus de 40 % de la vie max (cartes de classe très fortes dès le niv. 1) */ if (d.bs && d.bs.cap) v = Math.min(v, Math.max(1, d.max*d.bs.cap)); if (set4(d.f) === 'mil') v *= 0.92; if (d.wall > 0) v *= 0.6; if (c) { const t = v + (c.fr == null ? 0.5 : c.fr), q = Math.floor(t); c.fr = t - q; v = Math.max(1, q); } else v = Math.max(1, Math.round(v)); let ab = 0; if (d.arm > 0) { ab = Math.min(d.arm, v); d.arm -= ab; } d.hp = Math.max(0, d.hp - (v - ab)); if (d.hp > 0 && !d.s4 && d.hp < d.max*0.3 && set4(d.f) === 'vei') { d.s4 = 1; d.hp = Math.min(d.max, d.hp + Math.round(d.max*0.1)); try { announce(d, 'Second vent'); } catch (_) {} } if (!d.hp && !d.s8 && set8(d.f) === 'rem') { d.s8 = 1; d.hp = 1; try { announce(d, 'Dernier rempart'); } catch (_) {} } if (!d.hp && has(d,'phenix') && !d.reborn) d.rise = true;
     if (d.hp > 0 && d.gok && GOK.on && (d.arm || 0) < d.max*GOK.cap) { d.gk = (d.gk || 0) + d.max*GOK.g; const gn = Math.floor(d.gk); if (gn > 0) { d.gk -= gn; armAdd(d, Math.min(gn, Math.max(1, Math.floor(d.max*GOK.cap - (d.arm || 0))))); announce(d, 'Roche'); } }
     if (d.hp > 0 && d.osq != null && RSK.on) { d.osq++; if (d.osq >= RSK.n) { d.osq = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*RSK.heal), n:'Réassemblage' }); } }
     if (d.hp > 0 && !d.sec && has(d,'second') && d.hp < d.max*0.3) { d.sec = true; d.burn = 0; d.tox = 0; pend.push({ k:'second', a:d.i, heal:Math.round(d.max*U(d,'second')) }); }
@@ -258,7 +258,7 @@ function simulate(A, B){
   };
   // soutiens : chaque compagnon qui apporte un bonus annonce son renfort au début du combat (animation avec pause)
   for (const x of F) x.pets.forEach((p, pi) => { const bf = petBuffOf(x, p); if (bf) stamp({ k:'petbuff', a:x.i, p:pi, id:p.id, n:bf.n, t:bf.t }); });
-  for (let turn = 0; turn < 140; turn++) {
+  for (let turn = 0; turn < ENRG.max; turn++) { ENRV = turn > ENRG.t0 ? 1 + ENRG.k*(turn - ENRG.t0) : 1;
     let act = null;
     for (const x of F) { if (!act || x.t < act.t) act = x; for (const p of x.pets) if (p.hp > 0 && p.t < act.t) act = p; }
     if (!act.f) {
@@ -386,7 +386,7 @@ function simulate(A, B){
       let hl = heal(a,dmg); if (F0.lh && a.hp > 0) { const v = Math.min(a.max - a.hp, Math.round(dmg*F0.lh*efxM(a, F0))); a.hp += v; hl += v; }
       if (F0.vl && d.hp > 0) { d.vuln = Math.max(d.vuln || 0, 3); d.vulnV = Math.max(d.vulnV || 0, F0.vl); announce(a,'Ciblage'); } if (F0.jam && d.hp > 0) { for (const s of (d.f.sk || [])) if (ACT.includes(s) && !WT[s]) (d.scd ||= {})[s] = Math.max(d.scd[s] || 0, F0.jam + 1); announce(a,'Brouillage'); } if (F0.pl) { a.pl = Math.min(RBK.plMax, (a.pl === undefined ? (has(a,'r_blind') ? Math.round(U(a,'r_blind')) : 0) : a.pl) + F0.pl); announce(a,'Plaque'); } /* robot : sorts de Ciblage, Brouillage, plaques */
       { const sa = spAfter(a, F0); if (sa) announce(a, sa); }
-      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, ...(F0.ms ? { ms:1 } : {}), a:a.i, dmg, fz, sn, bn, tx, heal:hl });
+      push({ k:F0.ev, sp:move, fx:F0.fx, fn:F0.n, ...(F0.ms || F0.hy ? { ms:1 } : {}), a:a.i, dmg, fz, sn, bn, tx, heal:hl });
       if (F0.hd && d.hp > 0) { d.held = Math.max(1, Math.round(F0.hd*SPM[lvOf(a.f, move) - 1])); d.frozen = false; push({ k:'timestop', a:a.i, n:d.held }); }
       if (F0.wk && d.hp > 0) { d.weak = Math.max(0.35, 1 - (1 - F0.wk)*SPM[lvOf(a.f, move) - 1]); push({ k:'shout', a:a.i, v:d.weak }); }
     } else if (move === 'tornade') {
@@ -452,7 +452,8 @@ function simulate(A, B){
     if (!F[0].hp || !F[1].hp) break;
   }
   if (MANU && MANU.need) return ev;
-  const win = F[0].hp <= 0 && F[1].hp <= 0 ? 1 : (F[0].hp / F[0].max >= F[1].hp / F[1].max ? 0 : 1); /* 23/12 (audit) : double K.O. = défaite (comme en mêlée), plus une victoire */
-  ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1), ...(F[0].hp && F[1].hp ? { to:1 } : {}), ...(F[0].hp <= 0 && F[1].hp <= 0 ? { dbl:1 } : {}) }); // to = fin au temps (21/12)
+  const pA = F[0].hp / F[0].max, pD = F[1].hp / F[1].max, drw = F[0].hp > 0 && F[1].hp > 0 && Math.abs(pA - pD) < ENRG.dr; /* temps écoulé : égalité si les % de PV sont à moins de 3 points */
+  const win = F[0].hp <= 0 && F[1].hp <= 0 ? 1 : drw ? 1 : (pA > pD ? 0 : 1); /* 23/12 (audit) : double K.O. = défaite (comme en mêlée), plus une victoire */
+  ev.push({ k:'end', win, hp:snap(), php:psnap(), uc:F.map(x => x.ul ? Math.round(x.uc) : -1), ...(F[0].hp && F[1].hp ? { to:1 } : {}), ...(drw ? { dr:1 } : {}), ...(F[0].hp <= 0 && F[1].hp <= 0 ? { dbl:1 } : {}) }); // to = fin au temps (21/12)
   return ev;
 }

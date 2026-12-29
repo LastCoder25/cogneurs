@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1160', b:'29/12 19:44' };
+const APP_VER = { v:'v1.1161', b:'29/12 20:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -569,7 +569,7 @@ function describe(e){
     case 'xatk': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} : ${e.hits.map(([i, v]) => `${cn(i)} −${v}`).join(', ')}`, 'sp-combo']; }
     case 'xfx': { const cn = i => esc(crowd && crowd[i] ? crowd[i].f.name : ''); return [`${XSUP[e.id].ic} ${esc(XSUP[e.id].n)} sur ${e.tg.map(cn).join(', ')}`, 'sp-combo']; }
     case 'combo': return [`${isMajor(e.n) ? 'Combo majeur' : 'Combo'} de ${a} : ${esc(e.n)} !`, 'sp-combo'];
-    case 'end': return [e.dbl ? 'Égalité : les deux tombent' : `Victoire de ${nm(e.win)}`, 'sp-end'];
+    case 'end': return [e.dr ? 'Égalité : le temps est écoulé' : e.dbl ? 'Égalité : les deux tombent' : `Victoire de ${nm(e.win)}`, 'sp-end'];
   }
   return null;
 }
@@ -1235,8 +1235,9 @@ function rulesHtml(){
       <li>🍀 <b>Pas de malchance sans fin</b> : 15 pièces sans rare, la suivante l’est. 📖 Le <b>Glossaire</b> donne des succès à 25 / 50 / 75 / 100 % par famille.</li>
       <li>👥 En combat, la bande <b>ordre</b>, sous l’arène, montre qui agit ensuite (🐾 = familier ; elle ne révèle jamais la fin) ; les familiers se tiennent au premier plan, aux pieds de leur maître.</li>
       <li>🎖️ <b>Ton profil</b> (niveau en haut à droite) réunit Rang, Chapitres, Succès, Glossaire, Stats, Panthéon et Règles ; la 🛍️ Boutique est juste à côté.</li>
+      <li>⏱️ <b>Combat qui s’éternise</b> : après 40 actions les dégâts montent ; à 100 actions, le plus haut % de PV gagne, et un écart de moins de 3 points = égalité (défaite sans pénalité, moitié d’XP).</li>
       <li>🎉 <b>1 niveau = 1 carte</b> parmi ${n} : sort, technique, passif, familier, ${WLOOT.on ? '' : 'arme, '}évolution, maîtrise.</li>
-      ${STP.on ? '<li>📊 <b>2 points de stats par niveau</b> à placer dans Vie, Force, Agilité, Vitesse ou Magie (écran de niveau, onglet « Stats » ; ou depuis la fiche). Force = armes et techniques, Magie = sorts. « Auto » place les points selon tes cartes ; répartir rapporte plus que tout mettre dans une stat (rendements décroissants) ; les points non placés ne donnent rien. Ils repartent à zéro à la réincarnation.</li>' : '<li>Tes stats montent seules.</li>'}
+      ${STP.on ? '<li>📊 <b>2 points de stats par niveau</b> à placer dans Vie, Force, Agilité, Vitesse ou Magie (écran de niveau, onglet « Stats » ; ou depuis la fiche). Force = armes et techniques, Magie = sorts. « Auto » place les points selon tes cartes ; répartir rapporte plus que tout mettre dans une stat (rendements décroissants) ; les points non placés ne donnent rien. Ils repartent à zéro à la réincarnation. 🔄 <b>Tout réinitialiser</b> (éclats ✨, de plus en plus cher) reprend tous tes points ; les cartes dont le prérequis n’est plus rempli passent en inventaire.</li><li>🔒 <b>Prérequis</b> : les sorts épiques et légendaires demandent de la Magie (de la Force pour les sorts martiaux) ; les sorts <b>hybrides</b> (Force ET Magie) sont faits pour les builds moitié guerrier, moitié mage. Le prérequis compte la stat TOTALE (points, équipement, boosters) ; sans lui, la carte attend à l’inventaire.</li>' : '<li>Tes stats montent seules.</li>'}
       <li>🧩 <b>Panoplie de sorts</b> : 2 sorts ou plus du <b>même élément</b> équipés (feu, givre, foudre, poison) = <b>+5 % de dégâts par sort en plus</b> sur tous tes sorts de cet élément (7 sorts de feu : +30 %).</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (un 2ᵉ sac : compétences martiales et techniques d’arme tournent aussi sans remise ; le coup d’arme normal reste hors sac et sert quand rien n’est prêt). Plus tu investis en sorts, plus la Magie sort. En duel, tes cartes actives sont rangées par sac (sorts / côté arme) et une carte déjà jouée est grisée jusqu’au remplissage du sac.</li>
       <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
