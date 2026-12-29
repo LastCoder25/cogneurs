@@ -249,7 +249,7 @@ function giveXp(b, n){
   if (b.lvl >= LVMAX) b.xp = 0;
   if (ups && b.lvl >= 3 && !st.mhint && st.roster.includes(b) && typeof toast === 'function') { st.mhint = 1; setTimeout(() => { try { toast('🎮 Envie de jouer toi-même ? Donjons › 🥊 Duels : combat manuel contre Boulon (sans jeton).'); } catch (_) {} }, 3500); } /* 18/12 : invitation UNIQUE au mode manuel (conseil de gamers) */
   if (ups) {
-    lvGrow(b, lv0);
+    lvGrow(b, lv0); if (b.stpa) stpAutoSpend(b);
     if (b.lvl >= PROT && b.lvl - ups < PROT) b.streak = 0;
     b.best = Math.max(b.best || 1, b.lvl); milestones(b);
     if (b.pending) b.lvq = (b.lvq || 0) + ups; else { b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; }
@@ -490,6 +490,7 @@ function repair(x){
   x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
   x.roster.forEach(b => { const n = b.name.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (n && n !== b.name) b.name = n; }); /* 23/12 (audit) : nom importé nettoyé (plus de HTML dans un code de sauvegarde piégé) */
   for (const b of x.roster) {
+    if (b.stp && typeof b.stp === 'object') { const T = Math.max(0, ((+b.lvl || 1) - 1)*2); let n = 0; for (const k of ['hp', 'str', 'agi', 'spd', 'mag']) { b.stp[k] = Math.max(0, Math.min(T, Math.round(+b.stp[k] || 0))); n += b.stp[k]; } if (n > T) b.stp = {}; } else if (b.stp) delete b.stp; /* 31/12 : points de stats validés */
     delete b.__wl; /* marqueur de simulation (armes en butin) : jamais conservé */
     { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');
     for (const [k, v] of [['lvl',1],['xp',0],['w',0],['l',0],['hp',60],['str',4],['agi',4],['spd',4]]) if (!Number.isFinite(b[k])) b[k] = v;

@@ -130,7 +130,7 @@ function resolveFight(b){
   if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
     b.best = Math.max(b.best, b.lvl); milestones(b);
-    if (ups) { lvGrow(b, lvl0); b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné ; les statistiques montent seules
+    if (ups) { lvGrow(b, lvl0); if (b.stpa || apRun) stpAutoSpend(b); b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné ; les statistiques montent seules
     if (foe.jure && b.rj) {
       if (win) { b.rj.w++; jr = { win:1, ren:addRen(3*lvl0, `victoire sur ${foe.name}`), w:b.rj.w, n:foe.name };
         if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.rj = null; st.jv = (st.jv || 0) + 1; } }
@@ -196,7 +196,7 @@ function reincarnate(b, keep){
   }
   if (pet && !nb.sk.includes(pet)) { nb.sk.push(pet); if (old.lv[pet] > 1) nb.lv[pet] = old.lv[pet]; if (b.wp && b.wp[pet] != null) nb.wp[pet] = b.wp[pet]; if (b.wx && b.wx[pet]) nb.wx = { [pet]:b.wx[pet] }; if (old.pevo[pet]) nb.pevo[pet] = old.pevo[pet]; if (old.pimb[pet]) nb.pimb[pet] = old.pimb[pet]; }
   if (!Object.keys(nb.lv).length) delete nb.lv; if (!Object.keys(nb.imb).length) delete nb.imb;
-  delete nb.sa; delete nb.rmN; /* 22/12 : cartes actives et compteur de retraits repartent à zéro */
+  delete nb.sa; delete nb.rmN; nb.stp = {}; /* 31/12 : les points de stats repartent à zéro avec les niveaux */ /* 22/12 : cartes actives et compteur de retraits repartent à zéro */
   delete nb.rj; delete nb.rivals; // le rival juré d'une vie précédente ne suit pas (audit C6 : « niveau 53 » à 15)
   delete nb.lt; delete nb.lp; // décision D2 : le coffre (armes et pièces, verrouillés compris) et la file d'attente repartent à zéro avec le reste de l'équipement ; les éclats de forge (nb.sh) sont gardés : ils appartiennent à la lignée
   st.roster[i] = prep(nb); cur = i; special = null; tab = 'fiche'; save();
@@ -659,8 +659,9 @@ function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
   hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && H.b.lauto && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
   const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
+  if (H.stOn == null) H.stOn = stpPend(b) > 0; const stP = stpPend(b), stOn = H.stOn, stDone = stOn && !stP;
   const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;
-  const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : ''].filter(Boolean);
+  const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : '', stOn && !stDone ? 'tes points de stats' : ''].filter(Boolean);
   const nx = !b.fights && !b.pending && !rest.length ? nextFree(b) : -1, main = b.fights ? 'Adversaire suivant' : 'Continuer';
   const names = H.cards.length ? H.cards : b.last && b.last.n ? [b.last.n] : [];
   const lvT = !lvOn ? '' : lvDone ? `<button type="button" class="ftile done" id="tlv" disabled><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${names.length ? esc(names.join(' · ')) : 'Choisie'}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
@@ -668,16 +669,20 @@ function hubShow(){
   const lootT = !lootOn ? '' : lkd ? `<button type="button" class="ftile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>Choisis d’abord ta récompense</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
     : lootDone ? `<button type="button" class="ftile done" id="tlt"><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${esc(hubLootSum(H))} · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
     : `<button type="button" class="ftile" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+  const stT = !stOn ? '' : stDone ? `<button type="button" class="ftile done" id="tst"><span class="rti" aria-hidden="true">📊</span><span class="rtt"><b>Points de stats</b><small>Répartis · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
+    : `<button type="button" class="ftile" id="tst"><span class="rti" aria-hidden="true">📊</span><span class="rtt"><b>Points de stats</b><small>${stP} point${stP > 1 ? 's' : ''} à répartir (Force, Magie, Vie…)</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const btns = `<div class="row vbtns"><button class="go" type="button" id="tnext"${rest.length ? ' disabled' : ' data-autofocus'}${rest.length ? ' title="Termine d’abord : ' + esc(rest.join(' · ')) + '"' : ''}>${rest.length ? '🔒 ' : ''}${main}${rest.length ? '' : ' ›'}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
   const openLv = () => { if (!b.pending) return; openOv(`<h2 class="lvh" id="ovt">${H.ups > 1 ? `+${H.ups} niveaux <small>${b.pending ? 'choisis ta carte' : ''}</small>` : `Niveau ${b.lvl} <small>choisis 1 carte sur ${b.pending.length}</small>`}</h2>${coachHtml('level')}
-      ${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootOn ? '<p class="small dim lvlm">🎁 Ton butin t’attend ensuite sur l’écran de résultat.</p>' : ''}`, { esc:hubShow });
-    lootBind(ovc); };
-  const openLt = () => { if (b.pending || !H.loot) return; openLootScreen(b, H.loot, () => { H.lootDone = true; hubShow(); }, { label:H.lootDone ? 'Fermer ›' : 'Valider ›', back:true }); };
-  const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
-  openOv(`${H.top}<div class="ftiles">${lvT}${lootT}</div>${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
+      ${hubTabsHtml('lv')}${stpStripHtml(b)}${cardsMsg(b) ? `<p class="msg dim" style="margin-top:-4px">${cardsMsg(b)}</p>` : ''}${offersHtml(b)}${lvUnlHtml(b)}${lootOn ? '<p class="small dim lvlm">🎁 Ton butin t’attend ensuite sur l’écran de résultat.</p>' : ''}`, { esc:hubShow });
+    lootBind(ovc); hubTabsBind(ovc); };
+  const openLt = () => { if (b.pending || !H.loot) return; openLootScreen(b, H.loot, () => { H.lootDone = true; hubShow(); }, { label:H.lootDone ? 'Fermer ›' : 'Valider ›', back:true, head:hubTabsHtml('lt') + stpStripHtml(b), bind:hubTabsBind }); };
+  const openSt = () => openStatsScreen(b, hubShow); H.fn = { lv:openLv, lt:openLt, st:openSt };
+  const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); if (stOn && !stDone) return openSt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
+  openOv(`${H.top}<div class="ftiles">${lvT}${lootT}${stT}</div>${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
   const q = id => ovc.querySelector(id);
   if (q('#tlv') && !q('#tlv').disabled) q('#tlv').addEventListener('click', openLv);
   if (q('#tlt') && !q('#tlt').disabled) q('#tlt').addEventListener('click', openLt);
+  if (q('#tst')) q('#tst').addEventListener('click', openSt);
   q('#treplay').addEventListener('click', replayFight); const rsh = q('#tshare'); if (rsh) rsh.addEventListener('click', shareFight);
   const tp = q('#tplay'); if (tp) tp.addEventListener('click', () => { hubS = null; selectSlot(nx); });
   q('#tnext').addEventListener('click', () => {
@@ -685,6 +690,53 @@ function hubShow(){
     idle(); foesOpen = !!b.fights && !b.pending; refresh(); const rv = bodyEl.querySelector('.rival'); if (rv && matchMedia('(max-width:899px)').matches) rv.scrollIntoView({ behavior:'smooth', block:'center' });
   });
 }
+/* ---- 31/12 : POINTS DE STATS (2 par niveau) : écran de répartition + barre de navigation entre les trois choix d'un niveau (cartes, butin, stats) ---- */
+const STPN = { hp:['❤️', 'Vie', 'Survie'], str:['💪', 'Force', 'Armes, techniques'], agi:['🐱', 'Agilité', 'Esquive, critiques'], spd:['💨', 'Vitesse', 'Plus d’actions'], mag:['🔮', 'Magie', 'Sorts'] };
+const stpTot = (b, draft, frac) => { const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }); const P = statParts(c), o = {}; for (const k of STP.K) o[k] = frac ? P[k].total - stpBonus(c, k) + stpRaw(c, k) : P[k].total; return o; };
+const STPI = { hp:'Plus de PV : tu encaisses plus longtemps. Utile à tout le monde, vital pour un tank.', str:'Dégâts des armes, techniques et sorts martiaux. Presque inutile pour un mage.', agi:'Esquive les coups et augmente les critiques. Surtout pour les armes légères et à distance.', spd:'Tu agis plus souvent : plus de sorts et de coups par combat.', mag:'Dégâts et effets de tes sorts (armure, gel, étourdissement). Presque inutile pour un guerrier.' };
+const stpAdvice = b => { const f = stpAuto(b), l = STP.K.map(k => [k, f[k] || 0]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]); return l.length ? l.map(x => `${STPN[x[0]][1]} ${Math.round(x[1]*10)*10} %`).join(' · ') : ''; };
+const stpFx = v => (Math.round(v*10)/10).toFixed(1).replace('.', ',').replace(/,0$/, '');
+function stpStripHtml(b){ // résumé des stats actuelles, en tête des écrans de cartes et de butin
+  const T = stpTot(b, b.stp || {}), p = stpPend(b);
+  return `<div class="stpstrip" role="note" aria-label="Statistiques de ${esc(b.name)}">${STP.K.map(k => `<span class="stpc"><i aria-hidden="true">${STPN[k][0]}</i><b>${T[k]}</b></span>`).join('')}${p ? `<span class="stpc stpp">📊 +${p} pt${p > 1 ? 's' : ''}</span>` : ''}</div>`;
+}
+function hubTabsHtml(cur){
+  const H = hubS; if (!H) return ''; const b = H.b, lvOn = !!H.ups, lootOn = !!H.loot || H.due, stOn = !!H.stOn, p = stpPend(b);
+  const t = (id, ic, nm, on, s2) => on ? `<button type="button" class="hbt${cur === id ? ' cur' : ''}${s2 === 'done' ? ' done' : ''}${s2 === 'lock' ? ' lock' : ''}" data-ht="${id}" aria-pressed="${cur === id}"><i aria-hidden="true">${ic}</i><span>${nm}</span><em aria-hidden="true">${s2 === 'done' ? '✔' : s2 === 'lock' ? '🔒' : s2 || ''}</em></button>` : '';
+  return `<nav class="hubtabs" aria-label="Choix du niveau">${t('lv', '🎉', 'Cartes', lvOn, !b.pending ? 'done' : '')}${t('lt', '🎁', 'Butin', lootOn, b.pending ? 'lock' : H.lootDone ? 'done' : '')}${t('st', '📊', 'Stats', stOn, !p ? 'done' : '+' + p)}</nav>`;
+}
+function hubTabsBind(root){
+  const H = hubS; if (!H || !H.fn) return;
+  root.querySelectorAll('[data-ht]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.ht, b = H.b;
+    if (id === 'lv') { if (!b.pending) return toast('Tes cartes sont déjà choisies.'); return H.fn.lv(); }
+    if (id === 'lt') { if (b.pending) return toast('🔒 Choisis d’abord ta carte : le butin se compare à ton équipement final.'); return H.fn.lt(); }
+    return H.fn.st(); }));
+}
+function openStatsScreen(b, done){
+  const base = Object.assign({}, b.stp || {}), draft = Object.assign({ hp:0, str:0, agi:0, spd:0, mag:0 }, base), pend0 = stpPend(b);
+  const left = () => pend0 - STP.K.reduce((n, k) => n + (draft[k] - (base[k] || 0)), 0);
+  const H = hubS && hubS.b === b ? hubS : null, offers = H && b.pending ? b.pending.filter(o => o && o.t === 'sk' && SK[o.id]) : [];
+  const render = () => {
+    const T0 = stpTot(b, base, 1), T1 = stpTot(b, draft, 1), L = left();
+    const rows = STP.K.map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round((T1[k] - T0[k])*10)/10;
+      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]}</i><b>${STPN[k][1]}</b><small>${STPN[k][2]}</small></span><span class="stpv"><b>${k === 'hp' ? Math.round(T1[k]) : stpFx(T1[k])}</b>${dv ? `<em>+${k === 'hp' ? Math.round(dv) : stpFx(dv)}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
+    const rec = H ? `<div class="stprec">${offers.length ? `<span>🎉 Cartes proposées :</span> ${offers.map(o => `<i title="${esc(SK[o.id].n)}">${(typeof ICO !== 'undefined' && ICO[o.id]) || '✨'}</i>`).join('')}` : `<span>🎉 Cartes déjà choisies</span>`}${H.loot || H.due ? ` <span>· 🎁 Butin ${b.pending ? 'après ta carte' : 'prêt'}</span>` : ''}</div>` : '';
+    openOv(`<h2 id="ovt">📊 Points de stats ${de(b.name)}${esc(b.name)}</h2>${H ? hubTabsHtml('st') : ''}${rec}
+      <p class="stpl ${L > 0 ? 'on' : 'ok'}" role="status">${L > 0 ? `<b>${L}</b> point${L > 1 ? 's' : ''} à répartir` : '✔ Tous les points sont placés'}</p>
+      <p class="stpadv">💡 <b>Conseil pour ton jeu :</b> ${stpAdvice(b)}. Tout mettre dans une seule stat rapporte moins : répartis.</p><div class="stprows">${rows}</div><details class="stpinfo"><summary>ℹ️ À quoi sert chaque stat ?</summary><ul>${STP.K.map(k => `<li>${STPN[k][0]} <b>${STPN[k][1]}</b> : ${STPI[k]}</li>`).join('')}</ul></details>
+      <label class="stpauto" title="Les points non placés ne donnent rien"><input type="checkbox" id="stpa"${b.stpa ? ' checked' : ''}> <span>Auto à chaque niveau</span></label>
+      <div class="row vbtns stpbtns"><button type="button" id="stpau">✨ Auto</button><button type="button" id="stpre" aria-label="Annuler"${L === pend0 ? ' disabled' : ''}>↺</button><button class="go" type="button" id="stpok" data-autofocus>${L > 0 ? 'Valider' : 'Valider ›'}</button></div>`, { esc:() => { closeOv(); if (done) done(); } });
+    if (H) hubTabsBind(ovc);
+    ovc.querySelectorAll('[data-sp]').forEach(bt => bt.addEventListener('click', () => { if (left() > 0) { draft[bt.dataset.sp]++; render(); } }));
+    ovc.querySelectorAll('[data-sm]').forEach(bt => bt.addEventListener('click', () => { const k = bt.dataset.sm; if (draft[k] > (base[k] || 0)) { draft[k]--; render(); } }));
+    ovc.querySelector('#stpau').addEventListener('click', () => { const n = left(); if (n > 0) { const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:Object.assign({}, draft) }); const d = stpDist(c, n); for (const k of STP.K) draft[k] += d[k]; } render(); });
+    ovc.querySelector('#stpre').addEventListener('click', () => { for (const k of STP.K) draft[k] = base[k] || 0; render(); });
+    ovc.querySelector('#stpa').addEventListener('change', e => { b.stpa = e.target.checked ? 1 : 0; save(); });
+    ovc.querySelector('#stpok').addEventListener('click', () => { b.stp = Object.assign({}, draft); if (b.stpa) stpAutoSpend(b); save(); try { if (typeof checkAch === 'function') checkAch({ b }); } catch (_) {} closeOv(); if (done) done(); });
+  };
+  render();
+}
+
 function hubSoon(b){ let tries = 0; const go = () => { if (!hubS || hubS.b !== b) return; if (!busy && ovEl.hidden) hubShow(); else if (++tries < 40) setTimeout(go, 400); }; setTimeout(go, 650); }
 function hubReopen(){ if (hubS && ovEl.hidden && !busy) hubShow(); }
 function xpBarAnim(tries){ const el = (typeof ovc !== 'undefined' ? ovc : document).querySelector('.xpb[data-xa]'); if (!el) { if ((tries | 0) < 12) setTimeout(() => xpBarAnim((tries | 0) + 1), 250); return; }
@@ -766,8 +818,8 @@ function lastHtml(b){
 }
 let choosing = false, lootAfter = null, lootAfterB = null, lootDueG = null; // butin d'un niveau gagné : affiché sur un 2e écran APRÈS le choix de la carte
 function openLootScreen(b, loot, cb, o = {}){
-  openOv(`<h2 id="ovt">🎁 Butin ${de(b.name)}${esc(b.name)}</h2>${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><button type="button" id="lauto" class="ltbt" aria-pressed="${!!b.lauto}" title="Tri auto pour ${esc(b.name)} : équipe ce qui est mieux, recycle ce qui est moins bon (jamais épique et plus, panoplie, ni 🔒)">${b.lauto ? '✅' : '🤖'} Tri auto</button><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
-  lootBind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
+  openOv(`<h2 id="ovt">🎁 Butin ${de(b.name)}${esc(b.name)}</h2>${o.head || ''}${lootStackHtml(loot, { fold:true })}<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><button type="button" id="lauto" class="ltbt" aria-pressed="${!!b.lauto}" title="Tri auto pour ${esc(b.name)} : équipe ce qui est mieux, recycle ce qui est moins bon (jamais épique et plus, panoplie, ni 🔒)">${b.lauto ? '✅' : '🤖'} Tri auto</button><button class="go" type="button" id="lnext" data-autofocus>${o.label || 'Continuer'}</button></div>`, o.back ? { esc:() => ovc.querySelector('#lnext').click() } : {});
+  lootBind(ovc); if (o.bind) o.bind(ovc); ovc.querySelector('#lnext').addEventListener('click', () => { closeOv(); cb(); });
   if (ovc.querySelector('.lcd')) { let ub = 0; ovc.addEventListener('click', e => { if (e.target.closest('[data-lca]')) ub = 1; }, true); /* 19/12 : fermeture automatique seulement si c'est TOI qui as vidé la liste (recyclage à la main) ; un tri automatique qui vide l'écran le laissait apparaître puis disparaître */ const ob = new MutationObserver(() => { if (!ovc.isConnected || !ovc.querySelector('#lnext')) { ob.disconnect(); return; } if (!ovc.querySelector('.lcd') && ub) { ob.disconnect(); const n = ovc.isConnected && ovc.querySelector('#lnext'); if (n && !ovc.querySelector('.lcd')) n.click(); } /* 19/12 : fermeture immédiate (l'écran vide restait 450 ms) */ }); ob.observe(ovc, { childList:true, subtree:true }); } // 19/12 : tout recyclé = plus rien à voir : la fenêtre se referme toute seule (plus de « Continuer » à cliquer)
   { const au = ovc.querySelector('#lauto'); au.addEventListener('click', () => { b.lauto = b.lauto ? 0 : 1; save(); au.setAttribute('aria-pressed', !!b.lauto); au.textContent = (b.lauto ? '✅' : '🤖') + ' Tri auto'; toast(b.lauto ? 'Tri auto : les prochains butins moins bons seront recyclés' : 'Tri auto coupé'); }); }
 }
