@@ -59,7 +59,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.05, bf:.75, bc:.06, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[1.16, .73, .95, .98, .46, .79, .18, .16, .145, .12], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.03, bf:.75, bc:.04, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[1.10, 1.02, 1.0, .79, .95, .30, .093, .07, .125, .074], lf:[1, 1, 1, 1, 1, .98, 1, .93, 1, 1], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -76,7 +76,7 @@ function dunFoes(dk, b, L){
   const n = dunRooms(L), orig = Math.random;
   const fl0 = dunReq(dk, L), fl = b.lvl > fl0 ? Math.round(fl0 + (b.lvl - fl0)*DUNP.gr) : fl0; // la difficulté est celle du niveau requis (un cogneur de ce niveau a environ une chance sur deux) ; au-dessus, les salles se renforcent un peu pour garder un petit risque, sans effacer l'avantage du niveau ni de la construction
   let foes;
-  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + fl)); foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(fl, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
+  try { Math.random = seeded(hash('dun' + dk.k + today() + ':' + b.name + ':' + fl)); const flv = Math.max(1, Math.round(fl*((DUNP.lf && DUNP.lf[L - 1]) || 1))); /* niveau des adversaires par niveau de donjon (réglage fin) */ foes = Array.from({ length:n }, (_, k) => dunFoe(dk, dunFoeLv(flv, k, n, L), k === n - 1, L)); } finally { Math.random = orig; }
   return foes;
 }
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre

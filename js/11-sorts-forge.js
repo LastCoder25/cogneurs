@@ -265,7 +265,7 @@ function stpApplyReq(b, old){ // appelé après tout changement de points : list
   return { off, offG };
 }
 function stpReset(b){ const c = stpResetCost(b); if (!st.roster.includes(b) || (st.sh || 0) < c || !stpSpent(b)) return null; st.sh -= c; if (!st.sh) delete st.sh; const old = Object.assign({}, b.stp); b.stp = {}; b.rsN = (b.rsN || 0) + 1; return Object.assign({ cost:c }, stpApplyReq(b, old)); }
-const stpRaw = (b, k) => { if (!STP.on || !b || b.__xp || (b.lvl || 1) < 2) return 0; const f = stpFrac(b)[k] || 0; return f > 0 ? stpTyp(k, b.lvl)*STP.cap*Math.pow(f, STP.e) : 0; }; /* rendements décroissants (e < 1) : mettre tous ses points dans une seule stat vaut moins que de les répartir */
+const stpRaw = (b, k) => { if (!STP.on || !b || (b.lvl || 1) < 2) return 0; /* 31/12 : les doubles de Traversée reçoivent eux aussi la répartition automatique (les monstres, eux, en bénéficient) */ const f = stpFrac(b)[k] || 0; return f > 0 ? stpTyp(k, b.lvl)*STP.cap*Math.pow(f, STP.e) : 0; }; /* rendements décroissants (e < 1) : mettre tous ses points dans une seule stat vaut moins que de les répartir */
 const stpBonus = (b, k) => Math.round(stpRaw(b, k));
 const spExtra = (a, F, DV) => (F.af ? (a.arm || 0)*F.af*DV : 0) + (F.ts ? (a.thr || 0)*F.ts*DV : 0);
 const spAfter = (a, F) => { let t = ''; if (F.ac && a.arm > 0) a.arm *= (1 - F.ac); if (F.ts && a.thr) a.thr *= 0.5; if (F.ar) { armAdd(a, a.max*F.ar*efxM(a, F)); t = '🛡️ Armure'; } if (F.th) { a.thx = Math.min(THK.cap, (a.thx || 0) + F.th); t = t ? t + ' + épines' : '🌵 Épines'; } return t; };
