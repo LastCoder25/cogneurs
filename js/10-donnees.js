@@ -934,5 +934,5 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-Object.assign(UPG, { pw_acharne:[0.2, 0.26, 0.32], pw_cuir:[0.1, 0.13, 0.16], pw_fendeur:[0.2, 0.26, 0.32], pw_geants:[0.25, 0.32, 0.4], pw_sang:[0.2, 0.26, 0.32], pw_colosse:[0.3, 0.4, 0.5], pw_vigueur:[3, 3.8, 4.6], hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+Object.assign(UPG, { pw_acharne:[0.3, 0.38, 0.46], pw_cuir:[0.15, 0.19, 0.23], pw_fendeur:[0.3, 0.38, 0.46], pw_geants:[0.35, 0.45, 0.55], pw_sang:[0.3, 0.38, 0.46], pw_colosse:[0.4, 0.5, 0.6], pw_vigueur:[4, 5, 6], hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
 for (const id in WT) UPG[id] = WT[id].u; // techniques d'arme : puissance du coup aux rangs 1 à 3
