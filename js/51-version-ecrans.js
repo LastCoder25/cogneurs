@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1135', b:'29/12 13:54' };
+const APP_VER = { v:'v1.1136', b:'29/12 14:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1261,7 +1261,7 @@ function rulesHtml(){
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
-      <li>${WLOOT.on ? '⚔️ Une arme n’a <b>pas de niveau d’usage</b> : sa force vient de sa <b>rareté</b> et de son <b>niveau d’objet</b> (celui de l’adversaire ±2). Elle ne monte pas : on la remplace, ou on l’améliore aux éclats ✨ (⚒️ Forge : remonter le niveau d’objet, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
+      <li>${WLOOT.on ? '⚔️ Une arme a une <b>plage de dégâts</b> fixée par son type, sa <b>rareté</b> et son <b>niveau de drop</b> (adversaire ±2), sans aléa. Le <b>niveau du type d’arme</b> (épée, hache…) est à TOI : il monte à chaque combat et à chaque coup, jusqu’à 20 · 30 · 40 · 50 · 60 selon la rareté, et fait passer les dégâts de 55 % à 100 % de la plage. Changer d’épée garde le niveau ; une arme plus rare relève le plafond. On l’améliore aussi aux éclats ✨ (⚒️ Forge : niveau de drop, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
       ${CLV.on ? `<li>⬆️ <b>Sorts, techniques et compétences</b> ont un <b>niveau</b> : max <b>${CLV.max.join(' · ')}</b> (commun → légendaire). Chaque niveau augmente <b>dégâts et effets</b>.</li>
       <li>⏱️ L’XP vient de <b>chaque combat</b> où la carte est <b>équipée</b> (+ un bonus quand elle est lancée). Les montées s’affichent dans le bilan.</li>` : `<li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
       <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>`}

@@ -954,12 +954,29 @@ const WSA = { a:0.5, L0:30 }; // le bonus d'arme grandit avec le niveau du cogne
 const wLs = L => 1 - WSA.a + WSA.a*Math.min(L || 1, 150)/WSA.L0;
 const WST = { k:0.05, free:2, min:0.25 }; // arme périmée : chaque niveau d'objet sous celui du cogneur (au-delà de 2) retire ~5 % de dégâts (20 niveaux d'écart : ×0,41 ; plancher ×0,25). Mesuré : ~-10 points de victoires en duel à rival identique, niveaux 30 et 60
 const wStale = (b, w) => Math.max(WST.min, Math.exp(-WST.k*Math.max(0, ((b && b.lvl) || 1) - wIl(b, w) - WST.free)));
-const wDmg = (b, w) => (wBase(b, w) + wMid(b, w) + 3.5*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(wIl(b, w))*WQT[wq(b, w)]*dbM(b, w)*wStale(b, w)*(SK[w].evo && SK[w].dmg ? EVQT[weQ(b, w)] : 1); // une évolution d'arme compte aussi sa propre rareté (1 = peu commune = ×1 : inchangé pour les anciennes) // + 1 dégât tous les 8 niveaux du cogneur ; le bonus d'arme suit le NIVEAU D'OBJET de l'arme (pas celui du cogneur)
+/* 30/12 : NIVEAU D'ARME PAR TYPE (racine de la lignée : « épée », « hache »…) ET PAR COGNEUR (WMS ; humains, avec WLOOT). Les dégâts d'une arme se placent dans une PLAGE : niveau 1 de maîtrise = WMS.f0 (55 %) de la valeur « pleine », plafond de la RARETÉ de l'arme portée (CLV.max : 20/30/40/50/60) = 100 %, interpolation linéaire. Le niveau est au COGNEUR (b.wm[racine]), pas à l'objet : changer d'arme du même type le garde ; une arme plus rare relève le plafond (la fraction baisse, mais la valeur pleine de l'arme est plus haute). XP : 1 par combat où une arme du type est portée + WMS.xu par coup (même barème de seuils que les cartes actives, clNeed). Niveau de départ = celui d'une carte active du même cogneur (clDef). */
+const WMS = { on:true, f0:0.55, xu:0.15 };
+const wmOn = b => !!(WMS.on && CLV.on && WLOOT.on && b && !b.__xp && wlOn(b)); /* hors doubles de Traversée (niveaux par défaut, calibrage déjà mesuré) */
+const wmQ = (b, w) => (SK[w] && SK[w].evo && SK[w].dmg) ? weQ(b, w) : wq(b, w);
+const wmMax = (b, w) => CLV.max[Math.min(4, Math.max(0, wmQ(b, w)))];
+const wmLv = (b, w) => { const s = b.wm && b.wm[wRoot(w)]; return Math.max(1, Math.min(wmMax(b, w), Math.round(s != null ? s : 1 + Math.floor(((b.lvl || 1) - 1)/CLV.lv)))); };
+const wmMul = (b, w) => { if (!wmOn(b)) return 1; const M = wmMax(b, w); return WMS.f0 + (1 - WMS.f0)*(M > 1 ? (wmLv(b, w) - 1)/(M - 1) : 1); };
+function wmGain(b, uses){ const out = []; if (!wmOn(b) || !b.sk) return out; const g = {};
+  for (const id of b.sk) if (SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier') { const r = wRoot(id), o = g[r] || (g[r] = { w:id, u:0 }); if (wmMax(b, id) > wmMax(b, o.w)) o.w = id; o.u += (uses && uses[id]) || 0; }
+  for (const r of Object.keys(g)) { const w = g[r].w, M = wmMax(b, w); let L = wmLv(b, w); if (L >= M) { if (b.wmx && b.wmx[r]) { b.wmx = Object.assign({}, b.wmx); delete b.wmx[r]; } continue; }
+    const L0 = L; let x = ((b.wmx && b.wmx[r]) || 0) + CLV.xb + WMS.xu*g[r].u; while (L < M && x >= clNeed(L)) { x -= clNeed(L); L++; }
+    b.wm = Object.assign({}, b.wm, { [r]:L }); b.wmx = Object.assign({}, b.wmx); if (L >= M) delete b.wmx[r]; else b.wmx[r] = Math.round(x*100)/100; if (L > L0) out.push({ id:w, from:L0, to:L }); }
+  return out; }
+const wDmg = (b, w) => wmMul(b, w)*(wBase(b, w) + wMid(b, w) + 3.5*wlv(b, w) + (SK[w].two && lvOf(b, w) >= 3 ? 3 : 0) + Math.floor((b.lvl || 1)/8))*(1 + bst(b, 'w'))*wLs(wIl(b, w))*WQT[wq(b, w)]*dbM(b, w)*wStale(b, w)*(SK[w].evo && SK[w].dmg ? EVQT[weQ(b, w)] : 1); // une évolution d'arme compte aussi sa propre rareté (1 = peu commune = ×1 : inchangé pour les anciennes) // + 1 dégât tous les 8 niveaux du cogneur ; le bonus d'arme suit le NIVEAU D'OBJET de l'arme (pas celui du cogneur)
 // Pastille de niveau unique (remplace les étoiles) : « niv. N », ou « MAX » en or quand l'objet est réellement au plafond (maxLv, wMax/wEvoMax, évolutions)
 const hasLv = id => !!SK[id] && (canUp(id) || isPet(id));
 const lvFull = (b, id) => hasLv(id) && blkFull(b, id);
 function stoFighter(x){ const o = { sk:[x.id] }; for (const f of WARF) if (x[f] !== undefined) o[f] = { [x.id]:x[f] }; if (x.lv > 1) o.lv = { [x.id]:x.lv }; if (x.pq != null) o.pq = { [x.id]:x.pq }; if (x.pu != null && x.wp === undefined) o.wp = { [x.id]:x.pu }; if (x.wq === undefined && x.q != null) o.wq = { [x.id]:x.q }; return o; } // un objet rangé (râtelier, Chenil) vu comme un cogneur qui le porte
 function lvB(b, id, o = {}){
+  if (b && wmOn(b) && SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier') { /* niveau d'arme par type (maîtrise) */
+    const L = wmLv(b, id), M = wmMax(b, id), r = wRoot(id), x = (b.wmx && b.wmx[r]) || 0, nd = clNeed(L), full = L >= M, tt = `maîtrise du type « ${SK[r].n} » · dégâts ×${wmMul(b, id).toFixed(2)} de la valeur pleine${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP vers le niveau ${L + 1}`}`;
+    if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
+    return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, ${tt}</span>`}<span aria-hidden="true">niv. ${L}<small class="lvm">/${M}</small></span></span>`; }
   if (b && CLV.on && clvOk(id)) { /* niveaux de cartes actives : niveau / max selon la rareté, effet et XP en info-bulle */
     const L = clOf(b, id), M = clMax(b, id), x = (b.cx && b.cx[id]) || 0, nd = clNeed(L), full = L >= M, tt = `×${clMul(b, id).toFixed(2)} d’effet${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP vers le niveau ${L + 1}`}`;
     if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
