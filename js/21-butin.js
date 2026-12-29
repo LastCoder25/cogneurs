@@ -756,10 +756,10 @@ function rivalBoost(b){
   rivalDun(b);
 }
 /* 28/12 : RIVAUX À STYLE — un archétype de leur race (ARCH), choisi à leur création ; à chaque niveau, une carte du style (débloquée au niveau de classe MOYEN du compte, au moins 1) remplace la carte normale avec la chance RIVA.p */
-const RIVA = { on:true, p:0.3, pj:0.65, all:false, next:false }; /* 28/12 : seul le rival JURÉ joue un style (optimisé) ; les autres rivaux restent normaux */
-function rivalArch(b){ if (!RIVA.on || typeof ARCH === 'undefined' || !(RIVA.all || RIVA.next)) return; const rc = raceOf(b), K = Object.keys(ARCH).filter(k => ARCH[k].race === rc); if (K.length) b.ra = pick(K); }
+const RIVA = { on:true, p:0.3, pj:0.65, all:false, next:false, adv:0.3, al:6 }; /* 29/12 : RIVAUX AVANCÉS — adv = part des rivaux qui jouent un style de leur race, avec des cartes de classe débloquées jusqu'à al niveaux AU-DESSUS du niveau moyen du compte (un autre joueur plus avancé dans la Traversée) */ /* 28/12 : seul le rival JURÉ joue un style (optimisé) ; les autres rivaux restent normaux */
+function rivalArch(b){ if (!RIVA.on || typeof ARCH === 'undefined') return; const adv = !RIVA.all && !RIVA.next && RIVA.adv > 0 && rnd() < RIVA.adv; if (!(RIVA.all || RIVA.next || adv)) return; if (adv) { b.__adv = 1; b.__al = Math.round(rnd()*RIVA.al); } const rc = raceOf(b), K = Object.keys(ARCH).filter(k => ARCH[k].race === rc); if (K.length) b.ra = pick(K); }
 function accLv(){ try { const cl = ['pois', 'mage', 'melee', 'tank', 'heal', 'dist'].map(k => xcxOf(k).n); return Math.max(1, Math.round(cl.reduce((a, x) => a + x, 0)/cl.length)); } catch (_) { return 1; } }
-function rivalArchCard(b){ const A = ARCH[b.ra]; if (!A || rnd() >= (RIVA.all ? RIVA.p : RIVA.pj)) return null; const L = accLv(), seenN = new Set(b.sk.map(k => SK[k] && SK[k].n));
+function rivalArchCard(b){ const A = ARCH[b.ra]; if (!A || rnd() >= ((RIVA.all || b.__adv) ? RIVA.p : RIVA.pj)) return null; const L = accLv() + (b.__al || 0), seenN = new Set(b.sk.map(k => SK[k] && SK[k].n));
   const P = A.cards.filter(([id, lc]) => SK[id] && !b.sk.includes(id) && lc <= L && !seenN.has(SK[id].n) && !(SK[id].alias && b.sk.some(k => SK[k] && SK[k].alias === SK[id].alias))); if (!P.length) return null;
   const id = pick(P)[0]; return { t:'sk', id, q:SQS.has(id) ? (RARU.on ? rarOf(id) : wRoll(rarOf(id), typeof clsCap === 'function' ? clsCap(id) : 4)) : undefined }; }
 function makeRival(lvl, race, prc){
