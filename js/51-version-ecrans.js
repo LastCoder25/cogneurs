@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1151', b:'29/12 17:54' };
+const APP_VER = { v:'v1.1152', b:'29/12 18:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1277,7 +1277,7 @@ function rulesHtml(){
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
-      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
+      <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; <b>Force et Magie ne vont jamais ensemble</b> sur une pièce. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces. Butin et coffre : pastille de couleur par style (🟠 Brute · 🔵 Défense · 🟢 Agilité · 🟣 Arcane), pièces portées n/4 ou n/8 et bonus gagnés ou perdus ; touche une pièce du mannequin pour voir les bonus débloqués. À 8 : effet unique (💥 Brute : 1 coup sur 3 ×2,5 · 🛡️ Défense : survit à un coup mortel · 🌀 Agilité : +10 % d’esquive, coup ×3 après une esquive · 🔮 Arcane : 1 sort sur 4 sans recharge).</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>

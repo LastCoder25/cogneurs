@@ -842,13 +842,13 @@ function frgPlan(b, it, kind){
     if (!up) return { no:'Rien à gagner pour l’instant : réessaie quelques niveaux plus tard' };
     const wv = o => Object.keys(o).reduce((a, k) => a + o[k]/(k === 'hp' ? 6 : 1), 0), gain = (wv(g) - wv(it.g))/Math.max(0.5, wv(g)); /* coût ∝ gain relatif : une pièce recyclée équivalente par +50 % */
     return { cost:Math.max(1, Math.round(frgBase(it, L2)*FRG.lv*2*gain)), g, l:L2 }; }
-  if (kind.startsWith('ro')) { const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k)), last = ks[ks.length - 1], j = ks.length - 1; if (!free.length) return { no:'Toutes les stats sont déjà sur la pièce' };
+  if (kind.startsWith('ro')) { const no = (RACES[raceOf(b)] || {}).no || [], last = ks[ks.length - 1], free = GST5.filter(k => !ks.includes(k) && !no.includes(k) && gexOk(ks.filter(x => x !== last), k)), j = ks.length - 1; if (!free.length) return { no:'Toutes les stats sont déjà sur la pièce' };
     const to = kind.slice(3); if (to && !free.includes(to)) return { no:'?' }; const g2 = {}; for (const k of ks) if (k !== last) g2[k] = g[k]; if (to) g2[to] = gearVal(it.s, j < np, q, L, 0.5, it.rv, to);
     return { cost:Math.max(1, Math.round(frgBase(it, L)*FRG.ro)), last, free, g:g2, to }; }
   if (kind === 'rq') { if (it.set) return { no:'Une panoplie garde sa rareté' }; if (gQ(it) >= 4) return { no:'Déjà légendaire' };
     const q2 = gQ(it) + 1; if (q2 === 3 && (b.lvl || 1) < 6) return { no:'Épique : à partir du niveau 6' }; if (q2 === 4 && (b.lvl || 1) < 12) return { no:'Légendaire : à partir du niveau 12' };
     const [P, S] = GSTR[q2]; ks.forEach((k, i) => { g[k] = Math.max(g[k], gearVal(it.s, i < P, q2, L, 0.5, it.rv, k)); });
-    const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k)), add = Math.max(0, Math.min(P + S, ks.length + free.length) - ks.length);
+    const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k) && gexOk(ks, k)), add = Math.max(0, Math.min(P + S, ks.length + free.length) - ks.length);
     return { cost:Math.max(1, Math.round(SHB[q2]*(1 + L/20)*FRG.rq)), g, q:q2, np:P, add, free }; }
   return { no:'?' };
 }
@@ -856,7 +856,7 @@ function frgDo(b, it, kind){
   const p = frgPlan(b, it, kind); if (p.no || (kind.startsWith('ro') && !p.to) || (st.sh || 0) < p.cost) return null; st.sh -= p.cost; if (!st.sh) delete st.sh;
   if (kind === 'lv') { it.g = p.g; it.l = p.l; }
   else if (kind.startsWith('ro')) { if (!p.to) return null; it.g = p.g; if (!it.set) it.f = GFOF[Object.keys(it.g)[0]] || it.f; }
-  else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
+  else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; { const ox = k === 'str' ? 'mag' : k === 'mag' ? 'str' : null, oi = ox ? fr.indexOf(ox) : -1; if (oi >= 0) fr.splice(oi, 1); } g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
   return p;
 }
 /* 30/12 (responsable) : une arme du butin n'a plus de niveau d'usage : rareté + niveau d'objet seulement, améliorables aux éclats comme l'équipement (remonter le niveau d'objet, rareté +1) */
