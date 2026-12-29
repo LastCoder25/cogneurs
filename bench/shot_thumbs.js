@@ -1,0 +1,15 @@
+const { chromium } = require('playwright'); const W = +process.argv[2] || 390;
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:W, height:900 }, deviceScaleFactor:2 }); const er = []; pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1800); await pg.evaluate(() => { ovEl.hidden = true; st.nvSys = 1; document.querySelectorAll('.toast,#toast').forEach(e=>e.remove()); });
+ await pg.evaluate(() => { const b = newFighter('Brakka', 'm'); b.lvl = 30; b.wlm = 1; st.roster.push(b); cur = st.roster.length - 1;
+  b.sk = b.sk.filter(k => !isWpn(k)); b.sk.push('epee', 'dague'); b.wq = { epee:2, dague:1 }; b.wl = { epee:30, dague:30 };
+  for (const k of ['taillade', 'saignee', 'bond']) b.sk.push(k);
+  const mk = (id, q, l) => ({ t:'w', e:{ id, q, r:0.5, l, pu:0, u:Date.now() } });
+  b.lt = [mk('cimeterre', 3, 32), mk('pertuisane', 1, 30), mk('arc', 2, 31), mk('fouet', 0, 29)]; b.chest = b.chest || []; for (const d of b.lt) b.chest.push(d);
+  openLootScreen(b, b.lt.map(d => ({ b, d, how:'chest' })), () => {}); });
+ await pg.waitForTimeout(1200); await pg.screenshot({ path:'/tmp/th_loot_' + W + '.png' });
+ await pg.evaluate(() => { closeOv(); fTab = 'equip'; renderSide(); }); await pg.waitForTimeout(500); try { await pg.click('text=Équipement', { timeout:1500 }); } catch (_) {} await pg.waitForTimeout(600);
+ await pg.screenshot({ path:'/tmp/th_fiche_' + W + '.png', fullPage:true });
+ console.log(await pg.evaluate(() => { const el = [...document.querySelectorAll('.invh, .inv, [class*=inv]')].find(e => e.offsetHeight); if (!el) return 'noinv'; let p = el; while (p && p.scrollHeight <= p.clientHeight + 2) p = p.parentElement; const r = el.getBoundingClientRect(); if (p) p.scrollTop += r.top - 120; return el.className + ' ' + (p ? p.className || p.tagName : 'nop'); })); await pg.waitForTimeout(400); await pg.screenshot({ path:'/tmp/th_inv_' + W + '.png' });
+ console.log(W, er); await br.close(); })();

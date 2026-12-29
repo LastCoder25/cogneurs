@@ -2970,3 +2970,7 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 /* 30/12 : vignettes d'armes dessinées */
 .thw{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .thwr{position:relative;display:inline-block;width:1.45em;height:1.45em;vertical-align:middle}.thwr .thw{width:100%;height:100%}.thb{position:absolute;right:-.28em;bottom:-.3em;font-style:normal;font-size:.5em;line-height:1;background:rgba(20,12,6,.82);border-radius:50%;padding:.12em;border:1px solid rgba(255,255,255,.25)}
+
+/* passe UX vignettes d'armes */
+.lcd .lti .thw,.lcd .lti .thwr{width:1.55em;height:1.55em}.ltc .lti .thw,.ltc .lti .thwr{width:1.6em;height:1.6em}.lcd .lti .thb{font-size:.46em}
+.chl.wfch{color:#ffe9b0;border-color:rgba(242,179,61,.5);background:rgba(242,179,61,.12)}.chl.wfch:not(.on){opacity:.7}
