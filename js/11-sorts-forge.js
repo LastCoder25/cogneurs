@@ -1272,3 +1272,5 @@ function styleBonus(f){ const n = styleCount(f); let b = 0; for (let i = 0; i < 
 
 /* 23/12 (audit min-max) : plafond du produit de multiplicateurs de dégâts offensifs (mécaniques de race, passifs, boss) : au-delà de ×6 un build bien monté cassait le combat. */
 const MULCAP = 6;
+
+const HITCAP = { k:0.45 }; // plafond de dégâts d'un seul coup en part de la vie max (0 = aucun)
