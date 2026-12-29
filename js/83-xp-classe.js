@@ -13,7 +13,7 @@ const XSX = { max:5, n0:100, nk:50, b:0.01 };
 const xsxKey = x => { const a = String(x || '').split(':'); return a[0] && a[1] && XCLS[a[0]] ? a[0] + ':' + a[1] : null; };
 function xsxLv(xp){ xp = Math.max(0, +xp || 0); let n = 1, base = 0; while (n < XSX.max && xp >= base + XSX.n0 + XSX.nk*(n - 1)) { base += XSX.n0 + XSX.nk*(n - 1); n++; } const need = n < XSX.max ? XSX.n0 + XSX.nk*(n - 1) : 0; return { n, in:xp - base, need, p:need ? Math.min(1, (xp - base)/need) : 1 }; }
 const xsxOf = (b, x) => { const k = xsxKey(x); return xsxLv(k && b && b.xsx ? b.xsx[k] : 0); };
-const xcxMasterB = (c, x, b) => { try { const k = xcxKeyOf(x); if (k && c && xcxOf(k).n >= XCX.max) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*XCX.mb)); c.__xm = 1; }
+const xcxMasterB = (c, x, b) => { try { const k = xcxKeyOf(x); if (k && c && xcxOfR(k, raceOf(c)).n >= XCX.max) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*XCX.mb)); c.__xm = 1; }
   const sl = b && !(c && c.__xf) ? xsxOf(b, x).n - 1 : 0; /* 22/12 : sans style, seul le niveau de CLASSE compte */ if (c && sl > 0) { for (const q of ['hp', 'str', 'mag']) if ((c[q] || 0) > 0) c[q] = Math.max(1, Math.round(c[q]*(1 + XSX.b*sl))); c.__xsl = sl; } if (c && b && !c.__xf) c.__xsn = sl + 1; } catch (_) {} return c; };
 /* 22/12 : traversée sans style (c.__xf) : la maîtrise de style est créditée au style DOMINANT du double (le plus de cartes possédées, égalité = ordre des styles, repli = style du kit de départ) */
 const xcxDom = (x, c) => { try { return x; if (!c || !c.__xf || typeof xcStyles !== 'function') return x; const k = xcK(x), own = new Set([...(c.sk || []), ...(Array.isArray(c.xs) ? c.xs : [])]); let best = null, bn = 0; for (const S of xcStyles(k, raceOf(c))) { const pool = new Set([...(S.pf || []), ...(S.key ? [S.key] : []), ...(S.xs || XCSW[k] || [])]); let n = 0; for (const id of pool) if (own.has(id)) n++; if (n > bn) { bn = n; best = S; } } return best ? k + ':' + best.id : x; } catch (_) { return x; } };
@@ -22,7 +22,13 @@ const xcxNeed = n => XCX.n0 + XCX.nk*(n - 1);
 const xcxKeys = () => (typeof XCLS !== 'undefined' ? Object.keys(XCLS) : []);
 function xcxLv(xp){ xp = Math.max(0, +xp || 0); let n = 1, base = 0; while (n < XCX.max && xp >= base + xcxNeed(n)) { base += xcxNeed(n); n++; }
   const need = n < XCX.max ? xcxNeed(n) : 0; return { n, in:xp - base, need, p:need ? Math.min(1, (xp - base)/need) : 1, xp }; }
-const xcxOf = k => xcxLv(((st && st.xcx) || {})[k] || 0);
+/* 30/12 : XP DE CLASSE PAR RACE (décision du responsable : « chaque race séparée ») : st.xcxA = { race: { classe: XP } } ; l'ancien st.xcx (compte) devient celui des HUMAINS. XCR = race affichée par les écrans (posée par l'écran de classe) ; xcxOfR(k, race) lit une race précise. */
+let XCR = 'humain';
+const xcxMapR = r => { r = r || 'humain'; if (!st.xcxA || typeof st.xcxA !== 'object' || Array.isArray(st.xcxA)) st.xcxA = {}; if (st.xcx && typeof st.xcx === 'object') { if (!st.xcxA.humain) st.xcxA.humain = st.xcx; delete st.xcx; } return st.xcxA[r] || (st.xcxA[r] = {}); };
+const xcxOfR = (k, r) => xcxLv(xcxMapR(r)[k] || 0);
+const xcxOf = k => xcxOfR(k, XCR);
+const xcxAny = k => Math.max(...Object.keys(RACES).map(r => xcxOfR(k, r).n));
+const xcxHas = k => Object.keys(RACES).some(r => (xcxMapR(r)[k] | 0) > 0);
 /* rangs (cosmétiques) : couleur du cadre et adjectif du titre */
 const XCXT = [{ lv:1, a:'apprenti', c:'#8a6f55', n:'Apprenti' }, { lv:3, a:'confirmé', c:'#d08a4e', n:'Bronze' }, { lv:5, a:'vétéran', c:'#cfd8e3', n:'Argent' }, { lv:7, a:'expert', c:'#f2c14e', n:'Or' }, { lv:10, a:'', c:'#e8a6ff', n:'Maître' }];
 const xcxTier = n => { let t = 0; XCXT.forEach((x, i) => { if (n >= x.lv) t = i; }); return t; };
@@ -32,13 +38,13 @@ const xcxNoun = k => XCXN[k] || (XCLS[k] && XCLS[k].s) || k;
 const xcxTitle = (k, n) => { const t = XCXT[xcxTier(n)], s = xcxNoun(k); return t.a ? `${s} ${t.a}` : `Maître ${s.charAt(0).toLowerCase() + s.slice(1)}`; };
 const xcxCol = k => { const C = XCLS[k]; return C && XROLE[C.r] ? XROLE[C.r][2] : '#f2b33d'; };
 /* sauvegarde : seulement des classes connues, des nombres entiers bornés */
-function xcxClean(x){ if (!x) return x; const v = x.xcx, o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of xcxKeys()) { const n = Math.round(+v[k]); if (Number.isFinite(n) && n > 0) o[k] = Math.min(XCX.cap, n); }
-  if (Object.keys(o).length) x.xcx = o; else delete x.xcx; try { for (const b of (x.roster || [])) if (b && b.xsx !== undefined) { const v = b.xsx, w = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) if (xsxKey(k) && Number.isFinite(+v[k]) && +v[k] > 0) w[k] = Math.min(99999, Math.round(+v[k])); if (Object.keys(w).length) b.xsx = w; else delete b.xsx; } } catch (_) {} return x; }
+function xcxClean(x){ if (!x) return x; if (x.xcx && typeof x.xcx === 'object' && !x.xcxA) x.xcxA = { humain:x.xcx }; delete x.xcx; { const A = x.xcxA, R = {}; if (A && typeof A === 'object' && !Array.isArray(A)) for (const r of Object.keys(RACES)) { const v = A[r], o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of xcxKeys()) { const n = Math.round(+v[k]); if (Number.isFinite(n) && n > 0) o[k] = Math.min(XCX.cap, n); } if (Object.keys(o).length) R[r] = o; } if (Object.keys(R).length) x.xcxA = R; else delete x.xcxA; } const v = null, o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of xcxKeys()) { const n = Math.round(+v[k]); if (Number.isFinite(n) && n > 0) o[k] = Math.min(XCX.cap, n); }
+  try { for (const b of (x.roster || [])) if (b && b.xsx !== undefined) { const v = b.xsx, w = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) if (xsxKey(k) && Number.isFinite(+v[k]) && +v[k] > 0) w[k] = Math.min(99999, Math.round(+v[k])); if (Object.keys(w).length) b.xsx = w; else delete b.xsx; } } catch (_) {} return x; }
 try { xcxClean(st); } catch (e) { console.warn('XP de classe : nettoyage', e); }
 { const _rep = repair; repair = function(x){ return xcxClean(_rep(x)); }; }
 /* gains : renvoie [{ k, g, a:avant, b:après }] (déjà ajoutés à st.xcx) */
-function xcxGive(keys, g, keep){ g = Math.max(0, Math.round(g)); const out = []; if (!g && !keep) return out; st.xcx = st.xcx && typeof st.xcx === 'object' ? st.xcx : {};
-  for (const k of [...new Set(keys)]) { if (!XCLS[k]) continue; const a = xcxLv(st.xcx[k] || 0); st.xcx[k] = Math.min(XCX.cap, (st.xcx[k] || 0) + g); out.push({ k, g, a, b:xcxLv(st.xcx[k]) }); }
+function xcxGive(keys, g, keep, race){ g = Math.max(0, Math.round(g)); const out = []; if (!g && !keep) return out; const M = xcxMapR(race || XCR);
+  for (const k of [...new Set(keys)]) { if (!XCLS[k]) continue; const a = xcxLv(M[k] || 0); M[k] = Math.min(XCX.cap, (M[k] || 0) + g); out.push({ k, g, a, b:xcxLv(M[k]) }); }
   if (out.length && g) { try { checkAchX(); } catch (_) {} save(); } return out; }
 const xcxKeyOf = x => typeof x === 'string' && x !== '-' && XCLS[xcK(x)] ? xcK(x) : null;
 const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >= EXPN ? XCX.eb : 0))*(1 + XCX.xp*(xt || 0));
@@ -47,7 +53,7 @@ const xcxLeft = k => { const t = today(); const u = st.xcxd && st.xcxd.d === t ?
 const xcxDayCap = (k, g) => { const t = today(); if (!st.xcxd || st.xcxd.d !== t) st.xcxd = { d:t }; const used = Math.max(0, st.xcxd[k] | 0), r = Math.max(0, Math.min(g, XCXDAY - used)); st.xcxd[k] = used + r; return r; };
 const xcxTrvG = (won, el, days, win, rk) => Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(1 + XCX.tr*Math.max(0, (rk || 1) - 1)));
 /* succès : niv. 5 et niv. 10 de chaque classe (ajoutés à la liste du jeu, comme les succès de la Traversée) */
-for (const k of xcxKeys()) for (const [n, t] of [[5, 1], [10, 2]]) { const a = ['xc' + n + k, xcxTitle(k, n), `Atteindre la maîtrise ${n} en ${XCLS[k].s} (Expédition, Traversée)`, t, () => xcxOf(k).n >= n];
+for (const k of xcxKeys()) for (const [n, t] of [[5, 1], [10, 2]]) { const a = ['xc' + n + k, xcxTitle(k, n), `Atteindre la maîtrise ${n} en ${XCLS[k].s} (Expédition, Traversée)`, t, () => xcxAny(k) >= n];
   if (typeof ACHX !== 'undefined' && !ACHX.some(x => x[0] === a[0])) ACHX.push(a); if (typeof ACH !== 'undefined' && !ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); }
 /* ---------- affichage ---------- */
 const xcxPip = (k, L) => `<span class="xcxpip t${xcxTier(L.n)}" aria-hidden="true">${L.n}</span><span class="xcxbar" aria-hidden="true"><i style="width:${Math.round(L.p*100)}%"></i></span>`;
@@ -74,9 +80,9 @@ function xcxShow(R){ if (!R.length || typeof ovc === 'undefined') return; const 
   const box = document.createElement('div'); let ach = ''; try { if (achNew.length) ach = achHtml(); } catch (_) {} box.innerHTML = xcxEndHtml(R) + (R.every(r => !r.g && xcxLeft(r.k) > 0) ? '<p class="small dim xcxz">0 XP : aucun combat gagné.</p>' : '') + ach; while (box.firstChild) row.parentNode.insertBefore(box.firstChild, row); xcxAnim(ovc, R); }
 /* Traversée seule : T.xc ; à deux : W.cls[R.me] */
 { const _end = trvEnd; trvEnd = function(why){ const T = st.trv, b0 = T && trvRoster(T); const r = _end.apply(this, arguments);
-  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), true), [b0], [xcxDom(T.xc, T.c)])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
+  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) XCR = raceOf(b0 || T.c) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), true, XCR), [b0], [xcxDom(T.xc, T.c)])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
 { const _end = twEnd; twEnd = function(R, why){ const W = st.tw, bd = W && st.roster.find(x => x && x.name === W.nm); const r = _end.apply(this, arguments);
-  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk)), true), [bd], [xcxDom(W.cls[R.me | 0], R.P[R.me | 0] && R.P[R.me | 0].c)])); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
+  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) XCR = raceOf(bd) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk)), true, XCR), [bd], [xcxDom(W.cls[R.me | 0], R.P[R.me | 0] && R.P[R.me | 0].c)])); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
 /* écran de classe (expClsPick) et salon (duoSalon) : décorés après coup — pastille de niveau + barre sur chaque classe, titre et cadre de rang du cogneur */
 function xcxDeco(){ if (typeof ovc === 'undefined' || !ovc) return;
   ovc.querySelectorAll('.xcrow:not([data-xcx])').forEach(row => { row.dataset.xcx = 1;
@@ -84,8 +90,8 @@ function xcxDeco(){ if (typeof ovc === 'undefined' || !ovc) return;
     const on = row.querySelector('.xcb.on[data-xk]'), k = on && on.dataset.xk, who = row.querySelector('.xcwho');
     if (k && XCLS[k] && who) { const L = xcxOf(k), t = xcxTier(L.n); row.classList.add('xcxr'); row.style.setProperty('--tc', XCXT[t].c); row.dataset.xct = t; who.insertAdjacentHTML('beforeend', `<span class="xcxt t${t}" style="--tc:${XCXT[t].c}">${XCLS[k].ic} ${esc(xcxTitle(k, L.n))}</span>`); }
     if (k && XCLS[k]) { const lf = xcxLeft(k), box = row.querySelector('.xcwho') || row; const m = lf <= 0 ? `<p class="xcxcapl full"><b>⏸ Plafond d’XP du jour atteint</b> (${esc(XCLS[k].s)}) : plus d’XP de classe avant demain.</p>` : false ? `<p class="xcxcapl">XP de classe aujourd’hui : <b>${XCXDAY - lf}/${XCXDAY}</b></p>` : ''; if (m) (row.querySelector('.xcwho') || row).insertAdjacentHTML('afterend', m); } });
-  ovc.querySelectorAll('.dsal .lbc.me:not([data-xcx])').forEach(c => { c.dataset.xcx = 1; const K = xcxKeys().filter(k => xcxOf(k).n > 1 || (st.xcx || {})[k]); const row = c.closest('.lbrow'); if (!row) return;
-    const best = K.slice().sort((a, b) => ((st.xcx || {})[b] || 0) - ((st.xcx || {})[a] || 0))[0];
+  ovc.querySelectorAll('.dsal .lbc.me:not([data-xcx])').forEach(c => { c.dataset.xcx = 1; const K = xcxKeys().filter(k => xcxOf(k).n > 1 || xcxMapR(XCR)[k]); const row = c.closest('.lbrow'); if (!row) return;
+    const best = K.slice().sort((a, b) => (xcxMapR(XCR)[b] || 0) - (xcxMapR(XCR)[a] || 0))[0];
     if (best) { const t = xcxTier(xcxOf(best).n); c.classList.add('xcxr'); c.style.setProperty('--tc', XCXT[t].c); c.dataset.xct = t; }
     row.insertAdjacentHTML('afterend', `<div class="xcxs" role="list" aria-label="Maîtrises de classe">${xcxKeys().map(k => { const L = xcxOf(k); return `<span class="xcxsb t${xcxTier(L.n)}" role="listitem" style="--xr:${xcxCol(k)};--tc:${XCXT[xcxTier(L.n)].c}" title="${esc(xcxTitle(k, L.n))}" aria-label="${esc(XCLS[k].s)}${xcxSr(k, L)}"><i aria-hidden="true">${XCLS[k].ic}</i><b>${L.n}</b></span>`; }).join('')}</div>`); }); }
 try { const el = document.getElementById('ovc'); if (el && typeof MutationObserver !== 'undefined') { let q = 0; new MutationObserver(() => { if (q) return; q = 1; Promise.resolve().then(() => { q = 0; try { xcxDeco(); } catch (e) { console.warn('XP de classe : affichage', e); } }); }).observe(el, { childList:true, subtree:true }); } } catch (_) {}

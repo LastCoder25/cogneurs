@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1134', b:'29/12 13:43' };
+const APP_VER = { v:'v1.1135', b:'29/12 13:54' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1301,7 +1301,7 @@ function rulesHtml(){
       <li>👾 Tu affrontes des <b>monstres</b> (aussi dans la Traversée solo), qui ne résistent pas au poison ; ils ont plus de vie que de simples cogneurs.</li>
       <li>🥊 <b>Combat manuel</b> (🥊 Duels, ou l’interrupteur 🤖/🎮 des encarts Traversée ; aussi avec un ami en direct : chacun joue son cogneur, 45 s par action sinon attaque auto, 90 s sans réponse = défaite de l’absent) : un toucher sur une tuile (arme, technique, sort, ultime, 🤝 soutien) la lance ; les tuiles grisées sont en recharge. Boulon se défend tout seul.</li>
       <li>🃏 <b>Cartes actives</b> : un cogneur équipe au plus ${ACTCAP.split ? ACTCAP.spN + ' sorts et ' + ACTCAP.mtN + ' compétences martiales/techniques' : '10 cartes actives'} (sorts, compétences, techniques ; pas l’ultime, les passifs, les armes ni les familiers). Les autres vont à l’🎒 inventaire (Compétences du cogneur) : toucher pour ranger ou équiper, gratuit hors combat, jamais sous un minimum qui monte avec le niveau. Le bâtiment 🃏 Bibliothèque du Domaine ajoute 1 emplacement par niveau. Les cartes d’amélioration de rareté disent si la carte est équipée ou en inventaire. Quand tout est plein, choisir une nouvelle carte te demande laquelle remplacer (ou de la ranger). Les adversaires et les doubles de Traversée jouent leurs cartes les plus fortes.</li>
-      <li>🔒 <b>Traversée par race</b> : l’humain traverse d’emblée ; robot niv. d’entraîneur 15, squelette 20, orc 25, golem 30, Esprit 35. Tant que sa Traversée est fermée, une race ne reçoit pas de cartes de classe ; ensuite elle reçoit celles de ton niveau de classe.</li>
+      <li>🔒 <b>Traversée par race</b> : humain dès le niv. d’entraîneur 5, robot 15, squelette 20, orc 25, golem 30, Esprit 35. Chaque race a ses propres niveaux de classe (le tank humain ne fait pas monter le tank robot). Tant que sa Traversée est fermée, une race ne reçoit pas de cartes de classe.</li>
       <li>🎓 <b>Cogneur d’écurie</b> : pas de classe, mais à la montée de niveau il reçoit aussi les cartes de style de sa race que ton compte a débloquées (plus souvent s’il en a déjà une ; 3 cartes du même style +6 %, 5 cartes +12 % de stats). Plus ton niveau de classe est haut, plus elles peuvent être rares.</li>
       <li>🏹 <b>Ton arme guide les offres</b> : les cartes du style qui utilise ton arme (arc, boomerang, bâton…) sortent plus souvent ; les autres styles restent possibles.</li>
       <li>🧬 <b>Styles de toutes les classes humaines</b> : un style = un jeu de cartes qui s’emboîtent (empiler, puis déclencher) ; 3 styles de 20 cartes chacun (Empoisonneur : ☠️ Venin cumulatif, 🕯️ Malédictions, ⚗️ Alchimiste ; Mage : 🔥 Brasier, ❄️ Cryomancien, 🔮 Arcaniste ; Mêlée : 🪓 Fureur, 🔨 Briseur, 🤺 Duelliste ; Tank : 🛡️ Rempart, 🗡️ Garde lourde, 💨 Esquive ; Soigneur : 🌿 Vie, 🙏 Gardien sacré, 🌅 Lumière ; Distance : 🏹 Tireur d’élite, 🪃 Harceleur, 🪤 Piégeur). En Traversée tu ne choisis PAS de style : seul ton niveau de classe compte, et chaque niveau débloque des cartes de TOUS les styles de la classe (la moitié dès le niveau 1, voir le Glossaire) ; tu te spécialises en piochant, ou tu combines. Chaque carte indique sa portée : 🎯 1 cible ou 👥 toute l’équipe adverse.</li>
@@ -1876,7 +1876,7 @@ const ACHX = [
   ['co1', 'Première tenue', 'Acheter un costume', 0, () => COSTUMES.some(c => (shop().own || {})['s_' + c.k])],
   ['co10', 'Dandy', 'Acheter 10 costumes', 1, () => COSTUMES.filter(c => (shop().own || {})['s_' + c.k]).length >= 10],
   ['coall', 'Penderie complète', 'Acheter tous les costumes', 2, () => COSTUMES.every(c => (shop().own || {})['s_' + c.k])],
-  ['xc6', 'Toutes les classes', 'Jouer chaque classe', 1, () => Object.keys(XCLS).every(k => ((st.xcx || {})[k] | 0) > 0)],
+  ['xc6', 'Toutes les classes', 'Jouer chaque classe', 1, () => Object.keys(XCLS).every(k => xcxHas(k))],
   ['tl20', 'Entraîneur légendaire', 'Atteindre le niveau 20 d’entraîneur', 2, () => tLv() >= 20],
 ];
 ACHX.forEach(a => { if (!ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); });
