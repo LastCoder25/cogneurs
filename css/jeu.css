@@ -3018,3 +3018,4 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .stpv{grid-area:v}.stpb{grid-area:b}
 .stpn i u{text-decoration:none;font-size:15px;font-weight:700;margin-left:6px;color:inherit}
 .stpn i{display:flex;align-items:center;gap:6px;white-space:nowrap}.stpn i u{margin-left:0}.stpr .stpn small b{display:inline;font-size:inherit}.stpr{row-gap:0}
+.greq{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07)}.greq.ok{color:#9be29f}.greq.no{color:#ffb07a;background:rgba(255,120,60,.14)}

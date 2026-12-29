@@ -360,13 +360,16 @@ const lootValid = d => !!d && ((d.t === 'g' && gearValid(d.it)) || (d.t === 'w' 
 function lootRetire(b){ delete b.lt; delete b.lp; }
 // DPS de toutes les armes tenues, avant / après avoir équipé ce butin (la paire compte : une arme à deux mains, deux armes à une main, arme + bouclier)
 function lootKit(b, d){ const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)); try { return { n:kitDps(kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw)), o:kitDps(b) }; } catch (_) { return { n:wDps(b, e.id, e.q, e.lv || 1, e.l), o:null }; } }
+function gearReqChip(b, it){ // D4 : prérequis de stat d'une pièce (✔ rempli / 🔒 manquant avec ce que tu as)
+  try { if (!it || !it.req || !b.stp) return ''; const T = reqTotNG(b), ks = Object.keys(it.req), ok = reqMeet(T, it.req), txt = ks.map(k => `${GKEY[k]} ${it.req[k]}`).join(' + ');
+    return `<span class="lts"><i class="greq ${ok ? 'ok' : 'no'}" title="Prérequis de stat (points + base, sans l’équipement) : une pièce non équipable reste au coffre">${ok ? '✔ Requiert ' : '🔒 Requiert '}${txt}${ok ? '' : ' (tu as ' + ks.map(k => T[k] || 0).join(' + ') + ')'}</i></span>`; } catch (_) { return ''; } }
 function lootStatChips(b, d){
   if (d.t === 'w') { const e = d.e; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
     const kk = lootKit(b, d), n = kk.n, ex = wBon(b, e.id), isEq = b.sk.includes(e.id), o = isEq ? null : kk.o; /* 29/12 : arme déjà équipée (auto-équipée) : pas de comparaison avec elle-même */ // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
     let hit = '', spd = ''; try { const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)) || weaponsEq(b)[0], c = kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw), r = wStrikeAvg(c, e.id), r0 = cw && SK[cw] ? wStrikeAvg(b, cw) : null, ok0 = !isEq && r0 && Number.isFinite(r0.h) && Number.isFinite(r0.t), f1 = (x, n = 1) => String(+x.toFixed(n)).replace('.', ','), dl1 = (d, n) => Math.abs(d) < Math.pow(10, -n)/2 ? '<i class="wdl eq">＝</i>' : `<i class="wdl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${f1(Math.abs(d), n)}</i>`;
       hit = `<span class="lpr" title="Dégâts moyens par coup (critiques comprises, sans esquive)">⚔️ <b>${f1(r.h)}</b> / coup${ok0 ? dl1(r.h - r0.h, 1) : ''}</span>`; spd = `<span class="lpr" title="Coups par seconde de jeu : plus c’est haut, plus l’arme frappe vite">⏱ <b>${f1(1/r.t, 2)}</b> /s${ok0 ? dl1(1/r.t - 1/r0.t, 2) : ''}</span>`; } catch (_) {}
     return `<span class="lts">${wfPill(b, e.id)}<span class="lpr dpsc" title="DPS de toutes tes armes (les deux mains) si tu l’équipes ; la flèche compare avec ce que tu portes">💥 <b>${Math.round(n)}</b> DPS${o != null ? dlt(n - o) : ''}</span>${hit}${spd}${ex.slice(0, 2).map(t => `<i>${esc(t)}</i>`).join('')}</span>`; }
-  return gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
+  return gearReqChip(b, d.it) + gearChips(d.it, (b.gear || {})[lootSlot(b, d.it)], 0, b); // principales dorées, secondaires grises, ▲ / ▼ face à la pièce équipée du même emplacement
 }
 // ---- filtres et tri (état de la session, remis à zéro à chaque ouverture) ----
 const CHS = { op:new Set(), fo:0, ax:0, q:-1, t:'all', lk:'all', lo:'', hi:'', so:'pw', st:'', n:20, cf:null };

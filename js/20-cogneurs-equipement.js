@@ -159,12 +159,13 @@ const gearVal = (s, prin, q, L, u, rv, k) => { const r = (prin ? GEQ.P : GEQ.S)[
   if (GEQ.fx && k) return Math.max(k === 'hp' ? 2 : 1, Math.round(x/100*gearBaseAt(L, k)*(k === 'hp' ? GEQK.hp : GEQK.o))); /* valeur fixe en points (« +3 Force », « +12 PV ») */
   return Math.max(1, Math.round(x)); };
 /* 30/12 : Force et Magie s'excluent sur une pièce : une pièce qui a l'une n'a jamais l'autre (anciennes pièces gardées telles quelles) */
+const GEQR = { on:true, f:[0.9, 1.1] }; /* D4 : prérequis d'équipement = part de la stat typique du niveau d'objet (épique 60 %, légendaire/panoplie 80 %) */
 const gexOk = (ks, k) => !((k === 'str' && ks.includes('mag')) || (k === 'mag' && ks.includes('str')));
 const GFOF = { hp:'rem', str:'bru', agi:'fuy', spd:'vit', mag:'arc' };
 function gearFill(it, b, rv){ // tire les stats d'une pièce neuve (b : porteur ; une race sans Force n'en reçoit pas)
   const q = gearQi(it), L = it.l || 1, no = (RACES[raceOf(b)] || {}).no || [], pool = GST5.filter(k => !no.includes(k)), fam = it.set ? (GSETS[it.set].f === 'bru' ? { str:1 } : GFAM[GSETS[it.set].f].s) : null, n = Math.min(GSTR[q][0] + GSTR[q][1], pool.length - (pool.includes('str') && pool.includes('mag') ? 1 : 0)), g = {};
   for (let i = 0; i < n; i++) { const w = pool.map(k => fam && fam[k] ? 3 : 1); let r = rnd()*w.reduce((a, v) => a + v, 0), j = 0; for (; j < pool.length - 1; j++) { r -= w[j]; if (r <= 0) break; } const k = pool.splice(j, 1)[0]; { const ox = k === 'str' ? 'mag' : k === 'mag' ? 'str' : null, oi = ox ? pool.indexOf(ox) : -1; if (oi >= 0) pool.splice(oi, 1); } g[k] = gearVal(it.s, i < GSTR[q][0], q, L, rnd(), rv, k); }
-  it.g = g; if (GEQ.fx) it.fx = 1; it.np = Math.min(GSTR[q][0], n); if (!it.set) it.f = GFOF[Object.keys(g)[0]] || 'rem'; return it;
+  it.g = g; if (GEQ.fx) it.fx = 1; if (q >= 3 && !it.rv && GEQR.on) { const pk = Object.keys(g).find(k => k === 'str' || k === 'mag' || k === 'agi'); if (pk) it.req = { [pk]:Math.max(2, Math.round((pk === 'mag' ? magTyp(L) : pk === 'agi' ? 0.8*fmTyp(L) : fmTyp(L))*GEQR.f[q - 3])) }; } /* 31/12 D4 : pièce épique/légendaire = prérequis sur sa stat principale offensive (Force, Magie ou Agilité) */ it.np = Math.min(GSTR[q][0], n); if (!it.set) it.f = GFOF[Object.keys(g)[0]] || 'rem'; return it;
 }
 // stat de base d'un porteur (PV et Force…, hors cartes) et points réels d'une pièce pour lui : pièce v2 = % de sa base ; ancienne pièce = points fixes
 const gearBase = (b, k) => (k === 'mag' && b.mag == null ? b.str : b[k]) || 0;
