@@ -212,7 +212,7 @@ function simulateMelee(TA, TB){
     let r = (has(a,'vampire') ? U(a,'vampire') : 0) + (a.fury > 0 ? 0.3 : 0); if (both(a,'vampire','rage') && a.hp < a.max*0.4) { r *= 2; announce(a,'Frénésie'); }
     const h = Math.min(a.max - a.hp, Math.round(v*r)); a.hp += h; return h;
   };
-  const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
+  const base = (a, w) => (3 + atw(a)*1.2 + a.ars + (w ? wDmg(a.f, w)*fmOf(a)*(has(a,'maitre') ? U(a,'maitre') : 1) : 0))*hitLv(a.f.lvl);
   function hit(a, d, m, w, o = {}){
     if (a.dnc) { m *= 1 + a.dnc; a.dnc = 0; } if (w && a.mysq) { m *= 1.5; a.mysq = 0; }
     const W = w ? SK[w] : null, k2 = (o.w2 || (o.tech && TKW2.on)) && twoH(a.f, w) ? W2K : (w ? pairK(a.f, o) : 1); // arme à deux mains : le coup normal et les compétences de frappe qui le remplacent (Bond, Ombre, Rafale ; v1.502) frappent W2K fois plus fort (pas les ultimes)

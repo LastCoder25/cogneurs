@@ -534,7 +534,7 @@ const msWR0 = f => { /* 22/12 : sorts « martiaux » (ms) : leurs dégâts suive
   let r = 0.5; try { const ws = weaponsOf(f); if (ws.length) { let wd = 0; for (const w of ws) { const r0 = wRoot(w); wd = Math.max(wd, wDmg(f, w)*(SK[r0] && SK[r0].two && r0 !== 'poingam' ? W2K : 1)); } const ref = wDmg({ lvl:f.lvl, sk:[], wq:{}, lv:{}, wp:{} }, 'epee'); r = ref > 0 ? Math.max(0.5, Math.min(1.8, wd/ref)) : 1; } } catch (_) { r = 1; }
   return r; };
 const msWR = f => { let k = ''; try { const ws = weaponsOf(f); for (const w of ws) k += w + ':' + ((f.wq && f.wq[w]) || 0) + ':' + ((f.wl && f.wl[w]) || 0) + ':' + ((f.wp && f.wp[w]) || 0) + ','; } catch (_) {} k += '|' + f.lvl; const c = f.__msc; if (c && c.k === k) return c.v; const v = msWR0(f); try { Object.defineProperty(f, '__msc', { value:{ k, v }, writable:true, enumerable:false, configurable:true }); } catch (_) {} return v; };
-const spw = a => spwOf(a.f, a.s); const spwM = (a, F) => F && F.ms ? Math.max(spw(a), spwOf(a.f, Object.assign({}, a.s, { mag:a.s.str })))*msWR(a.f) : spw(a); // sorts « martiaux » (ms) : puissance = max(Magie, Force)
+const spw = a => spwOf(a.f, a.s); const spwM = (a, F) => F && F.ms ? spwOf(a.f, Object.assign({}, a.s, { mag:a.s.str }))*msWR(a.f) : spw(a); // sorts « martiaux » (ms) : puissance = Force seule (30/12)
 const spx = a => { const r = RACES[raceOf(a.f)]; return r && r.spx ? 1 + (r.spx - 1)*Math.max(0, Math.min(1, ((a.f.lvl || 1) - 30)/30)) : 1; }; /* sorts de race : bonus de puissance qui monte du niveau 30 au niveau 60 (les races de mêlée voyaient leurs sorts décrocher) */
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1145', b:'29/12 15:56' };
+const APP_VER = { v:'v1.1146', b:'29/12 16:09' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1240,6 +1240,7 @@ function rulesHtml(){
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire).</li>
       <li>🎯 <b>Intention</b> (duel et équipes, en ligne comprise) : au-dessus du cogneur, les <b>actions qu’il va enchaîner</b> (1, 2, 3… avec celles de ses familiers ; couleur = rareté) et les dégâts prévus, sans esquive ni critique ; la réaction attendue (⚡ Conduction…) s’affiche dessous. La pastille de l’action en cours glisse vers sa source (main, familier, ciel) avant de partir. Duel : toutes les actions du camp ; équipes : une seule à la fois. Aura dorée = ultime. Dans la frise d’ordre, 🔥 brûlure, ☠️ poison et 🩸 saignement sont des <b>losanges colorés</b> (actions = bulles rondes, familiers = petits ronds).</li>
       <li>💥 <b>Dégâts sur les cartes</b> : « 7,5 <b style="color:#ff6b57">(+2,4 💪)</b> » = la part fixe de la carte, puis ce que ta Force (💪) ou ta Magie (🔮) y ajoute. Estimation par coup à ton niveau.</li>
+      <li>💪 <b>Force = arme, Magie = sorts</b> : les dégâts d’arme, de techniques et de compétences martiales grandissent avec ta <b>Force</b> (comparée à celle d’un cogneur de ton niveau) ; les sorts, avec ta <b>Magie</b>. Un mage qui tape à l’épée fait peu de dégâts.</li>
       <li>🧭 <b>Style de combat</b> (automatique, d’après tes cartes ; pastille « Style » sur ta fiche) : 🧪 <b>Tacticien</b> (beaucoup d’éléments : cherche les réactions), ⚔️ <b>Agressif</b> (surtout des armes : achève tôt), 🎯 <b>Opportuniste</b> (profite des cibles brûlées, empoisonnées ou gelées). Sur les récompenses, 🧭 « Dans ton style » repère les cartes qui renforcent ce style (simple repère, pas un classement). Variété de jeu, pas de bonus de puissance.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
