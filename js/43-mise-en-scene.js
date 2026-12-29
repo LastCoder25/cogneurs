@@ -906,7 +906,7 @@ async function play(e){
   } else if (e.k === 'potion' && e.src) {
     /* soin d'un effet continu (Renouveau, régénération passive) : discret, sans geste de potion */
     const nm = e.src === 'hot' ? '🌱 Renouveau' : '🌿 Régénération';
-    A.hp = e.hp ? e.hp[e.a] : A.hp; text(A.x, chest(A) - 60, nm + ' +' + e.heal, '#9dffb0', 22, 900);
+    A.hp = e.hp ? e.hp[e.a] : A.hp; text(A.x, chest(A) - 18, nm + ' +' + e.heal, '#9dffb0', 22, 900); /* plus bas : l'icône d'intention au-dessus de la tête le recouvrait */
     part({ x:A.x, y:A.y - 10, vx:0, vy:-1.4, size:4, max:700, kind:'heal', drag:0.99 }); ring(A.x, chest(A), 60, '#7dff9a', 4, 380);
     await wait(320);
   } else if (e.k === 'potion') {

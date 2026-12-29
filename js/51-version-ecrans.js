@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1165', b:'29/12 21:55' };
+const APP_VER = { v:'v1.1166', b:'29/12 21:59' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -724,7 +724,7 @@ function combatHtml(){
   const rest = !b.fights && !b.pending && !busy && !st.test;
   const rivOut = rest ? (() => { const j = st.roster.findIndex((x, i) => i !== cur && x.fights > 0 && !x.pending), pj = st.roster.findIndex((x, i) => i !== cur && x.pending);
       const A = [j >= 0 ? `<button type="button" class="go" data-restplay="${j}" aria-label="Jouer avec ${esc(st.roster[j].name)}">▶ ${esc(st.roster[j].name)}</button>` : '', pj >= 0 ? `<button type="button" data-restplay="${pj}" aria-label="Récompense de ${esc(st.roster[pj].name)}">🎁 ${esc(st.roster[pj].name)}</button>` : '', canCreate() ? `<button type="button" class="${j < 0 ? 'go' : ''}" data-restnew aria-label="Créer un ${st.roster.length + 1}ᵉ cogneur">＋ Nouveau cogneur</button>` : ''].filter(Boolean);
-      return (A.length ? `<p class="restmsg">😴 <b>Plus de jetons</b> : le prochain revient dans <b>${dur(nextMs(b))}</b>. Joue un autre cogneur${canCreate() ? ' ou crée-en un nouveau' : ''}.</p><div class="restact">${A.join('')}</div>` : tomorrowHtml(true)) + ctlH; })() : riv;
+      return (A.length ? `<p class="restmsg">😴 <b>Bien joué ! ${esc(b.name)} n’a plus de jetons</b> : le prochain revient dans <b>${dur(nextMs(b))}</b>. Joue un autre cogneur${canCreate() ? ' ou crée-en un nouveau' : ''}.</p><div class="restact">${A.join('')}</div>` : tomorrowHtml(true)) + ctlH; })() : riv;
   // sur téléphone, les adversaires passent avant la fiche (l'en-tête montre déjà niveau et combats)
   // les adversaires d'abord : c'est l'action principale (l'en-tête montre déjà niveau et combats)
   const coach = coachHtml('combat');
@@ -1892,6 +1892,8 @@ const checkAchX = () => { for (const a of ACHX) { try { if (!st.ach[a[0]] && a[4
 function masteries(b){ // objets « maîtrisés » : 3 blocs acquis et niveau maximum
   const r = { w:0, wl:0, s:0, sl:0 };
   for (const id of b.sk) { if (!hasPot(id) || !blkFull(b, id)) continue;
+    if (isWpn(id) && typeof wlOn === 'function' && wlOn(b)) continue; /* 31/12 : armes sans niveau d'usage (butin) : plus de « maîtrise » d'arme (le succès tombait au 2ᵉ combat) */
+    if (CLV.on && !isWpn(id) && typeof clvOk === 'function' && clvOk(id)) { try { if (clOf(b, id) < clMax(b, id)) continue; } catch (_) {} } /* niveaux de cartes : maîtrisé = niveau maximum de sa rareté */
     if (wEv(id)) r[isWpn(id) ? 'wl' : 'sl']++; else if (isWpn(id)) r.w++; else r.s++; }
   return r;
 }
