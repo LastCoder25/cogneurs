@@ -739,6 +739,8 @@ const RPX = {
   pf_cendre:{ k:'d', f:(d, a, u) => a.burn > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire qui brûle` },
   pf_combust:{ k:'a', f:(a, d, u) => d.burn > 0 && d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible qui brûle sous 50 % de vie` },
   pf_fureur:{ k:'a', f:(a, d, u) => a.hp > a.max*0.7 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts quand tu as plus de 70 % de vie` },
+  pn_acharn:{ k:'a', f:(a, d, u) => d.hp < d.max*0.6 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 60 % de vie` },
+  pn_sereni:{ k:'d', f:(d, a, u) => d.hp > d.max*0.6 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus tant que tu as plus de 60 % de vie` },
   pf_eclat:{ k:'a', f:(a, d, u) => d.burn > 0 && (d.vuln > 0 || d.wk2n > 0) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible qui brûle ET affaiblie ou marquée` },
   pf_cuirasse:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pc_froid:{ k:'d', f:(d, a, u) => (a.frozen || a.wk2n > 0) ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire gelé ou affaibli` },
