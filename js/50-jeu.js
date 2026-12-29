@@ -363,7 +363,7 @@ function matchNote(b, r){
   const A = eff(b), B = eff(r), T = [['spd', 'plus rapide', 'plus lent'], ['agi', 'plus agile', 'moins agile'], ['str', 'plus de Force', 'moins de Force'], ['mag', 'plus de Magie', 'moins de Magie'], ['hp', 'plus résistant', 'plus fragile']];
   let best = null, bd = 0;
   for (const [k, up, dn] of T) { const d = (B[k] - A[k])/Math.max(1, A[k]); if (Math.abs(d) > Math.abs(bd)) { bd = d; best = d > 0 ? up : dn; } }
-  if (Math.abs(bd) >= 0.12) return best + ' que toi';
+  if (Math.abs(bd) >= 0.12) return (bd > 0 ? 'fort en ' : 'faible en ') + ({ 'plus rapide':'Vitesse', 'plus lent':'Vitesse', 'plus agile':'Agilité', 'moins agile':'Agilité', 'plus de Force':'Force', 'moins de Force':'Force', 'plus de Magie':'Magie', 'moins de Magie':'Magie', 'plus résistant':'Vie', 'plus fragile':'Vie' }[best] || best); /* court, sans contradiction avec le style : « Mage · faible en Force » */ /* 31/12 (test joueur) : « Mage · plus de Force que toi » se contredisait : on dit si c'est un atout ou une faiblesse */
   const pr = powerCached(r), t = pr == null ? 1 : pwTier(powerShown(b), pr); /* même seuil que la pastille de risque : pas de « à ta mesure » à côté de « Risqué » ou de « Sûr » */
   return t === 0 ? 'un peu plus fort que toi' : t === 2 ? 'un peu plus faible que toi' : 'à ta mesure';
 }
