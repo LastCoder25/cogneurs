@@ -234,6 +234,16 @@ const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
 for (const id in WT) ICO[id] = WT[id].ico;
+Object.assign(SK, {
+  pw_acharne: { n:'Acharné', k:'Passif', w:16, rar:0, c:'#e8a05a', d:'Guerrier : +% de dégâts tant que tu as plus de 70 % de vie.' },
+  pw_cuir: { n:'Cuir de guerrier', k:'Passif', w:16, rar:0, c:'#e8a05a', d:'Guerrier : −% de dégâts reçus tant que tu as plus de 50 % de vie.' },
+  pw_fendeur: { n:'Chasseur de blessés', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : +% de dégâts contre une cible sous 80 % de vie.' },
+  pw_geants: { n:'Chasseur de géants', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire plus solide que toi.' },
+  pw_sang: { n:'Sang-froid', k:'Passif', w:8, rar:2, c:'#e8a05a', d:'Guerrier : −% de dégâts reçus sous 50 % de vie.' },
+  pw_colosse: { n:'Colosse des champs', k:'Passif', w:5, rar:3, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire moins solide que toi.' },
+  pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : ta Force te donne des points de vie en plus (par point de Force).' },
+});
+ICO.pw_acharne = '💢'; ICO.pw_cuir = '🛡️'; ICO.pw_fendeur = '🩸'; ICO.pw_geants = '🗿'; ICO.pw_sang = '🧊'; ICO.pw_colosse = '🦍'; ICO.pw_vigueur = '❤️‍🔥'; 
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);
 // Chance d'une rareté à chaque tirage (puis, dans la rareté, selon le poids de chaque objet)
 const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
@@ -924,5 +934,5 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-Object.assign(UPG, { hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+Object.assign(UPG, { pw_acharne:[0.2, 0.26, 0.32], pw_cuir:[0.1, 0.13, 0.16], pw_fendeur:[0.2, 0.26, 0.32], pw_geants:[0.25, 0.32, 0.4], pw_sang:[0.2, 0.26, 0.32], pw_colosse:[0.3, 0.4, 0.5], pw_vigueur:[3, 3.8, 4.6], hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
 for (const id in WT) UPG[id] = WT[id].u; // techniques d'arme : puissance du coup aux rangs 1 à 3

@@ -506,6 +506,7 @@ function statParts(b){
   if (typeof STP !== 'undefined' && STP.on) for (const k of STP.K) { const v = stpBonus(b, k); if (v) add(k, 'pts', v); } /* 30/12 : points de stats */
   { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); if (rc && rc.spm) add('spd', raceOf(b), Math.round(P.spd.total*rc.spm) - P.spd.total); }
   const bl = id => lvOf(b, id), upL = (v, id) => v + Math.round((Math.max(v + 1 + bl(id), Math.ceil(v*UPG[id][bl(id) - 1])) - v)*rarM(id)); // +2 / ×1,5 au niveau 1, de plus en plus à chaque niveau
+  if (has('pw_vigueur')) add('hp', 'pw_vigueur', Math.round(P.str.total*UPG.pw_vigueur[bl('pw_vigueur') - 1]*rarM('pw_vigueur')));
   if (has('hercule')) add('str', 'hercule', upL(P.str.total, 'hercule') - P.str.total);
   if (has('arcane')) add('mag', 'arcane', upL(P.mag.total, 'arcane') - P.mag.total);
   if (has('felin')) add('agi', 'felin', upL(P.agi.total, 'felin') - P.agi.total);

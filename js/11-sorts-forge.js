@@ -242,6 +242,12 @@ const stpBonus = (b, k) => { if (!STP.on || !b || b.__xp || (b.lvl || 1) < 2) re
 const spExtra = (a, F, DV) => (F.af ? (a.arm || 0)*F.af*DV : 0) + (F.ts ? (a.thr || 0)*F.ts*DV : 0);
 const spAfter = (a, F) => { let t = ''; if (F.ac && a.arm > 0) a.arm *= (1 - F.ac); if (F.ts && a.thr) a.thr *= 0.5; if (F.ar) { armAdd(a, a.max*F.ar*efxM(a, F)); t = '🛡️ Armure'; } if (F.th) { a.thx = Math.min(THK.cap, (a.thx || 0) + F.th); t = t ? t + ' + épines' : '🌵 Épines'; } return t; };
 const RPX = {
+  pw_acharne:{ k:'a', f:(a, d, u) => a.hp > a.max*0.7 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts tant que tu as plus de 70 % de vie` },
+  pw_cuir:{ k:'d', f:(d, a, u) => d.hp > d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus tant que tu as plus de 50 % de vie` },
+  pw_fendeur:{ k:'a', f:(a, d, u) => d.hp < d.max*0.8 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 80 % de vie` },
+  pw_geants:{ k:'a', f:(a, d, u) => d.max > a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre un adversaire plus solide que toi` },
+  pw_sang:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
+  pw_colosse:{ k:'a', f:(a, d, u) => d.max < a.max ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre un adversaire moins solide que toi` },
   pa_cuiras:{ k:'d', f:(d, a, u) => d.arm > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus tant que tu as de l’armure` },
   pa_surplus:{ k:'a', f:(a, d, u) => a.arm > a.max*0.2 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts quand ton armure dépasse 20 % de tes PV max` },
   pa_vengeur:{ k:'a', f:(a, d, u) => (a.armS && !(a.arm > 0)) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts quand ton armure est brisée` },
@@ -320,7 +326,7 @@ const RPX = {
   promchoc_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée sous 50 % de vie` },
   prohblin_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   prohblin_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  prohblin_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  prohblin_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   prohblin_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   prohblin_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && d.burn > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible à la fois marquée ET brûlée` },
   promcano_0:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
@@ -330,7 +336,7 @@ const RPX = {
   promcano_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && d.hp < d.max*0.3 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée sous 30 % de vie` },
   psqhossu_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   psqhossu_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  psqhossu_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  psqhossu_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   psqhossu_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   psqhossu_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && a.hp < a.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée quand tu es sous 50 % de vie` },
   psqmhant_0:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée` },
@@ -345,7 +351,7 @@ const RPX = {
   psqpfauc_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && d.tox > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible à la fois marquée ET empoisonnée` },
   porhtote_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   porhtote_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  porhtote_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  porhtote_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   porhtote_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   porhtote_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && a.hp < d.hp ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée qui a plus de vie que toi` },
   porplame_0:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 50 % de vie` },
@@ -355,12 +361,12 @@ const RPX = {
   porplame_4:{ k:'a', f:(a, d, u) => d.wk2n > 0 && d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible affaiblie sous 50 % de vie` },
   pgohmous_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   pgohmous_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  pgohmous_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  pgohmous_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pgohmous_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   pgohmous_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && a.arm > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée tant que tu as de l’armure` },
   pelhauro_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   pelhauro_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  pelhauro_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  pelhauro_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pelhauro_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   pelhauro_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && a.hp >= a.max*0.9 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée quand tu as au moins 90 % de vie` },
   pelmvent_0:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 50 % de vie` },
@@ -400,7 +406,7 @@ const RPX = {
   pgodlanc_4:{ k:'a', f:(a, d, u) => (d.vuln > 0 && d.stun) ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée ET assommée` },
   pgodpieg_0:{ k:'d', f:(d, a, u) => a.hp > a.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire en forme` },
   pgodpieg_1:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
-  pgodpieg_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  pgodpieg_2:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pgodpieg_3:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   pgodpieg_4:{ k:'a', f:(a, d, u) => d.vuln > 0 && d.hp < d.max*0.7 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée sous 70 % de vie` },
   peldlanc_0:{ k:'a', f:(a, d, u) => d.stun ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible assommée` },
@@ -601,7 +607,7 @@ const RPX = {
   psqhveil_0:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   psqhveil_1:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 50 % de vie` },
   psqhveil_2:{ k:'d', f:(d, a, u) => a.wk2n > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire affaibli` },
-  psqhveil_3:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  psqhveil_3:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   psqhveil_4:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée` },
   psqmlich_0:{ k:'a', f:(a, d, u) => d.stun ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible assommée` },
   psqmlich_1:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée` },
@@ -641,7 +647,7 @@ const RPX = {
   pr_soin:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pr_nano2:{ k:'a', f:(a, d, u) => d.hp < d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible sous 50 % de vie` },
   pr_sterile:{ k:'d', f:(d, a, u) => a.wk2n > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus d’un adversaire affaibli` },
-  pr_urg:{ k:'d', f:(d, a, u) => d.hp < d.max*0.3 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 30 % de vie` },
+  pr_urg:{ k:'d', f:(d, a, u) => d.hp < d.max*0.5 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus sous 50 % de vie` },
   pr_scanner:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée` },
   pr_vise:{ k:'a', f:(a, d, u) => d.hp > d.max*0.5 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible en forme` },
   pr_calib:{ k:'a', f:(a, d, u) => d.vuln > 0 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts contre une cible marquée` },
@@ -1083,6 +1089,7 @@ function lvText0(id, L, b, uo){
     case 'r_servo': return `+${u} Agilité et Vitesse`;
     case 'r_para': return `${pc(u)} par action de lui faire perdre son tour`;
     case 'r_nano': return `${pc(u)} de vie par tour sous 50 %`;
+    case 'pw_vigueur': return `+${fr(u, 1)} PV par point de Force`;
     case 'souffle': return `${pc(u)} de vie par tour`;
     case 'aiguise': return `+${pc(u)} de critiques`;
     case 'rage': return `dégâts ×${fr(u, 2)} sous 50 % de vie`;
