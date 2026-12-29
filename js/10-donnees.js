@@ -711,7 +711,7 @@ function equipHtml(b){
     return `<button type="button" class="eqs mqs${on ? ' on' : ' empty'}${o.tall ? ' tall' : ''}${o.lock ? ' lk' : ''}${o.star ? ' bet' : ''}" data-eq="${key}" style="${on ? `--rc:${o.rc}` : ''}" aria-label="${esc2(lbl)} : ${on ? esc2(nm) : 'vide'}${o.star ? ' · mieux disponible au coffre' : ''}" title="${(on ? esc2(nm) : esc2(lbl)) + (o.star ? ' · ★ mieux au coffre' : '')}">${o.star ? '<span class="mqst" aria-hidden="true">★</span>' : ''}<span class="eql">${esc2(lbl.replace(/^Jambières/, 'Jambes'))}</span>${on ? `<span class="eqi" aria-hidden="true">${o.ic}</span>${o.il != null ? `<span class="mqil" aria-hidden="true">${o.il}</span>` : ''}<span class="eqv">${o.bd || ''}</span>` : `${mqSvg(art)}<span class="mqp" aria-hidden="true">＋</span>`}</button>`; };
   const wcell = (key, lbl, id, art, tall, star) => { if (!id) return cell(key, lbl, null, art, { tall, star });
     const q = isWpn(id) ? wq(b, id) : -1, R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0], nm = isWpn(id) ? wN(id, q) : SK[id].n;
-    return cell(key, lbl, nm, art, { tall, star, rc:R.c, ic:ICO[id] || '•', il:isWpn(id) ? wIl(b, id) : null, bd:(hasLv(id) ? lvB(b, id, { c:1 }) : '') + (isWpn(id) && wcls(id) && !SK[id].evo ? `<span class="wfn mini" title="${wfSkills(b, id).length} compétence(s) pour la famille de cette arme">🧰${wfSkills(b, id).length}</span>` : '') }); };
+    return cell(key, lbl, nm, art, { tall, star, rc:R.c, ic:(isWpn(id) ? icoH(id) : ICO[id]) || '•', il:isWpn(id) ? wIl(b, id) : null, bd:(hasLv(id) ? lvB(b, id, { c:1 }) : '') + (isWpn(id) && wcls(id) && !SK[id].evo ? `<span class="wfn mini" title="${wfSkills(b, id).length} compétence(s) pour la famille de cette arme">🧰${wfSkills(b, id).length}</span>` : '') }); };
   const gcell = k => { const it = b.gear && b.gear[k], lab = gtName(gtype(k), rc) + (/\d$/.test(k) ? ' ' + k.slice(-1) : ''), t = gtype(k), art = t === 'ring' ? 'ring' : t;
     if (!it) return cell('g:' + k, lab, null, art, { star:gBetter(k) });
     const ok = gearOk(b, it), nm = gearName(it, rc);
@@ -786,7 +786,7 @@ function equipOpen(b, key){
   const kdOf = x => { try { return kitDps(kitWith(b, x, cur)) - kitDps(b); } catch (_) { return null; } };
   const refFor = (x, d) => { if (!hand) return cur ? dpsOf(cur) : null; const k = d == null ? null : kdOf(x); return k == null ? null : d - k; };
   const mk = (id, lvHtml, q, pevo, dps, ref, act, extra) => { const R = RAR[q >= 0 ? q : Math.max(0, rarOf(id))] || RAR[0];
-    return wlRow(Object.assign({ ic:ICO[id] || (hand ? '🗡️' : '🐾'), n:hand ? wN(id, q >= 0 ? q : null) : (petNick(b, id) || petName(id, pevo)), col:R.c, rn:R.n, lv:lvHtml,
+    return wlRow(Object.assign({ ic:(hand ? icoH(id) : ICO[id]) || (hand ? '🗡️' : '🐾'), n:hand ? wN(id, q >= 0 ? q : null) : (petNick(b, id) || petName(id, pevo)), col:R.c, rn:R.n, lv:lvHtml,
       meta:hand ? (handsOf(id) > 1 ? '2\u00a0mains · ' : '') + (wQs(id, q) ? wQs(id, q) + ' · ' : '') + 'obj.\u00a0' + wIl(b, id) : (esc(ROLEN[PETROLE[id]] || '') + (q >= 0 ? ' · ×' + String(PQP[q]).replace('.', ',') : '')), dps, ref, act }, extra || {})); };
   const nmW = w => esc(wN(w, wq(b, w)));
   const lstRows = lst.map((x, j) => ({ x, j, d:dpsX(x) })).sort((p, q) => (q.d == null ? -1 : q.d) - (p.d == null ? -1 : p.d));

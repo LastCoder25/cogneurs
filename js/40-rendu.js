@@ -1231,3 +1231,20 @@ function weaponElem(e, t, ph, id, col, lv){
     g.restore();
   } catch (_) { g = g0; try { weaponElemOld(e, t, ph); } catch (__) {} }
 }
+
+/* 30/12 : VIGNETTES D'ARMES DESSINÉES — l'arme est dessinée hors écran avec le même dessin qu'en combat, pivotée (pointe en haut à droite), cadrée sur sa boîte englobante, mise en cache (data URL). Seules les armes qui ont LEUR PROPRE dessin en ont une (les évolutions et les armes qui réutilisent le dessin d'une autre gardent leur emoji unique). */
+const WTH = new Map(); let WTC = null;
+const wthOwn = id => { const v = SK[id]; if (!v || !v.dmg || v.evo || v.dup || /^(d_|g_|b_|x_|v_w_)/.test(id)) return false; return ART0.has(id) || id === 'arc' || id === 'poingam' || !!RWDRAW[id]; };
+const wthDraw = id => { const v = SK[id]; return !!(v && v.dmg && !/^(d_|g_|b_|x_)/.test(id) && !/#2$/.test(id)); };
+function wthumb(id){
+  if (!wthDraw(id)) return null; if (WTH.has(id)) return WTH.get(id);
+  let url = null; const g0 = g;
+  try {
+    const S = 320, O = 64; if (!WTC) { WTC = document.createElement('canvas'); WTC.width = WTC.height = S; } const c = WTC.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over';
+    g = c; g.save(); g.translate(S/2, S/2); g.rotate(5*Math.PI/4); g.translate(0, -45); WZON = false; try { drawWeapon(id, x => x); } finally { g.restore(); g = g0; }
+    const d = c.getImageData(0, 0, S, S).data; let x0 = S, x1 = 0, y0 = S, y1 = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y*S + x)*4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 > x0 && y1 > y0) { const w = x1 - x0 + 1, h = y1 - y0 + 1, k = (O - 6)/Math.max(w, h), o = document.createElement('canvas'); o.width = o.height = O; const q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(WTC, x0, y0, w, h, (O - w*k)/2, (O - h*k)/2, w*k, h*k); url = o.toDataURL('image/png'); }
+  } catch (_) { g = g0; }
+  WTH.set(id, url); return url;
+}
+const icoH = id => { try { const u = typeof wthumb === 'function' && wthumb(id); if (u) { const im = `<img class="thw" src="${u}" alt="" draggable="false">`; return wthOwn(id) || !ICO[id] ? im : `<span class="thwr">${im}<i class="thb">${ICO[id]}</i></span>`; } } catch (_) {} return ICO[id] || ''; };

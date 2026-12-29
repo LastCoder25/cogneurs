@@ -69,7 +69,7 @@ const lootHd = d => d.t === 'w' && SK[d.e.id] && SK[d.e.id].dmg ? (SK[d.e.id].tw
 const lootNm = d => d.t === 'w' ? wN(d.e.id, d.e.q) : gearName(d.it);
 const lootRn = d => d.t === 'w' ? RAR[d.e.q].n.toLowerCase() : GRAR[gQ(d.it)].n.toLowerCase();
 const lootCol = d => d.t === 'w' ? RAR[d.e.q].c : GRAR[gQ(d.it)].c;
-const lootIc = d => d.t === 'w' ? (ICO[d.e.id] || '🗡️') : GTYPES[d.it.s][1];
+const lootIc = d => d.t === 'w' ? (icoH(d.e.id) || '🗡️') : GTYPES[d.it.s][1];
 const lootTxt = d => `${lootNm(d)} ${lootRn(d)} niv. ${lootLv(d)}`;
 // valeur approchée d'une pièce pour CE cogneur (sans simulation : sert au tri automatique ; l'écran de tri affiche la vraie puissance ⚡)
 function lootGv(b, it){ const sp = (RACES[raceOf(b)] || {}).sp === 'str', mg = sp ? 0.2 : (b.sk.some(k => SK[k] && (SK[k].k === 'Sort' || isPet(k))) ? 1 : 0.4), w = { hp:1/6, str:1, agi:1, spd:1, mag:mg }, g = gearPts(it, b); let v = 0; for (const k in g) v += g[k]*(w[k] || 0); return v*(it.set ? LT.sb + LT.sg*Math.min(5, gearOf(b).filter(x => x.set === it.set).length) : 1); }
