@@ -288,38 +288,38 @@ async function strike(A, D, h, fast, e, wid, hand){
     await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
     return;
   }
-  const cl = w && typeof wcls === 'function' ? wcls(w) : null, dr = A.dir;
+  const cl = w && typeof wcls === 'function' ? wcls(w) : null, dr = A.dir; A.tw = A.tw || 0;
   if (cl === 'pe') { /* 30/12 : PERFORANTE = ESTOC : le buste pivote en arrière pour prendre l'élan, puis l'arme est pointée droit devant à l'horizontale (coup qui transperce, pas de haut en bas) */
-    await tween(A, { [ak]:0.55, lean:-0.95, sq:0.08 }, fast ? 90 : 200);
-    await tween(A, { [ak]:1.5, lean:0.95, sq:-0.06 }, fast ? 40 : 60, 'in');
+    await tween(A, { [ak]:0.55, lean:-0.95, sq:0.08, tw:-1 }, fast ? 90 : 200);
+    await tween(A, { [ak]:1.5, lean:0.95, sq:-0.06, tw:1 }, fast ? 40 : 60, 'in');
     CURW = w || null; outcome(A, D, h, e);
     for (let i = 0; i < 4; i++) burst(A.x + dr*(34 + i*16), chest(A) - 8, 1, 'spark', 6, 2, { ang:dr > 0 ? 0 : Math.PI, spread:0.08, max:170 });
-    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 190); return;
+    await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 190); return;
   }
   if (cl === 'tr') { /* TRANCHANTE = TAILLE : grande levée en diagonale puis balayage ample, arc lumineux dans l'air */
-    await tween(A, { [ak]:-2.6, lean:-0.35, sq:0.05 }, fast ? 70 : 150);
+    await tween(A, { [ak]:-2.6, lean:-0.35, sq:0.05, tw:-0.7 }, fast ? 70 : 150);
     SLASH.push({ x:A.x + dr*58, y:chest(A) - 14, dir:dr, c:'#e6f2ff', life:0, max:260, r:50, w:11, rot:-0.7*dr });
-    await tween(A, { [ak]:1.95, lean:0.4, sq:-0.05 }, fast ? 48 : 70, 'in');
+    await tween(A, { [ak]:1.95, lean:0.4, sq:-0.05, tw:0.7 }, fast ? 48 : 70, 'in');
     CURW = w || null; outcome(A, D, h, e);
-    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180); return;
+    await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 180); return;
   }
   if (cl === 'co') { /* CONTONDANTE = ÉCRASEMENT : levée haute et lente, petit bond, coup vertical lourd, onde au sol */
     await tween(A, { [ak]:-2.95, lean:-0.4, sq:0.1, jump:8 }, fast ? 100 : 240);
     await tween(A, { [ak]:1.95, lean:0.45, sq:-0.1, jump:0 }, fast ? 50 : 75, 'in');
     CURW = w || null; outcome(A, D, h, e);
     ring(D.x - dr*8, GY + 6, 70, '#d9c2a0', 4, 260); burst(D.x - dr*8, GY, 6, 'dust', 3, 2, { max:380 }); shake(0.12);
-    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 110 : 220); return;
+    await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 110 : 220); return;
   }
   if (cl === 'sp') { /* SOUPLE = FOUETTÉE : le bras part loin derrière puis balaie en grand, le buste suit le mouvement */
     await tween(A, { [ak]:-1.2, lean:-0.5, sq:0.04 }, fast ? 80 : 160);
     await tween(A, { [ak]:2.3, lean:0.55, sq:-0.05 }, fast ? 60 : 110, 'in');
     CURW = w || null; outcome(A, D, h, e);
-    await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 100 : 200); return;
+    await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 100 : 200); return;
   }
   await tween(A, { [ak]:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
   await tween(A, { [ak]:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
   CURW = w || null; outcome(A, D, h, e);
-  await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
+  await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 180);
 }
 async function shootArrow(A, D, h, e, fx){
   sfx('swing'); CURW = e.w;

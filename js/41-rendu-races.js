@@ -614,7 +614,7 @@ function drawFighter(s, now){
   g.globalAlpha = s.alpha;
   g.translate(s.x, s.y - s.jump); g.scale(s.dir*k, k);
   if (s.down) g.rotate(-s.down);
-  g.rotate(s.lean*0.4); g.scale(1 + s.sq, 1 - s.sq);
+  g.rotate(s.lean*0.4); if (s.tw) g.transform(1, 0, -s.tw*0.32, 1, 0, 0); g.scale(1 + s.sq, 1 - s.sq); /* tw : torsion du buste (30/12, estoc/taille) */
   const br = Math.sin(now*0.004 + s.ph);
   const calm = now && !s.down && !s.jump && !s.frozen && !s.net && !s.stun && !s.moving, hop = calm ? Math.sin(now*0.0055 + s.ph) : 0, sway = calm ? Math.sin(now*0.0055 + s.ph + 0.8)*0.09 : 0;
   if (calm) { g.translate(0, -Math.abs(hop)*0.8); g.scale(1 + (1 - Math.abs(hop))*0.015, 1 - (1 - Math.abs(hop))*0.015); }
