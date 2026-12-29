@@ -42,3 +42,6 @@ Statut : PROPOSITION, rien de codé. Sources : mesures du 30/12 (t_fm, t_pur, t_
 4. Prérequis d'équipement et passifs à compromis ; Règles/tuto/Glossaire.
 5. Revue UX/CSS, toutes races (Force typique par race : orc/golem plus fort, Esprit/robot plus faible), remesure Traversée solo/duo/équipe, Grand donjon.
 Risques : inflation de stats (combiner points + PV par Force + passifs % + équipement) ; texte verbeux sur les cartes (garder des pastilles) ; rivaux et calibrage à refaire ; combat manuel ; coût de calcul du ⚡ (power() lit les stats).
+
+## 6. Ajout (30/12) — passifs : prérequis doux comme les sorts
+Chaque passif porte une AFFINITÉ (F, M ou neutre) et un SEUIL (stat typique du niveau × coefficient de rareté) ; sa valeur est multipliée par `clamp(stat ÷ seuil, 0,6 → 1,4)`. Un passif orienté guerrier (régénération, vampirisme, épines, riposte, petits boucliers physiques) vaut plus avec de la Force ; un passif orienté mage (bouclier de mana, puissance de sorts, recharges) vaut plus avec de la Magie ; la carte affiche « Force requise 12 (tu as 8) : effet ×0,7 ». Pas de verrou dur : on peut toujours prendre la carte et changer de voie. Table d'affinités par catégorie d'effet (RPX/PVXT/ARMH), un seul point d'entrée dans les deux moteurs.
