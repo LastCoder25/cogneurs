@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1157', b:'29/12 18:48' };
+const APP_VER = { v:'v1.1158', b:'29/12 19:04' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -860,6 +860,7 @@ function skCalc0(b, id){
     case 'arcane': up('mag', 'Magie', 2); break;
     case 'felin': up('agi', 'Agilité', 2); break;
     case 'vif': up('spd', 'Vitesse', 2); break;
+    case 'gaillard': up('str', 'Force', 2, 1.35); up('hp', 'Vie', 6, 1.2); break;
     case 'colosse': up('hp', 'Vie', 10, 1.3); break;
     case 'immortel': for (const [k, l] of [['hp','Vie'],['str','Force'],['agi','Agilité'],['spd','Vitesse'],['mag','Magie']]) {
         let before = P[k].base; for (const q of P[k].parts) { if (q.id === id) { const fm = { hp:2.2, str:0.9, agi:0.9, spd:0.7, mag:0.9 }[k], m = before*fm; L.push([l, `${before} × ${fr(fm, 2)} = ${n(m)}${Math.round(m) !== m ? ', arrondi' : ''}`, `${before} → ${before + q.v}`]); } before += q.v; } } break;
@@ -1599,7 +1600,7 @@ function startRole(k0){ const v0 = SK[k0], k = (v0 && v0.alias) || k0, v = SK[k]
   if (v.k === 'Technique') return ['🥋', 'Technique', A];
   if (v.k === 'Ultime') return ['💥', 'Ultime', '#ff6aa8'];
   const P = { pierre:['🛡️', 'Défense', D], acro:['💨', 'Esquive', D], bouclier:['🛡️', 'Défense', D], contre:['↩️', 'Riposte', D], second:['❤️', 'Survie', D], phenix:['🔥', 'Survie', D], vampire:['🩸', 'Vol de vie', A], sang:['🩸', 'Critique', A], rage:['😡', 'Rage', A], brise:['🔨', 'Percée', A], pyro:['🔥', 'Feu', S], maitre:['⚔️', 'Armes', A], premier:['⚡', 'Initiative', A], regen:['🎟️', 'Jetons', G],
-    hercule:['💪', 'Force', G], arcane:['🔮', 'Magie', G], felin:['🐱', 'Agilité', G], vif:['💨', 'Vitesse', G], colosse:['❤️', 'Vie', G], immortel:['❤️', 'Vie', G] };
+    hercule:['💪', 'Force', G], arcane:['🔮', 'Magie', G], felin:['🐱', 'Agilité', G], vif:['💨', 'Vitesse', G], colosse:['❤️', 'Vie', G], gaillard:['🦬', 'Force + Vie', G], immortel:['❤️', 'Vie', G] };
   return P[k] || (DEFRX.test(v.d || '') ? ['🛡️', 'Défense', D] : ['✨', 'Passif', G]); }
 function pickCandidate(C, pk){
   return new Promise(res => {

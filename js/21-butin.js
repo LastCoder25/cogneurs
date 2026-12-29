@@ -508,6 +508,7 @@ function statParts(b){
   const bl = id => lvOf(b, id), upL = (v, id) => v + Math.round((Math.max(v + 1 + bl(id), Math.ceil(v*UPG[id][bl(id) - 1])) - v)*rarM(id)); // +2 / ×1,5 au niveau 1, de plus en plus à chaque niveau
   if (has('pw_vigueur')) add('hp', 'pw_vigueur', Math.round(P.str.total*UPG.pw_vigueur[bl('pw_vigueur') - 1]*rarM('pw_vigueur')));
   if (has('hercule')) add('str', 'hercule', upL(P.str.total, 'hercule') - P.str.total);
+  if (has('gaillard')) { const u = UPG.gaillard[bl('gaillard') - 1], hv = 1 + (u - 1)*0.55; add('str', 'gaillard', Math.round((Math.max(P.str.total + 1 + bl('gaillard'), Math.ceil(P.str.total*u)) - P.str.total)*rarM('gaillard'))); add('hp', 'gaillard', Math.round((Math.max(P.hp.total + 4 + 2*bl('gaillard'), Math.round(P.hp.total*hv)) - P.hp.total)*rarM('gaillard'))); }
   if (has('arcane')) add('mag', 'arcane', upL(P.mag.total, 'arcane') - P.mag.total);
   if (has('felin')) add('agi', 'felin', upL(P.agi.total, 'felin') - P.agi.total);
   if (has('vif')) add('spd', 'vif', upL(P.spd.total, 'vif') - P.spd.total);

@@ -57,6 +57,7 @@ const SK = {
   arcane:  { n:'Savoir arcanique', k:'Booster', w:55, c:'#b57bff', d:'Magie ×1,5 (au moins +2). Les sorts, brûlures et poisons en profitent.' },
   felin:   { n:'Souplesse d’anguille', k:'Booster', w:50, c:'#7fd3ff', d:'Agilité ×1,5 (au moins +2).' },
   vif:     { n:'Pieds légers', k:'Booster', w:50, c:'#ffe66b', d:'Vitesse ×1,5 (au moins +2).' },
+  gaillard:{ n:'Gaillard', k:'Booster', w:40, c:'#e8a05a', d:'Force ×1,35 (au moins +2) et Vie ×1,2 (au moins +6).' },
   colosse: { n:'Colosse', k:'Booster', w:45, c:'#5fd068', d:'Vie ×1,33 (au moins +10).' },
   immortel:{ n:'Tête de mule', k:'Booster', w:0.2, c:'#ffb020', d:'Vie ×2,2, mais vitesse −30 % et force, agilité −10 %.' },
   // Armes
@@ -230,7 +231,7 @@ const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v =
 const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wcls(k) === WCM[WT[id].fam]); // le cogneur porte-t-il une arme de la famille ?
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', epines:'🌵', hargne:'💢', souffle:'🌬️', aiguise:'🎯', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
-  hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
+  hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', gaillard:'🦬', immortel:'🫏',
   epee:'🗡️', dague:'🔪', baton:'🪵', lance:'📌', trident:'🔱', shuriken:'✴️', marteau:'🔨', hache:'🪓', fouet:'➰', hallebarde:'⚔️', poele:'🔔', poireau:'🐔', gourdin:'🏏', fleau:'⛓️', boomerang:'🪃', chat:'🐈', grizzly:'🐻',
   biche:'🦌', syn2:'🐺', syn3:'🌕', u_titan:'💥', u_tempete:'🌀', u_jugement:'⚡', u_pluie:'☄️', u_phenix:'🔥', u_mur:'🧱', u_meute:'🐾', u_zero:'🧊', u_fureur:'😤', u_sang:'🩸', chien:'🐕', chien2:'🐐', chien3:'🦊', panthere:'🐺', ours:'🐗' };
 for (const id in WT) ICO[id] = WT[id].ico;
@@ -922,7 +923,7 @@ const wLight = w => { const r = wRoot(w), s = SK[r]; return !!s && (!s.two || r 
 const rafOk = b => { const ws = weaponsOf(b); return ws.length > 0 && ws.every(wLight); };
 const bestW = b => weaponsOf(b).sort((x, y) => SK[y].dmg/SK[y].tempo - SK[x].dmg/SK[x].tempo)[0] || null;
 const arsenal = b => hasHands(b) ? 0 : Math.max(0, weaponsOf(b).length - 1); // plus de bonus Arsenal pour l'humain : une arme par main, ou une arme à deux mains
-const BOOST = ['hercule','arcane','felin','vif','colosse','immortel'];
+const BOOST = ['hercule','arcane','felin','vif','colosse','immortel','gaillard'];
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
@@ -934,5 +935,5 @@ const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM
 const PETROLE = { chien:'A', chien3:'A', panthere:'A', chien2:'D', ours:'D', grizzly:'D', chat:'S', biche:'S' };
 const ROLEN = { A:'Attaque', D:'Défense', S:'Soutien' };
 for (const k in PETROLE) UPG[k] = [1, 2, 3];
-Object.assign(UPG, { pw_acharne:[0.3, 0.38, 0.46], pw_cuir:[0.15, 0.19, 0.23], pw_fendeur:[0.3, 0.38, 0.46], pw_geants:[0.35, 0.45, 0.55], pw_sang:[0.3, 0.38, 0.46], pw_colosse:[0.4, 0.5, 0.6], pw_vigueur:[4, 5, 6], hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
+Object.assign(UPG, { pw_acharne:[0.3, 0.38, 0.46], pw_cuir:[0.15, 0.19, 0.23], pw_fendeur:[0.3, 0.38, 0.46], pw_geants:[0.35, 0.45, 0.55], pw_sang:[0.3, 0.38, 0.46], pw_colosse:[0.4, 0.5, 0.6], pw_vigueur:[4, 5, 6], hercule:[1.7, 1.9, 2.1], arcane:[1.5, 1.65, 1.8], felin:[1.5, 1.65, 1.8], vif:[1.5, 1.65, 1.8], colosse:[1.33, 1.43, 1.53], gaillard:[1.35, 1.5, 1.65], immortel:[2.2, 2.5, 2.8], maitre:[2.6, 3.2, 3.8], regen:[1.5, 1.25, 1], premier:[1, 2, 3] }); // niveaux des boosters et passifs de base
 for (const id in WT) UPG[id] = WT[id].u; // techniques d'arme : puissance du coup aux rangs 1 à 3

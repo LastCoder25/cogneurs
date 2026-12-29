@@ -531,7 +531,7 @@ const IMPT = new Set(['up', 'st', 'st2', 'sq', 'pa', 'pq', 'boost']);
 const isImp = (b, o) => !!o && (IMPT.has(o.t) || (o.t === 'wq' && !wqTarget(b, o)));
 function cardPw(b, o){ const c = potClone(b); if (o.t === 'gear') gearPreview(c, o.it); else if (o.t === 'wq' && wqTarget(b, o)) wqSwap(c, o); else apply(c, o); const d = power(c) - power(potClone(b)); return isImp(b, o) ? Math.max(0, d) : d; }
 // capacités qui MULTIPLIENT une stat : leur gain suit la stat (% de puissance à peu près constant), donc « investissement » ; les cartes de donjon en % idem
-const MULTID = new Set(['hercule', 'arcane', 'felin', 'vif', 'colosse', 'immortel', 'maitre']);
+const MULTID = new Set(['hercule', 'arcane', 'felin', 'vif', 'colosse', 'gaillard', 'immortel', 'maitre']);
 const isMult = o => !!o && (o.t === 'grk' || ((o.t === 'sk' || o.t === 'up') && !!o.id && !!SK[o.id] && !isWpn(o.id) && !isPet(o.id) && (MULTID.has(o.id) || !!SK[o.id].bst)));
 const isFlat = o => !!o && (o.t === 'st' || o.t === 'st2');
 // passif conditionnel (Pyromane…) : ce qui manque pour qu'il serve, avec le gain dans ce cas (« +8 ⚡ avec un sort de feu »)

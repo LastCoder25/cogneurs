@@ -1029,7 +1029,7 @@ function necklace(fem, col){
 // ---------- l'allure suit les compétences (et grandit avec leur niveau) ----------
 function skillFx(f){
   const h = id => f.sk && f.sk.includes(id) ? lvOf(f, id) : 0, o = {};
-  for (const id of ['hercule','arcane','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
+  for (const id of ['hercule','arcane','gaillard','colosse','immortel','feu','givre','eclair','poison','meteore','pierre','vif','felin','vampire','phenix','pyro','bouclier','potion','bombe','rage','maitre']) o[id] = h(id);
   if (!o.bouclier && f.sk) { const sh = f.sk.find(id => isShield(id)); if (sh) o.bouclier = lvOf(f, sh) || 1; } // 16/12 : variantes de bouclier (cartes de départ, races) dessinées aussi
   try { o.laurel = f.lvl >= 20 && (f.own || st.roster.includes(f) || st.pantheon.includes(f)) && unl('neige'); } catch (_) {}
   return o;

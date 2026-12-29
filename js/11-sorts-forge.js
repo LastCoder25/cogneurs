@@ -1050,6 +1050,7 @@ function lvText0(id, L, b, uo){
     case 'eclair': return `${u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`}${L > 1 ? `, ${15*(L - 1)}\u00a0% d’étourdir` : ''}`;
     case 'bombe': case 'tornade': return u === 1 ? 'dégâts de base' : `dégâts ×${fr(u, 2)}`;
     case 'hercule': case 'arcane': case 'felin': case 'vif': return `${{ hercule:'Force', arcane:'Magie', felin:'Agilité', vif:'Vitesse' }[id]} ×${fr(u, 2)} (au moins +${L + 1})`;
+    case 'gaillard': return `Force ×${fr(u, 2)} (au moins +${L + 1}), Vie ×${fr(1 + (u - 1)*0.55, 2)} (au moins +${4 + 2*L})`;
     case 'colosse': return `Vie ×${fr(u, 2)} (au moins +${6 + 4*L})`;
     case 'immortel': return `Vie ×${fr(u, 2)}, vitesse −${Math.round(30 - 5*(L - 1))}\u00a0%, force et agilité −${10 - 3*(L - 1)}\u00a0%`;
     case 'maitre': return `le bonus de dégâts des armes est ×${fr(u, 2)}`;
