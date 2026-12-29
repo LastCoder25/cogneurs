@@ -9,7 +9,7 @@ const [,, L = '30', lives = '8', cfg = ''] = process.argv;
   const wr = c => { let w = 0, n = 0; for (const rv of R) for (let t = 0; t < 4; t++) { Math.random = seeded(hash('d' + n)); w += simulate(c, rv).at(-1).win === 0 ? 1 : 0; n++; } return 100*w/n; };
   const base0 = bases.map(([g, c]) => wr(c)); const avg0 = base0.reduce((a, b) => a + b, 0)/base0.length;
   const martial = {}, spells = {};
-  for (let i = 0; i < bases.length; i++) { const [g, c] = bases[i]; const cand = new Set([...g.sk.filter(isM)]); for (const id of cand) { if (typeof actDormant === 'function' && actDormant(c, id)) continue; const x = Object.assign(Object.create(Object.getPrototypeOf(c)), c); x.sk = [...c.sk, id]; (martial[id] = martial[id] || []).push(wr(x) - base0[i]); }
+  for (let i = 0; i < bases.length; i++) { const [g, c] = bases[i]; const cand = new Set([...g.sk.filter(isM)]); for (const id of cand) { if (WT[id] && typeof wtHas === 'function' && !wtHas(c, id)) continue; if (typeof actDormant === 'function' && actDormant(c, id)) continue; const x = Object.assign(Object.create(Object.getPrototypeOf(c)), c); x.sk = [...c.sk, id]; (martial[id] = martial[id] || []).push(wr(x) - base0[i]); }
    const sp = g.sk.filter(isS).slice(0, 6); for (const id of sp) { const x = Object.assign(Object.create(Object.getPrototypeOf(c)), c); x.sk = [...c.sk, id]; (spells[id] = spells[id] || []).push(wr(x) - base0[i]); } }
   const sum = o => Object.entries(o).map(([id, a]) => [ (SK[id] && SK[id].n) || id, a.length, +(a.reduce((s, v) => s + v, 0)/a.length).toFixed(1) ]).sort((p, q) => q[2] - p[2]);
   const mA = sum(martial), sA = sum(spells), mean = a => +(a.reduce((s, v) => s + v[2], 0)/Math.max(1, a.length)).toFixed(1);
