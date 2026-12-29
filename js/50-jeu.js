@@ -176,6 +176,10 @@ const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
 for (const [k, n] of [['equipe', 3], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
 const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
+/* 30/12 : TRAVERSÉE PAR RACE, EN DÉCALÉ (décision du responsable) : l'humain traverse d'emblée ; chaque autre race ouvre sa Traversée quand la race SUIVANTE se débloque (robot au niv. d'entraîneur 15, squelette 20, orc 25, golem 30, Esprit 35). Sans Traversée ouverte pour sa race, un cogneur ne reçoit pas de cartes de classe. */
+const TRVRL = { robot:15, squelette:20, orc:25, golem:30, elem:35 };
+const trvRaceLvl = rc => rc && TRVRL[rc] ? TRVRL[rc] : 1;
+const trvRaceOk = rc => !rc || rc === 'humain' || !!st.test || tLv() >= trvRaceLvl(rc);
 // ---------- Mondes : chaque race débloquée devient aussi une race d'adversaires ----------
 const RIVR = () => Object.keys(RACES).filter(k => k !== 'humain' && RACES[k].ready && unl('race_' + k)).sort((a, b) => RACES[a].lvl - RACES[b].lvl);
 const WCOL = { robot:'#6fd3ff', squelette:'#c8b8ff', orc:'#8fd16a', golem:'#d9a566', elem:'#b48aff' };

@@ -225,7 +225,7 @@ setTimeout(() => { try { const W = st.tw; if (!W || TWD.cur) return; liveBar(`<s
    (Expédition : avec un compagnon simulé ; Traversée : seul). */
 /* 17/12 : le coéquipier = deux choix égaux, visibles d'emblée : « ＋ Inviter un ami » (liste d'amis en direct) ou « 🤖 Jouer avec <LBOT.p> » (bot, toujours là, même hors connexion) ; Traversée : « Partir seul » en plus */
 const DSAL = { trv:{ ic:'🗺️', n:'La Traversée', alone:() => `Pas d’ami dispo ? Pars avec ${LBOT.p}, ou seul.`, tk:'t', go:'Partir seul' } };
-function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P = st.roster.filter(b => b && !b.inDun && !b.pending); if (!P.length) { toast('Aucun cogneur disponible.'); return; }
+function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P0 = st.roster.filter(b => b && !b.inDun && !b.pending), P = P0.filter(b => trvRaceOk(raceOf(b))); if (!P.length && P0.length) { toast(`🔒 La Traversée de cette race s’ouvre au niveau d’entraîneur ${trvRaceLvl(raceOf(P0[0]))}.`); return; } if (!P.length) { toast('Aucun cogneur disponible.'); return; }
   let pk = pk0 && P.includes(pk0) ? pk0 : [top5(P)[0], ...P].find(b => b && atkN(D.tk, b)) || top5(P)[0] || P[0], open = false, rk = trvRkSelG(), rkOpen = false;
   const back = () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }, reopen = () => duoSalon(mode, pk); reopen.ds = 1;
   const live = !!LIVE.up, fr = st.friends || [];
