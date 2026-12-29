@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1128', b:'29/12 10:00' };
+const APP_VER = { v:'v1.1129', b:'29/12 10:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -953,12 +953,12 @@ function actPanelHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; c
   if (!all.length && !fx.length) return '';
   return `<details class="actp" open><summary><span>🃏 Cartes actives</span><b class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</b></summary>
     <div class="accl">${eq.map(id => chip(id, true)).join('') + fx.map(chipF).join('') || '<small class="dim">Aucune carte équipée</small>'}</div>
-    <p class="small dim actn">${ACTSEL ? `<b>Touche la carte équipée à remplacer par ${esc(SK[ACTSEL].n)}</b>` : `Toucher = ranger (min. ${fl}). La Potion ne compte pas dans le plafond.`}</p></details>
+    <p class="small dim actn">${ACTSEL ? `<b>Touche la carte équipée à remplacer par ${esc(SK[ACTSEL].n)}</b>` : `La barre reste pleine : touche une carte de l’inventaire pour l’échanger. La Potion ne compte pas dans le plafond.`}</p></details>
   <details class="actp inv" open><summary><span>🎒 Inventaire</span><b>${inv.length}</b></summary>
     <div class="accl">${inv.map(id => chip(id, false)).join('') || '<small class="dim">Aucune carte en inventaire : les cartes en trop arrivent ici.</small>'}</div>
     ${inv.length ? '<p class="small dim actn">Toucher = équiper</p>' : ''}</details>`; }
 function actPanelBind(b, again){ ovc.querySelectorAll('[data-rm]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.rm, c = rmCost(b, id); if ((st.sh || 0) < c) { toast(`Il te faut ${c} ✨ (tu as ${st.sh || 0}).`); return; } if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer : retirer ${esc(SK[id].n)} · ${c} ✨`; bt.classList.add('go'); return; } rmDo(b, id); save(); sfx('pick'); again(); })); ovc.querySelectorAll('[data-actfix]').forEach(bt => bt.addEventListener('click', () => toast('La Potion est toujours active : elle ne compte pas dans les 10 emplacements.'))); ovc.querySelectorAll('[data-act]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.act, N = actCap(b), eq = actEquipped(b), on = eq.includes(id); if (eq.length === 0 && !Array.isArray(b.sa)) b.sa = []; 
-    if (on) { if (ACTSEL) { if (ACTCAP.split && actKind(ACTSEL) !== actKind(id)) { toast('Remplace une carte du même type (sort ↔ sort, martiale ↔ martiale).'); return; } b.sa = eq.map(s => s === id ? ACTSEL : s); ACTSEL = null; save(); sfx('pick'); again(); return; } if (eq.length <= actFloor(b)) { toast(`Minimum ${actFloor(b)} cartes actives équipées à ce niveau.`); return; } b.sa = eq.filter(s => s !== id); ACTSEL = null; save(); again(); return; }
+    if (on) { if (ACTSEL) { if (ACTCAP.split && actKind(ACTSEL) !== actKind(id)) { toast('Remplace une carte du même type (sort ↔ sort, martiale ↔ martiale).'); return; } b.sa = eq.map(s => s === id ? ACTSEL : s); ACTSEL = null; save(); sfx('pick'); again(); return; } if (eq.length <= actFloor(b)) { toast('La barre reste pleine : échange cette carte avec une carte de l’inventaire.'); return; } b.sa = eq.filter(s => s !== id); ACTSEL = null; save(); again(); return; }
     if (ACTCAP.split ? !actFull(b, id) : eq.length < N) { b.sa = eq.concat([id]); ACTSEL = null; save(); sfx('pick'); again(); return; }
     ACTSEL = ACTSEL === id ? null : id; again(); })); }
 /* 26/12 : emplacements de cartes actives visibles sur la fiche (équipées, libres, à débloquer avec la Bibliothèque du Domaine) */
