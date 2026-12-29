@@ -14,6 +14,8 @@ function wpick(minT = 0, race = 'humain'){
 }
 let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de familier de départ)
 function blocked(b, id){
+  if (FUSD[id] && FUSD[id].hy && (b.lvl || 1) < 5) return true; /* 31/12 : les sorts hybrides (Force ET Magie) n'apparaissent pas avant le niveau 5 */
+  if (!b.__xp && wlOn(b) && actDormantW(b, id) && !MKC && rnd() < 0.75) return true; /* 31/12 (test joueur) : une carte qui dormirait faute d'arme est proposée rarement (sinon l'inventaire se remplit de cartes mortes) */
   const v = SK[id];
   if (b.sk.includes(id)) return true;
   if (b.ar && b.ar.some(x => x.id === id)) return true; // déjà au râtelier
@@ -72,7 +74,7 @@ function firstPerk(b){ const rc = raceOf(b), ex = rc !== 'humain' && rnd() < 0.6
   const nw = k => MKC && WLOOT.on && rc === 'humain' && SK[k] && SK[k].dmg; /* étape 2 : le cogneur du joueur ne commence pas avec une arme (elle tombe à la 1re victoire) */
   if (ex) ex.splice(0, ex.length, ...ex.filter(k => !nw(k)));
   if (ex && ex.length) { let q = rnd()*ex.reduce((a, k) => a + SK[k].w, 0); id = ex[ex.length - 1]; for (const k of ex) { q -= SK[k].w; if (q <= 0) { id = k; break; } } if (!blocked(b, id)) return id; }
-  do id = wpick(0, rc); while (blocked(b, id) || nw(id)); return id; }
+  do id = wpick(0, rc); while (blocked(b, id) || nw(id) || (rc === 'humain' && (!isAct(id) || WT[id] || MSKF[id] || reqOf(id) || (FUSD[id] && FUSD[id].hy)))); /* 31/12 (test joueur) : la carte de départ d'un humain est toujours une ACTION (sinon 1er combat à mains nues) sans prérequis */ return id; }
 // Statistiques : base + ce qu'ajoute (ou retire) chaque compétence
 // ---------- Équipement de protection : casque, armure, jambières, bottes (jamais dessinés à l'écran) ----------
 // Une pièce a un emplacement, une rareté (0 à 4), un niveau d'objet et 1 à 5 stats tirées au hasard (équipement v2 ; les anciennes pièces gardent leur « famille » rempart / brute / fuyard).
