@@ -56,17 +56,18 @@ function wtBlow(X, a, d, id, w){
     else if (T.ef === 'crit') o.cb = 0.8*fef;
     else if (T.ef === 'shatter') { if (d.arm > 0) { m *= 1 + 0.4*fef; d.arm = 0; ex = true; } }
     const r = X.hit(a, d, m, w, o); a.ig = false; if (ex) r.ex = true;
-    if (r.r === 'hit' && d.hp > 0) {
-      if (T.ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(r.dmg*0.3*fef*(X.dv || 1)))); r.tox = r.bleed = true; } }
-      else if (T.ef === 'vuln') { d.vuln = 3; d.vulnV = Math.min(0.6, 0.25*fef); r.vuln = true; }
-      else if (T.ef === 'pois') { if (!immun(d, 'tox')) { X.poison(a, d, 1); d.toxD = Math.max(d.toxD, Math.round(r.dmg*0.3*fef*(X.dv || 1))); r.tox = true; } }
-      else if (T.ef === 'stun') { if (!d.stun && !cold(d) && rnd() < Math.min(0.9, 0.5*fef)) { d.stun = true; r.stun = true; } }
-      else if (T.ef === 'weak') { d.wk2 = Math.max(0.5, 1 - 0.25*fef); d.wk2n = 4; r.wk = true; }
-      else if (T.ef === 'ghost') { a.ghost = Math.min(2, (a.ghost || 0) + Math.round(fef)); r.gh = true; }
-      else if (T.ef === 'thru') { r.al = X.thru(a, d, r.dmg*0.5*fef); r.thr2 = true; }
-      else if (T.ef === 'drain') { const g = Math.round(r.dmg*0.45*fef); a.hp = Math.min(a.max, a.hp + g); r.lh = g; }
-      else if (T.ef === 'delay') { if (d.t != null) d.t += 0.5*fef; r.dl = true; }
-      else if (T.ef === 'knock') { d.held = Math.max(d.held, Math.min(2, Math.round(fef))); d.frozen = false; r.held = true; }
+    if (r.r === 'hit' && d.hp > 0) for (const ef of (T.ef2 ? [T.ef, T.ef2] : [T.ef])) {
+      if (ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox, 3); d.toxD = Math.max(d.toxD, Math.max(2, Math.round(r.dmg*0.3*fef*(X.dv || 1)))); r.tox = r.bleed = true; } }
+      else if (ef === 'vuln') { d.vuln = 3; d.vulnV = Math.min(0.6, 0.25*fef); r.vuln = true; }
+      else if (ef === 'pois') { if (!immun(d, 'tox')) { X.poison(a, d, 1); d.toxD = Math.max(d.toxD, Math.round(r.dmg*0.3*fef*(X.dv || 1))); r.tox = true; } }
+      else if (ef === 'stun') { if (!d.stun && !cold(d) && rnd() < Math.min(0.9, 0.5*fef)) { d.stun = true; r.stun = true; } }
+      else if (ef === 'weak') { d.wk2 = Math.max(0.5, 1 - 0.25*fef); d.wk2n = 4; r.wk = true; }
+      else if (ef === 'ghost') { a.ghost = Math.min(2, (a.ghost || 0) + Math.round(fef)); r.gh = true; }
+      else if (ef === 'thru') { r.al = X.thru(a, d, r.dmg*0.5*fef); r.thr2 = true; }
+      else if (ef === 'drain') { const g = Math.round(r.dmg*0.45*fef); a.hp = Math.min(a.max, a.hp + g); r.lh = g; }
+      else if (ef === 'delay') { if (d.t != null) d.t += 0.5*fef; r.dl = true; }
+      else if (ef === 'knock') { d.held = Math.max(d.held, Math.min(2, Math.round(fef))); d.frozen = false; r.held = true; }
+      else if (ef === 'guard') armAdd(a, a.max*0.1*fef);
     }
     if (T.ef === 'stack') a.wtc = r.r === 'hit' ? (a.wtc || 0) + 1 : 0;
     return r; };

@@ -195,6 +195,36 @@ const WT = {
 
   enroule:{ fam:'sp', n:'Enroulement', ico:'🌀', c:'#e8e0c0', w:12, rar:2, u:[1.15, 1.35, 1.55], ef:'weak', d:'Enroulé autour des membres : l’adversaire frappe moins fort pendant 3 tours.', lv:'frappe moins fort',
     fa:{ n:'cruel', t:'L’adversaire frappe 40 % moins fort.', ef:1.6 }, fb:{ n:'brutal', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Second enroulement' },
+  taille:{ fam:'tr', n:'Taille franche', ico:'🗡️', c:'#f0c0a0', w:40, rar:0, u:[1.7, 1.95, 2.2], ef:'plain', d:'Coup net et large : simple, sans effet, mais il frappe fort.', lv:'dégâts bruts',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Taille franche jumeau' },
+
+  masse:{ fam:'co', n:'Coup de masse', ico:'🔨', c:'#d0c0a0', w:40, rar:0, u:[1.45, 1.7, 1.95], ef:'guard', d:'Coup lourd : tu gagnes de l’armure (10 % de ta vie max).', lv:'te donne de l’armure',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Coup de masse jumeau' },
+
+  pique:{ fam:'pe', n:'Piqué', ico:'📍', c:'#a8d8c8', w:40, rar:0, u:[1.7, 1.95, 2.2], ef:'plain', d:'Coup de pointe franc : simple, sans effet, mais il frappe fort.', lv:'dégâts bruts',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Piqué jumeau' },
+
+  vif:{ fam:'di', n:'Tir rapide', ico:'⚡', c:'#bfe8a0', w:40, rar:0, u:[1.7, 1.95, 2.2], ef:'plain', d:'Flèche décochée sans attendre : simple, sans effet, mais elle frappe fort.', lv:'dégâts bruts',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Tir rapide jumeau' },
+
+  claque:{ fam:'sp', n:'Claque de lanière', ico:'💥', c:'#e0b0a0', w:40, rar:0, u:[1.6, 1.85, 2.1], ef:'plain', d:'Coup sec de la lanière : simple, sans effet, mais il frappe fort.', lv:'dégâts bruts',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Claque de lanière jumeau' },
+
+  lames:{ fam:'tr', n:'Danse des lames', ico:'🌪️', c:'#ff9aa8', w:3, rar:4, u:[2.1, 2.4, 2.7], ef:'bleed', ef2:'drain', d:'Le coup fait saigner et te rend la moitié des dégâts infligés en vie.', lv:'saigne et te soigne',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Danse des lames jumeau' },
+
+  cataclysme:{ fam:'co', n:'Cataclysme', ico:'🌋', c:'#ffb060', w:3, rar:4, u:[2.2, 2.5, 2.8], ef:'stun', ef2:'vuln', d:'Coup écrasant : 50 % d’étourdir ET l’armure fendue (+25 % de dégâts subis).', lv:'étourdit et fend l’armure',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Cataclysme jumeau' },
+
+  transperce:{ fam:'pe', n:'Transperce-monde', ico:'🌠', c:'#9fe8e0', w:3, rar:4, u:[2.1, 2.4, 2.7], ef:'pierce', ef2:'delay', d:'Pointe qui ignore toute défense et retarde l’adversaire.', lv:'ignore tout, retarde',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Transperce-monde jumeau' },
+
+  etoiles:{ fam:'di', n:'Averse stellaire', ico:'☄️', c:'#d0e8ff', w:3, rar:4, u:[2.1, 2.4, 2.7], ef:'sure', ef2:'pois', d:'Volée imparable (critique +30 %) qui empoisonne l’adversaire.', lv:'imparable, empoisonne',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Pluie d’étoiles jumeau' },
+
+  serpent:{ fam:'sp', n:'Étreinte du serpent', ico:'🐍', c:'#c8e090', w:3, rar:4, u:[2, 2.3, 2.6], ef:'delay', ef2:'weak', d:'La lanière enserre : l’adversaire est retardé et frappe moins fort.', lv:'retarde, affaiblit',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Étreinte du serpent jumeau' },
+
 };for (const id in WT) { const T = WT[id]; SK[id] = { n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }; }
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
 const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wcls(k) === WCM[WT[id].fam]); // le cogneur porte-t-il une arme de la famille ?
