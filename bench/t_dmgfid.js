@@ -1,0 +1,10 @@
+// fidélité des pastilles « base (+bonus) » : dégâts annoncés (dmgSplit) contre dégâts moyens par lancer en combat (simulation) pour des cartes de natures différentes
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(), pg = await br.newPage(), er = []; pg.on('pageerror', e => er.push(String(e))); await pg.route(/^(?!file:)/, r => r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:'/home/user/cogneurs/bench/lib.js' });
+ console.log(JSON.stringify(await pg.evaluate(() => { window.__EX = 1; const out = []; const ids = ['sp_l2_cendre', 'sp_hy_pacte', 'taille', 'taillade', 'fracas', 'allonge', 'estoc', 'tirvise', 'sp_t_coup'].filter(i => SK[i]);
+  const extra = Object.keys(SK).filter(i => /^sp_l1|^sp_lot|^sp_/.test(i) && FUSD[i] && SK[i].w > 0 && !FUSD[i].ms && !FUSD[i].hy).slice(0, 3); 
+  for (const id of ids.concat(extra, ['epee'])) { for (const L of [12, 30]) { Math.random = seeded(hash('fid' + id + L)); const b = __B.player(L, 'hasard'); st.roster.length = 0; st.roster.push(b); b.stp = { hp:6, str:Math.round(stpTotal(b)*0.35), mag:Math.round(stpTotal(b)*0.35), agi:0, spd:0 }; b.stp.spd = stpTotal(b) - b.stp.hp - b.stp.str - b.stp.mag;
+    b.sk = b.sk.filter(k => !isAct(k) && !isWpn(k)); b.wq = Object.assign({}, b.wq, { epee:2 }); b.sk.push('epee'); if (WT[id]) { if (!wtHas(b, id)) b.sk.push('epee', 'gourdin', 'trident', 'arc', 'fleau'); b.wq = Object.assign({}, b.wq, { gourdin:2, trident:2, arc:2, fleau:2 }); } if (!isWpn(id)) b.sk.push(id); delete b.sa;
+    const d = dmgSplit(b, { t:'sk', id, q:SK[id].rar || 0 }); if (!d) { out.push([id, L, null]); continue; } let s = 0, n = 0; for (let i = 0; i < 40; i++) { Math.random = seeded(hash('s' + i)); const r = makeRival(L, 'humain'); r.hpNow = null; for (const e of simulate(b, r)) { if (e.a !== 0) continue; const dm = e.tn === id ? (e.h && (window.__EX ? e.h.ex : e.h.dmg)) : e.sp === id ? e.dmg : 0; if (dm > 0) { s += dm; n++; } } }
+    out.push([id, L, Math.round(d.base + d.bonus), n ? Math.round(s/n) : null, n]); } } return out; })), er); await br.close(); })();

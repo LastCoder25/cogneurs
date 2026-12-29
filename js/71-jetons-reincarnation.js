@@ -374,22 +374,22 @@ function dmgSplit(b, o){
       const L = Math.max(1, o.lv || 1), q = petStats(c, id, L), tot = q.d0 + q.bd, k = tot > 0 ? q.dmg/tot/dv : 0;
       stat = q.mag ? 'Magie' : 'Force'; base = q.d0*k; bonus = q.bd*k;
     } else if (FUSD[id] && FUSD[id].c != null && FUSD[id].k != null) {
-      const F0 = FUSD[id], m = spx(a)*upv(c, id)*(F0.zn ? 1 + (F0.zk || 0.3) : 1)/dv;
-      const martial = !!F0.ms; stat = martial ? (E.str >= E.mag ? 'Force' : 'Magie') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
+      const F0 = FUSD[id], m = spx(a)*upv(c, id)*(F0.zn ? 1 + (F0.zk || 0.3) : 1)*elRamp(F0, a)*spSetM(a, id)/dv; /* 31/12 : comme en combat (courbe de puissance par sort, panoplie de sorts) */
+      const martial = !!F0.ms; stat = F0.hy ? 'Force et Magie' : martial ? (E.str >= E.mag ? 'Force' : 'Magie') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
       base = F0.c*m; bonus = spwM(a, F0)*F0.k*m;
     } else if ({ feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id]) {
       const [a0, k0] = { feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id], m = upv(c, id)/dv;
       stat = (RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie'; base = a0*m; bonus = spwOf(c, E)*k0*m;
     } else if (isWpn(id) && SK[id].dmg) {
-      const mt = c.sk.includes('maitre') ? upv(c, 'maitre') : 1, k = (twoH(c, id) ? W2K : 1)*hitLv(c.lvl || 1)/dv, st = isArc(c) ? (E.mag || 0)*0.75 : E.str;
+      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, id) ? W2K : 1)*hitLv(c.lvl || 1)/dv, st = isArc(c) ? (E.mag || 0)*0.75 : E.str;
       stat = isArc(c) ? 'Magie' : 'Force'; base = (3 + wDmg(c, id)*mt)*k; bonus = (st*1.2 + arsenal(c))*k;
     } else if (WT[id]) {
       const fw = weaponsOf(c).filter(w => wcls(w) === WCM[WT[id].fam]), w = fw[0]; if (!w) return null;
-      const mt = c.sk.includes('maitre') ? upv(c, 'maitre') : 1, k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id);
+      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id)*wtMod(c, id).dm*wtQ(c)*WTX.m*(1 + bst(c, 'wk')); /* 31/12 : facteur de Force, qualité et ×3 des techniques comme en combat */
       stat = 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (E.str*1.2 + arsenal(c))*k;
     } else return null;
     if (!(base > 0)) return null;
-    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique.">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${stat === 'Force' ? '💪' : '🔮'})</b>` : ''}</span>` };
+    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique ni bonus de ton build (passifs, spécialisation).">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${stat === 'Force' ? '💪' : stat === 'Force et Magie' ? '💪🔮' : '🔮'})</b>` : ''}</span>` };
   } catch (_) { return null; }
 }
 function cardHtml(b, o, i){
@@ -704,6 +704,15 @@ const STPN = { hp:['❤️', 'Vie', 'Survie'], str:['💪', 'Force', 'Armes, tec
 const stpTot = (b, draft, frac) => { const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }); const P = statParts(c), o = {}; for (const k of STP.K) o[k] = frac ? P[k].total - stpBonus(c, k) + stpRaw(c, k) : P[k].total; return o; };
 const STPI = { hp:'Plus de PV : tu encaisses plus longtemps. Utile à tout le monde, vital pour un tank.', str:'Dégâts des armes, techniques et sorts martiaux. Presque inutile pour un mage.', agi:'Esquive les coups et augmente les critiques. Surtout pour les armes légères et à distance.', spd:'Tu agis plus souvent : plus de sorts et de coups par combat.', mag:'Dégâts et effets de tes sorts (armure, gel, étourdissement). Presque inutile pour un guerrier.' };
 const stpAdvice = b => { const f = stpAuto(b), l = STP.K.map(k => [k, f[k] || 0]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]); return l.length ? l.map(x => `${STPN[x[0]][1]} ${Math.round(x[1]*10)*10} %`).join(' · ') : ''; };
+function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans cette stat, en chiffres (stat gagnée + effet concret)
+  try { const T0 = stpTot(b, draft, 1), d2 = Object.assign({}, draft, { [k]:(draft[k] || 0) + 1 }), T1 = stpTot(b, d2, 1), ds = T1[k] - T0[k], L = b.lvl || 1, dv = ttkDiv(L), f1 = v => fr(Math.round(v*10)/10, 1);
+    const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }), E = eff(c), a = { f:c, s:E }; let fx = '';
+    if (k === 'hp') fx = '';
+    else if (k === 'str') fx = `≈ +${f1(ds*1.2*hitLv(L)/dv)} dégâts par coup d’arme`;
+    else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
+    else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
+    else fx = 'tu agis un peu plus souvent';
+    return `+1 pt = <b>+${stpFx(ds)}</b>${fx ? ' · ' + fx : ''}`; } catch (_) { return ''; } }
 const stpFx = v => (Math.round(v*10)/10).toFixed(1).replace('.', ',').replace(/,0$/, '');
 function stpStripHtml(b){ // résumé des stats actuelles, en tête des écrans de cartes et de butin
   const T = stpTot(b, b.stp || {}), p = stpPend(b);
@@ -728,7 +737,7 @@ function openStatsScreen(b, done){
   const render = () => {
     const T0 = stpTot(b, base, 1), T1 = stpTot(b, draft, 1), L = left();
     const rows = STP.K.map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round((T1[k] - T0[k])*10)/10;
-      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]}</i><b>${STPN[k][1]}</b><small>${STPN[k][2]}</small></span><span class="stpv"><b>${Math.round(T1[k])}</b>${dv ? `<em>+${k === 'hp' ? Math.round(dv) : stpFx(dv)}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
+      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${Math.round(T1[k])}</b>${dv ? `<em>+${k === 'hp' ? Math.round(dv) : stpFx(dv)}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
     const chip = o => { const ic = (typeof ICO !== 'undefined' && ICO[o.id]) || '✨', r = reqOf(o.id); if (!r) return `<span class="stprc" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b></span>`; const ok = reqAt(b, draft, r); return `<span class="stprc ${ok ? 'ok' : 'no'}" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b><em>${Object.keys(r).map(k => STNm[k] + ' ' + r[k]).join(' + ')} ${ok ? '✔' : '🔒'}</em></span>`; };
     const rec = H ? `<div class="stprec">${offers.length ? `<span>🎉 Cartes proposées :</span><div class="stprcs">${offers.map(chip).join('')}</div>` : `<span>🎉 Cartes déjà choisies</span>`}${H.loot || H.due ? `<span>🎁 Butin ${b.pending ? 'après ta carte (les pièces peuvent aussi donner des stats)' : 'prêt'}</span>` : ''}</div>` : '';
     openOv(`<h2 id="ovt">📊 Points de stats ${de(b.name)}${esc(b.name)}</h2>${H ? hubTabsHtml('st') : ''}${rec}
