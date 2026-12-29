@@ -419,6 +419,61 @@ const RWDRAW = {
     g.beginPath(); g.moveTo(-3,68); g.lineTo(3,68); g.lineTo(1.4,102); g.lineTo(-1.4,102); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
   r_canon(col){ rr(-6,18,12,16,3); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); rr(-7,32,14,56,4); g.fillStyle = col('#5d6675'); g.fill(); g.stroke(); rr(-9,84,18,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
+  cimeterre(col){ /* CIMETERRE : lame courbe large, garde en S, manche cuir */
+    rr(-2.5,12,5,28,2); g.fillStyle = col('#5a2f1a'); g.fill(); g.stroke(); ell(0,12,4,4); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-11,42); g.quadraticCurveTo(-4,36,0,41); g.quadraticCurveTo(5,36,11,44); g.quadraticCurveTo(5,48,0,46); g.quadraticCurveTo(-5,48,-11,42); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-4,46); g.quadraticCurveTo(-8,84,22,108); g.quadraticCurveTo(14,78,7,46); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-1.5,52); g.quadraticCurveTo(-3,80,15,99); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  serpe(col){ /* SERPE : court manche de bois, lame en croissant */
+    rr(-2.8,8,5.6,56,2.8); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); g.fillStyle = 'rgba(0,0,0,.2)'; for (const y of [16,24,32]) g.fillRect(-2.8,y,5.6,1.6);
+    rr(-4.5,58,9,8,2); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-2,64); g.bezierCurveTo(34,58,42,96,16,108); g.bezierCurveTo(30,90,24,74,2,74); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(8,66); g.bezierCurveTo(30,66,34,88,20,100); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  pertuisane(col){ /* PERTUISANE : longue hampe, large fer en feuille avec deux oreilles */
+    rr(-2.5,-14,5,104,2); g.fillStyle = col('#7a5030'); g.fill(); g.stroke(); rr(-4,78,8,9,2); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0,130); g.quadraticCurveTo(15,112,12,98); g.lineTo(2.5,88); g.lineTo(-2.5,88); g.lineTo(-12,98); g.quadraticCurveTo(-15,112,0,130); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd*2.5,88); g.quadraticCurveTo(sd*20,86,sd*22,98); g.quadraticCurveTo(sd*14,94,sd*4,96); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0,94); g.lineTo(0,122); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  sagaie(col){ /* SAGAIE : javelot léger, pointe d'obsidienne, plumes et liens */
+    rr(-2,6,4,118,2); g.fillStyle = col('#b0803f'); g.fill(); g.stroke();
+    for (const y of [14,24]) { g.beginPath(); g.moveTo(-2,y); g.lineTo(-8,y-9); g.lineTo(-2,y-6); g.moveTo(2,y); g.lineTo(8,y-9); g.lineTo(2,y-6); g.fillStyle = col('#e8e0c8'); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(0,152); g.lineTo(7,128); g.lineTo(2,124); g.lineTo(-2,124); g.lineTo(-7,128); g.closePath(); g.fillStyle = col('#3b4048'); g.fill(); g.stroke();
+    g.fillStyle = col('#a8341a'); g.fillRect(-3.2,120,6.4,5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-1,130,1.6,16); },
+  esponton(col){ /* ESPONTON : fer en losange sur traverse à ailerons relevés, bout ferré */
+    rr(-2.5,-14,5,106,2); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); rr(-3.6,-18,7.2,8,2); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-14,90); g.quadraticCurveTo(-18,98,-12,102); g.lineTo(-3,96); g.lineTo(3,96); g.lineTo(12,102); g.quadraticCurveTo(18,98,14,90); g.lineTo(3,90); g.lineTo(-3,90); g.closePath(); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0,134); g.lineTo(9,112); g.lineTo(0,92); g.lineTo(-9,112); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-3,110); g.lineTo(0,126); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  fronde(col){ /* FRONDE : poignée de cuir, boucle de doigt, deux lanières et poche avec une pierre */
+    rr(-3.5,16,7,32,3); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.beginPath(); g.arc(0,10,7,0,Math.PI*2); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#a8743c'); g.lineWidth = 2.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(-1.5,48); g.quadraticCurveTo(-22,66,-6,88); g.moveTo(1.5,48); g.quadraticCurveTo(22,66,6,88); g.lineWidth = 5.5; g.stroke(); g.strokeStyle = col('#c79a5a'); g.lineWidth = 2.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(-10,84); g.quadraticCurveTo(0,80,10,84); g.quadraticCurveTo(12,98,0,100); g.quadraticCurveTo(-12,98,-10,84); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); ell(0,88,5,4.4); g.fillStyle = col('#b9b4a8'); g.fill(); g.stroke(); },
+  sarbacane(col){ /* SARBACANE : long tube de bambou, embout, fléchette emplumée dans le canon */
+    rr(-3.6,6,7.2,104,3.2); g.fillStyle = col('#b99552'); g.fill(); g.stroke(); for (const y of [30,62,92]) { g.fillStyle = col('#7a5a2a'); g.fillRect(-3.6,y,7.2,3.4); }
+    rr(-5,2,10,9,3); g.fillStyle = col('#3a2a1a'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-1.4,16,1.8,84);
+    g.beginPath(); g.moveTo(0,134); g.lineTo(2,114); g.lineTo(-2,114); g.closePath(); g.fillStyle = col('#c0392b'); g.fill(); g.stroke(); rr(-1,108,2,8,1); g.fillStyle = col('#3a3a3a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0,110); g.lineTo(-5,102); g.lineTo(0,106); g.lineTo(5,102); g.closePath(); g.fillStyle = col('#f2d24a'); g.fill(); g.stroke(); },
+  couteaux(col){ /* COUTEAUX DE LANCER : trois lames équilibrées en éventail */
+    for (const a of [-0.55, 0, 0.55]) { g.save(); g.translate(0,18); g.rotate(a); g.translate(0,-18);
+      rr(-2.2,18,4.4,20,2); g.fillStyle = col('#2b2b33'); g.fill(); g.stroke(); ell(0,19,2.8,2.8); g.fillStyle = col('#c9ced8'); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-4.5,38); g.lineTo(-3,70); g.lineTo(0,90); g.lineTo(4.5,70); g.lineTo(4.5,38); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); g.restore(); } },
+  nunchaku(col){ /* NUNCHAKU : deux bâtons liés par une chaîne, le second balance */
+    rr(-4,6,8,58,3.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.fillStyle = col('#2b2b33'); g.fillRect(-4,10,8,4); g.fillRect(-4,56,8,4);
+    g.beginPath(); g.moveTo(0,64); g.quadraticCurveTo(10,72,16,80); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#c9ced8'); g.lineWidth = 2.4; g.setLineDash([3,2.6]); g.stroke(); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.save(); g.translate(16,80); g.rotate(-0.85); rr(-4,0,8,56,3.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.fillStyle = col('#2b2b33'); g.fillRect(-4,4,8,4); g.fillRect(-4,48,8,4); g.restore(); },
+  kusarigama(col){ /* KUSARIGAMA : faucille au manche de bois, chaîne lestée d'une boule de fer */
+    rr(-2.8,8,5.6,62,2.8); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); rr(-4.2,64,8.4,8,2); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-2,70); g.bezierCurveTo(30,66,40,98,14,110); g.bezierCurveTo(28,92,22,80,2,80); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-1,30); g.bezierCurveTo(-26,34,-34,60,-24,84); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#aeb6c2'); g.lineWidth = 2.2; g.setLineDash([3,2.4]); g.stroke(); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 2.5;
+    ell(-23,92,8,8); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-27,87,3,3); },
+  cravache(col){ /* CRAVACHE : jonc fin et souple, poignée de cuir, languette plate au bout */
+    rr(-3.4,8,6.8,28,3); g.fillStyle = col('#4a2b17'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-1,12,1.6,20); ell(0,8,4,3.4); g.fillStyle = col('#c9a34a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0,36); g.quadraticCurveTo(5,70,-3,104); g.lineWidth = 4.6; g.stroke(); g.strokeStyle = col('#2b2b33'); g.lineWidth = 2; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(-3,102); g.lineTo(-9,112); g.lineTo(-1,124); g.lineTo(5,112); g.closePath(); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); },
+  lasso(col){ /* LASSO : corde de chanvre, œillet noué et grande boucle ouverte */
+    g.beginPath(); g.moveTo(0,6); g.quadraticCurveTo(-8,26,0,44); g.lineWidth = 6; g.stroke(); g.strokeStyle = col('#c9a46a'); g.lineWidth = 3; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.ellipse(0,78,24,31,0.12,0,Math.PI*2); g.lineWidth = 6.6; g.stroke(); g.strokeStyle = col('#c9a46a'); g.lineWidth = 3.2; g.stroke(); g.strokeStyle = 'rgba(90,60,25,.55)'; g.lineWidth = 1.2; g.setLineDash([2,3]); g.stroke(); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 2.5;
+    ell(0,46,6.4,5.4); g.fillStyle = col('#a8743c'); g.fill(); g.stroke(); },
 };
 const ART0 = new Set(['epee', 'dague', 'baton', 'lance', 'gourdin', 'hache', 'marteau', 'fouet', 'hallebarde', 'trident', 'fleau', 'shuriken', 'boomerang', 'poele', 'poireau']);
 const ARTF = [[/^(grande hache|hache|tomahawk|fendoir|machette|cognoir|faux)/i, 'hache'], [/^massue/i, 'gourdin'], [/^(masse|marteau|maillet|bloc|pioche|pic\b|massue|tronc|clé|pince|scie|bras)/i, 'marteau'], [/^(gourdin|fémur|os\b|crâne)/i, 'gourdin'], [/^(lance|pique|trident|hallebarde|foreuse)/i, 'lance'], [/^(fouet|chaîne|taser)/i, 'fouet'], [/^(fléau)/i, 'fleau'], [/^(bâton|baguette|sceptre|orbe|rayon|éclat)/i, 'baton'], [/^(dague|pic)/i, 'dague'], [/^(javelot|trait|pertuisane|sagaie|esponton)/i, 'lance'], [/^(fronde|sarbacane|couteaux)/i, 'shuriken'], [/^(nunchaku|kusarigama)/i, 'fleau'], [/^(cravache|lasso)/i, 'fouet'], [/^(cimeterre|serpe)/i, 'epee']];
@@ -467,7 +522,7 @@ function flailChain(){
 let WZON = false;
 const WZ = { epee:[[-20,46.5,20,100]], dague:[[-9,43.5,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-120,-150,-5,260],[5,-150,120,260],[-5,68,5,260],[-5,-150,5,10]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
   r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
-  s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
+  cimeterre:[[-10,46,26,110]], serpe:[[-4,62,40,110]], pertuisane:[[-24,86,24,132]], sagaie:[[-9,122,9,154]], esponton:[[-18,88,18,136]], kusarigama:[[-4,68,42,112]], couteaux:[[-40,36,40,92]], s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
   if (WZON) { let r = id; if (!RWDRAW[r] && !ART0.has(r) && SK[r]) r = artOf(r); const z = WZ[r]; if (z) { g.save(); g.beginPath(); for (const q of z) g.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); g.clip(); drawWeapon00(id, col); g.restore(); return; } }
   drawWeapon00(id, col);
