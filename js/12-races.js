@@ -491,7 +491,7 @@ function dunGen(){
 dunGen();
 
 // Passifs de donjon qui renforcent toute une catégorie (armes, sorts, animaux) : 3 par rareté et par race, sans bonus de carte à eux seuls
-const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de duelliste'], robot:['Calibrage', 'Servomoteurs', 'Module de frappe'], squelette:['Os renforcés', 'Lame maudite', 'Danse macabre'], orc:['Rage guerrière', 'Cris de bataille', 'Brutalité'], golem:['Poings de pierre', 'Masse brute', 'Roc en fusion'], elem:['Lame d’éther', 'Frappe astrale', 'Aura tranchante'] },
+const DUNBN = { arme:{ humain:['Maîtrise des armes', 'Aiguisage', 'Posture de duelliste', 'Maître d’armes'], robot:['Calibrage', 'Servomoteurs', 'Module de frappe', 'Programme de combat'], squelette:['Os renforcés', 'Lame maudite', 'Danse macabre', 'Gestes oubliés'], orc:['Rage guerrière', 'Cris de bataille', 'Brutalité', 'Coups de maître orc'], golem:['Poings de pierre', 'Masse brute', 'Roc en fusion', 'Frappe millénaire'], elem:['Lame d’éther', 'Frappe astrale', 'Aura tranchante', 'Art de l’éther'] },
   sort:{ humain:['Puissance arcanique', 'Concentration', 'Grimoire annoté'], robot:['Surcharge', 'Condensateur', 'Noyau plasma'], squelette:['Savoir interdit', 'Rituel noir', 'Murmures des morts'], orc:['Chamanisme', 'Totem de feu', 'Transe guerrière'], golem:['Veines de magma', 'Cœur de cristal', 'Écho de la roche'], elem:['Harmonie élémentaire', 'Canalisation', 'Résonance'] },
   equip:{ humain:['Forge du maître', 'Ajustage', 'Panoplie sur mesure'], robot:['Alliage renforcé', 'Soudure fine', 'Châssis modulaire'], squelette:['Os polis', 'Ossuaire parfait', 'Reliques assorties'], orc:['Forge de guerre', 'Rivets de fer noir', 'Butin de clan'], golem:['Pierre taillée', 'Veine de cristal', 'Assemblage de roc'], elem:['Tissage d’éther', 'Trame astrale', 'Harmonie des pièces'] },
   bete:{ humain:['Dressage', 'Collier clouté', 'Écuelle royale'], robot:['Batterie de secours', 'Blindage de drone', 'Laisse magnétique'], squelette:['Os à ronger', 'Meute d’outre-tombe', 'Sifflet d’ossuaire'], orc:['Ration de viande', 'Fouet de dompteur', 'Hurlement de meute'], golem:['Mousse nourrissante', 'Pierre de lien', 'Ancrage'], elem:['Souffle vital', 'Lien astral', 'Brume protectrice'] } };
@@ -502,17 +502,17 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
   const bnA = [1, 2, 2, 3, 4];
   for (const race in DUNRC) { const R = DUNRC[race];
     for (const dk in DUNBI) { const [ic, bt, pk] = DUNBI[dk];
-      for (let t = 0; t < 5; t++) for (let i = 0; i < 3; i++) {
+      for (let t = 0; t < 5; t++) for (let i = 0; i < (dk === 'arme' ? 4 : 3); i++) {
         const pool = R[pk], a = pool[(t + i) % pool.length], b2 = pool[(t + i + 1) % pool.length], m = x => x === 'hp' ? 4 : 1, bon = {}; bon[a] = bnA[t]*m(a); if (t >= 2) bon[b2] = (bon[b2] || 0) + [0, 0, 1, 2, 2][t]*m(b2);
         const DUNK = new Proxy(DUNKM, { get: (o, k) => o[k] == null ? 1 : o[k] }); let v = +((DUNBV[t]*DUNK[bt])*(1 + 0.08*i)).toFixed(2), bh, bm, d, ef = bt;
         if (bt === 's' && i === 1) { ef = 'sd'; v = +((DUNBV[t]*DUNK[bt])*2).toFixed(2); } if (bt === 's' && i === 2) { ef = 'sf'; v = +((DUNBV[t]*DUNK[bt])*1.6).toFixed(2); } // sorts : dégâts / brûlures et poisons / gel
         if (bt === 'ge' && i === 1) { ef = 'gs'; v = +((DUNBV[t]*DUNK[bt])*2).toFixed(2); } if (bt === 'ge' && i === 2) { ef = 'gb'; v = +((DUNBV[t]*DUNK[bt])*0.7).toFixed(2); } // équipement : pièces / bonus de panoplie / un peu des deux
-        if (bt === 'w' && i === 1) { ef = 'wc'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } // armes : dégâts / critiques / cadence
+        if (bt === 'w' && i === 1) { ef = 'wc'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } if (bt === 'w' && i === 2) { ef = 'wt'; v = +(DUNBV[t]*DUNK[bt]).toFixed(2); } if (bt === 'w' && i === 3) { ef = 'wk'; v = +(DUNBV[t]*DUNK[bt]*6).toFixed(2); } // 30/12 : techniques d'arme et compétences martiales // armes : dégâts / critiques / cadence
         if (bt === 'p') { // trois variantes qui diffèrent vraiment : équilibré (dégâts et PV), dégâts seuls (plus forts), PV seuls (plus forts)
           v = +(DUNBV[t]*DUNK[bt]).toFixed(3); [bh, bm] = [[1, 1], [0, 1.6], [1.6, 0]][i];
           d = i === 0 ? `Familiers : +${pcs(v)} de dégâts et de PV.` : i === 1 ? `Familiers : +${pcs(v*1.6)} de dégâts.` : `Familiers : +${pcs(v*1.6)} de PV.`; d += DUNGR;
-        } else d = { w:`Armes : +${pcs(v)} de dégâts.`, wc:`Armes : +${pcs(v)} de critique.`, wt:`Armes : ${pcs(v)} plus rapides.`, sd:`Brûlures et poisons : +${pcs(v)} de dégâts.`, sf:`Sorts de givre : +${pcs(v)} de chance de geler.`, s:`Sorts : +${pcs(v)} de dégâts.`, ge:`Équipement : +${pcs(v*2)} de stats.`, gs:`Bonus de panoplie : +${pcs(v)}.`, gb:`Équipement : +${pcs(v*1.4)} de stats, panoplie +${pcs(v*0.7)}.` }[ef] + DUNGR;
-        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:race === 'humain' ? DUNBN[dk][race][i] : `${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
+        } else d = { w:`Armes : +${pcs(v)} de dégâts.`, wc:`Armes : +${pcs(v)} de critique.`, wt:`Armes : ${pcs(v)} plus rapides.`, wk:`Techniques d’arme : +${pcs(v)} de dégâts.`, sd:`Brûlures et poisons : +${pcs(v)} de dégâts.`, sf:`Sorts de givre : +${pcs(v)} de chance de geler.`, s:`Sorts : +${pcs(v)} de dégâts.`, ge:`Équipement : +${pcs(v*2)} de stats.`, gs:`Bonus de panoplie : +${pcs(v)}.`, gb:`Équipement : +${pcs(v*1.4)} de stats, panoplie +${pcs(v*0.7)}.` }[ef] + DUNGR;
+        DUNX.push({ dk, kind:'b', dr:race, id:`b_${race}_${bt}${t}${i}`, n:race === 'humain' ? DUNBN[dk][race][i] : `${DUNBN[dk][race][i]} ${R.ep[t]}`, w:DUNW[t][i], col:'#f2b33d', bon, ico:{ wc:'🎯', wt:'⚡', wk:'🌀', sd:'☠️', sf:'❄️', gs:'🛡️', gb:'⚒️', ge:'🧰' }[ef] || ic, bt, ef, bv:v, bh, bm, d });
       } } }
 })();
 

@@ -43,7 +43,7 @@ const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[
 function wtBlow(X, a, d, id, w){
   const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
   const blow = cm => {
-    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1)*WTX.m; /* m : multiplicateur global de la part propre de la technique (30/12) */ const o = { w2:true, tech:id }; let ex = false;
+    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1)*WTX.m*(1 + bst(a.f, 'wk')); /* m : multiplicateur global de la part propre de la technique (30/12) */ const o = { w2:true, tech:id }; let ex = false;
     if (T.ef === 'pierce') { o.pierce = true; o.cb = 0.25*fef; a.ig = true; }
     else if (T.ef === 'sure') { o.sure = true; o.cb = 0.3*fef; }
     else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
