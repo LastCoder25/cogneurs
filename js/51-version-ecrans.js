@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1142', b:'29/12 15:41' };
+const APP_VER = { v:'v1.1143', b:'29/12 15:47' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -273,7 +273,7 @@ function sl(k, fam, w, t, pv){
   return false;
 }
 const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton:'wood', gourdin:'wood', fleau:'chain', marteau:'hammer', lance:'pierce', trident:'pierce', fouet:'whip', shuriken:'throw', boomerang:'throw', poele:'cow', poireau:'chick' };
-for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = col => drawWeapon(r.evo, col); }
+for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = RWEV[r.id] || (col => drawWeapon(r.evo, col)); }
 WFAM.espadon = 'blade'; WFAM.arc = 'throw';
 
 // Armes jumelles : une 2e arme du même type est un exemplaire à part (id + '#2'), avec son propre niveau, sa qualité, son jet, ses évolutions et ses maîtrises
