@@ -959,10 +959,11 @@ const WMS = { on:true, f0:0.55, xu:0.15 };
 const wmOn = b => !!(WMS.on && CLV.on && WLOOT.on && b && !b.__xp && wlOn(b)); /* hors doubles de Traversée (niveaux par défaut, calibrage déjà mesuré) */
 const wmQ = (b, w) => (SK[w] && SK[w].evo && SK[w].dmg) ? weQ(b, w) : wq(b, w);
 const wmMax = (b, w) => CLV.max[Math.min(4, Math.max(0, wmQ(b, w)))];
-const wmLv = (b, w) => { const s = b.wm && b.wm[wRoot(w)]; return Math.max(1, Math.min(wmMax(b, w), Math.round(s != null ? s : 1 + Math.floor(((b.lvl || 1) - 1)/CLV.lv)))); };
-const wmMul = (b, w) => { if (!wmOn(b)) return 1; const M = wmMax(b, w); return WMS.f0 + (1 - WMS.f0)*(M > 1 ? (wmLv(b, w) - 1)/(M - 1) : 1); };
+const wmKey = w => wcls(w);
+const wmLv = (b, w) => { const s = b.wm && b.wm[wmKey(w)]; return Math.max(1, Math.min(wmMax(b, w), Math.round(s != null ? s : 1 + Math.floor(((b.lvl || 1) - 1)/CLV.lv)))); };
+const wmMul = (b, w) => { if (!wmOn(b) || !wmKey(w)) return 1; const M = wmMax(b, w); return WMS.f0 + (1 - WMS.f0)*(M > 1 ? (wmLv(b, w) - 1)/(M - 1) : 1); };
 function wmGain(b, uses){ const out = []; if (!wmOn(b) || !b.sk) return out; const g = {};
-  for (const id of b.sk) if (SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier') { const r = wRoot(id), o = g[r] || (g[r] = { w:id, u:0 }); if (wmMax(b, id) > wmMax(b, o.w)) o.w = id; o.u += (uses && uses[id]) || 0; }
+  for (const id of b.sk) if (SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier' && wmKey(id)) { const r = wmKey(id), o = g[r] || (g[r] = { w:id, u:0 }); if (wmMax(b, id) > wmMax(b, o.w)) o.w = id; o.u += (uses && uses[id]) || 0; }
   for (const r of Object.keys(g)) { const w = g[r].w, M = wmMax(b, w); let L = wmLv(b, w); if (L >= M) { if (b.wmx && b.wmx[r]) { b.wmx = Object.assign({}, b.wmx); delete b.wmx[r]; } continue; }
     const L0 = L; let x = ((b.wmx && b.wmx[r]) || 0) + CLV.xb + WMS.xu*g[r].u; while (L < M && x >= clNeed(L)) { x -= clNeed(L); L++; }
     b.wm = Object.assign({}, b.wm, { [r]:L }); b.wmx = Object.assign({}, b.wmx); if (L >= M) delete b.wmx[r]; else b.wmx[r] = Math.round(x*100)/100; if (L > L0) out.push({ id:w, from:L0, to:L }); }
@@ -973,8 +974,8 @@ const hasLv = id => !!SK[id] && (canUp(id) || isPet(id));
 const lvFull = (b, id) => hasLv(id) && blkFull(b, id);
 function stoFighter(x){ const o = { sk:[x.id] }; for (const f of WARF) if (x[f] !== undefined) o[f] = { [x.id]:x[f] }; if (x.lv > 1) o.lv = { [x.id]:x.lv }; if (x.pq != null) o.pq = { [x.id]:x.pq }; if (x.pu != null && x.wp === undefined) o.wp = { [x.id]:x.pu }; if (x.wq === undefined && x.q != null) o.wq = { [x.id]:x.q }; return o; } // un objet rangé (râtelier, Chenil) vu comme un cogneur qui le porte
 function lvB(b, id, o = {}){
-  if (b && wmOn(b) && SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier') { /* niveau d'arme par type (maîtrise) */
-    const L = wmLv(b, id), M = wmMax(b, id), r = wRoot(id), x = (b.wmx && b.wmx[r]) || 0, nd = clNeed(L), full = L >= M, tt = `maîtrise du type « ${SK[r].n} » · dégâts ×${wmMul(b, id).toFixed(2)} de la valeur pleine${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP vers le niveau ${L + 1}`}`;
+  if (b && wmOn(b) && SK[id] && SK[id].dmg && isWpn(id) && id !== 'bouclier' && wmKey(id)) { /* niveau d'arme par type (maîtrise) */
+    const L = wmLv(b, id), M = wmMax(b, id), r = wmKey(id), x = (b.wmx && b.wmx[r]) || 0, nd = clNeed(L), full = L >= M, tt = `maîtrise des armes ${WCP[r]} ${WCI[r]} · dégâts ×${wmMul(b, id).toFixed(2)} de la valeur pleine${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP vers le niveau ${L + 1}`}`;
     if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
     return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, ${tt}</span>`}<span aria-hidden="true">niv. ${L}<small class="lvm">/${M}</small></span></span>`; }
   if (b && CLV.on && clvOk(id)) { /* niveaux de cartes actives : niveau / max selon la rareté, effet et XP en info-bulle */

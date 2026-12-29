@@ -375,7 +375,7 @@ function dmgSplit(b, o){
       const mt = c.sk.includes('maitre') ? upv(c, 'maitre') : 1, k = (twoH(c, id) ? W2K : 1)*hitLv(c.lvl || 1)/dv, st = isArc(c) ? (E.mag || 0)*0.75 : E.str;
       stat = isArc(c) ? 'Magie' : 'Force'; base = (3 + wDmg(c, id)*mt)*k; bonus = (st*1.2 + arsenal(c))*k;
     } else if (WT[id]) {
-      const fw = weaponsOf(c).filter(w => wfam(w) === WT[id].fam), w = fw[0]; if (!w) return null;
+      const fw = weaponsOf(c).filter(w => wcls(w) === WCM[WT[id].fam]), w = fw[0]; if (!w) return null;
       const mt = c.sk.includes('maitre') ? upv(c, 'maitre') : 1, k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id);
       stat = 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (E.str*1.2 + arsenal(c))*k;
     } else return null;

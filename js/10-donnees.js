@@ -108,7 +108,10 @@ Object.setPrototypeOf(SK, null); // « constructor », « __proto__ » ne sont p
 // fa / fb : les deux formes du rang 1 (dm = dégâts du coup, ef = force de l'effet principal) ; ap : apex (un second coup à moitié de puissance).
 const WTFAM = { epee:'epee', espadon:'epee', d_geolier:'epee', d_lame:'epee', hache:'hache', hallebarde:'hache', d_hache:'hache', arc:'arc', marteau:'marteau', gourdin:'marteau', d_masse:'marteau', dague:'dague', d_jumelles:'dague', lance:'lance', trident:'lance', d_pique:'lance' };
 const WTGEN = { 'Glaive':'epee', 'Poignard':'dague', 'Épieu':'lance', 'Harpon':'lance', 'Masse':'marteau', 'Cognée':'hache' }; // armes générées de l'humain (butin, donjons) : rattachées à leur type d'après leur nom
-const WTFN = { epee:'une épée', hache:'une hache', arc:'un arc', marteau:'un marteau', dague:'une dague', lance:'une lance' }, WTFS = { epee:'épée', hache:'hache', arc:'arc', marteau:'marteau', dague:'dague', lance:'lance' };
+/* 30/12 : FAMILLES D'ARMES (5) — tr tranchantes, co contondantes, pe perforantes (hast), di à distance, sp souples et spéciales. Les techniques d'arme, les compétences martiales et le niveau d'arme (maîtrise) s'appliquent à la FAMILLE, plus à une arme précise ; WT[id].fam (épée, hache…) reste la « sous-famille » d'origine, rattachée à sa famille par WCM. */
+const WCS = { tr:'arme tranchante', co:'arme contondante', pe:'arme perforante', di:'arme à distance', sp:'arme souple ou spéciale' }, WCN = { tr:'une arme tranchante', co:'une arme contondante', pe:'une arme perforante', di:'une arme à distance', sp:'une arme souple ou spéciale' }, WCP = { tr:'tranchantes', co:'contondantes', pe:'perforantes', di:'à distance', sp:'souples et spéciales' }, WCI = { tr:'⚔️', co:'🔨', pe:'🔱', di:'🏹', sp:'⛓️' };
+const WCM = { epee:'tr', dague:'tr', hache:'tr', marteau:'co', lance:'pe', arc:'di' };
+const WTFN = Object.assign({}, WCN), WTFS = Object.assign({}, WCS); for (const k in WCM) { WTFN[k] = WCN[WCM[k]]; WTFS[k] = WCS[WCM[k]]; }
 const WTAP = 'Un second coup suit, à moitié de puissance, avec le même effet.';
 const WT = {
   taillade:{ fam:'epee', n:'Taillade', ico:'🔪', c:'#f0a0a0', w:34, rar:1, u:[1.1, 1.3, 1.5], ef:'bleed', d:'Large entaille : le coup fait saigner l’adversaire pendant 3 tours.', lv:'saignement',
@@ -162,7 +165,7 @@ const WT = {
 };
 for (const id in WT) { const T = WT[id]; SK[id] = { n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }; }
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
-const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wfam(k) === WT[id].fam); // le cogneur porte-t-il une arme de la famille ?
+const wtHas = (b, id) => !!WT[id] && b.sk.some(k => isWpn(k) && wcls(k) === WCM[WT[id].fam]); // le cogneur porte-t-il une arme de la famille ?
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', epines:'🌵', hargne:'💢', souffle:'🌬️', aiguise:'🎯', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',
   hercule:'💪', arcane:'🔮', felin:'🐟', vif:'👟', colosse:'❤️', immortel:'🫏',
@@ -441,10 +444,14 @@ function wpnBank(b, id){ // la source actuelle (avec son niveau et son XP) part 
 /* 30/12 ÉTAPE 2 « armes dans le butin » (interrupteur, ÉTEINT) : on = une arme du butin garde son NIVEAU D'OBJET (b.wl, comme une pièce d'équipement : niveau de drop = adversaire ±2) ; les dégâts suivent wLs(niveau d'objet) et la péremption wStale ; les cartes d'arme (nouvelle arme, amélioration de rareté, évolution) ne sont plus offertes aux cogneurs de l'écurie ; évolutions d'arme et armes tombent en butin ; une arme aléatoire tombe à la 1re victoire. Les armes déjà portées sont remises au niveau du cogneur une seule fois (b.wlm). */
 const WLOOT = { on:true, w:0.2, v:0.012 };
 /* étape 3 (suite) : compétences martiales par FAMILLE d'armes (humain d'abord) : sans arme d'une de ces familles en main, la carte est dormante */
-const MSKF = { bond:['marteau', 'hache', 'epee', 'lance'], ombre:['dague', 'epee'], filet:['arc', 'lance'], chaparde:['dague'] };
+const MSKF = { bond:['tr', 'co', 'pe'], ombre:['tr'], filet:['di', 'pe'], chaparde:['tr'] }; /* familles d'armes (WCM) */
 const RWFAM = { r_clef:'marteau', r_scie:'hache', r_pince:'marteau', r_canon:'marteau', r_taser:'dague', r_piqueur:'lance', r_aiguille:'arc', r_fusil:'arc', s_femur:'marteau', s_sabre:'epee', s_faux:'hache', s_crane:'marteau', s_arcos:'arc', o_massue:'marteau', o_machette:'epee', o_hache:'hache', o_os:'marteau', o_javelot:'lance', g_fronde:'arc', g_bloc:'marteau', g_pioche:'hache', g_tronc:'marteau', g_maillet:'marteau', e_lame:'epee', e_trait:'arc' }; /* armes de race : famille pour les compétences martiales (SEULEMENT la logique de cartes ; le dessin garde wfam). Chaîne, fouet, orbe, sceptre, bâton : sans famille */
 const wfamL = id => { const f = wfam(id); if (f) return f; const r = typeof wRoot === 'function' ? wRoot(id) : id; return RWFAM[r] || null; };
-const mskOk = (f, id) => !MSKF[id] || (f.sk || []).some(k => isWpn(k) && MSKF[id].includes(wfamL(k)));
+const WCX = { hallebarde:'pe', r_taser:'pe', baton:'co', poingam:'co', poele:'co', poireau:'co', fleau:'sp', fouet:'sp', boomerang:'di', shuriken:'di', s_chaine:'sp', o_fouet:'sp', e_orbe:'sp', e_baton:'sp', e_sceptre:'sp' }; /* exceptions : armes sans type ou dont la famille diffère de leur sous-famille */
+const WCRE = [[/chaîne|fouet|martinet|orbe|sceptre|baguette|éclat prism|rayon|bâton arc/i, 'sp'], [/\barc\b|fronde|pistolet|fusil|trait/i, 'di'], [/dague|poignard|épée|sabre|machette|glaive|tomahawk|fendoir|cognée|hache|faux|scie|pioche|\blame|taser/i, 'tr'], [/lance|\bpic\b|épieu|harpon|hallebarde|foreuse|javelot|piqueur|rail/i, 'pe'], [/gourdin|massue|marteau|poing|maillet|bloc|fémur|crâne|os de|pilon|cognoir|clé|pince|canon|tronc|masse|bâton|cloche|poulet|éclat/i, 'co']];
+const WCC = new Map();
+function wcls(id){ let c = WCC.get(id); if (c !== undefined) return c; const r = typeof wRoot === 'function' ? wRoot(id) : id; c = WCX[r] || WCM[wfamL(r)] || null; if (!c && SK[r] && SK[r].n) { const e = WCRE.find(x => x[0].test(SK[r].n)); c = e ? e[1] : null; } WCC.set(id, c); return c; } /* famille d'une arme (tr/co/pe/di/sp) ; null pour le bouclier */
+const mskOk = (f, id) => !MSKF[id] || (f.sk || []).some(k => isWpn(k) && MSKF[id].includes(wcls(k)));
 const mskNames = id => (MSKF[id] || []).map(x => WTFS[x]).join(', ');
 const actDormant = (f, id) => !!(wlOn(f) && ((typeof WT !== 'undefined' && WT[id] && !wtHas(f, id)) || (MSKF[id] && !mskOk(f, id)))); /* étape 3 : technique d'arme sans arme de sa famille en main = dormante (inventaire, hors barre) */
 const wlOn = b => !!(WLOOT.on && b && raceOf(b) === 'humain' && (b.__wl || b.__xp || (typeof st !== 'undefined' && st.roster && st.roster.includes(b)))); // __wl : posé par simulate sur le cogneur de l'écurie avant le clonage (rAl)

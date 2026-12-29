@@ -547,7 +547,7 @@ function clvMig(x){
   const fix = f => { if (!f || typeof f !== 'object' || !Array.isArray(f.sk)) return;
     const clean = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (SK[k] && Number.isFinite(+o[k]) && +o[k] >= 0) r[k] = Math.min(999, +o[k]); return r; };
     f.cl = clean(f.cl); f.cx = clean(f.cx);
-    { const cw = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (SK[k] && Number.isFinite(+o[k]) && +o[k] >= 0) r[k] = Math.min(999, +o[k]); return r; }; f.wm = cw(f.wm); f.wmx = cw(f.wmx); } /* niveaux d'armes par type (30/12) */
+    { const cw = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) if (SK[k] && Number.isFinite(+o[k]) && +o[k] >= 0) r[k] = Math.min(999, +o[k]); return r; }; const cf = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) { const c = WCS[k] ? k : (SK[k] ? wcls(k) : null); if (c && Number.isFinite(+o[k]) && +o[k] >= 0) r[c] = Math.max(r[c] || 0, Math.min(999, +o[k])); } return r; }; f.wm = cf(f.wm); f.wmx = cf(f.wmx); } /* niveaux d'armes par type (30/12) */
     if (!x.clm) for (const id of f.sk) { if (!clvOk(id) || f.cl[id]) continue;
       const bk = f.wp && f.wp[id] != null ? Math.max(0, Math.min(BK, Math.round(+f.wp[id]) || 0)) : BK, L0 = Math.max(1, Math.min(UPG[id].length, Math.round(+(f.lv && f.lv[id]) || 1)));
       const old = UPG[id][L0 - 1]*(0.7 + 0.1*bk), per = (UPG[id][2] || 1.5)/1.5, M = clMax(f, id);

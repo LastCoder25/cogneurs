@@ -130,7 +130,7 @@ function lootStore(b, d, auto){
   rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
-  if (d.t === 'w') { const was = lootOwns(b, d.e.id); if (!lootEquipW(b, d.e)) return false; try { if (wlOn(b)) { const fm = wfam(d.e.id), ts = b.sk.filter(k => (WT[k] && WT[k].fam === fm) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} if (rec) rec.note = was ? 'remplace l’arme portée' : ''; return true; }
+  if (d.t === 'w') { const was = lootOwns(b, d.e.id); if (!lootEquipW(b, d.e)) return false; try { if (wlOn(b)) { const fm = wcls(d.e.id), ts = b.sk.filter(k => (WT[k] && WCM[WT[k].fam] === fm) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} if (rec) rec.note = was ? 'remplace l’arme portée' : ''; return true; }
   const r = lootEquipG(b, d.it); if (r && rec) rec.sw = r; return !!r;
 }
 // la pièce remplacée rejoint le coffre (ou la file d'attente s'il est plein) : elle n'est jamais détruite
