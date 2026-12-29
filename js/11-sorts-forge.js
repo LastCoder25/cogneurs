@@ -224,8 +224,12 @@ const ARK = { cap:0.8 }, THK = { cap:1.2 };
 const armAdd = (x, v) => { x.arm = Math.min(x.max*ARK.cap, (x.arm || 0) + Math.round(v)); x.armS = 1; };
 const THP = { px_barbe:1, px_aigu:1 }, ARMH = { pa_riv:1, px_renv:1 };
 const thornV = (d, has, U) => { let v = has(d,'epines') ? U(d,'epines') : 0; for (const id in THP) if (has(d,id)) v += U(d,id); return v + (d.thx || 0); };
+/* 30/12 : EFFICACITÉ DES EFFETS SELON LA STAT (plan audit11) : les effets d'un sort (chance d'étourdir/de geler, armure, vol de vie) × stat du lanceur ÷ stat typique du niveau (Magie ; Force pour les sorts martiaux `ms` et les races dont les sorts suivent la Force), bornée. EFX.on=false = ancien calcul. */
+const EFX = { on:true, lo:0.6, hi:1.4, tab:[[1,4],[5,4.6],[10,6.3],[30,11.4],[60,40],[90,70],[150,100]] };
+const magTyp = L => { const t = EFX.tab; L = L || 1; if (L <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (L <= t[i][0]) return t[i-1][1] + (t[i][1] - t[i-1][1])*(L - t[i-1][0])/(t[i][0] - t[i-1][0]); return t[t.length-1][1]; };
+const efxM = (a, F) => { if (!EFX.on || !a || !a.f || !a.s) return 1; const L = a.f.lvl || 1, str = (F && F.ms) || ((RACES[raceOf(a.f)] || {}).sp === 'str'), r = str ? a.s.str/fmTyp(L) : a.s.mag/magTyp(L); return Math.max(EFX.lo, Math.min(EFX.hi, r)); };
 const spExtra = (a, F, DV) => (F.af ? (a.arm || 0)*F.af*DV : 0) + (F.ts ? (a.thr || 0)*F.ts*DV : 0);
-const spAfter = (a, F) => { let t = ''; if (F.ac && a.arm > 0) a.arm *= (1 - F.ac); if (F.ts && a.thr) a.thr *= 0.5; if (F.ar) { armAdd(a, a.max*F.ar); t = '🛡️ Armure'; } if (F.th) { a.thx = Math.min(THK.cap, (a.thx || 0) + F.th); t = t ? t + ' + épines' : '🌵 Épines'; } return t; };
+const spAfter = (a, F) => { let t = ''; if (F.ac && a.arm > 0) a.arm *= (1 - F.ac); if (F.ts && a.thr) a.thr *= 0.5; if (F.ar) { armAdd(a, a.max*F.ar*efxM(a, F)); t = '🛡️ Armure'; } if (F.th) { a.thx = Math.min(THK.cap, (a.thx || 0) + F.th); t = t ? t + ' + épines' : '🌵 Épines'; } return t; };
 const RPX = {
   pa_cuiras:{ k:'d', f:(d, a, u) => d.arm > 0 ? 1 - u : 1, lab:'Défense', t:(u, pc) => `−${pc(u)} de dégâts reçus tant que tu as de l’armure` },
   pa_surplus:{ k:'a', f:(a, d, u) => a.arm > a.max*0.2 ? 1 + u : 1, lab:'Dégâts', t:(u, pc) => `+${pc(u)} de dégâts quand ton armure dépasse 20 % de tes PV max` },
