@@ -146,7 +146,7 @@ const WT = {
     fa:{ n:'cruel', t:'L’adversaire frappe 40 % moins fort.', ef:1.6 }, fb:{ n:'brutal', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Second os brisé' },
   coupbas:{ fam:'tr', n:'Coup bas', ico:'🥷', c:'#c0a0f0', w:34, rar:1, u:[1.5, 1.75, 2], ef:'bas', d:'Coup en traître : imparable, et ×2 sur un adversaire étourdi, gelé, entravé ou figé.', lv:'×2 si immobilisé',
     fa:{ n:'vicieux', t:'×2,6 sur un adversaire immobilisé.', ef:1.3 }, fb:{ n:'vif', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Coup bas jumeau' },
-  feinte:{ fam:'tr', n:'Feinte', ico:'🎭', c:'#a0d0f0', w:15, rar:2, u:[0.4, 0.55, 0.7], ef:'ghost', d:'Fausse ouverture : le coup porte, et le prochain coup adverse est esquivé.', lv:'esquive le coup suivant',
+  feinte:{ fam:'tr', n:'Feinte', ico:'🎭', c:'#a0d0f0', w:15, rar:2, u:[0.9, 1.1, 1.3], ef:'ghost', d:'Fausse ouverture : le coup porte, et le prochain coup adverse est esquivé.', lv:'esquive le coup suivant',
     fa:{ n:'double', t:'Esquive les deux prochains coups.', ef:2 }, fb:{ n:'vive', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Feinte jumelle' },
   percee:{ fam:'pe', n:'Percée', ico:'🔱', c:'#a8e0d0', w:34, rar:1, u:[1.85, 2.1, 2.35], ef:'thru', ef2:'guard', d:'La lance traverse la cible : ignore la Peau de pierre et blesse aussi ses animaux (ou un 2ᵉ adversaire en mêlée). Tu gagnes aussi de l’armure.', lv:'traverse',
     fa:{ n:'profonde', t:'Ce qui est derrière subit presque tout le coup.', ef:1.6 }, fb:{ n:'lourde', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Percée jumelle' },
