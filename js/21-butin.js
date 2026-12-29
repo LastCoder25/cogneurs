@@ -125,7 +125,7 @@ function lootStore(b, d, auto){
   const rec = { d, how:'chest', b };
   if (d.t === 'g' && !st.lhint && !b.lauto && ((st.lseen = (st.lseen | 0) + 1) >= 3)) { st.lhint = 1; setTimeout(() => { try { lootHintSnack(b); } catch (_) {} }, 2500); } /* 18/12 : astuce unique après le 3e butin (conseil UX) */
   if (d.t === 'v') { rec.how = 'ev'; rec.ev = evGain(b, d.e); return rec; } // évolution d'arme : jamais au coffre
-  if (d.t === 'g' && !auto && lootFree(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.free = 1; return rec; } /* 19/12 (responsable) : une pièce sur un emplacement VIDE est équipée d'office (carte « Auto-équipé », sans boutons) */
+  if ((d.t === 'g' || (d.t === 'w' && wlOn(b))) && !auto && lootFree(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.free = 1; return rec; } /* 19/12 (responsable) : une pièce sur un emplacement VIDE est équipée d'office (carte « Auto-équipé », sans boutons) */
   if (auto && lootBetter(b, d) && lootEquipD(b, d, rec)) { rec.how = 'equip'; rec.bt = !!auto; return rec; } /* 16/12 (responsable) : hors mode auto, plus rien n'est équipé d'office, même sur un emplacement vide : le joueur équipe lui-même (découverte de l'inventaire) */ // l'équipement automatique passe avant le rangement ; même hors mode auto, un objet dont l'emplacement est VIDE est équipé d'office (rien à comparer : on peut toujours le ranger depuis la carte)
   rec.how = lootPlace(b, d, true); return rec;
 }
@@ -276,8 +276,8 @@ function lcBody(x, pw){
 }
 /* verdict d'une pièce DÉJÀ équipée : face à l'ancienne pièce (⚡ connu si mesuré à l'équipement ; équipement automatique = forcément mieux) */
 function lcEqVd(x){
+  if (x.free) return '<span class="lcvd nw">✚ Auto-équipé</span>'; /* 29/12 : aussi pour une ARME équipée d'office (1re victoire) */
   if (x.d.t !== 'g' || !x.sw) return '';
-  if (x.free) return '<span class="lcvd nw">✚ Auto-équipé</span>';
   if (!x.sw.old) return '<span class="lcvd nw">✚ Nouvel<span class="lcwd"> emplacement</span></span>';
   const dl = x.dl; if (dl != null) { let dom = false; try { dom = Math.abs(dl) <= LVQ && lootDom(b, d); } catch (_) {} /* sous le bruit de mesure mais mieux en tout point (aucune stat en baisse) : ▲ Mieux */
   const c = dom ? 'up' : Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn'; return `<span class="lcvd ${c}">${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}</span>`; }
