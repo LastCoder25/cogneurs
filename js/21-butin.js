@@ -160,14 +160,14 @@ const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); 
 const LTJ = { p:0.04, pr:0.15, n:2 };
 const lootJack = foe => rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p) ? LTJ.n : 0;
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
-function lootGive(b, foe, n){
+function lootGive(b, foe, n, pre){
   const out = []; if (!b || !st.roster.includes(b)) return out;
   if (WLOOT.on && raceOf(b) === 'humain' && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
     if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
-  for (let i = 0, N = n != null ? n : lootCount(b) + lootJack(foe); i < N; i++) {
+  for (let i = 0, N = n != null ? n : pre ? pre.length : lootCount(b) + lootJack(foe); i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
-    else { const d = lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
+    else { const d = pre && pre[i] ? pre[i] : lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
       if (b.lauto && rec.how === 'equip' && rec.sw && rec.sw.old) { const od = lootBin(b).find(x => x.t === 'g' && x.it === rec.sw.old); if (od && !od.it.set && lootQ(od) < 3 && !lootLocked(od)) { const r0 = lootRecycle(b, [od]); if (r0.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r0.sh; LOOTSUM.set(b, R); } } } } /* tri automatique : la pièce remplacée est recyclée */
       if (b.lauto && rec.how === 'chest' && lootWorse(b, d)) { const nm = lootNm(d), r = lootRecycle(b, [d]); if (r.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r.sh; LOOTSUM.set(b, R); } else toast(`♻️ ${nm} recyclé · +${r.sh} ✨`); continue; } }
       if (st.arw && rec.how === 'chest' && lootDominated(b, d)) { const nm = lootNm(d), r = lootRecycle(b, [d]); if (r.n) { st.arwN = (st.arwN | 0) + 1; st.arwS = (st.arwS | 0) + (r.sh | 0); if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.arw = (R.arw || 0) + 1; R.rcs = (R.rcs || 0) + r.sh; LOOTSUM.set(b, R); } else toast(`♻️ ${nm} : moins bon partout, recyclé · +${r.sh} ✨`); continue; } }

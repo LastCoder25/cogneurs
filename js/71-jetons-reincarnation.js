@@ -651,7 +651,7 @@ function openLevel(){
 let hubS = null;
 function hubFix(H){
   const b = H.b;
-  if (H.due && !b.pending) { H.due = false; if (lootDueG && lootDueG.b === b) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo); } catch (err) { console.error(err); } save(); H.loot = lootStackHtml(L, {}) ? L : null; } }
+  if (H.due && !b.pending) { H.due = false; if (lootDueG && lootDueG.b === b) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo, null, H.pre); H.pre = null; } catch (err) { console.error(err); } save(); H.loot = lootStackHtml(L, {}) ? L : null; } }
 }
 function hubLootSum(H){
   const xs = (H.loot || []).filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked'), c = k => xs.filter(x => x.how === k).length, ev = (H.loot || []).filter(x => x && x.how === 'ev').length;
@@ -667,6 +667,7 @@ function resEnd(){
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
   hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && H.b.lauto && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
+  if (H.due && H.b.pending && !H.pre && lootDueG && lootDueG.b === H.b) { try { const n = lootCount(H.b) + lootJack(lootDueG.foe); H.pre = []; for (let i = 0; i < n; i++) { const d = lootDrop(H.b, lootDueG.foe, true); if (d) H.pre.push(d); } } catch (e) { H.pre = null; } }
   const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
   if (H.stOn == null) H.stOn = stpPend(b) > 0; const stP = stpPend(b), stOn = H.stOn, stDone = stOn && !stP;
   const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;
@@ -675,7 +676,7 @@ function hubShow(){
   const names = H.cards.length ? H.cards : b.last && b.last.n ? [b.last.n] : [];
   const lvT = !lvOn ? '' : lvDone ? `<button type="button" class="ftile done" id="tlv" disabled><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${names.length ? esc(names.join(' · ')) : 'Choisie'}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
     : `<button type="button" class="ftile" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
-  const lootT = !lootOn ? '' : lkd ? `<button type="button" class="ftile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>Choisis d’abord ta récompense</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
+  const lootT = !lootOn ? '' : lkd ? `<button type="button" class="ftile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${H.pre && H.pre.length ? 'Aperçu : ' + esc(H.pre.map(d => (d.t === 'v' ? '🧬 Évolution d’arme' : (d.t === 'w' ? '🗡️ ' : '🧥 ') + lootNm(d) + ' (' + lootRn(d) + ', niv. ' + lootLv(d) + ')')).join(' · ')) + ' · équipement décidé après ta carte' : 'Choisis d’abord ta récompense'}</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
     : lootDone ? `<button type="button" class="ftile done" id="tlt"><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${esc(hubLootSum(H))} · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
     : `<button type="button" class="ftile" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const stT = !stOn ? '' : stDone ? `<button type="button" class="ftile done" id="tst"><span class="rti" aria-hidden="true">📊</span><span class="rtt"><b>Points de stats</b><small>Répartis · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
@@ -941,7 +942,7 @@ async function chooseOffer(i){
     else if (matchMedia('(max-width:899px)').matches) { const r = bodyEl.querySelector('.rival'); if (r) r.scrollIntoView({ block:'center' }); }
   };
   if (hubS && hubS.b === b && !b.pending && !apBack && !lvBack) { hubSoon(b); return; }
-  if (lootDueG && lootDueG.b === b && !b.pending) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo); } catch (err) { console.error(err); } save(); if (lootStackHtml(L, {})) { lootAfter = L; lootAfterB = b; } }
+  if (lootDueG && lootDueG.b === b && !b.pending) { const fo = lootDueG.foe; lootDueG = null; let L = []; try { L = lootGive(b, fo, null, hubS && hubS.b === b && hubS.pre || null); if (hubS) hubS.pre = null; } catch (err) { console.error(err); } save(); if (lootStackHtml(L, {})) { lootAfter = L; lootAfterB = b; } }
   if (lootAfter && lootAfterB === b && !b.pending) { const L = lootAfter; lootAfter = null; lootAfterB = null; let tries = 0; const go = () => { if (!busy && ovEl.hidden) openLootScreen(b, L, follow); else if (++tries > 40) follow(); else setTimeout(go, 400); }; setTimeout(go, 650); /* une autre fenêtre (nouvelle race, succès…) peut s'ouvrir d'abord : on attend qu'elle se ferme */ } else follow();
 }
 
