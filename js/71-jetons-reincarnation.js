@@ -793,7 +793,7 @@ function pqAsk(b, o){
 }
 function actAsk(b, o){ // 27/12 : emplacements pleins → FEUILLE du bas (fond assombri) : la nouvelle carte, remplacer une carte équipée (grille d'icônes) ou la ranger à l'inventaire, ou annuler
   return new Promise(res => {
-    const eqAll = actEquipped(b), eq = ACTCAP.split ? eqAll.filter(x => actKind(x) === actKind(o.id)) : eqAll, cap = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
+    const eqAll = actEquipped(b), eq = ACTCAP.split ? eqAll.filter(x => ACTCAP.pool ? actCanSwap(b, x, o.id) : actKind(x) === actKind(o.id)) : eqAll, cap = ACTCAP.split ? (ACTCAP.pool ? actCap(b) : actCapK(b, actKind(o.id))) : actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
     const rc = id => { try { return RAR[Math.max(0, Math.min(4, rdOf(b, id) | 0))].c; } catch (_) { return '#888'; } };
     const ic = id => (typeof ICO !== 'undefined' && ICO[id]) || (SK[id] && SK[id].i) || '✨';
     const q = Math.max(0, Math.min(4, o.q | 0)), C = RAR[q] || RAR[0];
