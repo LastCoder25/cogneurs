@@ -1,0 +1,9 @@
+// écran de choix de carte (montée de niveau) à la largeur W ; PR = profil, L = niveau ; mesure la hauteur de chaque carte
+const { chromium } = require('playwright'); const W = +(process.argv[2] || 390), L = +(process.env.L || 12), PR = process.env.PR || 'hasard';
+(async () => { const br = await chromium.launch(); const er = []; const pg = await br.newPage({ viewport:{ width:W, height:780 }, deviceScaleFactor:2 }); pg.on('pageerror', e => er.push(String(e)));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1200); await pg.addScriptTag({ path:'/home/user/cogneurs/bench/lib.js' });
+ const r = await pg.evaluate(async ([L, PR]) => { ovEl.hidden = true; st.nvSys = 1; Math.random = seeded(hash('lv' + L + PR)); const b = __B.player(L - 1, PR); st.roster.length = 0; st.roster.push(b); cur = 0; stpPend(b); b.lvl = L; lvGrow(b, L - 1); b.pending = levelChoices(b, 3);
+  hubS = { b, ups:1, top:'<h2 id="ovt">Niveau ' + L + '</h2>', bkH:'', renH:'', achH:'', loot:null, due:false, lootDone:false, cards:[], r:{} }; hubShow(); await new Promise(q => setTimeout(q, 300)); document.getElementById('tlv').click(); await new Promise(q => setTimeout(q, 500));
+  const cards = [...document.querySelectorAll('[data-o]')].map(e => { const q = e.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }); return { cards, vh:innerHeight, names:[...document.querySelectorAll('[data-o] .on, [data-o] .oname, [data-o] h3')].map(e => getComputedStyle(e).color + ' / ' + getComputedStyle(e.closest('.opill, .onm, [data-o]')).backgroundColor).slice(0, 3) }; }, [L, PR]);
+ await pg.screenshot({ path:'/tmp/lvl_' + W + '.png' }); console.log(JSON.stringify(r), er); await br.close(); })();

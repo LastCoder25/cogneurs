@@ -2997,3 +2997,14 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .stprec{flex-direction:column;align-items:stretch;gap:3px}.stprcs{display:flex;flex-direction:column;gap:3px}.stprc{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.05);font-size:12.5px;min-width:0}.stprc i{font-style:normal;font-size:17px}.stprc b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stprc em{font-style:normal;font-size:12px}.stprc.ok em{color:#9be29f}.stprc.no em{color:#ffb07a}.stprc.no{background:rgba(255,120,60,.1)}
 #lhsnk{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px))}
 .stpnote{margin:6px 0 0;font-size:12px;opacity:.75;text-align:center}.stpspace{height:64px}
+/* 31/12 : écran de choix de carte plus compact (test joueur : 1,5 carte sur 3 visible) */
+.lvx .offer .ohd.olv{display:none}
+.hubtabs{margin-bottom:2px}.hbt{min-height:38px;padding:2px 6px;position:relative}.hbt::after{content:"";position:absolute;inset:-3px 0}
+.stpstrip{padding:2px 8px;margin-bottom:2px;gap:2px 8px;border:0;background:rgba(0,0,0,.22)}.stpc{font-size:13px}
+@media(max-width:899px){
+ .lvx .offer .dpx{padding:3px 8px;margin:0}.lvx .offer .dpx .dp{font-size:13.5px;line-height:1.28}
+ .lvx .offer .ohr{gap:3px 5px;padding:2px 6px;margin:0}.lvx .offer .ohr .ohd,.lvx .offer .ohr .dmgp{font-size:12px;padding:1px 8px}
+ .lvx .offer .ob>.stl,.lvx .offer .ob>.rxp,.lvx .offer .ob>.hn{font-size:11.5px;padding:1px 8px;line-height:1.25}
+ .lvx .offer .evw{margin:0}
+}
+@media(max-width:380px){.lvx .offer .pw{display:none}}
