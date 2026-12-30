@@ -433,6 +433,17 @@ async function playWT(e, A, D){
   else if (id === 'coupbas') { burst(A.x, GY, 6, 'dust', 2, 3, { max:260 }); }
   else if (id === 'percee') { for (let i = 0; i < 6; i++) burst(A.x + dir*(30 + i*20), chest(A) - 6, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.1, max:240 }); }
   else if (id === 'repousse') { await tween(A, { arm:-1.0, lean:-0.2 }, 150); }
+  else { /* 31/12 : techniques sans mise en scène propre : un reflet de leur EFFET avant le coup (saignement : double entaille rouge ; choc : onde + poussière ; perforant : traits ; poison : gouttes ; affaiblissement : anneau ; critique : éclair blanc) */
+    const ef = T.ef, c = T.c || '#ffffff';
+    if (ef === 'bleed' || ef === 'drain' || ef === 'open') { SLASH.push({ x:sx, y:sy - 8, dir, c:ef === 'drain' ? '#ff7a9a' : '#ff9a8a', life:0, max:320, r:50, w:13, rot:-0.5*dir }); await wait(90); SLASH.push({ x:sx, y:sy + 6, dir:-dir, c:'#ffffff', life:0, max:300, r:46, w:9, rot:0.5*dir }); burst(sx, sy, 8, 'spark', 4, 3, { max:260 }); }
+    else if (ef === 'stun' || ef === 'knock' || ef === 'marteau' || ef === 'shatter' || ef === 'pmax') { await tween(A, { arm:-2.6, lean:-0.25, jump:12 }, 150); tween(A, { jump:0 }, 110, 'in'); ring(D.x, GY - 4, 54, c, 4, 320); burst(D.x - dir*14, GY - 6, 7, 'dust', 4, 4, { max:300, up:0.4 }); }
+    else if (ef === 'pierce' || ef === 'thru' || ef === 'sure') { for (let i = 0; i < 5; i++) burst(A.x + dir*(30 + i*18), chest(A) - 8, 2, 'spark', 6, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.1, max:220 }); }
+    else if (ef === 'pois') { burst(sx, sy, 10, 'tox', 3, 4, { max:420, up:0.3 }); }
+    else if (ef === 'weak' || ef === 'vuln' || ef === 'delay' || ef === 'guard') { ring(D.x, chest(D), 50, c, 3, 360); }
+    else if (ef === 'crit' || ef === 'exe') { screenFlash('#ffffff', 0.18); ring(sx, sy, 44, '#ffffff', 3, 240); }
+    else if (ef === 'stack' || ef === 'rage' || ef === 'ghost') { ring(A.x, chest(A), 46, c, 3, 300); }
+    else { SLASH.push({ x:sx, y:sy, dir, c:c, life:0, max:300, r:50, w:11, rot:-0.4*dir }); }
+  }
   if (id !== 'repousse') await strike(A, D, h, id === 'taillade' || id === 'estoc' || id === 'percee' || id === 'coupbas' || id === 'feinte', e, e.w, hh);
   else { await tween(A, { arm:1.6, lean:0.35 }, 70, 'in'); CURW = e.w; outcome(A, D, h, e); await tween(A, { arm:0.35, lean:0 }, 160); }
   // effets d'impact propres à la technique
