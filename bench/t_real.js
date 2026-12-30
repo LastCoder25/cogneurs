@@ -1,12 +1,12 @@
 // D10 : partie réelle pilotée par l'INTERFACE (clics sur les écrans) : un cogneur neuf, combats contre les adversaires de la liste choisis par verdict,
 // récompense de niveau (carte selon le profil), points de stats (Auto ou manuel), butin (équiper si mieux), jusqu'au niveau visé. Relevé : victoires par verdict, stats, blocages.
 // usage : node t_real.js PROFIL(guerrier|mage|hybride) NIVEAU_VISE LARGEUR [seed] [auto|manuel]
-const { chromium } = require('playwright'); const [,, PROF = 'hybride', TARGET = '10', W = '390', SEED = '1', MODE = 'auto'] = process.argv;
+const { chromium } = require('playwright'); const [,, PROF = 'hybride', TARGET = '10', W = '390', SEED = '1', MODE = 'auto', RACE = 'humain'] = process.argv;
 (async () => { const br = await chromium.launch(), pg = await br.newPage({ viewport:{ width:+W, height:800 } }); const er = []; pg.on('pageerror', e => er.push(String(e))); await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
- const out = await pg.evaluate(async ({ PROF, TARGET, SEED, MODE }) => {
+ const out = await pg.evaluate(async ({ PROF, TARGET, SEED, MODE, RACE }) => {
   const sleep = ms => new Promise(r => setTimeout(r, ms)); Math.random = seeded(hash('real' + PROF + SEED)); st.tuto = 'done'; ovEl.hidden = true; st.seen = {};
-  let b; MKC = true; try { b = bkStart(newFighter('Zed', 'm', undefined, 'humain')); } finally { MKC = false; } st.roster.length = 0; st.roster.push(b); cur = 0; b.stpa = MODE === 'auto'; if (!(b.fights >= 0)) b.fights = 10; b.rivals = rivalsFor(b); b.rvv = RIV_VER; save(); refresh();
+  let b; MKC = true; try { b = bkStart(newFighter('Zed', 'm', undefined, RACE)); } finally { MKC = false; } st.roster.length = 0; st.roster.push(b); cur = 0; b.stpa = MODE === 'auto'; if (!(b.fights >= 0)) b.fights = 10; b.rivals = rivalsFor(b); b.rvv = RIV_VER; save(); refresh();
   const log = [], stuck = [], click = sel => { const e = document.querySelector(sel); if (e && !e.disabled) { e.click(); return true; } return false; };
   const kind = id => { try { return actKind(id); } catch (_) { return 's'; } };
   const score = o => { if (o.t !== 'sk') return o.t === 'pa' || o.t === 'sq' ? 1 : 0.5; const id = o.id, k = isAct(id) ? kind(id) : 'p'; if (PROF === 'mage') return k === 's' ? 3 : k === 'p' ? 1.5 : 0; if (PROF === 'guerrier') return k === 'm' ? 3 : k === 'p' ? 1.5 : 0.2; return k === 'p' ? 1.5 : 2 + Math.random(); };
@@ -38,5 +38,5 @@ const { chromium } = require('playwright'); const [,, PROF = 'hybride', TARGET =
     const ok = await overlays(); if (!ok) { await sleep(500); }
   }
   const by = {}; for (const x of log) { const k = x.v; by[k] = by[k] || { n:0, w:0 }; by[k].n++; by[k].w += x.w ? 1 : 0; }
-  const e = eff(b); return { lvl:b.lvl, fights, by, stp:b.stp, stats:{ hp:e.hp, str:e.str, mag:e.mag, agi:e.agi, spd:e.spd }, cards:{ act:actEquipped(b).length, sk:b.sk.length }, gear:Object.keys(b.gear || {}).length, weap:weaponsOf(b).length, chest:(b.loot || []).length, raceIntros, stuck, ms:Date.now() - t0, tail:log.slice(-6) }; }, { PROF, TARGET, SEED, MODE });
+  const e = eff(b); return { lvl:b.lvl, fights, by, stp:b.stp, stats:{ hp:e.hp, str:e.str, mag:e.mag, agi:e.agi, spd:e.spd }, cards:{ act:actEquipped(b).length, sk:b.sk.length }, gear:Object.keys(b.gear || {}).length, weap:weaponsOf(b).length, chest:(b.loot || []).length, raceIntros, stuck, ms:Date.now() - t0, tail:log.slice(-6) }; }, { PROF, TARGET, SEED, MODE, RACE });
  console.log(PROF, TARGET, W, JSON.stringify(out), 'erreurs', er); await pg.screenshot({ path:'/tmp/real_' + PROF + '_' + W + '.png' }); await br.close(); })();

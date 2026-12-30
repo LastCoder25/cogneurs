@@ -7,5 +7,5 @@ const { chromium } = require('playwright');
   st.gotQ = { a: 15 }; r.q4 = g(); st.gotQ.b = 16; r.q5 = g();
   st.gotSet = {}; const S = Object.keys(GSETS); S.slice(0, 5).forEach(k => st.gotSet[k] = 1); r.s5 = g(); S.forEach(k => st.gotSet[k] = 1); r.sall = g();
   const sh = shop(); sh.own = sh.own || {}; COSTUMES.slice(0, 10).forEach(c => sh.own['s_' + c.k] = 1); r.c10 = g(); COSTUMES.forEach(c => sh.own['s_' + c.k] = 1); r.call = g();
-  st.xcx = {}; Object.keys(XCLS).slice(0, 5).forEach(k => st.xcx[k] = 10); r.x5 = g(); st.xcx[Object.keys(XCLS)[5]] = 1; r.x6 = g();
+  st.xcxA = { humain:{} }; Object.keys(XCLS).slice(0, 5).forEach(k => st.xcxA.humain[k] = 10); r.x5 = g(); st.xcxA.humain[Object.keys(XCLS)[5]] = 1; r.x6 = g();
   r.nx = Object.keys(XCLS).length; checkAchX(); r.unlocked = ids.filter(i => st.ach[i]); return r; }), null, 1)); console.log('erreurs', er); await br.close(); })();

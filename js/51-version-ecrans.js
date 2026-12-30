@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1190', b:'30/12 13:04' };
+const APP_VER = { v:'v1.1191', b:'30/12 13:25' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1285,7 +1285,7 @@ function rulesHtml(){
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
-      <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; <b>Force et Magie ne vont jamais ensemble</b> sur une pièce. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
+      <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces. Butin et coffre : pastille de couleur par style (🟠 Brute · 🔵 Défense · 🟢 Agilité · 🟣 Arcane), pièces portées n/4 ou n/8 et bonus gagnés ou perdus ; touche une pièce du mannequin pour voir les bonus débloqués. À 8 : effet unique (💥 Brute : 1 coup sur 3 ×2,5 · 🛡️ Défense : survit à un coup mortel · 🌀 Agilité : +10 % d’esquive, coup ×3 après une esquive · 🔮 Arcane : 1 sort sur 4 sans recharge).</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
@@ -1730,12 +1730,13 @@ const TIPS = [
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : sort, technique, '+(WLOOT.on ? '' : 'arme, ')+'passif ou familier.'],
   ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et ses adversaires ont autant de vies que lui.`],
   ['int', 'Au-dessus d’un cogneur, l’icône montre sa <b>prochaine action</b> et les dégâts prévus ; l’aura dorée annonce un <b>ultime</b>.'],
-  ['act', 'Un cogneur joue au plus <b>' + (ACTCAP.split ? (ACTCAP.pool ? ACTCAP.pn + ' cartes (sorts et compétences martiales mélangés)' : ACTCAP.spN + ' sorts + ' + ACTCAP.mtN + ' compétences martiales') : '10 cartes actives') + '</b> (🃏 sur la fiche) : les autres restent en <b>🎒 inventaire</b>, tu peux les échanger hors combat.']];
+  ['act', 'Un cogneur joue au plus <b>' + (ACTCAP.split ? (ACTCAP.pool ? ACTCAP.pn + ' cartes (sorts et compétences martiales mélangés)' : ACTCAP.spN + ' sorts + ' + ACTCAP.mtN + ' compétences martiales') : '10 cartes actives') + '</b> (🃏 sur la fiche) : les autres restent en <b>🎒 inventaire</b>, tu peux les échanger hors combat.'],
+  ['wst', 'Chaque arme a une <b>stat</b> (Force, Agilité, Vitesse ou Magie) : elle donne un bonus de cette stat et, parfois, un effet (Choc, Coup précis, Entaille, Braise). Les stats sont affichées ×10 ; des <b>paliers</b> (25, 50, 100, 150) donnent un bonus en %.']];
 const fh = (k, ic, h) => st.tips['f_' + k] ? '' : `<div class="fh" role="note"><span class="fhi" aria-hidden="true">${ic}</span><p>${h}</p><button type="button" class="fhx" data-fh="${k}">Compris</button></div>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fh]'); if (!b) return; st.tips['f_' + b.dataset.fh] = 1; save(); const x = b.closest('.fh'); if (x) x.remove(); });
 function tipHtml(){
   const n = st.stats.fights || 0; let ov = false; try { ov = st.roster.some(b => ACTCAP.on && actOwned(b).length > actCap(b)); } catch (_) {}
-  const ok = [n >= 5, n >= 1, n >= 2, n >= 3, ov];
+  const ok = [n >= 5, n >= 1, n >= 2, n >= 3, ov]; ok[TIPS.findIndex(t => t[0] === 'wst')] = n >= 4;
   if ((n >= 25 || tLv() >= 4) && !ov) return ''; // conseils de débutant : ils s’effacent d’eux-mêmes
   const i = TIPS.findIndex((t, j) => ok[j] && !st.tips[t[0]]);
   return i < 0 ? '' : `<div class="tip" role="note"><span class="tipi">💡</span><p>${TIPS[i][1]}</p><button type="button" class="tipx" data-tip="${TIPS[i][0]}" aria-label="Compris, masquer ce conseil">×</button></div>`;
