@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1181', b:'30/12 11:43' };
+const APP_VER = { v:'v1.1182', b:'30/12 11:50' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1281,7 +1281,7 @@ function rulesHtml(){
     ${sec('🛡️', 'Armes et équipement', `<ul class="rul2">
       <li>✋✋ <b>2 mains</b> : 1 arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups, +10 % de paire). 🛡️ Le bouclier prend 1 main et pare (arme + bouclier : +10 %). Mains pleines : une arme à 2 mains peut être proposée en remplacement.</li>
       <li>🥊 <b>Poing américain</b> : la carte équipe une paire (les 2 mains, pas de mélange avec une autre arme) ; chaque poing frappe à son tour.</li>
-      <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). Ta toute première victoire t’en donne une, tirée au hasard.' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage et les techniques d’arme demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Sans elle, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille. Sur chaque arme (butin, inventaire), la pastille de <b>famille</b> montre 🧰 combien de cartes tu as pour elle : touche-la pour les voir.</li>' : ''}
+      <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). À la création tu choisis ton arme de départ (une commune par famille : sa stat fixe celle de ton coup).' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage et les techniques d’arme demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Sans elle, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille. Sur chaque arme (butin, inventaire), la pastille de <b>famille</b> montre 🧰 combien de cartes tu as pour elle : touche-la pour les voir.</li>' : ''}
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
@@ -1581,12 +1581,25 @@ function bindSide(R = bodyEl){
       C.push({ b:c, pot });
     } } finally { Math.random = orig; MKC = false; }
     const b = await pickCandidate(C, pk);
+    if (b && !pk) await pickStartWeapon(b);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
     mkSeed = null; mkCs = null; mkLk = null; st.roster.push(prep(b)); if (st.online && st.online.pseudo) onlinePublish().catch(() => {}); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
     checkAch({ b }); save();
     if (st.roster.length === 1) try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (_) {}
     refresh(); reveal(b, pk);
+  });
+}
+/* 31/12 (demande du responsable) : HUMAIN, ARME DE DÉPART CHOISIE À LA CRÉATION : une arme COMMUNE de chaque famille (tirée au hasard dans la famille, figée pour ce nom et ce jour), le cogneur commence avec elle (plus d'arme aléatoire à la 1re victoire) */
+const SWF = [['⚔️', 'Tranchante', 'Force', ['epee', 'cimeterre', 'serpe', 'hache', 'espadon']], ['🔨', 'Contondante', 'Force', ['gourdin', 'marteau', 'poingam']], ['🔱', 'Perforante', 'Force', ['lance', 'trident', 'hallebarde', 'pertuisane', 'esponton']], ['🏹', 'Distance', 'Agilité', ['arc', 'boomerang', 'shuriken', 'fronde', 'sarbacane', 'couteaux']], ['🗡️', 'Rapide', 'Vitesse', ['dague', 'nunchaku', 'fouet', 'cravache', 'lasso', 'kusarigama']], ['🪄', 'Magique', 'Magie', ['baton']]];
+function pickStartWeapon(b){
+  if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
+  return new Promise(res => {
+    const rg = seeded(hash('sw:' + b.name + ':' + today())), T = SWF.map(f => { const ids = f[3].filter(k => SK[k]); return { f, id:ids[Math.floor(rg()*ids.length)] }; }).filter(t => t.id);
+    let gone = false; const done = id => { if (gone) return; gone = true; closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); } catch (_) {} res(); };
+    openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille. Elle fixe la stat de ton coup (Force, Agilité, Vitesse, Magie) et tes techniques ; tu en trouveras d'autres au fil des combats.</p>
+      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small></button>`).join('')}</div>`, { esc:() => done(T[0].id) });
+    ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(T[+btn.dataset.sw].id); }));
   });
 }
 // Fenêtre « choisis ton cogneur » : 3 candidats ; Échap ou Annuler ne coûte rien

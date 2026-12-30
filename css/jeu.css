@@ -3034,3 +3034,10 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 /* 31/12 (agents gamers) : petit écran — le résumé de stats (déjà dans l'onglet Stats) ne prend plus la place des cartes de choix */
 @media(max-width:420px){ .hubtabs + .stpstrip{display:none} }
 .rvlist.rvstale{opacity:.5;transition:opacity .3s} /* 31/12 : liste périmée affichée pendant le recalcul : estompée (niveaux et XP peuvent changer) */
+/* 31/12 : choix de l'arme de départ à la création */
+.swgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.swt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;min-height:104px;border-radius:14px;background:linear-gradient(#3a2819,#2a1c10);border:2px solid #7a5a36;color:#fff1d6;text-align:center}
+.swt:active,.swt:focus-visible{border-color:#f2b33d;outline:none}
+.swt .swi{font-size:30px;line-height:1;min-height:36px;display:grid;place-items:center}.swt .swi img{max-height:38px}
+.swt b{font-size:15px}.swt small{font-size:11.5px;color:#d9c7a0}
+@media(min-width:520px){.swgrid{grid-template-columns:repeat(3,1fr)}}
