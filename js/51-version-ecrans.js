@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1209', b:'30/12 21:32' };
+const APP_VER = { v:'v1.1210', b:'30/12 21:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1288,7 +1288,7 @@ function rulesHtml(){
       <li>🥊 <b>Poing américain</b> : la carte équipe une paire (les 2 mains, pas de mélange avec une autre arme) ; chaque poing frappe à son tour.</li>
       <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). Toutes les races à mains en trouvent (l’Esprit non ; il n’a pas de Force et ne se voit proposer aucune carte qui en exige). À la création tu choisis ton arme de départ (une commune par famille : sa stat fixe celle de ton coup).' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage et les techniques d’arme demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Sans elle, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille. Sur chaque arme (butin, inventaire), la pastille de <b>famille</b> montre 🧰 combien de cartes tu as pour elle : touche-la pour les voir.</li>' : ''}
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
-      <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup.</li>
+      <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup (3 avec un peu de chance, 4 très rarement). À côté, chaque victoire a ≈ 14 % de chances de faire tomber une arme en plus.</li>
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
       <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>

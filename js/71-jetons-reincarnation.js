@@ -669,7 +669,7 @@ function resEnd(){
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
   hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && H.b.lauto && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
-  if (H.due && H.b.pending && !H.pre && lootDueG && lootDueG.b === H.b) { try { const n = lootCount(H.b) + lootJack(lootDueG.foe); H.pre = []; for (let i = 0; i < n; i++) { const d = lootDrop(H.b, lootDueG.foe, true); if (d) H.pre.push(d); } } catch (e) { H.pre = null; } }
+  if (H.due && H.b.pending && !H.pre && lootDueG && lootDueG.b === H.b) { try { const xw = lootXW(H.b), n = lootCount(H.b) + lootJack(lootDueG.foe) + xw; H.pre = []; for (let i = 0; i < n; i++) { const d = lootDrop(H.b, lootDueG.foe, true, xw && i >= n - xw); if (d) H.pre.push(d); } } catch (e) { H.pre = null; } }
   const b = H.b, lvOn = !!H.ups, lvDone = !b.pending, lootOn = !!H.loot || H.due, lkd = !lvDone, lootDone = H.lootDone && !lkd && !!H.loot;
   if (H.stOn == null) H.stOn = stpPend(b) > 0; const stP = stpPend(b), stOn = H.stOn, stDone = stOn && !stP;
   const nL = H.loot ? H.loot.filter(x => x && x.d && x.how !== 'ev' && x.how !== 'blocked').length : 0;

@@ -56,11 +56,12 @@ const LOOTPIT = 10; /* 18/12 (conseil de gamers) : pitié silencieuse : après 1
 const gearLoot = (b, L) => { let q = gearRoll(L); if (b) { if (q >= 2) b.pit = 0; else if ((b.pit = (b.pit | 0) + 1) >= LOOTPIT) { q = 2; b.pit = 0; } } if (q === GSET && !gsetPool(Math.max(1, b.lvl || 1)).length) q = 2; /* 30/12 (agent guerrier) : un tirage de panoplie fait au niveau d'objet L mais construit au niveau du cogneur tombait sur une réserve vide et devenait une pièce LÉGENDAIRE dès le niveau 3 (1,3 % des pièces) : repli = rare */ return gearMake(b, q === GSET ? Math.max(1, b.lvl || 1) : L, q); };
 // UN objet tombé d'un adversaire vaincu : niveau d'objet = niveau de l'ADVERSAIRE ± 2 (plus de lien avec le niveau du cogneur) ; ≈ 20 % arme (LT.w), le reste en pièces d'équipement (même tirage de rareté que les cartes).
 // Le nombre d'objets par adversaire (1, ou 2 avec LT.two) est tiré par lootGive.
-function lootDrop(b, foe, win){
+function lootDrop(b, foe, win, fw){
   if (!win || !b) return null;
   const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1) + wBump(), (b.lvl || 1) + 2)); /* 17/12 : jamais plus de 2 niveaux au-dessus du cogneur : niveau requis = niveau d’objet − 2, donc toujours équipable tout de suite */
   const x = rnd();
   const WH = WLOOT.on && hasHands(b), PW = WH ? WLOOT.w : LT.w, PV = WH ? WLOOT.v : LT.v;
+  if (fw && WH) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
   if (x < PW && !LT.nowpn) { const e = weaponLoot(b, L); if (e) return { t:'w', e }; }
   else if (x < PW + PV*Math.max(0.5, Math.min(1, LT.vn/xpNeed(Math.max(1, b.lvl || 1))))) { const e = evoLoot(b, L); if (e) return { t:'v', e }; } // évolution d'arme : ne va pas au coffre, elle se déverrouille (ou s'améliore) dans l'arbre 🧬
   return { t:'g', it:gearLoot(b, L) };
@@ -166,17 +167,18 @@ function lootDominated(b, d){
 const lootMean = L => L < 20 ? 0.6 : L < 30 ? 0.6 + 0.065*(L - 20) : 1 + LT.two;
 const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); return f + (rnd() < m - f ? 1 : 0); };
 /* 28/12 (responsable) : cas RARES à plus de butin : une victoire a 4 % de chances de « butin exceptionnel » (+2 objets), 15 % contre un adversaire Risqué (≤ 35 % de chances) ; seulement les combats à jetons */
-const LTJ = { p:0.04, pr:0.15, n:2 };
-const lootJack = foe => rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p) ? LTJ.n : 0;
+const LTJ = { p:0.04, pr:0.15, n:2, m:0.3, mx:4 };
+const lootJack = foe => { if (!(rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p))) return 0; let n = LTJ.n; while (n < LTJ.mx && rnd() < LTJ.m) n++; return n; }; /* 31/12 : le butin exceptionnel donne 2 objets en plus, 3 avec 30 %, 4 avec 9 % (3 au plus de plus) */
+const lootXW = b => (WLOOT.on && b && hasHands(b) && rnd() < WLOOT.x) ? 1 : 0; /* tirage d'arme séparé (indépendant de l'équipement) */
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n, pre){
   const out = []; if (!b || !st.roster.includes(b)) return out;
   if (WLOOT.on && hasHands(b) && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
     if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
-  for (let i = 0, N = n != null ? n : pre ? pre.length : lootCount(b) + lootJack(foe); i < N; i++) {
+  const xw = n != null || pre ? 0 : lootXW(b); for (let i = 0, N = n != null ? n : pre ? pre.length : lootCount(b) + lootJack(foe) + xw; i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
-    else { const d = pre && pre[i] ? pre[i] : lootDrop(b, foe, true); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
+    else { const d = pre && pre[i] ? pre[i] : lootDrop(b, foe, true, xw && i >= N - xw); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
       if (b.lauto && rec.how === 'equip' && rec.sw && rec.sw.old) { const od = lootBin(b).find(x => x.t === 'g' && x.it === rec.sw.old); if (od && !od.it.set && lootQ(od) < 3 && !lootLocked(od)) { const r0 = lootRecycle(b, [od]); if (r0.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r0.sh; LOOTSUM.set(b, R); } } } } /* tri automatique : la pièce remplacée est recyclée */
       if (b.lauto && rec.how === 'chest' && lootWorse(b, d)) { const nm = lootNm(d), r = lootRecycle(b, [d]); if (r.n) { if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.rcs = (R.rcs || 0) + r.sh; LOOTSUM.set(b, R); } else toast(`♻️ ${nm} recyclé · +${r.sh} ✨`); continue; } }
       if (st.arw && rec.how === 'chest' && lootDominated(b, d)) { const nm = lootNm(d), r = lootRecycle(b, [d]); if (r.n) { st.arwN = (st.arwN | 0) + 1; st.arwS = (st.arwS | 0) + (r.sh | 0); if (LOOTSUM) { const R = LOOTSUM.get(b) || { n:0, equip:0, chest:0, pend:0, blocked:0, evn:0, evu:0, evs:0 }; R.rc = (R.rc || 0) + 1; R.arw = (R.arw || 0) + 1; R.rcs = (R.rcs || 0) + r.sh; LOOTSUM.set(b, R); } else toast(`♻️ ${nm} : moins bon partout, recyclé · +${r.sh} ✨`); continue; } }
