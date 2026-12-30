@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1192', b:'30/12 13:32' };
+const APP_VER = { v:'v1.1193', b:'30/12 14:30' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1635,7 +1635,7 @@ function pickCandidate(C, pk){
     let gone = false; const done = v => { gone = true; closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
       <p class="small dim" style="margin:-4px 0 6px"><b style="color:var(--gold)">⚡</b> = puissance de ton cogneur au niv. 1 avec ce départ.</p>
-      <p class="small" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px"><span class="dim" style="align-self:center">Départ commun</span>${[['❤️', C[0].b.hp, 'Vie'], ['💪', C[0].b.str, 'Force'], ['🎯', C[0].b.agi, 'Agilité'], ['💨', C[0].b.spd, 'Vitesse'], ['🔮', C[0].b.mag, 'Magie']].map(([l, v, t]) => `<b title="${t}" style="padding:1px 7px;border:1px solid var(--line);border-radius:10px">${l} ${v}</b>`).join('')}</p>
+      <p class="small" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px"><span class="dim" style="align-self:center">Départ commun</span>${[['❤️', C[0].b.hp, 'Vie'], ['💪', sdv('str', C[0].b.str), 'Force'], ['🎯', sdv('agi', C[0].b.agi), 'Agilité'], ['💨', sdv('spd', C[0].b.spd), 'Vitesse'], ['🔮', sdv('mag', C[0].b.mag), 'Magie']].map(([l, v, t]) => `<b title="${t}" style="padding:1px 7px;border:1px solid var(--line);border-radius:10px">${l} ${v}</b>`).join('')}</p>
       <div class="pick3s${C.length === 4 ? ' n4' : ''}">${C.map(card).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="p3x">Annuler</button></div>`, { esc:() => done(null) });
     ovc.classList.add('wide');

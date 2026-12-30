@@ -16,6 +16,7 @@ function wpick(minT = 0, race = 'humain'){
 }
 let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de familier de départ)
 function blocked(b, id){
+  try { if (b.stp && !b.__xp && st.roster && st.roster.includes(b)) { const rq = reqOf(id); if (rq) { const T = reqStat(b); if (T) for (const k in rq) if ((T[k] || 0) < 0.6*rq[k]) return true; } } } catch (_) {} /* 30/12 (agents mage et guerrier) : une carte dont le prérequis est hors de portée (< 60 % de la stat exigée) n'est plus proposée : plus de sorts hybrides Force 70 pour un mage pur ni de sort rare verrouillé dès le niveau 2 */
   { const rq = typeof reqOf === 'function' ? reqOf(id) : null; if (rq && rq.str && ((RACES[raceOf(b)] || {}).no || []).includes('str')) return true; } /* 31/12 : une race sans Force (Esprit) ne se voit pas proposer de carte qui exige de la Force (hybrides, techniques, sorts martiaux) */
   if (FUSD[id] && FUSD[id].hy && (b.lvl || 1) < 5) return true; /* 31/12 : les sorts hybrides (Force ET Magie) n'apparaissent pas avant le niveau 5 */
   if (!b.__xp && wlOn(b) && actDormantW(b, id) && !MKC && rnd() < 0.75) return true; /* 31/12 (test joueur) : une carte qui dormirait faute d'arme est proposée rarement (sinon l'inventaire se remplit de cartes mortes) */
@@ -161,7 +162,7 @@ const GEQK = { hp:1, o:1 }; // 14/12 : échelle des valeurs fixes (recalée au b
 // 16/12 : multiplicateur d'échelle par niveau d'objet (les valeurs fixes pesaient +65-88 % de puissance au niv. 10 mais 4-16 % aux niv. 60-90) : agrandit les valeurs à partir du niv. 30, réglé au banc (bench/gw.js)
 const GEQL = [[1, 1], [20, 1], [30, 1], [40, 1], [60, 1], [90, 1], [120, 1]], gearLvM = L => { L = clamp(+L || 1, 1, 120); let i = 1; while (i < GEQL.length - 1 && GEQL[i][0] < L) i++; const a = GEQL[i - 1], c = GEQL[i]; return a[1] + (c[1] - a[1])*(L - a[0])/(c[0] - a[0]); };
 const gearVal = (s, prin, q, L, u, rv, k) => { const r = (prin ? GEQ.P : GEQ.S)[q] || GEQ.S[1], x = (r[0] + (r[1] - r[0])*u)*gearScale(L)*gearLvM(L)*(GSLW[s] || 1)*GEQ.k*(rv ? GEQ.rv : 1);
-  if (GEQ.fx && k) { const y = x/100*gearBaseAt(L, k)*(k === 'hp' ? GEQK.hp : GEQK.o); return k === 'hp' ? Math.max(2, Math.round(y)) : Math.max(0.5, Math.round(y*10)/10); } /* valeur fixe en points (« +3 Force », « +12 PV ») */
+  if (GEQ.fx && k) { const y = x/100*gearBaseAt(L, k)*(k === 'hp' ? GEQK.hp : GEQK.o); return k === 'hp' ? Math.max(2, Math.round(y)) : Math.max(Math.round(3*(1 + 0.4*(q || 0)))/10, Math.round(y*10)/10); } /* plancher 0,3 (commun) → 0,8 (légendaire) : à bas niveau la rareté se voit sur la valeur, plus seulement sur le nombre de stats (agent guerrier) */ /* valeur fixe en points (« +3 Force », « +12 PV ») */
   return Math.max(1, Math.round(x)); };
 /* 30/12 : Force et Magie s'excluent sur une pièce : une pièce qui a l'une n'a jamais l'autre (anciennes pièces gardées telles quelles) */
 const GEQR = { on:true, f:[0.9, 1.1] }; /* D4 : prérequis d'équipement = part de la stat typique du niveau d'objet (épique 60 %, légendaire/panoplie 80 %) */
