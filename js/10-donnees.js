@@ -25,7 +25,7 @@ const SK = {
   temps:   { n:'Arrêt du temps', k:'Sort', w:2.5, c:'#9fb8ff', d:'Une fois par combat, fige l’adversaire 2 à 3 tours. Épique et plus : le temps le ronge (7 % de sa vie par tour).' },
   meteore: { n:'Météore', k:'Sort', w:3, c:'#ff4d2e', d:'Une fois par combat, un rocher en feu : énormes dégâts, brûlure. Épique et plus : magma pendant 3 tours.' },
   // Techniques
-  bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×1,6.' },
+  bond:    { n:'Bond écrasant', k:'Technique', w:22, c:'#ff8a8a', d:'Saute très haut et retombe sur l’adversaire : dégâts ×2,6.' },
   rafale:  { n:'Rafale', k:'Technique', w:19, c:'#ff8a8a', d:'Enchaîne trois coups rapides. Armes légères seulement (une main, ou Poing américain). Avec deux armes, un coup de plus : elles frappent chacune leur tour.' },
   filet:   { n:'Filet', k:'Technique', w:8, c:'#e0b27a', d:'Lance un filet : l’adversaire passe 2 tours (3 au niveau 3).' },
   potion:  { n:'Potion', k:'Technique', w:9, c:'#7dff9a', d:'Une fois par combat, sous 50 % de vie : rend 50 % de vie (80 % au niv. 3), purge brûlure et poison, sans perdre son tour. Épique+ : bouclier 3 tours.' },
@@ -928,7 +928,7 @@ const BOOST = ['hercule','arcane','felin','vif','colosse','immortel','gaillard']
 // Niveaux de compétence (1 à 3) : valeur principale à chaque niveau
 const SPM = [1, 1.25, 1.5];
 const UPG = { feu:SPM, givre:SPM, eclair:SPM, poison:SPM, meteore:SPM, bombe:SPM, tornade:SPM, temps:[2, 3, 3], chaparde:[1.6, 1.9, 2.2],
-  bond:[1.6, 1.9, 2.2], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1, 1.25, 1.5],
+  bond:[2.6, 3, 3.4], rafale:[3, 4, 5], filet:[1.6, 2, 2.5], potion:[0.5, 0.65, 0.8], ombre:[1.7, 2, 2.3],
   pierre:[0.83, 0.79, 0.73], acro:[0.3, 0.4, 0.5], rage:[1.8, 2.1, 2.4], contre:[0.8, 0.9, 1], bouclier:[0.22, 0.32, 0.4],
   epines:[0.5, 0.6, 0.7], hargne:[1.2, 1.28, 1.36], souffle:[0.07, 0.09, 0.11], aiguise:[0.5, 0.6, 0.7],
   vampire:[0.25, 0.33, 0.41], pyro:[1, 1.25, 1.5], phenix:[0.12, 0.15, 0.18],
