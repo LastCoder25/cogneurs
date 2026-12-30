@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1214', b:'30/12 22:17' };
+const APP_VER = { v:'v1.1215', b:'30/12 23:27' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -708,7 +708,7 @@ function combatHtml(){
   const riv = `    ${sheet ? `<button type="button" class="go fsopen" id="fsopen" ${can ? '' : 'disabled'}${dbl && can ? ' aria-label="Combattre, XP doublée sur la première victoire du jour"' : ''}>⚔ Combattre${dbl && can ? '<em class="xp2" aria-hidden="true">1ʳᵉ victoire : XP ×2</em>' : ''}${b.pending || busy ? `<small>${b.pending ? 'Choisis d’abord ta récompense' : 'Combat en cours…'}</small>` : ''}</button>` : ''}
     ${ctlH}
     <div class="${sheet ? 'foesheet' : ''}" id="foesheet"${sheet ? ' role="dialog" aria-modal="true" aria-label="Adversaires"' : ''}><div class="row sp fsbar">${sheet ? '<button type="button" class="fsx" id="fsclose" aria-label="Fermer la liste">✕</button>' : ''}<h2 style="margin:0">Adversaires</h2><button type="button" id="reroll" ${can && rr ? '' : 'disabled'} title="Tirer d’autres adversaires (${rrM} fois par jour)" aria-label="Tirer d’autres adversaires, ${rrM} fois par jour">${st.test ? '🔄 Autres' : rr ? `🔄 Autres <span class="dim">${rrL}/${rrM}</span>` : 'Changés aujourd’hui'}</button></div>
-    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 9 combattre · Espace passer · V vitesse</p>' : ''}
+    ${can && matchMedia('(pointer:fine)').matches ? '<p class="small dim kbd">Raccourcis : 1 à 9 combattre · V vitesse</p>' : ''}
     ${sheet ? coachHtml('sheet') : ''}<p class="small dim fshint">${b.pending ? '<button type="button" class="go" id="fspend" style="width:100%">🎉 Choisir ma récompense de niveau</button>' : busy ? (fs.length > 1 ? `⚔ ${esc(fs[0].f.name)} contre ${esc(fs[1].f.name)}` : 'Combat en cours…') : ''}</p>
     ${(() => { sameEst = false; const pm = pwUi(b); setTimeout(fillPw, 30); setTimeout(fillRisk, 60); return `<div class="mypw" role="status" aria-label="Ta puissance : ${pm}" title="Estimation par simulation : elle peut varier de quelques points quand ton cogneur change."><span class="mpl">⚡ Ta puissance</span><b class="mpv">${pm}</b><span class="mpn" title="Niveau ${de(b.name)}${esc(b.name)}">Niv. <b>${b.lvl || 1}</b></span>${(() => { const nd = xpNeed(b.lvl || 1), cx = Math.max(0, Math.min(nd, Math.round((b.xp || 0)*10)/10)); return `<span class="mpx" role="img" aria-label="Expérience : ${cx} sur ${nd} pour le niveau suivant"><span class="mpxb" aria-hidden="true"><i style="width:${Math.round(100*cx/nd)}%"></i></span><span class="mpxt" aria-hidden="true"><b>${cx}</b> / ${nd} XP</span></span>${(() => { let e = null; try { e = etaDays(b); } catch (_) {} return e ? `<span class="mpe" title="Estimation : adversaires de ton niveau, ${FIGHTS} jetons par jour, environ 8 victoires sur 10. Les tournois, donjons et réincarnations vont plus vite.">⏳ au plus ≈ ${e.d} j jusqu’au niv. ${e.t}</span>` : ''; })()}`; })()}</div>`; })()}
     ${(() => { const pg = rvPg(b), n2 = (b.rivals || []).filter(r => r.lvl > b.lvl + RVP1).length; return n2 ? `<div class="rvpg" role="group" aria-label="Pages d’adversaires"><button type="button" data-rvp="0" aria-pressed="${!pg}">Niveaux ≤ +${RVP1}</button><button type="button" data-rvp="1" aria-pressed="${!!pg}">Plus hauts ▸ <small>${n2}</small></button></div>` : ''; })()}
@@ -1614,7 +1614,7 @@ function pickStartWeapon(b){
 // Fenêtre « choisis ton cogneur » : 3 candidats ; Échap ou Annuler ne coûte rien
 // Style d'un candidat en un mot, d'après sa statistique dominante
 function styleOf(b){
-  const e = eff(b), sc = [['Costaud', (e.hp - 60)/3], ['Puissant', e.str - 4], ['Agile', e.agi - 4], ['Rapide', e.spd - 4], ['Magicien', spwOf(b, e) - 4]].sort((x, y) => y[1] - x[1]);
+  const e = eff(b), sc = [['Costaud', (e.hp - 60)/3], ['Puissant', e.str - 4], ['Agile', e.agi - 4], ['Rapide', e.spd - 4], ['Magicien', e.mag - 4]].sort((x, y) => y[1] - x[1]);
   if (sc[0][1] < 0.5 || sc[0][1] - sc[4][1] < 1) return 'Équilibré';
   return sc[0][1] - sc[1][1] < 0.5 ? `${sc[0][0]} et ${sc[1][0].toLowerCase()}` : sc[0][0];
 }
