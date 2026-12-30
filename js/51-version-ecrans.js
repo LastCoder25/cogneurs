@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1193', b:'30/12 14:30' };
+const APP_VER = { v:'v1.1194', b:'30/12 14:44' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -957,7 +957,7 @@ function actPanelHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; c
   if (!all.length && !fx.length) return '';
   return `<details class="actp" open><summary><span>🃏 Cartes actives</span><b class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</b></summary>
     <div class="accl">${eq.map(id => chip(id, true)).join('') + fx.map(chipF).join('') || '<small class="dim">Aucune carte équipée</small>'}</div>
-    <p class="small dim actn">${ACTSEL ? `<b>Touche la carte équipée à remplacer par ${esc(SK[ACTSEL].n)}</b>` : `La barre reste pleine : touche une carte de l’inventaire pour l’échanger. La Potion ne compte pas dans le plafond.`}</p></details>
+    <p class="small dim actn">${ACTSEL ? `<b>Touche la carte équipée à remplacer par ${esc(SK[ACTSEL].n)}</b>` : (actEquipped(b).length < actCap(b) ? `Il reste de la place : touche une carte de l’inventaire pour l’équiper.` : `La barre est pleine : touche une carte de l’inventaire pour l’échanger.`) + ` La Potion ne compte pas dans le plafond.`}</p></details>
   <details class="actp inv" open><summary><span>🎒 Inventaire</span><b>${inv.length}</b></summary>
     <div class="accl">${inv.map(id => chip(id, false)).join('') || '<small class="dim">Aucune carte en inventaire : les cartes en trop arrivent ici.</small>'}</div>
     ${inv.length ? '<p class="small dim actn">Toucher = équiper</p>' : ''}</details>`; }
@@ -1596,9 +1596,11 @@ function pickStartWeapon(b){
   if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
   return new Promise(res => {
     const rg = seeded(hash('sw:' + b.name + ':' + today())), T = SWF.map(f => { const ids = f[3].filter(k => SK[k]); return { f, id:ids[Math.floor(rg()*ids.length)] }; }).filter(t => t.id);
-    let gone = false, shd = false; const done = id => { if (gone) return; gone = true; closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} res(); };
+    { /* 30/12 (agents) : au moins 3 tuiles à UNE main (sinon 5 armes sur 6 étaient à deux mains) */ let n1 = T.filter(t => handsOf(t.id) === 1).length; for (const t of T) { if (n1 >= 3) break; if (handsOf(t.id) !== 1) { const alt = t.f[3].filter(k => SK[k] && handsOf(k) === 1); if (alt.length) { t.id = alt[Math.floor(rg()*alt.length)]; n1++; } } } }
+    const techOf = id => { const tf = wcls(id); return tf && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; };
+    let gone = false, shd = false; const done = id => { if (gone) return; gone = true; closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); { const tc = techOf(id); if (tc && !b.sk.includes(tc)) { b.sk.push(tc); try { actGain(b, tc); } catch (_) {} } } /* une technique commune de la famille de l'arme est offerte au départ : un guerrier démarre avec une carte martiale */ if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} res(); };
     openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille : elle fixe la stat de ton coup et tes techniques. Une arme à 1 main seule frappe +25 % ; avec un bouclier, +10 % et tu pares.</p>
-      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small></button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
+      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small>${techOf(t.id) ? `<small class="dim">+ ${esc(WT[techOf(t.id)].n)}</small>` : ''}</button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
     const sb = ovc.querySelector('#swsh'); if (sb) sb.addEventListener('click', () => { shd = !shd; sb.setAttribute('aria-pressed', shd); sb.querySelector('b').textContent = shd ? 'oui' : 'non'; });
     ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(T[+btn.dataset.sw].id); }));
   });
