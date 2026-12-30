@@ -126,14 +126,16 @@ const isShield = id => id === 'bouclier' || !!(SK[id] && SK[id].alias === 'boucl
 const fixHands = b => { if (!b || !Array.isArray(b.sk) || !hasHands(b)) return b; while (handsUsed(b) > 2) { const i = b.sk.findIndex(isShield); if (i < 0) break; b.sk.splice(i, 1); } return b; }; // jamais plus de deux mains (ex. lance à deux mains + bouclier) : le bouclier part
 const handsOf = id => isShield(id) ? 1 : isWpn(id) ? (SK[id].two ? 2 : 1) : 0, handsUsed = b => b.sk.reduce((n, k) => n + handsOf(k), 0);
 /* 31/12 : deux armes à UNE main doivent être de la MÊME famille (tranchante, contondante…) : sinon les techniques et compétences martiales (liées à la famille) deviennent ingérables ; le bouclier va avec tout */
-const oneH = id => isWpn(id) && !isShield(id) && handsOf(id) === 1, famClash = (b, id, skip) => { if (!oneH(id)) return false; const f = typeof wcls === 'function' ? wcls(id) : null; if (!f) return false; return b.sk.some(k => k !== skip && k !== id && oneH(k) && (wcls(k) || f) !== f); }, fitsH = (b, id, skip) => handsUsed(b) - (skip ? handsOf(skip) : 0) + handsOf(id) <= 2 && !famClash(b, id, skip);
+const oneH = id => isWpn(id) && !isShield(id) && handsOf(id) === 1, famClash = (b, id, skip) => { if (!oneH(id)) return false; const f = typeof wcls === 'function' ? wcls(id) : null; if (!f) return false; const st = typeof wStatOf === 'function' ? wStatOf(id) : null; return b.sk.some(k => k !== skip && k !== id && oneH(k) && ((wcls(k) || f) !== f || (st && typeof wStatOf === 'function' && wStatOf(k) !== st))); }, fitsH = (b, id, skip) => handsUsed(b) - (skip ? handsOf(skip) : 0) + handsOf(id) <= 2 && !famClash(b, id, skip);
 // Point 13 : deux mains = deux armes qui frappent. Arme à deux mains : un seul coup, mais W2K fois plus fort (tout le coup, Force comprise). Deux armes à une main : les DEUX frappent, l'une après l'autre (main droite puis main gauche),
 // chacune avec son tempo ; les deux coups ensemble prennent DUALK fois la somme des tempos (on enchaîne plus vite que deux attaques séparées). Une arme à une main (avec ou sans bouclier) : un seul coup.
 const W2P = 0.75, W2K = 1.4, DUALK = 0.6, BSHB = { p:0.30, dm:0.18, st:0.12, su:0.3 }; /* coup de bouclier : 30 % des attaques d’un cogneur à bouclier, 18 % des dégâts de l’arme en plus, étourdissement 12 % + 30 % du blocage */
 const W2KT = String(W2K).replace('.', ',');
 const PAIRK = 1.1; /* 19/12 : bonus de paire (+10 % de dégâts d'arme) : deux armes à une main, ou une arme + un bouclier (les deux mains remplies, aucune arme à deux mains) : compense les deux cartes qu'il faut pour égaler une arme à deux mains */
 const pairOn = f => hasHands(f) && handsUsed(f) === 2 && !weaponsOf(f).some(k => SK[k].two) && weaponsOf(f).some(k => SK[k].dmg);
-const pairK = (f, o) => o && o.ult ? 1 : (pairOn(f) ? PAIRK : 1);
+const FREEK = 1.25; /* 31/12 : bonus de « main libre » : une arme à UNE main portée seule (aucun bouclier, aucune seconde arme) frappe +25 % : elle ne profite ni de la paire ni du ×1,4 des deux mains */
+const freeOn = f => hasHands(f) && handsUsed(f) === 1 && !weaponsOf(f).some(k => SK[k].two) && weaponsOf(f).filter(k => SK[k].dmg).length === 1;
+const pairK = (f, o) => o && o.ult ? 1 : (pairOn(f) ? PAIRK : (freeOn(f) ? FREEK : 1));
 // la règle des deux mains, expliquée pour le cogneur b (aides, fiche) ; k = 'txt' (phrase) ou 'tag' (étiquette courte)
 function handRule(b){
   if (!hasHands(b)) return ''; const ws = weaponsOf(b).filter(k => SK[k].dmg), sh = b.sk.includes('bouclier'); if (!ws.length) return '';

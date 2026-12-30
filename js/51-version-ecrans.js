@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1183', b:'30/12 12:02' };
+const APP_VER = { v:'v1.1184', b:'30/12 12:17' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1596,9 +1596,10 @@ function pickStartWeapon(b){
   if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
   return new Promise(res => {
     const rg = seeded(hash('sw:' + b.name + ':' + today())), T = SWF.map(f => { const ids = f[3].filter(k => SK[k]); return { f, id:ids[Math.floor(rg()*ids.length)] }; }).filter(t => t.id);
-    let gone = false; const done = id => { if (gone) return; gone = true; closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); } catch (_) {} res(); };
-    openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille. Elle fixe la stat de ton coup (Force, Agilité, Vitesse, Magie) et tes techniques ; tu en trouveras d'autres au fil des combats.</p>
-      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small></button>`).join('')}</div>`, { esc:() => done(T[0].id) });
+    let gone = false, shd = false; const done = id => { if (gone) return; gone = true; closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} res(); };
+    openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille : elle fixe la stat de ton coup et tes techniques. Une arme à 1 main seule frappe +25 % ; avec un bouclier, +10 % et tu pares.</p>
+      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small></button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
+    const sb = ovc.querySelector('#swsh'); if (sb) sb.addEventListener('click', () => { shd = !shd; sb.setAttribute('aria-pressed', shd); sb.querySelector('b').textContent = shd ? 'oui' : 'non'; });
     ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(T[+btn.dataset.sw].id); }));
   });
 }
