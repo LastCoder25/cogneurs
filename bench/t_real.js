@@ -13,6 +13,7 @@ const { chromium } = require('playwright'); const [,, PROF = 'hybride', TARGET =
   const manuel = () => { const g = PROF === 'mage' ? { mag:0.55, hp:0.2, spd:0.15, agi:0.1 } : PROF === 'guerrier' ? { str:0.55, hp:0.2, spd:0.15, agi:0.1 } : { str:0.3, mag:0.3, hp:0.2, spd:0.12, agi:0.08 }; const b = me(); const n = stpPend(b); const ks = Object.keys(g); let left = n; const tgt = {}; for (const k of ks) tgt[k] = Math.round(n*g[k]); let s = ks.reduce((a, k) => a + tgt[k], 0); tgt[ks[0]] += n - s; for (const k of ks) for (let i = 0; i < tgt[k]; i++) { const btn = document.querySelector(`[data-sp="${k}"]`); if (btn) btn.click(); } };
   async function overlays() { await sleep(1300); for (let it = 0; it < 80; it++) { await sleep(250); if (document.querySelector('.actsheet.on, .actsheet')) { const inv = document.querySelector('.actinv'); if (inv) { inv.click(); await sleep(250); continue; } }
     if (ovEl.hidden && !b.pending) return true;
+    { const lt = [...document.querySelectorAll('#ovc button')].find(x => /Plus tard/.test(x.innerText)); if (lt && /pseudo/i.test(ovc.innerText)) { lt.click(); await sleep(300); continue; } }
     if (click('#pnext')) continue;
     if (b.pending || document.querySelector('#tlv:not([disabled])')) { if (document.querySelector('#tlv:not([disabled])')) { click('#tlv'); await sleep(300); }
       const offs = [...document.querySelectorAll('[data-o]')]; if (offs.length && b.pending) { let bi = 0, bs = -1; b.pending.forEach((o, i) => { const s = score(o) + 0.01*Math.random(); if (s > bs) { bs = s; bi = i; } }); const el = offs.find(x => +x.dataset.o === bi) || offs[0]; el.click(); await sleep(500); continue; } }
@@ -25,8 +26,8 @@ const { chromium } = require('playwright'); const [,, PROF = 'hybride', TARGET =
     if (it > 60) stuck.push((ovc.innerText || '').replace(/\n+/g, ' ').slice(0, 120)); }
     return false; }
   let raceIntros = 0; const fightReal = fight; let fights = 0, guard = 0; const t0 = Date.now(); baseSpeed = 3; speed = 3;
-  while (b.lvl < +TARGET && fights < 400 && guard++ < 600 && Date.now() - t0 < 420000) {
-    if (b.fights <= 0) b.fights = 10; if (b.pending || !ovEl.hidden) { await overlays(); if (b.pending) { stuck.push('pending bloqué'); break; } continue; }
+  while (b.lvl < +TARGET && fights < 400 && guard++ < 600 && Date.now() - t0 < 270000) {
+    if (b.fights <= 0) b.fights = 10; if (b.pending || !ovEl.hidden) { await overlays(); if (b.pending) { stuck.push('pending bloqué : ' + (ovc.innerText || '').replace(/\n+/g, ' ').slice(0, 220) + ' BTN:' + [...document.querySelectorAll('#ovc button, .actsheet button')].map(x => (x.id || x.className || x.dataset.o) + (x.disabled ? '(off)' : '')).join(',') + ' pend=' + JSON.stringify(b.pending.map(o => o.t + ':' + (o.id || ''))) + ' sheet=' + !!document.querySelector('.actsheet, .petpick')); break; } continue; }
     rivalsNow(b); const rs = b.rivals || []; if (!rs.length) { b.rivals = rivalsFor(b); continue; }
     // choix : le plus haut niveau « Serré », sinon « Favorable », sinon le moins risqué
     const cand = rs.map((r, i) => { let p = 0.5; try { p = estimate(b, r).p; } catch (_) {} return { i, r, p, v: p >= 0.8 ? 'Favorable' : p <= 0.35 ? 'Risqué' : 'Serré' }; });
