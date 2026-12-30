@@ -535,6 +535,22 @@ async function ultSmash(e, A, D, uid){
   A.sq = 0; A.arm = 0.35; A.armB = 0.2; A.lean = 0; A.jump = 0; await runTo(A, home, true);
 }
 /* 17/12 : mise en scène propre à chaque ultime (en plus de la mise en place générique) */
+/* 31/12 : ULTIMES PAR ARME, mise en scène des tirs (famille distance) : Volée d'éclats (rafale de projectiles empoisonnés), Trait perforant (un seul tir chargé, énorme), Averse de traits (les flèches tombent du ciel) */
+async function uwVolley(e, A, D){
+  const id = e.ux, Z = kfastU() ? 0.35 : 1, col = SK[id].c || '#ffd36b', arrow = e.w === 'arc' || !!(SK[e.w] && (SK[e.w].shot || SK[e.w].gun)), S = ultK(A), hits = e.hits || [];
+  const rain = id === 'u_w_pluiefl', big = id === 'u_w_trait';
+  CURW = e.w; sfx('swing');
+  if (big) { await tween(A, { arm:1.5, lean:-0.14 }, 300*Z); charge({ x:handOf(A).x + A.dir*40*A.k, y:handOf(A).y }, 'spark', 520*Z, true); ring(A.x + A.dir*40*A.k, chest(A), 60*A.k, col, 5, 520*Z); await wait(480*Z); }
+  else await tween(A, { arm:rain ? -2.6 : 1.5, lean:rain ? -0.2 : -0.1 }, 220*Z);
+  const hd = handOf(A);
+  const fly = async (h, i) => { await wait(i*(rain ? 90 : 75)*Z); if (D.hp <= 0 && h.r === 'hit' && i > 0 && false) return; sfx('throw'); const dodge = h.r === 'dodge', sy = (i - (hits.length - 1)/2)*(rain ? 0 : 7), tx = dodge ? D.x + A.dir*(60 + rnd()*90) : D.x - A.dir*8 + (rnd() - 0.5)*(rain ? 90 : 10), ty = dodge ? chest(D) + (rnd() - 0.5)*60 : chest(D) + (rnd() - 0.5)*(rain ? 20 : 26);
+    const p = rain ? { kind:'arrow', x:tx - A.dir*30, y:-30, dir:A.dir, ang:Math.PI/2 - A.dir*0.25, sc:1.2 } : { kind:arrow ? 'arrow' : 'star', x:hd.x + A.dir*(30 + (big ? 14 : 0))*A.k, y:hd.y + sy, dir:A.dir, ang:Math.atan2(ty - (hd.y + sy), Math.abs(tx - hd.x))*0.7, sc:big ? 2.6 : 1.3, fx:id === 'u_w_volee' || big ? (big ? 'fire' : 'tox') : undefined }; PROJ.push(p);
+    if (!rain && !arrow) p.sc = 1;
+    await tween(p, rain ? { x:tx, y:ty } : { x:tx, y:ty }, (rain ? 300 : big ? 200 : 230)*Z, rain ? 'in' : 'lin'); PROJ.splice(PROJ.indexOf(p), 1);
+    outcome(A, D, h, e); if (h.r === 'hit') { burst(D.x, chest(D), big ? 26 : 8, 'spark', big ? 8 : 4, 3, { max:300 }); if (big) { ultRg(S, D.x, chest(D), 130, col, 7, 520); shake(0.7); stop(Math.max(50, 140*Z)); } else if (i % 2 === 0) ring(tx, ty, 26*D.k, col, 3, 220); } };
+  await Promise.all(hits.map(fly));
+  await wait(120*Z); await tween(A, { arm:0.35, lean:0 }, 200*Z);
+}
 function ultFlair(eng, A, D, col, Z){
   const S = ultK(A), gD = D.y, gA = A.y, dir = A.dir, wt = (f, ms) => { wait(ms*Z).then(f); };
   if (eng === 'u_jugement') { /* pilier de lumière + foudre sur la cible */
@@ -553,6 +569,15 @@ function ultFlair(eng, A, D, col, Z){
     wt(() => { ultRg(S, A.x, chest(A), 120, col, 9, 700); shake(0.5); }, 380);
   } else if (eng === 'u_meute') { /* ruée de poussière jusqu'à la cible */
     for (let i = 0; i < 46; i++) wt(() => { const u = i/45; part({ x:A.x + (D.x - A.x)*u, y:gA + 2, vx:dir*1.5, vy:-rnd()*1.4, size:6 + rnd()*6, max:520, kind:'dust' }); if (i % 6 === 0) shake(0.25); }, i*16);
+  } else if (typeof ULW !== 'undefined' && ULW[eng]) { /* ultimes par arme : mise en place propre à chaque famille */
+    const fam = ULW[eng].fam;
+    if (eng === 'u_w_lames' || eng === 'u_w_ombres' || eng === 'u_w_assassin') { for (let i = 0; i < 4; i++) wt(() => { ultRg(S, A.x, chest(A), 60 + i*38, i % 2 ? '#ffffff' : col, 4, 420); burst(A.x, chest(A), 14, 'spark', 8, 3, { max:380 }); }, i*70); if (eng === 'u_w_ombres') for (let i = 0; i < 36; i++) wt(() => part({ x:A.x + (rnd()-0.5)*60, y:gA - rnd()*90*A.k, vx:(rnd()-0.5)*1.2, vy:-0.6 - rnd(), size:6 + rnd()*6, max:600, kind:'ember', drag:1 }), i*12); if (eng === 'u_w_assassin') wt(() => screenFlash('#ff2a4a', 0.4), 200); }
+    else if (fam === 'di') { for (let i = 0; i < 3; i++) wt(() => ultRg(S, A.x + dir*30*A.k, chest(A), 50 + i*40, col, 4, 380), i*90); if (eng === 'u_w_pluiefl') for (let i = 0; i < 24; i++) wt(() => part({ x:D.x + (rnd()-0.5)*220, y:-10, vx:(rnd()-0.5)*0.5, vy:3 + rnd()*2, size:3 + rnd()*3, max:500, kind:'snow', drag:1 }), i*18); }
+    else if (eng === 'u_w_dragon') { for (let i = 0; i < 40; i++) wt(() => part({ x:A.x + dir*(10 + rnd()*40)*A.k, y:chest(A) - rnd()*70*A.k, vx:dir*(0.5 + rnd()*2), vy:-1 - rnd()*2, size:7 + rnd()*7, max:700, kind:'fire', drag:1 }), i*12); wt(() => screenFlash('#ff7a2a', 0.4), 160); }
+    else if (eng === 'u_w_moulinet') { for (let i = 0; i < 5; i++) wt(() => { ultRg(S, A.x, chest(A), 70 + i*30, '#e6edf5', 5, 420); burst(A.x, chest(A), 10, 'shard', 7, 3, { max:360 }); }, i*70); }
+    else if (fam === 'co') { for (let i = 0; i < 12; i++) wt(() => burst(A.x + dir*(10 + i*((D.x - A.x)*dir/12)), gA, 8, 'dust', 5, 7, { ang:-Math.PI/2, spread:2.4, max:620, g:0.12 }), i*30); wt(() => shake(0.8), 380); }
+    else if (fam === 'pe') { for (let i = 0; i < 30; i++) wt(() => part({ x:A.x + dir*i*((D.x - A.x)*dir/30), y:chest(A) + (rnd()-0.5)*14, vx:dir*(3 + rnd()*3), vy:0, size:3 + rnd()*3, max:300, kind:'spark', drag:1 }), i*8); }
+    else if (fam === 'sp') { for (let i = 0; i < 5; i++) wt(() => { ultRg(S, A.x + dir*20*A.k, chest(A), 50 + i*28, col, 4, 380); burst(A.x + dir*20*A.k, chest(A), 8, eng === 'u_w_etreinte' ? 'tox' : 'shard', 6, 3, { max:380 }); }, i*70); }
   } else if (eng === 'u_fureur') { /* aura rouge qui bat */
     for (let i = 0; i < 4; i++) wt(() => ultRg(S, A.x, chest(A), 100 + i*30, '#ff4a4a', 7, 620), i*160);
     for (let i = 0; i < 40; i++) wt(() => part({ x:A.x + (rnd()-0.5)*50, y:A.y, vx:(rnd()-0.5)*0.8, vy:-1.5 - rnd()*2.5, size:5 + rnd()*5, max:700, kind:'ember', drag:1 }), i*14);
@@ -601,12 +626,13 @@ async function play0(e){
     if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 304*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, e.ux ? SK[e.ux].n : 'Rafale', e.ux ? (SK[e.ux].c || '#ff8a8a') : '#ff8a8a'); await wait(e.ux ? 120 : 450); }
-    if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
+    if (e.ux && typeof ULW !== 'undefined' && ULW[e.ux] && ULW[e.ux].fam === 'di') { await uwVolley(e, A, D); }
+    else if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
     else {
       const gap = (W && W.reach ? 120 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
       if (!(e.follow && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
       if (e.follow) { text(A.x + A.dir*10, chest(A) - 128, 'Et de l’autre main !', '#ffd36b', 15, 700); }
-      for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (T.hp <= 0) break; if (e.fast) await wait(40); }
+      for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (e.ux && ULW[e.ux] && h.r === 'hit') ring(T.x, chest(T), 34*T.k, SK[e.ux].c || '#fff', 3, 240); if (T.hp <= 0) break; if (e.fast) await wait(40); }
       if (e.c) { await wait(80); holdHand(D, e.cw, 0); /* 23/12 : la riposte est ANNONCÉE avant le coup (icône + nom, anneau doré, courte pause) */ text(D.x, Math.max(D.y - 168*D.k, HUD_END + 40 - OY) + 6, '↩️ Riposte !', '#ffd36b', 27, 1000); ring(D.x, D.y - 8, 70*D.k, '#ffd36b', 5, 420); sfx('swing'); await wait(kfastU() ? 120 : 380); await strike(D, A, e.c, false, e, e.cw); }
       if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
     }
