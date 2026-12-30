@@ -3019,3 +3019,11 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .stpn i u{text-decoration:none;font-size:15px;font-weight:700;margin-left:6px;color:inherit}
 .stpn i{display:flex;align-items:center;gap:6px;white-space:nowrap}.stpn i u{margin-left:0}.stpr .stpn small b{display:inline;font-size:inherit}.stpr{row-gap:0}
 .greq{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07)}.greq.ok{color:#9be29f}.greq.no{color:#ffb07a;background:rgba(255,120,60,.14)}
+/* D6 (v1.1171) : choix de carte plus compact à ≤ 420 px (3 cartes quasi visibles sans défiler) */
+@media(max-width:420px){
+ .lvx .offer .dpx{padding:2px 6px}.lvx .offer .dpx .dp{font-size:12.5px;line-height:1.22;padding:2px 8px}
+ .lvx .offer .ob{padding:8px 10px 7px 14px;gap:3px 5px}
+ .lvx .offer .ohr{padding:0 4px}
+ .lvx .offer .opill .ot{min-height:34px}
+ .lvx>.offers{gap:13px}
+}
