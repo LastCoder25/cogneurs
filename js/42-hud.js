@@ -106,7 +106,7 @@ function hud(){
     g.fillStyle = cr > 0.5 ? '#5fd068' : cr > 0.25 ? '#f2b33d' : '#ff5a3c'; g.fillRect(x + 2, by + 2, (bw - 4)*r, bh - 4);
     if (F) hpLoss(F, s, rc, x + 2, by + 2, bw - 4, bh - 4);
     if (GF) hpGain(GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
-    if (s.arm > 0) { const ar = Math.min(1, s.arm/s.max), ah = Math.max(4, (bh - 4)*0.5); g.fillStyle = '#19a7ff'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, ah); g.fillStyle = '#0a4f8a'; g.fillRect(x + 2, by + 2 + ah - 1.5, (bw - 4)*ar, 1.5); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, 1.5); }
+    if (s.armr > 0) { const ar = Math.min(1, s.armr/s.max), ah = Math.max(4, (bh - 4)*0.5); g.fillStyle = '#19a7ff'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, ah); g.fillStyle = '#0a4f8a'; g.fillRect(x + 2, by + 2 + ah - 1.5, (bw - 4)*ar, 1.5); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 2, by + 2, (bw - 4)*ar, 1.5); }
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 2, by + 2, bw - 4, 3);
     g.restore();
     if (F || GF) hpOver(F || GF, s, rc, x + 2, by + 2, bw - 4, bh - 4);
@@ -127,7 +127,7 @@ function hud(){
     g.font = `800 ${Math.round(13*G2.z)}px Nunito, sans-serif`; g.fillStyle = '#fff1d6';
     const tags = [];
     if (own) tags.push(`${s.f.xp}/${xpNeed(s.f.lvl)} XP`);
-    if (s.arm > 0) tags.push(`🛡️ ${Math.round(s.arm)}`);
+    if (s.armr > 0) tags.push(`🛡️ ${Math.round(s.armr)}`);
     if (s.thp > 0) tags.push(`🌵 ${s.thp} %`);
     if (s.rbq != null) tags.push(`🔋${s.rbq}`);
     if (s.osq != null) tags.push(`🦴${s.osq}`);
@@ -374,7 +374,7 @@ const INTK = new Set(['melee', 'smash', 'shadow', 'steal', 'wt', 'ult', 'bolt', 
 let INTENT = [null, null], INTENT_ON = true;
 const intIc = id => { const v = id && ICO[id]; return typeof v === 'string' && v.length < 12 && v[0] !== '<' ? v : ''; };
 const intH = h => h ? (h.ex != null ? h.ex : h.r === 'hit' ? Math.round((h.dmg || 0)/(h.crit ? 1.8 : 1)) : 0) : 0;
-function intNum(e){ const k = e.k; if (k === 'melee' && e.hits) { const v = e.hits.reduce((t, h) => t + intH(h), 0); return v > 0 ? v : null; } if ((k === 'smash' || k === 'shadow') && e.h) { const v = intH(e.h); return v > 0 ? v : null; } if (e.hits && e.hits.length) { const v = e.hits.reduce((t, h) => t + intH(h), 0); if (v > 0) return v; } if (typeof e.dmg === 'number' && e.dmg > 0 && k !== 'potion') return Math.round(e.dmg); return null; }
+function intNum(e){ const k = e.k; if (k === 'melee' && e.hits) { const v = e.hits.reduce((t, h) => t + intH(h), 0); return v > 0 ? v : null; } if ((k === 'smash' || k === 'shadow') && e.h) { const v = intH(e.h); return v > 0 ? v : null; } if (e.hits && e.hits.length) { const v = e.hits.reduce((t, h) => t + intH(h), 0); if (v > 0) return v; } if (e.h && e.h.r) { const v = intH(e.h); if (v > 0) return v; } /* 31/12 : techniques d'arme (k 'wt') : un seul coup dans e.h (Repousse n'affichait aucun chiffre) */ if (typeof e.dmg === 'number' && e.dmg > 0 && k !== 'potion') return Math.round(e.dmg); return null; }
 function intentOf(e, f, evs, m){
   if (e.k === 'pet') { const h = e.h || {}, pe = (fs && fs[e.a] && fs[e.a].pets && fs[e.a].pets[e.p]) || null; const sup = !!(h.pheal && !(h.dmg > 0)); return { ic: sup ? '💚' : (intIc(e.pid) || '🐾'), q: 0, n: sup ? null : (intH(h) || null), heal: sup ? h.pheal : 0, ult: false, t: 0, pet: e.p, pk: 1 }; }
   const k = e.k; let id = null, q = 0, heal = 0, ult = false;
@@ -437,6 +437,11 @@ function intentDraw(now){
     if (it.ult) { /* aura animée, voyante : ultime */
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ar = r*(2.3 + 0.4*pu), gr = ctx.createRadialGradient(0, 0, r*0.4, 0, 0, ar); gr.addColorStop(0, 'rgba(255,230,120,.85)'); gr.addColorStop(0.5, col + '88'); gr.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ar, 0, 7); ctx.fill();
       ctx.rotate(now*0.0016); ctx.fillStyle = 'rgba(255,240,170,.55)'; for (let q = 0; q < 8; q++) { ctx.rotate(Math.PI/4); ctx.beginPath(); ctx.moveTo(r*1.1, -2.5); ctx.lineTo(r*(2.1 + 0.5*pu), 0); ctx.lineTo(r*1.1, 2.5); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+    if (it.dot) { /* 30/12 : un effet SUBI (brûlure, poison, saignement) n'est pas une action : losange pointillé teinté de l'état, sans pastille de rang */
+      const dc = /🔥/.test(it.ic) ? '#ff8a3a' : /🩸/.test(it.ic) ? '#e04848' : '#6fd36b', d = r*1.25; ctx.beginPath(); ctx.moveTo(0, -d - 3); ctx.lineTo(d + 3, 0); ctx.lineTo(0, d + 3); ctx.lineTo(-d - 3, 0); ctx.closePath(); ctx.fillStyle = 'rgba(25,15,10,.92)'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = dc; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = `${Math.round(r*1.05)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(it.ic, 0, 1.5);
+      const tx0 = it.n != null ? String(it.n) : ''; if (tx0) { ctx.font = `${Math.round(r*0.95)}px "Luckiest Guy", Impact, sans-serif`; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.strokeText('−' + tx0, 0, d + 19); ctx.fillStyle = dc; ctx.fillText('−' + tx0, 0, d + 19); }
+      ctx.restore(); continue; }
     ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 7); ctx.fillStyle = 'rgba(25,15,10,.92)'; ctx.fill(); ctx.lineWidth = it.ult ? 5 : 4; ctx.strokeStyle = col; ctx.stroke();
     ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(0, 0, r + 4.5, 0, 7); ctx.stroke();
     ctx.font = `${Math.round(r*1.15)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(it.ic, 0, 1.5); { const br = Math.max(8, r*0.46), bx = -r - 1, by = -r - 1; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fillStyle = it.rk === 2 ? '#3a4a6a' : '#ffd24a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.font = `${Math.round(br*1.25)}px "Luckiest Guy", Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = it.rk === 2 ? '#fff' : '#2a1608'; ctx.fillText(String(it.rk || 1), bx, by + 1); }

@@ -143,7 +143,7 @@ async function petDie(p){
 function setHp(e){
   if (typeof cdBadges === 'function') queueMicrotask(cdBadges);
   fs.forEach((s,i) => {
-    s.hp = e.hp[i]; s.arm = e.arm ? e.arm[i] : 0; s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.osq) s.osq = e.osq[i] >= 0 ? e.osq[i] : null; if (e.elk) s.elk = e.elk[i]; if (e.orq) s.orq = e.orq[i] >= 0 ? e.orq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
+    s.hp = e.hp[i]; s.armr = e.arm ? e.arm[i] : 0; /* 31/12 : l'ARMURE n'écrase plus l'angle du bras (s.arm) : les bras revenaient dans le dos après chaque événement */ s.thp = e.thp ? e.thp[i] : 0; if (e.rbq) s.rbq = e.rbq[i] >= 0 ? e.rbq[i] : null; if (e.osq) s.osq = e.osq[i] >= 0 ? e.osq[i] : null; if (e.elk) s.elk = e.elk[i]; if (e.orq) s.orq = e.orq[i] >= 0 ? e.orq[i] : null; if (e.uc && e.uc[i] >= 0) s.uc = e.uc[i];
     if (e.fxs && e.fxs[i]) { s.awall = e.fxs[i][0]; s.afury = e.fxs[i][1]; } s.cd = (e.cd && e.cd[i] && e.cd[i].length) ? e.cd[i] : null; s.us = (e.us && e.us[i] && e.us[i].length) ? e.us[i] : null; s.bg = (e.bg && e.bg[i] && e.bg[i].length) ? e.bg[i] : null;
     if (e.php) s.pets.forEach((p,j) => {
       p.hp = e.php[i][j] ?? p.hp;
@@ -282,42 +282,42 @@ async function strike(A, D, h, fast, e, wid, hand){
     return;
   }
   if (stab) {
-    await tween(A, { [ak]:0.1, lean:-0.32, sq:0.06 }, fast ? 70 : 160);
-    await tween(A, { [ak]:1.38, lean:0.42, sq:-0.04 }, fast ? 45 : 70, 'in');
+    await tween(A, { [ak]:-0.3, lean:-0.04, sq:0.03 }, fast ? 70 : 160);
+    await tween(A, { [ak]:1.38, lean:0.08, sq:-0.04 }, fast ? 45 : 70, 'in');
     CURW = w || null; outcome(A, D, h, e);
     await tween(A, { [ak]:rest, lean:0, sq:0 }, fast ? 90 : 180);
     return;
   }
   const cl = w && typeof wcls === 'function' ? wcls(w) : null, dr = A.dir; A.tw = A.tw || 0;
-  if (cl === 'pe') { /* 30/12 : PERFORANTE = ESTOC : le buste pivote en arrière pour prendre l'élan, puis l'arme est pointée droit devant à l'horizontale (coup qui transperce, pas de haut en bas) */
-    await tween(A, { [ak]:0.55, lean:-0.95, sq:0.08, tw:-1 }, fast ? 90 : 200);
-    await tween(A, { [ak]:1.5, lean:0.95, sq:-0.06, tw:1 }, fast ? 40 : 60, 'in');
+  if (cl === 'pe') { /* 30/12 : PERFORANTE = ESTOC : seuls les bras et l’arme bougent (le corps reste droit), puis l'arme est pointée droit devant à l'horizontale (coup qui transperce, pas de haut en bas) */
+    await tween(A, { [ak]:-0.3, lean:-0.04, sq:0.03, tw:0 }, fast ? 90 : 200);
+    await tween(A, { [ak]:1.5, lean:0.05, sq:-0.03, tw:0 }, fast ? 40 : 60, 'in');
     CURW = w || null; outcome(A, D, h, e);
     for (let i = 0; i < 4; i++) burst(A.x + dr*(34 + i*16), chest(A) - 8, 1, 'spark', 6, 2, { ang:dr > 0 ? 0 : Math.PI, spread:0.08, max:170 });
     await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 190); return;
   }
   if (cl === 'tr') { /* TRANCHANTE = TAILLE : grande levée en diagonale puis balayage ample, arc lumineux dans l'air */
-    await tween(A, { [ak]:-2.6, lean:-0.35, sq:0.05, tw:-0.7 }, fast ? 70 : 150);
+    await tween(A, { [ak]:-2.6, lean:-0.07, sq:0.05, tw:-0.14 }, fast ? 70 : 150);
     SLASH.push({ x:A.x + dr*58, y:chest(A) - 14, dir:dr, c:'#e6f2ff', life:0, max:260, r:50, w:11, rot:-0.7*dr });
-    await tween(A, { [ak]:1.95, lean:0.4, sq:-0.05, tw:0.7 }, fast ? 48 : 70, 'in');
+    await tween(A, { [ak]:1.95, lean:0.08, sq:-0.05, tw:0.14 }, fast ? 48 : 70, 'in');
     CURW = w || null; outcome(A, D, h, e);
     await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 180); return;
   }
   if (cl === 'co') { /* CONTONDANTE = ÉCRASEMENT : levée haute et lente, petit bond, coup vertical lourd, onde au sol */
-    await tween(A, { [ak]:-2.95, lean:-0.4, sq:0.1, jump:8 }, fast ? 100 : 240);
-    await tween(A, { [ak]:1.95, lean:0.45, sq:-0.1, jump:0 }, fast ? 50 : 75, 'in');
+    await tween(A, { [ak]:-2.95, lean:-0.08, sq:0.1, jump:8 }, fast ? 100 : 240);
+    await tween(A, { [ak]:1.95, lean:0.09, sq:-0.1, jump:0 }, fast ? 50 : 75, 'in');
     CURW = w || null; outcome(A, D, h, e);
     ring(D.x - dr*8, GY + 6, 70, '#d9c2a0', 4, 260); burst(D.x - dr*8, GY, 6, 'dust', 3, 2, { max:380 }); shake(0.12);
     await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 110 : 220); return;
   }
   if (cl === 'sp') { /* SOUPLE = FOUETTÉE : le bras part loin derrière puis balaie en grand, le buste suit le mouvement */
-    await tween(A, { [ak]:-1.2, lean:-0.5, sq:0.04 }, fast ? 80 : 160);
-    await tween(A, { [ak]:2.3, lean:0.55, sq:-0.05 }, fast ? 60 : 110, 'in');
+    await tween(A, { [ak]:-1.2, lean:-0.1, sq:0.04 }, fast ? 80 : 160);
+    await tween(A, { [ak]:2.3, lean:0.11, sq:-0.05 }, fast ? 60 : 110, 'in');
     CURW = w || null; outcome(A, D, h, e);
     await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 100 : 200); return;
   }
-  await tween(A, { [ak]:-2.15, lean:-0.15, sq:0.05 }, fast ? 80 : 170);
-  await tween(A, { [ak]:1.7, lean:0.3, sq:-0.05 }, fast ? 55 : 85, 'in');
+  await tween(A, { [ak]:-2.15, lean:-0.03, sq:0.05 }, fast ? 80 : 170);
+  await tween(A, { [ak]:1.7, lean:0.06, sq:-0.05 }, fast ? 55 : 85, 'in');
   CURW = w || null; outcome(A, D, h, e);
   await tween(A, { [ak]:rest, lean:0, sq:0, tw:0 }, fast ? 90 : 180);
 }
@@ -565,7 +565,12 @@ async function ultScene(e, A, D){
   return false;
 }
 function paSync(e){ try { if (!e || !e.pi || typeof pcolBox === 'undefined') return; for (let i = 0; i < 2; i++) { const pc = pcolBox[i], st = e.pi[i]; if (!pc || !st) continue; pc.querySelectorAll('.pcb[data-k]').forEach(b => { const k = b.dataset.k, off = st[1].includes(k), on = st[0].includes(k); b.classList.toggle('pas-off', off); b.classList.toggle('pas-on', on); }); } } catch (er) {} } /* 22/12 : passifs grisés quand leur condition n'est pas remplie, colorés (liseré) quand ils jouent */
-async function play(e){
+let KOPRE = null; /* 31/12 : action qui vient de porter le coup fatal (le K.O. démarre pendant son retour ; la victoire l'attend) */
+async function play(e){ /* 31/12 : filet de sécurité de POSE : quelle que soit l'animation (sort, technique, ultime, erreur), chaque cogneur debout revient bras devant, arme devant */
+  try { return await play0(e); }
+  finally { try { for (const s of fs) { if (!s || s.down || s.ko || s.hp <= 0) continue; const off = (s.arm != null && Math.abs(s.arm - 0.35) > 0.06) || (s.armB != null && Math.abs(s.armB - 0.2) > 0.06) || Math.abs(s.lean || 0) > 0.05 || Math.abs(s.tw || 0) > 0.05 || Math.abs(s.sq || 0) > 0.05; if (off) tween(s, { arm:0.35, armB:0.2, lean:0, tw:0, sq:0 }, 150); } } catch (_) {} }
+}
+async function play0(e){
   paSync(e); logHook(e); CWHY = e.why || '';
   SPQ = (QSPK[e.k] || e.k === 'wt') && !e.ux ? (e.q || 0) : (e.ux || (e.k === 'ult' && e.id)) ? Math.max(0, Math.min(4, (typeof rarOf === 'function' ? rarOf(e.ux || e.id) : 0) || 0)) : 0; /* ultimes : la rareté de l'ultime */ if (e.k === 'ice' || e.fx === 'ice') { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) Dq.fq = SPQ; }
   if (SPQ > 1 && QSPK[e.k] === 'givre') for (let i = 0; i < SPQ*5; i++) { const Dq = fs[1 - (e.a ?? 0)]; if (Dq) part({ x:Dq.x + (rnd()-0.5)*160, y:Dq.y - 200 - rnd()*60, vx:(rnd()-0.5)*0.6, vy:0.5 + rnd()*0.8, size:3 + rnd()*3, max:1500, kind:'snow' }); }
@@ -1074,9 +1079,9 @@ async function play(e){
     if (!kfast) { burst(Ls.x + Ls.dir*60, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x + Ls.dir*60, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     if (!kfast) { burst(Ls.x - Ls.dir*70, chest(Ls) - 30, 10, 'spark', 2, 4, { up:0.6, max:1100 }); text(Ls.x - Ls.dir*70, chest(Ls) - 70, '💫', '#ffe66b', 30, 1400); await wait(280); }
     if (e.dr) { banner('Égalité : le temps est écoulé', '#f2b33d'); await wait(fast0() ? 300 : 900); }
-    if (e.dbl) { await wfall; banner('Égalité : les deux tombent !', '#f2b33d'); await wait(fast0() ? 300 : 900); }
+    if (e.dbl) { try { await KOPRE; } catch (_) {} await wfall; banner('Égalité : les deux tombent !', '#f2b33d'); await wait(fast0() ? 300 : 900); }
     else {
-    Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);
+    try { await KOPRE; } catch (_) {} Wn.cheer = true; await tween(Wn, { arm:-2.9, armB:-2.9 }, 220);
     banner('Victoire de ' + Wn.f.name, '#f2b33d');
     burst(Wn.x, Wn.y - 120, 50, 'conf', 7, 1, { up:3, g:0.15, max:1600, drag:0.97 });
     const fast = skipNow || speed >= 4;

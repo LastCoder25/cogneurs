@@ -126,6 +126,7 @@ function resolveFight(b){
     dbl = win && base > 0 && b.bonus !== today(); if (dbl) b.bonus = today(); perfXp = perf;
     if (base > 0) addRen(fightRen(lvl0, win, foe.lvl > lvl0), win ? 'victoire' : 'combat');
     gain = base + perfXp + (dbl ? base : 0); b.xp += gain; blk = gainUse(b, usageOf(evs, b)); // paliers franchis : affichés dans le bilan
+    if (!b.stp && !b.__xp) b.stp = {}; /* 31/12 : un cogneur neuf n'a pas encore de répartition : sans cela stpMig (migration des anciens) plaçait d'office ses points du niveau 2 */
     while (b.lvl < LVMAX && b.xp >= xpNeed(b.lvl)) { b.xp -= xpNeed(b.lvl); b.lvl++; ups++; }
   if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
@@ -385,7 +386,7 @@ function dmgSplit(b, o){
       stat = isArc(c) ? 'Magie' : 'Force'; base = (3 + wDmg(c, id)*mt)*k; bonus = (st*1.2 + arsenal(c))*k;
     } else if (WT[id]) {
       const fw = weaponsOf(c).filter(w => wcls(w) === WCM[WT[id].fam]), w = fw[0]; if (!w) return null;
-      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id)*wtMod(c, id).dm*wtQ(c)*WTX.m*(1 + bst(c, 'wk')); /* 31/12 : facteur de Force, qualité et ×3 des techniques comme en combat */
+      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id)*wtMod(c, id).dm*wtQ(c)*wtMf(c)*(1 + bst(c, 'wk')); /* 31/12 : facteur de Force, qualité et ×3 des techniques comme en combat */
       stat = 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (E.str*1.2 + arsenal(c))*k;
     } else return null;
     if (!(base > 0)) return null;
@@ -706,7 +707,7 @@ const stpTot = (b, draft, frac) => { const c = Object.assign(Object.create(Objec
 const STPI = { hp:'Plus de PV : tu encaisses plus longtemps. Utile à tout le monde, vital pour un tank.', str:'Dégâts des armes, techniques et sorts martiaux. Presque inutile pour un mage.', agi:'Esquive les coups et augmente les critiques. Surtout pour les armes légères et à distance.', spd:'Tu agis plus souvent : plus de sorts et de coups par combat.', mag:'Dégâts et effets de tes sorts (armure, gel, étourdissement). Presque inutile pour un guerrier.' };
 const stpAdvice = b => { const f = stpAuto(b), l = STP.K.map(k => [k, f[k] || 0]).filter(x => x[1] >= 0.1).sort((x, y) => y[1] - x[1]); return l.length ? l.map(x => `${STPN[x[0]][1]} ${Math.round(x[1]*10)*10} %`).join(' · ') : ''; };
 function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans cette stat, en chiffres (stat gagnée + effet concret)
-  try { const T0 = stpTot(b, draft, 1), d2 = Object.assign({}, draft, { [k]:(draft[k] || 0) + 1 }), T1 = stpTot(b, d2, 1), ds = T1[k] - T0[k], L = b.lvl || 1, dv = ttkDiv(L), f1 = v => fr(Math.round(v*10)/10, 1);
+  try { const T0 = stpTot(b, draft, 1), d2 = Object.assign({}, draft, { [k]:(draft[k] || 0) + 1 }), T1 = stpTot(b, d2, 1), ds = T1[k] - T0[k], L = b.lvl || 1, dv = ttkDiv(L), f1 = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v))); /* 31/12 : jamais de décimales à l'écran de stats */
     const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }), E = eff(c), a = { f:c, s:E }; let fx = '';
     if (k === 'hp') fx = '';
     else if (k === 'str') fx = `≈ +${f1(ds*1.2*hitLv(L)/dv)} dégâts par coup d’arme`;
@@ -714,7 +715,7 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
     else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
     else fx = 'tu agis un peu plus souvent';
     return `+1 pt = <b>+${stpFx(ds)}</b>${fx ? ' · ' + fx : ''}`; } catch (_) { return ''; } }
-const stpFx = v => (Math.round(v*10)/10).toFixed(1).replace('.', ',').replace(/,0$/, '');
+const stpFx = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v)));
 function stpStripHtml(b){ // résumé des stats actuelles, en tête des écrans de cartes et de butin
   const T = stpTot(b, b.stp || {}), p = stpPend(b);
   return `<div class="stpstrip" role="note" aria-label="Statistiques de ${esc(b.name)}">${STP.K.map(k => `<span class="stpc"><i aria-hidden="true">${STPN[k][0]}</i><b>${T[k]}</b></span>`).join('')}</div>`;
@@ -737,8 +738,8 @@ function openStatsScreen(b, done){
   const H = hubS && hubS.b === b ? hubS : null, offers = H && b.pending ? b.pending.filter(o => o && o.t === 'sk' && SK[o.id]) : [];
   const render = () => {
     const T0 = stpTot(b, base, 1), T1 = stpTot(b, draft, 1), L = left();
-    const rows = STP.K.map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round((T1[k] - T0[k])*10)/10;
-      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${Math.round(T1[k])}</b>${dv ? `<em>+${k === 'hp' ? Math.round(dv) : stpFx(dv)}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
+    const rows = STP.K.map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round(T1[k]) - Math.round(T0[k]);
+      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${Math.round(T1[k])}</b>${dv ? `<em>${dv > 0 ? '+' : ''}${dv}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
     const chip = o => { const ic = (typeof ICO !== 'undefined' && ICO[o.id]) || '✨', r = reqOf(o.id); if (!r) return `<span class="stprc" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b></span>`; const ok = reqAt(b, draft, r); return `<span class="stprc ${ok ? 'ok' : 'no'}" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b><em>${Object.keys(r).map(k => STNm[k] + ' ' + r[k]).join(' + ')} ${ok ? '✔' : '🔒'}</em></span>`; };
     const rec = H ? `<div class="stprec">${offers.length ? `<span>🎉 Cartes proposées :</span><div class="stprcs">${offers.map(chip).join('')}</div>` : `<span>🎉 Cartes déjà choisies</span>`}${H.loot || H.due ? `<span>🎁 Butin ${b.pending ? 'après ta carte (les pièces peuvent aussi donner des stats)' : 'prêt'}</span>` : ''}</div>` : '';
     openOv(`<h2 id="ovt">📊 Points de stats ${de(b.name)}${esc(b.name)}</h2>${H ? hubTabsHtml('st') : ''}${rec}

@@ -34,7 +34,7 @@ const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, 
 const wtReady = (a, d, id, pool) => pool.some(w => wcls(w) === WCM[WT[id].fam]); // une arme de la famille est en main (non volée)
 // Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
-const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1, m:3 }; // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
+const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1, m:3, L1:30 }; const wtMf = f => 1 + (WTX.m - 1)*Math.min(1, Math.max(0, ((f && f.lvl) || 1) - 1)/(WTX.L1 - 1)); /* 31/12 (retour joueur : Repousse faisait ≈ 62 dégâts dès le début) : le ×3 des techniques monte avec le niveau, ×1 au niveau 1, ×3 au niveau 30 */ // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
 const wtQ = f => WTX.old ? 1 : Math.min(WTX.c, WTX.a + WTX.b*((f.lvl || 1) - 1));
 const wtPick = (a, d, pool) => { const bw = BAG.on && BAG.w ? (a.bagW || (a.bagW = new Set())) : null; const L = a.f.sk.filter(s => WT[s] && !(WT[s].once && a.used.has(s)) && !(a.tcd && a.tcd[s] > 0) && !(bw && bw.has(s)) && wtReady(a, d, s, pool)); const r = L.length ? L[L.length > 1 ? Math.floor(rnd()*L.length) : 0] : null; if (r && bw) bw.add(r); return r; };
 const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
@@ -43,7 +43,7 @@ const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[
 function wtBlow(X, a, d, id, w){
   const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
   const blow = cm => {
-    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1)*WTX.m*(1 + bst(a.f, 'wk')); /* m : multiplicateur global de la part propre de la technique (30/12) */ const o = { w2:true, tech:id }; let ex = false;
+    let m = X.U(a, id)*M.dm*cm*wtQ(a.f)*(X.q || 1)*wtMf(a.f)*(1 + bst(a.f, 'wk')); /* m : multiplicateur global de la part propre de la technique (30/12) */ const o = { w2:true, tech:id }; let ex = false;
     if (T.ef === 'pierce') { o.pierce = true; o.cb = 0.25*fef; a.ig = true; }
     else if (T.ef === 'sure') { o.sure = true; o.cb = 0.3*fef; }
     else if (T.ef === 'exe') { if (d.hp < d.max*T.thr*fef) { m *= T.xm; ex = true; } }
