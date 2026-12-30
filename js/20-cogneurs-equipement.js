@@ -1,7 +1,7 @@
 // ================== BRUTES ==================
 // Tirage pondéré sur tout le catalogue (la catégorie pèse la somme de ses objets).
 let RB = 0; // niveau du Reliquaire (Domaine) pendant le tirage des récompenses de niveau : plus de cartes rares
-let WPF = null; const HEALK = /^(sp_pb_|ph_)/, HEALM = 3; const WPM = 2; /* D8 : cogneur dont on tire les cartes : les techniques/compétences martiales compatibles avec son arme pèsent ×4 (sinon 1 carte martiale pour 4-6 sorts) */
+let WPF = null; const healAff = b => { if (!b || b.__xp || !Array.isArray(b.sk)) return 1; let n = 0; for (const k of b.sk) if (HEALK.test(k)) n++; let v = 0; try { v = (stpFrac(b).hp || 0); } catch (e) {} return Math.min(1.9, 0.7 + 2*n/Math.max(6, b.sk.length) + (v >= 0.3 ? 0.4 : 0)); }; /* 31/12 : poids des soins selon le profil : 0,7 + 2 × (part de cartes de soutien dans le deck) (+0,4 si la Vie reçoit ≥ 30 % des points), borné à ×1,9 : sans soin ×2,1, soigneur jusqu'à ×5,7 (×3 de base) */ const HEALK = /^(sp_pb_|ph_)/, HEALM = 3; const WPM = 2; /* D8 : cogneur dont on tire les cartes : les techniques/compétences martiales compatibles avec son arme pèsent ×4 (sinon 1 carte martiale pour 4-6 sorts) */
 function wpick(minT = 0, race = 'humain'){
   const TP = (RB ? TIERP.map((v, i) => v*(1 + 0.3*RB*i)) : TIERP.slice()).map((v, i) => v*rarF(i));
   let t = 4, r = rnd()*TP.slice(minT).reduce((a, v) => a + v, 0);
@@ -9,7 +9,7 @@ function wpick(minT = 0, race = 'humain'){
   { // une race ne tire que ses propres cartes et les cartes communes autorisées
     const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
     const wf = k => SK[k].w*(WPF && !WPF.__xp && typeof wlOn === 'function' && wlOn(WPF) && (WT[k] || MSKF[k]) && !actDormantW(WPF, k) ? WPM : 1);
-    const wf2 = k => wf(k)*(race === 'humain' && HEALK.test(k) ? HEALM : 1); /* 31/12 : le pool humain est ~4× plus grand : les sorts et passifs de soutien y pèsent ×3 pour être proposés comme aux autres races */
+    const wf2 = k => wf(k)*(race === 'humain' && HEALK.test(k) ? HEALM*healAff(WPF) : 1); /* 31/12 : le pool humain est ~4× plus grand : les sorts et passifs de soutien y pèsent ×3 pour être proposés comme aux autres races */
     let q = rnd()*L.reduce((a, k) => a + wf2(k), 0); for (const k of L) { q -= wf2(k); if (q <= 0) return k; } return L[L.length - 1];
   }
   const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
