@@ -44,7 +44,7 @@ const SK = {
   ph_cicatri: { n:'Cicatrisation', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Sous 50 % de vie, tu récupères 10 % de ta vie à chaque tour.' },
   ph_reconfort:{ n:'Réconfort', k:'Passif', w:14, rar:1, c:'#7dff9a', d:'Chaque fois que tu esquives ou pares un coup, tu récupères 25 % de ta vie.' },
   ph_encaisse: { n:'Encaissement', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Chaque coup encaissé te rend 8 % de ta vie maximale.' },
-  ph_siphon: { n:'Siphon', k:'Passif', w:10, rar:2, c:'#7fe0b0', d:'Tes sorts te rendent une part des dégâts infligés.' },
+  ph_siphon: { n:'Siphon', k:'Passif', w:10, rar:2, c:'#7fe0b0', d:'Tes sorts te rendent 15 % des dégâts qu’ils infligent, en vie.' },
   ph_triomphe: { n:'Ivresse du triomphe', k:'Passif', w:8, rar:2, c:'#ff9ab0', d:'Chaque coup critique te rend 30 % de ta vie.' },
   souffle: { n:'Bon souffle', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'Tu récupères 7 % de ta vie maximale à chaque tour.' },
   aiguise: { n:'Œil aiguisé', k:'Passif', w:16, rar:0, c:'#f2b33d', d:'+50 % de chance de coup critique.' },
