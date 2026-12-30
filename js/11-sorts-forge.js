@@ -863,7 +863,7 @@ const rarMb = (b, id) => { let best = null; for (const k of b.sk) if (k === id |
 const spSx = b => SPEC.sx*Math.max(0, Math.min(1, (SPEC.sxL1 - ((b && b.lvl) || 1))/(SPEC.sxL1 - SPEC.sxL0)));
 /* 30/12 (responsable) : NIVEAUX DES CARTES ACTIVES (sorts, techniques d'arme, compétences martiales) : un niveau 1..max, le max dépend de la RARETÉ (CLV.max) ; chaque niveau apporte un vrai gain (courbe linéaire de CLV.s0 au niveau 1 à CLV.e0 + CLV.de×rareté au max) ; l'XP vient de chaque combat où la carte est équipée (+ un bonus par lancer). Interrupteur CLV.on (ÉTEINT : modèle des blocs inchangé). Niveau enregistré : b.cl[id], XP : b.cx[id] ; absent = niveau selon celui du cogneur (rivaux, doubles, anciens cogneurs). */
 const CLV = { on:true, max:[20, 30, 40, 50, 60], s0:0.8, g:0.06, lv:2, xb:1, xu:0.3, n0:6, n1:1.5 };
-const clvOk = id => !!(UPG[id] && (DMGSP.has(id) || sEv(id) || rSp(id) || (typeof WT !== 'undefined' && WT[id]) || id === 'bond' || id === 'filet' || id === 'chaparde' || (FUSD[id] && SK[id] && SK[id].k === 'Sort')));
+const clvOk = id => !!(UPG[id] && (DMGSP.has(id) || sEv(id) || rSp(id) || (typeof WT !== 'undefined' && WT[id]) || id === 'bond' || id === 'filet' || id === 'chaparde' || id === 'ombre' || id === 'rafale' || (FUSD[id] && SK[id] && SK[id].k === 'Sort')));
 const clMax = (b, id) => CLV.max[Math.min(4, Math.max(0, sqOf(b, id)))];
 const clDef = (b, id) => Math.min(clMax(b, id), 1 + Math.floor((((b && b.lvl) || 1) - 1)/CLV.lv));
 const clOf = (b, id) => Math.max(1, Math.min(clMax(b, id), (b.cl && b.cl[id]) || clDef(b, id)));
@@ -1141,7 +1141,7 @@ function lvText0(id, L, b, uo){
   return '';
 }
 const SPELL1 = ['feu','givre','eclair','poison','meteore','bombe','tornade','temps','cri', ...FUSR.map(r => r.id)]; // lancés en plus du coup normal (les techniques d'arme passent par la boucle des armes : la main de la famille frappe en technique, l'autre en coup normal)
-const CHAPF = 0.38; // Chapardage : coefficient de chacun des deux coups = CHAPF × niveau de puissance (×0,6 / ×0,7 / ×0,8 de base, avant rareté)
+const CHAPF = 0.58; // Chapardage : coefficient de chacun des deux coups = CHAPF × niveau de puissance (×0,6 / ×0,7 / ×0,8 de base, avant rareté)
 const ACT = ['feu','givre','eclair','poison','meteore','bond','rafale','filet','bombe','ombre','tornade','temps','chaparde','cri', ...Object.keys(WT)], ONCE = ['meteore','temps','chaparde','cri', ...Object.keys(WT).filter(k => WT[k].once)];
 for (const r of FUSR) { ACT.push(r.id); if (r.once) ONCE.push(r.id); }
 // ---------- Évolutions de sorts (humain) : un sort niveau 3 peut évoluer en l'une de deux branches ----------

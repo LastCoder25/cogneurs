@@ -3027,3 +3027,7 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
  .lvx .offer .opill .ot{min-height:34px}
  .lvx>.offers{gap:13px}
 }
+/* D6 : barre Valider opaque (une rangée de stat dépassait dessous) */
+.stpbtns{background:#2a1d14!important;box-shadow:0 -10px 10px -2px #2a1d14;padding:8px 2px 6px!important;border-radius:0 0 14px 14px}
+.stpbtns{bottom:-24px!important;padding-bottom:28px!important}
+@media(max-width:420px){.stprcs{flex-direction:row;flex-wrap:wrap}.stprc{padding:2px 8px;font-size:12px}.stprc>*{white-space:nowrap}}

@@ -376,6 +376,7 @@ function simulate(A, B){
       if (d.hp > 0 && a.hp > 0 && all3(a, ['ombre','poison','dague'])) { announce(a,'Ombre mortelle'); const o2 = hit(a, d, U(a,'ombre')*1.2, w, { sure:true, crit:true }); push({ k:'shadow', a:a.i, w, h:o2 }); }
     } else if (move === 'bond') {
       const w = weapon(a), tb = a.f.timb && a.f.timb.bond, pr = !!(tb && tb.f === 'prec'), o = hit(a, d, U(a,'bond')*(pr ? 1 + 0.15*(tb.af ? 1 : 0) : 1), w, { tech:'bond', crit:pr, sureFx:pr }); techApex(tfx(a,d,w), a, d, 'bond', tb);
+      if (o.r === 'hit') armAdd(a, a.max*0.08); /* D7 : Bond écrasant donne 8 % de vie max en armure */
       if (o.r === 'hit' && both(a,'bond','marteau')) { d.stun = true; o.stun = true; announce(a,'Séisme'); }
       push({ k:'smash', a:a.i, w, h:o });
     } else if (FUSD[move]) {
@@ -410,7 +411,7 @@ function simulate(A, B){
     } else if (move === 'rafale') {
       const n = U(a,'rafale') + (both(a,'rafale','dague') ? 2 : 0), w = both(a,'rafale','dague') ? 'dague' : weapon(a), hits = [];
       if (both(a,'rafale','dague')) announce(a,'Mille entailles');
-      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, w2 = !both(a,'rafale','dague') && w && wpool(a).length > 1 ? wpool(a).filter((x, j, A) => A.indexOf(x) === j).slice(0, 2) : [w], n2 = (w2.length > 1 ? 1 : 0) + (tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n), m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : (w2.length > 1 ? 0.72 : 0.55)*rarRel(a.f, 'rafale');
+      { const tr = a.f.timb && a.f.timb.rafale, af = tr && tr.af ? 1 : 0, w2 = !both(a,'rafale','dague') && w && wpool(a).length > 1 ? wpool(a).filter((x, j, A) => A.indexOf(x) === j).slice(0, 2) : [w], n2 = (w2.length > 1 ? 1 : 0) + (tr && tr.f === 'pluie' ? n + 2 + af : tr && tr.f === 'salve' ? Math.max(2, n - 1) : n), m = tr && tr.f === 'pluie' ? 0.4 : tr && tr.f === 'salve' ? 0.8 + 0.1*af : (w2.length > 1 ? 1.0 : 0.85)*rarRel(a.f, 'rafale');
         for (let i = 0; i < n2 && d.hp > 0; i++) hits.push(hit(a, d, m, w2[(w2.indexOf(w) + i) % w2.length] || w, { burst:n2, tech:'rafale', sureFx:!!(tr && tr.f === 'salve' && i === n2 - 1) }));
         if (tr && tr.ap && d.hp > 0) hits.push(hit(a, d, m, w, { burst:n2, tech:'rafale' })); }
       push({ k:'melee', a:a.i, w, hits, fast:true });
