@@ -553,7 +553,7 @@ const msWR0 = f => { /* 22/12 : sorts « martiaux » (ms) : leurs dégâts suive
   let r = 0.5; try { const ws = weaponsOf(f); if (ws.length) { let wd = 0; for (const w of ws) { const r0 = wRoot(w); wd = Math.max(wd, wDmg(f, w)*(SK[r0] && SK[r0].two && r0 !== 'poingam' ? W2K : 1)); } const ref = wDmg({ lvl:f.lvl, sk:[], wq:{}, lv:{}, wp:{} }, 'epee'); r = ref > 0 ? Math.max(0.5, Math.min(1.8, wd/ref)) : 1; } } catch (_) { r = 1; }
   return r; };
 const msWR = f => { let k = ''; try { const ws = weaponsOf(f); for (const w of ws) k += w + ':' + ((f.wq && f.wq[w]) || 0) + ':' + ((f.wl && f.wl[w]) || 0) + ':' + ((f.wp && f.wp[w]) || 0) + ','; } catch (_) {} k += '|' + f.lvl; const c = f.__msc; if (c && c.k === k) return c.v; const v = msWR0(f); try { Object.defineProperty(f, '__msc', { value:{ k, v }, writable:true, enumerable:false, configurable:true }); } catch (_) {} return v; };
-const spw = a => spwOf(a.f, a.s); const spwM = (a, F) => F && F.ms ? spwOf(a.f, Object.assign({}, a.s, { mag:a.s.str }))*msWR(a.f) : F && F.hy ? spwOf(a.f, Object.assign({}, a.s, { mag:(a.s.str + a.s.mag)/2*HY.k }))*Math.sqrt(msWR(a.f)) : spw(a); // sorts « martiaux » (ms) : puissance = Force seule (30/12)
+const spw = a => spwOf(a.f, a.s); const spwM = (a, F) => F && F.ms ? spwOf(a.f, Object.assign({}, a.s, { mag:msVal(a.s, a.f) }))*msWR(a.f) : F && F.hy ? spwOf(a.f, Object.assign({}, a.s, { mag:(a.s.str + a.s.mag)/2*HY.k }))*Math.sqrt(msWR(a.f)) : spw(a); // sorts « martiaux » (ms) : puissance = Force seule (30/12)
 const spx = a => { const r = RACES[raceOf(a.f)]; return r && r.spx ? 1 + (r.spx - 1)*Math.max(0, Math.min(1, ((a.f.lvl || 1) - 30)/30)) : 1; }; /* sorts de race : bonus de puissance qui monte du niveau 30 au niveau 60 (les races de mêlée voyaient leurs sorts décrocher) */
 const maxHp = b => eff(b).hp;
 // Au-delà du niveau 50 seulement : le coût monte doucement (×1,25 au niveau 60, ×2,25 au niveau 100). Avant : inchangé.
@@ -617,6 +617,8 @@ function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'s
 const tmpNo = x => x && (x.t === 'sk' || x.t === 'up') && SK[x.id] && (SK[x.id].alias || x.id) === 'regen'; // 16/12 : jetons : sans objet pour un double temporaire (expédition, Traversée)
 function levelChoices(b, n = 2, dep = 0){
   let o = levelChoices0(b, n, dep); if (b && b.__xp && Array.isArray(o) && o.some(tmpNo)) { const K = JSON.stringify; o = o.filter(x => !tmpNo(x)); for (const x of levelChoices0(b, n + 3, dep) || []) { if (o.length >= n) break; if (x && !tmpNo(x) && !o.some(y => K(y) === K(x))) o.push(x); } }
+  if (!dep && Array.isArray(o) && o.filter(x => x && x.t === 'grk').length > 1) { /* 31/12 (agent joueur : 2 cartes « Maîtrise Stylet » sur 3) : une seule carte de maîtrise par offre */ const K = JSON.stringify; let seen = false; o = o.filter(x => !(x && x.t === 'grk') || !seen && (seen = true)); for (const x of levelChoices0(b, n + 4, dep) || []) { if (o.length >= n) break; if (x && x.t !== 'grk' && !o.some(y => K(y) === K(x))) o.push(x); } }
+  if (!dep && b && st.roster.includes(b) && Array.isArray(o) && petsOf(b).length >= petCap(b) && o.some(x => x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id))) { /* 31/12 (agent joueur : 19 % de familiers alors que la limite est atteinte) : places pleines = ces cartes sortent bien moins souvent */ const K = JSON.stringify; o = o.filter(x => !(x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id)) || rnd() < 0.3); for (const x of levelChoices0(b, n + 5, dep) || []) { if (o.length >= n) break; if (x && !(x.t === 'sk' && isPet(x.id)) && !o.some(y => K(y) === K(x))) o.push(x); } }
   if (!dep && b && st.roster.includes(b) && Array.isArray(o)) b.rcent = o.filter(x => x && x.t === 'sk' && SK[x.id]).map(x => x.id).concat(b.rcent || []).slice(0, 9);
   return o;
 }
@@ -1023,7 +1025,7 @@ function etaDays(b){ const T = etaTarget(b); if (!T) return null; let xp = 0;
   return { t:T, d:Math.max(1, Math.ceil(xp/FIGHTS)), n:Math.round(xp) }; }
 
 /* 18/12 : astuce du Tri auto avec action en 1 tap (bandeau persistant, conseil UX) */
-function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; const d = document.createElement('div'); d.id = 'lhsnk'; d.setAttribute('role', 'status');
+function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; if (document.body.classList.contains('fighting')) { setTimeout(() => { try { lootHintSnack(b); } catch (_) {} }, 4000); return; } /* 31/12 : jamais par-dessus un combat */ const d = document.createElement('div'); d.id = 'lhsnk'; d.setAttribute('role', 'status');
   d.innerHTML = `<span class="lhs-t">💡&nbsp;<b>Trop de butin ?</b> Le Tri auto de ${esc(b.name)} équipe le mieux et recycle le reste.</span><span class="lhs-b"><button type="button" class="go" data-lh="on">🤖 Activer</button><button type="button" data-lh="no">Plus tard</button></span>`;
   d.addEventListener('click', e => { const k = e.target.closest('[data-lh]'); if (!k) return; if (k.dataset.lh === 'on') { b.lauto = true; try { save(); } catch (_) {} try { toast('🤖 Tri auto activé pour ' + b.name + ' (réglable dans le coffre).'); } catch (_) {} } d.remove(); });
   document.body.appendChild(d); }

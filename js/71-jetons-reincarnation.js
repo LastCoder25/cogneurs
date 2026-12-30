@@ -377,7 +377,7 @@ function dmgSplit(b, o){
       stat = q.mag ? 'Magie' : 'Force'; base = q.d0*k; bonus = q.bd*k;
     } else if (FUSD[id] && FUSD[id].c != null && FUSD[id].k != null) {
       const F0 = FUSD[id], m = spx(a)*upv(c, id)*(F0.zn ? 1 + (F0.zk || 0.3) : 1)*elRamp(F0, a)*spSetM(a, id)/dv; /* 31/12 : comme en combat (courbe de puissance par sort, panoplie de sorts) */
-      const martial = !!F0.ms; stat = F0.hy ? 'Force et Magie' : martial ? (E.str >= E.mag ? 'Force' : 'Magie') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
+      const martial = !!F0.ms; stat = F0.hy ? 'Force et Magie' : martial ? ({ str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' }[msKey(c)] || 'Force') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
       base = F0.c*m; bonus = spwM(a, F0)*F0.k*m;
     } else if ({ feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id]) {
       const [a0, k0] = { feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id], m = upv(c, id)/dv;
@@ -513,7 +513,7 @@ function synHints(b, o, P){
   for (const tag of [...new Set([...synTags(id), ...descTags(id)])]) { const dOnly = !synTags(id).includes(tag), own = b.sk.filter(x => x !== id && synTags(x).includes(tag) && (!dOnly || (!SK[x].alias && !isWpn(x) && !isPet(x)))); if (dOnly) S.push(own.length ? ['ok', `Tu as un sort de ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`] : ['warn', `Aucun sort de ${SYN[tag]}`]); else if (own.length) S.push(['ok', `Synergie ${SYN[tag]} : ${SK[own[0]].n}${own.length > 1 ? ` +${own.length - 1}` : ''}`]); else if (!SK[id].evo && ['feu', 'givre', 'foudre', 'poison'].includes(tag)) S.push(['info', `Pas encore de ${SYN[tag]} : pas de synergie`]); }
   if (v.bst) { const n = ['w', 'wc', 'wt', 'wk'].includes(v.bst.t) ? weaponsOf(b).length : ['ge', 'gs', 'gb'].includes(v.bst.t) ? gearOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'], g:['pièce équipée', 'pièces équipées'] }[v.bst.t[0]]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `${'wg'.includes(v.bst.t[0]) ? 'Aucune' : 'Aucun'} ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'); let sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
-  if (sk === 'mag' && FUSD[id] && FUSD[id].ms && P.str.total > P.mag.total) sk = 'str';
+  if (sk === 'mag' && FUSD[id] && FUSD[id].ms) sk = msKey(b);
   if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) {} else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
   return S;
 }

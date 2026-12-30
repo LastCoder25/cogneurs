@@ -3041,3 +3041,4 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .swt .swi{font-size:30px;line-height:1;min-height:36px;display:grid;place-items:center}.swt .swi img{max-height:38px}
 .swt b{font-size:15px}.swt small{font-size:11.5px;color:#d9c7a0}
 @media(min-width:520px){.swgrid{grid-template-columns:repeat(3,1fr)}}
+.trvw .lvx{padding-bottom:66px} /* 31/12 : le bouton « Passer » collant ne cache plus le bas de la dernière carte */
