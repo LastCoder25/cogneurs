@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1184', b:'30/12 12:17' };
+const APP_VER = { v:'v1.1185', b:'30/12 12:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1270,7 +1270,7 @@ function rulesHtml(){
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
       </ul>`)}
     ${sec('🗡️', 'Progression des objets', `<ul class="rul2">
-      <li>${WLOOT.on ? '⚔️ Une arme a une <b>plage de dégâts</b> fixée par sa <b>famille</b>, sa <b>rareté</b> et son <b>niveau de drop</b> (adversaire ±2), sans aléa. Le <b>niveau de la famille d’armes</b> (⚔️ tranchantes, 🔨 contondantes, 🔱 perforantes, 🏹 distance, ⛓️ souples) est à TOI : il monte à chaque combat et à chaque coup, jusqu’à 20 · 30 · 40 · 50 · 60 selon la rareté, et fait passer les dégâts de 55 % à 100 % de la plage. Changer d’arme dans la même famille garde le niveau ; une arme plus rare relève le plafond. On l’améliore aussi aux éclats ✨ (⚒️ Forge : niveau de drop, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
+      <li>${WLOOT.on ? '⚔️ Une arme a une <b>plage de dégâts</b> fixée par sa <b>famille</b>, sa <b>rareté</b> et son <b>niveau de drop</b> (adversaire ±2), sans aléa. Le <b>niveau de la famille d’armes</b> (⚔️ tranchantes, 🗡️ lames légères, 🔨 contondantes, 🔱 perforantes, 🏹 distance, ⛓️ souples) est à TOI : il monte à chaque combat et à chaque coup, jusqu’à 20 · 30 · 40 · 50 · 60 selon la rareté, et fait passer les dégâts de 55 % à 100 % de la plage. Changer d’arme dans la même famille garde le niveau ; une arme plus rare relève le plafond. On l’améliore aussi aux éclats ✨ (⚒️ Forge : niveau de drop, rareté +1).' : '⚔️ Toutes les armes (1 ou 2 mains) ont <b>3 niveaux</b> ; plus l’arme est rare, plus chaque niveau demande d’XP (et rapporte).'}</li>
       ${CLV.on ? `<li>⬆️ <b>Sorts, techniques et compétences</b> ont un <b>niveau</b> : max <b>${CLV.max.join(' · ')}</b> (commun → légendaire). Chaque niveau augmente <b>dégâts et effets</b>.</li>
       <li>⏱️ L’XP vient de <b>chaque combat</b> où la carte est <b>équipée</b> (+ un bonus quand elle est lancée). Les montées s’affichent dans le bilan.</li>` : `<li>🟨 <b>Niveau 0 = 70 %</b>. 3 blocs de <b>+10 %</b> gagnés en servant (coups, sorts, attaques).</li>
       <li>⬆️ Blocs 2 et 3 : l’effet de la carte monte aussi.</li>`}
@@ -1591,7 +1591,7 @@ function bindSide(R = bodyEl){
   });
 }
 /* 31/12 (demande du responsable) : HUMAIN, ARME DE DÉPART CHOISIE À LA CRÉATION : une arme COMMUNE de chaque famille (tirée au hasard dans la famille, figée pour ce nom et ce jour), le cogneur commence avec elle (plus d'arme aléatoire à la 1re victoire) */
-const SWF = [['⚔️', 'Tranchante', 'Force', ['epee', 'cimeterre', 'serpe', 'hache', 'espadon']], ['🔨', 'Contondante', 'Force', ['gourdin', 'marteau', 'poingam']], ['🔱', 'Perforante', 'Force', ['lance', 'trident', 'hallebarde', 'pertuisane', 'esponton']], ['🏹', 'Distance', 'Agilité', ['arc', 'boomerang', 'shuriken', 'fronde', 'sarbacane', 'couteaux']], ['🗡️', 'Rapide', 'Vitesse', ['dague', 'nunchaku', 'fouet', 'cravache', 'lasso', 'kusarigama']], ['🪄', 'Magique', 'Magie', ['baton']]];
+const SWF = [['⚔️', 'Tranchante', 'Force', ['epee', 'cimeterre', 'serpe', 'hache', 'espadon']], ['🔨', 'Contondante', 'Force', ['gourdin', 'marteau', 'poingam', 'massarm']], ['🔱', 'Perforante', 'Force', ['lance', 'trident', 'hallebarde', 'pertuisane', 'esponton', 'javeline']], ['🏹', 'Distance', 'Agilité', ['arc', 'boomerang', 'shuriken', 'fronde', 'sarbacane', 'couteaux']], ['🗡️', 'Rapide', 'Vitesse', ['dague', 'stylet', 'kriss', 'nunchaku', 'fouet', 'cravache', 'lasso', 'kusarigama']], ['🪄', 'Magique', 'Magie', ['baton', 'baguette']]];
 function pickStartWeapon(b){
   if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
   return new Promise(res => {
