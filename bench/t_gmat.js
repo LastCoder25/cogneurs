@@ -1,0 +1,6 @@
+// matière des pièces : principale selon la matière, Force+Magie permis en secondaire, jamais deux principales opposées
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(), pg = await br.newPage(); const er = []; pg.on('pageerror', e => er.push(String(e))); await pg.route(/^(?!file:)/, r => r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1200); await pg.addScriptTag({ path:__dirname + '/lib.js' });
+ console.log(JSON.stringify(await pg.evaluate(() => { Math.random = seeded(hash('gm')); const b = __B.player(40, 'hasard'); st.roster.length = 0; st.roster.push(b); const o = { prin:{}, both:0, bothPrin:0, n:0, nst:{} }; for (let i = 0; i < 3000; i++) { const q = Math.floor(Math.random()*5), it = gearMake(b, 40, q); if (it.set) continue; o.n++; const ks = Object.keys(it.g), np = it.np || 1, pr = ks.slice(0, np); const key = it.f + ':' + (pr.join('+')); o.prin[it.f] = o.prin[it.f] || {}; for (const k of pr) o.prin[it.f][k] = (o.prin[it.f][k] || 0) + 1; if (ks.includes('str') && ks.includes('mag')) o.both++; if (pr.includes('str') && pr.includes('mag')) o.bothPrin++; o.nst[q] = (o.nst[q] || 0) + ks.length/1; }
+  return o; })), er); await br.close(); })();
