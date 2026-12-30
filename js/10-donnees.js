@@ -300,7 +300,7 @@ const petNick = (b, id) => { const n = b && b.pnm && b.pnm[id]; return typeof n 
 const cleanPevo = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (!SK[id] || !SK[id].pet || (sk && !sk.includes(id)) || !v || !petForms(id) || !petForms(id)[v.f]) continue; const t = { f:v.f }; if (v.af) t.af = 1; if (v.e && Object.hasOwn(ELEM, v.e)) { t.e = v.e; if (v.s === 'a' || v.s === 'b') t.s = v.s; } if (v.ap) t.ap = 1; r[id] = t; } return r; };
 const PQM = [0.85, 1, 1.2, 1.45, 1.7], PQP = [0.8, 1, 1.35, 1.85, 2.5], PLM = [1, 1.4, 1.9], /* familiers : la rareté (PQP) et le niveau (PLM) multiplient PV et dégâts du compagnon ; mesuré au banc */ pqOf = (f, id) => (f.pq && f.pq[id] != null) ? f.pq[id] : -1;
 const pqCur = (f, id) => { if (f.sk.includes(id)) return pqOf(f, id); const x = (f.kn || []).find(k => k.id === id); return x && x.pq != null ? x.pq : -1; }; // rareté actuelle du familier, équipé ou au Chenil (une carte de rareté ne doit jamais la faire baisser)
-const petMod = (f, id) => { const m = petMod0(f, id), p = potOf(f, id)*(PQP[pqOf(f, id)] || 1)*(PLM[Math.min(2, Math.max(0, lvOf(f, id) - 1))] || 1); if (p !== 1) { m.h *= p; m.d *= p; } return m; };
+const petMod = (f, id) => { const m = petMod0(f, id), p = potOf(f, id)*(PQP[pqOf(f, id)] || 1)*(CLV.on && clv2(id) ? lerp3(PLM, lvPos(f, id)) : (PLM[Math.min(2, Math.max(0, lvOf(f, id) - 1))] || 1)); if (p !== 1) { m.h *= p; m.d *= p; } return m; };
 const petMod0 = (f, id) => { const pe = f.pevo && f.pevo[id], m = { h:1, d:1, spd:0, gb:0, stun:0, heal:0, lead:0, bleed:0, el:null, cur:false, rep:0 }; if (!pe || !pe.f) return m; const a = pe.af ? 1.5 : 1, ro = PETROLE[id];
   if (pe.f === 'chass') m.d = 1 + 0.2*a; else if (pe.f === 'harc') { m.d = 0.85 + (pe.af ? 0.1 : 0); m.spd = 2*a; m.bleed = 1 + (pe.af ? 1 : 0); }
   else if (pe.f === 'remp') { m.h = 1 + 0.25*a; m.gb = 0.1*a; } else if (pe.f === 'belier') { m.d = 1 + 0.6*a; m.stun = 0.15*a; }
@@ -436,10 +436,11 @@ const BK = 3, BKP = 0.1;
 const DMGSP = new Set(['feu', 'givre', 'eclair', 'poison', 'meteore', 'bombe', 'tornade', 'ombre', ...Object.keys(WT)]); // les techniques d'arme ont des blocs comme la Frappe de l'ombre
 const rSp = id => { const v = SK[id]; return !!(v && FUSD[id] && UPG[id] && (v.k === 'Sort' || v.k === 'Technique') && !v.evo && !v.ult); }; // 14/12 : fusions, sorts et techniques de race sans évolution : blocs et XP d'usage comme les sorts de base (parité)
 const hasPot = id => (isWpn(id) && id !== 'bouclier') || DMGSP.has(id) || sEv(id) || rSp(id) || isPet(id);
+const potOn = id => hasPot(id) && !(CLV.on && clv2(id));
 const blkN = u => u == null ? BK : Math.max(0, Math.min(BK, Math.round(+u) || 0)); // nombre de blocs acquis (absent = 3)
 const potF = (u, id) => u == null ? 1 : 0.7 + BKP*blkN(u);
 const potU = (b, id) => (WLOOT.on && SK[id] && isWpn(id) && wlOn(b)) ? BK : b && b.wp && b.wp[id] != null ? b.wp[id] : null;
-const potOf = (b, id) => hasPot(id) ? potF(potU(b, id), id) : 1;
+const potOf = (b, id) => potOn(id) ? potF(potU(b, id), id) : 1;
 const potSrcU = (b, id) => wEv(id) ? ((WLOOT.on && wlOn(b)) ? BK : b && b.wsp && b.wsp[id] != null ? b.wsp[id] : null) : potU(b, id);
 const potDmg = (b, id) => wEv(id) ? (potF(potSrcU(b, id), id) + potOf(b, id))/2 : potOf(b, id);
 const potPct = (u, id) => Math.round(potF(u, id)*100);
@@ -900,12 +901,12 @@ function petStats(b, id, L){
 const petSpdWord = sp => { const iv = 10/(sp + 3); return iv <= 0.85 ? 'très rapide' : iv < 1.05 ? 'rapide' : iv < 1.35 ? 'normale' : iv < 1.7 ? 'lente' : 'très lente'; };
 function petSkills(b, id, L){
   const beh = PBEH[id] || id, ro = PETROLE[id], T = []; L = L || 1;
-  if (ro === 'D') T.push(L >= 2 ? `intercepte <b>${L === 3 ? 35 : 25} %</b> des coups visés sur toi` : 'intercepte des coups visés sur toi dès le niveau 2');
-  if (ro === 'A') T.push(L >= 3 ? '<b>+15 %</b> de dégâts (niveau 3)' : '+15 % de dégâts au niveau 3');
-  if (beh === 'biche') T.push(L >= 2 ? `<b>+${L === 3 ? 2 : 1} ${isArc(b) ? 'Magie' : 'Force'}</b> pour toi${L === 3 ? ' et +1 Agilité' : ''}` : `+1 ${isArc(b) ? 'Magie' : 'Force'} pour toi au niveau 2`);
-  if (id === 'chat') T.push(L >= 2 ? `soigne <b>${L === 3 ? 5 : 3} %</b> de ta vie à chaque coup porté${L === 3 ? ', +1 Agilité pour toi' : ''}` : 'soigne un peu à chaque coup au niveau 2');
+  if (ro === 'D') T.push(L >= 2 ? `intercepte <b>${L === 3 ? 35 : 25} %</b> des coups visés sur toi` : `intercepte des coups visés sur toi dès le niveau ${tierLv(b, id, 2)}`);
+  if (ro === 'A') T.push(L >= 3 ? '<b>+15 %</b> de dégâts' : `+15 % de dégâts dès le niveau ${tierLv(b, id, 3)}`);
+  if (beh === 'biche') T.push(L >= 2 ? `<b>+${L === 3 ? 2 : 1} ${isArc(b) ? 'Magie' : 'Force'}</b> pour toi${L === 3 ? ' et +1 Agilité' : ''}` : `+1 ${isArc(b) ? 'Magie' : 'Force'} pour toi dès le niveau ${tierLv(b, id, 2)}`);
+  if (id === 'chat') T.push(L >= 2 ? `soigne <b>${L === 3 ? 5 : 3} %</b> de ta vie à chaque coup porté${L === 3 ? ', +1 Agilité pour toi' : ''}` : `soigne un peu à chaque coup dès le niveau ${tierLv(b, id, 2)}`);
   if (id === 'chien' || id === 'panthere') T.push('synergie : chien + loup = <b>meute</b> (+40 % de dégâts)');
-  return T.concat(['<span class="dim">évolutions : 2 formes dès le niveau 3 et le niveau de cogneur 10, puis 4 rangs de maîtrise</span>']);
+  return T.concat([`<span class="dim">évolutions : 2 formes dès le niveau de familier ${tierLv(b, id, 3)} et le niveau de cogneur 10, puis 4 rangs de maîtrise</span>`]);
 }
 function petSheet(b, id, L, q){
   const p = SK[id].pet, sp = q.spd, iv = 10/(sp + 3), dps = Math.round(q.dmg/(PCMP.on ? ttkDiv(b.lvl || 1) : 1)/iv*10)/10;
