@@ -237,7 +237,7 @@ const efxM = (a, F) => { if (!EFX.on || !a || !a.f || !a.s) return 1; const L = 
 const PAFF = { on:true, lo:0.6, hi:1.4, t:{ souffle:['F','add'], vampire:['F','add'], epines:['F','add'], contre:['F','add'], pierre:['F','red'], concentr:['M','add'], pyro:['M','add'] } };
 const affU = (x, id, v) => { if (!PAFF.on) return v; const t = PAFF.t[id]; if (!t || !x || !x.s || !x.f) return v; const L = x.f.lvl || 1, k = Math.max(PAFF.lo, Math.min(PAFF.hi, t[0] === 'F' ? x.s.str/fmTyp(L) : x.s.mag/magTyp(L))); return t[1] === 'red' ? 1 - (1 - v)*k : v*k; };
 /* 30/12 : POINTS DE STATS (plan audit11) : STP.per points par niveau (au-dessus du niveau 1) à répartir entre PV, Force, Agilité, Vitesse, Magie. La valeur est RELATIVE à la stat typique du niveau : tous les points dans une stat = +STP.cap × stat typique (b.stp = répartition manuelle ; sans elle, répartition AUTOMATIQUE selon les cartes équipées : armes → Force, sorts → Magie, familiers/défaut → PV). Pas pour les doubles de Traversée (__xp). STP.on=false = ancien calcul. */
-const STP = { on:true, per:2, cap:1.5, ck:{ hp:0.7 }, e:0.75, t0:12, hpTab:[[1,60],[10,65],[30,76],[60,141],[90,200],[150,280]], K:['hp','str','agi','spd','mag'] };
+const STP = { on:true, per:5, cap:1.5, ck:{ hp:0.7 }, e:0.75, t0:30, hpTab:[[1,60],[10,65],[30,76],[60,141],[90,200],[150,280]], K:['hp','str','agi','spd','mag'] };
 const stpTyp = (k, L) => { if (k === 'str') return fmTyp(L); if (k === 'mag') return magTyp(L); if (k === 'hp') { const t = STP.hpTab; L = L || 1; if (L <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (L <= t[i][0]) return t[i-1][1] + (t[i][1] - t[i-1][1])*(L - t[i-1][0])/(t[i][0] - t[i-1][0]); return t[t.length-1][1]; } return 0.8*fmTyp(L); };
 const stpTotal = b => Math.max(0, ((b && b.lvl) || 1) - 1)*STP.per;
 const stpSpent = b => { let n = 0; if (b && b.stp) for (const k of STP.K) n += Math.max(0, b.stp[k] || 0); return n; };
@@ -271,7 +271,9 @@ function stpApplyReq(b, old){ // appelé après tout changement de points : list
 }
 function stpReset(b){ const c = stpResetCost(b); if (!st.roster.includes(b) || (st.sh || 0) < c || !stpSpent(b)) return null; st.sh -= c; if (!st.sh) delete st.sh; const old = Object.assign({}, b.stp); b.stp = {}; b.rsN = (b.rsN || 0) + 1; return Object.assign({ cost:c }, stpApplyReq(b, old)); }
 const stpRaw = (b, k) => { if (!STP.on || !b || (b.lvl || 1) < 2) return 0; /* 31/12 : les doubles de Traversée reçoivent eux aussi la répartition automatique (les monstres, eux, en bénéficient) */ const f = stpFrac(b)[k] || 0; return f > 0 ? stpTyp(k, b.lvl)*STP.cap*(STP.ck[k] || 1)*Math.pow(f, STP.e) : 0; }; /* rendements décroissants (e < 1) : mettre tous ses points dans une seule stat vaut moins que de les répartir */
-const stpBonus = (b, k) => Math.round(stpRaw(b, k));
+const SDS = 10, sdv = (k, v) => k === 'hp' ? Math.round(v) : Math.round(v*SDS); /* 31/12 : AFFICHAGE ×10 des stats Force/Agilité/Vitesse/Magie (le moteur garde l'échelle d'origine, résolution 0,1) */
+const SPAL = { on:true, K:['str','agi','spd','mag'], T:[[150, 0.15], [100, 0.12], [50, 0.08], [25, 0.05]] }, palBonus = v => { for (const [t, f] of SPAL.T) if (v >= t) return f; return 0; }, palNext = v => { for (let i = SPAL.T.length - 1; i >= 0; i--) if (v < SPAL.T[i][0]) return SPAL.T[i]; return null; }; /* paliers de stats : bonus sur la stat totale (affichage ×10) */
+const stpBonus = (b, k) => k === 'hp' ? Math.round(stpRaw(b, k)) : Math.round(stpRaw(b, k)*10)/10; /* 31/12 : résolution 0,1 pour Force/Agilité/Vitesse/Magie (affichage ×10) */
 const spExtra = (a, F, DV) => (F.af ? (a.arm || 0)*F.af*DV : 0) + (F.ts ? (a.thr || 0)*F.ts*DV : 0);
 const spAfter = (a, F) => { let t = ''; if (F.ac && a.arm > 0) a.arm *= (1 - F.ac); if (F.ts && a.thr) a.thr *= 0.5; if (F.ar) { armAdd(a, a.max*F.ar*efxM(a, F)); t = '🛡️ Armure'; } if (F.th) { a.thx = Math.min(THK.cap, (a.thx || 0) + F.th); t = t ? t + ' + épines' : '🌵 Épines'; } return t; };
 const RPX = {

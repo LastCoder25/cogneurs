@@ -353,9 +353,9 @@ function styleFit(b, o, inner){
 /* 22/12 : plafond de cartes actives — dire où va la carte (équipée / inventaire), et pour une amélioration de rareté si la carte concernée est équipée ou en inventaire */
 const STNm = { hp:'Vie', str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' };
 function reqReach(b, id){ const q = reqInfo(b, id); if (!q || q.ok) return true; const p = stpPend(b); if (!p) return false; const ks = Object.keys(q.miss), tot = ks.reduce((n, k) => n + (q.miss[k][0] - q.miss[k][1]), 0), d = Object.assign({}, b.stp || {}); for (const k of ks) d[k] = (d[k] || 0) + Math.ceil(p*(q.miss[k][0] - q.miss[k][1])/Math.max(1, tot)); return reqAt(b, d, q.r); }
-function reqPill(b, o){ try { if (!o || o.t !== 'sk' || !o.id || !st.roster.includes(b)) return ''; const q = reqInfo(b, o.id); if (!q) return ''; const txt = Object.keys(q.r).map(k => `${STNm[k]} ${q.r[k]}`).join(' + ');
+function reqPill(b, o){ try { if (!o || o.t !== 'sk' || !o.id || !st.roster.includes(b)) return ''; const q = reqInfo(b, o.id); if (!q) return ''; const txt = Object.keys(q.r).map(k => `${STNm[k]} ${sdv(k, q.r[k])}`).join(' + ');
   if (q.ok) return `<span class="ohd oreq ok" title="Prérequis de stats remplis (total : points, équipement, boosters)">✔ Requiert ${txt}</span>`;
-  const have = Object.keys(q.miss).map(k => `${STNm[k]} ${q.miss[k][1]}`).join(', '), pend = stpPend(b), reach = reqReach(b, o.id);
+  const have = Object.keys(q.miss).map(k => `${STNm[k]} ${sdv(k, q.miss[k][1])}`).join(', '), pend = stpPend(b), reach = reqReach(b, o.id);
   return `<span class="ohd oreq no" title="Il te manque des stats : la carte restera en 🎒 inventaire (grisée) tant que tes stats totales (points, équipement, boosters) ne suffisent pas">🔒 Requiert ${txt} <small>(tu as ${have}${reach && pend ? ' · atteignable avec tes ' + pend + ' pts' : ''})</small></span>`; } catch (_) { return ''; } }
 /* 1/1 : nom de carte toujours lisible sur fond sombre (couleur éclaircie si elle est trop sombre : « Faon soigneur » brun sur bleu nuit) */
 const readCol = hx => { const m = /^#([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return hx; let [r, g, bl] = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)); const lum = (0.2126*r + 0.7152*g + 0.0722*bl)/255; if (lum >= 0.7) return hx; const t = Math.min(0.8, (0.7 - lum)/(1 - lum) + 0.08); const f = v => Math.round(v + (255 - v)*t); return '#' + [f(r), f(g), f(bl)].map(v => v.toString(16).padStart(2, '0')).join(''); };
@@ -473,12 +473,12 @@ function cardEffect(b, o){
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petStats(b, o.id, petLvOf(b, o)); return `<span class="eff">❤️ <b>${q.hp} PV</b> · ⚔️ <b>${fr(q.dmg)} dégâts</b></span>`; }
   const c = Object.assign({}, b, { sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), gear:Object.assign({}, b.gear), ar:(b.ar || []).slice(), kn:(b.kn || []).slice() }); // clone complet (équipement compris) : sinon les écarts affichés sont faux
   const P0 = statParts(b); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); const P1 = statParts(c);
-  const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${P0[k].total} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${P1[k].total}</b>`);
+  const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${sdv(k, P0[k].total)} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${sdv(k, P1[k].total)}</b>`);
   return d.length ? `<span class="eff">${d.join(' · ')}</span>` : '';
 }
 // mini-fiche affichée au moment de choisir sa récompense
 function lvFiche(b){
-  const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${P[k].total}</b>`).join(' · ');
+  const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${sdv(k, P[k].total)}</b>`).join(' · ');
   return `<details class="lvf"><summary><span>Fiche ${de(b.name)}${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
     <div class="lvfb">${statTiles(b)}
     <div class="chips">${b.sk.map(id => chip(id, lvOf(b, id), b)).join('')}</div>
@@ -715,11 +715,11 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
     else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
     else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
     else fx = 'tu agis un peu plus souvent';
-    return `+1 pt = <b>+${stpFx(ds)}</b>${fx ? ' · ' + fx : ''}`; } catch (_) { return ''; } }
+    return `+1 pt = <b>+${sdv(k, ds) < 1 && ds > 0 ? 1 : sdv(k, ds)}</b>${fx ? ' · ' + fx : ''}${k !== 'hp' && SPAL.on && palNext(T0[k]*SDS) ? ` · 🎯 palier ${palNext(T0[k]*SDS)[0]} : +${Math.round(palNext(T0[k]*SDS)[1]*100)} %` : ''}`; } catch (_) { return ''; } }
 const stpFx = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v)));
 function stpStripHtml(b){ // résumé des stats actuelles, en tête des écrans de cartes et de butin
   const T = stpTot(b, b.stp || {}), p = stpPend(b);
-  return `<div class="stpstrip" role="note" aria-label="Statistiques de ${esc(b.name)}">${STP.K.map(k => `<span class="stpc"><i aria-hidden="true">${STPN[k][0]}</i><b>${T[k]}</b></span>`).join('')}</div>`;
+  return `<div class="stpstrip" role="note" aria-label="Statistiques de ${esc(b.name)}">${STP.K.map(k => `<span class="stpc"><i aria-hidden="true">${STPN[k][0]}</i><b>${sdv(k, T[k])}</b></span>`).join('')}</div>`;
 }
 function hubTabsHtml(cur){
   const H = hubS; if (!H) return ''; const b = H.b, lvOn = !!H.ups, lootOn = !!H.loot || H.due, stOn = !!H.stOn, p = stpPend(b);
@@ -740,7 +740,7 @@ function openStatsScreen(b, done){
   const render = () => {
     const T0 = stpTot(b, base, 1), T1 = stpTot(b, draft, 1), L = left();
     const rows = STP.K.map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round(T1[k]) - Math.round(T0[k]);
-      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${Math.round(T1[k])}</b>${dv ? `<em>${dv > 0 ? '+' : ''}${dv}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
+      return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${sdv(k, T1[k])}</b>${sdv(k, T1[k]) - sdv(k, T0[k]) ? `<em>${dv > 0 ? '+' : ''}${sdv(k, T1[k]) - sdv(k, T0[k])}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
     const chip = o => { const ic = (typeof ICO !== 'undefined' && ICO[o.id]) || '✨', r = reqOf(o.id); if (!r) return `<span class="stprc" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b></span>`; const ok = reqAt(b, draft, r); return `<span class="stprc ${ok ? 'ok' : 'no'}" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b><em>${Object.keys(r).map(k => STNm[k] + ' ' + r[k]).join(' + ')} ${ok ? '✔' : '🔒'}</em></span>`; };
     const rec = H ? `<div class="stprec">${offers.length ? `<span>🎉 Cartes proposées :</span><div class="stprcs">${offers.map(chip).join('')}</div>` : `<span>🎉 Cartes déjà choisies</span>`}${H.loot || H.due ? `<span>🎁 Butin ${b.pending ? 'après ta carte (les pièces peuvent aussi donner des stats)' : 'prêt'}</span>` : ''}</div>` : '';
     openOv(`<h2 id="ovt">📊 Points de stats ${de(b.name)}${esc(b.name)}</h2>${H ? hubTabsHtml('st') : ''}${rec}
