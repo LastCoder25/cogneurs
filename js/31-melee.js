@@ -145,7 +145,7 @@ function simulateMelee(TA, TB){
   /* 18/12 robot : Plaques (une plaque amortit 60 % d'un coup), Analyse (critiques qui montent sur la même cible) */
   const platesF = (d, o) => { if (o.ult) return 1; if (d.pl === undefined) d.pl = has(d,'r_blind') ? Math.max(1, Math.round(U(d,'r_blind'))) : 0; if (d.pl > 0) { d.pl--; d.plN = 0; announce(d,'Plaque'); return RBK.pf; } return 1; };
   const stamp = e => { e.hpa = F.map(x => x.hp); e.uca = F.map(x => x.ul ? Math.round(x.uc) : -1); e.fxm = F.map(x => [x.wall > 0 ? 1 : 0, x.fury > 0 ? 1 : 0]); ev.push(e); };
-  const addCh = (x, v) => { if (x.ul && !x.ucl && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v); };
+  const addCh = (x, v) => { if (x.ul && !x.ucl && x.uc < UCH.full) x.uc = Math.min(UCH.full, x.uc + v*UCH.k); };
   const wpool = x => x.f.sk.filter(w => isWpn(w) && !x.lost.has(w)).concat(x.stolen);
   const flush = () => { for (const p of pend) { if (p.k === 'react' && p.dmg > 0) { const x = F[p.t]; p.dmg = x.hp > 0 ? hurt(x, p.dmg) : 0; } if (p.k === 'second') { const x = F[p.a]; if (x.hp <= 0) continue; x.hp = Math.min(x.max, x.hp + p.heal); } stamp(p); } pend = []; };
   const DV = ttkDiv(TA.concat(TB).reduce((x, f) => x + ((f && f.lvl) || 1), 0)/Math.max(1, TA.length + TB.length));
