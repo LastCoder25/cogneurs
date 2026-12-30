@@ -3046,3 +3046,5 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 /* 31/12 : armurerie du Grand donjon */
 .arml{display:flex;flex-direction:column;gap:10px;margin:10px 0}.armc{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;text-align:left;border:2px solid var(--rc,#caa44a);border-radius:14px;background:rgba(40,28,12,.92);color:inherit;cursor:pointer}
 .armc .arm1{flex:0 0 52px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px}.armc .arm1 img{max-width:52px;max-height:52px}.armc .arm2{display:flex;flex-direction:column;gap:3px;min-width:0}.armc .arm2 b{color:var(--rc);font-size:16px;line-height:1.15}.armc small{opacity:.85;font-size:12.5px}
+.armc .wfch{font-size:12px;padding:2px 7px}.armc .arm1 .thb{display:none}.armc .arm2 small:first-of-type{white-space:nowrap}
+@media(max-width:360px){.armc .arm2 b{font-size:15px}.armc small{font-size:12px}}
