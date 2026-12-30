@@ -457,10 +457,11 @@ const RWDRAW = {
     for (const a of [-0.55, 0, 0.55]) { g.save(); g.translate(0,18); g.rotate(a); g.translate(0,-18);
       rr(-2.2,18,4.4,20,2); g.fillStyle = col('#2b2b33'); g.fill(); g.stroke(); ell(0,19,2.8,2.8); g.fillStyle = col('#c9ced8'); g.fill(); g.stroke();
       g.beginPath(); g.moveTo(-4.5,38); g.lineTo(-3,70); g.lineTo(0,90); g.lineTo(4.5,70); g.lineTo(4.5,38); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); g.restore(); } },
-  nunchaku(col){ /* NUNCHAKU : deux bâtons liés par une chaîne, le second balance */
+  nunchaku(col){ /* NUNCHAKU : un manche tenu (fixe) + une courte chaîne + un 2ᵉ manche LIBRE qui pend sous la gravité (31/12 : tige rigide au bout d'une chaîne qui suit, simulation de Verlet) */
     rr(-4,6,8,58,3.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.fillStyle = col('#2b2b33'); g.fillRect(-4,10,8,4); g.fillRect(-4,56,8,4);
-    g.beginPath(); g.moveTo(0,64); g.quadraticCurveTo(10,72,16,80); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#c9ced8'); g.lineWidth = 2.4; g.setLineDash([3,2.6]); g.stroke(); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.save(); g.translate(16,80); g.rotate(-0.85); rr(-4,0,8,56,3.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.fillStyle = col('#2b2b33'); g.fillRect(-4,4,8,4); g.fillRect(-4,48,8,4); g.restore(); },
+    const ch = flailChain({ N:4, lens:[5.5, 5.5, 5.5, 56], piv:[0, 66] });
+    for (let i = 1; i < 4; i++) { const x1 = ch[i-1][0], y1 = ch[i-1][1], x2 = ch[i][0], y2 = ch[i][1], an = Math.atan2(y2 - y1, x2 - x1); g.save(); g.translate((x1 + x2)/2, (y1 + y2)/2); g.rotate(an); g.lineWidth = 2; g.strokeStyle = col('#c9ced8'); ell(0, 0, i % 2 ? 4.4 : 3.6, i % 2 ? 2.2 : 2.9); g.stroke(); g.strokeStyle = INK; g.lineWidth = 0.8; ell(0, 0, i % 2 ? 5.2 : 4.4, i % 2 ? 3 : 3.7); g.stroke(); g.restore(); }
+    g.strokeStyle = INK; g.lineWidth = 2.5; { const a = ch[3], b = ch[4], an = Math.atan2(b[1] - a[1], b[0] - a[0]); g.save(); g.translate(a[0], a[1]); g.rotate(an - Math.PI/2); rr(-4,-2,8,60,3.5); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.fillStyle = col('#2b2b33'); g.fillRect(-4,2,8,4); g.fillRect(-4,48,8,4); g.restore(); } },
   kusarigama(col){ /* KUSARIGAMA : faucille au manche de bois, chaîne lestée d'une boule de fer */
     rr(-2.8,8,5.6,62,2.8); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); rr(-4.2,64,8.4,8,2); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-2,70); g.bezierCurveTo(30,66,40,98,14,110); g.bezierCurveTo(28,92,22,80,2,80); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
@@ -530,21 +531,21 @@ function drawWeaponB(id, col){ /* marteaux et massues à deux mains : dessin agr
 /* 28/12 : ZONE DE L'ÉLÉMENT D'ARME : l'élément d'une arme enchantée ne couvre que la partie qui frappe (lame, fer, tête). Rectangles dans le repère local du dessin (poignée vers y≈0-40, lame vers +y) ; absent = toute l'arme (bâtons, massues…). */
 /* 28/12 : CHAÎNE DU FLÉAU À MAILLONS : simulation de Verlet dans le repère de l'écran (gravité vers le bas) ; le pivot suit la main, la chaîne et la boule traînent, balancent et retombent. L'état est gardé par arme tenue (WFL = {s, k, now}, posé par drawFighter) ; hors combat (cartes, icônes) : chaîne pendante statique. */
 let WFL = null;
-function flailChain(){
-  const N = 6, SEG = 6.4, PIV = [0, 68], M = g.getTransform(), sc = Math.hypot(M.a, M.b) || 1;
-  const stat = () => { const o = [], gx = -Math.cos(ARMA), gy = -Math.sin(ARMA); for (let i = 0; i <= N; i++) o.push([PIV[0] + gx*SEG*i, PIV[1] + gy*SEG*i]); return o; };
+function flailChain(cfg){ /* cfg (nunchaku) : { N, lens:[longueur de chaque segment], piv } ; le DERNIER segment est une tige rigide (le 2ᵉ manche) */
+  const N = cfg ? cfg.N : 6, SEG = 6.4, LN = cfg ? cfg.lens : null, PIV = cfg ? cfg.piv : [0, 68], M = g.getTransform(), sc = Math.hypot(M.a, M.b) || 1;
+  const stat = () => { const o = [], gx = -Math.cos(ARMA), gy = -Math.sin(ARMA); let t = 0; for (let i = 0; i <= N; i++) { o.push([PIV[0] + gx*t, PIV[1] + gy*t]); t += LN ? LN[i] || 0 : SEG; } return o; };
   if (!WFL) return stat();
   const S = (WFL.s.__fl = WFL.s.__fl || {}), st = S[WFL.k] || (S[WFL.k] = {});
   if (WZON) return st.loc || stat();
   const inv = M.inverse(), W = (x, y) => [M.a*x + M.c*y + M.e, M.b*x + M.d*y + M.f], P = W(PIV[0], PIV[1]);
   const dtr = st.t == null ? 1 : (WFL.now - st.t)/1000; st.t = WFL.now;
-  if (!st.p || dtr > 0.4 || dtr < 0 || st.sc !== sc) { st.sc = sc; st.p = []; st.q = []; for (let i = 0; i <= N; i++) { st.p.push([P[0], P[1] + SEG*sc*i]); st.q.push([P[0], P[1] + SEG*sc*i]); } }
+  if (!st.p || st.p.length !== N + 1 || dtr > 0.4 || dtr < 0 || st.sc !== sc) { st.sc = sc; st.p = []; st.q = []; let t = 0; for (let i = 0; i <= N; i++) { st.p.push([P[0], P[1] + sc*t]); st.q.push([P[0], P[1] + sc*t]); t += LN ? LN[i] || 0 : SEG; } }
   else {
-    const dt = Math.min(0.05, Math.max(0.001, dtr)), steps = 3, h = dt/steps, grav = 1500*sc, ds = SEG*sc, p = st.p, q = st.q;
+    const dt = Math.min(0.05, Math.max(0.001, dtr)), steps = 3, h = dt/steps, grav = 1500*sc, p = st.p, q = st.q;
     for (let k = 0; k < steps; k++) {
       p[0][0] = P[0]; p[0][1] = P[1]; q[0][0] = P[0]; q[0][1] = P[1];
-      for (let i = 1; i <= N; i++) { const x = p[i][0], y = p[i][1]; p[i][0] += (x - q[i][0])*0.985; p[i][1] += (y - q[i][1])*0.985 + grav*h*h*(i === N ? 1.8 : 1); q[i][0] = x; q[i][1] = y; }
-      for (let it = 0; it < 6; it++) for (let i = 1; i <= N; i++) { const a = p[i-1], b = p[i]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1e-6, df = (d - ds)/d; if (i === 1) { b[0] -= dx*df; b[1] -= dy*df; } else { a[0] += dx*df*0.5; a[1] += dy*df*0.5; b[0] -= dx*df*0.5; b[1] -= dy*df*0.5; } }
+      for (let i = 1; i <= N; i++) { const x = p[i][0], y = p[i][1]; p[i][0] += (x - q[i][0])*0.985; p[i][1] += (y - q[i][1])*0.985 + grav*h*h*(i === N ? (LN ? 3 : 1.8) : (LN && i === N - 1 ? 2 : 1)); q[i][0] = x; q[i][1] = y; }
+      for (let it = 0; it < 6; it++) for (let i = 1; i <= N; i++) { const ds = (LN ? LN[i-1] : SEG)*sc, a = p[i-1], b = p[i]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1e-6, df = (d - ds)/d; if (i === 1) { b[0] -= dx*df; b[1] -= dy*df; } else { a[0] += dx*df*0.5; a[1] += dy*df*0.5; b[0] -= dx*df*0.5; b[1] -= dy*df*0.5; } }
     }
   }
   st.loc = st.p.map(q => { const dx = q[0] - M.e, dy = q[1] - M.f; return [inv.a*q[0] + inv.c*q[1] + inv.e, inv.b*q[0] + inv.d*q[1] + inv.f]; });

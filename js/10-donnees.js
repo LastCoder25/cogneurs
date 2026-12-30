@@ -242,7 +242,7 @@ Object.assign(SK, {
   pw_geants: { n:'Chasseur de géants', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire plus solide que toi.' },
   pw_sang: { n:'Sang-froid', k:'Passif', w:8, rar:2, c:'#e8a05a', d:'Guerrier : −% de dégâts reçus sous 50 % de vie.' },
   pw_colosse: { n:'Colosse des champs', k:'Passif', w:5, rar:3, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire moins solide que toi.' },
-  pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : ta Force te donne des points de vie en plus (par point de Force).' },
+  pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Chaque point de Force te donne +4 PV de plus (la Force elle-même ne change pas).' },
 });
 ICO.pw_acharne = '💢'; ICO.pw_cuir = '🛡️'; ICO.pw_fendeur = '🩸'; ICO.pw_geants = '🗿'; ICO.pw_sang = '🧊'; ICO.pw_colosse = '🦍'; ICO.pw_vigueur = '❤️‍🔥'; 
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);

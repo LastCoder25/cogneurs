@@ -1,0 +1,6 @@
+const { chromium } = require('playwright'); const W = +process.argv[2] || 390;
+(async () => { const br = await chromium.launch(), pg = await br.newPage({ viewport:{ width:W, height:800 } }); const er = []; pg.on('pageerror', e => er.push(String(e))); await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file:///home/user/cogneurs/index.html'); await pg.waitForTimeout(1500); await pg.addScriptTag({ path:__dirname + '/lib.js' });
+ await pg.evaluate(async () => { st.tuto = 'done'; ovEl.hidden = true; const b = __B.player(12, 'hasard'); b.sk = b.sk.filter(x => !weaponsOf(b).includes(x)); b.sk.push('nunchaku'); b.fights = 10; st.roster.length = 0; st.roster.push(b); cur = 0; b.rivals = rivalsFor(b); b.rvv = RIV_VER; save(); refresh(); busy = false; for (const r of ['robot','squelette','orc','golem','elem']) wd()['f_' + r] = 1; rivalsNow(b); baseSpeed = 1; speed = 1; window.__sf = startFight(0); await new Promise(r => setTimeout(r, 2500)); });
+ for (let i = 0; i < 4; i++) { await pg.screenshot({ path:'/tmp/nun_' + i + '.png', clip:{ x:0, y:250, width:W, height:300 } }); await pg.waitForTimeout(450); }
+ console.log(await pg.evaluate(() => JSON.stringify(weaponsOf(me()))), er); await br.close(); })();

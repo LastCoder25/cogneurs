@@ -81,20 +81,21 @@ function lootBetter(b, d){
   const e = d.e; if (SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return false;
   if (wlOn(b)) { try { const k = lootKit(b, d); return k.o == null || k.n > k.o*1.03; } catch (_) {} }
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return true;
-  return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2;
+  return !lootOwns(b, e.id) && fitsH(b, e.id);
 }
 // arme équipée : la même racine en rareté supérieure REMPLACE l'arme portée (niveau, XP, potentiel, évolution et maîtrises conservés) ; sinon une main libre
 function lootEquipW(b, e){
   if (!hasHands(b) || b.lvl < wReq(e)) return false;
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q })) return wqSwap(b, { t:'wq', id:e.id, q:e.q, r:e.r, l:e.l, lv:e.lv, wx:e.wx, pu:e.pu });
   const t = e.id, has = k => b.sk.includes(k) || (b.ar || []).some(x => x.id === k), id = !has(t) ? t : !has(t + DUPW) && SK[t + DUPW] ? t + DUPW : null;
-  if (!id || handsUsed(b) + handsOf(id) > 2) return false;
+  if (!id) return false; if (famClash(b, id)) { /* 31/12 : une arme à une main d'une AUTRE famille remplace les armes à une main déjà portées (elles vont au râtelier) */ for (const k of weaponsEq(b).filter(x => oneH(x) && wcls(x) && wcls(x) !== wcls(id))) wStash(b, k); }
+  if (!fitsH(b, id)) return false;
   b.sk.push(id); b.wq = Object.assign({}, b.wq); b.wr = Object.assign({}, b.wr); b.wq[id] = e.q; b.wr[id] = e.r != null ? e.r : 0.5; wSetIl(b, id, e.l); b.lv = Object.assign({}, b.lv); if ((e.lv || 1) > 1) b.lv[id] = e.lv; else delete b.lv[id];
   if (e.wx) b.wx = Object.assign({}, b.wx, { [id]:e.wx }); b.wp = Object.assign({}, b.wp); if (e.pu != null) b.wp[id] = e.pu; else delete b.wp[id];
   return true;
 }
 // l'arme équipée la plus faible dont le départ libère assez de mains pour la nouvelle
-function lootWeakW(b, e){ const need = handsOf(e.id), c = weaponsEq(b).filter(w => handsUsed(b) - handsOf(w) + need <= 2); return c.sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || null; }
+function lootWeakW(b, e){ const c = weaponsEq(b).filter(w => fitsH(b, e.id, w)); return c.sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || (famClash(b, e.id) ? weaponsEq(b).filter(oneH).sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || null : null); }
 // enregistre un butin : équipé tout de suite s'il est meilleur (modes automatiques), sinon dans le coffre ; coffre plein : en attente. Jamais jeté, jamais recyclé tout seul.
 // emplacement encore vide pour cet objet ? (pièce : aucun objet porté de ce type ; arme : une main libre pour un type pas encore porté, niveau suffisant)
 const lootFree = (b, d) => d.t === 'g' ? gearOk(b, d.it) && !(b.gear || {})[lootSlot(b, d.it)] : !!(hasHands(b) && !SK[d.e.id].evo && b.lvl >= wReq(d.e) && !lootOwns(b, d.e.id) && !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }) && handsUsed(b) + handsOf(d.e.id) <= 2);
@@ -181,7 +182,7 @@ function lootGive(b, foe, n, pre){
 function lootPwD(b, d){
   const c0 = potClone(b), c1 = potClone(b);
   if (d.t === 'g') { if (!gearOk(b, d.it)) return null; c1.gear = Object.assign({}, b.gear, { [lootSlot(b, d.it)]:d.it }); }
-  else { c1.name = b.name; const e = d.e; if (SK[e.id].evo) return null; const w = lootOwns(b, e.id) ? null : (handsUsed(b) + handsOf(e.id) > 2 ? lootWeakW(b, e) : null); if (w) wStash(c1, w); if (!lootEquipW(c1, e)) return null; }
+  else { c1.name = b.name; const e = d.e; if (SK[e.id].evo) return null; const w = lootOwns(b, e.id) ? null : (!fitsH(b, e.id) ? lootWeakW(b, e) : null); if (w) wStash(c1, w); if (!lootEquipW(c1, e)) return null; }
   return power(c1) - power(c0);
 }
 const LPW = new WeakMap(); // ⚡ déjà calculé pour un objet (valable tant que le cogneur ne change pas) : évite de refaire des centaines de combats à chaque affichage
@@ -194,7 +195,7 @@ function lootVerdictKind(b, d){
   if (d.t === 'g') { if (!gearOk(b, d.it)) return null; return (b.gear || {})[lootSlot(b, d.it)] ? 'cmp' : 'new'; }
   const e = d.e; if (!d.e || SK[e.id].evo || !hasHands(b) || b.lvl < wReq(e)) return null;
   if (wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l })) return 'cmp';
-  return !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) <= 2 ? 'new' : 'cmp';
+  return !lootOwns(b, e.id) && fitsH(b, e.id) ? 'new' : 'cmp';
 }
 /* 16/12 : objet sur un emplacement LIBRE dont le gain est sous le bruit du ⚡ (petites stats de début de partie) : « ⚡ ▲ Petit gain » au lieu de « Puissance identique » (il ajoute forcément ses stats) */
 const lootPwH = (b, d, v) => { let k = null; try { k = lootVerdictKind(b, d); } catch (_) {} return k === 'new' && v != null && v <= LVQ ? `<span class="pwc up sm" title="Emplacement libre : ces stats s’ajoutent aux tiennes. Le gain est encore trop petit pour bouger ta puissance affichée.">⚡ ▲ Petit gain</span>` : pwCmp(powerShown(b), v); };
@@ -239,7 +240,7 @@ const lcReg = x => { if (!x.lc) { x.lc = ++LCN; } LCM.set(x.lc, x); if (LCM.size
 function lootEqInfo(b, d){
   if (d.t === 'g') { const it = d.it, cur = (b.gear || {})[lootSlot(b, it)], ok = gearOk(b, it);
     return { can:ok, sub:cur ? `↔ <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">niv. ${gearLv(cur)} · portée</span>` : '<span style="color:var(--ok,#7fd88a)">▲ Emplacement libre : ces stats s’ajoutent aux tiennes</span>' }; }
-  const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
+  const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = fitsH(b, e.id), w = !up && !has && !fits ? lootWeakW(b, e) : null;
   return { can:hasHands(b) && b.lvl >= wReq(e) && !!(up || (!has && (fits || w))),
     sub:up ? `↔ ton ${esc(wN(up, wq(b, up)))} <span class="dim">(rareté supérieure)</span>` : has ? 'Même type déjà porté : garde-la au coffre' : w ? `↔ prend la place ${esc(dDe(wN(w, wq(b, w))))}` : fits ? 'Une main libre' : 'Mains pleines' };
 }
@@ -250,7 +251,7 @@ function lootPutBack(b, d, t){ const L = t.L === b.lp ? lootPend(b) : lootBin(b)
 function lootEquipBin(b, d, rec){
   const t = lootTake(b, d); if (!t) return false; let ok = false;
   if (d.t === 'g') ok = lootEquipD(b, d, rec);
-  else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2) { const w = lootWeakW(b, e); if (w) wStash(b, w); } ok = lootEquipW(b, e); }
+  else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && !fitsH(b, e.id)) { const w = lootWeakW(b, e); if (w) wStash(b, w); } ok = lootEquipW(b, e); }
   if (!ok) { lootPutBack(b, d, t); return false; }
   lootPump(b); return true;
 }
@@ -406,7 +407,7 @@ function chCard(b, d, key, mode, withPw){ // mode : 'c' (coffre) ou 'p' (en atte
   if (g) { const k = lootSlot(b, d.it), cur = (b.gear || {})[k]; setCmp = setCmpHtml(b, d.it, cur, k); sub = cur ? `Remplace : <span style="color:${GRAR[gQ(cur)].c}">${esc(gearName(cur))}</span> <span class="dim">${GRAR[gQ(cur)].n.toLowerCase()} · niv. ${gearLv(cur)}</span>` : 'Emplacement libre';
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${lock ? ' disabled' : ''}>${cur ? 'Échanger' : 'Équiper'}</button>`; }
   else if (evo) { sub = SK[d.e.id].dmg ? 'Évolution d’arme : se place depuis l’arbre de l’arme (🧬 Source & évolutions)' : 'Évolution de sort : sert de source pour évoluer un sort (🧬 Forge)'; }
-  else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = handsUsed(b) + handsOf(e.id) <= 2, w = !up && !has && !fits ? lootWeakW(b, e) : null;
+  else { const e = d.e, up = wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }), has = lootOwns(b, e.id), fits = fitsH(b, e.id), w = !up && !has && !fits ? lootWeakW(b, e) : null;
     sub = up ? `Remplace l’arme portée (${esc(wN(up, wq(b, up)))}, ${RAR[wq(b, up)].n.toLowerCase()}) : elle prend la place de l’ancienne et garde ses blocs, son niveau et son XP` : has ? (b.sk.some(k => isWpn(k) && wRoot(k) === wRoot(e.id)) ? 'Tu portes déjà une arme de ce type, au moins aussi bonne : garde celle-ci au coffre' : 'Une arme de ce type est au râtelier : équipe-la d’abord, ou garde celle-ci') : w ? `Mains pleines : prend la place ${esc(dDe(wN(w, wq(b, w))))} (qui va au râtelier)` : fits ? 'Une main est libre' : 'Mains pleines';
     const can = !lock && hasHands(b) && (up || (!has && (fits || w)));
     if (mode === 'c') eqb = `<button type="button" class="${better ? 'go' : ''}" data-lq="eq:${key}"${can ? '' : ' disabled'}>${up ? 'Remplacer' : w ? 'Prendre sa place' : 'Équiper'}</button>`; }
@@ -496,7 +497,7 @@ function lootOpen(b, back, o = {}){
     if (a === 'rc') { if (lootLocked(d)) return; if (lootQ(d) >= 2 && bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer · +${lootShards(d)} ✨`; setTimeout(() => { if (bt.isConnected) { bt.dataset.ok = ''; bt.innerHTML = `<span aria-hidden="true">♻️</span> <b>+${lootShards(d)}</b> ✨`; } }, 4000); return; } const r = lootRecycle(b, [d]); again(`♻️ ${lootNm(d)} recyclé · +${r.sh} ✨`); return; }
     if (a === 'eq') { L.splice(i, 1); let ok = false;
       if (d.t === 'g') ok = !!lootEquipG(b, d.it);
-      else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && handsUsed(b) + handsOf(e.id) > 2) { const w = lootWeakW(b, e); if (w) wStash(b, w); } ok = lootEquipW(b, e); }
+      else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && !fitsH(b, e.id)) { const w = lootWeakW(b, e); if (w) wStash(b, w); } ok = lootEquipW(b, e); }
       if (!ok) { L.splice(i, 0, d); toast('Impossible de l’équiper pour le moment.'); return; }
       lootPump(b); checkAch({ b }); again(`✅ ${lootTxt(d)} équipé`); } }));
 }
