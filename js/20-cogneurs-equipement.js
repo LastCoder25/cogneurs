@@ -16,6 +16,7 @@ function wpick(minT = 0, race = 'humain'){
 }
 let MKC = false; // vrai pendant la création d'un cogneur du joueur (pas de familier de départ)
 function blocked(b, id){
+  { const rq = typeof reqOf === 'function' ? reqOf(id) : null; if (rq && rq.str && ((RACES[raceOf(b)] || {}).no || []).includes('str')) return true; } /* 31/12 : une race sans Force (Esprit) ne se voit pas proposer de carte qui exige de la Force (hybrides, techniques, sorts martiaux) */
   if (FUSD[id] && FUSD[id].hy && (b.lvl || 1) < 5) return true; /* 31/12 : les sorts hybrides (Force ET Magie) n'apparaissent pas avant le niveau 5 */
   if (!b.__xp && wlOn(b) && actDormantW(b, id) && !MKC && rnd() < 0.75) return true; /* 31/12 (test joueur) : une carte qui dormirait faute d'arme est proposée rarement (sinon l'inventaire se remplit de cartes mortes) */
   const v = SK[id];
