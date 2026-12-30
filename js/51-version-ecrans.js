@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1203', b:'30/12 20:10' };
+const APP_VER = { v:'v1.1204', b:'30/12 20:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -788,6 +788,10 @@ function combatHtml2(b){
   if (has('r_para')) L.push(['Parasites', `${pc(U('r_para'))} par action de lui faire perdre son tour`, 'Parasites']);
   if (has('r_nano')) L.push(['Soin par tour', pc(U('r_nano')) + ' de la vie max sous 50 %', 'Nanobots']);
   if (has('aiguise')) L.push(['Critique', `+${pc(U('aiguise'))} de chance`, 'Œil aiguisé']);
+  if (has('ph_cicatri')) L.push(['Soin par tour', pc(U('ph_cicatri')) + ' sous 50 % de vie', 'Cicatrisation']);
+  if (has('ph_reconfort')) L.push(['Soin à l’esquive', pc(U('ph_reconfort')) + ' de la vie max', 'Réconfort']);
+  if (has('ph_encaisse')) L.push(['Soin par coup reçu', pc(U('ph_encaisse')) + ' de la vie max', 'Encaissement']);
+  if (has('ph_triomphe')) L.push(['Soin par critique', pc(U('ph_triomphe')) + ' de la vie max', 'Ivresse du triomphe']);
   if (has('souffle')) L.push(['Soin par tour', pc(U('souffle')) + ' de la vie max', 'Bon souffle']);
   if (has('rage')) L.push(['Rage', `+${pc(U('rage') - 1)} de dégâts`, 'sous 40 % de vie']);
   if (has('contre')) L.push(['Riposte', pc(U('contre')), 'après un coup reçu']);

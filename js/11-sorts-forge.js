@@ -1151,6 +1151,10 @@ function lvText0(id, L, b, uo){
     case 'r_nano': return `${pc(u)} de vie par tour sous 50 %`;
     case 'pw_vigueur': return `+${fr(u, 1)} PV par point de Force`;
     case 'souffle': return `${pc(u)} de vie par tour`;
+    case 'ph_cicatri': return `${pc(u)} de vie par tour sous 50 % de vie`;
+    case 'ph_reconfort': return `${pc(u)} de vie à chaque esquive ou parade`;
+    case 'ph_encaisse': return `${pc(u)} de vie à chaque coup encaissé`;
+    case 'ph_triomphe': return `${pc(u)} de vie à chaque critique`;
     case 'aiguise': return `+${pc(u)} de critiques`;
     case 'rage': return `dégâts ×${fr(u, 2)} sous 50 % de vie`;
     case 'contre': return `${pc(u)} de riposte`;
