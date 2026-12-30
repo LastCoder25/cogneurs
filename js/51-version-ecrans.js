@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1198', b:'30/12 18:08' };
+const APP_VER = { v:'v1.1199', b:'30/12 18:19' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1255,7 +1255,7 @@ function rulesHtml(){
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main).</li>
       <li>⏱️ Les combats durent ~5-6 actions à tous les niveaux : les fiches montrent les dégâts réels.</li>
       <li>💎 <b>Rareté</b> :<span class="rchips">${RAR.map((R, r) => `<span class="rrar" style="color:${R.c};border-color:${R.c}">${R.n}</span>`).join('')}</span> Plus rare = plus fort. Elle suit ton niveau.</li>
-      <li>🌟 <b>Ultimes</b> : gagnés dans le 🕳️ Grand donjon. La barre se remplit en frappant et en encaissant, plus lentement qu’avant : l’ultime est plus rare mais écrase l’adversaire.</li>
+      <li>🌟 <b>Ultimes</b> : gagnés dans le 🕳️ Grand donjon. La barre se remplit en frappant et en encaissant, plus lentement qu’avant : l’ultime est plus rare mais pèse sur le combat. ⚔️ Il y a 2 à 3 <b>ultimes par famille d’arme</b> (dagues : pluie de lames, danse d’ombres ; arcs et shurikens : volée, trait perforant ; épées, masses, lances, chaînes…) : ils dorment sans arme de leur famille et ne tuent jamais d’un coup.</li>
       <li>↩️ <b>Annuler</b> sa dernière carte : 1 fois par jour, avant de recombattre.</li>
       </ul>
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}

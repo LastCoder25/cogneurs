@@ -270,6 +270,19 @@ function simulateMelee(TA, TB){
     else if (id === 'u_mur') { a.wall = L > 1.4 ? 3 : 2; }
     else if (id === 'u_meute') { const w = null, hits = []; for (let i = 0; i < 3 && d.hp > 0; i++) hits.push({ r:'hit', dmg:hurt(d, Math.max(a.pl.ad, 3 + a.s.str*0.3)*1.1*L*(0.85 + rnd()*0.3)*a.weak), crit:false }); push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true }); }
     else if (id === 'u_zero') { const dmg = hurt(d, (2 + spw(a)*0.2 + d.max*0.16)*Ld*(0.9 + rnd()*0.2)*mul(a, d)); if (d.hp > 0 && frz(d, a, react)) { d.held = L > 1.2 ? 1 : 0; } push({ k:'ice', a:a.i, d:d.i, dmg, freeze:!!d.frozen, heal:0 }); }
+    else if (typeof ULW !== 'undefined' && ULW[id]) { const u = ULW[id], ws = wpool(a).filter(x => wcls(x) === u.fam), w = weapon(a, ws.length ? pick(ws) : undefined), hits = []; let tot = 0, ok = 0;
+      for (let i = 0; i < u.n && d.hp > 0; i++) { if (u.acc && rnd() > u.acc) { hits.push({ r:'dodge' }); continue; } const o = hit(a, d, u.k*Ld, w, Object.assign({ ult:true }, u.sure ? { sure:true } : {}, u.crit ? { crit:true } : {})); hits.push(o); if (o.r === 'hit') { ok++; tot += o.dmg || 0; } }
+      if (ok && d.hp > 0) for (const ef of u.ef) {
+        if (ef === 'bleed') { if (!immun(d, 'tox')) { d.tox = Math.max(d.tox || 0, 3); d.toxD = Math.max(d.toxD || 0, Math.max(2, Math.round(tot*0.3))); } }
+        else if (ef === 'pois') { if (!immun(d, 'tox')) poison(a, d, 1 + 0.15*ok); }
+        else if (ef === 'vuln') { d.vuln = 3; d.vulnV = 0.3; }
+        else if (ef === 'stun') { if (!d.stun && !cold(d) && rnd() < 0.8) d.stun = true; }
+        else if (ef === 'weak') { d.wk2 = 0.7; d.wk2n = 4; }
+        else if (ef === 'drain') { const g = Math.round(tot*0.4); a.hp = Math.min(a.max, a.hp + g); }
+        else if (ef === 'delay') { if (d.t != null) d.t += 0.5; }
+        else if (ef === 'knock') { d.held = Math.max(d.held || 0, 1); d.frozen = false; }
+        else if (ef === 'brk') { d.arm = 0; d.vuln = Math.max(d.vuln || 0, 2); d.vulnV = Math.max(d.vulnV || 0, 0.2); } }
+      push({ k:'melee', a:a.i, d:d.i, w, hits, fast:true, ux:uid }); }
     else if (id === 'u_fureur') { a.fury = ULTP.fd; }
     else if (id === 'u_sang') { const w = weapon(a), o = hit(a, d, ULTP.sk*Ld, w, Object.assign({}, O)); if (o.r === 'hit') { const g2 = Math.min(a.max - a.hp, o.dmg); a.hp += g2; o.heal = (o.heal || 0) + g2; } push({ k:'smash', a:a.i, d:d.i, w, h:o }); }
   };

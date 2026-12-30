@@ -259,6 +259,24 @@ Object.assign(SK, {
   pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Chaque point de Force te donne +4 PV de plus (la Force elle-même ne change pas).' },
 });
 ICO.pw_acharne = '💢'; ICO.pw_cuir = '🛡️'; ICO.pw_fendeur = '🩸'; ICO.pw_geants = '🗿'; ICO.pw_sang = '🧊'; ICO.pw_colosse = '🦍'; ICO.pw_vigueur = '❤️‍🔥'; 
+/* 30/12 (responsable) : ULTIMES PAR ARME : 2-3 ultimes par famille d'arme (humain), dormants sans arme de la famille ; jamais de coup unique fatal : de grosses séries, des états, du contrôle. n = coups, k = part du coup d'arme par coup (×puissance de l'ultime), acc = chance de toucher (moins précis), sure = ni esquive ni parade, crit = critique garanti, ef = effets (saignement, poison, vulnérabilité, étourdit, affaiblit, vol de vie, retarde, immobilise, armure brisée). */
+const ULW = {
+  u_w_lames:   { fam:'lg', n:8, k:0.2,  acc:0.75, ef:['bleed'],         n_:'Pluie de lames',         ic:'🗡️', c:'#c8d0e8', d:'8 coups de dague d’affilée, un peu moins précis, qui font saigner.' },
+  u_w_ombres:  { fam:'lg', n:4, k:0.32, sure:1,   ef:['drain'],         n_:'Danse d’ombres',         ic:'🌑', c:'#8a7fd0', d:'4 coups impossibles à esquiver, qui te rendent une partie des dégâts.' },
+  u_w_assassin:{ fam:'lg', n:1, k:0.95, sure:1, crit:1, ef:['vuln'],     n_:'Coup d’assassin',        ic:'🔪', c:'#d04a6a', d:'Un coup critique dans l’angle mort : l’adversaire subit ensuite plus de dégâts.' },
+  u_w_volee:   { fam:'di', n:7, k:0.19, acc:0.75, ef:['pois'],          n_:'Volée d’éclats',         ic:'✴️', c:'#7fe0a0', d:'7 projectiles lancés d’un coup, moins précis, empoisonnés.' },
+  u_w_trait:   { fam:'di', n:1, k:0.9,  sure:1, crit:1, ef:['brk', 'delay'], n_:'Trait perforant',       ic:'🏹', c:'#ffd27f', d:'Un tir parfait : il brise l’armure et retarde l’adversaire.' },
+  u_w_pluiefl: { fam:'di', n:6, k:0.22, acc:0.8,  ef:['weak'],          n_:'Averse de traits',       ic:'🌧️', c:'#9fd8ff', d:'6 tirs en rafale qui affaiblissent l’adversaire.' },
+  u_w_dragon:  { fam:'tr', n:1, k:0.85, sure:1, crit:1, ef:['bleed'],    n_:'Taillade du dragon',     ic:'🐉', c:'#ff8a4a', d:'Une taillade colossale et toujours critique, qui laisse une grosse hémorragie.' },
+  u_w_moulinet:{ fam:'tr', n:3, k:0.4,  sure:1,   ef:['vuln'],          n_:'Moulinet d’acier',       ic:'🌀', c:'#b8c4d2', d:'3 grands coups sûrs qui rendent l’adversaire vulnérable.' },
+  u_w_seisme:  { fam:'co', n:1, k:0.75, sure:1,   ef:['stun', 'brk'],   n_:'Écrasement sismique',    ic:'🌋', c:'#b08a5a', d:'Un coup d’une violence rare : étourdit très souvent et brise l’armure.' },
+  u_w_cognee:  { fam:'co', n:4, k:0.3,  acc:0.85, ef:['weak'],          n_:'Pilonnage',              ic:'🔨', c:'#e8c070', d:'4 coups lourds qui affaiblissent l’adversaire.' },
+  u_w_percee:  { fam:'pe', n:1, k:0.85, sure:1,   ef:['delay', 'bleed'], n_:'Percée fatale',         ic:'🔱', c:'#9fd8ff', d:'Une estocade impossible à parer : l’adversaire est retardé et saigne.' },
+  u_w_javelots:{ fam:'pe', n:4, k:0.3,  acc:0.8,  ef:['bleed'],         n_:'Salve de javelots',      ic:'🎯', c:'#e8a05a', d:'4 lances d’affilée, un peu moins précises, qui font saigner.' },
+  u_w_chaines: { fam:'sp', n:5, k:0.26, acc:0.85, ef:['weak'],          n_:'Tempête de chaînes',     ic:'⛓️', c:'#c0c8e0', d:'5 coups de fouet ou de chaîne qui affaiblissent l’adversaire.' },
+  u_w_etreinte:{ fam:'sp', n:2, k:0.4,  sure:1,   ef:['knock', 'drain'], n_:'Étreinte des anneaux',  ic:'🐍', c:'#78c878', d:'2 constrictions : l’adversaire est entravé et tu récupères de la vie.' }
+};
+for (const [id, v] of Object.entries(ULW)) { SK[id] = { n:v.n_, k:'Ultime', ult:true, uw:1, w:2.4, c:v.c, d:v.d }; ICO[id] = v.ic; }
 const IDS = Object.keys(SK), ULTIDS = IDS.filter(k => SK[k].ult), TOTALW = IDS.reduce((a,k) => a + SK[k].w, 0);
 // Chance d'une rareté à chaque tirage (puis, dans la rareté, selon le poids de chaque objet)
 const TIERP = [0.56, 0.27, 0.13, 0.03, 0.01];
@@ -916,7 +934,8 @@ function petLine(b, id, L){
   const q = petStats(b, id, L), role = ROLEN[PETROLE[id]] || '';
   return `<span class="pst">❤️ <b>${q.hp} PV</b> <span class="dim">(${q.h0} + ${fr(q.ph)} % de tes PV)</span> · ⚔️ <b>${fr(PCMP.on ? q.dmg/ttkDiv(b.lvl || 1) : q.dmg)} dégâts</b> <span class="dim">(${PCMP.on ? `≈ ${q.rk} % de ton coup d’arme` : `${fr(q.d0)} + ${fr(q.pd)} % ${q.mag ? 'de ta magie' : PSW.k ? 'de ton coup d’arme' : 'de ton coup de base'}`})</span>${q.boost ? ' <span class="dim">+ tes cartes de renfort</span>' : ''}<br>${petSheet(b, id, L, q)}<span class="dim small">${esc(role)} : suit ton niveau ; la part dépend de la rareté, du rôle et des étoiles.</span></span>`;
 }
-const ultOwn = f => { const u = f.sk.find(k => SK[k] && SK[k].ult); return u && SK[u].needPet && !f.sk.some(isPet) ? null : (u || null); }; /* Charge de la meute sans familier : pas d’ultime (rien à lancer) */
+const ulwHas = (f, k) => { const v = ULW[k]; if (!v) return true; try { return weaponsOf(f).some(w => (typeof wcls === 'function' ? wcls(w) : null) === v.fam); } catch (e) { return false; } };
+const ultOwn = f => { const u = f.sk.find(k => SK[k] && SK[k].ult && ulwHas(f, k)); return u && SK[u].needPet && !f.sk.some(isPet) ? null : (u || null); }; /* Charge de la meute sans familier : pas d’ultime (rien à lancer) */
 const isPet = id => !!(SK[id] && SK[id].pet), isWpn = id => !!(SK[id] && SK[id].dmg), kindShown = id => id === 'bouclier' || (SK[id] && SK[id].alias === 'bouclier') ? 'Arme' : SK[id].k; /* affichage seulement : le bouclier est une arme (il occupe une main, pare, donne un coup de bouclier) mais SK.bouclier.k reste « Passif » pour la mécanique */
 const tempoW = t => t <= 0.8 ? 'très rapide' : t < 1 ? 'rapide' : t === 1 ? 'normale' : t <= 1.15 ? 'un peu lente' : t <= 1.35 ? 'lente' : 'très lente';
 // Portée : 1 courte (dagues, mains nues), 2 normale, 3 longue (lances, fouets), 4 distance (armes de jet, arcs). Une arme de portée plus longue que celle de l'adversaire l'empêche de riposter ; plus courte, elle lui laisse plus de chances.
