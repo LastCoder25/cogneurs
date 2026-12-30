@@ -49,7 +49,7 @@ async function xsAtk(e, A, tg, col){ const id = e.id, hd = handOf(A);
   else if (id === 'precis' || id === 'balle' || id === 'volee' || id === 'tirmulti') { const n = id === 'volee' ? 5 : id === 'tirmulti' ? tg.length*2 : 1, T = tg[0]; try { sfx('throw'); } catch (_) {}
     for (let q = 0; q < n; q++) { const T2 = tg[q % tg.length], p = { kind:'arrow', x:hd.x, y:hd.y - q*3, dir:A.dir, ang:Math.atan2(chest(T2) - hd.y, Math.abs(T2.x - hd.x) || 1), fx:'spark' }; PROJ.push(p); tween(p, { x:T2.x, y:chest(T2) + (q - 2)*6 }, 300 + q*30, 'out').then(() => { PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 4, 'spark', 4, 3, { max:260 }); }); await wait(id === 'volee' || id === 'tirmulti' ? 90 : 0); }
     if (id === 'precis' || id === 'balle') { ring(T.x, chest(T), 40, '#ffe08a', 3, 400); ring(T.x, chest(T), 22, '#ff5a5a', 3, 400); text(T.x, chest(T) - 90*T.k, '🎯', '#ffe08a', 34, 700); } await wait(360); }
-  else if (id === 'foudre') { try { sfx('bolt'); } catch (_) {} screenFlash('#fff3a0', 0.25); let prev = { x:hd.x, y:hd.y }; for (const T of tg) { const c = chest(T); for (let q = 0; q <= 14; q++) { const u = q/14; burst(prev.x + (T.x - prev.x)*u + (rnd() - 0.5)*18, prev.y + (c - prev.y)*u + (rnd() - 0.5)*22, 2, 'elec', 4, 3, { max:260 }); } BOLTS.push({ x:T.x, y:c, life:0, max:320 }); ring(T.x, c, 60*T.k, '#ffe85a', 4, 340); prev = { x:T.x, y:c }; await wait(140); } }
+  else if (id === 'foudre') { try { sfx('bolt'); } catch (_) {} if (!(FLSH.f++ % 3)) screenFlash('#fff3a0', 0.25); /* 31/12 : l'éclair plein écran 1 fois sur 3 seulement (répétitif) */ let prev = { x:hd.x, y:hd.y }; for (const T of tg) { const c = chest(T); for (let q = 0; q <= 14; q++) { const u = q/14; burst(prev.x + (T.x - prev.x)*u + (rnd() - 0.5)*18, prev.y + (c - prev.y)*u + (rnd() - 0.5)*22, 2, 'elec', 4, 3, { max:260 }); } BOLTS.push({ x:T.x, y:c, life:0, max:320 }); ring(T.x, c, 60*T.k, '#ffe85a', 4, 340); prev = { x:T.x, y:c }; await wait(140); } }
   else if (id === 'drain') { try { sfx('tox'); } catch (_) {} for (const T of tg) { const c = chest(T); for (let q = 0; q < 10; q++) { const dx = A.x - T.x, dy = chest(A) - c; part({ x:T.x + (rnd() - 0.5)*30, y:c + (rnd() - 0.5)*40, vx:dx/700*(2 + rnd()), vy:dy/700*(2 + rnd()), drag:1, size:6 + rnd()*3, max:700 + rnd()*200, kind:'glyph', t:q % 3 ? '🩸' : '👻' }); } ring(T.x, c, 64*T.k, '#c58bff', 4, 420); } await wait(700); burst(A.x, chest(A), 14, 'heal', 2.5, 4, { up:1, max:700 }); ring(A.x, chest(A), 70, '#7be08a', 5, 450); }
   else if (id === 'givrept') { try { sfx('ice'); } catch (_) {} for (const T of tg) { const c = chest(T); burst(T.x, c, 24, 'ice', 2.8, 6, { up:1, max:1000, jx:30, jy:30 }); for (let q = 0; q < 5; q++) part({ x:T.x + (rnd() - 0.5)*60, y:c - 110 - rnd()*40, vy:1.4, g:0.01, size:7, max:900, kind:'glyph', t:q % 2 ? '❄️' : '🧊' }); ring(T.x, c, 72*T.k, '#9fe3ff', 5, 520); } await wait(500); }
   else if (id === 'fiole') { try { sfx('tox'); } catch (_) {} for (const T of tg) { const c = chest(T); burst(T.x, c, 20, 'tox', 2.4, 6, { up:1.1, max:900, jx:30, jy:30 }); for (let q = 0; q < 4; q++) part({ x:T.x + (rnd() - 0.5)*54, y:c - 120 - rnd()*30, vy:1.4, g:0.02, size:8, max:800, kind:'glyph', t:q % 2 ? '⚗️' : '💚' }); ring(T.x, c, 64*T.k, '#9be26a', 5, 480); } await wait(480); }
@@ -76,7 +76,7 @@ async function xsPlay(e){
       tg.forEach((T, j) => { for (let q = 0; q < 4; q++) { const p = { kind:'arrow', x:T.x + (q - 1.5)*16*T.k, y:chest(T) - 360 - q*40 - j*20, dir:A.dir, ang:Math.PI/2, fx:'spark' }; PROJ.push(p); fl.push(tween(p, { y:chest(T) - 10 + q*6 }, 380 + q*70 + j*40, 'in').then(() => { PROJ.splice(PROJ.indexOf(p), 1); burst(p.x, p.y, 6, 'dust', 3, 4, { max:300 }); })); } });
       await Promise.all(fl);
     } else if (e.id === 'nova') { // onde d'énergie qui part du lanceur et balaie tout le camp adverse
-      try { sfx('bolt'); } catch (_) {} screenFlash('#8fdcff', 0.3); shake(0.4);
+      try { sfx('bolt'); } catch (_) {} if (!(FLSH.f++ % 3)) screenFlash('#8fdcff', 0.3); shake(0.4);
       for (let q = 0; q < 3; q++) ring(A.x, chest(A), 520 + q*90, q ? '#ffffff' : col, 10 - q*3, 650 + q*120);
       burst(A.x, chest(A), 40, 'elec', 9, 4, { max:700 }); await wait(300);
       for (const T of tg) { BOLTS.push({ x:T.x, y:chest(T), life:0, max:320 }); burst(T.x, chest(T), 16, 'elec', 5, 4, { max:500 }); }
@@ -171,7 +171,7 @@ function holdHand(A, w, hint){ if (!w) return 0; if (hint && A.weapon === w && A
 function outcome(A, D, h, e){
   WSND = A.isPet ? '@' + A.id : (e && e.w) || ''; sfx(A.isPet ? 'pet' : 'swing', A.isPet ? A.id : undefined); const aw = A.isPet ? null : CURW; // aw : l'arme qui frappe (une des deux mains)
   const dir = A.dir;
-  if (h.r === 'hit' && h.th && !A.isPet) { /* 23/12 : les épines sont annoncées au moment où elles piquent l'attaquant (texte sur celui qui frappe, éclats verts) */ text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY) + 6, '🌵 Épines !', '#9be36a', 24, 900); burst(A.x, chest(A), 10, 'shard', 5, 3, { max:380, c:'#7fd45a' }); }
+  if (h.r === 'hit' && h.th && !A.isPet) { /* 23/12 : les épines sont annoncées au moment où elles piquent l'attaquant (texte sur celui qui frappe, éclats verts) */ text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY) + 6, '🌵 Épines !', '#9be36a', 24, 900); burst(A.x, chest(A), 10, 'shard', 5, 3, { max:380, c:'#7fd45a' }); }
   if (h.r === 'hit') {
     SLASH.push({ x:D.x - dir*20*(D.isPet ? 0.6 : 1), y:chest(D) - 6, dir, c:h.im ? ELEM[h.im].c : A.isPet ? '#ffffff' : aw ? '#bfe6ff' : '#ffd36b', life:0, max:240 });
     D.hp = D.isPet ? (e.php ? e.php[D.side][D.j] : Math.max(0, D.hp - h.dmg)) : Math.max(e.hp[fs.indexOf(D)], D.hp - h.dmg);
@@ -393,8 +393,8 @@ let CASTI = null; // nom de sort → icône (19/12 : l'icône du sort accompagne
 function castIcon(name){ if (!CASTI) { CASTI = {}; for (const id in SK) { const n = SK[id] && SK[id].n; if (!n || CASTI[n]) continue; const ic = ICO[id] || (SK[id].eng && ICO[SK[id].eng]); if (ic) CASTI[n] = ic; } } return CASTI[name] || '✨'; }
 let CWHY = '';
 function cast(A, name, c){
-  if (CWHY) { const w = CWHY; CWHY = ''; text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY) + 24, '🎯 ' + w, '#ffffff', 16, 1200); } /* 19/12 : motif du choix (IA étape 2) */
-  text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
+  if (CWHY) { const w = CWHY; CWHY = ''; text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY) + 24, '🎯 ' + w, '#ffffff', 16, 1200); } /* 19/12 : motif du choix (IA étape 2) */
+  text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
   CIRC.push({ x:A.x, y:A.y + 2, c, r:64*A.k, life:0, max:1000 });
   burst(A.x, A.y - 4, 16, 'spark', 3, 3, { ang:-Math.PI/2, spread:2.4, max:500, jx:60 });
 }
@@ -565,7 +565,7 @@ async function ultScene(e, A, D){
   return false;
 }
 function paSync(e){ try { if (!e || !e.pi || typeof pcolBox === 'undefined') return; for (let i = 0; i < 2; i++) { const pc = pcolBox[i], st = e.pi[i]; if (!pc || !st) continue; pc.querySelectorAll('.pcb[data-k]').forEach(b => { const k = b.dataset.k, off = st[1].includes(k), on = st[0].includes(k); b.classList.toggle('pas-off', off); b.classList.toggle('pas-on', on); }); } } catch (er) {} } /* 22/12 : passifs grisés quand leur condition n'est pas remplie, colorés (liseré) quand ils jouent */
-let KOPRE = null; /* 31/12 : action qui vient de porter le coup fatal (le K.O. démarre pendant son retour ; la victoire l'attend) */
+const FLSH = { f:0 }; let KOPRE = null; /* 31/12 : action qui vient de porter le coup fatal (le K.O. démarre pendant son retour ; la victoire l'attend) */
 async function play(e){ /* 31/12 : filet de sécurité de POSE : quelle que soit l'animation (sort, technique, ultime, erreur), chaque cogneur debout revient bras devant, arme devant */
   try { return await play0(e); }
   finally { try { for (const s of fs) { if (!s || s.down || s.ko || s.hp <= 0) continue; const off = (s.arm != null && Math.abs(s.arm - 0.35) > 0.06) || (s.armB != null && Math.abs(s.armB - 0.2) > 0.06) || Math.abs(s.lean || 0) > 0.05 || Math.abs(s.tw || 0) > 0.05 || Math.abs(s.sq || 0) > 0.05; if (off) tween(s, { arm:0.35, armB:0.2, lean:0, tw:0, sq:0 }, 150); } } catch (_) {} }
@@ -587,7 +587,7 @@ async function play0(e){
   if (e.k === 'melee') {
     const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
     const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
-    if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 168*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
+    if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, e.ux ? SK[e.ux].n : 'Rafale', e.ux ? (SK[e.ux].c || '#ff8a8a') : '#ff8a8a'); await wait(e.ux ? 120 : 450); }
     if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }

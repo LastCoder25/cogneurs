@@ -3031,3 +3031,6 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .stpbtns{background:#2a1d14!important;box-shadow:0 -10px 10px -2px #2a1d14;padding:8px 2px 6px!important;border-radius:0 0 14px 14px}
 .stpbtns{bottom:-24px!important;padding-bottom:28px!important}
 @media(max-width:420px){.stprcs{flex-direction:row;flex-wrap:wrap}.stprc{padding:2px 8px;font-size:12px}.stprc>*{white-space:nowrap}}
+/* 31/12 (agents gamers) : petit écran — le résumé de stats (déjà dans l'onglet Stats) ne prend plus la place des cartes de choix */
+@media(max-width:420px){ .hubtabs + .stpstrip{display:none} }
+.rvlist.rvstale{opacity:.5;transition:opacity .3s} /* 31/12 : liste périmée affichée pendant le recalcul : estompée (niveaux et XP peuvent changer) */

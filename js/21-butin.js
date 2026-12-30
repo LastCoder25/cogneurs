@@ -27,7 +27,10 @@ function weaponLoot(b, L){ // type d'arme UNIFORME parmi toutes les armes jouabl
   const rc = raceOf(b); let roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && !SK[id].race && !SK[id].dun && handsOf(id) > 0 && okRace(rc, id));
   if (!roots.length) roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && SK[id].race === rc && !id.startsWith('x_') && !SK[id].dun && handsOf(id) > 0); // races sans arme humaine : leurs propres armes (13/12, rapport P1-1)
   if (!roots.length) return null;
-  return { id:roots[Math.floor(rnd()*roots.length)], q:lootRar(L), r:0.5, l:L, pu:0, u:Date.now() };
+  /* 31/12 : léger biais vers les familles dont le cogneur possède déjà des techniques / compétences (×1 à ×2,4) : un hybride ne laisse plus ses cartes martiales dormir faute d'arme de leur famille */
+  let wts = roots.map(() => 1); try { const own = {}; for (const k of (b.sk || [])) { const fs2 = WT[k] ? [WT[k].fam] : MSKF[k] ? MSKF[k] : null; if (fs2) for (const f of fs2) own[f] = (own[f] || 0) + 1; } wts = roots.map(id => 1 + 0.35*Math.min(4, own[wcls(id)] || 0)); } catch (_) {}
+  let x = rnd()*wts.reduce((a, c) => a + c, 0), i = 0; for (; i < roots.length - 1; i++) { x -= wts[i]; if (x <= 0) break; }
+  return { id:roots[i], q:lootRar(L), r:0.5, l:L, pu:0, u:Date.now() };
 }
 // Évolution d'arme tirée parmi celles des armes que le cogneur porte ou range (branches directes de l'arme de base ou d'une évolution déjà débloquée) ; rareté et niveau d'objet comme tout butin
 function evoLoot(b, L){
@@ -98,7 +101,9 @@ function lootEquipW(b, e){
 function lootWeakW(b, e){ const c = weaponsEq(b).filter(w => fitsH(b, e.id, w)); return c.sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || (famClash(b, e.id) ? weaponsEq(b).filter(oneH).sort((x, y) => wDm(x, wq(b, x), 0.5) - wDm(y, wq(b, y), 0.5))[0] || null : null); }
 // enregistre un butin : équipé tout de suite s'il est meilleur (modes automatiques), sinon dans le coffre ; coffre plein : en attente. Jamais jeté, jamais recyclé tout seul.
 // emplacement encore vide pour cet objet ? (pièce : aucun objet porté de ce type ; arme : une main libre pour un type pas encore porté, niveau suffisant)
-const lootFree = (b, d) => d.t === 'g' ? gearOk(b, d.it) && !(b.gear || {})[lootSlot(b, d.it)] : !!(hasHands(b) && !SK[d.e.id].evo && b.lvl >= wReq(d.e) && !lootOwns(b, d.e.id) && !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }) && handsUsed(b) + handsOf(d.e.id) <= 2);
+const lootFree = (b, d) => d.t === 'g' ? gearOk(b, d.it) && !(b.gear || {})[lootSlot(b, d.it)] : !!(hasHands(b) && !SK[d.e.id].evo && b.lvl >= wReq(d.e) && !lootOwns(b, d.e.id) && !wqTarget(b, { t:'wq', id:d.e.id, q:d.e.q, l:d.e.l }) && fitsH(b, d.e.id) && wFreeOk(b, d.e.id));
+/* 31/12 (agents gamers) : une arme tombée n'est équipée d'office que si le cogneur n'en porte aucune, ou si c'est une arme à UNE main de la même famille que l'arme portée (plus d'espadon / trident auto-équipés par un mage) ; sinon elle va au coffre, au joueur de choisir */
+const wFreeOk = (b, id) => { const ws = weaponsEq(b).filter(k => k !== 'bouclier'); if (!ws.length) return true; return oneH(id) && ws.every(k => oneH(k) && wcls(k) && wcls(k) === wcls(id)); };
 // « mieux en tout point » : pièce dont CHAQUE statistique est au moins égale à celle d'une pièce portée du même type (et une plus haute), ou emplacement vide ; arme : rareté supérieure de la même ou main libre
 // ★ = l'objet FAIT MONTER la puissance ⚡ du cogneur s'il l'équipe (mesure par simulation, différée et mise en cache comme le ⚡ des cartes)
 const lootStarKnown = (b, d) => { const c = LPW.get(d); return !!(c && c.k === pwrKey(b) && c.v > 0); };
