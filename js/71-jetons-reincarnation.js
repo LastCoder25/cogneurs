@@ -383,15 +383,15 @@ function dmgSplit(b, o){
       const [a0, k0] = { feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id], m = upv(c, id)/dv;
       stat = (RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie'; base = a0*m; bonus = spwOf(c, E)*k0*m;
     } else if (isWpn(id) && SK[id].dmg) {
-      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, id) ? W2K : 1)*hitLv(c.lvl || 1)/dv, st = isArc(c) ? (E.mag || 0)*0.75 : E.str;
-      stat = isArc(c) ? 'Magie' : 'Force'; base = (3 + wDmg(c, id)*mt)*k; bonus = (st*1.2 + arsenal(c))*k;
+      const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, id) ? W2K : 1)*hitLv(c.lvl || 1)/dv, st = atwW(a, id);
+      stat = STNm[wStatOf(id)] || 'Force'; base = (3 + wDmg(c, id)*mt)*k; bonus = (st*1.2 + arsenal(c))*k;
     } else if (WT[id]) {
       const fw = weaponsOf(c).filter(w => wcls(w) === WCM[WT[id].fam]), w = fw[0]; if (!w) return null;
       const mt = (c.sk.includes('maitre') ? upv(c, 'maitre') : 1)*fmOf(a), k = (twoH(c, w) ? W2K : 1)*hitLv(c.lvl || 1)/dv*upv(c, id)*wtMod(c, id).dm*wtQ(c)*wtMf(c)*(1 + bst(c, 'wk')); /* 31/12 : facteur de Force, qualité et ×3 des techniques comme en combat */
-      stat = 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (E.str*1.2 + arsenal(c))*k;
+      stat = STNm[wStatOf(w)] || 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (atwW(a, w)*1.2 + arsenal(c))*k;
     } else return null;
     if (!(base > 0)) return null;
-    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique ni bonus de ton build (passifs, spécialisation).">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${stat === 'Force' ? '💪' : stat === 'Force et Magie' ? '💪🔮' : '🔮'})</b>` : ''}</span>` };
+    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique ni bonus de ton build (passifs, spécialisation).">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${({ Force:'💪', Agilité:'🐱', Vitesse:'💨', Magie:'🔮', 'Force et Magie':'💪🔮' })[stat] || '🔮'})</b>` : ''}</span>` };
   } catch (_) { return null; }
 }
 function cardHtml(b, o, i){
@@ -741,7 +741,7 @@ function openStatsScreen(b, done){
     const T0 = stpTot(b, base, 1), T1 = stpTot(b, draft, 1), L = left();
     const rows = STP.K.filter(k => !(k === 'str' && ((RACES[raceOf(b)] || {}).no || []).includes('str'))).map(k => { const d = draft[k] - (base[k] || 0), dv = Math.round(T1[k]) - Math.round(T0[k]);
       return `<div class="stpr" data-k="${k}"><span class="stpn"><i aria-hidden="true">${STPN[k][0]} <u>${STPN[k][1]}</u></i><small>${stpMarg(b, draft, k) || STPN[k][2]}</small></span><span class="stpv"><b>${sdv(k, T1[k])}</b>${sdv(k, T1[k]) - sdv(k, T0[k]) ? `<em>${dv > 0 ? '+' : ''}${sdv(k, T1[k]) - sdv(k, T0[k])}</em>` : ''}</span><span class="stpb"><button type="button" class="stpm" data-sm="${k}" aria-label="Retirer un point de ${STPN[k][1]}"${d <= 0 ? ' disabled' : ''}>−</button><b class="stpq">${draft[k]}</b><button type="button" class="stpa" data-sp="${k}" aria-label="Ajouter un point à ${STPN[k][1]}"${L <= 0 ? ' disabled' : ''}>+</button></span></div>`; }).join('');
-    const chip = o => { const ic = (typeof ICO !== 'undefined' && ICO[o.id]) || '✨', r = reqOf(o.id); if (!r) return `<span class="stprc" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b></span>`; const ok = reqAt(b, draft, r); return `<span class="stprc ${ok ? 'ok' : 'no'}" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b><em>${Object.keys(r).map(k => STNm[k] + ' ' + r[k]).join(' + ')} ${ok ? '✔' : '🔒'}</em></span>`; };
+    const chip = o => { const ic = (typeof ICO !== 'undefined' && ICO[o.id]) || '✨', r = reqOf(o.id, b); if (!r) return `<span class="stprc" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b></span>`; const ok = reqAt(b, draft, r); return `<span class="stprc ${ok ? 'ok' : 'no'}" title="${esc(SK[o.id].n)}"><i>${ic}</i><b>${esc(SK[o.id].n)}</b><em>${Object.keys(r).map(k => STNm[k] + ' ' + r[k]).join(' + ')} ${ok ? '✔' : '🔒'}</em></span>`; };
     const rec = H ? `<div class="stprec">${offers.length ? `<span>🎉 Cartes proposées :</span><div class="stprcs">${offers.map(chip).join('')}</div>` : `<span>🎉 Cartes déjà choisies</span>`}${H.loot || H.due ? `<span>🎁 Butin ${b.pending ? 'après ta carte (les pièces peuvent aussi donner des stats)' : 'prêt'}</span>` : ''}</div>` : '';
     openOv(`<h2 id="ovt">📊 Points de stats ${de(b.name)}${esc(b.name)}</h2>${H ? hubTabsHtml('st') : ''}${rec}
       <p class="stpl ${L > 0 ? 'on' : 'ok'}" role="status">${L > 0 ? `<b>${L}</b> point${L > 1 ? 's' : ''} à répartir` : '✔ Tous les points sont placés'}</p>

@@ -7,8 +7,8 @@ const a=await pg.evaluate(()=>{const b=newFighter('Brakka','m');b.lvl=30;b.hp=20
  const mk=g=>{const o=gearMake(b,30,1);o.s=base.s;o.g=g;return {t:'g',it:o};};
  lootBin(b).push(mk({hp:20,str:2}),mk({hp:25,str:4}),mk({hp:30,str:5}),mk({hp:20,str:7}));
  const L=mk({hp:10,str:1});L.it.lk=1;lootBin(b).push(L); fTab='equip'; refresh(); return {before:lootBin(b).length,dom:lootBin(b).filter(d=>lootDominated(b,d)).length};});
-await pg.waitForTimeout(600);
-const btn=await pg.$('[data-invclean]');await btn.scrollIntoViewIfNeeded();await pg.screenshot({path:'/tmp/invclean_'+w+'.png'});
+await pg.waitForTimeout(1500);
+const btn=await pg.waitForSelector('[data-invclean]',{timeout:8000});await btn.scrollIntoViewIfNeeded();await pg.screenshot({path:'/tmp/invclean_'+w+'.png'});
 await btn.evaluate(e=>e.click());await pg.waitForTimeout(300);await pg.screenshot({path:'/tmp/invclean2_'+w+'.png'});
 await pg.evaluate(()=>document.querySelector('[data-invclean]').click());await pg.waitForTimeout(500);
 const z=await pg.evaluate(()=>{const b=st.roster[cur];return {after:lootBin(b).length,str:lootBin(b).map(d=>d.it.g.str),sh:st.arwS};});

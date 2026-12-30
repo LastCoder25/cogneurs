@@ -335,8 +335,11 @@ function* dmgSharesG(r){
     yield; }
   const T = ph + pt + mg || 1; return [ph/T, pt/T, mg/T];
 }
+/* 30/12 (4 agents : « Mage · … » pour 9 adversaires sur 9) : le style se lit sur les CARTES du rival (pas de simulation) : Dresseur (3 familiers ou plus), Guerrier (plus d'actions martiales que de sorts), spécialiste d'un élément (Pyromane, Cryomancien, Tempête, Empoisonneur) ou Mage */
+function foeKindFine(r){ const ids = (r.sk || []).filter(id => id !== 'potion' && isAct(id)); let sp = 0, ma = 0; const el = {}; for (const id of ids) { if (actKind(id) === 's') { sp++; const e = spElOf(id); if (e) el[e] = (el[e] || 0) + 1; } else ma++; } { const np = (r.sk || []).filter(isPet).length; if (np >= 3 && np*2 >= sp + ma) return '🐾 Dresseur'; } if (!sp && !ma) return null; if (ma > sp) return '⚔️ Guerrier'; const top = Object.entries(el).sort((a, b) => b[1] - a[1])[0]; if (top && top[1] >= Math.max(2, sp*0.4)) return `${SPSET.ico[top[0]]} ${({ fire:'Pyromane', ice:'Cryomancien', bolt:'Tempête', tox:'Empoisonneur' })[top[0]]}`; return '🔮 Mage'; }
 function* foeKindG(r){
   let k = STYC.get(r);
+  if (!k) { try { k = foeKindFine(r); } catch (_) { k = null; } if (k) STYC.set(r, k); }
   if (!k) { let q = [0, 0, 0]; try { q = (yield* dmgSharesG(r)).map((x, j) => x/STYS[j][1]); } catch (e) { q = [1, 0, 0]; } const mx = Math.max(...q); k = mx < 1 ? '⚖️ Équilibré' : STYS[q.indexOf(mx)][0]; STYC.set(r, k); }
   return k;
 }

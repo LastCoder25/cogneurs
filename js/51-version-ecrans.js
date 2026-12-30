@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1194', b:'30/12 14:44' };
+const APP_VER = { v:'v1.1195', b:'30/12 16:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1327,7 +1327,7 @@ function rulesHtml(){
       <li>🗡️ <b>Armes de départ</b> : tu choisis ta classe puis tes armes (Tank : épée + bouclier, espadon, deux dagues…). Pas de style imposé : tes offres piochent dans tous les styles de la classe.</li>
       <li>⚔️ <b>Sorts martiaux</b> (Tank, Mêlée, Distance) : leurs dégâts suivent ton <b>arme</b> (une arme à deux mains ou plus rare frappe plus fort, une dague moins ; mains nues = ×0,5).</li>
       <li>🧬 <b>Races</b> : chaque race a ses propres styles de cartes (robot Blindé, orc Massacreur, golem Menhir…) ; une classe sans contenu pour la race est 🔒.</li>
-      <li>🤖 <b>Robot</b> : 🔋 <b>Batterie</b> (mécanique de race) — chaque action la charge de 50 % ; à 50 %, ton prochain <b>sort</b> est surchargé (×1,7) et la vide de moitié ; le niveau s’affiche 🔋 sous le nom. Et des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
+      <li>🤖 <b>Robot</b> : 🔋 <b>Batterie</b> (mécanique de race) — chaque action la charge de 50 % ; à 50 %, ton prochain <b>sort</b> est surchargé (×${String(RMX.mul).replace('.', ',')}) et la vide de moitié ; le niveau s’affiche 🔋 sous le nom. Et des cartes à lui — 🛡️ Plaques (absorbent des coups), 🌡️ Surchauffe, 🔍 Analyse, 🧬 Nanobots, 🔋 Condensateur, 🦾 Servomoteurs, 📡 Parasites ; sorts de Ciblage, de Brouillage et de plaques. Les autres races suivent.</li>
       <li>💀 <b>Squelette</b> : 🦴 <b>Ossements</b> (mécanique de race) — chaque coup encaissé ramasse un os (5 au plus, +1,5 % de dégâts chacun) ; au 5ᵉ, <b>Réassemblage</b> : tu récupères 5 % de vie et les os repartent à 0. Le nombre d’os s’affiche 🦴 sous le nom.</li>
       <li>👹 <b>Orc</b> : 💢 <b>Sang chaud</b> (mécanique de race) — plus tu as perdu de vie, plus tu frappes fort (jusqu’à environ +40 % à moitié de vie) ; le bonus s’affiche 💢 sous le nom.</li>
       <li>🗿 <b>Golem</b> : 🪨 <b>Roche</b> (mécanique de race) — chaque coup encaissé fait pousser un peu d’<b>armure</b> (jusqu’à 12 % de ta vie) qui absorbe les coups suivants ; elle nourrit aussi les sorts à armure. Barre bleue et 🛡️ sous le nom.</li>
