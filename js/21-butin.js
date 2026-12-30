@@ -28,7 +28,7 @@ function weaponLoot(b, L){ // type d'arme UNIFORME parmi toutes les armes jouabl
   if (!roots.length) roots = Object.keys(SK).filter(id => SK[id].dmg && !SK[id].evo && !SK[id].dup && SK[id].race === rc && !id.startsWith('x_') && !SK[id].dun && handsOf(id) > 0); // races sans arme humaine : leurs propres armes (13/12, rapport P1-1)
   if (!roots.length) return null;
   /* 31/12 : léger biais vers les familles dont le cogneur possède déjà des techniques / compétences (×1 à ×2,4) : un hybride ne laisse plus ses cartes martiales dormir faute d'arme de leur famille */
-  let wts = roots.map(() => 1); try { const own = {}; for (const k of (b.sk || [])) { const fs2 = WT[k] ? [WT[k].fam] : MSKF[k] ? MSKF[k] : null; if (fs2) for (const f of fs2) own[f] = (own[f] || 0) + 1; } wts = roots.map(id => 1 + 0.35*Math.min(4, own[wcls(id)] || 0)); } catch (_) {}
+  let wts = roots.map(() => 1); /* 31/12 : plus de biais de profil (toutes les armes tombent au hasard) */
   let x = rnd()*wts.reduce((a, c) => a + c, 0), i = 0; for (; i < roots.length - 1; i++) { x -= wts[i]; if (x <= 0) break; }
   return { id:roots[i], q:lootRar(L), r:0.5, l:L, pu:0, u:Date.now() };
 }
@@ -618,7 +618,7 @@ const tmpNo = x => x && (x.t === 'sk' || x.t === 'up') && SK[x.id] && (SK[x.id].
 function levelChoices(b, n = 2, dep = 0){
   let o = levelChoices0(b, n, dep); if (b && b.__xp && Array.isArray(o) && o.some(tmpNo)) { const K = JSON.stringify; o = o.filter(x => !tmpNo(x)); for (const x of levelChoices0(b, n + 3, dep) || []) { if (o.length >= n) break; if (x && !tmpNo(x) && !o.some(y => K(y) === K(x))) o.push(x); } }
   if (!dep && Array.isArray(o) && o.filter(x => x && x.t === 'grk').length > 1) { /* 31/12 (agent joueur : 2 cartes « Maîtrise Stylet » sur 3) : une seule carte de maîtrise par offre */ const K = JSON.stringify; let seen = false; o = o.filter(x => !(x && x.t === 'grk') || !seen && (seen = true)); for (const x of levelChoices0(b, n + 4, dep) || []) { if (o.length >= n) break; if (x && x.t !== 'grk' && !o.some(y => K(y) === K(x))) o.push(x); } }
-  if (!dep && b && st.roster.includes(b) && Array.isArray(o) && petsOf(b).length >= petCap(b) && o.some(x => x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id))) { /* 31/12 (agent joueur : 19 % de familiers alors que la limite est atteinte) : places pleines = ces cartes sortent bien moins souvent */ const K = JSON.stringify; o = o.filter(x => !(x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id)) || rnd() < 0.3); for (const x of levelChoices0(b, n + 5, dep) || []) { if (o.length >= n) break; if (x && !(x.t === 'sk' && isPet(x.id)) && !o.some(y => K(y) === K(x))) o.push(x); } }
+  if (false && !dep && b && st.roster.includes(b) && Array.isArray(o) && petsOf(b).length >= petCap(b) && o.some(x => x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id))) { /* 31/12 (agent joueur : 19 % de familiers alors que la limite est atteinte) : places pleines = ces cartes sortent bien moins souvent */ const K = JSON.stringify; o = o.filter(x => !(x && x.t === 'sk' && isPet(x.id) && !b.sk.includes(x.id)) || rnd() < 0.3); for (const x of levelChoices0(b, n + 5, dep) || []) { if (o.length >= n) break; if (x && !(x.t === 'sk' && isPet(x.id)) && !o.some(y => K(y) === K(x))) o.push(x); } }
   if (!dep && b && st.roster.includes(b) && Array.isArray(o)) b.rcent = o.filter(x => x && x.t === 'sk' && SK[x.id]).map(x => x.id).concat(b.rcent || []).slice(0, 9);
   return o;
 }
@@ -659,7 +659,7 @@ function levelChoices0(b, n = 2, dep = 0){
     const cl = []; /* 21/12 : les 18 anciennes cartes CLSOLO ne sont plus proposées (remplacées par les cartes d'archétype de la race ; celles déjà possédées restent) */
     for (const A of Object.values(ARCH)) if (A.race === rc) for (const [id, lc] of A.cards) if (SK[id] && !b.sk.includes(id) && !seen.has(id) && !cl.includes(id) && trvRaceOk(rc) && xcxOfR(A.cls, rc).n >= lc) cl.push(id); /* 21/12 : cartes d'archétype débloquées par la Traversée, proposées à l'écurie (cogneurs sans classe) */
     const own = cl.filter(id => SK[id] && SK[id].arch && Object.keys(ARCH).some(k => ARCH[k].cards.some(([x]) => b.sk.includes(x) && SK[id].arch === k))); /* archétype déjà entamé : ses cartes reviennent plus souvent */
-    if (cl.length && rnd() < (own.length ? 0.55 : CLS_P) && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = own.length && rnd() < 0.7 ? pick(own) : pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
+    if (cl.length && rnd() < CLS_P && !out.some(o => o.t === 'sk' && SK[o.id] && SK[o.id].cls)) { const id = pick(cl), i = out.findIndex(o => isSt(o)); if (i >= 0) out[i] = { t:'sk', id, q:wRoll(0, clsCap(id)) }; } }
   if (rc === 'humain') { // qualité des armes proposées (adversaires seulement : les armes de l'écurie viennent du butin) ; et parfois une arme déjà portée en meilleure qualité (niveaux et évolution conservés)
     const mn = 0;
     for (const o of out) if (o.t === 'sk' && isWpn(o.id) && !(o.rep && SK[o.id].evo === o.rep)) o.q = wRoll(SK[o.id].race ? Math.max(mn, rarOf(o.id)) : mn);

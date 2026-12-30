@@ -1630,7 +1630,7 @@ const HEALP = [
   { id:'sp_pb_source', n:'Source de vie', ev:'bomb', fx:'bolt', c:9, k:1.3, lh:0.9, ar:0.15, once:1, rar:4, w:3, col:'#7fe0c0', ico:'⛲', zt:'foe', d:'Une fois par combat : dégâts, 90 % de soin et armure (15 %).' },
   { id:'sp_pb_sanct', n:'Sanctuaire', ev:'bomb', fx:'bolt', c:9, k:1.2, ar:0.25, wt:[0.7, 3], rar:4, w:3, col:'#ffffff', ico:'⛪', zt:'foe', d:'Armure géante (25 %) et l’adversaire inflige 30 % de moins pendant 3 tours.' }
 ];
-for (const r of HEALP) { r.w = Math.round(r.w*2.5); if (r.ar) r.ar = +(r.ar*1.5).toFixed(3); if (r.lh) r.lh = +Math.min(1, r.lh*1.3).toFixed(2); ELS.push(r); ELSB[r.id] = [2.8, 4.0, 6.0, 7.4, 8.0][r.rar]; } /* mesuré : à ×2 les sorts de soutien valaient +0 à +2 (niv. 30) */
+for (const r of HEALP) { r.w = Math.round(r.w); if (r.ar) r.ar = +(r.ar*1.5).toFixed(3); if (r.lh) r.lh = +Math.min(1, r.lh*1.3).toFixed(2); ELS.push(r); ELSB[r.id] = [2.8, 4.0, 6.0, 7.4, 8.0][r.rar]; } /* mesuré : à ×2 les sorts de soutien valaient +0 à +2 (niv. 30) */
 for (const r of ELS) if (r.id.startsWith('sp_x2_')) ELSB[r.id] = 3.6; /* mesuré : à ×2,2 gain ≈ 0 (niv. 30) */
 for (const r of ELS) { const m = ELSB[r.id] || 2.2; r.c = Math.round(r.c*m); r.k = +(r.k*m).toFixed(2); } // mesuré (bench/posture.js, niv. 30) : à ×1 les sorts d'élément perdaient 0 à 6 pts ; ×2,2 → +6 à +15 (Pointe), +12 (Lance) en rareté haute
 for (const r of ELS) { if (r.once) ONCE.push(r.id); SK[r.id] = { n:r.n, k:'Sort', w:r.w, rar:r.rar, c:r.col, d:r.d, zt:r.zt, ...(r.req ? { req:r.req } : {}) }; FUSD[r.id] = r; UPG[r.id] = SPM; ICO[r.id] = r.ico; ACT.push(r.id); SPELL1.push(r.id); SQS.add(r.id); IDS.push(r.id); }
