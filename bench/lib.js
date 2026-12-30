@@ -1,6 +1,6 @@
 // Fonctions injectées dans la page du jeu
 window.__B = (() => {
-  const catOf = id => { if (!id || !SK[id]) return ''; if (isWpn(id) || (typeof WT !== 'undefined' && WT[id]) || wEv(id)) return 'armes'; if (isPet(id)) return 'familiers'; const k = SK[id].k; if (k === 'Sort' || sEv(id)) return 'sorts'; if (k === 'Passif' || k === 'Booster') return 'tank'; return 'autre'; };
+  const catOf = id => { if (!id || !SK[id]) return ''; if (isWpn(id) || (typeof WT !== 'undefined' && WT[id]) || wEv(id) || ['bond','ombre','filet','chaparde','rafale'].includes(id) || (FUSD[id] && FUSD[id].ms)) return 'armes'; /* D8 : cartes martiales (techniques, compétences, sorts martiaux) = côté armes */ if (isPet(id)) return 'familiers'; const k = SK[id].k; if (k === 'Sort' || sEv(id)) return 'sorts'; if (k === 'Passif' || k === 'Booster') return 'tank'; return 'autre'; };
   const DEEP = new Set(['up','grk','wq','sq','pa','pq','wev','pev','tev','qev','v']);
   const oCat = o => catOf(o.id) || (o.rep ? catOf(o.rep) : '');
   const isDeep = (b, o) => DEEP.has(o.t) || (o.t === 'sk' && SK[o.id] && (sEv(o.id) || wEv(o.id))); // v1.525 : une carte qui REMPLACE un objet (nouvelle arme à la place, mains pleines) n'est pas de la profondeur (elle repart au niveau 0)
@@ -21,8 +21,9 @@ window.__B = (() => {
   }
   function player(L, prof){
     if (window.__CHE != null) { st.ren = 1e9; st.dom = Object.assign({}, st.dom, { che:window.__CHE }); } const sx = rnd() < 0.5 ? 'f' : 'm'; const b = newFighter('Test', sx, undefined, window.__RACE || 'humain'); st.roster.push(b);
-    try { for (let l = 2; l <= L; l++) { b.lvl = l; lvGrow(b, l - 1); develop(b); const c = levelChoices(b, 3); if (c && c.length) { const o = choose(b, c, prof); apply(b, o); if (o.t === 'sk' && isPet(o.id) && petsOf(b).length > petCap(b)) petStash(b, o.id); } }
-      if (typeof WLOOT !== 'undefined' && WLOOT.on && !window.__NOWL && raceOf(b) === 'humain') { /* 30/12 : les armes viennent du butin : le banc leur donne 1-2 armes tirées comme le butin (sinon tous les profils martiaux frappent à mains nues) */ for (let t = 0; t < 4; t++) { if (weaponsEq(b).length >= (prof === 'armes' || prof === 'armes2' ? 2 : 1)) break; const w = weaponLoot(b, L); if (!w || handsUsed(b) + handsOf(w.id) > 2) continue; b.sk.push(w.id); b.wq = Object.assign({}, b.wq, { [w.id]:w.q }); if (typeof wSetIl === 'function') wSetIl(b, w.id, L); } }
+    const giveW = Lw => { if (typeof WLOOT !== 'undefined' && WLOOT.on && !window.__NOWL && raceOf(b) === 'humain') { /* 30/12 : les armes viennent du butin : le banc leur donne 1-2 armes tirées comme le butin (sinon tous les profils martiaux frappent à mains nues) */ for (let t = 0; t < 4; t++) { if (weaponsEq(b).length >= (prof === 'armes' || prof === 'armes2' ? 2 : 1)) break; const w = weaponLoot(b, Lw); if (!w || handsUsed(b) + handsOf(w.id) > 2) continue; b.sk.push(w.id); b.wq = Object.assign({}, b.wq, { [w.id]:w.q }); if (typeof wSetIl === 'function') wSetIl(b, w.id, Lw); } } };
+    try { for (let l = 2; l <= L; l++) { b.lvl = l; if (l === 3) giveW(3); lvGrow(b, l - 1); develop(b); const c = levelChoices(b, 3); if (c && c.length) { const o = choose(b, c, prof); apply(b, o); if (o.t === 'sk' && isPet(o.id) && petsOf(b).length > petCap(b)) petStash(b, o.id); } }
+      giveW(L);
       rivalGear(b); } finally { st.roster.splice(st.roster.indexOf(b), 1); }
     return b;
   }

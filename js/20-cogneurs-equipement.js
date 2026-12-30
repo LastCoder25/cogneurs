@@ -1,13 +1,15 @@
 // ================== BRUTES ==================
 // Tirage pondéré sur tout le catalogue (la catégorie pèse la somme de ses objets).
 let RB = 0; // niveau du Reliquaire (Domaine) pendant le tirage des récompenses de niveau : plus de cartes rares
+let WPF = null; const WPM = 2; /* D8 : cogneur dont on tire les cartes : les techniques/compétences martiales compatibles avec son arme pèsent ×4 (sinon 1 carte martiale pour 4-6 sorts) */
 function wpick(minT = 0, race = 'humain'){
   const TP = (RB ? TIERP.map((v, i) => v*(1 + 0.3*RB*i)) : TIERP.slice()).map((v, i) => v*rarF(i));
   let t = 4, r = rnd()*TP.slice(minT).reduce((a, v) => a + v, 0);
   for (let i = minT; i < 5; i++) { r -= TP[i]; if (r <= 0) { t = i; break; } }
   { // une race ne tire que ses propres cartes et les cartes communes autorisées
     const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
-    let q = rnd()*L.reduce((a, k) => a + SK[k].w, 0); for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];
+    const wf = k => SK[k].w*(WPF && !WPF.__xp && typeof wlOn === 'function' && wlOn(WPF) && (WT[k] || MSKF[k]) && !actDormantW(WPF, k) ? WPM : 1);
+    let q = rnd()*L.reduce((a, k) => a + wf(k), 0); for (const k of L) { q -= wf(k); if (q <= 0) return k; } return L[L.length - 1];
   }
   const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
   for (const k of L) { q -= SK[k].w; if (q <= 0) return k; } return L[L.length - 1];

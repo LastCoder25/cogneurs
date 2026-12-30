@@ -535,7 +535,8 @@ function eff(b){ const P = statParts(b), m = 1 + archBonus(b); return { str:m > 
 // puissance des sorts : la Magie, sauf pour les races physiques (orc, golem) dont les techniques utilisent la Force
 const SPLV = 1.0; /* les sorts suivent le niveau : jusqu'à +100 % de puissance entre les niveaux 45 et 90 (au-delà, les coups d'arme équipée les écrasaient) */
 const SPLK = { L0:45, L1:90, v:SPLV, h:1.3, cap:3.5 }; // h > 0 : les sorts suivent le coup d'arme (hitLv^h, plafond cap) au lieu de la rampe L0-L1 (avant v1.525 : un sort valait la moitié d'un coup d'arme au niv. 50) // rampe de SPLV (niveaux) ; v = SPLV (réglable)
-const spwOf = (f, e) => ((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(f.__xc && typeof trvMs === 'function' ? trvMs(f) : 1)*(f.sk && f.sk.includes('r_cond') ? 1 + upv(f, 'r_cond') : 1)*(f.sk && f.sk.includes('concentr') ? 1 + upv(f, 'concentr') : 1)*(SPLK.h ? Math.min(SPLK.cap || 99, Math.pow(hitLv(f.lvl || 1), SPLK.h)) : 1 + SPLK.v*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
+const SPLO = { a:0.8, L1:40 }; /* D8 : sorts plus forts aux bas niveaux (×1,6 au niv. 1 → ×1 au niv. 30) : avec une arme dès la 1re victoire, un deck de sorts perdait 25-35 pts aux niv. 5-12 */
+const spwOf = (f, e) => (1 + SPLO.a*Math.max(0, (SPLO.L1 - (f.lvl || 1))/(SPLO.L1 - 1)))*((RACES[raceOf(f)] || {}).sp === 'str' ? e.str : e.mag)*(1 + bst(f, 's'))*(f.__xc && typeof trvMs === 'function' ? trvMs(f) : 1)*(f.sk && f.sk.includes('r_cond') ? 1 + upv(f, 'r_cond') : 1)*(f.sk && f.sk.includes('concentr') ? 1 + upv(f, 'concentr') : 1)*(SPLK.h ? Math.min(SPLK.cap || 99, Math.pow(hitLv(f.lvl || 1), SPLK.h)) : 1 + SPLK.v*Math.max(0, Math.min(1, ((f.lvl || 1) - SPLK.L0)/(SPLK.L1 - SPLK.L0))));
 const msWR0 = f => { /* 22/12 : sorts « martiaux » (ms) : leurs dégâts suivent l'ARME portée (la plus forte des armes, 2 mains ×W2K) par rapport à une épée commune neutre ; mains nues = ×0,5 */
   let r = 0.5; try { const ws = weaponsOf(f); if (ws.length) { let wd = 0; for (const w of ws) { const r0 = wRoot(w); wd = Math.max(wd, wDmg(f, w)*(SK[r0] && SK[r0].two && r0 !== 'poingam' ? W2K : 1)); } const ref = wDmg({ lvl:f.lvl, sk:[], wq:{}, lv:{}, wp:{} }, 'epee'); r = ref > 0 ? Math.max(0.5, Math.min(1.8, wd/ref)) : 1; } } catch (_) { r = 1; }
   return r; };
@@ -616,6 +617,7 @@ function levelChoices0(b, n = 2, dep = 0){
   const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b), RS && !wlOn(b) ? wevOffer(b) : null].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
   { const GO = gOffer(b); // maîtrise disponible (niveaux 10, 30, 50, 70, 90) : le choix entre deux options remplace les cartes habituelles, une carte d'équipement ou de statistique reste proposée
     if (GO && !dep && rnd() < 0.7) { const ex = n >= 3 ? (RS ? levelChoices(b, 1, 1) : [singleStat(b)]) : []; RB = 0; RL = 0; return shuf(GO.concat(ex)).slice(0, Math.max(n, 3)); } }
+  WPF = b;
   for (let i = 0; i < n; i++) {
     // chaque carte est tirée au hasard et indépendamment : statistique, évolution ou carte de la race (on peut avoir trois statistiques, ou deux évolutions)
     if (!RS && rnd() < 0.28) { out.push(rnd() < 0.3 ? doubleStat(b) : singleStat(b)); continue; } // les cogneurs de l'écurie n'ont ni carte de statistique ni carte d'équipement : leurs stats montent seules (lvGrow), leur matériel vient du butin
