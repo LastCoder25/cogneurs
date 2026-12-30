@@ -393,8 +393,8 @@ let CASTI = null; // nom de sort → icône (19/12 : l'icône du sort accompagne
 function castIcon(name){ if (!CASTI) { CASTI = {}; for (const id in SK) { const n = SK[id] && SK[id].n; if (!n || CASTI[n]) continue; const ic = ICO[id] || (SK[id].eng && ICO[SK[id].eng]); if (ic) CASTI[n] = ic; } } return CASTI[name] || '✨'; }
 let CWHY = '';
 function cast(A, name, c){
-  if (CWHY) { const w = CWHY; CWHY = ''; text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY) + 24, '🎯 ' + w, '#ffffff', 16, 1200); } /* 19/12 : motif du choix (IA étape 2) */
-  text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
+  if (CWHY) { const w = CWHY; CWHY = ''; text(A.x, Math.max(A.y - 304*A.k, HUD_END + 40 - OY) + 24, '🎯 ' + w, '#ffffff', 16, 1200); } /* 19/12 : motif du choix (IA étape 2) */
+  text(A.x, Math.max(A.y - 304*A.k, HUD_END + 40 - OY), castIcon(name) + ' ' + name + ' !', c, name.length > 13 ? 23 : 28, 1200);
   CIRC.push({ x:A.x, y:A.y + 2, c, r:64*A.k, life:0, max:1000 });
   burst(A.x, A.y - 4, 16, 'spark', 3, 3, { ang:-Math.PI/2, spread:2.4, max:500, jx:60 });
 }
@@ -598,7 +598,7 @@ async function play0(e){
   if (e.k === 'melee') {
     const home = A.home ?? homeX(e.a), W = e.w ? SK[e.w] : null, bare = e.w ? null : [A.weapon, A.weapon2]; // coup sans arme (désarmé, ultime des compagnons) : les mains sont vides le temps du coup
     const hh = e.w ? holdHand(A, e.w, e.hand) : 0; if (bare) { A.weapon = A.weapon2 = null; }
-    if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 262*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
+    if (W && !e.fast && !e.ux && !e.follow && !(typeof meleeOn !== 'undefined' && meleeOn)) text(A.x, Math.max(A.y - 304*A.k, HUD_END + 40 - OY), (castIcon(W.n) || '⚔️') + ' ' + W.n, '#ffffff', W.n.length > 13 ? 19 : 22, 900); /* 21/12 : le coup d'arme normal est annoncé au-dessus de celui qui frappe (ennemi compris) */
     const T = e.tp != null && D.pets[e.tp] ? D.pets[e.tp] : D;
     if (e.fast) { cast(A, e.ux ? SK[e.ux].n : 'Rafale', e.ux ? (SK[e.ux].c || '#ff8a8a') : '#ff8a8a'); await wait(e.ux ? 120 : 450); }
     if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
