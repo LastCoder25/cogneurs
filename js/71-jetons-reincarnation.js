@@ -339,8 +339,9 @@ function adviseOffers(){
     top.insertAdjacentHTML('afterend', '<span class="advb" title="Parmi ces cartes, celle qui fait le plus monter la puissance ⚡ de CE cogneur (estimation par simulation : ses stats et ses cartes comptent). À toi de choisir !">⭐ Conseillé</span>'); }
 }
 /* 19/12 : pastille « Dans ton style » = la carte renforce le style de combat actuel du cogneur (aiStyle, déduit de ses cartes) ; simple repère de cohérence, PAS un classement de puissance */
-function styleFit(b, o){
+function styleFit(b, o, inner){
   try {
+    if (!inner && b.pending && b.pending.length > 1 && b.pending.every(x => styleFit(b, x, 1))) return ''; /* 31/12 (test joueur) : la pastille ne s'affiche que si elle DÉPARTAGE les cartes (si les 3 sont « dans ton style », elle ne sert à rien) */
     const st = aiStyle(b); if (!st || !AIST[st]) return '';
     const ock = ocatOf(o), wpn = ock === 'arme' || o.t === 'wq' || o.t === 'wev' || !!(o.id && typeof WT !== 'undefined' && WT[o.id]);
     const sp = !wpn && o.t !== 'pet' && !isPet(o.id || '') && cardEls(o).length > 0, pa = !wpn && o.id && SK[o.id] && SK[o.id].k === 'Passif' && (synTags(o.id).length > 0 || descTags(o.id).length > 0);
@@ -359,7 +360,7 @@ function reqPill(b, o){ try { if (!o || o.t !== 'sk' || !o.id || !st.roster.incl
 /* 1/1 : nom de carte toujours lisible sur fond sombre (couleur éclaircie si elle est trop sombre : « Faon soigneur » brun sur bleu nuit) */
 const readCol = hx => { const m = /^#([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return hx; let [r, g, bl] = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)); const lum = (0.2126*r + 0.7152*g + 0.0722*bl)/255; if (lum >= 0.7) return hx; const t = Math.min(0.8, (0.7 - lum)/(1 - lum) + 0.08); const f = v => Math.round(v + (255 - v)*t); return '#' + [f(r), f(g), f(bl)].map(v => v.toString(16).padStart(2, '0')).join(''); };
 function slotPill(b, o){ const r = reqPill(b, o); if (r.includes('oreq no')) return r + '<span class="ohd" title="Dès que tes stats suffisent, la carte rejoint ta barre">🎒 Inventaire en attendant</span>'; return r + slotPill0(b, o); }
-function slotPill0(b, o){ try { if (o && o.id && o.t === 'sk' && actDormantW(b, o.id)) return '<span class="ohd" title="Tu n’as pas d’arme de cette famille' + (MSKF[o.id] ? ' (' + mskNames(o.id) + ')' : '') + ' : la carte reste à l’inventaire (grisée) jusqu’à ce que tu en portes une">🎒 Inventaire · arme absente</span>'; if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const eq = ACTCAP.split ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = ACTCAP.split ? actCapK(b, actKind(o.id)) : actCap(b);
+function slotPill0(b, o){ try { if (o && o.id && o.t === 'sk' && actDormantW(b, o.id)) return '<span class="ohd" title="Tu n’as pas d’arme de cette famille' + (MSKF[o.id] ? ' (' + mskNames(o.id) + ')' : '') + ' : la carte reste à l’inventaire (grisée) jusqu’à ce que tu en portes une">🎒 Inventaire · arme absente</span>'; if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const sp1 = ACTCAP.split && !ACTCAP.pool, eq = sp1 ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = sp1 ? actCapK(b, actKind(o.id)) : actCap(b); /* 31/12 : réserve commune de 11 : un seul compteur (avant /11 pour les sorts, /10 puis /9 pour les techniques) */
   if (o.t === 'sk' && !o.rep && !b.sk.includes(o.id)) return eq.length >= N ? `<span class="ohd osl inv" title="Tes ${N} emplacements de cartes actives sont pleins : la carte ira à l’inventaire (tu pourras l’équiper en rangeant une autre)">🎒 Plein ${eq.length}/${N} → inventaire</span>` : `<span class="ohd osl eq" title="Emplacement libre : la carte sera équipée">🃏 <span class="pw">Équipée </span>${eq.length + 1}/${N}</span>`;
   if (['sq', 'up', 'pa'].includes(o.t) && b.sk.includes(o.id)) return eq.includes(o.id) ? `<span class="ohd osl eq" title="La carte à améliorer est équipée">✔ Équipée</span>` : `<span class="ohd osl inv" title="La carte à améliorer est dans ton inventaire (non équipée)">🎒 En inventaire</span>`; } catch (_) {} return ''; }
 
@@ -710,7 +711,7 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
   try { const T0 = stpTot(b, draft, 1), d2 = Object.assign({}, draft, { [k]:(draft[k] || 0) + 1 }), T1 = stpTot(b, d2, 1), ds = T1[k] - T0[k], L = b.lvl || 1, dv = ttkDiv(L), f1 = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v))); /* 31/12 : jamais de décimales à l'écran de stats */
     const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }), E = eff(c), a = { f:c, s:E }; let fx = '';
     if (k === 'hp') fx = '';
-    else if (k === 'str') fx = `≈ +${f1(ds*1.2*hitLv(L)/dv)} dégâts par coup d’arme`;
+    else if (k === 'str') { const w = weaponsOf(c).find(x => SK[x] && SK[x].dmg), ty = fmTyp(L), fm = x => FMF.on ? Math.max(FMF.lo, Math.min(FMF.hi, x/ty)) : 1, wd = w ? wDmg(c, w) : 0, dd = (ds*1.2 + wd*(fm(E.str + ds) - fm(E.str)))*hitLv(L)/dv; fx = `≈ +${f1(dd)} dégâts par coup d’arme, aussi sur tes techniques`; } /* 31/12 : le calcul tient compte du facteur de Force des armes (avant : « +1 dégât », sous-estimé) */
     else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
     else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
     else fx = 'tu agis un peu plus souvent';

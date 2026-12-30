@@ -279,7 +279,7 @@ function openWelcome(replay){
 const tutoOn = () => typeof st.tuto === 'number';
 function coachHtml(where){
   if (st.tuto === 3 && (st.stats.fights || 0) >= 3) { st.tuto = 4; save(); }
-  if (st.tuto && !st.test && !st.pseudoAsked && (st.stats.fights || 0) >= 3 && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function' && ovEl && ovEl.hidden && !busy) { st.pseudoAsked = true; save(); setTimeout(openPseudoAsk, 600); } // pseudoLater : après 3 combats
+  if (st.tuto && !st.test && !st.pseudoAsked && (st.stats.fights || 0) >= 3 && !(st.online && st.online.pseudo) && typeof openPseudoAsk === 'function' && ovEl && ovEl.hidden && !busy) { st.pseudoAsked = true; save(); { let n = 0; const tryAsk = () => { if (st.online && st.online.pseudo) return; if (ovEl && ovEl.hidden && !busy && !hubS && !document.body.classList.contains('fighting')) openPseudoAsk(); else if (n++ < 8) setTimeout(tryAsk, 2500); }; setTimeout(tryAsk, 1500); } /* 31/12 (test joueur) : le pseudo ne s'ouvre plus par-dessus le résultat d'un combat */ } // pseudoLater : après 3 combats
   if (st.tuto === 4) { const f = st.stats.fights || 0; if (st.t4n == null) { st.t4n = f; save(); } else if (f > st.t4n) { st.tuto = 'done'; save(); } } // l’étape 4/4 se clôt au combat suivant
   if (!tutoOn() || where === 'level') return '';
   const n = st.tuto, b = me(), X = t => `<span class="cxt">${t}</span>`, T = {
