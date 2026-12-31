@@ -420,6 +420,31 @@ const RWDRAW = {
     g.beginPath(); g.moveTo(-3,68); g.lineTo(3,68); g.lineTo(1.4,102); g.lineTo(-1.4,102); g.closePath(); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); },
   r_canon(col){ rr(-6,18,12,16,3); g.fillStyle = col('#4a5260'); g.fill(); g.stroke(); rr(-7,32,14,56,4); g.fillStyle = col('#5d6675'); g.fill(); g.stroke(); rr(-9,84,18,9,3); g.fillStyle = col('#33414f'); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-4,38,3,40); ell(0,95,5,3.5); g.fillStyle = col('#ff7a4a'); g.fill(); },
+  stylet(col){ /* STYLET : manche rond, petit pommeau, garde en disque, longue lame très fine à section carrée */
+    rr(-2.4,12,4.8,26,2); g.fillStyle = col('#5a2f1a'); g.fill(); g.stroke(); ell(0,11,4,4); g.fillStyle = col('#c9d3dc'); g.fill(); g.stroke();
+    ell(0,40,8.5,3.6); g.fillStyle = col('#c9a24a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-2.6,42); g.lineTo(2.6,42); g.lineTo(1,104); g.lineTo(0,110); g.lineTo(-1,104); g.closePath(); g.fillStyle = col('#e4e9f0'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-0.6,48); g.lineTo(-0.2,100); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  kriss(col){ /* KRISS : lame ondulée en serpent, garde asymétrique, manche courbe */
+    g.beginPath(); g.moveTo(-3,12); g.quadraticCurveTo(-7,26,-2,40); g.lineTo(3,40); g.quadraticCurveTo(-1,26,3,12); g.closePath(); g.fillStyle = col('#3b2a1f'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-12,41); g.lineTo(9,41); g.lineTo(6,47); g.lineTo(-12,47); g.closePath(); g.fillStyle = col('#b0883a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-5,47); g.bezierCurveTo(-13,58,2,64,-6,76); g.bezierCurveTo(-12,86,0,92,0,110); g.bezierCurveTo(7,92,12,86,5,76); g.bezierCurveTo(-1,64,12,58,5,47); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-0.5,50); g.bezierCurveTo(-5,60,3,66,-2,78); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  massarm(col){ /* MASSE D'ARMES : manche de bois cerclé de fer, tête métallique à ailettes */
+    rr(-3.2,8,6.4,62,3); g.fillStyle = col('#8b5a2b'); g.fill(); g.stroke(); for (const y of [24,40,56]) { g.fillStyle = col('#7a7a85'); g.fillRect(-3.2,y,6.4,3); }
+    ell(0,10,4.6,4.6); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
+    for (const a of [0,1,2,3,4,5]) { const t = a*Math.PI/3 + Math.PI/6; g.save(); g.translate(0,86); g.rotate(t); g.beginPath(); g.moveTo(-5,-9); g.lineTo(-7,-24); g.lineTo(7,-24); g.lineTo(5,-9); g.closePath(); g.fillStyle = col('#aab3be'); g.fill(); g.stroke(); g.restore(); }
+    ell(0,86,13,13); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke(); ell(0,86,4.5,4.5); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke(); },
+  javeline(col){ /* JAVELINE : courte hampe de bois, plumes, pointe en feuille */
+    rr(-2.5,10,5,82,2.5); g.fillStyle = col('#a8743c'); g.fill(); g.stroke(); g.fillStyle = 'rgba(0,0,0,.18)'; for (const y of [26,40]) g.fillRect(-2.5,y,5,1.6);
+    for (const sd of [-1,1]) { g.beginPath(); g.moveTo(0,14); g.quadraticCurveTo(sd*10,18,sd*9,32); g.quadraticCurveTo(sd*3,28,0,24); g.closePath(); g.fillStyle = col('#c0392b'); g.fill(); g.stroke(); }
+    rr(-4,88,8,7,2); g.fillStyle = col('#7a4a1a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0,94); g.quadraticCurveTo(-11,104,0,126); g.quadraticCurveTo(11,104,0,94); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke(); },
+  baguette(col){ /* BAGUETTE : fine baguette de bois sombre, poignée sculptée, éclat de mana au bout */
+    g.beginPath(); g.moveTo(-3.6,10); g.lineTo(3.6,10); g.lineTo(2.4,40); g.lineTo(1.2,92); g.lineTo(-1.2,92); g.lineTo(-2.4,40); g.closePath(); g.fillStyle = col('#4a2f55'); g.fill(); g.stroke();
+    for (const y of [16,24]) { g.fillStyle = col('#c9a24a'); g.fillRect(-3.4,y,6.8,2.6); }
+    ell(0,100,7.5,7.5); g.fillStyle = col('#d9b8ff'); g.fill(); g.stroke(); ell(-2,98,2.4,2.4); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+    g.strokeStyle = col('#f4e6ff'); g.lineWidth = 1.6; for (const a of [0,1,2,3]) { const t = a*Math.PI/2 + Math.PI/4; g.beginPath(); g.moveTo(Math.cos(t)*10,100 + Math.sin(t)*10); g.lineTo(Math.cos(t)*15,100 + Math.sin(t)*15); g.stroke(); } g.strokeStyle = INK; g.lineWidth = 2.5; },
   cimeterre(col){ /* CIMETERRE : lame courbe large, garde en S, manche cuir */
     rr(-2.5,12,5,28,2); g.fillStyle = col('#5a2f1a'); g.fill(); g.stroke(); ell(0,12,4,4); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-11,42); g.quadraticCurveTo(-4,36,0,41); g.quadraticCurveTo(5,36,11,44); g.quadraticCurveTo(5,48,0,46); g.quadraticCurveTo(-5,48,-11,42); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
@@ -558,6 +583,7 @@ function flailChain(cfg){ /* cfg (nunchaku) : { N, lens:[longueur de chaque segm
 let WZON = false;
 const WZ = { epee:[[-20,46.5,20,100]], dague:[[-9,43.5,9,90]], hache:[[2.6,38,30,82]], hallebarde:[[2.6,68,31,102],[-16,80,-2.6,94],[-7,102,7,126]], lance:[[-9,84,9,118]], trident:[[-15,88,15,116]], marteau:[[-17,55,17,78]], fleau:[[-120,-150,-5,260],[5,-150,120,260],[-5,68,5,260],[-5,-150,5,10]], fouet:[[-90,64,90,170]], poele:[[-17,44,17,84]],
   r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
+  stylet:[[-3,42,3,112]], kriss:[[-14,46,13,112]], massarm:[[-14,70,14,104]], javeline:[[-12,92,12,128]], baguette:[[-8,92,8,110]],
   cimeterre:[[-10,46,26,110]], v_w_katana:[[-6,46,18,114]], v_w_duel:[[-5,48,5,120]], v_w_boom2:[[-40,12,40,100]], v_w_shur2:[[-9,44,9,100]], v_w_halle3:[[-20,88,40,136]], v_w_fleau2:[[-30,66,30,130]], serpe:[[-4,62,40,110]], pertuisane:[[-24,86,24,132]], sagaie:[[-9,122,9,154]], esponton:[[-18,88,18,136]], kusarigama:[[-4,68,42,112]], couteaux:[[-40,36,40,92]], s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
   if (WZON) { let r = id; if (!RWDRAW[r] && !ART0.has(r) && SK[r]) r = artOf(r); const z = WZ[r]; if (z) { g.save(); g.beginPath(); for (const q of z) g.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); g.clip(); drawWeapon00(id, col); g.restore(); return; } }
