@@ -27,7 +27,7 @@ function twFoes0(R, t, r, c, ph, M){ const d = R.d, L = R.L, base = L*TRV.lv[d]*
 /* ---------- état de la partie (rejoué depuis la graine et le journal) ---------- */
 /* 17/12 : classes à deux : W.cls = [classe du joueur 0, du joueur 1] (« classe:style » ou « - » = Libre) ; absent = ancien format (ni classe ni carte de soutien) */
 const twCl = (R, p) => R.W.cls ? R.W.cls[p] : undefined;
-function twInit(W, opt = {}){ const S = [W.A, W.B].map(cleanFoe), P = S.map((x, p) => ({ c:expSeed(W.sd, ':twc' + p, () => { const c = expBlank(x.name, x.look, x.lvl), k = W.cls && W.cls[p]; if (trvCls(k)) xcApply(c, k); return c; }), hp:0, ec:0, rel:[] }));
+function twInit(W, opt = {}){ const S = [W.A, W.B].map(cleanFoe), P = S.map((x, p) => ({ c:expSeed(W.sd, ':twc' + p, () => { const c = TRVREAL.on ? trvReal(x, x.name) : expBlank(x.name, x.look, x.lvl), k = W.cls && W.cls[p]; if (trvCls(k)) xcApply(c, k); return c; }), hp:0, ec:0, rel:[] }));
   P.forEach(x => { x.hp = trvMax(x); });
   const rk = trvRkC(W.rk);
   return { W, sd:W.sd, me:W.me, pn:W.pn, P, rk, lvM:trvLives(rk), L:Math.round((S[0].lvl + S[1].lvl)/2), d:0, r:-1, col:-1, path:[], map:trvMap(W.sd, 0, rk), lv:trvLives(rk), won:0, el:0, i:0, hl:!!opt.hl, end:null, ho:{}, hs:{}, wait:null, seen:Date.now(), note:'' }; }

@@ -3055,3 +3055,5 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 /* 31/12 : passe UX points de stats */
 .stpl{text-align:left}.stpq.has{color:var(--gold,#f2b33d)}.stpspace{height:88px}@media(max-width:420px){.stpadv2{display:none}}
 @media(max-height:520px) and (orientation:landscape){body.fighting.barop .bar{top:52px!important}}
+/* 31/12 : couleur du bonus de dégâts selon la stat (Force rouge, Agilité vert, Vitesse jaune, Magie violet, hybride rose) */
+.offer .dmgp .dmx-f{color:#ff7a6b}.offer .dmgp .dmx-a{color:#6fe08a}.offer .dmgp .dmx-v{color:#ffd24a}.offer .dmgp .dmx-m{color:#b88cff}.offer .dmgp .dmx-h{color:#ff7ad6}

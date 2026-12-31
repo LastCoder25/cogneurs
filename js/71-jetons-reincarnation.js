@@ -391,7 +391,7 @@ function dmgSplit(b, o){
       stat = STNm[wStatOf(w)] || 'Force'; base = (3 + wDmg(c, w)*mt)*k; bonus = (atwW(a, w)*1.2 + arsenal(c))*k;
     } else return null;
     if (!(base > 0)) return null;
-    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique ni bonus de ton build (passifs, spécialisation).">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx">(+${f1(bonus)} ${({ Force:'💪', Agilité:'🐱', Vitesse:'💨', Magie:'🔮', 'Force et Magie':'💪🔮' })[stat] || '🔮'})</b>` : ''}</span>` };
+    return { base:rd(base), bonus:rd(bonus), stat, h:`<span class="dmgp" title="Dégâts d’un coup, estimés à ton niveau : la part fixe de la carte (${f1(base)}) et ce qu’y ajoute ta ${stat} (+${f1(bonus)}). Dégâts par coup à ton niveau, sans esquive ni critique ni bonus de ton build (passifs, spécialisation).">💥 <b>${f1(base)}</b>${bonus >= 0.05 ? ` <b class="dmx dmx-${({ Force:'f', Agilité:'a', Vitesse:'v', Magie:'m' })[stat] || 'h'}">(+${f1(bonus)} ${({ Force:'💪', Agilité:'🐱', Vitesse:'💨', Magie:'🔮', 'Force et Magie':'💪🔮' })[stat] || '🔮'})</b>` : ''}</span>` };
   } catch (_) { return null; }
 }
 function cardHtml(b, o, i){
