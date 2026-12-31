@@ -540,8 +540,8 @@ function statParts(b){
     for (const it of gearOf(b)) { gearClean(it); const g = gearStats(it);
       for (const k in g) { if (!P[k]) continue; if (!it.g || it.fx) { if (it.fx) { cum[k] = (cum[k] || 0) + g[k]*T; const r2 = k === 'hp' ? Math.round(cum[k]) : Math.round(cum[k]*10)/10; add(k, 'g:' + it.s, Math.round((r2 - (prv[k] || 0))*10)/10); prv[k] = r2; } else add(k, 'g:' + it.s, Math.round(g[k]*T)); continue; } cum[k] = (cum[k] || 0) + g[k]/100*P[k].base*T; const r = Math.max(cum[k] > 0 ? 1 : 0, Math.round(cum[k])); add(k, 'g:' + it.s, r - (prv[k] || 0)); prv[k] = r; } } }
   for (const g of gearSets(b)) { const o = GSETS[g.k].b[g.tier - 1]; for (const k in o) if (P[k]) add(k, 'g:set', Math.max(1, Math.round(o[k]*(1 + gMulS(b))))); }
-  if (WSB.on && !b.__xp) for (const id of b.sk) { if (!isWpn(id) || isShield(id) || !SK[id].dmg) continue; const wb = wStatBon(id, wq(b, id), wIl(b, id)); for (const k in wb) if (P[k]) add(k, 'w:' + id, wb[k]); } /* 31/12 : stats des armes (butin) */
-  if (SPAL.on && !b.__xp) for (const k of SPAL.K) { const f = palBonus(P[k].total*SDS); if (f > 0) add(k, 'pal', Math.round(P[k].total*f*10)/10); } /* 31/12 : paliers de stats (affichage ×10 : 25/50/100/150 → +5/+8/+12/+15 %) */
+  if (WSB.on && (!b.__xp || b.__rl)) for (const id of b.sk) { if (!isWpn(id) || isShield(id) || !SK[id].dmg) continue; const wb = wStatBon(id, wq(b, id), wIl(b, id)); for (const k in wb) if (P[k]) add(k, 'w:' + id, wb[k]); } /* 31/12 : stats des armes (butin) */
+  if (SPAL.on && (!b.__xp || b.__rl)) for (const k of SPAL.K) { const f = palBonus(P[k].total*SDS); if (f > 0) add(k, 'pal', Math.round(P[k].total*f*10)/10); } /* 31/12 : paliers de stats (affichage ×10 : 25/50/100/150 → +5/+8/+12/+15 %) */
   return P;
 }
 function archBonus(b){ if (!b || b.__xc || !b.sk || typeof ARCH === 'undefined') return 0; let best = 0; for (const k in ARCH) { let n = 0; for (const [id] of ARCH[k].cards) if (b.sk.includes(id)) n++; if (n > best) best = n; } return best >= 5 ? 0.12 : best >= 3 ? 0.06 : 0; } /* 21/12 : bonus de synergie d'archétype pour les cogneurs sans classe (3 cartes du même archétype +6 %, 5 cartes +12 % PV/Force/Magie) */
