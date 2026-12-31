@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1226', b:'31/12 10:40' };
+const APP_VER = { v:'v1.1227', b:'31/12 11:13' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -955,6 +955,16 @@ const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDy
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 /* 22/12 : panneau « Cartes actives » (plafond, inventaire, échanges) */
+/* 31/12 : inventaire rangé par ÉLÉMENT (sorts) et par FAMILLE d'armes (techniques, compétences martiales) */
+const IGFAM = { tr:'⚔️', lg:'🗡️', co:'🔨', pe:'🔱', di:'🏹', sp:'⛓️' };
+function invGrp(id){ const v = SK[id]; if (!v) return [99, 'Autres'];
+  if (WT[id]) { const f = WCM[WT[id].fam] || WT[id].fam, o = ['tr','lg','co','pe','di','sp'].indexOf(f); return [10 + (o < 0 ? 9 : o), (IGFAM[f] || '⚔️') + ' Techniques · ' + (WCS[f] || 'arme')]; }
+  if (MSKF[id]) return [20, '🥋 Compétences martiales'];
+  const e = spElOf(id); if (e) return [{ fire:0, ice:1, bolt:2, tox:3 }[e], SPSET.ico[e] + ' ' + SPSET.names[e]];
+  if (v.k === 'Sort' || SPELL1.includes(id)) return [4, '✨ Sorts sans élément'];
+  return [30, (KPL[kindShown(id)] || kindShown(id) || 'Autres')]; }
+function invGroups(ids, fn){ const m = new Map(); for (const id of ids) { const [o, l] = invGrp(id); if (!m.has(l)) m.set(l, { o, a:[] }); m.get(l).a.push(id); }
+  return [...m.entries()].sort((x, y) => x[1].o - y[1].o).map(([l, g]) => `<div class="igh"><b>${l}</b> <span>${g.a.length}</span></div><div class="accl">${g.a.map(fn).join('')}</div>`).join(''); }
 let ACTSEL = null;
 /* 31/12 : PASSIFS ÉQUIPÉS (plafond PCAP.n) et réserve ; toucher un passif de la réserve puis un passif équipé pour les échanger (f.pq) */
 let PSEL = null;
@@ -970,7 +980,7 @@ function actPanelHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; c
     <div class="accl">${eq.map(id => chip(id, true)).join('') + fx.map(chipF).join('') || '<small class="dim">Aucune carte équipée</small>'}</div>
     <p class="small dim actn">${ACTSEL ? `<b>Touche la carte équipée à remplacer par ${esc(SK[ACTSEL].n)}</b>` : (actEquipped(b).length < actCap(b) ? `Il reste de la place : touche une carte de l’inventaire pour l’équiper.` : `La barre est pleine : touche une carte de l’inventaire pour l’échanger.`) + ` La Potion ne compte pas dans le plafond.`}</p></details>
   <details class="actp inv" open><summary><span>🎒 Inventaire</span><b>${inv.length}</b></summary>
-    <div class="accl">${inv.map(id => chip(id, false)).join('') || '<small class="dim">Aucune carte en inventaire : les cartes en trop arrivent ici.</small>'}</div>
+    ${inv.length ? invGroups(inv, id => chip(id, false)) : '<div class="accl"><small class="dim">Aucune carte en inventaire : les cartes en trop arrivent ici.</small></div>'}
     ${inv.length ? '<p class="small dim actn">Toucher = équiper</p>' : ''}</details>${pasPanelHtml(b)}`; }
 function actPanelBind(b, again){ ovc.querySelectorAll('[data-pas]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.pas, eq = pasEquipped(b), on = eq.includes(id); if (on) { if (PSEL) { b.pq = eq.map(x => x === id ? PSEL : x); PSEL = null; save(); sfx('pick'); again(); } else toast('Touche d’abord un passif de la réserve.'); return; } if (eq.length < pasCap(b)) { b.pq = eq.concat([id]); PSEL = null; save(); again(); return; } PSEL = PSEL === id ? null : id; again(); })); ovc.querySelectorAll('[data-rm]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.rm, c = rmCost(b, id); if ((st.sh || 0) < c) { toast(`Il te faut ${c} ✨ (tu as ${st.sh || 0}).`); return; } if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.innerHTML = `Confirmer : retirer ${esc(SK[id].n)} · ${c} ✨`; bt.classList.add('go'); return; } rmDo(b, id); save(); sfx('pick'); again(); })); ovc.querySelectorAll('[data-actfix]').forEach(bt => bt.addEventListener('click', () => toast('La Potion est toujours active : elle ne compte pas dans les 10 emplacements.'))); ovc.querySelectorAll('[data-act]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.act, N = actCap(b), eq = actEquipped(b), on = eq.includes(id); if (eq.length === 0 && !Array.isArray(b.sa)) b.sa = []; 
     if (on) { if (ACTSEL) { if (ACTCAP.split && (ACTCAP.pool ? !actCanSwap(b, id, ACTSEL) : actKind(ACTSEL) !== actKind(id))) { toast(ACTCAP.pool ? 'Garde au moins ' + ACTCAP.mn + ' emplacements de chaque côté (sorts / martiales) si tu en possèdes.' : 'Remplace une carte du même type (sort ↔ sort, martiale ↔ martiale).'); return; } b.sa = eq.map(s => s === id ? ACTSEL : s); ACTSEL = null; save(); sfx('pick'); again(); return; } if (eq.length <= actFloor(b)) { toast('La barre reste pleine : échange cette carte avec une carte de l’inventaire.'); return; } b.sa = eq.filter(s => s !== id); ACTSEL = null; save(); again(); return; }
@@ -984,7 +994,7 @@ function slotsHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; cons
   const cell = id => { const v = SK[id], c = spCd(id); return `<button type="button" class="slt on" data-slots style="--rc:${RAR[rdOf(b, id)].c}" title="${esc(v.n)}" aria-label="${esc(v.n)}"><i aria-hidden="true">${ICO[id] || ICO[v.dup] || '•'}</i>${c ? `<small>⏳${c}</small>` : ''}</button>`; };
   const cellF = id => { const v = SK[id], c = spCd(id); return `<button type="button" class="slt on fx" data-slots style="--rc:${RAR[rdOf(b, id)].c}" title="${esc(v.n)} (hors plafond)" aria-label="${esc(v.n)} (hors plafond)"><i aria-hidden="true">${ICO[id] || '•'}</i>${c ? `<small>⏳${c}</small>` : ''}</button>`; };
   const cells = eq.map(cell).join('') + (b.sk.includes('potion') ? cellF('potion') : '') + Array.from({ length: free }, () => `<button type="button" class="slt free" data-slots aria-label="Emplacement libre"><i aria-hidden="true">＋</i></button>`).join('') + Array.from({ length: lock }, (_, i) => `<button type="button" class="slt lock" data-gotodom aria-label="Emplacement à débloquer : Bibliothèque du Domaine niveau ${dl + i + 1}"><i aria-hidden="true">🔒</i><small>Bibli. ${dl + i + 1}</small></button>`).join('');
-  return `<div class="slots"><div class="slh"><b>🃏 Cartes actives</b><span class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</span>${inv > 0 ? `<em>🎒 ${inv}</em>` : ''}<button type="button" class="slg" data-slots>Gérer ›</button></div>${spSetChip(b)}<div class="slg5">${cells}</div><button type="button" class="dmbtn" data-dummy>🎯 Tester sur un mannequin <small>sans jeton</small></button>${invIds.length ? `<div class="sli"><b>🎒 Inventaire <span>${invIds.length}</span></b><span class="dim small">touche pour équiper</span></div><div class="slg5 inv">${invIds.map(cell).join('')}</div>` : ''}${lock ? `<p class="small dim sln">🔒 ${lock} emplacement${lock > 1 ? 's' : ''} de plus avec la 🃏 Bibliothèque du Domaine (niv. ${dl}/${mx})</p>` : ''}</div>`; }
+  return `<div class="slots"><div class="slh"><b>🃏 Cartes actives</b><span class="${eq.length >= N ? 'full' : ''}">${eq.length}/${N}</span>${inv > 0 ? `<em>🎒 ${inv}</em>` : ''}<button type="button" class="slg" data-slots>Gérer ›</button></div>${spSetChip(b)}<div class="slg5">${cells}</div><button type="button" class="dmbtn" data-dummy>🎯 Tester sur un mannequin <small>sans jeton</small></button>${invIds.length ? `<div class="sli"><b>🎒 Inventaire <span>${invIds.length}</span></b><span class="dim small">touche pour équiper</span></div>${invGroups(invIds, id => cell(id)).replace(/class="accl"/g, 'class="slg5 inv"')}` : ''}${lock ? `<p class="small dim sln">🔒 ${lock} emplacement${lock > 1 ? 's' : ''} de plus avec la 🃏 Bibliothèque du Domaine (niv. ${dl}/${mx})</p>` : ''}</div>`; }
 document.addEventListener('click', e => { const t = e.target.closest('[data-slots]'); if (!t || busy) return; const b = me(); if (b) skillsAll(b); });
 function skillsAll(b){
   if (!b) return; const ORD = [...KORD, 'Ultime'], cb = comboIds(b);
