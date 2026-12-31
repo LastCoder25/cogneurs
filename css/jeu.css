@@ -3063,3 +3063,5 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 
 .xcb{position:relative}.xrec{position:absolute;top:-7px;left:-5px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f2b33d;color:#2b1a05;font:800 11px/1 inherit;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #1d130c;z-index:2;pointer-events:none}
 .xrecl{margin:2px 0 6px}.xrecs{display:inline-block;padding:2px 8px;border-radius:999px;background:#f2b33d;color:#2b1a05;font-weight:800;font-size:11px;margin-right:4px}
+
+body.stw .ptog,body.stw .pstrip{display:none!important}

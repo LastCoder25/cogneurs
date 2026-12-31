@@ -306,7 +306,7 @@ function descExact(){ try { for (const id of Object.keys(RPX).concat(Object.keys
 function reclassTwo(){ const R = new Set(['fleau', 'fronde', 'sarbacane', 'kusarigama']); for (const id in SK) { const v = SK[id]; if (!v || v.k !== 'Arme' || v.race) continue; let r = id; try { r = typeof wRoot === 'function' ? wRoot(id) : id; } catch (_) {} if (R.has(id) || R.has(v.evo) || R.has(r)) v.two = true; } }
 function bootGame(){ archDedupe(); descExact(); reclassTwo(); applyWico(); window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } /* 21/12 : appelé à la FIN du dernier script (js/85) : avant, start() tournait ici, au milieu de js/80, et une récompense de niveau en attente plantait (ultOk, XCLS… pas encore initialisés) : panneau vide */
 setTimeout(sharedFightOpen, 900);
-const nvAnn = () => { try { if (document.body.classList.contains('fighting') || document.body.classList.contains('foes') || !ovEl.hidden) { setTimeout(nvAnn, 4000); return; } if (st.roster && st.roster.some(b => raceOf(b) === 'humain') && !st.nvSys) { st.nvSys = 1; save(); toast('🆕 Humains : les armes tombent des combats, 11 cartes actives (sorts et compétences martiales mélangés), cartes qui montent de niveau. Voir Règles.'); } } catch (e) {} }; setTimeout(nvAnn, 2500); /* 30/12 : annonce unique du nouveau système (test des combats de l’écurie) */
+const nvAnn = () => { try { if (document.body.classList.contains('fighting') || document.body.classList.contains('foes') || !ovEl.hidden) { setTimeout(nvAnn, 4000); return; } if (st.roster && st.roster.some(b => raceOf(b) === 'humain') && !st.nvSys) { st.nvSys = 1; save(); toast('🆕 Humains : les armes tombent des combats, 11 cartes actives (sorts et compétences martiales mélangés), cartes qui montent de niveau. Voir Règles.'); } } catch (e) {} }; /* 31/12 : annonce retirée (elle recouvrait l'écran des nouveaux joueurs) */ /* 30/12 : annonce unique du nouveau système (test des combats de l’écurie) */
 setTimeout(() => { if (st.online && st.online.pseudo && st.roster.length) onlinePublish().catch(() => {}); }, 4000);
 
 // ================== AMIS EN DIRECT : invitation par canal temps réel (Supabase Realtime, diffusion) ==================
@@ -799,8 +799,8 @@ function xcRec(b){ const r = raceOf(b), ok = q => !!XCLS[q] && xcOk(r, q); let s
     const kn = k => ks.filter(x => x === k).length;
     sc.melee += kn('str')*2 + kn('spd')*2.2 + (f.str || 0)*3 + (f.spd || 0)*2; sc.tank += (f.str || 0)*1.5 + hp*4 + ((b.sk || []).includes('bouclier') ? 2 : 0) + (b.sk || []).filter(k => SK[k] && SK[k].alias === 'epines').length;
     sc.dist += kn('agi')*3 + (f.agi || 0)*3; sc.mage += kn('mag')*2.5 + (f.mag || 0)*3; sc.heal += hp*1.5 + (f.mag || 0)*1.5;
-    const sp = (b.sk || []).filter(k => SK[k] && !isWpn(k) && SK[k].fx), po = sp.filter(k => SK[k].fx === 'tox' || /poison|venin|toxi/i.test(SK[k].n || '')).length;
-    sc.pois += po*1.2; sc.mage += (sp.length - po)*0.3; if (!ws.length) sc.mage += 1;
+    const sp = (b.sk || []).filter(k => SK[k] && !isWpn(k) && !isPet(k) && typeof actKind === 'function' && isAct(k) && actKind(k) === 's'), po = sp.filter(k => { try { return spElOf(k) === 'tox'; } catch (_) { return false; } }).length;
+    sc.pois += po*1.6; sc.mage += (sp.length - po)*0.8 + po*0.4; if (!ws.length) sc.mage += 1;
   } catch (_) {}
   return Object.keys(sc).filter(ok).sort((a, c) => sc[c] - sc[a])[0] || 'melee'; }
 function expClsPick(P, cb, onCancel, sub, def, alt, real){
