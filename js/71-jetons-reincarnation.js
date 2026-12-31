@@ -328,7 +328,7 @@ function statGains(b, o){
   return ks.map((k, i) => ({ k, base:vs[i], real:P1[k].total - P0[k].total }));
 }
 /* nom d'un choix pour le journal : pour une carte de stat, le gain RÉEL (comme sur la carte) ; à appeler AVANT apply(b, o) */
-function pickName(b, o){ try { if (o && (o.t === 'st' || o.t === 'st2')) return statGains(b, o).map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); } catch (e) {} return cardInfo(o).n; }
+function pickName(b, o){ try { if (o && (o.t === 'st' || o.t === 'st2')) return statGains(b, o).map(x => `+${sdv(x.k, x.real)} ${STATN[x.k]}`).join(' · '); } catch (e) {} return cardInfo(o).n; }
 /* 17/12 : « ⭐ Conseillé » sur la carte qui fait le plus monter ⚡ pour CE cogneur parmi les cartes d'un même choix. Aucun calcul en plus : lit les ⚡ déjà mesurés (data-d), seulement quand tous sont arrivés ; jamais sur un gain nul ou une égalité. */
 function adviseOffers(){
   const groups = new Map(); for (const c of document.querySelectorAll('.offer')) { const p = c.parentElement; if (p) (groups.get(p) || groups.set(p, []).get(p)).push(c); }
@@ -396,7 +396,7 @@ function dmgSplit(b, o){
 }
 function cardHtml(b, o, i){
   const c = cardInfo(o), cb = o.t === 'sk' ? comboFor(b, o.id) : [], R = c.r >= 0 ? RAR[c.r] : null, rx = rxFor(b, cardEls(o));
-  if (o.t === 'st' || o.t === 'st2') { const g = statGains(b, o), dif = g.filter(x => x.real !== x.base); c.n = g.map(x => `+${x.real} ${STATN[x.k]}`).join(' · '); c.d = ''; c.mxh = dif.map(x => `<span class="mxr" title="Gain de base ➜ gain réel (multiplicateurs de tes cartes)">${g.length > 1 ? `<small class="mxs">${STATN[x.k]}</small>` : ''}<i class="mxp av" style="--rc:#c9b08a">+${x.base}</i><em aria-hidden="true">➜</em><i class="mxp ap" style="--rc:#d9a441">+${x.real}</i></span>`).join(''); } /* le chiffre annoncé est le gain réel ; l'écart avec la base vient des multiplicateurs */
+  if (o.t === 'st' || o.t === 'st2') { const g = statGains(b, o), dif = g.filter(x => sdv(x.k, x.real) !== sdv(x.k, x.base)); c.n = g.map(x => `+${sdv(x.k, x.real)} ${STATN[x.k]}`).join(' · '); c.d = ''; c.mxh = dif.map(x => `<span class="mxr" title="Gain de base ➜ gain réel (multiplicateurs de tes cartes)">${g.length > 1 ? `<small class="mxs">${STATN[x.k]}</small>` : ''}<i class="mxp av" style="--rc:#c9b08a">+${sdv(x.k, x.base)}</i><em aria-hidden="true">➜</em><i class="mxp ap" style="--rc:#d9a441">+${sdv(x.k, x.real)}</i></span>`).join(''); } /* le chiffre annoncé est le gain réel ; l'écart avec la base vient des multiplicateurs */
   if (c.d && (o.t === 'qev' || o.t === 'pev' || o.t === 'tev' || o.t === 'wev' || o.t === 'grk' || (o.t === 'sk' && SK[o.id] && SK[o.id].evo && !isWpn(o.id)))) { c.dpl = dPills(c.d); c.d = ''; }
   if (o.t === 'sk' && o.id && typeof RPX !== 'undefined' && (RPX[o.id] || (typeof PVXT !== 'undefined' && PVXT[o.id]))) { try { const t = lvText0(o.id, 1); if (t) c.d = t.charAt(0).toUpperCase() + t.slice(1) + '.'; } catch (_) {} } /* 21/12 : passifs à condition : la carte donne la condition exacte et la valeur (plus « Tu achèves les cibles blessées ») */
   if (o.t === 'sk' && o.id && o.q != null && typeof RPAS !== 'undefined' && RPAS.some(p => p.id === o.id) && typeof PASSK !== 'undefined' && PASSK[o.id] && UPG[o.id]) { try { const pc = v => `${fr(v*100)}\u00a0%`, u = rarK(UPG[o.id][0], PASSK[o.id], PQM[Math.min(4, Math.max(0, o.q))]), t = lvText0(o.id, 1, null, u); if (t) c.d = t.charAt(0).toUpperCase() + t.slice(1) + '.'; } catch (_) {} } /* 28/12 : passifs de race : la carte affiche la valeur de LA RARETÉ proposée */
