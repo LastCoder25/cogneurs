@@ -798,6 +798,12 @@ function makeRival(lvl, race, prc){
     for (const id of ps.slice(cap)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } }
   if (lvl >= 10 && rnd() < 0.7*Math.min(1, (lvl - 10)/12) && !b.sk.some(k => SK[k] && SK[k].ult)) { const c = ULTIDS.filter(k => okRace(raceOf(b), k) && !SK[k].ud && (!SK[k].needPet || b.sk.some(isPet)) && (typeof ultOk !== 'function' || ultOk(b, k))); if (c.length) { let q = rnd()*c.reduce((a, k) => a + SK[k].w, 0), id = c[0]; for (const k of c) { q -= SK[k].w; if (q <= 0) { id = k; break; } } b.sk.push(id); } }
   b.lvl = lvl; rivalDepth(b); rivalGear(b); if (RIVB.on) rivalBoost(b); rivalReinc(b, prc);
+  if (hasHands(b)) { /* 31/12 : MÊMES CONTRAINTES QUE LE JOUEUR : deux mains au plus, deux armes à une main de même famille ET même stat, le bouclier part avant l'arme */
+    const ws = b.sk.filter(k => isWpn(k) && !isShield(k)).sort((a, c) => (wq(b, c) - wq(b, a)) || ((SK[c].dmg || 0) - (SK[a].dmg || 0))), keep = [];
+    for (const k of ws) { const h = keep.reduce((n, x) => n + handsOf(x), 0) + handsOf(k), ok = h <= 2 && (!keep.length || (oneH(k) && keep.every(x => oneH(x) && wcls(x) === wcls(k) && wStatOf(x) === wStatOf(k)))); if (ok) keep.push(k); else { b.sk = b.sk.filter(x => x !== k); } }
+    fixHands(b); }
+  { const dl = domLv('che'), pc = dl >= 3 ? 3 : dl >= 1 ? 2 : 1, ps = b.sk.filter(isPet); for (const id of ps.slice(pc)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } } /* limite de familiers du joueur (Chenil du Domaine) */
+  if (WLOOT.on && hasHands(b) && !weaponsEq(b).some(k => !isShield(k))) { /* 31/12 : un cogneur a TOUJOURS une arme (les rivaux aussi, dès le niveau 1) */ for (let t = 0; t < 6 && !weaponsEq(b).some(k => !isShield(k)); t++) { const e = weaponLoot(b, lvl); if (e) { b.lvl = Math.max(b.lvl || 1, lvl); lootEquipW(b, e); } } }
   { const ps = b.sk.filter(isPet); for (const id of ps.slice(3)) { b.sk = b.sk.filter(k => k !== id); if (b.lv) delete b.lv[id]; } } /* 19/12 : jamais plus de 3 familiers (un rival en avait jusqu'à 8 : approfondissement/renforts/réincarnations ajoutaient des familiers après le plafond) */
   return b;
 }
