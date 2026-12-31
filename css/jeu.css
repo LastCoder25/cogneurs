@@ -3051,3 +3051,6 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .lvx .offer .hn.h-ok{color:#8ff0a0}.lvx .offer .hn{font-size:13px}
 .igh{display:flex;gap:6px;align-items:center;margin:10px 2px 4px;font-size:13px;color:#ffe9a8}.igh span{opacity:.7;font-size:11px}
 .xstl[hidden]{display:none!important}
+
+/* 31/12 : passe UX points de stats */
+.stpl{text-align:left}.stpq.has{color:var(--gold,#f2b33d)}.stpspace{height:88px}@media(max-width:420px){.stpadv2{display:none}}
