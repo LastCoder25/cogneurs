@@ -31,7 +31,7 @@ function techApex(E, a, d, id, te, dmg){
 }
 // ---------- Techniques d'arme : le coup de la main concernée, avec son effet (commun aux deux moteurs) ----------
 const wtMod = (f, id) => { const T = WT[id], te = (f.timb && f.timb[id]) || {}, fm = te.f && T[te.f] ? T[te.f] : null, k = te.af ? 1.5 : 1; return { te, dm:fm && fm.dm ? 1 + (fm.dm - 1)*k : 1, ef:fm && fm.ef ? 1 + (fm.ef - 1)*k : 1 }; };
-const wtReady = (a, d, id, pool) => pool.some(w => wcls(w) === WCM[WT[id].fam]); // une arme de la famille est en main (non volée)
+const wtReady = (a, d, id, pool) => pool.some(w => wcls(w) === WCM[WT[id].fam]) || (wlOn(a.f) && wfOwn(a.f, WCM[WT[id].fam])); // (arme au coffre/râtelier : réveil 31/12) une arme de la famille est en main (non volée)
 // Cadence des techniques (v1.368) : elles ne se disputent plus le tirage d'action avec les sorts (où elles se diluaient à 1 sur N). À chaque tour où le cogneur frappe (seul ou avec un sort lancé en plus), s'il a une technique PRÊTE
 // (arme de la famille en main, pas « une fois par combat » déjà jouée, recharge écoulée), le coup devient cette technique, puis elle recharge WTX.cd tours (tous les WTX.cd tours). old:1 = ancien tirage (pour les mesures).
 const WTX = { cd:3, cdM:3, qM:0.8, old:0, a:0.6, b:0.0175, c:1, m:3, L1:30 }; const wtMf = f => 1 + (WTX.m - 1)*Math.min(1, Math.max(0, ((f && f.lvl) || 1) - 1)/(WTX.L1 - 1)); /* 31/12 (retour joueur : Repousse faisait ≈ 62 dégâts dès le début) : le ×3 des techniques monte avec le niveau, ×1 au niveau 1, ×3 au niveau 30 */ // a, b, c : la force du coup technique monte du niveau 1 (×0,6) au niveau 24 (×1) : sans cela, au niveau 10 (2–3 actions dans le deck) la technique valait +15 pts, au lieu de +8 aux niveaux 30 et 60
@@ -440,7 +440,7 @@ function simulate(A, B){
         if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
         const W = w ? SK[w] : null, alive = d.pets.filter(p => p.hp > 0); tsum += a.tempo; ns++;
         let E;
-        if (!charge && tm0 && wcls(w) === WCM[WT[tm0].fam]) { // technique d'arme : la main de la famille frappe en technique (l'autre main, d'une autre famille, frappe normalement)
+        if (!charge && tm0 && (wcls(w) === WCM[WT[tm0].fam] || (wlOn(a.f) && !wpool(a).some(x => wcls(x) === WCM[WT[tm0].fam])))) { // technique d'arme : la main de la famille frappe en technique (l'autre main, d'une autre famille, frappe normalement)
           if (!WTX.old) { wtUsed(a, tm0); addCh(a, UCH.spell); }
           const rs = wtBlow({ hit, poison, U, dv:DV, thru:(a0, d0, v) => { for (const p of d0.pets) if (p.hp > 0) p.hp = Math.max(0, p.hp - Math.round(v)); } }, a, d, tm0, w);
           E = { k:'wt', a:a.i, w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr) };
