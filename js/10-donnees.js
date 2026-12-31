@@ -281,7 +281,8 @@ const WT = {
 
 };for (const id in WT) { const T = WT[id]; SK[id] = Object.assign({ n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }, T.race ? { race:T.race } : {}); }
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
-const wfOwn = (b, fm) => { try { if ((b.ar || []).some(x => wcls(x.id) === fm)) return true; return (b.lt || []).some(d => d && d.t === 'w' && d.e && wcls(d.e.id) === fm); } catch (_) { return false; } }; /* 31/12 : une arme de la famille au coffre ou au râtelier réveille aussi ses cartes */
+const wfOwn = (b, fm) => false; /* 31/12 (retour joueur) : une technique ne se réveille PLUS par une arme du coffre/râtelier : seule l'arme en main compte (ancien corps ci-dessous, désactivé) */
+const wfOwnOld = (b, fm) => { try { if ((b.ar || []).some(x => wcls(x.id) === fm)) return true; return (b.lt || []).some(d => d && d.t === 'w' && d.e && wcls(d.e.id) === fm); } catch (_) { return false; } }; /* 31/12 : une arme de la famille au coffre ou au râtelier réveille aussi ses cartes */
 const wtHas = (b, id) => !!WT[id] && (b.sk.some(k => isWpn(k) && wcls(k) === WCM[WT[id].fam]) || wfOwn(b, WCM[WT[id].fam])); // le cogneur porte-t-il une arme de la famille ?
 const ICO = { cri:'📣', sang:'🩸', second:'🌬️', brise:'💥', feu:'🔥', givre:'❄️', eclair:'⚡', poison:'☠️', meteore:'☄️', tornade:'🌪️', temps:'🕰️', chaparde:'🧤', bond:'🦘', rafale:'💨', filet:'🕸️', potion:'🧪', bombe:'💣', ombre:'🌑',
   pierre:'🪨', epines:'🌵', hargne:'💢', souffle:'🌬️', ph_cicatri:'🩹', ph_reconfort:'💞', ph_encaisse:'🧱', ph_siphon:'🧛', ph_triomphe:'🎉', aiguise:'🎯', acro:'🤸', rage:'😡', contre:'↩️', bouclier:'🛡️', vampire:'🧛', poingam:'🥊', maitre:'🎖️', premier:'🥇', regen:'💚', pyro:'🧨', phenix:'🐦',

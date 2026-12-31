@@ -2835,7 +2835,7 @@ canvas.f_prisme,.cpv.f_prisme{border:3px solid transparent!important;background:
 .ptb{min-height:34px;font-size:12px;background:rgba(20,12,28,.78);backdrop-filter:blur(2px)}
 .pstrip{position:absolute;left:6px;right:6px;bottom:46px;z-index:8;padding:6px;border-radius:12px;background:rgba(12,8,20,.86);border:1.5px solid rgba(255,255,255,.2);max-height:46%;overflow:auto}
 /* 26/12 : pendant un combat (téléphone portrait) : réglages repliés derrière un ⚙ centré en haut de l'arène */
-@media(max-width:899px) and (orientation:portrait){
+@media(max-width:899px) and (orientation:portrait),(max-height:520px) and (orientation:landscape){
   body.fighting .stage{position:relative}
   body.fighting .gearb{display:grid!important;place-items:center;position:absolute;left:50%;transform:translateX(-50%);top:4px;right:auto;bottom:auto;z-index:9;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;font-size:20px;line-height:1;background:rgba(26,15,10,.8);border-radius:12px}
   body.fighting .gearb[aria-expanded=true]{background:#4a3322;border-color:var(--dim)}
@@ -3054,3 +3054,4 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 
 /* 31/12 : passe UX points de stats */
 .stpl{text-align:left}.stpq.has{color:var(--gold,#f2b33d)}.stpspace{height:88px}@media(max-width:420px){.stpadv2{display:none}}
+@media(max-height:520px) and (orientation:landscape){body.fighting.barop .bar{top:52px!important}}
