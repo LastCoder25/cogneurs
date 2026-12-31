@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1236', b:'31/12 14:00' };
+const APP_VER = { v:'v1.1237', b:'31/12 15:19' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1273,6 +1273,7 @@ function rulesHtml(){
       <li>🧭 <b>Style de combat</b> (automatique, d’après tes cartes ; pastille « Style » sur ta fiche) : 🧪 <b>Tacticien</b> (beaucoup d’éléments : cherche les réactions), ⚔️ <b>Agressif</b> (surtout des armes : achève tôt), 🎯 <b>Opportuniste</b> (profite des cibles brûlées, empoisonnées ou gelées). Sur les récompenses, 🧭 « Dans ton style » repère les cartes qui renforcent ce style (simple repère, pas un classement). Variété de jeu, pas de bonus de puissance.</li>
       <li>🎯 <b>Se spécialiser</b> (armes, sorts ou familiers) renforce la famille. Pas de limite de sorts.</li>
       <li>🔥❄️⚡☠️ <b>Éléments</b> : chaque sort d’élément a son effet — feu = brûlure (🧨 Déflagration l’éclate), givre = gel et 🥶 adversaire affaibli, foudre = étourdissement, poison = 🧪 +dégâts sur empoisonné et ☣️ Putréfaction. Les races ont des <b>affinités</b> : l’Esprit lance tout plus fort, le Robot, l’Orc et le Golem moins bien (voir la fiche de race).</li>
+      <li>🤖 <b>Adversaires</b> : ils jouent avec les <b>mêmes règles que toi</b> — toujours une arme, 2 mains au plus, deux armes à 1 main de même famille, familiers limités, passifs plafonnés, points de stats répartis selon leurs cartes.</li>
       <li>🛡️ <b>Passifs</b> : tu en portes ${PCAP.n} à la fois (boosters compris ; la 🛡️ Salle des vertus du Domaine en ajoute jusqu’à 3) ; les suivants vont en réserve et ne servent pas au combat, les plus rares sont équipés d’office. Échange-les dans la fiche, onglet Compétences. Les adversaires suivent la même limite.</li>
       <li>🗡️ <b>Techniques d’arme</b> : tous les ${WTX.cd} tours, le coup devient la technique (arme de la famille en main). Robot, squelette, orc et golem les utilisent aussi (hors Esprit), plus 4 techniques propres à leur race.</li>
       <li>⏱️ Les combats durent ~5-6 actions à tous les niveaux : les fiches montrent les dégâts réels.</li>
