@@ -360,7 +360,7 @@ function reqPill(b, o){ try { if (!o || o.t !== 'sk' || !o.id || !st.roster.incl
 /* 1/1 : nom de carte toujours lisible sur fond sombre (couleur éclaircie si elle est trop sombre : « Faon soigneur » brun sur bleu nuit) */
 const readCol = hx => { const m = /^#([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return hx; let [r, g, bl] = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)); const lum = (0.2126*r + 0.7152*g + 0.0722*bl)/255; if (lum >= 0.7) return hx; const t = Math.min(0.8, (0.7 - lum)/(1 - lum) + 0.08); const f = v => Math.round(v + (255 - v)*t); return '#' + [f(r), f(g), f(bl)].map(v => v.toString(16).padStart(2, '0')).join(''); };
 function slotPill(b, o){ const r = reqPill(b, o); if (r.includes('oreq no')) return r + '<span class="ohd" title="Dès que tes stats suffisent, la carte rejoint ta barre">🎒 Inventaire en attendant</span>'; return r + slotPill0(b, o); }
-function slotPill0(b, o){ try { if (o && o.id && o.t === 'sk' && actDormantW(b, o.id)) return '<span class="ohd" title="Tu n’as pas d’arme de cette famille' + (MSKF[o.id] ? ' (' + mskNames(o.id) + ')' : '') + ' : la carte reste à l’inventaire (grisée) jusqu’à ce que tu en portes une">🎒 Inventaire · arme absente</span>'; if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const sp1 = ACTCAP.split && !ACTCAP.pool, eq = sp1 ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = sp1 ? actCapK(b, actKind(o.id)) : actCap(b); /* 31/12 : réserve commune de 11 : un seul compteur (avant /11 pour les sorts, /10 puis /9 pour les techniques) */
+function slotPill0(b, o){ try { if (o && o.id && o.t === 'sk' && actDormantW(b, o.id)) return '<span class="ohd" title="Tu n’as pas d’arme de cette famille' + (MSKF[o.id] ? ' (' + mskNames(o.id) + ')' : '') + ' : la carte reste à l’inventaire (grisée) jusqu’à ce que tu en portes une">🎒 Inventaire · arme absente</span>'; if (PCAP.on && b && st.roster.includes(b) && o && o.id && o.t === 'sk' && !o.rep && isPas(o.id) && !b.sk.includes(o.id)) { const n = pasEquipped(b).length; return n >= pasCap(b) ? `<span class="ohd osl inv" title="Tu portes déjà ${pasCap(b)} passifs : tu choisiras de remplacer l’un d’eux ou de mettre celui-ci en réserve">🛡️ Plein ${n}/${pasCap(b)} → ton choix</span>` : `<span class="ohd osl eq" title="Place libre : le passif sera équipé tout de suite">🛡️ <span class="pw">Équipé </span>${n + 1}/${pasCap(b)}</span>`; } if (!ACTCAP.on || !b || !st.roster.includes(b) || !o || !o.id || !isAct(o.id)) return ''; const sp1 = ACTCAP.split && !ACTCAP.pool, eq = sp1 ? actEquipped(b).filter(x => actKind(x) === actKind(o.id)) : actEquipped(b), N = sp1 ? actCapK(b, actKind(o.id)) : actCap(b); /* 31/12 : réserve commune de 11 : un seul compteur (avant /11 pour les sorts, /10 puis /9 pour les techniques) */
   if (o.t === 'sk' && !o.rep && !b.sk.includes(o.id)) return eq.length >= N ? `<span class="ohd osl inv" title="Tes ${N} emplacements de cartes actives sont pleins : la carte ira à l’inventaire (tu pourras l’équiper en rangeant une autre)">🎒 Plein ${eq.length}/${N} → inventaire</span>` : `<span class="ohd osl eq" title="Emplacement libre : la carte sera équipée">🃏 <span class="pw">Équipée </span>${eq.length + 1}/${N}</span>`;
   if (['sq', 'up', 'pa'].includes(o.t) && b.sk.includes(o.id)) return eq.includes(o.id) ? `<span class="ohd osl eq" title="La carte à améliorer est équipée">✔ Équipée</span>` : `<span class="ohd osl inv" title="La carte à améliorer est dans ton inventaire (non équipée)">🎒 En inventaire</span>`; } catch (_) {} return ''; }
 
@@ -869,22 +869,22 @@ function pqAsk(b, o){
 }
 function actAsk(b, o){ // 27/12 : emplacements pleins → FEUILLE du bas (fond assombri) : la nouvelle carte, remplacer une carte équipée (grille d'icônes) ou la ranger à l'inventaire, ou annuler
   return new Promise(res => {
-    const eqAll = actEquipped(b), eq = ACTCAP.split ? eqAll.filter(x => ACTCAP.pool ? actCanSwap(b, x, o.id) : actKind(x) === actKind(o.id)) : eqAll, cap = ACTCAP.split ? (ACTCAP.pool ? actCap(b) : actCapK(b, actKind(o.id))) : actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
+    const PAS = isPas(o.id), eqAll = PAS ? pasEquipped(b) : actEquipped(b), eq = PAS ? eqAll : ACTCAP.split ? eqAll.filter(x => ACTCAP.pool ? actCanSwap(b, x, o.id) : actKind(x) === actKind(o.id)) : eqAll, cap = PAS ? pasCap(b) : ACTCAP.split ? (ACTCAP.pool ? actCap(b) : actCapK(b, actKind(o.id))) : actCap(b), ov = document.createElement('div'); ov.className = 'actsheet';
     const rc = id => { try { return RAR[Math.max(0, Math.min(4, rdOf(b, id) | 0))].c; } catch (_) { return '#888'; } };
     const ic = id => (typeof ICO !== 'undefined' && ICO[id]) || (SK[id] && SK[id].i) || '✨';
     const q = Math.max(0, Math.min(4, o.q | 0)), C = RAR[q] || RAR[0];
-    const info = (id, oo) => { let dm = ''; try { const d = dmgSplit(b, oo && oo.t ? oo : { t:'sk', id }); if (d) dm = d.h; } catch (_) {} let cd = ''; try { const c = spCd(id); if (c) cd = `<span class="ohd">⏳ <span class="pw">Recharge </span>${c}</span>`; } catch (_) {} const r = Math.max(0, Math.min(4, (oo && oo.q != null ? oo.q : rdOf(b, id)) | 0));
+    const info = (id, oo) => { if (PAS) { const r = Math.max(0, Math.min(4, (oo && oo.q != null ? oo.q : rdOf(b, id)) | 0)); let lv = ''; try { if (!(oo && oo.t)) lv = clvOk && CLV.on ? `<span class="ohd">niv. ${clOf(b, id)}</span>` : ''; } catch (_) {} return `<div class="aih"><b>${esc(pickLabel(b, id))}</b><span class="aiq" style="color:${(RAR[r] || RAR[0]).c}">${esc((RAR[r] || RAR[0]).n)}</span></div><div class="aip">${lv}</div><p class="aid">${esc((SK[id] && SK[id].d) || '')}</p>`; } let dm = ''; try { const d = dmgSplit(b, oo && oo.t ? oo : { t:'sk', id }); if (d) dm = d.h; } catch (_) {} let cd = ''; try { const c = spCd(id); if (c) cd = `<span class="ohd">⏳ <span class="pw">Recharge </span>${c}</span>`; } catch (_) {} const r = Math.max(0, Math.min(4, (oo && oo.q != null ? oo.q : rdOf(b, id)) | 0));
       return `<div class="aih"><b>${esc(pickLabel(b, id))}</b><span class="aiq" style="color:${(RAR[r] || RAR[0]).c}">${esc((RAR[r] || RAR[0]).n)}</span></div><div class="aip">${dm}${cd}</div><p class="aid">${esc((SK[id] && SK[id].d) || '')}</p>`; };
     ov.innerHTML = `<div class="actsh" role="dialog" aria-modal="true" aria-label="Emplacements de cartes pleins">
       <div class="acth"><span class="acti" style="--rc:${C.c}">${ic(o.id)}</span><div class="actt"><b>${esc(SK[o.id].n)}</b><small>${esc(C.n)} · nouvelle carte</small></div><button type="button" class="actx" data-ar="#no" aria-label="Annuler">✕</button></div>
       <div class="actinfo new">${info(o.id, o)}</div>
-      <p class="actp"><b>Tes ${cap} emplacements sont pleins.</b> Choisis :</p>
-      <div class="actst">① Remplacer une carte <small>(touche-la pour voir son effet)</small></div>
+      <p class="actp"><b>${PAS ? `Tu portes déjà tes ${cap} passifs.` : `Tes ${cap} emplacements sont pleins.`}</b> Choisis :</p>
+      <div class="actst">① Remplacer ${PAS ? 'un passif équipé' : 'une carte'} <small>(touche-le pour voir son effet)</small></div>
       <div class="actgrid">${eq.map(id => `<button type="button" data-sel="${esc(id)}" class="actb" style="--rc:${rc(id)}"><span class="aci">${ic(id)}</span><span class="acn">${esc(pickLabel(b, id))}</span></button>`).join('')}</div>
       <div class="actinfo cur" id="actcur"><span class="dim small">Touche une de tes cartes pour voir ce qu’elle fait avant de la remplacer.</span></div>
       <button type="button" class="actrep" id="actrep" data-ar="" disabled>⇄ Remplacer</button>
       <div class="actst">② Ou la garder pour plus tard</div>
-      <button type="button" class="actinv" data-ar="#inv">🎒 Envoyer à l’inventaire<small>Tu pourras l’équiper depuis la fiche</small></button>
+      <button type="button" class="actinv" data-ar="#inv">${PAS ? '🎒 Mettre en réserve' : '🎒 Envoyer à l’inventaire'}<small>${PAS ? 'En réserve : sans effet, mais gardé. Tu pourras l’équiper depuis la fiche' : 'Tu pourras l’équiper depuis la fiche'}</small></button>
       <button type="button" class="actno" data-ar="#no">← Choisir une autre carte</button></div>`;
     document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
     const done = v => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 180); res(v === '#no' ? null : v); };
@@ -913,6 +913,12 @@ async function chooseOffer(i){
     if (!ans || !b.pending) return;
     actSet = { eq:actEquipped(b).slice(), rm:ans === '#inv' ? null : ans };
   }
+  let pasSet = null; // 31/12 : passifs au plafond : remplacer un passif équipé ou mettre le nouveau en réserve
+  if (o.t === 'sk' && o.id && !o.rep && isPas(o.id) && PCAP.on && st.roster.includes(b) && !ovEl.hidden && !b.sk.includes(o.id) && pasEquipped(b).length >= pasCap(b)) {
+    choosing = true; let ans; try { ans = await actAsk(b, o); } finally { choosing = false; }
+    if (!ans || !b.pending) return;
+    pasSet = { eq:pasEquipped(b).slice(), rm:ans === '#inv' ? null : ans };
+  }
   let petPut = null; // familier reçu alors que les emplacements sont pleins : l'ancien part au Chenil (niveau et évolutions gardés), ou le nouveau y va directement
   if (petFullFor(b, o) && !ovEl.hidden) {
     choosing = true; let out; try { out = await petPick(b, 'Limite de familiers atteinte', `${petsOf(b).length} / ${petCap(b)} emplacements. Choisis le familier qui part au Chenil (il garde son niveau et ses évolutions) pour faire place à ${SK[o.id].n}, ou envoie ${SK[o.id].n} directement au Chenil.`, `📦 ${SK[o.id].n} va au Chenil`, o.id, o.q); } finally { choosing = false; }
@@ -926,7 +932,7 @@ async function chooseOffer(i){
     if (w) { extra = w; toast(`🗃️ ${SK[w].n} passe au râtelier (mains pleines).`); } }
   if (extra) wStash(b, extra);
   const snap = { hp:b.hp, str:b.str, agi:b.agi, spd:b.spd, mag:b.mag, sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), fights:b.fights, ar:JSON.stringify(b.ar || []), wq:JSON.stringify(b.wq || {}), imb:JSON.stringify(b.imb || {}) }, lvq = b.lvq || 0;
-  const pn = pickName(b, o); apply(b, o); if (actSet) b.sa = actSet.rm ? actSet.eq.filter(s => s !== actSet.rm).concat([o.id]) : actSet.eq; if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
+  const pn = pickName(b, o); apply(b, o); if (pasSet) b.pq = pasSet.rm ? pasSet.eq.filter(s => s !== pasSet.rm).concat([o.id]) : pasSet.eq; if (actSet) b.sa = actSet.rm ? actSet.eq.filter(s => s !== actSet.rm).concat([o.id]) : actSet.eq; if (petPut === 'new' || (isPet(o.id) && st.roster.includes(b) && petsOf(b).length > petCap(b))) petStash(b, o.id); b.last = { n:pn, snap, pending:b.pending, sage:b.sage || null, lvq }; b.pending = null; b.sage = null;
   if (lvq > 0) { b.lvq = lvq - 1; b.pending = levelChoices(b, st.cards); } // récompense du niveau suivant
   checkAch({ b }); save(); closeOv();
   special = null; tab = 'combat'; idle(); refresh();
