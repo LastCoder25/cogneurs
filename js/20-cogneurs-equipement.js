@@ -8,8 +8,9 @@ function wpick(minT = 0, race = 'humain'){
   for (let i = minT; i < 5; i++) { r -= TP[i]; if (r <= 0) { t = i; break; } }
   { // une race ne tire que ses propres cartes et les cartes communes autorisées
     const P = racePool(race); let L = P.filter(k => rarOf(k) === t); for (let u = t; !L.length && u >= 0; u--) L = P.filter(k => rarOf(k) === u); if (!L.length) L = P;
+    const WTNH = 0.05; /* 31/12 : poids des 45 techniques communes pour les races non humaines (à 1 elles prenaient ~40 % des offres et faisaient perdre 30 à 40 pts de victoires) */
     const wf = k => SK[k].w*(WPF && !WPF.__xp && typeof wlOn === 'function' && wlOn(WPF) && (WT[k] || MSKF[k]) && !actDormantW(WPF, k) ? WPM : 1);
-    const wf2 = k => wf(k)*(race === 'humain' && HEALK.test(k) ? HEALM : 1); /* 31/12 : le pool humain est ~4× plus grand : les sorts et passifs de soutien y pèsent ×3 pour être proposés comme aux autres races */
+    const wf2 = k => wf(k)*(race === 'humain' && HEALK.test(k) ? HEALM : 1)*(race !== 'humain' && WT[k] && !WT[k].race ? WTNH : 1); /* 31/12 : le pool humain est ~4× plus grand : les sorts et passifs de soutien y pèsent ×3 pour être proposés comme aux autres races */
     let q = rnd()*L.reduce((a, k) => a + wf2(k), 0); for (const k of L) { q -= wf2(k); if (q <= 0) return k; } return L[L.length - 1];
   }
   const L = IDS.filter(k => !SK[k].ult && rarOf(k) === t && (MON || !MSK.has(k))); let q = rnd()*TIERWS[MON ? 1 : 0][t];
