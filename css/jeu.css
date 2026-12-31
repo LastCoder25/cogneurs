@@ -3050,3 +3050,4 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 @media(max-width:360px){.armc .arm2 b{font-size:15px}.armc small{font-size:12px}}
 .lvx .offer .hn.h-ok{color:#8ff0a0}.lvx .offer .hn{font-size:13px}
 .igh{display:flex;gap:6px;align-items:center;margin:10px 2px 4px;font-size:13px;color:#ffe9a8}.igh span{opacity:.7;font-size:11px}
+.xstl[hidden]{display:none!important}

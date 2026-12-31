@@ -248,11 +248,11 @@ function duoSalon(mode, pk0){ if (busy) return; const D = DSAL[mode], P0 = st.ro
     const ch = q('#dsch'); if (ch) ch.addEventListener('click', () => livePick(mode, 'Qui part ?', `${D.ic} ${D.n}`, b => { pk = b; draw(); }, () => draw(), { pool:P, ic:D.ic, sub:b => (runOf(b) ? '⏸ Traversée en cours (jour ' + (runOf(b).d + 1) + ')' : atkN(D.tk, b) ? '' : '⏳') }));
     q('#dsmg').addEventListener('click', () => openFriends(reopen));
     { const rs = q('#dsres'); if (rs) rs.addEventListener('click', () => { const T0 = runOf(pk); if (!T0) return; closeOv(); if (T0 === st.trv) trvResume(); else trvSwitch((st.trvP || []).indexOf(T0)); }); }
-    const cls = go0 => { if (!atkN(D.tk, pk)) { toast(atkNo(D.tk, pk)); return; } return cls0(go0); }, cls0 = go => mode !== 'trv' || typeof expClsPick !== 'function' ? go() : expClsPick([pk], c => { const x = c ? c[0] : '-'; st.trvXc = x; save(); go(x); }, () => reopen(), `🗺️ Traversée · rang ${rk} : une classe + ses armes, ou 🎲 Libre.`, st.trvXc ? [st.trvXc] : null);
+    const cls = (go0, rl) => { if (!atkN(D.tk, pk)) { toast(atkNo(D.tk, pk)); return; } return cls0(go0, rl); }, cls0 = (go, rl) => mode !== 'trv' || typeof expClsPick !== 'function' ? go() : expClsPick([pk], c => { const x = c ? c[0] : '-'; st.trvXc = x; save(); go(x); }, () => reopen(), (rl && TRVREAL.on ? `🗺️ Traversée · rang ${rk} : choisis une classe, ton cogneur garde ses armes.` : `🗺️ Traversée · rang ${rk} : une classe + ses armes, ou 🎲 Libre.`), st.trvXc ? [st.trvXc] : null, undefined, rl);
     q('#dsbot').addEventListener('click', () => cls(x => liveInvite({ p:LBOT.p, u:LBOT.u, T:[] }, mode, reopen, pk, undefined, x)));
     ovc.querySelectorAll('[data-dsf]').forEach(bt => bt.addEventListener('click', async () => { const p = fr[+bt.dataset.dsf]; bt.disabled = true; bt.querySelector('b').textContent = p + ' …';
       let F = null; try { F = await friendFetch(p); } catch (_) {} if (!F || !F.u) { toast(`${p} n’a pas encore d’écurie en ligne.`); bt.disabled = false; bt.querySelector('b').textContent = p; return; } cls(x => liveInvite(F, mode, reopen, pk, undefined, x)); }));
-    { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('t', pk) < TRV.cost) { toast(atkNo('t', pk)); return; } cls(x => trvStart(pk, rk, x)); }); }
+    { const g = q('#dsgo'); if (g) g.addEventListener('click', () => { if (atkN('t', pk) < TRV.cost) { toast(atkNo('t', pk)); return; } cls(x => trvStart(pk, rk, x), 1); }); }
     (q('#dsres') || q('#dsgo') || q('#dsbot')).focus({ preventScroll:true }); };
   draw(); }
 
