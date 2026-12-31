@@ -3057,3 +3057,4 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 @media(max-height:520px) and (orientation:landscape){body.fighting.barop .bar{top:52px!important}}
 /* 31/12 : couleur du bonus de dégâts selon la stat (Force rouge, Agilité vert, Vitesse jaune, Magie violet, hybride rose) */
 .offer .dmgp .dmx-f{color:#ff7a6b}.offer .dmgp .dmx-a{color:#6fe08a}.offer .dmgp .dmx-v{color:#ffd24a}.offer .dmgp .dmx-m{color:#b88cff}.offer .dmgp .dmx-h{color:#ff7ad6}
+.stpv .stpp{display:block;font-size:11px;font-weight:700;color:#ffd24a;white-space:nowrap}

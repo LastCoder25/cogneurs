@@ -1156,7 +1156,7 @@ function lvText0(id, L, b, uo){
     case 'r_servo': return `+${u} Agilité et Vitesse`;
     case 'r_para': return `${pc(u)} par action de lui faire perdre son tour`;
     case 'r_nano': return `${pc(u)} de vie par tour sous 50 %`;
-    case 'pw_vigueur': return `+${fr(u, 1)} PV par point de Force`;
+    case 'pw_vigueur': return `+${fr(u, 1)} PV par 10 points de Force`;
     case 'souffle': return `${pc(u)} de vie par tour`;
     case 'ph_cicatri': return `${pc(u)} de vie par tour sous 50 % de vie`;
     case 'ph_reconfort': return `${pc(u)} de vie à chaque esquive ou parade`;

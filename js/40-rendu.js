@@ -378,6 +378,7 @@ function shade(c, t){
   return shC[key] = '#' + f(A[0]) + f(A[1]) + f(A[2]);
 }
 let ARMA = 0; // angle du bras qui tient l'arme (pour orienter l'arc)
+const SLO = { on:false, p:0, st:true }; /* tir de fronde : état de la poche */
 const RWDRAW = {
   r_clef(col){ rr(-3,16,6,50,3); g.fillStyle = col('#c9d3dc'); g.fill(); g.stroke(); g.beginPath(); g.arc(0,74,11,0.55,Math.PI*2 - 0.55); g.lineWidth = 7; g.stroke(); g.strokeStyle = col('#c9d3dc'); g.lineWidth = 4; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
   r_scie(col){ rr(-3,16,6,30,3); g.fillStyle = col('#7a4a1a'); g.fill(); g.stroke(); ell(0,58,17,17); g.fillStyle = col('#cfd6de'); g.fill(); g.stroke();
@@ -444,10 +445,13 @@ const RWDRAW = {
     g.beginPath(); g.moveTo(-14,90); g.quadraticCurveTo(-18,98,-12,102); g.lineTo(-3,96); g.lineTo(3,96); g.lineTo(12,102); g.quadraticCurveTo(18,98,14,90); g.lineTo(3,90); g.lineTo(-3,90); g.closePath(); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(0,134); g.lineTo(9,112); g.lineTo(0,92); g.lineTo(-9,112); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-3,110); g.lineTo(0,126); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
-  fronde(col){ /* FRONDE : poignée de cuir, boucle de doigt, deux lanières et poche avec une pierre */
-    rr(-3.5,16,7,32,3); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); g.beginPath(); g.arc(0,10,7,0,Math.PI*2); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#a8743c'); g.lineWidth = 2.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.moveTo(-1.5,48); g.quadraticCurveTo(-22,66,-6,88); g.moveTo(1.5,48); g.quadraticCurveTo(22,66,6,88); g.lineWidth = 5.5; g.stroke(); g.strokeStyle = col('#c79a5a'); g.lineWidth = 2.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.moveTo(-10,84); g.quadraticCurveTo(0,80,10,84); g.quadraticCurveTo(12,98,0,100); g.quadraticCurveTo(-12,98,-10,84); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); ell(0,88,5,4.4); g.fillStyle = col('#b9b4a8'); g.fill(); g.stroke(); },
+  fronde(col){ /* FRONDE (lance-pierre) : manche tenu en main, fourche en Y, élastique qui pend ; au tir la poche est tirée vers le cogneur (SLO.p 0→1) puis relâchée */
+    const pl = SLO.on ? SLO.p : 0, py = 100 - 58*pl, sl = 14*(1 - pl);
+    rr(-3.6,8,7.2,40,3); g.fillStyle = col('#7a4b24'); g.fill(); g.stroke(); rr(-4.4,12,8.8,3.4,1.5); g.fillStyle = col('#4a2c12'); g.fill(); rr(-4.4,24,8.8,3.4,1.5); g.fill();
+    g.beginPath(); g.moveTo(-3,46); g.quadraticCurveTo(-4,58,-14,78); g.lineTo(-9.5,80); g.quadraticCurveTo(0,62,0,56); g.quadraticCurveTo(0,62,9.5,80); g.lineTo(14,78); g.quadraticCurveTo(4,58,3,46); g.closePath(); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke();
+    g.lineCap = 'round'; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx*12,79); g.quadraticCurveTo(sx*(12 + sl*0.5), (79 + py)/2 + sl*0.6, sx*3.5, py); g.strokeStyle = INK; g.lineWidth = 5.6; g.stroke(); g.strokeStyle = col('#d4503c'); g.lineWidth = 2.8; g.stroke(); }
+    g.beginPath(); g.moveTo(-5,py - 2); g.quadraticCurveTo(0,py - 5,5,py - 2); g.quadraticCurveTo(7,py + 9,0,py + 10); g.quadraticCurveTo(-7,py + 9,-5,py - 2); g.fillStyle = col('#6b4524'); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
+    if (!SLO.on || SLO.st) { ell(0,py + 3,4.2,4,0); g.fillStyle = col('#b9b4a8'); g.fill(); g.stroke(); } },
   sarbacane(col){ /* SARBACANE : long tube de bambou, embout, fléchette emplumée dans le canon */
     rr(-3.6,6,7.2,104,3.2); g.fillStyle = col('#b99552'); g.fill(); g.stroke(); for (const y of [30,62,92]) { g.fillStyle = col('#7a5a2a'); g.fillRect(-3.6,y,7.2,3.4); }
     rr(-5,2,10,9,3); g.fillStyle = col('#3a2a1a'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-1.4,16,1.8,84);

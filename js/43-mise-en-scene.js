@@ -334,6 +334,18 @@ async function shootArrow(A, D, h, e, fx){
   if (h.r === 'hit') burst(D.x, chest(D), 8, 'spark', 4, 3, { max:260 });
   await tween(A, { arm:0.35, lean:0 }, 200);
 }
+/* 1/1 : FRONDE (lance-pierre) : on tend l'élastique en tirant la poche vers soi, on lâche, le caillou part */
+async function shootSling(A, D, h, e){
+  sfx('swing'); CURW = e.w; SLO.on = true; SLO.p = 0; SLO.st = true;
+  try {
+    await tween(A, { arm:1.5, lean:-0.08 }, 230); await tween(SLO, { p:1 }, 320, 'out');
+    const hd = handOf(A), p = { kind:'rock', c:'#b9b4a8', x:hd.x + A.dir*42*A.k, y:hd.y + 2, dir:A.dir }; SLO.st = false; PROJ.push(p); sfx('throw'); tween(SLO, { p:0 }, 80, 'in'); tween(A, { arm:1.4, lean:0.1 }, 120, 'in');
+    const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
+    await tween(p, { x:tx, y:ty }, h.r === 'dodge' ? 330 : 230, 'lin'); PROJ.splice(PROJ.indexOf(p), 1); outcome(A, D, h, e);
+    if (h.r === 'hit') burst(D.x, chest(D), 10, 'smoke', 4, 3, { max:280 });
+    await tween(A, { arm:0.35, lean:0 }, 200);
+  } finally { SLO.on = false; SLO.p = 0; SLO.st = true; }
+}
 /* 19/12 : armes à distance des races : arc d'os (flèche d'os), javelot orc (grand javelot en cloche), fronde de roc (la main tournoie, un caillou part), trait d'énergie (comète violette) */
 async function shootRace(A, D, h, e, kind){
   CURW = e.w; const dodge = h.r === 'dodge', tx = dodge ? D.x + A.dir*150 : D.x - A.dir*8, ty = dodge ? chest(D) - 16 : chest(D);
@@ -372,6 +384,7 @@ async function throwStar(A, D, h, e){
     outcome(A, D, h, e); if (h.r === 'hit') burst(D.x, chest(D), 12, 'spark', 5, 3, { max:320 }); await tween(A, { arm:0.35, lean:0 }, 180); return;
   }
   if (e.w === 'arc') return shootArrow(A, D, h, e);
+  if (e.w === 'fronde') return shootSling(A, D, h, e);
   if (SK[e.w] && SK[e.w].gun) return shootGun(A, D, h, e);
   if (SK[e.w] && SK[e.w].shot) return shootRace(A, D, h, e, SK[e.w].shot);
   sfx('throw');

@@ -297,7 +297,7 @@ Object.assign(SK, {
   pw_geants: { n:'Chasseur de géants', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire plus solide que toi.' },
   pw_sang: { n:'Sang-froid', k:'Passif', w:8, rar:2, c:'#e8a05a', d:'Guerrier : −% de dégâts reçus sous 50 % de vie.' },
   pw_colosse: { n:'Colosse des champs', k:'Passif', w:5, rar:3, c:'#e8a05a', d:'Guerrier : +% de dégâts contre un adversaire moins solide que toi.' },
-  pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Chaque point de Force te donne +4 PV de plus (la Force elle-même ne change pas).' },
+  pw_vigueur: { n:'Vigueur du guerrier', k:'Passif', w:12, rar:1, c:'#e8a05a', d:'Tous les 10 points de Force affichés te donnent +4 PV de plus (la Force elle-même ne change pas).' },
 });
 ICO.pw_acharne = '💢'; ICO.pw_cuir = '🛡️'; ICO.pw_fendeur = '🩸'; ICO.pw_geants = '🗿'; ICO.pw_sang = '🧊'; ICO.pw_colosse = '🦍'; ICO.pw_vigueur = '❤️‍🔥'; 
 /* 30/12 (responsable) : ULTIMES PAR ARME : 2-3 ultimes par famille d'arme (humain), dormants sans arme de la famille ; jamais de coup unique fatal : de grosses séries, des états, du contrôle. n = coups, k = part du coup d'arme par coup (×puissance de l'ultime), acc = chance de toucher (moins précis), sure = ni esquive ni parade, crit = critique garanti, ef = effets (saignement, poison, vulnérabilité, étourdit, affaiblit, vol de vie, retarde, immobilise, armure brisée). */
