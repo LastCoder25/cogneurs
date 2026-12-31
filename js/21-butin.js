@@ -632,7 +632,7 @@ function levelChoices0(b, n = 2, dep = 0){
   const isSt = RS ? (o => (o.t === 'sk' && !o.rep && !isPet(o.id) && !SK[o.id].ult) || (o.t === 'up' && !isPet(o.id))) : (o => o.t === 'st' || o.t === 'st2' || o.t === 'gear'); // cartes « remplaçables » (une carte de capacité banale pour l'écurie ; les cartes de statistiques pour les adversaires)
   const EV = [evoOffer(b), techOffer(b), petOffer(b), qOffer(b), RS && !wlOn(b) ? wevOffer(b) : null].filter(Boolean).flat(); // toutes les évolutions disponibles : chacune est une carte comme une autre
   { const GO = gOffer(b); // maîtrise disponible (niveaux 10, 30, 50, 70, 90) : le choix entre deux options remplace les cartes habituelles, une carte d'équipement ou de statistique reste proposée
-    if (GO && !dep && rnd() < 0.7) { const ex = n >= 3 ? (RS ? levelChoices(b, 1, 1) : [singleStat(b)]) : []; RB = 0; RL = 0; return shuf(GO.concat(ex)).slice(0, Math.max(n, 3)); } }
+    if (GO && !dep && rnd() < 0.4) { const ex = n >= 3 ? (RS ? levelChoices(b, 1, 1) : [singleStat(b)]) : []; RB = 0; RL = 0; return shuf(GO.concat(ex)).slice(0, Math.max(n, 3)); } }
   WPF = b;
   for (let i = 0; i < n; i++) {
     // chaque carte est tirée au hasard et indépendamment : statistique, évolution ou carte de la race (on peut avoir trois statistiques, ou deux évolutions)

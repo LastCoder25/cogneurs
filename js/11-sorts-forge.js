@@ -217,7 +217,7 @@ const mfx = (f, w, k) => { if (!f.rk || !f.rk[w] || !SK[w].prof) return 0; const
 const grm = (id, cat, i, c) => { const e = cat === 'w' && wmEff(id, i, c); return e ? [e.n, e.d] : GRM[cat][c]; };
 const gOffer = b => { if (b.lvl < EVOMIN) return null;
   const el = []; for (const id of b.sk) { const c = gCat(id); if (!c || !blkFull(b, id)) continue; const off = gOff(b, id); if (off == null) continue; const n = gPicks(b, id).length, ab = off + n; if (ab >= 5 || b.lvl < GRT[ab]) continue; el.push([id, c, ab]); }
-  if (!el.length) return null; const [id, c, ab] = el[Math.floor(rnd()*el.length)]; return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
+  if (!el.length) return null; const el2 = el.length > 1 ? el.filter(x => x[0] !== b.gl) : el; const [id, c, ab] = el2[Math.floor(rnd()*el2.length)]; b.gl = id; /* 31/12 : jamais deux fois de suite la même carte de maîtrise quand il y en a d'autres */ return ['a', 'b'].map(v => ({ t:'grk', id, v, ab:ab + 1, cat:c })); };
 const cleanRk = (o, sk) => { const r = {}; if (!o || typeof o !== 'object') return r; for (const id of Object.keys(o)) { const v = o[id]; if (typeof v === 'string' && /^[ab]{1,5}$/.test(v) && (!sk || sk.includes(id))) r[id] = v; } return r; };
 // Rareté d'une carte (sorts, boosters) : même multiplicateur que celui des familiers. Les fusions de sorts (sans rareté propre) ne sont pas concernées : elles ont leur propre bonus.
 const rarM = id => (SK[id] && SK[id].fus && SK[id].rar == null) ? 1 : PQM[Math.min(4, Math.max(0, rarOf(id)))];
