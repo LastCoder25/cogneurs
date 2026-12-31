@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1232', b:'31/12 13:16' };
+const APP_VER = { v:'v1.1233', b:'31/12 13:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1356,6 +1356,7 @@ function rulesHtml(){
       <li>🗿 <b>Golem</b> : 🪨 <b>Roche</b> (mécanique de race) — chaque coup encaissé fait pousser un peu d’<b>armure</b> (jusqu’à 12 % de ta vie) qui absorbe les coups suivants ; elle nourrit aussi les sorts à armure. Barre bleue et 🛡️ sous le nom.</li>
       <li>🌀 <b>Esprit</b> : 🌀 <b>Résonance</b> (mécanique de race) — chaque <b>élément différent</b> que tu lances (🔥 ❄️ ⚡ ☠️) ajoute <b>+5 % de dégâts</b> à tout le reste du combat (jusqu’à +20 %). Varie tes éléments ! Pastille 🌀 sous le nom.</li>
       <li>🏅 <b>Maîtrise de classe</b> : chaque partie fait monter le niveau de ta classe (niv. 1 à 10, par compte) : chaque niveau débloque des cartes dans tous ses styles, en solo, en équipe et à deux. Plus de niveau de style en Traversée.</li>
+      <li>📈 <b>Rangs</b> : le rang de la Traversée rapporte plus d’XP de classe (rang 1 = moitié, ×1,5 au rang 3, ×5 au rang 10) et fixe le niveau de classe atteignable : rang 1 jusqu’au niv. 4, rangs 2-3 niv. 6, rangs 4-6 niv. 8, rang 7+ niv. 10.</li>
       <li>💪 <b>Début difficile</b> : avec une classe de bas niveau, les monstres de la Traversée sont plus coriaces (jusqu’à +45 %, en solo comme à plusieurs) et tes sorts sont jusqu’à 30 % plus faibles ; plus tu montes ta classe, plus tu débloques de cartes et plus le chemin devient gagnable.</li>
       <li>🎖️ <b>Maîtrise de classe</b> : jouer une classe (Traversée) lui donne de l’XP pour tout ton compte : 10 niveaux, titres (apprenti → Maître), cadre, succès. 🔓 <b>Chaque niveau de classe ouvre de nouvelles cartes de style</b> (30 dès le niveau 1, jusqu’à 60 au niveau 10 pour l’humain ; 🔒 3 = ouverte au niveau 3) et des cartes de soutien : les plus fortes arrivent en dernier (la carte déjà prise reste). Chaque niveau gagné verse des ✨ au cogneur qui joue la classe ; au niv. 10 (Maître) : +3 % PV, Force et Magie en Traversée seul et en équipe (pas en duo). Le 🎲 Libre n’en gagne pas.</li>
       <li>🤝 <b>Soutien</b> : soins, provocation, bonus, malus, attaques de zone. 🎯 1 cible = fort, 👥 groupe = partagé.</li>

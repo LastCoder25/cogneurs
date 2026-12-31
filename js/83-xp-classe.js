@@ -4,7 +4,7 @@
    mêmes gains en équipe, en duo et à deux avec un compagnon : chaque joueur compte chez lui (aucun réseau).
    Niveaux 1 à 10. Récompenses SANS puissance : titre (Tank apprenti → Maître tank), cadre de rang coloré, succès aux niv. 5 et 10. Tous les styles restent ouverts.
    Branché par enrobage des fonctions globales (trvEnd, twEnd, expSoloHtml, repair) et un observateur de la fenêtre (écran de classe, salon) : aucune modification de js/80-82. */
-const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, r0:0.5, tr:0.5, n0:150, nk:30, max:10, cap:99999 };
+const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, r0:0.5, tr:0.5, n0:150, nk:30, max:10, cap:99999, rc:[[1, 4], [3, 6], [6, 8], [99, 10]] };
 /* courbe : passer du niv. n au niv. n+1 coûte n0 + nk·(n−1) XP → niv. 10 à 2 430 XP ≈ 30 expéditions (≈ 6,5 vagues, palier moyen) ou ≈ 10 Traversées réussies */
 /* 17/12 : récompenses de maîtrise. (1) éclats ✨ à chaque niveau de classe gagné : XCX.sh × niveau atteint × (1 + niv. du cogneur/60), versés au(x) cogneur(s) qui jouent la classe ; (2) niveau 10 (Maître) : petit bonus de départ XCX.mb (+3 % PV, Force, Magie du double), seulement hors ligne (Traversée solo, expédition d'équipe 3v3/5v5) : en duo/en direct les deux jeux doivent rester identiques (twHash), aucun bonus n'y est appliqué */
 XCX.sh = 10; XCX.mb = 1.03;
@@ -43,8 +43,9 @@ function xcxClean(x){ if (!x) return x; if (x.xcx && typeof x.xcx === 'object' &
 try { xcxClean(st); } catch (e) { console.warn('XP de classe : nettoyage', e); }
 { const _rep = repair; repair = function(x){ return xcxClean(_rep(x)); }; }
 /* gains : renvoie [{ k, g, a:avant, b:après }] (déjà ajoutés à st.xcx) */
-function xcxGive(keys, g, keep, race){ g = Math.max(0, Math.round(g)); const out = []; if (!g && !keep) return out; const M = xcxMapR(race || XCR);
-  for (const k of [...new Set(keys)]) { if (!XCLS[k]) continue; const a = xcxLv(M[k] || 0); M[k] = Math.min(XCX.cap, (M[k] || 0) + g); out.push({ k, g, a, b:xcxLv(M[k]) }); }
+const xcxRkCap = rk => { for (const [m, L] of XCX.rc) if ((rk || 1) <= m) return L; return XCX.max; }, xcxStart = n => { let b = 0; for (let i = 1; i < n; i++) b += xcxNeed(i); return b; }; /* 31/12 : plafond de niveau de classe par RANG de Traversée (rang 1 : niv. 4 ; 2-3 : 6 ; 4-6 : 8 ; 7+ : 10) */
+function xcxGive(keys, g, keep, race, rk){ g = Math.max(0, Math.round(g)); const out = []; if (!g && !keep) return out; const M = xcxMapR(race || XCR);
+  for (const k of [...new Set(keys)]) { if (!XCLS[k]) continue; const a = xcxLv(M[k] || 0); { let nv = (M[k] || 0) + g; if (rk) { const L = xcxRkCap(rk); if (L < XCX.max) { const mx = xcxStart(L + 1) - 1; if (nv > mx) { nv = Math.max(M[k] || 0, mx); try { toast(`Rang ${rk} : niveau de classe plafonné à ${L}. Monte de rang pour progresser.`); } catch (_) {} } } } M[k] = Math.min(XCX.cap, nv); } out.push({ k, g, a, b:xcxLv(M[k]) }); }
   if (out.length && g) { try { checkAchX(); } catch (_) {} save(); } return out; }
 const xcxKeyOf = x => typeof x === 'string' && x !== '-' && XCLS[xcK(x)] ? xcK(x) : null;
 const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >= EXPN ? XCX.eb : 0))*(1 + XCX.xp*(xt || 0));
@@ -80,9 +81,9 @@ function xcxShow(R){ if (!R.length || typeof ovc === 'undefined') return; const 
   const box = document.createElement('div'); let ach = ''; try { if (achNew.length) ach = achHtml(); } catch (_) {} box.innerHTML = xcxEndHtml(R) + (R.every(r => !r.g && xcxLeft(r.k) > 0) ? '<p class="small dim xcxz">0 XP : aucun combat gagné.</p>' : '') + ach; while (box.firstChild) row.parentNode.insertBefore(box.firstChild, row); xcxAnim(ovc, R); }
 /* Traversée seule : T.xc ; à deux : W.cls[R.me] */
 { const _end = trvEnd; trvEnd = function(why){ const T = st.trv, b0 = T && trvRoster(T); const r = _end.apply(this, arguments);
-  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) XCR = raceOf(b0 || T.c) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), true, XCR), [b0], [xcxDom(T.xc, T.c)])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
+  try { const k = T && why !== 'gone' && xcxKeyOf(T.xc); if (k) XCR = raceOf(b0 || T.c) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(T.won | 0, T.el | 0, why === 'win' ? TRV.days : T.d | 0, why === 'win', T.rk)), true, XCR, T.rk), [b0], [xcxDom(T.xc, T.c)])); } catch (e) { console.warn('XP de classe (Traversée)', e); } return r; }; }
 { const _end = twEnd; twEnd = function(R, why){ const W = st.tw, bd = W && st.roster.find(x => x && x.name === W.nm); const r = _end.apply(this, arguments);
-  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) XCR = raceOf(bd) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk)), true, XCR), [bd], [xcxDom(W.cls[R.me | 0], R.P[R.me | 0] && R.P[R.me | 0].c)])); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
+  try { const k = W && R && W === R.W && why !== 'desync' && why !== 'err' && Array.isArray(W.cls) && xcxKeyOf(W.cls[R.me | 0]); if (k) XCR = raceOf(bd) || 'humain'; xcxShow(xcxShards(xcxGive([k], xcxDayCap(k, xcxTrvG(R.won | 0, R.el | 0, why === 'win' ? TRV.days : R.d | 0, why === 'win', R.rk)), true, XCR, R.rk), [bd], [xcxDom(W.cls[R.me | 0], R.P[R.me | 0] && R.P[R.me | 0].c)])); } catch (e) { console.warn('XP de classe (Traversée à deux)', e); } return r; }; }
 /* écran de classe (expClsPick) et salon (duoSalon) : décorés après coup — pastille de niveau + barre sur chaque classe, titre et cadre de rang du cogneur */
 function xcxDeco(){ if (typeof ovc === 'undefined' || !ovc) return;
   ovc.querySelectorAll('.xcrow:not([data-xcx])').forEach(row => { row.dataset.xcx = 1;
