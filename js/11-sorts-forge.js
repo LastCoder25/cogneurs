@@ -49,7 +49,7 @@ const elMul = (F0, d) => F0.if && ({ burn:d.burn > 0, tox:d.tox > 0, frz:!!d.fro
 /* 30/12 : PANOPLIES DE SORTS — 2 sorts ou plus du même élément ÉQUIPÉS : +SPSET.per de dégâts par sort en plus du 1er, sur tous les sorts de cet élément */
 /* 30/12 : UNE RARETÉ PAR CARTE (décision du 29/12) : un sort est proposé à SA rareté (celle de la carte), plus de tirage de rareté par exemplaire ni de cartes « amélioration de rareté » de sort ; les cogneurs existants gardent leurs raretés (b.sq) */
 const RARU = { on:true };
-/* 30/12 : COMPTEUR D'EFFETS DES PASSIFS (mesure seulement, éteint) : PASC.n[camp][id] = nombre de fois où la valeur du passif a été lue par le moteur (= effet évalué) ; PASC.on = true pour compter */
+/* 30/12 : COMPTEUR D'EFFETS DES PASSIFS (mesure seulement, éteint) : PASC.n[camp][id] = nombre de fois où la valeur du passif a été lue par le moteur (= effet évalué) ; PCAP.on = true pour compter */
 const PASC = { on:false, n:{} };
 const SPSET = { on:true, per:0.05, names:{ fire:'Feu', ice:'Givre', bolt:'Foudre', tox:'Poison' }, ico:{ fire:'🔥', ice:'❄️', bolt:'⚡', tox:'☠️' } };
 const spElOf = id => { const F = typeof FUSD !== 'undefined' ? FUSD[id] : null; if (F && SPSET.names[F.fx]) return F.fx; return id === 'feu' ? 'fire' : id === 'givre' ? 'ice' : id === 'eclair' ? 'bolt' : id === 'poison' ? 'tox' : null; };
@@ -941,6 +941,12 @@ const spVal = (f, U, a) => s => { try { const c = spCoef(s), sw = a ? spw(a) : 0
 function spSlotF(a, acts, U){ if (!ACTCAP.on) return acts; if (!a.spA) a.spA = new Set(actEquipped(a.f)); return acts.filter(s => !isAct(s) || a.spA.has(s)); }
 /* 22/12 (décision du responsable) : PLAFOND DE CARTES ACTIVES — sorts, compétences, techniques (tout ce qui est lancé ; pas l'ultime, la Potion (réaction une fois par combat), les passifs, armes, familiers). ACTCAP.base cartes équipées (+1 par niveau du bâtiment « Bibliothèque » du Domaine pour les cogneurs de l'écurie), le reste en INVENTAIRE (reste dans f.sk, ne se lance pas). f.sa = liste ÉQUIPÉE explicite (cogneurs de l'écurie, dès qu'on range/équipe ou que le plafond est atteint) ; sans f.sa : tout si ≤ plafond, sinon les plus fortes (rivaux, doubles). Plancher : on ne peut pas ranger sous actFloor. */
 const ACTCAP = { on:true, base:10, fl:4, flMax:8, split:true, spN:7, mtN:4, pool:true, pn:11, mn:3 }; /* 30/12 : pool = RÉSERVE COMMUNE de pn emplacements (+ Bibliothèque), n'importe quel mélange sorts/martiales ; chaque côté laisse mn emplacements à l'autre s'il en possède assez */ /* 29/12 étape 1 : split=true → 5 sorts (SPELL1) + 3 compétences martiales/techniques, plafonds séparés (interrupteur, éteint par défaut) */
+/* 31/12 (décision du responsable) : PLAFOND DE PASSIFS (comme les cartes actives) : au-delà de PCAP.n passifs/boosters, les moins forts sont en INVENTAIRE (sans effet en combat). f.pq = liste choisie (optionnelle), sinon les plus rares/hauts niveaux. Ni armes, ni familiers, ni ultime, ni cartes de donjon, ni doubles de Traversée. */
+const PCAP = { on:true, n:8 };
+const isPas = id => { const v = SK[id]; return !!(v && (v.k === 'Passif' || v.k === 'Booster') && !v.inn && !v.dun && !/^(d_|g_|b_)/.test(id)); };
+const pasOwned = f => [...new Set((f.sk || []).filter(isPas))];
+const pasVal = f => id => rarOf(id)*4 + ((typeof lvOf === 'function' ? lvOf(f, id) : 1) || 1) + ((f.rk && f.rk[id]) ? 2 : 0);
+function pasEquipped(f){ const all = pasOwned(f); if (!PCAP.on || f.__xp || all.length <= PCAP.n) return all; const v = pasVal(f), pq = Array.isArray(f.pq) ? f.pq.filter((x, i, A) => all.includes(x) && A.indexOf(x) === i).slice(0, PCAP.n) : []; const out = pq.slice(); for (const x of all.filter(y => !out.includes(y)).sort((x, y) => v(y) - v(x))) { if (out.length >= PCAP.n) break; out.push(x); } return out; }
 const actKind = id => SPELL1.includes(id) ? 's' : 'm';
 const isAct = id => { const v = SK[id]; if (!v || v.inn || v.k === 'Ultime' || id === 'potion') return false; return SPELL1.includes(id) || ACT.includes(id) || v.k === 'Technique' || !!(typeof WT !== 'undefined' && WT[id]); };
 const actDom = f => ((typeof st !== 'undefined' && st.roster && st.roster.includes(f) && typeof domLv === 'function') ? domLv('arc') : 0);
