@@ -1027,7 +1027,7 @@ function etaDays(b){ const T = etaTarget(b); if (!T) return null; let xp = 0;
   return { t:T, d:Math.max(1, Math.ceil(xp/FIGHTS)), n:Math.round(xp) }; }
 
 /* 18/12 : astuce du Tri auto avec action en 1 tap (bandeau persistant, conseil UX) */
-function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; if (document.body.classList.contains('fighting') || document.body.classList.contains('foes')) { setTimeout(() => { try { lootHintSnack(b); } catch (_) {} }, 4000); return; } /* 31/12 : jamais par-dessus un combat ni la feuille des adversaires (agent B) */ const d = document.createElement('div'); d.id = 'lhsnk'; d.setAttribute('role', 'status');
+function lootHintSnack(b){ if (document.getElementById('lhsnk')) return; if (document.body.classList.contains('fighting') || document.body.classList.contains('foes') || (typeof ovEl !== 'undefined' && !ovEl.hidden)) { setTimeout(() => { try { lootHintSnack(b); } catch (_) {} }, 4000); return; } /* 31/12 : jamais par-dessus un combat ni la feuille des adversaires (agent B) */ const d = document.createElement('div'); d.id = 'lhsnk'; d.setAttribute('role', 'status');
   d.innerHTML = `<span class="lhs-t">💡&nbsp;<b>Trop de butin ?</b> Le Tri auto de ${esc(b.name)} équipe le mieux et recycle le reste.</span><span class="lhs-b"><button type="button" class="go" data-lh="on">🤖 Activer</button><button type="button" data-lh="no">Plus tard</button></span>`;
   d.addEventListener('click', e => { const k = e.target.closest('[data-lh]'); if (!k) return; if (k.dataset.lh === 'on') { b.lauto = true; try { save(); } catch (_) {} try { toast('🤖 Tri auto activé pour ' + b.name + ' (réglable dans le coffre).'); } catch (_) {} } d.remove(); });
   document.body.appendChild(d); }
