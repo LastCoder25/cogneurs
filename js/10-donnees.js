@@ -390,6 +390,8 @@ const handSlots = b => { const hi = weaponsEq(b), ws = hi.filter(k => k !== 'bou
 function wStash(b, id){ if (!b.sk.includes(id) || !handsOf(id) || !hasHands(b)) return; const e = { id };
   for (const f of WARF) if (b[f] && b[f][id] !== undefined) { e[f] = JSON.parse(JSON.stringify(b[f][id])); b[f] = Object.assign({}, b[f]); delete b[f][id]; }
   b.ar = (b.ar || []).filter(x => x.id !== id); b.ar.push(e); if (b.ar.length > 40) b.ar.shift(); b.sk = b.sk.filter(k => k !== id); }
+// 31/12 : un cogneur à mains porte TOUJOURS au moins une arme (bouclier exclu) : on ne la range pas à la main, on la remplace
+function wLastGuard(b, id){ if (!hasHands(b) || isShield(id)) return false; const ws = weaponsEq(b).filter(k => !isShield(k)); if (ws.length > 1 || !ws.includes(id)) return false; toast('Garde au moins une arme : équipe-en une autre pour remplacer celle-ci.'); return true; }
 function wRestore(b, i){ const e = (b.ar || [])[i]; if (!e) return; b.ar = b.ar.filter((_, j) => j !== i); if (!b.ar.length) delete b.ar; b.sk.push(e.id);
   for (const f of WARF) if (e[f] !== undefined) { b[f] = Object.assign({}, b[f]); b[f][e.id] = e[f]; } }
 const cleanAr = (a, sk) => Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && handsOf(x.id) > 0 && !(sk && sk.includes(x.id))).slice(0, 40).map(x => { const o = { id:x.id }; if (Number.isFinite(x.lv) && x.lv > 1) o.lv = clamp(Math.round(x.lv), 1, isWpn(x.id) ? 10 : maxLv(x.id)); if (Number.isFinite(x.wq) && x.wq > 0) o.wq = clamp(Math.round(x.wq), 0, 4); if (Number.isFinite(x.wr)) o.wr = clamp(x.wr, 0, 1); if (Number.isFinite(x.wl) && x.wl >= 1) o.wl = clamp(Math.round(x.wl), 1, 999); for (const f of ['imb', 'timb', 'qevo', 'rk', 'pevo', 'we']) if (x[f] && typeof x[f] === 'object') o[f] = x[f]; for (const f of ['wx', 'wsl', 'wsx']) if (Number.isFinite(x[f]) && x[f] > 0) o[f] = Math.round(x[f]); return o; }) : [];
@@ -786,7 +788,7 @@ function upgOpen(b, back){
 }
 function weaponPanelBind(b, again){
   ovc.querySelectorAll('[data-wup]').forEach(bt => bt.addEventListener('click', () => upgOpen(b, again)));
-  ovc.querySelectorAll('[data-wst]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; wStash(b, bt.dataset.wst); save(); again(); }));
+  ovc.querySelectorAll('[data-wst]').forEach(bt => bt.addEventListener('click', () => { if (busy) return; if (wLastGuard(b, bt.dataset.wst)) return; wStash(b, bt.dataset.wst); save(); again(); }));
   ovc.querySelectorAll('[data-wre]').forEach(bt => bt.addEventListener('click', async () => { if (busy) return; const i = +bt.dataset.wre, e = (b.ar || [])[i]; if (!e) return; const need = handsOf(e.id), eq = weaponsEq(b);
     if (handsUsed(b) + need > 2) {
       let opts = eq.filter(w => handsUsed(b) - handsOf(w) + need <= 2).map(w => [w]);
@@ -929,7 +931,7 @@ function equipOpen(b, key){
     done(); toast(`🗡️ ${SK[id].n} équipée (${RAR[e.q].n})`); }));
   const pt = ovc.querySelector('#eqpt'); if (pt) pt.addEventListener('click', () => petTree(b, cur, () => equipOpen(b, key)));
   const sr = ovc.querySelector('#eqsrc'); if (sr) sr.addEventListener('click', () => weaponSource(b, cur, () => equipOpen(b, key)));
-  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { if (hand) wStash(b, cur); else petStash(b, cur); done(); });
+  const un = ovc.querySelector('#equn'); if (un) un.addEventListener('click', () => { if (hand) { if (wLastGuard(b, cur)) return; wStash(b, cur); } else petStash(b, cur); done(); });
   ovc.querySelectorAll('[data-eqs]').forEach(bt => bt.addEventListener('click', () => { const j = +bt.dataset.eqs, e = lst[j]; if (!e) return;
     if (hand) { const pos = cur ? b.sk.indexOf(cur) : -1, need = handsOf(e.id);
       if (cur) wStash(b, cur);
