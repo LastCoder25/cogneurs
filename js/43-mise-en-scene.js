@@ -1081,7 +1081,7 @@ async function play0(e){
     await wait(1900); box.hidden = true; await tween(G, { dark:0 }, 250);
   } else if (e.k === 'combo') {
     const mj = isMajor(e.n), cc = mj ? '#c77dff' : '#f2b33d';
-    banner(e.n + ' !', cc); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
+    banner(e.n + ' !', cc, !mj); screenFlash(cc, mj ? 0.45 : 0.3); shake(mj ? 0.7 : 0.5);
     burst(A.x, A.y - 70, mj ? 60 : 30, 'spark', 7, 4, { max:700 }); ring(A.x, A.y, 160, cc, 8, 600);
     if (mj) { ring(A.x, A.y, 240, '#ffffff', 6, 800); burst(A.x, A.y - 90, 40, 'spark', 9, 5, { max:900 }); }
     await wait(mj ? 1400 : 1000);

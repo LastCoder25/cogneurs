@@ -311,10 +311,10 @@ function render(now){
   if (G.banner) {
     const b = G.banner, u = b.life/b.max, pop = b.life < 160 ? 2 - b.life/160 : 1;
     ctx.globalAlpha = u > 0.8 ? (1 - u)/0.2 : 1; ctx.textAlign = 'center';
-    let bsz = Math.min(44, LW/12); ctx.font = `${Math.round(bsz)}px "Luckiest Guy", Impact, sans-serif`;
+    let bsz = Math.min(44, LW/12)*(b.small ? 0.6 : 1), by = LH*(b.small ? 0.2 : 0.42); ctx.font = `${Math.round(bsz)}px "Luckiest Guy", Impact, sans-serif`;
     const bmw = ctx.measureText(b.s).width; if (bmw > LW - 40) bsz = bsz*(LW - 40)/bmw;
     ctx.font = `${Math.round(bsz*pop)}px "Luckiest Guy", Impact, sans-serif`;
-    ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText(b.s, LW/2, LH*0.42); ctx.fillStyle = b.color; ctx.fillText(b.s, LW/2, LH*0.42);
+    ctx.lineWidth = b.small ? 5 : 8; ctx.strokeStyle = INK; ctx.strokeText(b.s, LW/2, by); ctx.fillStyle = b.color; ctx.fillText(b.s, LW/2, by);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   }
 }

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1218', b:'31/12 08:39' };
+const APP_VER = { v:'v1.1219', b:'31/12 08:46' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -762,7 +762,7 @@ function combatHtml2(b){
   if (has('concentr')) L.push(['Concentration', `+${pc(U('concentr'))} de puissance des sorts`, 'Concentration arcanique']);
   if (has('venin')) L.push(['Venin cumulé', `${pc(U('venin'))} d’empoisonner par coup`, 'Venin cumulé · 4 au plus']);
   if (has('posture')) L.push(['Posture de défi', `adversaire −${pc(U('posture'))} de dégâts (3 actions)`, 'Posture de défi · tous les 2 coups reçus']);
-  if (has('epines')) L.push(['Épines', `${pc(U('epines'))} des coups reçus renvoyés`, 'Épines']);
+  if (has('epines')) L.push(['Épines', `renvoie ${pc(U('epines'))} des dégâts reçus`, 'Épines']);
   if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
   if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
   if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);

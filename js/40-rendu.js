@@ -291,7 +291,7 @@ function setStep(title, steps, sub){
   el.innerHTML = `<b class="tst">${esc(title)}</b><ol>${steps.map(x => `<li class="${x.s}" ${x.s === 'cur' ? 'aria-current="step"' : ''}><i aria-hidden="true">${x.s === 'win' ? '✓' : x.s === 'loss' ? '✗' : x.s === 'cur' ? '⚔️' : ''}</i>${esc(x.n)}</li>`).join('')}</ol>${sub ? `<span class="tsub">${esc(sub)}</span>` : ''}`;
   el.hidden = false;
 }
-function banner(s, color = '#f2b33d'){ G.banner = { s, color, life:0, max:1500 }; }
+function banner(s, color = '#f2b33d', small = false){ G.banner = { s, color, life:0, max:small ? 1100 : 1500, small }; }
 function screenFlash(c, a){ const t = performance.now(); if (t - (screenFlash.t || 0) < 333) return; screenFlash.t = t; G.flashC = c; G.flash = Math.min(reduce ? a/3 : a, 0.4); }
 
 function step(dt){
