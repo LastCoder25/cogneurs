@@ -139,15 +139,16 @@ const dunRepOf = (b, id) => { const c = id && SK[id] && SK[id].dun, cur = c && b
 const rarUpP = (b, q) => { const W = rarWc(b.lvl || 1), t = W.reduce((a, v) => a + v, 0), sh = W[Math.max(0, Math.min(4, q))]/t; return 1 - Math.pow(1 - sh, 3); };
 const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 30) || (q === 3 && (b.lvl || 1) < 6)); // carte (sans niveau d'objet) : légendaire dès le niv. 30, épique dès le 6 // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
 async function dunChest(b, dk, L){ const o = await dunChest0(b, dk, L); if (dk.grand) { try { await dunArmory(b, L); } catch (e) { console.error(e); } } return o; }
-const DARM = { p:0.4, n:3 }; /* 31/12 : armurerie : après un Grand donjon réussi, 40 % de chances de choisir une arme parmi 3 (tirées comme le butin) */
+const DARM = { p:0.2, n:3 }; /* 31/12 : armurerie : après un Grand donjon réussi, 20 % de chances (31/12 : baissé de 40 %) de choisir une arme parmi 3 ; l'Esprit, sans mains, choisit une pièce d'équipement parmi 3 (tirées comme le butin) */
 async function dunArmory(b, L){
-  if (!(WLOOT.on && hasHands(b)) || Math.random() >= DARM.p || !lootCanTake(b)) return;
-  const lv = Math.max(1, Math.min((b.lvl || 1) + 2, Math.round((b.lvl || 1) + (L - 5)/2))), offs = []; for (let i = 0; i < DARM.n * 4 && offs.length < DARM.n; i++) { const e = weaponLoot(b, lv); if (e && !offs.some(x => x.id === e.id)) offs.push(e); }
+  const NOH = !hasHands(b); /* Esprit : pas d'arme, il choisit une pièce d'équipement (même chance, même niveau d'objet) */
+  if (!WLOOT.on || Math.random() >= DARM.p || !lootCanTake(b)) return;
+  const lv = Math.max(1, Math.min((b.lvl || 1) + 2, Math.round((b.lvl || 1) + (L - 5)/2))), offs = []; for (let i = 0; i < DARM.n * 4 && offs.length < DARM.n; i++) { if (NOH) { offs.push({ _g:gearLoot(b, lv) }); continue; } const e = weaponLoot(b, lv); if (e && !offs.some(x => x.id === e.id)) offs.push(e); }
   if (!offs.length) return;
   return new Promise(res => {
-    openOv(`<h2 id="ovt">⚔️ Armurerie</h2><p class="msg">Le donjon cache une armurerie : prends <b>une</b> arme pour <strong>${esc(b.name)}</strong>.</p><div class="arml">${offs.map((e, i) => { const d = { t:'w', e }; return `<button type="button" class="armc" data-arm="${i}" style="--rc:${lootCol(d)}"><span class="arm1">${lootIc(d)}</span><span class="arm2"><b>${esc(lootNm(d))}</b><small>${esc(lootRn(d))} · niv. ${lootLv(d)} · ${esc(lootHd(d))}</small><small>${wfChip(b, e.id)}</small></span></button>`; }).join('')}</div><div class="row"><button type="button" class="ghost" id="armnone">Aucune</button></div>`);
+    openOv(`<h2 id="ovt">${NOH ? '🧰' : '⚔️'} Armurerie</h2><p class="msg">Le donjon cache une armurerie : prends <b>une</b> ${NOH ? 'pièce d’équipement' : 'arme'} pour <strong>${esc(b.name)}</strong>.</p><div class="arml">${offs.map((e, i) => { const d = NOH ? { t:'g', it:e._g } : { t:'w', e }; return `<button type="button" class="armc" data-arm="${i}" style="--rc:${lootCol(d)}"><span class="arm1">${lootIc(d)}</span><span class="arm2"><b>${esc(lootNm(d))}</b><small>${esc(lootRn(d))} · niv. ${lootLv(d)}${lootHd(d) ? ' · ' + esc(lootHd(d)) : ''}</small><small>${NOH ? '' : wfChip(b, e.id)}</small></span></button>`; }).join('')}</div><div class="row"><button type="button" class="ghost" id="armnone">Aucune</button></div>`);
     ovc.querySelector('#armnone').addEventListener('click', () => { closeOv(); res(null); });
-    ovc.querySelectorAll('[data-arm]').forEach(el => el.addEventListener('click', () => { const e = offs[+el.dataset.arm], d = { t:'w', e }, rec = lootStore(b, d, lootAutoOn(b)); save(); toast(`⚔️ ${lootNm(d)} ${rec.how === 'equip' ? 'équipée' : 'au coffre'}`); closeOv(); res(d); }));
+    ovc.querySelectorAll('[data-arm]').forEach(el => el.addEventListener('click', () => { const e = offs[+el.dataset.arm], d = NOH ? { t:'g', it:e._g } : { t:'w', e }, rec = lootStore(b, d, lootAutoOn(b)); save(); toast(`${NOH ? '🧰' : '⚔️'} ${lootNm(d)} ${rec.how === 'equip' ? 'équipé' : 'au coffre'}`); closeOv(); res(d); }));
   });
 }
 function dunChest0(b, dk, L){
