@@ -1656,6 +1656,8 @@ const RACEOK = {}; for (const k in RACES) if (k !== 'humain') RACEOK[k] = new Se
 for (const k in RACES) if (RACES[k].sp === 'str') RACEOK[k].delete('arcane');
 // races purement magiques : ni armes de corps à corps, ni Force de taureau
 for (const k in RACES) if (RACES[k].arc) { RACEOK[k] = new Set([...RCOMMON0].filter(id => SK[id].k === 'Booster' || ['pierre','acro','contre','premier'].includes(id)).concat(RACES[k].ok || [])); RACEOK[k].delete('hercule'); }
+/* 31/12 : les techniques d'arme par famille (humaines) servent à toutes les races à mains : elles se lancent avec une arme de leur famille */
+for (const k in RACES) if (k !== 'humain' && !RACES[k].arc) for (const id in WT) if (!WT[id].race) RACEOK[k].add(id);
 const isArc = f => !!(RACES[raceOf(f)] || {}).arc;
 const XCMB = { mage:0.85, pois:1.6, heal:0.4 }; // 18/12 : part de la Magie dans l'attaque de base magique (le soutien frappe bien moins fort que le Mage)
 const xcMagic = f => !!(f && f.__xc && XCMB[String(f.__xc).split(':')[0]]); // classes Mage, Empoisonneur, Soigneur = attaque de base MAGIQUE (Magie, pas Force)
@@ -1669,7 +1671,7 @@ const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
 let DUNOK = false; // vrai seulement pendant un tirage de donjon
 const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.cls) return true; if (v.dun) return DUNOK; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
 const RPC = {};
-function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn))); }
+function racePool(race){ const key = race + (MON ? 'm' : ''); return RPC[key] || (RPC[key] = [...new Set(IDS.filter(k => !SK[k].ult && okRace(race, k) && (MON || !MSK.has(k))).concat(RSKL.filter(k => SK[k].race === race && !SK[k].ult && !SK[k].inn)))]); }
 function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return TIERP[t]*SK[id].w/(L.filter(k => rarOf(k) === t).reduce((a, k) => a + SK[k].w, 0) || 1); }
 const immun = (x, k) => { if (k === 'tox' && x.f && x.f.__fo) return false; /* monstres d'expédition/Traversée : le poison les atteint (sinon l'Empoisonneur est inutile) */ const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
 // Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues

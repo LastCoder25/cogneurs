@@ -245,7 +245,41 @@ const WT = {
   serpent:{ fam:'sp', n:'Étreinte du serpent', ico:'🐍', c:'#c8e090', w:3, rar:4, u:[2, 2.3, 2.6], ef:'delay', ef2:'weak', d:'La lanière enserre : l’adversaire est retardé et frappe moins fort.', lv:'retarde, affaiblit',
     fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Étreinte du serpent jumeau' },
 
-};for (const id in WT) { const T = WT[id]; SK[id] = { n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }; }
+  /* 31/12 : techniques propres aux races à mains (robot, squelette, orc, golem), même moteur par famille d'arme */
+  r_boulon:{ fam:'co', race:'robot', n:'Coup de boulon', ico:'🔩', c:'#c0c8d8', w:34, rar:1, u:[1.5, 1.75, 2], ef:'shatter', d:'Boulon en pleine garde : l’armure de l’adversaire disparaît, +40 % de dégâts s’il en avait.', lv:'détruit l’armure',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Coup de boulon jumeau' },
+  r_decharge:{ fam:'pe', race:'robot', n:'Décharge', ico:'⚡', c:'#9fd0ff', w:12, rar:2, u:[1.3, 1.55, 1.8], ef:'stun', d:'Pointe sous tension : le coup peut étourdir l’adversaire.', lv:'étourdit parfois',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Décharge jumeau' },
+  r_calibre:{ fam:'di', race:'robot', n:'Tir calibré', ico:'📡', c:'#a0e0e0', w:12, rar:2, u:[1.3, 1.55, 1.8], ef:'open', ef2:'guard', xm:1.9, d:'Premier tir calibré : ×1,9 sur un adversaire à plus de 80 % de vie. Tu gagnes de l’armure.', lv:'×1,9 en début de combat',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Tir calibré jumeau' },
+  r_surtension:{ fam:'tr', race:'robot', n:'Lame surchargée', ico:'🔥', c:'#ffb070', w:8, rar:3, u:[1.6, 1.85, 2.1], ef:'crit', ef2:'bleed', d:'Lame portée au rouge : +80 % de chance de critique, et le coup fait saigner.', lv:'critique et saignement',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Lame surchargée jumeau' },
+  s_osbrise:{ fam:'co', race:'squelette', n:'Os brisés', ico:'🦴', c:'#e8e0c0', w:34, rar:1, u:[1.3, 1.55, 1.8], ef:'weak', ef2:'guard', d:'Coup sur les membres : l’adversaire frappe 25 % moins fort pendant 3 tours. Tu gagnes de l’armure.', lv:'frappe moins fort',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Os brisés jumeau' },
+  s_fauche:{ fam:'tr', race:'squelette', n:'Fauche macabre', ico:'⚰️', c:'#c8b8e0', w:12, rar:2, u:[1.5, 1.75, 2], ef:'exe', ef2:'drain', thr:0.6, xm:2.2, d:'Coup d’exécution : dégâts ×2,2 sur un adversaire sous 60 % de vie. Tu te soignes de 45 % des dégâts.', lv:'×2,2 sous 60 % de vie',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Fauche macabre jumeau' },
+  s_etreinte:{ fam:'sp', race:'squelette', n:'Étreinte d’os', ico:'🕸️', c:'#d8d0b8', w:12, rar:2, u:[1.2, 1.4, 1.6], ef:'delay', ef2:'weak', d:'Chaîne d’os : l’adversaire est retardé et frappe moins fort.', lv:'retarde, affaiblit',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Étreinte d’os jumeau' },
+  s_trait:{ fam:'di', race:'squelette', n:'Trait d’outre-tombe', ico:'🏹', c:'#a0e8b0', w:8, rar:3, u:[1.3, 1.55, 1.8], ef:'pois', ef2:'bleed', d:'Flèche d’os maudite : le coup empoisonne et fait saigner.', lv:'poison et saignement',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Trait d’outre-tombe jumeau' },
+  o_hachee:{ fam:'tr', race:'orc', n:'Hachée sauvage', ico:'🪓', c:'#ff9a6a', w:34, rar:1, u:[1.5, 1.75, 2], ef:'rage', d:'Plus tu es blessé, plus le coup est fort : jusqu’à +90 % quand tu es à bout.', lv:'plus fort si blessé',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Hachée sauvage jumeau' },
+  o_charge:{ fam:'co', race:'orc', n:'Charge brutale', ico:'🐗', c:'#e0b070', w:12, rar:2, u:[1.4, 1.65, 1.9], ef:'pmax', ef2:'guard', d:'Tu te jettes sur plus fort que toi : jusqu’à +70 % de dégâts contre un adversaire plus solide. Tu gagnes de l’armure.', lv:'vs plus solide que toi',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Charge brutale jumeau' },
+  o_crane:{ fam:'co', race:'orc', n:'Fendeur de crânes', ico:'💥', c:'#ffb060', w:12, rar:2, u:[1.6, 1.85, 2.1], ef:'stun', ef2:'vuln', d:'Coup à fendre un casque : étourdit parfois et fend l’armure (+25 % de dégâts subis).', lv:'étourdit, fend l’armure',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Fendeur de crânes jumeau' },
+  o_cri:{ fam:'pe', race:'orc', n:'Pointe de guerre', ico:'🔱', c:'#a8d8a0', w:8, rar:3, u:[1.6, 1.85, 2.1], ef:'delay', ef2:'drain', d:'Une pointe plantée au bon endroit : l’adversaire est retardé et tu te soignes de 45 % des dégâts.', lv:'retarde, te soigne',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Pointe de guerre jumeau' },
+  g_poing:{ fam:'co', race:'golem', n:'Poing de roche', ico:'🪨', c:'#c8b8a0', w:34, rar:1, u:[1.5, 1.75, 2], ef:'stun', d:'Coup de pierre : 50 % de chance d’étourdir l’adversaire.', lv:'50 % d’étourdir',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Poing de roche jumeau' },
+  g_telluri:{ fam:'co', race:'golem', n:'Écrasement tellurique', ico:'🌋', c:'#d8a070', w:12, rar:2, u:[1.6, 1.85, 2.1], ef:'vuln', ef2:'guard', d:'Le sol tremble : l’armure de l’adversaire se fend (+25 % de dégâts subis) et tu gagnes de l’armure.', lv:'armure fendue',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Écrasement tellurique jumeau' },
+  g_jet:{ fam:'di', race:'golem', n:'Jet de roc', ico:'🪨', c:'#d0c8b0', w:12, rar:2, u:[1.4, 1.65, 1.9], ef:'sure', d:'Rocher lancé : impossible à esquiver ou parer, et +30 % de critique.', lv:'imparable',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Jet de roc jumeau' },
+  g_tranche:{ fam:'tr', race:'golem', n:'Tranche-granit', ico:'⛏️', c:'#b0c0c8', w:8, rar:3, u:[1.5, 1.75, 2], ef:'shatter', ef2:'bleed', d:'Brise l’armure de l’adversaire (+40 % s’il en avait) et le fait saigner.', lv:'détruit l’armure',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Tranche-granit jumeau' },
+
+};for (const id in WT) { const T = WT[id]; SK[id] = Object.assign({ n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }, T.race ? { race:T.race } : {}); }
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
 const wfOwn = (b, fm) => { try { if ((b.ar || []).some(x => wcls(x.id) === fm)) return true; return (b.lt || []).some(d => d && d.t === 'w' && d.e && wcls(d.e.id) === fm); } catch (_) { return false; } }; /* 31/12 : une arme de la famille au coffre ou au râtelier réveille aussi ses cartes */
 const wtHas = (b, id) => !!WT[id] && (b.sk.some(k => isWpn(k) && wcls(k) === WCM[WT[id].fam]) || wfOwn(b, WCM[WT[id].fam])); // le cogneur porte-t-il une arme de la famille ?
