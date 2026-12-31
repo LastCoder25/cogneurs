@@ -4,7 +4,7 @@
    mêmes gains en équipe, en duo et à deux avec un compagnon : chaque joueur compte chez lui (aucun réseau).
    Niveaux 1 à 10. Récompenses SANS puissance : titre (Tank apprenti → Maître tank), cadre de rang coloré, succès aux niv. 5 et 10. Tous les styles restent ouverts.
    Branché par enrobage des fonctions globales (trvEnd, twEnd, expSoloHtml, repair) et un observateur de la fenêtre (écran de classe, salon) : aucune modification de js/80-82. */
-const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, tr:0.05, n0:150, nk:30, max:10, cap:99999 };
+const XCX = { ew:10, eb:30, e0:5, xp:0.04, tv:8, te:8, td:25, tw:40, r0:0.5, tr:0.5, n0:150, nk:30, max:10, cap:99999 };
 /* courbe : passer du niv. n au niv. n+1 coûte n0 + nk·(n−1) XP → niv. 10 à 2 430 XP ≈ 30 expéditions (≈ 6,5 vagues, palier moyen) ou ≈ 10 Traversées réussies */
 /* 17/12 : récompenses de maîtrise. (1) éclats ✨ à chaque niveau de classe gagné : XCX.sh × niveau atteint × (1 + niv. du cogneur/60), versés au(x) cogneur(s) qui jouent la classe ; (2) niveau 10 (Maître) : petit bonus de départ XCX.mb (+3 % PV, Force, Magie du double), seulement hors ligne (Traversée solo, expédition d'équipe 3v3/5v5) : en duo/en direct les deux jeux doivent rester identiques (twHash), aucun bonus n'y est appliqué */
 XCX.sh = 10; XCX.mb = 1.03;
@@ -51,7 +51,7 @@ const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >
 const XCXDAY = 1e9; /* 27/12 : PLUS de plafond d'XP de classe journalier (demande du responsable : pas de pression à jouer chaque jour) ; la constante reste pour le code qui la lit */
 const xcxLeft = k => { const t = today(); const u = st.xcxd && st.xcxd.d === t ? Math.max(0, st.xcxd[k] | 0) : 0; return Math.max(0, XCXDAY - u); }; /* 23/12 : XP de classe restante aujourd'hui */
 const xcxDayCap = (k, g) => { const t = today(); if (!st.xcxd || st.xcxd.d !== t) st.xcxd = { d:t }; const used = Math.max(0, st.xcxd[k] | 0), r = Math.max(0, Math.min(g, XCXDAY - used)); st.xcxd[k] = used + r; return r; };
-const xcxTrvG = (won, el, days, win, rk) => Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(1 + XCX.tr*Math.max(0, (rk || 1) - 1)));
+const xcxTrvG = (won, el, days, win, rk) => Math.round((won*XCX.tv + el*XCX.te + days*XCX.td + (win ? XCX.tw : 0))*(XCX.r0 + XCX.tr*Math.max(0, (rk || 1) - 1)));
 /* succès : niv. 5 et niv. 10 de chaque classe (ajoutés à la liste du jeu, comme les succès de la Traversée) */
 for (const k of xcxKeys()) for (const [n, t] of [[5, 1], [10, 2]]) { const a = ['xc' + n + k, xcxTitle(k, n), `Atteindre la maîtrise ${n} en ${XCLS[k].s} (Expédition, Traversée)`, t, () => xcxAny(k) >= n];
   if (typeof ACHX !== 'undefined' && !ACHX.some(x => x[0] === a[0])) ACHX.push(a); if (typeof ACH !== 'undefined' && !ACH.some(x => x[0] === a[0])) ACH.push(a.slice(0, 4)); }
