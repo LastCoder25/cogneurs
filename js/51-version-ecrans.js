@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1282', b:'01/01 11:21' };
+const APP_VER = { v:'v1.1283', b:'01/01 11:28' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -145,6 +145,10 @@ const sndBtn = document.getElementById('snd');
 function sndUi(){ const on = st.snd !== false; sndBtn.textContent = on ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', 'Son et vibrations'); }
 const fxBtn = document.getElementById('fxlite');
 function fxUi(){ const lite = st.fxl === true; reduce = rmq.matches || lite; document.body.classList.toggle('fxl', reduce); fxBtn.textContent = '✨'; fxBtn.style.opacity = lite ? '0.45' : '1'; fxBtn.setAttribute('aria-pressed', String(lite)); fxBtn.title = lite ? 'Effets simples (touche pour tout afficher)' : 'Effets complets (touche pour les simplifier)'; }
+/* 01/01 (responsable) : un toucher sur une petite pastille d'information d'une carte (⏳, prérequis, 🎒, 🎯…) affiche son texte explicatif (l'infobulle au survol n'existe pas au doigt) sans choisir la carte */
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.offer .ohd[title], .offer .ocdb[title], .offer .dmgp[title], .lcd .ohd[title]'); const old = document.getElementById('tipop'); if (old) old.remove(); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); const r = t.getBoundingClientRect(), d = document.createElement('div'); d.id = 'tipop'; d.className = 'tipop'; d.setAttribute('role', 'status'); d.textContent = t.getAttribute('title'); document.body.appendChild(d);
+  const w = Math.min(280, innerWidth - 24); d.style.width = w + 'px'; const x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width/2 - w/2)); d.style.left = x + 'px'; const h = d.offsetHeight; d.style.top = (r.top > h + 16 ? r.top - h - 8 : r.bottom + 8) + 'px'; setTimeout(() => { try { d.remove(); } catch (_) {} }, 4000); }, true);
 /* 01/01 : gerbe d'icônes + lueur plein écran pour les moments de complétion (trophée, succès, forge) ; coupée en « effets simples » */
 function uiBurst(c, icons, n = 16){ if (reduce || typeof document === 'undefined') return; try { const L = document.createElement('div'); L.className = 'uib'; L.style.setProperty('--bc', c);
   for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.textContent = icons[i % icons.length]; e.style.left = (6 + Math.random()*88) + '%'; e.style.animationDelay = (Math.random()*0.5) + 's'; e.style.fontSize = (18 + Math.random()*16) + 'px'; L.appendChild(e); }
