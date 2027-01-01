@@ -3100,3 +3100,17 @@ body.fxl .hubtz,body.fxl .ftile.rv3,body.fxl .ftile.rv4{animation:none}
 .fxg i{animation:fxgrow .9s .15s cubic-bezier(.2,.8,.2,1) both}
 body.fxl .uib{display:none}body.fxl .fxg i{animation:none}
 @media (prefers-reduced-motion:reduce){.uib{display:none}.fxg i{animation:none}}
+
+/* 01/01 : encart de statistiques du duel en PASTILLES (icône collée à sa valeur, une couleur par stat) */
+.stpan .sc{min-width:0;max-width:47%;padding:7px 8px 8px}.stpan .sc:last-child h4{text-align:right}.stpan .sc:last-child .spw{justify-content:flex-end}
+.stpan .spw{display:flex;flex-wrap:wrap;gap:5px}
+.stpan .sp{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;border:1.5px solid var(--sc,#fff5);background:color-mix(in srgb,var(--sc,#888) 22%,rgba(10,6,16,.6));font-size:15px;line-height:1.2}
+.stpan .sp i{font-style:normal;font-size:15px}.stpan .sp b{font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.stpan .s-hp{--sc:#ff6a6a;flex:1 0 100%;justify-content:center}.stpan .s-str{--sc:#ff9a4a}.stpan .s-agi{--sc:#5fd068}.stpan .s-spd{--sc:#ffd24a}.stpan .s-mag{--sc:#b06bff}
+.stpan .sp{flex:1 0 calc(50% - 3px);justify-content:center;padding:3px 5px;font-size:14px}.stpan .sp i,.stpan .sp b{font-size:14px}.stpan .s-hp{flex:1 0 100%}
+.stpan .sp{flex:1 1 calc(50% - 3px);min-width:0;gap:3px;padding:2px 3px;font-size:13px;border-width:1.5px}.stpan .sp i,.stpan .sp b{font-size:13px}
+.stpan .sc .spw{gap:4px}.stpan .sc .sp{flex:1 1 calc(50% - 2px)}.stpan .sc .s-hp{flex:1 0 100%}
+/* 01/01 (revue UX) : choix d'arme de départ sur fond opaque ; encart de stats un peu plus compact */
+body.stw #ov{background:rgba(0,0,0,.88)}body.stw #ovc{background:#231509}
+.swgrid .swt small{font-size:12px}#swsh{position:sticky;bottom:0;background:#231509}
+.stpan .sc{padding:5px 7px 6px;background:rgba(20,12,28,.9)}.stpan .sc .sp{padding:1px 3px}.stpan .sp b{letter-spacing:-.3px}.stpan .sp i{width:18px;text-align:center}.stpan .s-hp b{font-size:16px}

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1278', b:'01/01 10:17' };
+const APP_VER = { v:'v1.1279', b:'01/01 10:56' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1599,12 +1599,13 @@ function bindSide(R = bodyEl){
     await settle();
     // choix parmi 3 : même nom, même allure ; stats et première compétence différentes. Plancher de potentiel à 25.
     const leg = legSel >= 0 ? st.legacy[legSel] : null, pks = leg ? legPicks.filter(k => legSk(leg).includes(k)).slice(0, legMax()) : [], pk = pks[0] || null, nC = 3; /* toujours 3 candidats */
+    let sw = null; if (!pk && WLOOT.on && mkRace === 'humain') { try { sw = await pickStartWeapon({ name:n, sk:[], look:{} }, true); } catch (_) { sw = null; } } /* arme de départ choisie d'abord */
     const C = [], orig = Math.random;
     // tirage figé pour ce nom et ce jour : « Annuler » ne permet pas de pêcher de meilleurs candidats
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+') + ':' + n + ':' + mkRace));
     MKC = true;
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
-      const c = bkStart(newFighter(n, sx, mkSeed, mkRace)); mkApply(c.look); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs);
+      const c = bkStart(newFighter(n, sx, mkSeed, mkRace)); mkApply(c.look); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs); if (sw) swApply(c, sw.id, sw.shd);
       if (pk) { c.sk = pks.slice(); if (isArc(c)) c.sk.unshift('e_orbe'); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
@@ -1613,7 +1614,7 @@ function bindSide(R = bodyEl){
       C.push({ b:c, pot });
     } } finally { Math.random = orig; MKC = false; }
     const b = await pickCandidate(C, pk);
-    if (b && !pk) await pickStartWeapon(b);
+    if (b && !pk && !sw) await pickStartWeapon(b);
     if (!b) { delete form.dataset.done; go.disabled = false; go.textContent = 'Créer'; if (!st.roster.length) demoLoop(); return; }
     if (pk) { b.heir = leg.from; st.legacy.splice(legSel, 1); unlock('her'); }
     mkSeed = null; mkCs = null; mkLk = null; st.roster.push(prep(b)); if (st.online && st.online.pseudo) onlinePublish().catch(() => {}); cur = st.roster.length - 1; special = null; tab = 'combat'; legSel = -1; legPicks = []; stat('created'); tutoStep(1, 2);
@@ -1624,15 +1625,17 @@ function bindSide(R = bodyEl){
 }
 /* 31/12 (demande du responsable) : HUMAIN, ARME DE DÉPART CHOISIE À LA CRÉATION : une arme COMMUNE de chaque famille (tirée au hasard dans la famille, figée pour ce nom et ce jour), le cogneur commence avec elle (plus d'arme aléatoire à la 1re victoire) */
 const SWF = [['⚔️', 'Tranchante', 'Force', ['epee', 'cimeterre', 'serpe', 'hache', 'espadon']], ['🔨', 'Contondante', 'Force', ['gourdin', 'marteau', 'poingam', 'massarm']], ['🔱', 'Perforante', 'Force', ['lance', 'trident', 'hallebarde', 'pertuisane', 'esponton', 'javeline']], ['🏹', 'Distance', 'Agilité', ['arc', 'boomerang', 'shuriken', 'fronde', 'sarbacane', 'couteaux']], ['🗡️', 'Rapide', 'Vitesse', ['dague', 'stylet', 'kriss', 'nunchaku', 'fouet', 'cravache', 'lasso', 'kusarigama']], ['🪄', 'Magique', 'Magie', ['baton', 'baguette']]];
-function pickStartWeapon(b){
+/* 01/01 (responsable) : l'arme de départ se choisit AVANT les 3 candidats (donc avant leur carte de départ : on choisit en connaissance de cause) ; swApply équipe l'arme sur un cogneur */
+function swApply(b, id, shd){ try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); { const tf = wcls(id), tc = tf && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; if (tc && !b.sk.includes(tc)) { b.sk.push(tc); try { actGain(b, tc); } catch (_) {} } } if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} }
+function pickStartWeapon(b, noApply){
   if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
   return new Promise(res => {
     const rg = seeded(hash('sw:' + b.name + ':' + today())), T = SWF.map(f => { const ids = f[3].filter(k => SK[k]); return { f, id:ids[Math.floor(rg()*ids.length)] }; }).filter(t => t.id);
     { /* 30/12 (agents) : au moins 3 tuiles à UNE main (sinon 5 armes sur 6 étaient à deux mains) */ let n1 = T.filter(t => handsOf(t.id) === 1).length; for (const t of T) { if (n1 >= 3) break; if (handsOf(t.id) !== 1) { const alt = t.f[3].filter(k => SK[k] && handsOf(k) === 1); if (alt.length) { t.id = alt[Math.floor(rg()*alt.length)]; n1++; } } } }
     const techOf = id => { const tf = wcls(id); return tf && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; };
-    let gone = false, shd = false; const done = id => { if (gone) return; gone = true; document.body.classList.remove('stw'); closeOv(); try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); { const tc = techOf(id); if (tc && !b.sk.includes(tc)) { b.sk.push(tc); try { actGain(b, tc); } catch (_) {} } } /* une technique commune de la famille de l'arme est offerte au départ : un guerrier démarre avec une carte martiale */ if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} res(); };
+    let gone = false, shd = false; const done = id => { if (gone) return; gone = true; document.body.classList.remove('stw'); closeOv(); if (noApply) return res({ id, shd }); swApply(b, id, shd); res(); };
     document.body.classList.add('stw');
-    openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille : elle fixe la stat de ton coup et tes techniques. Une arme à 1 main seule frappe +25 % ; avec un bouclier, +10 % et tu pares.</p>
+    openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille. Seule : +25 % ; avec bouclier : +10 % et parade.</p>
       <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small>${techOf(t.id) ? `<small class="dim">+ ${esc(WT[techOf(t.id)].n)}</small>` : ''}</button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
     const sb = ovc.querySelector('#swsh'); if (sb) sb.addEventListener('click', () => { shd = !shd; sb.setAttribute('aria-pressed', shd); sb.querySelector('b').textContent = shd ? 'oui' : 'non'; });
     ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(T[+btn.dataset.sw].id); }));
@@ -1665,7 +1668,7 @@ function pickCandidate(C, pk){
       const ro = startRole(k);
       return `<button type="button" class="pick3" data-p="${i}" style="--rc:${rk >= 1 ? RAR[rk].c : 'var(--line)'}">
         <span class="p3h"><span class="p3role" style="--c:${ro[2]}"><span aria-hidden="true">${ro[0]}</span> ${ro[1]}</span><span class="p3pw q" id="p3pw${i}" title="Puissance du cogneur avec ce départ (mesurée par simulation, calcul en cours)">⚡ <b>…</b></span></span><span class="p3k"><span class="p3i">${ICO[k]}</span><span><b>${esc(SK[k].n)}${lvOf(b, k) > 1 ? ` niv. ${lvOf(b, k)}` : ''}</b>${k === pk ? ' <span class="small" style="color:var(--gold)">héritage</span>' : ''}<span class="small dim"> · ${SK[k].k}${` · <span style="color:${RAR[rk].c}">${RAR[rk].n}</span>`}</span></span></span>
-        ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} (héritage)</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
+        ${b.sk.filter(x => !SK[x].inn)[1] ? `<span class="small" style="color:var(--gold)">+ ${ICO[b.sk.filter(x => !SK[x].inn)[1]] || ''} ${esc(SK[b.sk.filter(x => !SK[x].inn)[1]].n)} ${pk ? '(héritage)' : '(arme de départ)'}</span>` : ''}<span class="small dim p3d">${esc(SK[k].d)}</span>
       </button>`; };
     let gone = false; const done = v => { gone = true; closeOv(); res(v); };
     openOv(`<h2 id="ovt">Choisis le départ de ${esc(C[0].b.name)}</h2>
