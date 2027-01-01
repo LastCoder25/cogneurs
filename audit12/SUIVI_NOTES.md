@@ -29,3 +29,8 @@ Par aspect (A/B → moyenne ; écart vs n°4) : Jouabilité 15/14 → 14,5 (+0,5
 ## Simulation n°6 (v1.1300, 02/01) — A archer/dagues/tank 13,4 · B dresseur/soigneur/robot/orc/Esprit 13,75 · moyenne 13,6
 Par aspect (A/B → moyenne ; écart vs n°5) : Jouabilité 14/14 → 14 (−0,5) · Lisibilité 13/13,5 → 13,25 (−0,75) · Plaisir 13/13,5 → 13,25 (+0,75) · Adrénaline 11/13,5 → 12,25 (−0,25) · Progression 15/14,5 → 14,75 (+1,25) · Équilibre 12/12,5 → 12,25 (+0,25) · Variété 13/14 → 13,5 (+0,5) · Clarté 12/12,5 → 12,25 (−0,75) · Stabilité 17/16,5 → 16,75 (−0,75) · Rythme 14/13,5 → 13,75 (+0,25).
 Évolution globale : n°1 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → n°6 13,6. Rapports : gamers_notes6/A.md, B.md (Traversée B non jouée de bout en bout ; annonce légendaire vue ; pas de P1, 0 erreur JS).
+
+## Simulation n°7 (v1.1304, 02/01) — 6 agents, protocole du conseil (combats animés, liste fixe) : moyenne 13,54
+Agents (global) : A guerrier 14,2 · B mage 13,6 · C archer 13,4 · D dagues(fouet) 13,85 · E tank 13,2 (soigneur non joué) · F races non humaines 13,0 (couverture partielle).
+Par aspect (moyenne des 6 ; écart vs n°6) : Jouabilité 14,33 (+0,3) · Lisibilité 13,5 (+0,25) · Plaisir 12,9 (−0,35) · Adrénaline 12,67 (+0,4) · Progression 13,33 (−1,4) · Équilibre 12,67 (+0,4) · Variété 12,67 (−0,8) · Clarté 12,83 (+0,6) · Stabilité 17,33 (+0,6) · Rythme 13,17 (−0,6).
+Évolution globale : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → n°7 13,54. Rapports : gamers_notes7/A-F.md. Objectifs : cartes visibles sans défiler 2-2,4 sur 3 ; cartes mortes 0-1 sur 3 (≈ 7-11 %) ; Serré gagné 43-67 % ; 0 erreur JS.
