@@ -65,6 +65,11 @@ function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.
   if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
   if (o.n >= D.mx) { o.t = null; return o; } if (!o.t) o.t = now; while (o.n < D.mx && now - o.t >= ms) { o.n++; o.t += ms; } if (o.n >= D.mx) o.t = null; return o; }
+/* 02/01 (idée du responsable) : CLÉS DU GRAND DONJON EN BUTIN : une victoire en combat à jetons peut faire tomber une clé (KEYD.p, KEYD.pr contre un adversaire « Risqué »), une clé garantie au plus tard toutes les KEYD.pity victoires sans clé (b.kp) ; stock plein (3) : la clé devient des éclats ✨ ; la recharge de 24 h reste (filet de sécurité) */
+const KEYD = { on:true, p:0.10, pr:0.20, pity:12, sh:25 };
+let KEYRES = null;
+function keyDrop(b, foe){ KEYRES = null; try { if (!KEYD.on || !b || !st.roster.includes(b) || b.__xp) return null; b.kp = (b.kp | 0) + 1; const pr = foe && foe.__p != null && foe.__p <= 0.35 ? KEYD.pr : KEYD.p; if (!(b.kp >= KEYD.pity || Math.random() < pr)) { KEYRES = { n:KEYD.pity - b.kp, full:atk('d', b).n >= ATK.d.mx }; return null; } b.kp = 0; const o = atk('d', b);
+    if (o.n < ATK.d.mx) { o.n++; if (o.n >= ATK.d.mx) o.t = null; KEYRES = { got:1, n:KEYD.pity, full:o.n >= ATK.d.mx }; } else { const sh = Math.round(KEYD.sh*(1 + (b.lvl || 1)/15)); st.sh = (st.sh || 0) + sh; KEYRES = { sh, n:KEYD.pity, full:true }; } save(); return KEYRES; } catch (_) { return null; } }
 const atkOk = b => !!b && !b.inDun && !b.pending;
 const atkN = (k, b) => b ? (k === 't' ? 9 : atk(k, b).n) : 0; /* 18/12 : Traversées SANS limite (pas de jeton) */
 const atkAll = k => st.roster.filter(atkOk), atkReady = k => atkAll(k).filter(b => atkN(k, b) > 0);

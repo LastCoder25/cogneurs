@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1310', b:'01/01 21:03' };
+const APP_VER = { v:'v1.1312', b:'01/01 21:15' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1285,6 +1285,7 @@ function rulesHtml(){
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (un 2ᵉ sac : compétences martiales et techniques d’arme tournent aussi sans remise ; le coup d’arme normal reste hors sac et sert quand rien n’est prêt). Plus tu investis en sorts, plus la Magie sort. En duel, tes cartes actives sont rangées par sac (sorts / côté arme) et une carte déjà jouée est grisée jusqu’au remplissage du sac.</li>
       <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
       <li>❤️‍🔥 <b>Tension</b> : sous 25 % de PV, l’écran rougit et bat au rythme d’un cœur (or quand c’est l’adversaire qui vacille) ; une annonce le rappelle une fois par combat. Réglage ✨ « effets simples » = coupé.</li>
+      <li>🔑 <b>Clés du Grand donjon</b> : en plus de la clé qui revient chaque jour (3 en stock au plus), une victoire en combat peut en faire tomber une (≈ 10 %, 20 % contre un adversaire Risqué) ; au plus tard toutes les 12 victoires sans clé. Stock plein : la clé devient des éclats ✨.</li>
       <li>🎯 <b>Offres de niveau</b> : au moins 2 cartes sur 3 sont jouables tout de suite (arme et stats qu’il faut) ; la 3ᵉ est libre pour changer de voie. Une carte <b>rare ou mieux</b> est garantie au plus tard toutes les 5 offres (compteur en haut de l’écran).</li>
       <li>👑 <b>Champion</b> : toutes les 8 victoires (ou après 4 d’affilée, une fois par jour), un champion (niveau +2, un trait annoncé : Rempart, Éclair, Brute…) se présente dans la liste, une fois par jour : le battre = XP ×2 et 2 objets de butin en plus.</li>
       <li>🧭 <b>Adversaires à style</b> : chaque rival joue un style de sa race (pastille orange sur sa tuile) avec des cartes de la Traversée, débloquées selon le niveau de classe moyen de ton compte.</li>
