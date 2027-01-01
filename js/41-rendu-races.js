@@ -1294,7 +1294,7 @@ const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.c
 /* 26/12 : en duel, les passifs sortent de l'arène : bandeau sous l'arène (un encadré par camp), pour ne plus couvrir les familiers au sol ni en l'air */
 const pStrip = document.createElement('div'); pStrip.className = 'pstrip'; pStrip.hidden = true;
 /* 26/12 : panneaux de cartes actives / passifs repliés par défaut en duel ; deux boutons sous l'arène les ouvrent */
-const PTOG = { a: true, p: true, s: true }; /* 01/01 (demande du responsable) : cartes actives, passifs et statistiques AFFICHÉS par défaut en duel (on peut les replier) */
+const PTOG = { a: true, p: true, s: !(window.innerWidth <= 360) }; /* 01/01 (demande du responsable) : cartes actives, passifs et statistiques AFFICHÉS par défaut en duel (on peut les replier) */
 const ptog = document.createElement('div'); ptog.className = 'ptog'; ptog.hidden = true;
 ptog.innerHTML = '<button type="button" class="ptb" data-pt="a" aria-expanded="false">🃏 Actives <i>▾</i></button><button type="button" class="ptb" data-pt="p" aria-expanded="false">🛡️ Passifs <i>▾</i></button><button type="button" class="ptb ptbs" data-pt="s" aria-expanded="false" aria-label="Statistiques des cogneurs">📊 <i>▾</i></button>';
 ptog.addEventListener('click', ev => { const b = ev.target.closest('.ptb'); if (!b) return; PTOG[b.dataset.pt] = !PTOG[b.dataset.pt]; renderBadges(); if (typeof cdBadges === 'function') cdBadges(); });

@@ -733,7 +733,7 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
     else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
     else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
     else fx = 'tu agis un peu plus souvent';
-    return `+1 pt = <b>+${sdv(k, ds) < 1 && ds > 0 ? 1 : sdv(k, ds)}</b>${fx ? ' · ' + fx : ''}${k !== 'hp' && SPAL.on && palNext(T0[k]*SDS) ? `<br>🎯 palier ${palNext(T0[k]*SDS)[0]} : +${Math.round(palNext(T0[k]*SDS)[1]*100)} %` : ''}`; } catch (_) { return ''; } }
+    return `+1 pt = <b>+${sdv(k, ds) < 1 && ds > 0 ? 1 : sdv(k, ds)}</b>${fx ? ' · ' + fx : ''}${k !== 'hp' && SPAL.on && palNext(T0[k]*SDS) ? `<span class="stpnx"><br>🎯 palier ${palNext(T0[k]*SDS)[0]} : +${Math.round(palNext(T0[k]*SDS)[1]*100)} %</span>` : ''}`; } catch (_) { return ''; } }
 const stpFx = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v)));
 function stpStripHtml(b){ return ''; /* 31/12 : plus de résumé de stats sur les écrans de cartes et de butin (retour du responsable) */ // résumé des stats actuelles, en tête des écrans de cartes et de butin
   const T = stpTot(b, b.stp || {}), p = stpPend(b);
