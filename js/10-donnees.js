@@ -226,6 +226,18 @@ const WT = {
 
   vif:{ fam:'di', n:'Tir rapide', ico:'⚡', c:'#bfe8a0', w:40, rar:0, u:[1.7, 1.95, 2.2], ef:'plain', d:'Flèche décochée sans attendre : simple, sans effet, mais elle frappe fort.', lv:'dégâts bruts',
     fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Tir rapide jumeau' },
+  tirappui:{ fam:'di', n:'Tir d’appui', ico:'🏹', c:'#c8e8a8', w:36, rar:0, u:[1.5, 1.75, 2], ef:'bleed', d:'Flèche de couverture : le coup fait saigner l’adversaire pendant 3 tours.', lv:'saignement',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Flèche jumelle' },
+  tirpresse:{ fam:'di', n:'Tir pressé', ico:'💨', c:'#d0f0b0', w:30, rar:1, u:[1.3, 1.55, 1.8], ef:'crit', d:'Tir sans viser : chance de critique très élevée (+80 %).', lv:'critique quasi sûr',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Second tir' },
+  tircloue:{ fam:'di', n:'Tir cloueur', ico:'📌', c:'#b8d0e0', w:22, rar:1, u:[1.2, 1.4, 1.6], ef:'vuln', ef2:'delay', d:'Flèche qui cloue : l’armure se fend (+25 % de dégâts subis) et l’adversaire est retardé.', lv:'armure fendue, retarde',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Seconde flèche' },
+  tirrythme:{ fam:'di', n:'Tir en rythme', ico:'🥁', c:'#a8e0c0', w:14, rar:2, u:[1.2, 1.45, 1.7], ef:'stack', ef2:'guard', d:'Chaque tir réussi à la suite ajoute +20 % (4 au plus). Donne aussi de l’armure.', lv:'cumul de tirs',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Tir en rythme jumeau' },
+  tirchasse:{ fam:'di', n:'Tir du chasseur', ico:'🦌', c:'#d8c898', w:12, rar:2, u:[1.3, 1.55, 1.8], ef:'pmax', ef2:'bleed', d:'Gros gibier : jusqu’à +70 % contre un adversaire plus solide que toi. Fait saigner.', lv:'bonus contre plus solide',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Seconde flèche' },
+  tirgrace:{ fam:'di', n:'Tir de grâce', ico:'☠️', c:'#e0a0a0', w:6, rar:3, u:[1.4, 1.7, 2], ef:'exe', ef2:'pois', thr:0.5, xm:2.4, d:'Tir d’exécution : ×2,4 sur un adversaire sous 50 % de vie, et il est empoisonné.', lv:'×2,4 sous 50 % de vie',
+    fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Second verdict' },
 
   claque:{ fam:'sp', n:'Claque de lanière', ico:'💥', c:'#e0b0a0', w:40, rar:0, u:[1.6, 1.85, 2.1], ef:'plain', d:'Coup sec de la lanière : simple, sans effet, mais il frappe fort.', lv:'dégâts bruts',
     fa:{ n:'renforcé', t:'Effet 50 % plus fort.', ef:1.5 }, fb:{ n:'lourd', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Claque de lanière jumeau' },
