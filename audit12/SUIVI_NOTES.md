@@ -1,0 +1,9 @@
+# Suivi des notes des agents gamers (/20 par aspect)
+
+Règle : à CHAQUE simulation d'agents gamers, chaque agent note le jeu sur 20 pour chaque aspect ci-dessous (avec une phrase de justification et la preuve : capture ou chiffre), puis on calcule la moyenne par aspect et la moyenne globale, et on ajoute une ligne au tableau (version, date, profils, notes). Objectif : voir l'évolution et se rapprocher de 20.
+
+Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (textes, pastilles, écrans 326/360/390 px) · 3 Plaisir (envie de continuer) · 4 Adrénaline/récompense (drops, animations, moments forts) · 5 Progression (sensation de monter en puissance, objectifs) · 6 Équilibre (combats justes, builds viables, tous profils/races) · 7 Variété (cartes, builds, races, modes) · 8 Clarté des règles (comprendre ce qui se passe et pourquoi) · 9 Stabilité (bugs, blocages, lenteurs) · 10 Rythme (durée des combats, attentes, répétitivité).
+
+| Version | Date | Agents (profils) | Jouab. | Lisib. | Plaisir | Adré. | Prog. | Équil. | Variété | Clarté | Stab. | Rythme | Moyenne |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| (à remplir à la prochaine simulation) | | | | | | | | | | | | | |
