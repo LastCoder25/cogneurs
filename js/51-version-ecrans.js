@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1273', b:'01/01 09:25' };
+const APP_VER = { v:'v1.1274', b:'01/01 09:49' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1309,7 +1309,7 @@ function rulesHtml(){
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>⚔️ <b>Armurerie</b> : après un Grand donjon réussi, 20 % de chances de choisir <b>une arme parmi 3</b> (l’Esprit, sans mains : une pièce d’équipement parmi 3).</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup (3 avec un peu de chance, 4 très rarement). À côté, chaque victoire a ≈ 14 % de chances de faire tomber une arme en plus.</li>
-      ${FXE.on ? '<li>🌟 Les pièces <b>épiques et légendaires</b> (hors panoplie) portent un <b>effet unique</b> : esquive, critique, ultime chargé plus vite, choc, brûlure/poison, élan. Sa valeur est tirée dans une <b>plage qui monte avec le niveau d’objet</b> : la jauge montre où tu te situes ; cherche le meilleur tirage. Le cumul de toutes tes pièces est plafonné.</li>' : ''}
+      ${FXE.on ? '<li>🌟 Les pièces <b>épiques et légendaires</b> (hors panoplie) portent un <b>effet unique</b> : esquive, critique, ultime chargé plus vite, choc, brûlure/poison, élan. Sa valeur est tirée dans une <b>plage qui monte avec le niveau d’objet</b> : la jauge montre où tu te situes ; cherche le meilleur tirage, ou <b>relance-le à la Forge</b> (🎲, 4 fois au plus, de plus en plus cher). Le cumul de toutes tes pièces est plafonné.</li>' : ''}
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
       <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>

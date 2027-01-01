@@ -878,11 +878,16 @@ function frgPlan(b, it, kind){
     const [P, S] = GSTR[q2]; ks.forEach((k, i) => { g[k] = Math.max(g[k], gearVal(it.s, i < P, q2, L, 0.5, it.rv, k)); });
     const no = (RACES[raceOf(b)] || {}).no || [], free = GST5.filter(k => !ks.includes(k) && !no.includes(k)), add = Math.max(0, Math.min(P + S, ks.length + free.length) - ks.length);
     return { cost:Math.max(1, Math.round(SHB[q2]*(1 + L/20)*FRG.rq)), g, q:q2, np:P, add, free }; }
+  if (kind === 'fx') { if (!FXE.on || it.set || gQ(it) < FXE.q0 || gQ(it) > 4) return { no:'Effet unique : pièces épiques et légendaires hors panoplie' }; const n = it.fxn || 0; if (n >= FXR.max) return { no:'Relances épuisées (' + FXR.max + ')' };
+    return { cost:Math.max(1, Math.round(FXR.base*(1 + L/30)*Math.pow(FXR.mul, n))), n, has:!!it.fxe }; }
   return { no:'?' };
 }
+/* relance de l'effet unique (01/01) : tire un nouvel effet de la matière et une nouvelle valeur dans la plage ; prix qui monte à chaque relance (4 au plus par pièce) */
+const FXR = { base:80, mul:1.6, max:4 };
 function frgDo(b, it, kind){
   const p = frgPlan(b, it, kind); if (p.no || (kind.startsWith('ro') && !p.to) || (st.sh || 0) < p.cost) return null; st.sh -= p.cost; if (!st.sh) delete st.sh;
-  if (kind === 'lv') { it.g = p.g; it.l = p.l; }
+  if (kind === 'fx') { it.fxn = (it.fxn || 0) + 1; const old = it.fxe; delete it.fxe; fxeRoll(it, gearLv(it)); if (!it.fxe) it.fxe = old; }
+  else if (kind === 'lv') { it.g = p.g; it.l = p.l; }
   else if (kind.startsWith('ro')) { if (!p.to) return null; it.g = p.g; if (!it.set) it.f = GFOF[Object.keys(it.g)[0]] || it.f; }
   else if (kind === 'rq') { const g = p.g, fr = p.free.slice(), ks = Object.keys(g); for (let i = 0; i < p.add && fr.length; i++) { const k = fr.splice(Math.floor(rnd()*fr.length), 1)[0], j = ks.length + i; { const ox = k === 'str' ? 'mag' : k === 'mag' ? 'str' : null, oi = ox ? fr.indexOf(ox) : -1; if (oi >= 0) fr.splice(oi, 1); } g[k] = gearVal(it.s, j < p.np, p.q, gearLv(it), rnd(), it.rv, k); } it.g = g; it.q = p.q; it.np = Math.min(p.np, Object.keys(g).length); }
   return p;
@@ -988,9 +993,11 @@ function frgOpen(b, back){
         const cs = Math.round(encCost(b, 1)*ENC.ch), can = sh >= cs;
         body += `<div class="fga ro"><span class="fgi" aria-hidden="true">🔄</span><span class="fgt"><b>Changer d’élément · ✨ ${cs}</b><small>Garde le rang ${im.l}.${can ? '' : ` Il manque ${cs - sh} ✨.`}</small></span><span class="encel">${Object.keys(ELEM).filter(e => e !== im.e).map(e => `<button type="button" class="${can ? 'go' : ''}" data-en="${e}" style="--ec:${ELEM[e].c}"${can ? '' : ' disabled'}><span aria-hidden="true">${ELEM[e].ic}</span>${encUc(ELEM[e].n)}<small>${encTxt(e, im.l)}</small></button>`).join('')}</span></div>`; } }
     return `<div class="fgc${on ? ' on' : ''}" style="--rc:${ec}"><button type="button" class="fgh" data-fw="${esc(w)}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${ICO[w] || '🗡️'}</span><span class="fgn"><b>${esc(wN(w, q))}</b><small>${sub}</small></span></button>${on ? `<div class="fgx">${wfb}${body}</div>` : ''}</div>`; };
+  const fxa = it => { const p = frgPlan(b, it, 'fx'); if (p.no) return it.set || gQ(it) < FXE.q0 ? '' : `<div class="fga off"><span class="fgi" aria-hidden="true">🎲</span><span class="fgt"><b>Relancer l’effet</b><small>${esc(p.no)}</small></span></div>`; const can = sh >= p.cost;
+    return `<div class="fga"><span class="fgi" aria-hidden="true">🎲</span><span class="fgt"><b>${p.has ? 'Relancer l’effet' : 'Donner un effet'}</b><small>${p.has ? 'Nouvel effet et nouvelle valeur au hasard · ' : ''}relance ${p.n + 1}/${FXR.max}</small>${fxeHtml(it)}</span><button type="button" class="${can ? 'go' : ''}" data-fg="fx"${can ? '' : ' disabled'} aria-label="Relancer l’effet pour ${p.cost} éclats">✨ ${p.cost}${can ? '' : `<small>il manque ${p.cost - sh}</small>`}</button></div>`; };
   const card = (r, i) => { const it = r.it, q = gQ(it), on = i === sel;
     return `<div class="fgc${on ? ' on' : ''}" style="--rc:${GRAR[q].c}"><button type="button" class="fgh" data-fi="${i}" aria-expanded="${on}"><span class="fgic" aria-hidden="true">${GTYPES[it.s][1]}</span><span class="fgn"><b>${esc(gearName(it))}</b><small><span style="color:${GRAR[q].c}">${GRAR[q].n}</span> · niv. ${gearLv(it)}${r.eq ? ' · <b class="fgeq">portée</b>' : ''}</small></span><span class="fgcs">${frgChips(it.g, null, b)}</span></button>
-      ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}</div>` : ''}</div>`; };
+      ${on ? `<div class="fgx">${act(it, 'lv', 'Remonter', '⬆️')}${act(it, 'ro', 'Réorienter', '🔄')}${act(it, 'rq', 'Rareté +1', '🌟')}${fxa(it)}</div>` : ''}</div>`; };
   openOv(`<div class="row hpg"><button type="button" id="fgback">← Retour</button><h2 id="ovt" style="margin:0">⚒️ Forge de l’amitié</h2></div>
     <div class="box fghd"><span class="fgsh"><span aria-hidden="true">✨</span> <b>${sh}</b> éclat${sh > 1 ? 's' : ''}</span><span class="small dim">de ${esc(b.name)} · gagnés au recyclage, en expédition et en Traversée</span></div>
     ${fh('frg', '⚒️', '<b>Les éclats ✨ de ce cogneur</b> servent ici : améliorer une pièce, enchanter une arme ou se faire beau (🎨 Atelier).')}
@@ -1008,7 +1015,7 @@ function frgOpen(b, back){
     stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ELEM[p.e].ic} ${wN(w, wq(b, w))} : ${p.up ? 'rang ' + p.l : p.sw ? ELEM[p.e].n : 'enchantée (' + ELEM[p.e].n + ')'}`); }));
   ovc.querySelectorAll('[data-fi]').forEach(bt => bt.addEventListener('click', () => { const r = rows[+bt.dataset.fi]; FGS.i = FGS.i === r.it.id ? null : r.it.id; FGS.w = null; again(); }));
   ovc.querySelectorAll('[data-fg]').forEach(bt => bt.addEventListener('click', () => { const r = rows[sel]; if (!r) return; const k = bt.dataset.fg, p = frgDo(b, r.it, k); if (!p) return;
-    stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
+    stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'fx' ? `🎲 ${gearName(r.it)} : ${FXE[r.it.fxe.k].n}` : k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
   const f = ovc.querySelector('.fgc.on [data-fg]:not([disabled]), .fgc.on [data-en]:not([disabled])') || ovc.querySelector('.fgc.on .fgh'); if (f) f.focus({ preventScroll:true });
 }
 
