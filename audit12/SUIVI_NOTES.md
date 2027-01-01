@@ -25,3 +25,7 @@ Par aspect (A/B → moyenne ; écart vs n°3) : Jouabilité 14/14 → 14 (−0,5
 ## Simulation n°5 (v1.1296, 02/01) — A guerrier 13,9 · B mage 13,3 · moyenne 13,6
 Par aspect (A/B → moyenne ; écart vs n°4) : Jouabilité 15/14 → 14,5 (+0,5) · Lisibilité 14/14 → 14 (+0,5) · Plaisir 13/12 → 12,5 (0) · Adrénaline 12/13 → 12,5 (−1) · Progression 15/12 → 13,5 (+0,5) · Équilibre 13/11 → 12 (0) · Variété 13/13 → 13 (+0,5) · Clarté 12/14 → 13 (+0,5) · Stabilité 18/17 → 17,5 (0) · Rythme 14/13 → 13,5 (0).
 Évolution globale : n°1 13,1 → n°2 13,8 → n°3 13,55 → n°4 13,1 → n°5 13,6. Rapports : gamers_notes5/A.md, B.md (couverture limitée : 390 px surtout, niv. 10-12, pas de drop épique/légendaire vu, 1 Traversée).
+
+## Simulation n°6 (v1.1300, 02/01) — A archer/dagues/tank 13,4 · B dresseur/soigneur/robot/orc/Esprit 13,75 · moyenne 13,6
+Par aspect (A/B → moyenne ; écart vs n°5) : Jouabilité 14/14 → 14 (−0,5) · Lisibilité 13/13,5 → 13,25 (−0,75) · Plaisir 13/13,5 → 13,25 (+0,75) · Adrénaline 11/13,5 → 12,25 (−0,25) · Progression 15/14,5 → 14,75 (+1,25) · Équilibre 12/12,5 → 12,25 (+0,25) · Variété 13/14 → 13,5 (+0,5) · Clarté 12/12,5 → 12,25 (−0,75) · Stabilité 17/16,5 → 16,75 (−0,75) · Rythme 14/13,5 → 13,75 (+0,25).
+Évolution globale : n°1 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → n°6 13,6. Rapports : gamers_notes6/A.md, B.md (Traversée B non jouée de bout en bout ; annonce légendaire vue ; pas de P1, 0 erreur JS).
