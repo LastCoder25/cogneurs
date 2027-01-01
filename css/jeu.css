@@ -69,7 +69,7 @@ p{margin:0}
 .dots i.on{background:var(--hit)}
 .warn{background:#3d1712;border:2px solid var(--hit);border-radius:12px;padding:8px 12px;font-size:14px}
 .rival{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:4px 8px 4px 4px}
-.rival .rm{display:flex;flex-wrap:wrap;min-width:0;white-space:normal;overflow:visible;column-gap:.6em}.rm .xpg{flex:none}.rm .dim{white-space:nowrap}
+.rival .rm{display:flex;flex-wrap:wrap;min-width:0;white-space:normal;overflow:visible;column-gap:.6em}.rm .xpg{flex:none}.rm .dim{white-space:normal}
 .rem{display:flex;max-width:100%;min-height:44px;margin:-6px 0;align-items:center;padding:1px 0 0;border:0;background:none;font-size:15px;line-height:1.25;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-align:left;cursor:pointer;color:var(--dim)}
 .rem:focus-visible{outline:2px solid var(--gold)}.rem span{white-space:nowrap;flex:none}.rem b{flex:none;margin-left:4px;font-size:12px;color:var(--dim)}
 .rsk[hidden]{display:none}
@@ -2995,7 +2995,7 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .stprs{width:100%;min-height:40px;margin:8px 0 0;padding:4px 10px;border-radius:12px;border:1.5px solid rgba(255,120,100,.5);background:rgba(255,100,80,.1);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.stprs b{color:var(--gold,#f2b33d)}.stprs:disabled{opacity:.45;cursor:not-allowed}.stprs small{opacity:.8}
 .oreq.ok{color:#9be29f;border-color:rgba(130,220,140,.45)}.oreq.no{color:#ffb07a;border-color:rgba(255,150,90,.55);background:rgba(255,120,60,.1)}.oreq small{opacity:.9;font-size:.85em}
 .stprec{flex-direction:column;align-items:stretch;gap:3px}.stprcs{display:flex;flex-direction:column;gap:3px}.stprc{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.05);font-size:12.5px;min-width:0}.stprc i{font-style:normal;font-size:17px}.stprc b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stprc em{font-style:normal;font-size:12px}.stprc.ok em{color:#9be29f}.stprc.no em{color:#ffb07a}.stprc.no{background:rgba(255,120,60,.1)}
-#lhsnk{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px))}
+
 .stpnote{margin:6px 0 0;font-size:12px;opacity:.75;text-align:center}.stpspace{height:64px}
 /* 31/12 : écran de choix de carte plus compact (test joueur : 1,5 carte sur 3 visible) */
 .lvx .offer .ohd.olv{display:none}
@@ -3130,3 +3130,4 @@ body.stw #ov{background:rgba(0,0,0,.88)}body.stw #ovc{background:#231509}
 body.fxl .wstk.big,body.fxl .lvx .offer.rar3,body.fxl .lvx .offer.rar4{animation:none}
 .ohd.warnw{border-color:#ff6a6a!important;background:rgba(255,106,106,.16)!important;color:#ffc0c0!important;font-weight:800}
 .trvwarn{display:inline-block;margin-bottom:4px;color:#ffc98a;font-size:14px}
+.rival .rm{overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
