@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1306', b:'01/01 20:37' };
+const APP_VER = { v:'v1.1307', b:'01/01 20:48' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -270,6 +270,7 @@ function sl(k, fam, w, t, pv){
     case 'ult': smp('blast', t + 0.55, 1.0, 0.8); return false;
     case 'pet': { const n = SPET[w]; return n ? smp(n, t, w === 'biche' ? 1.1 : 1, w === 'chien3' ? pv : pv*(w === 'chien2' ? 0.85 : 1)) : false; }
     case 'block': if (w === 'soft') { return smp('punch2', t, 0.7, pv*0.8); } if (fam !== 'pet') { smp(pick1(['metal01', 'metal03', 'metal05']), t, 0.7, pv); smp(pick1(['iron-gate-01', 'chainmail-01']), t + 0.01, 0.45, pv); } return false;
+    case 'heart': { tone(64, t, 0.15, 'sine', 0.55, 42); tone(60, t + 0.19, 0.2, 'sine', 0.42, 38); return true; }
     case 'hit': case 'crit': {
       const c = k === 'crit';
       if (fam === 'blade' || fam === 'pierce' || fam === 'whip') { smp('slice', t, 0.8, pv); if (fam === 'pierce') smp(c ? 'arrow-impact-01' : 'knife-stab-01', t, 0.55, pv); if (c) smp(fam === 'pierce' ? 'arrow-impact-01' : 'knife-stab-01', t + 0.01, 0.6, pv); }
@@ -1282,6 +1283,7 @@ function rulesHtml(){
       <li>🧩 <b>Panoplie de sorts</b> : 2 sorts ou plus du <b>même élément</b> équipés (feu, givre, foudre, poison) = <b>+5 % de dégâts par sort en plus</b> sur tous tes sorts de cet élément (7 sorts de feu : +30 %).</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (un 2ᵉ sac : compétences martiales et techniques d’arme tournent aussi sans remise ; le coup d’arme normal reste hors sac et sert quand rien n’est prêt). Plus tu investis en sorts, plus la Magie sort. En duel, tes cartes actives sont rangées par sac (sorts / côté arme) et une carte déjà jouée est grisée jusqu’au remplissage du sac.</li>
       <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
+      <li>❤️‍🔥 <b>Tension</b> : sous 25 % de PV, l’écran rougit et bat au rythme d’un cœur (or quand c’est l’adversaire qui vacille) ; une annonce le rappelle une fois par combat. Réglage ✨ « effets simples » = coupé.</li>
       <li>🎯 <b>Offres de niveau</b> : au moins 2 cartes sur 3 sont jouables tout de suite (arme et stats qu’il faut) ; la 3ᵉ est libre pour changer de voie. Une carte <b>rare ou mieux</b> est garantie au plus tard toutes les 5 offres (compteur en haut de l’écran).</li>
       <li>👑 <b>Champion</b> : après 4 victoires d’affilée, un champion (niveau +2, un trait annoncé : Rempart, Éclair, Brute…) se présente dans la liste, une fois par jour : le battre = XP ×2 et 2 objets de butin en plus.</li>
       <li>🧭 <b>Adversaires à style</b> : chaque rival joue un style de sa race (pastille orange sur sa tuile) avec des cartes de la Traversée, débloquées selon le niveau de classe moyen de ton compte.</li>

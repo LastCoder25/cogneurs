@@ -260,6 +260,15 @@ function render(now){
       ctx.restore();
     }
   }
+  if (typeof TENS !== 'undefined' && TENS.on && !crowd && fs.length === 2 && !reduce) { /* 02/01 (adrénaline, lot 1) : tension en duel : sous 25 % de PV, vignette qui pulse (rouge pour toi, or quand c'est l'adversaire qui vacille), annonce une fois, battement de cœur tant que tu es en danger */
+    try { if (!G.low) G.low = [0, 0]; let hot = 0, gold = 0;
+      for (let w = 0; w < 2; w++) { const q = fs[w]; if (!q || !q.max || q.hp <= 0 || q.ko || q.down) continue; const r = q.hp/q.max;
+        if (r < TENS.t) { if (isOwn(q)) hot = Math.max(hot, 1 - r/TENS.t); else gold = Math.max(gold, 1 - r/TENS.t);
+          if (!G.low[w]) { G.low[w] = 1; banner(isOwn(q) ? '⚠️ PV critiques !' : '🎯 Il vacille !', isOwn(q) ? '#ff5a3c' : '#ffd24a', true); if (isOwn(q)) { sfx('heart'); G.hb = now; } } }
+        else if (r > TENS.t + 0.08) G.low[w] = 0; }
+      if (hot && busy && now - (G.hb || 0) > 1100) { G.hb = now; sfx('heart'); }
+      const vg = hot || gold; if (vg > 0) { const pl = 0.5 + 0.5*Math.sin(now*(hot ? 0.008 : 0.005)), a = (0.3 + 0.25*vg)*(0.65 + 0.35*pl), cx = LW/2, cy = LH/2 - OY, gr = ctx.createRadialGradient(cx, cy, Math.min(LW, LH)*0.28, cx, cy, Math.max(LW, LH)*0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, hot ? `rgba(230,30,20,${Math.min(0.85, a*1.6)})` : `rgba(255,200,60,${Math.min(0.7, a*1.7)})`); ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = gr; ctx.fillRect(-30, -30 - OY, LW + 60, LH + 60); ctx.restore(); }
+    } catch (_) {} }
   if (G.dark > 0.01) {
     ctx.fillStyle = `rgba(10,6,30,${G.dark})`; ctx.fillRect(-30, -30 - OY, LW + 60, LH + 60);
     if (G.cloudX != null) {
