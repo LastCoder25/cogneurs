@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const W = +(process.argv[2] || 326);
+(async () => { const br = await chromium.launch(); const er = []; const pg = await br.newPage({ viewport:{ width:W, height:800 }, deviceScaleFactor:2 }); pg.on('pageerror', e => er.push(e.message));
+ await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+ await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1200); await pg.addScriptTag({ path: __dirname + '/lib.js' });
+ const o = await pg.evaluate(async () => { ovEl.hidden = true; const b = __B.player(12, 'hasard'); st.roster.length = 0; st.roster.push(b); cur = 0; const r = {};
+  b.ws = 2; r.no = !champElig(b); let L = rivalsFor(b); r.noC = L.filter(x => x.champ).length;
+  b.ws = 4; r.yes = champElig(b); L = rivalsFor(b); const c = L[4]; r.c = c.champ && c.champ.n; r.lv = c.lvl - b.lvl; r.xp2 = xpGain0(b, c, true) === 2*xpGain00(b, c, true); r.jack = lootJack(c);
+  const c2 = champFor(b); r.same = c2.name === c.name; b.chD = today(); r.after = !champElig(b);
+  b.chD = undefined; b.rivals = L; render(); selectSlot && 0; return r; });
+ await pg.screenshot({ path:'/tmp/champ_' + W + '.png' }); console.log(JSON.stringify(o), er); await br.close(); })();

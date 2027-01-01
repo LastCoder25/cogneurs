@@ -320,6 +320,13 @@ function jureFor(b){
   f.hpNow = undefined;
   return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
 }
+/* 02/01 : CHAMPION NOMMÉ : après 4 victoires d'affilée, un champion (niveau +2, un trait annoncé) se présente dans la liste, une fois par jour ; le battre = XP ×2 et 2 objets de butin en plus */
+const CHAMP = { on:true, ws:4, lv:2, T:[{ id:'rempart', n:'Le Rempart', d:'+40 % de Vie', k:'hp', m:1.4 }, { id:'eclair', n:'L’Éclair', d:'+35 % de Vitesse', k:'spd', m:1.35 }, { id:'brute', n:'La Brute', d:'+35 % de Force', k:'str', m:1.35 }, { id:'sorcier', n:'Le Sorcier', d:'+35 % de Magie', k:'mag', m:1.35 }, { id:'ombre', n:'L’Ombre', d:'+45 % d’Agilité', k:'agi', m:1.45 }] };
+const champElig = b => !!(CHAMP.on && b && st.roster.includes(b) && b.lvl >= 5 && (b.ws || 0) >= CHAMP.ws && b.chD !== today());
+function champFor(b){
+  if (!b.chF || b.chF.d !== today()) { const t = CHAMP.T[Math.abs([...(b.name + today())].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7)) % CHAMP.T.length], f = makeRival(b.lvl + CHAMP.lv, undefined, b.rc || 0); f[t.k] = Math.max(1, Math.round((f[t.k] == null ? 1 : f[t.k])*t.m)); b.chF = { d:today(), f, t:{ n:t.n, d:t.d, id:t.id } }; }
+  return Object.assign(JSON.parse(JSON.stringify(b.chF.f)), { champ:b.chF.t });
+}
 // « Qui envoyer ? » : le style de l'adversaire et ce qui change par rapport à ton cogneur
 /* Style = ce qui pèse le plus dans ses dégâts, mesuré par simulation (5 combats contre les rivaux de référence, mêmes dés) : armes, familiers ou sorts (magie + brûlure/poison/réactions).
    Le nombre de cartes ne départage plus à haut niveau. Seuils calés pour que les 4 styles existent à chaque niveau ; aucun ne dépasse son seuil → « Équilibré ». */
@@ -390,6 +397,7 @@ function* rivalsG(b, warm){
     // // tout premiers combats : les deux premiers adversaires sont de vrais favoris (le niveau 1 est le plancher, ils ne peuvent pas descendre plus bas)
     L.push(best || mk(g)); }
   if (b.lvl >= 5 && st.roster.includes(b)) L[3] = jureFor(b); /* 28/12 : plus de stats gonflées : le juré garde ses propres stats (cartes, équipement, passifs de donjon) */ void RIV_JURE; // le rival juré : même nom, mêmes compétences, statistiques ajustées (cible « Équilibré »)
+  if (champElig(b)) L[4] = champFor(b);
   return L;
 }
 function rivalsFor(b){ const L = drive(rivalsG(b)); if (st.roster.includes(b)) b.rvv = RIV_VER; return L; }
@@ -399,7 +407,7 @@ const RVBG = new WeakMap(), rivalsBusy = b => RVBG.has(b);
 const RIV_DRAFT = [0, 0, 1, 1, 2, 3, 4, 6, 9];
 function rivalsDraft(b){ const nw = RIVR().at(-1), fi = nw && !wd()['f_' + nw] ? 1 : -1; return RIV_R.map((_, i) => { const race = i === fi ? nw : rivalRace(), o = Math.random; Math.random = seeded(hash('rvd' + b.name + ':' + i + ':' + (b.rc || 0))); try { return makeRival(clamp((b.lvl || 1) + (RIV_DRAFT[i] || 0), 1, RIV_MAXL), race, b.rc || 0); } finally { Math.random = o; } }); }
 /* 27/12 : la liste n'est refaite que si ton cogneur a CHANGÉ (niveau, cartes, équipement, paliers : pwrKey, + rival juré) ; avant elle était recalculée de zéro (≈ 7-9 s de simulations) après CHAQUE combat, même sans rien de nouveau */
-const rvSig = b => { try { return pwrKey(b) + '|' + (b.rc || 0) + '|' + (b.rj ? b.rj.w + ':' + b.rj.l + ':' + (b.rj.f && b.rj.f.lvl) : '') + '|' + RIVR().length; } catch (_) { return null; } };
+const rvSig = b => { try { return pwrKey(b) + '|' + (b.rc || 0) + '|' + (b.rj ? b.rj.w + ':' + b.rj.l + ':' + (b.rj.f && b.rj.f.lvl) : '') + '|' + RIVR().length + '|' + (champElig(b) ? 'C' : ''); } catch (_) { return null; } };
 function rivalsBg(b, done){
   const sg = rvSig(b);
   if (sg && b.rvs === sg && rivalsOk(b) && !b.rvDraft && b.rvv === RIV_VER) { if (done) done(); return; }

@@ -175,7 +175,7 @@ const lootMean = L => L < 20 ? 0.6 : L < 30 ? 0.6 + 0.065*(L - 20) : 1 + LT.two;
 const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); return f + (rnd() < m - f ? 1 : 0); };
 /* 28/12 (responsable) : cas RARES à plus de butin : une victoire a 4 % de chances de « butin exceptionnel » (+2 objets), 15 % contre un adversaire Risqué (≤ 35 % de chances) ; seulement les combats à jetons */
 const LTJ = { p:0.04, pr:0.15, n:2, m:0.3, mx:4 };
-const lootJack = foe => { if (!(rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p))) return 0; let n = LTJ.n; while (n < LTJ.mx && rnd() < LTJ.m) n++; return n; }; /* 31/12 : le butin exceptionnel donne 2 objets en plus, 3 avec 30 %, 4 avec 9 % (3 au plus de plus) */
+const lootJack = foe => { if (foe && foe.champ) return 2; if (!(rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p))) return 0; let n = LTJ.n; while (n < LTJ.mx && rnd() < LTJ.m) n++; return n; }; /* 31/12 : le butin exceptionnel donne 2 objets en plus, 3 avec 30 %, 4 avec 9 % (3 au plus de plus) */
 const lootXW = b => (WLOOT.on && b && hasHands(b) && rnd() < WLOOT.x) ? 1 : 0; /* tirage d'arme séparé (indépendant de l'équipement) */
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n, pre){
@@ -610,7 +610,8 @@ const rcXm = b => { const rc = (b && b.rc) || 0; return rc > 0 && b.lvl < 100 &&
 const xpMul = b => rcXm(b)*((b && b.xb && b.lvl <= 20) ? 1.5 : 1); // + Sanctuaire niv. 5 : +50 % jusqu'au niveau 20
 const xpScaleC = l => Math.max(1, xpNeed(l)/54); /* 14/12 : l'XP de combat suit le coût du niveau (≈ 16-18 victoires par niveau dès le niveau 30 au lieu de 70-110 vers 80-100) ; la Salle d'entraînement (+1 de base) grossit avec */
 const xpGain = (b, foe, win) => Math.round(xpGain0(b, foe, win)*xpMul(b)*(b && b.lvl >= 20 ? 1.5 : 1)*(b ? xpScaleC(b.lvl) : 1)); // 14/12 : XP de combat ×1,5 dès le niveau 20 (coût des niveaux aplati ×3 → ×1,5) // XP affichée et gagnée en combat classé
-function xpGain0(b, foe, win){
+const xpGain0 = (b, foe, win) => xpGain00(b, foe, win)*(win && foe && foe.champ ? 2 : 1);
+function xpGain00(b, foe, win){
   const d = foe.lvl - b.lvl, rx = rcXp(b, foe, win);
   if (win) { const g0 = d <= -2 ? 0 : d === -1 ? 1 : d === 0 ? 2 : d === 1 ? 3 : 4 + Math.round(Math.min(d - 2, 12)*(foe.__p > 0.5 ? Math.max(0, (1 - foe.__p)/0.5) : 1)), /* 17/12 (18/12 : le bonus d'écart de niveau fond avec la chance de victoire estimée : à 95 % il ne reste presque rien, un adversaire calibré facile ne rapporte pas gros) */ /* 17/12 : +1 XP par niveau d'écart au-delà de +2 (plafond +14) */ sl = st.roster.includes(b) ? domLv('sal') : 0, g = foe.__p != null && foe.__p <= 0.35 && g0 > 0 ? Math.max(g0 + 1, Math.round(g0*1.5)) : g0; /* 18/12 (décision du responsable) : adversaire « Risqué » (chance ≤ 35 %) = XP ×1,5 */
     return Math.max(0, g + rx + (g > 0 && b.lvl < 30 ? parRk('xp') : 0) + (g > 0 && sl && (sl >= 3 || (sl === 2 && d >= 0) || d >= 1) ? 1 : 0) + (sl >= 5 && d >= 1 ? 1 : 0)); }
