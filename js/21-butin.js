@@ -152,12 +152,12 @@ const lootAutoOn = b => apRun || routineOn || !!(b && b.lauto); /* b.lauto : « 
 /* objet nettement moins bon que ce que le cogneur porte déjà (le tri automatique le recycle ; jamais un objet de rareté épique ou plus, de panoplie, ou verrouillé) */
 function lootWorse(b, d){
   if (d.t === 'v' || lootQ(d) >= 3 || lootLocked(d)) return false;
-  if (d.t === 'g') { const it = d.it; if (it.set || !gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !!cur && lootGv(b, it) <= lootGv(b, cur)*0.98; }
+  if (d.t === 'g') { const it = d.it; if (it.set || it.fxe || !gearOk(b, it)) return false; const cur = (b.gear || {})[lootSlot(b, it)]; return !!cur && lootGv(b, it) <= lootGv(b, cur)*0.98; }
   const e = d.e; return lootOwns(b, e.id) && !wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }); /* arme du même type déjà portée, d'une rareté au moins égale */
 }
 /* 28/12 : option « recycler les pièces strictement moins bonnes » : MÊME emplacement, aucune stat au-dessus de la pièce portée (une stat absente de la portée compte pour trop), au moins une en dessous ; jamais une panoplie ni un objet verrouillé. Si une stat monte (même en perdant ailleurs), c'est un choix : on garde. */
 function lootDominated(b, d){
-  if (!d || d.t !== 'g' || lootLocked(d)) return false; const it = d.it; if (it.set || !gearOk(b, it)) return false;
+  if (!d || d.t !== 'g' || lootLocked(d)) return false; const it = d.it; if (it.set || it.fxe || !gearOk(b, it)) return false; /* une pièce à effet unique n'est jamais recyclée d'office */
   const cur = (b.gear || {})[lootSlot(b, it)]; if (!cur || cur.set) return false;
   const A = gearStats(it), C = gearStats(cur); let lower = false;
   for (const k of ['hp', 'str', 'agi', 'spd', 'mag']) { const x = A[k] || 0, y = C[k] || 0; if (x > y) return false; if (x < y) lower = true; }
