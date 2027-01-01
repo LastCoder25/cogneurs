@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:390, height:844 }, deviceScaleFactor:2 }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1800); await pg.evaluate(() => { ovEl.hidden = true; }); await pg.waitForTimeout(500);
- const Ws = ['v_w_marteau1','v_w_halle4','v_w_espa4','v_w_fleau4','v_w_arc2','v_w_cloche1','v_w_poulet4','s_chaine_lourd'];
+ const Ws = ['fleau','v_w_fleau1','v_w_fleau2','v_w_fleau4','kusarigama','lasso','nunchaku','fouet'];
  const urls = [];
  for (const W of Ws) {
   await pg.evaluate(async W => { speed = 1; const A = makeRival(30), B = makeRival(30); A.sk = A.sk.filter(x => !isWpn(x)).concat([W]); A.bk = undefined; A.bsh = undefined; setFighters(A, B); await new Promise(r => setTimeout(r, 700)); }, W);
