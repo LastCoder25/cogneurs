@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1276', b:'01/01 10:04' };
+const APP_VER = { v:'v1.1277', b:'01/01 10:12' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -145,6 +145,10 @@ const sndBtn = document.getElementById('snd');
 function sndUi(){ const on = st.snd !== false; sndBtn.textContent = on ? '🔊' : '🔇'; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', 'Son et vibrations'); }
 const fxBtn = document.getElementById('fxlite');
 function fxUi(){ const lite = st.fxl === true; reduce = rmq.matches || lite; document.body.classList.toggle('fxl', reduce); fxBtn.textContent = '✨'; fxBtn.style.opacity = lite ? '0.45' : '1'; fxBtn.setAttribute('aria-pressed', String(lite)); fxBtn.title = lite ? 'Effets simples (touche pour tout afficher)' : 'Effets complets (touche pour les simplifier)'; }
+/* 01/01 : gerbe d'icônes + lueur plein écran pour les moments de complétion (trophée, succès, forge) ; coupée en « effets simples » */
+function uiBurst(c, icons, n = 16){ if (reduce || typeof document === 'undefined') return; try { const L = document.createElement('div'); L.className = 'uib'; L.style.setProperty('--bc', c);
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.textContent = icons[i % icons.length]; e.style.left = (6 + Math.random()*88) + '%'; e.style.animationDelay = (Math.random()*0.5) + 's'; e.style.fontSize = (18 + Math.random()*16) + 'px'; L.appendChild(e); }
+  document.body.appendChild(L); setTimeout(() => L.remove(), 2600); } catch (_) {} }
 fxBtn.addEventListener('click', () => { st.fxl = st.fxl !== true; save(); fxUi(); toast(st.fxl ? 'Effets simples' : 'Effets complets'); });
 sndBtn.addEventListener('click', () => { st.snd = st.snd === false; save(); sndUi(); if (st.snd) { const a = audio(); if (a) a.resume().then(() => sfx('pick')); } });
 
@@ -1308,6 +1312,7 @@ function rulesHtml(){
       <li>🗡️ ${WLOOT.on ? 'Les armes tombent des <b>victoires</b>, comme l’équipement (niveau d’objet et rareté ; ♻️ recyclables, tri 💥 DPS au coffre). Toutes les races à mains en trouvent (l’Esprit non ; il n’a pas de Force et ne se voit proposer aucune carte qui en exige). À la création tu choisis ton arme de départ (une commune par famille : sa stat fixe celle de ton coup).' : 'Les armes viennent des <b>cartes de niveau</b> (nouvelle arme ou rareté +1).'} Le nom dit la rareté : de base → des dieux.</li>${WLOOT.on ? '\n      <li>🧰 <b>Compétences par arme</b> : Bond, Ombre, Filet, Chapardage demandent une arme de leur <b>famille</b> (tranchante, contondante, perforante, à distance…). Une <b>technique d’arme</b> marche avec une arme de sa famille, ou de la <b>même stat</b> (Force : tranchantes, contondantes, perforantes ; Agilité : distance ; Vitesse : lames légères, souples), et les techniques <b>communes</b> marchent avec toute arme (−20 % hors famille). Sans arme compatible, la carte attend en 🎒 inventaire, grisée ; équipe l’arme et elle se réveille. Sur chaque arme (butin, inventaire), la pastille de <b>famille</b> montre 🧰 combien de cartes tu as pour elle : touche-la pour les voir.</li>' : ''}
       <li>🎁 <b>Butin</b> : sous le niv. 20, une victoire sur deux ou trois donne une pièce ; ça monte jusqu’à 1 à 2 pièces par victoire vers le niv. 30.</li>
       <li>⚔️ <b>Armurerie</b> : après un Grand donjon réussi, 20 % de chances de choisir <b>une arme parmi 3</b> (l’Esprit, sans mains : une pièce d’équipement parmi 3).</li>
+      <li>✨ <b>Épique ou légendaire</b> dans tes récompenses ou ton butin : une annonce s’affiche sur l’écran de résultat et la tuile concernée brille (ouvre-la pour voir !). Le réglage ✨ (effets simples) coupe ces animations.</li>
       <li>🎰 <b>Butin exceptionnel</b> : rarement (4 % des victoires, 15 % contre un adversaire « Risqué »), +2 objets d’un coup (3 avec un peu de chance, 4 très rarement). À côté, chaque victoire a ≈ 14 % de chances de faire tomber une arme en plus.</li>
       ${FXE.on ? '<li>🌟 Les pièces <b>épiques et légendaires</b> (hors panoplie) portent un <b>effet unique</b> : esquive, critique, ultime chargé plus vite, choc, brûlure/poison, élan. Sa valeur est tirée dans une <b>plage qui monte avec le niveau d’objet</b> : la jauge montre où tu te situes ; cherche le meilleur tirage, ou <b>relance-le à la Forge</b> (🎲, 4 fois au plus, de plus en plus cher). Le cumul de toutes tes pièces est plafonné. Le tri auto et « moins bons » ne recyclent jamais une pièce à effet.</li>' : ''}
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
@@ -1850,7 +1855,7 @@ function unlock(k){ if (st.ach[k]) return; st.ach[k] = today(); const a = ACH.fi
 const achHtml = () => { let h = ''; if (achNew.length || questNew.length || renUps.length) setTimeout(() => sfx('rare'), 300); if (achNew.length) h += achNew.length > 2 ? `<details class="achn"><summary>🏅 ${achNew.length} succès débloqués</summary>${achNew.map(esc).join(' · ')}</details>` : `<p class="achn">🏅 Succès : ${achNew.map(esc).join(', ')}</p>`; if (questNew.length) h += questNew.length > 2 ? `<details class="achn"><summary>🎯 ${questNew.length} défis accomplis</summary>${questNew.map(esc).join(' · ')}</details>` : `<p class="achn">🎯 Défi : ${questNew.map(esc).join(' · ')}</p>`; achNew = []; questNew = []; return h + renHtml(); };
 function achBanner(){
   const up = renUps.at(-1); renUps = [];
-  if (achNew.length) { const t = achNew.join(', '); achNew = []; setTimeout(() => banner('Succès : ' + t, '#f2b33d'), 1200); }
+  if (achNew.length) { const t = achNew.join(', '); achNew = []; setTimeout(() => { banner('Succès : ' + t, '#f2b33d'); uiBurst('#f2b33d', ['🏅', '✨', '⭐'], 12); }, 1200); }
   if (up) setTimeout(() => { banner('Entraîneur niveau ' + up + ' !', '#f2b33d'); sfx('level'); }, achNew.length ? 2600 : 1200);
   renderTop();
 }

@@ -1016,7 +1016,7 @@ function frgOpen(b, back){
     stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(`${ELEM[p.e].ic} ${wN(w, wq(b, w))} : ${p.up ? 'rang ' + p.l : p.sw ? ELEM[p.e].n : 'enchantée (' + ELEM[p.e].n + ')'}`); }));
   ovc.querySelectorAll('[data-fi]').forEach(bt => bt.addEventListener('click', () => { const r = rows[+bt.dataset.fi]; FGS.i = FGS.i === r.it.id ? null : r.it.id; FGS.w = null; again(); }));
   ovc.querySelectorAll('[data-fg]').forEach(bt => bt.addEventListener('click', () => { const r = rows[sel]; if (!r) return; const k = bt.dataset.fg, p = frgDo(b, r.it, k); if (!p) return;
-    stat('forge'); save(); refresh(); try { sfx('rare'); } catch (_) {} again(k === 'fx' ? `🎲 ${gearName(r.it)} : ${FXE[r.it.fxe.k].n}` : k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
+    stat('forge'); save(); refresh(); try { sfx('rare'); uiBurst(k === 'rq' ? '#ffb02e' : '#ffd77a', ['🔨', '✨', '⚒️'], 12); } catch (_) {} again(k === 'fx' ? `🎲 ${gearName(r.it)} : ${FXE[r.it.fxe.k].n}` : k === 'lv' ? `⬆️ ${gearName(r.it)} : niveau ${r.it.l}` : k.startsWith('ro') ? `🔄 ${gearName(r.it)} : ${STATN[k.slice(3)]}` : `🌟 ${gearName(r.it)} : ${GRAR[r.it.q].n.toLowerCase()}`); }));
   const f = ovc.querySelector('.fgc.on [data-fg]:not([disabled]), .fgc.on [data-en]:not([disabled])') || ovc.querySelector('.fgc.on .fgh'); if (f) f.focus({ preventScroll:true });
 }
 

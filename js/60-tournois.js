@@ -226,6 +226,7 @@ function tourFrise(res){
     <div class="dchips"><span class="dc">${res.champ ? '🥇 Vainqueur' : `Éliminé en ${esc((rn[res.reached] || '').toLowerCase())}`}</span><span class="dc">${R} tour${R > 1 ? 's' : ''}</span></div></div>`;
 }
 function tourEnd(b, head, msg, res, daily, team){
+  if (res && res.champ) setTimeout(() => { try { sfx('rare'); uiBurst('#ffcf4a', ['🏆', '✨', '🥇', '⭐'], 22); } catch (_) {} }, 350); /* trophée : gerbe dorée */
   const TL = TOURLOOT; TOURLOOT = []; const TB = TOURBLK; TOURBLK = [];
   const tl = !res.champ && tourLoss && !team ? tourLoss : null; tourLoss = null;
   if (routineOn && !team && rtStat) { rtStat.n++; if (res.champ) rtStat.w++; }

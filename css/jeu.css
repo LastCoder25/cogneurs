@@ -3083,3 +3083,20 @@ body.stw .ptog,body.stw .pstrip{display:none!important}
 .lcd.lcrv.q2{animation:lcrvE .45s ease-out both}.lcd.lcrv.q3{animation:lcrvE .8s ease-out both}.lcd.lcrv.q4{animation:lcrvL 1.2s cubic-bezier(.2,.8,.2,1) both}
 body.fxl .lcd.lcrv{animation:none!important}
 @media (prefers-reduced-motion:reduce){.lcd.lcrv{animation:none!important}}
+/* 01/01 : teaser de rareté sur l'écran Récompense · Butin · Stats */
+.hubtz{position:fixed;left:50%;top:11%;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 20px;border-radius:16px;border:2px solid #b06bff;background:linear-gradient(135deg,rgba(60,25,95,.96),rgba(25,12,45,.96));box-shadow:0 0 30px 6px rgba(176,107,255,.5);color:#fff;text-align:center;max-width:88vw;animation:hubtz .5s cubic-bezier(.2,1.3,.3,1) both;cursor:pointer}
+.hubtz b{font-family:'Luckiest Guy',cursive;font-size:22px;letter-spacing:.5px;color:#e3c2ff}.hubtz span{font-size:14px}
+.hubtz.leg{border-color:#ffb02e;background:linear-gradient(135deg,rgba(110,62,5,.97),rgba(45,24,4,.97));box-shadow:0 0 38px 10px rgba(255,176,46,.6)}.hubtz.leg b{color:#ffd77a;font-size:25px}
+@keyframes hubtz{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes hubrv{0%,100%{box-shadow:0 0 6px 1px color-mix(in srgb,var(--tc) 45%,transparent)}50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--tc) 75%,transparent)}}
+.ftile.rv3{--tc:#b06bff;border-color:#b06bff;animation:hubrv 1.6s ease-in-out infinite}.ftile.rv4{--tc:#ffb02e;border-color:#ffb02e;animation:hubrv 1.1s ease-in-out infinite}
+body.fxl .hubtz,body.fxl .ftile.rv3,body.fxl .ftile.rv4{animation:none}
+@media (prefers-reduced-motion:reduce){.hubtz,.ftile.rv3,.ftile.rv4{animation:none}}
+.uib{position:fixed;inset:0;pointer-events:none;z-index:85;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--bc) 38%,transparent),transparent 62%);animation:uibf .9s ease-out both}
+.uib i{position:absolute;bottom:-8%;font-style:normal;animation:uibr 1.9s ease-out both;opacity:0}
+@keyframes uibf{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes uibr{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-95vh) scale(1.1) rotate(25deg);opacity:0}}
+@keyframes fxgrow{from{width:0}}
+.fxg i{animation:fxgrow .9s .15s cubic-bezier(.2,.8,.2,1) both}
+body.fxl .uib{display:none}body.fxl .fxg i{animation:none}
+@media (prefers-reduced-motion:reduce){.uib{display:none}.fxg i{animation:none}}

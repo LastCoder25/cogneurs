@@ -666,6 +666,13 @@ function resEnd(){
   if (rU && !ach) setTimeout(() => sfx('rare'), 300);
   return { ren:ren ? `<div class="rnb">${ren}</div>` : '', ach:ach ? `<div class="achb">${ach}</div>` : '' };
 }
+/* 01/01 (responsable) : teaser de rareté sur l'écran « Récompense · Butin · Stats » : meilleure rareté des cartes proposées et du butin (sans dire lesquelles : le joueur ouvre les tuiles pour voir) */
+function hubRar(H, b){
+  let lv = -1, lt = -1;
+  try { for (const o of (b.pending || [])) if (o && ['sk', 'up', 'wq', 'wev', 'ult', 'tev', 'pev', 'qev', 'grk'].includes(o.t)) lv = Math.max(lv, cardInfo(o).r); } catch (_) {}
+  try { const ds = H.loot ? H.loot.filter(x => x && x.d).map(x => x.d) : (H.pre || []); for (const d of ds) if (d && (d.t === 'g' || d.t === 'w')) lt = Math.max(lt, lootQ(d)); } catch (_) {}
+  return { lv, lt };
+}
 function hubShow(){
   const H = hubS; if (!H || !st.roster.includes(H.b) || me() !== H.b) return;
   hubFix(H); /* butin sans décision (rien d'équipé d'office à arbitrer, aucune pièce meilleure au coffre) : validé tout seul */ if (H.loot && !H.lootDone && !H.due && H.b.lauto && !H.loot.some(x => x && x.d && ['chest', 'pend', 'box'].includes(x.how) && x.b && lootBetter(x.b, x.d))) H.lootDone = true;
@@ -676,11 +683,12 @@ function hubShow(){
   const rest = [lvOn && !lvDone ? 'ta récompense de niveau' : '', lootOn && !lootDone ? 'ton butin' : '', stOn && !stDone ? 'tes points de stats' : ''].filter(Boolean);
   const nx = !b.fights && !b.pending && !rest.length ? nextFree(b) : -1, main = b.fights ? 'Adversaire suivant' : 'Continuer';
   const names = H.cards.length ? H.cards : b.last && b.last.n ? [b.last.n] : [];
+  const HR = hubRar(H, b), rvc = q => q >= 3 ? ' rv' + Math.min(4, q) : '';
   const lvT = !lvOn ? '' : lvDone ? `<button type="button" class="ftile done" id="tlv" disabled><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${names.length ? esc(names.join(' · ')) : 'Choisie'}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
-    : `<button type="button" class="ftile" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+    : `<button type="button" class="ftile${rvc(HR.lv)}" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const lootT = !lootOn ? '' : lkd ? `<button type="button" class="ftile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>Choisis d’abord ta récompense</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
     : lootDone ? `<button type="button" class="ftile done" id="tlt"><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${esc(hubLootSum(H))} · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
-    : `<button type="button" class="ftile" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+    : `<button type="button" class="ftile${rvc(HR.lt)}" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const stT = !stOn ? '' : stDone ? `<button type="button" class="ftile done" id="tst"><span class="rti" aria-hidden="true">📊</span><span class="rtt"><b>Points de stats</b><small>Répartis · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
     : `<button type="button" class="ftile" id="tst"><span class="rti" aria-hidden="true">📊</span><span class="rtt"><b>Points de stats</b><small>${stP} point${stP > 1 ? 's' : ''} à répartir</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const btns = `<div class="row vbtns"><button class="go" type="button" id="tnext"${rest.length ? ' disabled' : ' data-autofocus'}${rest.length ? ' title="Termine d’abord : ' + esc(rest.join(' · ')) + '"' : ''}>${rest.length ? '🔒 ' : ''}${main}${rest.length ? '' : ' ›'}</button><button type="button" id="treplay">🔁 Revoir</button>${lastFight && lastFight.sd ? '<button type="button" id="tshare">🔗 Partager</button>' : ''}${nx >= 0 ? `<button type="button" id="tplay" class="vnext"><span>Jouer avec ${esc(st.roster[nx].name)}</span><small>⚔ ${st.roster[nx].fights}/${maxF(st.roster[nx])} combats</small></button>` : ''}</div>`;
@@ -691,6 +699,13 @@ function hubShow(){
   const openSt = () => openStatsScreen(b, hubShow); H.fn = { lv:openLv, lt:openLt, st:openSt };
   const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); if (stOn && !stDone) return openSt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
   openOv(`${H.top}<div class="ftiles">${lvT}${lootT}${stT}</div>${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
+  { const top = Math.max(!lvDone && lvOn ? HR.lv : -1, !lootDone && !lkd && lootOn ? HR.lt : -1); /* teaser une seule fois par écran de résultat */
+    if (top >= 3 && !H.tz) { H.tz = 1; const leg = top >= 4, t = document.createElement('div');
+      const both = !lvDone && lvOn && HR.lv >= 3 && !lootDone && !lkd && lootOn && HR.lt >= 3, w2 = both ? 'tes récompenses et ton butin' : (!lvDone && lvOn && HR.lv >= 3) ? 'tes récompenses' : 'ton butin';
+      t.className = 'hubtz' + (leg ? ' leg' : ''); t.setAttribute('role', 'status'); t.innerHTML = `<b>${leg ? '🌟 Légendaire !' : '💎 Épique !'}</b><span>Il y a du ${leg ? 'légendaire' : 'épique'} dans ${w2}</span>`; ovc.appendChild(t);
+      t.addEventListener('click', () => t.remove()); setTimeout(() => { try { t.remove(); } catch (_) {} }, leg ? 3200 : 2600);
+      try { if (!reduce) { sfx(leg ? 'rare' : 'pick'); if (leg) sfx('level'); const R = RAR[top]; screenFlash(R.c, leg ? 0.45 : 0.25); } } catch (_) {} } }
+  if (H.bkH && !H.bks) { H.bks = 1; try { if (!reduce) sfx('pick'); } catch (_) {} } /* paliers de cartes franchis : petit son */
   const q = id => ovc.querySelector(id);
   if (q('#tlv') && !q('#tlv').disabled) q('#tlv').addEventListener('click', openLv);
   if (q('#tlt') && !q('#tlt').disabled) q('#tlt').addEventListener('click', openLt);
