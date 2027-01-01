@@ -471,8 +471,9 @@ function cardEffect(b, o){
   if (o.t === 'sk' && isWpn(o.id) && SK[o.id]) { const rp = o.rep && isWpn(o.rep) && SK[o.rep] ? o.rep : null; return wCardSheet(b, o, (b.lvl || 1) <= 5); }
   if (o.t === 'sk' && o.id === 'bouclier') return bshSheet(b, o);
   if (o.id && isPet(o.id) && (o.t === 'sk' || o.t === 'up')) { const q = petStats(b, o.id, petLvOf(b, o)); return `<span class="eff">❤️ <b>${q.hp} PV</b> · ⚔️ <b>${fr(q.dmg)} dégâts</b></span>`; }
-  const c = Object.assign({}, b, { sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), gear:Object.assign({}, b.gear), ar:(b.ar || []).slice(), kn:(b.kn || []).slice() }); // clone complet (équipement compris) : sinon les écarts affichés sont faux
-  const P0 = statParts(b); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); const P1 = statParts(c);
+  let bb = b; try { const dp = stpPend(b); if (dp > 0) { const d0 = stpDist(b, dp), st2 = Object.assign({}, b.stp || {}); for (const k of STP.K) st2[k] = (st2[k] || 0) + (d0[k] || 0); bb = Object.assign({}, b, { stp:st2 }); } } catch (_) { bb = b; } /* 01/01 : les points en attente comptaient provisoirement selon les cartes : prendre une carte les redistribuait et affichait des « baisses » de stats (Force 106 → 104) ; on fige leur répartition avant de comparer */
+  const c = Object.assign({}, bb, { sk:b.sk.slice(), lv:Object.assign({}, b.lv || {}), gear:Object.assign({}, b.gear), ar:(b.ar || []).slice(), kn:(b.kn || []).slice() }); // clone complet (équipement compris) : sinon les écarts affichés sont faux
+  const P0 = statParts(bb); if (o.t === 'gear') gearPreview(c, o.it); else apply(c, o); const P1 = statParts(c);
   const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${sdv(k, P0[k].total)} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${sdv(k, P1[k].total)}</b>`);
   return d.length ? `<span class="eff">${d.join(' · ')}</span>` : '';
 }

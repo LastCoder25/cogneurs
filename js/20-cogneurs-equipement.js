@@ -263,11 +263,11 @@ function gearRoll(L, lvBoost = 0){
 }
 /* 01/01 : EFFETS UNIQUES SUR PIÈCES (pilote, demande du responsable ; avis de 2 experts). Une pièce ÉPIQUE ou LÉGENDAIRE (hors panoplie) porte un effet tiré selon sa matière ; sa valeur est tirée dans une plage qui monte avec le niveau d'objet (plages voisines qui se chevauchent) et qui est un peu biaisée vers le bas ; le cumul de toutes les pièces est plafonné par effet. FXE.on=false éteint tout. */
 const FXE = { on:true, q0:3, leg:1.25, bias:1.25,
-  esq:{ n:'Esquive', ico:'💨', t:v => `+${fxp(v)} % d’esquive`, a:[0.02, 0.04], b:[0.10, 0.18], cap:0.18, m:['fuy', 'vit', 'rem'] },
+  esq:{ n:'Esquive', ico:'💨', t:v => `+${fxp(v)} % d’esquive`, a:[0.02, 0.04], b:[0.10, 0.18], cap:0.18, m:['fuy', 'vit', 'rem', 'arc'] },
   crit:{ n:'Critique', ico:'🎯', t:v => `+${fxp(v)} % de critique`, a:[0.03, 0.05], b:[0.10, 0.20], cap:0.30, m:['fuy', 'vit'] },
   ult:{ n:'Ultime', ico:'🌟', t:v => `Ultime chargé ${fxp(v)} % plus vite`, a:[0.08, 0.15], b:[0.25, 0.50], cap:0.5, m:['arc', 'vit', 'bru'] },
   stun:{ n:'Choc', ico:'💫', t:v => `+${fxp(v)} % de chance d’étourdir (coups d’arme)`, a:[0.02, 0.04], b:[0.06, 0.12], cap:0.15, m:['bru', 'rem'] },
-  dot:{ n:'Braise et venin', ico:'🔥', t:v => `${fxp(v)} % de chance d’ajouter brûlure ou poison (coups d’arme)`, a:[0.08, 0.15], b:[0.20, 0.40], cap:0.4, m:['arc', 'fuy'] },
+  dot:{ n:'Braise et venin', ico:'🔥', t:v => `${fxp(v)} % de chance d’ajouter brûlure ou poison (coups d’arme)`, a:[0.08, 0.15], b:[0.20, 0.40], cap:0.4, m:['bru', 'fuy'] },
   elan:{ n:'Élan', ico:'⚡', t:v => `Après une esquive, ton prochain coup fait +${fxp(v)} %`, a:[0.15, 0.30], b:[0.50, 0.90], cap:0.9, max:1, m:['bru', 'fuy', 'vit'] } };
 const fxp = v => String(Math.round(v*1000)/10).replace('.', ',');
 function fxeRoll(it, L){ if (!FXE.on || it.set || it.q < FXE.q0 || it.q > 4) return; const ks = Object.keys(FXE).filter(k => FXE[k] && FXE[k].m && FXE[k].m.includes(it.f)); if (!ks.length) return;

@@ -1072,7 +1072,7 @@ function lvB(b, id, o = {}){
     if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
     return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, ${tt}</span>`}<span aria-hidden="true">niv. ${L}<small class="lvm">/${M}</small></span></span>`; }
   if (b && CLV.on && clvOk(id)) { /* niveaux de cartes actives : niveau / max selon la rareté, effet et XP en info-bulle */
-    const L = clOf(b, id), M = clMax(b, id), x = (b.cx && b.cx[id]) || 0, nd = clNeed(L), full = L >= M, tt = `×${fr(clMul(b, id), 2)} d’effet${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP de carte (≠ XP du cogneur) vers le niveau ${L + 1}`}`;
+    const L = clOf(b, id), M = clMax(b, id), x = (b.cx && b.cx[id]) || 0, nd = clNeed(L), full = L >= M, tt = `Effet à ${Math.round(clMul(b, id)*100)} % de la valeur de base${full ? ' · niveau maximum de cette rareté' : ` · ${Math.round(x)}/${nd} XP de carte (≠ XP du cogneur) vers le niveau ${L + 1}`}`;
     if (full) return `<span class="lvb mx${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} : au maximum · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, </span>`}<i aria-hidden="true">${o.c ? L : 'niv. ' + L}</i><b>MAX</b></span>`;
     return `<span class="lvb${o.c ? ' c' : ''}" title="Niveau ${L} sur ${M} · ${tt}">${o.q ? '' : `<span class="sr-only">niveau ${L} sur ${M}, ${tt}</span>`}<span aria-hidden="true">niv. ${L}<small class="lvm">/${M}</small></span></span>`; }
   if (!b || !hasLv(id)) return '';
