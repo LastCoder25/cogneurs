@@ -494,6 +494,7 @@ function repair(x){
   x.roster = x.roster.filter(b => b && typeof b.name === 'string' && b.name.trim()).slice(0, 60);
   x.roster.forEach(b => { const n = b.name.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (n && n !== b.name) b.name = n; }); /* 23/12 (audit) : nom importé nettoyé (plus de HTML dans un code de sauvegarde piégé) */
   for (const b of x.roster) {
+    if (b.vo && typeof b.vo === 'object') { const o = {}; for (const L of [5, 10, 15]) if (['hp', 'str', 'agi', 'spd', 'mag'].includes(b.vo[L])) o[L] = b.vo[L]; b.vo = o; } else delete b.vo; /* 02/01 : voies de niveau */
     if (b.stp && typeof b.stp === 'object') { const T = Math.max(0, ((+b.lvl || 1) - 1)*STP.per); /* 01/01 : BUG (retour joueur : les points validés reviennent « à répartir » au rechargement) : la borne était restée à 2 points par niveau alors qu'il y en a 5 : toute répartition complète était jugée trop grande et EFFACÉE au chargement */ let n = 0; for (const k of ['hp', 'str', 'agi', 'spd', 'mag']) { b.stp[k] = Math.max(0, Math.min(T, Math.round(+b.stp[k] || 0))); n += b.stp[k]; } if (n > T) b.stp = {}; } else if (b.stp) delete b.stp; /* 31/12 : points de stats validés */
     delete b.__wl; /* marqueur de simulation (armes en butin) : jamais conservé */
     { const fist = Array.isArray(b.sk) && b.sk.includes('poings'); b.sk = Array.isArray(b.sk) ? [...new Set(b.sk.filter(id => SK[id]))] : []; if (fist && !b.sk.some(k => SK[k].k === 'Arme')) b.sk.push('poingam'); if (b.lv) delete b.lv.poings; } if (!b.sk.length) b.sk.push('epee');

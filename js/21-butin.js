@@ -528,6 +528,7 @@ function statParts(b){
   const P = {}; for (const k of STATK) { const v = k === 'mag' && b.mag == null ? b.str : b[k]; P[k] = { base:v, total:v, parts:[] }; }
   const add = (k, id, v) => { if (v) { P[k].parts.push({ id, v }); P[k].total += v; } };
   if (typeof STP !== 'undefined' && STP.on) for (const k of STP.K) { const v = stpBonus(b, k); if (v) add(k, 'pts', v); } /* 30/12 : points de stats */
+  if (!b.__xp && (b.lvl || 1) >= VOIE.L[0]) { const tot = {}; for (const L of VOIE.L) if ((b.lvl || 1) >= L) { const k = voieOf(b, L); tot[k] = (tot[k] || 0) + 1; } for (const k in tot) if (P[k]) { const v = P[k].total*VOIE.p*tot[k]; add(k, 'voie', k === 'hp' ? Math.round(v) : Math.round(v*10)/10); } } /* 02/01 : voies de niveau 5/10/15 */
   { const rc = RACES[raceOf(b)]; if (rc && rc.hpm) add('hp', raceOf(b), Math.round(P.hp.total*rc.hpm) - P.hp.total); if (rc && rc.spm) add('spd', raceOf(b), Math.round(P.spd.total*rc.spm) - P.spd.total); }
   const bl = id => lvOf(b, id), upL = (v, id) => v + Math.round((Math.max(v + 1 + bl(id), Math.ceil(v*UPG[id][bl(id) - 1])) - v)*rarM(id)); // +2 / ×1,5 au niveau 1, de plus en plus à chaque niveau
   if (has('pw_vigueur')) add('hp', 'pw_vigueur', Math.round(P.str.total*UPG.pw_vigueur[bl('pw_vigueur') - 1]*rarM('pw_vigueur')));

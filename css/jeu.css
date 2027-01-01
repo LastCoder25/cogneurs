@@ -3136,3 +3136,11 @@ body.fxl .wstk.big,body.fxl .lvx .offer.rar3,body.fxl .lvx .offer.rar4{animation
 .xcft .go{flex:1 1 120px;min-height:44px}
 small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-height:1.25;color:#ffb3a7;text-align:center}
 .idb .idk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.3}.idb .idk li{padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05)}
+
+/* 02/01 : voies de niveau */
+.voie{margin:8px 0;padding:8px 10px;border:1px solid rgba(255,207,92,.35);border-radius:12px;background:rgba(255,207,92,.07)}
+.voie>b{display:block;font-size:14px}.voie>small{display:block;opacity:.75;font-size:12px;margin:2px 0 6px}
+.voie-r{display:flex;align-items:center;gap:4px;margin:4px 0;font-size:13px}.voie-r>span{min-width:48px;font-size:12px}.voie-r em{font-size:11px;opacity:.7}
+.voie-r.lock{opacity:.55}
+.voie-c{flex:1 1 0;max-width:44px;min-width:0;height:44px;padding:0;border-radius:10px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);font-size:20px;cursor:pointer}
+.voie-c.on{border-color:var(--gold);background:rgba(255,207,92,.22)}
