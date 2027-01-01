@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1302', b:'01/01 17:10' };
+const APP_VER = { v:'v1.1303', b:'01/01 17:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1282,6 +1282,7 @@ function rulesHtml(){
       <li>🧩 <b>Panoplie de sorts</b> : 2 sorts ou plus du <b>même élément</b> équipés (feu, givre, foudre, poison) = <b>+5 % de dégâts par sort en plus</b> sur tous tes sorts de cet élément (7 sorts de feu : +30 %).</li>
       <li>🔀 <b>Chaque tour</b> : ✨ <b>Magie</b> (un sort tiré au hasard dans ton <b>sac</b> : chaque sort ne revient qu’une fois tous les autres joués (puis le sac se remplit), puis ⏳ recharge (indiquée sur chaque carte : 2 tours en général, 3 pour « perd un tour ») ; les cogneurs évitent de rejouer un état déjà en place, cherchent les réactions feu/givre/foudre/poison et achèvent une cible affaiblie ; le motif s’affiche près du nom du sort : « 🎯 conduction ») ou ⚔️ <b>Martial</b> (un 2ᵉ sac : compétences martiales et techniques d’arme tournent aussi sans remise ; le coup d’arme normal reste hors sac et sert quand rien n’est prêt). Plus tu investis en sorts, plus la Magie sort. En duel, tes cartes actives sont rangées par sac (sorts / côté arme) et une carte déjà jouée est grisée jusqu’au remplissage du sac.</li>
       <li>🎯 <b>Mannequin</b> : sur la fiche, « Tester sur un mannequin » mesure, sans jeton ni sauvegarde, les dégâts par action et la part de chaque carte (arme, sort, familier, brûlure/poison) ; change tes cartes et relance pour comparer.</li>
+      <li>🎯 <b>Offres de niveau</b> : au moins 2 cartes sur 3 sont jouables tout de suite (arme et stats qu’il faut) ; la 3ᵉ est libre pour changer de voie. Une carte <b>rare ou mieux</b> est garantie au plus tard toutes les 5 offres (compteur en haut de l’écran).</li>
       <li>👑 <b>Champion</b> : après 4 victoires d’affilée, un champion (niveau +2, un trait annoncé : Rempart, Éclair, Brute…) se présente dans la liste, une fois par jour : le battre = XP ×2 et 2 objets de butin en plus.</li>
       <li>🧭 <b>Adversaires à style</b> : chaque rival joue un style de sa race (pastille orange sur sa tuile) avec des cartes de la Traversée, débloquées selon le niveau de classe moyen de ton compte.</li>
       <li>🃏 <b>Au combat</b> : sous le nom de chaque cogneur, ses cartes actives équipées avec leur recharge (⏳) ; ses passifs en colonne au bord de l’arène (touche une icône pour la lire) ; le bouton 📊 affiche les statistiques des deux cogneurs.</li>
