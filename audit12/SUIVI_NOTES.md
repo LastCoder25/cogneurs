@@ -12,3 +12,8 @@ Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (t
 | | | A seul : 14 · 13 · 13 · 14 · 14 · 13 · 14 · 11 · 17 · 13 = 13,6 ; B seul : 14 · 14 · 15 · 15 · 13 · 11 · 15 · 12 · 17 · 14 = 14,0 | | | | | | | | | | | |
 
 **Évolution n°1 → n°2 : 13,1 → 13,8 (+0,7).** Adrénaline 10,5 → 14,5 (+4,0) ; Variété 13,5 → 14,5 (+1,0) ; Équilibre 11,5 → 12 (+0,5) ; Stabilité 16,5 → 17 (+0,5) ; Jouabilité 13,5 → 14 (+0,5) ; Plaisir 13,5 → 14 (+0,5) ; Lisibilité, Progression, Rythme stables (13,5) ; Clarté des règles 12 → 11,5 (−0,5). Réserve : bruit d'un agent à l'autre (±1), agent A n'a pas dépassé le niveau 6.
+
+| v1.1288 | 01/01 | A guerrier (2 parties niv. 10, automate : verdict/📊/annonces non ouverts) · B mage niv. 9 + Traversée (pas de boss atteint) | 14,5 | 13,5 | 13 | 12 | 14,5 | 12 | 12,5 | 12 | 17,5 | 14 | **13,55** |
+| | | A seul : 15 · 13 · 13 · 13 · 14 · 14 · 11 · 12 · 17 · 15 = 13,7 ; B seul : 14 · 14 · 13 · 11 · 15 · 10 · 14 · 12 · 18 · 13 = 13,4 | | | | | | | | | | | |
+
+**Évolution n°2 → n°3 : 13,8 → 13,55 (−0,25) ; depuis la référence : 13,1 → 13,55 (+0,45).** Adrénaline 14,5 → 12 (−2,5 : les agents n'ont pas vu les annonces de rareté ni le boss), Variété 14,5 → 12,5 (−2), Équilibre 12 = , Progression +1, Jouabilité +0,5, Rythme +0,5, Stabilité +0,5. LECTURE : la couverture des agents a changé (automate sans verdict/📊/annonces ; pas de boss), donc la baisse mesure surtout ce qu'ils n'ont pas vu ; à la prochaine simulation, imposer une LISTE DE POINTS À VISITER (annonce de rareté, Reprendre la main, verdict au toucher, encart 📊, boss, coffre).
