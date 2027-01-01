@@ -8,3 +8,7 @@ Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (t
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | v1.1278 | 01/01 | A guerrier (31 combats niv. 1-10) · B mage + Traversée solo | 13,5 | 13,5 | 13,5 | 10,5 | 13,5 | 11,5 | 13,5 | 12 | 16,5 | 13 | **13,1** |
 | | | A seul : 13 · 14 · 13 · 9 · 13 · 12 · 12 · 12 · 17 · 13 = 12,8 ; B seul : 14 · 13 · 14 · 12 · 14 · 11 · 15 · 12 · 16 · 13 = 13,4 | | | | | | | | | | | |
+| v1.1285 | 01/01 | A guerrier (11 combats, niv. 6 ; couverture limitée) · B mage niv. 9 + Traversée solo | 14 | 13,5 | 14 | 14,5 | 13,5 | 12 | 14,5 | 11,5 | 17 | 13,5 | **13,8** |
+| | | A seul : 14 · 13 · 13 · 14 · 14 · 13 · 14 · 11 · 17 · 13 = 13,6 ; B seul : 14 · 14 · 15 · 15 · 13 · 11 · 15 · 12 · 17 · 14 = 14,0 | | | | | | | | | | | |
+
+**Évolution n°1 → n°2 : 13,1 → 13,8 (+0,7).** Adrénaline 10,5 → 14,5 (+4,0) ; Variété 13,5 → 14,5 (+1,0) ; Équilibre 11,5 → 12 (+0,5) ; Stabilité 16,5 → 17 (+0,5) ; Jouabilité 13,5 → 14 (+0,5) ; Plaisir 13,5 → 14 (+0,5) ; Lisibilité, Progression, Rythme stables (13,5) ; Clarté des règles 12 → 11,5 (−0,5). Réserve : bruit d'un agent à l'autre (±1), agent A n'a pas dépassé le niveau 6.
