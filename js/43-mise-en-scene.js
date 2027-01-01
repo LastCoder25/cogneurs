@@ -385,6 +385,14 @@ async function throwStar(A, D, h, e){
   }
   if (e.w === 'arc') return shootArrow(A, D, h, e);
   if (e.w === 'fronde') return shootSling(A, D, h, e);
+  if (e.w === 'sarbacane') { /* 02/01 : SARBACANE : le tube se lève à l'horizontale vers la cible, une fléchette emplumée en part (plus de shuriken qui s'envole) */
+    sfx('swing'); CURW = e.w; await tween(A, { arm:1.5, lean:-0.05 }, 200); await wait(60);
+    const hd = handOf(A), p = { kind:'arrow', sc:0.75, shaft:'#b99552', head:'#3a3a3a', fl:'#c0392b', x:hd.x + A.dir*40*A.k, y:hd.y + 2, dir:A.dir, ang:0 }; PROJ.push(p); sfx('throw'); burst(p.x, p.y, 4, 'smoke', 2, 2, { max:180 });
+    const tx = h.r === 'dodge' ? D.x + A.dir*140 : D.x - A.dir*8, ty = h.r === 'dodge' ? chest(D) - 14 : chest(D);
+    await tween(p, { x:tx, y:ty }, h.r === 'dodge' ? 300 : 200, 'lin'); PROJ.splice(PROJ.indexOf(p), 1); outcome(A, D, h, e);
+    if (h.r === 'hit') burst(D.x, chest(D), 6, 'spark', 4, 3, { max:220 });
+    await tween(A, { arm:0.35, lean:0 }, 180); return;
+  }
   if (SK[e.w] && SK[e.w].gun) return shootGun(A, D, h, e);
   if (SK[e.w] && SK[e.w].shot) return shootRace(A, D, h, e, SK[e.w].shot);
   sfx('throw');
