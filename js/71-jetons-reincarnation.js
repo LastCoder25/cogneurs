@@ -343,6 +343,7 @@ function adviseOffers(){
 function styleFit(b, o, inner){
   try {
     if (!inner && b.pending && b.pending.length > 1 && b.pending.every(x => styleFit(b, x, 1))) return ''; /* 31/12 (test joueur) : la pastille ne s'affiche que si elle DÉPARTAGE les cartes (si les 3 sont « dans ton style », elle ne sert à rien) */
+    if (o && o.t === 'sk' && o.id && typeof actDormantW === 'function' && actDormantW(b, o.id)) return ''; /* 02/01 : pas de « dans ton style » sur une technique endormie */
     const st = aiStyle(b); if (!st || !AIST[st]) return '';
     const ock = ocatOf(o), wpn = ock === 'arme' || o.t === 'wq' || o.t === 'wev' || !!(o.id && typeof WT !== 'undefined' && WT[o.id]);
     const sp = !wpn && o.t !== 'pet' && !isPet(o.id || '') && cardEls(o).length > 0, pa = !wpn && o.id && SK[o.id] && SK[o.id].k === 'Passif' && (synTags(o.id).length > 0 || descTags(o.id).length > 0);
@@ -378,7 +379,7 @@ function dmgSplit(b, o){
       stat = q.mag ? 'Magie' : 'Force'; base = q.d0*k; bonus = q.bd*k;
     } else if (FUSD[id] && FUSD[id].c != null && FUSD[id].k != null) {
       const F0 = FUSD[id], m = spx(a)*upv(c, id)*(F0.zn ? 1 + (F0.zk || 0.3) : 1)*elRamp(F0, a)*spSetM(a, id)/dv; /* 31/12 : comme en combat (courbe de puissance par sort, panoplie de sorts) */
-      const martial = !!F0.ms; stat = F0.hy ? 'Force et Magie' : martial ? ({ str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' }[msKey(c)] || 'Force') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
+      const martial = !!F0.ms; stat = F0.hy ? (({ str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' }[msKey(c)] || 'Force') + ' et Magie') : martial ? ({ str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' }[msKey(c)] || 'Force') : ((RACES[raceOf(c)] || {}).sp === 'str' ? 'Force' : 'Magie');
       base = F0.c*m; bonus = spwM(a, F0)*F0.k*m;
     } else if ({ feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id]) {
       const [a0, k0] = { feu:[5, 0.9], givre:[GIVP.a, GIVP.k], eclair:[7, 1.1], poison:[3, 0.5], meteore:[12, 1.4], bombe:[9, 1.2] }[id], m = upv(c, id)/dv;
