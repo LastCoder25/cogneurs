@@ -21,3 +21,7 @@ Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (t
 ## Simulation n°4 (v1.1290, 01/01) — A guerrier 13,3 · B mage 12,9 · moyenne 13,1
 Par aspect (A/B → moyenne ; écart vs n°3) : Jouabilité 14/14 → 14 (−0,5) · Lisibilité 14/13 → 13,5 (0) · Plaisir 12/13 → 12,5 (−0,5) · Adrénaline 13/14 → 13,5 (+1,5) · Progression 14/12 → 13 (−1,5) · Équilibre 13/11 → 12 (0) · Variété 12/13 → 12,5 (0) · Clarté 12/11 → 11,5 (−0,5) · Stabilité 17/16 → 16,5 (−1) · Rythme 12/12 → 12 (−2).
 Évolution globale : n°1 13,1 → n°2 13,8 → n°3 13,55 → n°4 13,1. Rapports : gamers_notes4/A.md, B.md ; validations A/B/C_validation.md (C = changeur de build, 13,4 estimé).
+
+## Simulation n°5 (v1.1296, 02/01) — A guerrier 13,9 · B mage 13,3 · moyenne 13,6
+Par aspect (A/B → moyenne ; écart vs n°4) : Jouabilité 15/14 → 14,5 (+0,5) · Lisibilité 14/14 → 14 (+0,5) · Plaisir 13/12 → 12,5 (0) · Adrénaline 12/13 → 12,5 (−1) · Progression 15/12 → 13,5 (+0,5) · Équilibre 13/11 → 12 (0) · Variété 13/13 → 13 (+0,5) · Clarté 12/14 → 13 (+0,5) · Stabilité 18/17 → 17,5 (0) · Rythme 14/13 → 13,5 (0).
+Évolution globale : n°1 13,1 → n°2 13,8 → n°3 13,55 → n°4 13,1 → n°5 13,6. Rapports : gamers_notes5/A.md, B.md (couverture limitée : 390 px surtout, niv. 10-12, pas de drop épique/légendaire vu, 1 Traversée).
