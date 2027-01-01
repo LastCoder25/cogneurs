@@ -3115,3 +3115,8 @@ body.stw #ov{background:rgba(0,0,0,.88)}body.stw #ovc{background:#231509}
 .swgrid .swt small{font-size:12px}#swsh{position:sticky;bottom:0;background:#231509}
 .stpan .sc{padding:5px 7px 6px;background:rgba(20,12,28,.9)}.stpan .sc .sp{padding:1px 3px}.stpan .sp b{letter-spacing:-.3px}.stpan .sp i{width:18px;text-align:center}.stpan .s-hp b{font-size:16px}
 .fgfx{padding:0 10px 8px}.trvw{padding-bottom:64px}
+/* 01/01 (demande du responsable) : infos de carte en pastilles ICÔNE + valeur, recharge dans une bulle fixe sur le cadre (bas droit) */
+.offer{position:relative}
+.offer .ocdb{position:absolute;right:14px;bottom:-15px;z-index:6;min-width:34px;height:34px;padding:0 6px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#ffe9b0;background:radial-gradient(circle at 35% 30%,#6a4a18,#2a1a06);border:2px solid #f0a63a;box-shadow:0 0 0 3px rgba(20,12,4,.85),0 2px 6px rgba(0,0,0,.5)}
+.offer .ohd.oreq{font-weight:800}.offer .ohd.oreq i{font-style:normal}.offer .ohd.oreq.ok{border-color:#5fd068;background:rgba(95,208,104,.16);color:#b6f2bc}.offer .ohd.oreq.no{border-color:#ff6a6a;background:rgba(255,106,106,.16);color:#ffc0c0}.offer .ohd.oreq.no b{color:#ff8a8a}
+.offer .ohd .fwi{letter-spacing:2px}
