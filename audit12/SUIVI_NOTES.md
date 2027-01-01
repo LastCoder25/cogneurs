@@ -17,3 +17,7 @@ Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (t
 | | | A seul : 15 · 13 · 13 · 13 · 14 · 14 · 11 · 12 · 17 · 15 = 13,7 ; B seul : 14 · 14 · 13 · 11 · 15 · 10 · 14 · 12 · 18 · 13 = 13,4 | | | | | | | | | | | |
 
 **Évolution n°2 → n°3 : 13,8 → 13,55 (−0,25) ; depuis la référence : 13,1 → 13,55 (+0,45).** Adrénaline 14,5 → 12 (−2,5 : les agents n'ont pas vu les annonces de rareté ni le boss), Variété 14,5 → 12,5 (−2), Équilibre 12 = , Progression +1, Jouabilité +0,5, Rythme +0,5, Stabilité +0,5. LECTURE : la couverture des agents a changé (automate sans verdict/📊/annonces ; pas de boss), donc la baisse mesure surtout ce qu'ils n'ont pas vu ; à la prochaine simulation, imposer une LISTE DE POINTS À VISITER (annonce de rareté, Reprendre la main, verdict au toucher, encart 📊, boss, coffre).
+
+## Simulation n°4 (v1.1290, 01/01) — A guerrier 13,3 · B mage 12,9 · moyenne 13,1
+Par aspect (A/B → moyenne ; écart vs n°3) : Jouabilité 14/14 → 14 (−0,5) · Lisibilité 14/13 → 13,5 (0) · Plaisir 12/13 → 12,5 (−0,5) · Adrénaline 13/14 → 13,5 (+1,5) · Progression 14/12 → 13 (−1,5) · Équilibre 13/11 → 12 (0) · Variété 12/13 → 12,5 (0) · Clarté 12/11 → 11,5 (−0,5) · Stabilité 17/16 → 16,5 (−1) · Rythme 12/12 → 12 (−2).
+Évolution globale : n°1 13,1 → n°2 13,8 → n°3 13,55 → n°4 13,1. Rapports : gamers_notes4/A.md, B.md ; validations A/B/C_validation.md (C = changeur de build, 13,4 estimé).
