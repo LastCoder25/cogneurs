@@ -411,6 +411,8 @@ const rvSig = b => { try { return pwrKey(b) + '|' + (b.rc || 0) + '|' + (b.rj ? 
 function rivalsBg(b, done){
   const sg = rvSig(b);
   if (sg && b.rvs === sg && rivalsOk(b) && !b.rvDraft && b.rvv === RIV_VER) { if (done) done(); return; }
+  if (rivalsOk(b) && st.roster.includes(b) && b.rivals.filter(r => (r.lvl || 1) >= (b.lvl || 1)).length < 4) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} } /* 02/01 (retour du responsable : « je ne gagne qu'1 XP par adversaire ») : l'ancienne liste gardée pendant le recalcul est PÉRIMÉE après une montée de niveau (adversaires sous ton niveau : 0-1 XP) ; on la remplace tout de suite par une liste provisoire à ton niveau */
+  if (rivalsOk(b) && st.roster.includes(b) && champElig(b) && !b.rivals.some(r => r && r.champ)) { try { b.rivals[4] = champFor(b); } catch (_) {} } /* 02/01 (simulation n°7 : champion jamais vu) : il prend sa place TOUT DE SUITE dans la liste en cours (avant : seulement après le recalcul complet de 7-13 s) */
   if (!rivalsOk(b) && st.roster.includes(b)) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} }
   const tok = {}, g = rivalsG(b, true); RVBG.set(b, tok);
   const step = () => { if (RVBG.get(b) !== tok) return;
