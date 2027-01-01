@@ -68,7 +68,7 @@ const SK = {
   // Armes
   epee:    { n:'Épée', k:'Arme', w:90, c:'#d8dde6', dmg:8, tempo:1, crit:0.05, d:'Équilibrée : +5 % de critiques.' },
   dague:   { n:'Dague', k:'Arme', rg:1, w:75, c:'#d8dde6', dmg:4, tempo:0.75, d:'Frappe très souvent. Indispensable aux rafales.' },
-  baton:   { n:'Bâton', k:'Arme', two:true, w:65, c:'#d8dde6', dmg:3.5, tempo:0.9, parry:0.12, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et +12 % de chance de parer.' },
+  baton:   { n:'Bâton', k:'Arme', two:true, w:65, c:'#d8dde6', dmg:3.5, tempo:0.9, parry:0.12, d:'Deux mains : arme de Magie, pas de corps à corps : son coup de base lance un petit projectile élémentaire (+12 % de parade).' },
   lance:   { n:'Lance', k:'Arme', two:true, w:45, c:'#d8dde6', dmg:6, tempo:1.4, reach:true, d:'Frappe de loin, sans riposte. Deux mains : un seul coup, ×1,8.' },
   gourdin: { n:'Gourdin', k:'Arme', two:true, w:20, c:'#d8dde6', dmg:8, tempo:1.05, stun:0.1, d:'Deux mains : un seul coup, mais ×1,8 plus fort, et 10 % de chance d’étourdir.' },
   fleau:   { n:'Fléau', k:'Arme', w:15, c:'#d8dde6', dmg:7.5, tempo:1.1, pierce:true, d:'La boule hérissée passe par-dessus les boucliers : ses coups ne peuvent pas être bloqués.' },
@@ -93,7 +93,7 @@ const SK = {
   kriss:   { n:'Kriss', k:'Arme', w:6, c:'#d8dde6', dmg:4.5, tempo:0.8, crit:0.08, d:'Lame ondulée : +8 % de critiques.' },
   massarm: { n:'Masse d’armes', k:'Arme', w:8, c:'#d8dde6', dmg:6.5, tempo:1.1, stun:0.1, d:'Une main : 10 % de chances d’étourdir.' },
   javeline:{ n:'Javeline', k:'Arme', w:8, c:'#d8dde6', dmg:6, tempo:1, d:'Courte lance d’une main : coup net et solide.' },
-  baguette:{ n:'Baguette', k:'Arme', w:8, c:'#d8dde6', dmg:2.5, tempo:0.9, d:'Une main : coup de base à la Magie, laisse la main libre pour un bouclier.' },
+  baguette:{ n:'Baguette', k:'Arme', w:8, c:'#d8dde6', dmg:2.5, tempo:0.9, d:'Une main : arme de Magie, son coup de base lance un petit projectile élémentaire ; laisse la main libre pour un bouclier.' },
   fronde:  { n:'Fronde', k:'Arme', w:8, c:'#d8dde6', dmg:4.5, tempo:0.8, thr:true, d:'Lance des pierres de loin : pas de riposte possible.' },
   sarbacane:{ n:'Sarbacane', k:'Arme', w:8, c:'#d8dde6', dmg:3.5, tempo:0.7, thr:true, crit:0.15, d:'Fléchettes de loin, +15 % de critiques : pas de riposte.' },
   couteaux:{ n:'Couteaux de lancer', k:'Arme', w:8, c:'#d8dde6', dmg:5.5, tempo:0.85, thr:true, crit:0.05, d:'Se lancent à distance, +5 % de critiques : pas de riposte.' },

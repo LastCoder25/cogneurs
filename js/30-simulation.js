@@ -40,6 +40,10 @@ const wtPick = (a, d, pool) => { const bw = BAG.on && BAG.w ? (a.bagW || (a.bagW
 const wtUsed = (a, id, cd) => { a.used.add(id); (a.tcd = a.tcd || {})[id] = cd || WTX.cd; };
 const wtTick = a => { if (a.tcd) for (const k in a.tcd) if (a.tcd[k] > 0) a.tcd[k]--; };
 // X : outils du moteur en cours { hit, poison, thru, U } ; renvoie [coup, coup d'apex ou null]
+// 01/01 (demande du responsable) : une arme de MAGIE (bâton, baguette, orbe, sceptre) ne frappe jamais au corps à corps : son coup de base est un petit projectile élémentaire (couleur de l'enchantement sinon violet).
+const MGEL = { feu:'#ff8a3c', givre:'#8fd8ff', foudre:'#ffe066', poison:'#9be34a' };
+const mgHit = (a, w) => xcMagic(a.f) || !!(w && wStatOf(w) === 'mag');
+const mgCol = (a, w) => { if (xcMagic(a.f)) return String(a.f.__xc).startsWith('pois') ? '#9be34a' : '#b58cff'; const im = a.f.imb && w && a.f.imb[w]; return (im && MGEL[im.e]) || '#b58cff'; };
 function wtBlow(X, a, d, id, w){
   const T = WT[id], M = wtMod(a.f, id), fef = M.ef;
   const blow = cm => {
@@ -458,7 +462,7 @@ function simulate(A, B){
             if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
             if (go) { cw = weapon(d); c = hit(d, a, RIPK, cw, { w2:true }); }
           }
-          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) || xcMagic(a.f), mg:xcMagic(a.f) ? (String(a.f.__xc).startsWith('pois') ? '#9be34a' : '#b58cff') : undefined }; /* Mage / Empoisonneur : trait de magie à la place du coup d'arme */
+          E = { k:'melee', a:a.i, w, hits:[o], c, cw, thr:!!(W && W.thr) || mgHit(a, w), mg:mgHit(a, w) ? mgCol(a, w) : undefined }; /* Mage / Empoisonneur : trait de magie à la place du coup d'arme */
         }
         E.hand = si; if (si) { E.follow = true; if (prev) prev.more = true; }
         push(E); prev = E;

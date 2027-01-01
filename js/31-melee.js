@@ -470,7 +470,7 @@ function simulateMelee(TA, TB){
           if (o.r === 'dodge' && both(d,'acro','contre') && rnd() < Math.min(1, rm)) { go = true; announce(d,'Danseur'); }
           if (go) { cw = weapon(d); c = hit(d, a, 0.8, cw, { w2:true }); }
         }
-        const Ev = { ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr) || xcMagic(a.f), mg:xcMagic(a.f) ? (String(a.f.__xc).startsWith('pois') ? '#9be34a' : '#b58cff') : undefined, hand:si }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
+        const Ev = { ...E, k:'melee', w, hits:[o], c, cw, thr:!!(W && W.thr) || mgHit(a, w), mg:mgHit(a, w) ? mgCol(a, w) : undefined, hand:si }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
         push(Ev); prev = Ev;
       }
       a.tempo = ns > 1 ? tsum*DUALK : tsum;
