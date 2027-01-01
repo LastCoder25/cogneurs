@@ -172,7 +172,7 @@ async function twCore(R){
   if (R.W.cls) { const lib = [0, 1].filter(p => twCl(R, p) === '-'); /* 🎲 Libre : arme au choix, puis 2ᵉ main si elle tient d'une main */
     for (const h of [0, 1]) { const O = (p, i) => expSeed(R.sd, ':twwp' + h + ':' + p, () => expWOffs(R.P[p].c, h)), who = lib.filter(p => O(p, 0).length); if (!who.length) continue;
       await twCards(R, h ? '🧭 Départ · ta 2ᵉ main' : '🧭 Départ · choisis ton arme', h ? 'Ton arme tient d’une main : une 2ᵉ arme ou un bouclier.' : '🎲 Libre : choisis ton arme.', who, true, O); } }
-  const n0 = trvSt0(R.rk); await twCards(R, '🧭 Départ', 'Ton double repart de zéro. Carte 1/' + n0 + '.', null, true, R.W.cls ? (p, i) => twOffs(R, p, i, trvCls(twCl(R, p))) : null);
+  const n0 = trvSt0(R.rk); await twCards(R, '🧭 Départ', (TRVREAL.on ? 'Ton double garde ton équipement, sans tes cartes. Carte 1/' : 'Ton double repart de zéro. Carte 1/') + n0 + '.', null, true, R.W.cls ? (p, i) => twOffs(R, p, i, trvCls(twCl(R, p))) : null);
   for (let k = 1; k < n0; k++) await twCards(R, '🧭 Départ', `Carte ${k + 1}/${n0}.`);
   while (!R.end) { const ch = twChooser(R), H = TRV.rows, nx = R.r >= H - 1 ? ['b'] : trvNext(R).map(c => (R.r + 1) + ':' + c);
     const v = await twStep(R, ch, 'cell', nx, () => twMapUi(R, true), () => twMapUi(R, false)), s = String(v);

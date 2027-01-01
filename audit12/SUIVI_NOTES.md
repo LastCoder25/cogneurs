@@ -6,4 +6,5 @@ Aspects : 1 Jouabilité (prise en main, fluidité des choix) · 2 Lisibilité (t
 
 | Version | Date | Agents (profils) | Jouab. | Lisib. | Plaisir | Adré. | Prog. | Équil. | Variété | Clarté | Stab. | Rythme | Moyenne |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| (à remplir à la prochaine simulation) | | | | | | | | | | | | | |
+| v1.1278 | 01/01 | A guerrier (31 combats niv. 1-10) · B mage + Traversée solo | 13,5 | 13,5 | 13,5 | 10,5 | 13,5 | 11,5 | 13,5 | 12 | 16,5 | 13 | **13,1** |
+| | | A seul : 13 · 14 · 13 · 9 · 13 · 12 · 12 · 12 · 17 · 13 = 12,8 ; B seul : 14 · 13 · 14 · 12 · 14 · 11 · 15 · 12 · 16 · 13 = 13,4 | | | | | | | | | | | |
