@@ -3067,3 +3067,8 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 body.stw .ptog,body.stw .pstrip{display:none!important}
 @media(max-width:420px){.rtop{flex-wrap:wrap}.rtop .res{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:360px){.hubtabs{gap:4px}.hbt{min-width:0;padding:2px 3px;gap:3px;font-size:13px}.hbt>*{min-width:0;white-space:nowrap}.hbt em,.hbt sup,.hbt small{font-size:10px;padding:1px 4px}}
+
+/* 01/01 : encart des statistiques des deux cogneurs en duel (bouton 📊) */
+.ptbs{flex:0 0 52px}.stpan{position:absolute;left:8px;right:8px;bottom:46px;z-index:9;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.stpan[hidden]{display:none}
+.stpan .sc{min-width:92px;padding:6px 8px;border-radius:12px;background:rgba(20,12,28,.82);border:1.5px solid rgba(255,210,74,.55);color:#fff;font-size:12px;line-height:1.35;backdrop-filter:blur(2px)}.stpan h4{margin:0 0 3px;font-size:12px;font-weight:800;color:#ffd24a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stpan .sc div{display:flex;justify-content:space-between;gap:8px}.stpan .sc b{font-variant-numeric:tabular-nums}.stpan .sc:empty{display:none}
+.ptbs i{display:none}.ptbs{white-space:nowrap}

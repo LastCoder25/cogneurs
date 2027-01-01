@@ -1,6 +1,6 @@
 // techniques d'arme en plein geste, zoom ; node shot_wtzoom.js id1,id2 sortie.png [ms]
 const { chromium } = require('playwright'); const ids = (process.argv[2] || 'saignee,ecrase').split(','), OUT = process.argv[3] || '/tmp/wtz.png', MS = +(process.argv[4] || 120);
-(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:390, height:760 }, deviceScaleFactor:2 }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport:{ width:+(process.env.VW||390), height:760 }, deviceScaleFactor:2 }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
  await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
  await pg.goto('file://' + __dirname + '/../index.html'); await pg.waitForTimeout(1800); await pg.evaluate(() => { ovEl.hidden = true; }); await pg.waitForTimeout(500);
  const urls = [];

@@ -1294,9 +1294,9 @@ const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.c
 /* 26/12 : en duel, les passifs sortent de l'arène : bandeau sous l'arène (un encadré par camp), pour ne plus couvrir les familiers au sol ni en l'air */
 const pStrip = document.createElement('div'); pStrip.className = 'pstrip'; pStrip.hidden = true;
 /* 26/12 : panneaux de cartes actives / passifs repliés par défaut en duel ; deux boutons sous l'arène les ouvrent */
-const PTOG = { a: false, p: false };
+const PTOG = { a: false, p: false, s: false };
 const ptog = document.createElement('div'); ptog.className = 'ptog'; ptog.hidden = true;
-ptog.innerHTML = '<button type="button" class="ptb" data-pt="a" aria-expanded="false">🃏 Actives <i>▾</i></button><button type="button" class="ptb" data-pt="p" aria-expanded="false">🛡️ Passifs <i>▾</i></button>';
+ptog.innerHTML = '<button type="button" class="ptb" data-pt="a" aria-expanded="false">🃏 Actives <i>▾</i></button><button type="button" class="ptb" data-pt="p" aria-expanded="false">🛡️ Passifs <i>▾</i></button><button type="button" class="ptb ptbs" data-pt="s" aria-expanded="false" aria-label="Statistiques des cogneurs">📊 <i>▾</i></button>';
 ptog.addEventListener('click', ev => { const b = ev.target.closest('.ptb'); if (!b) return; PTOG[b.dataset.pt] = !PTOG[b.dataset.pt]; renderBadges(); if (typeof cdBadges === 'function') cdBadges(); });
 function ptogSync(on){ ptog.hidden = !on; if (!on) return; ptog.querySelectorAll('.ptb').forEach(b => { const o = PTOG[b.dataset.pt]; b.classList.toggle('open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('i').textContent = o ? '▴' : '▾'; }); }
 function pDockPlace(){ const v = cv.parentElement; if (!v) return false; if (ptog.parentElement !== v) v.appendChild(ptog); if (pStrip.parentElement !== v) v.appendChild(pStrip); return true; } /* 26/12 : boutons et bandeau de passifs DANS l'arène (le bas de l'écran était hors de vue sur téléphone) */
@@ -1368,8 +1368,14 @@ function renderBadges(){
   const dockOn = fs.length > 1 && busy; pDockEnd(dockOn);
   if (!dockOn) { const t = Math.max(...pcolBox.filter(x => !x.hidden).map(x => +x.dataset.top || 0), 0) + 4; if (t > 4) pcolBox.forEach(x => { if (!x.hidden) x.style.top = t + 'px'; }); } /* colonnes alignées */
   if (typeof cdBadges === 'function') cdBadges(); /* 28/12 : les classes de sac/recharge survivent à un redessin */
+  statPanel(dockOn);
   hugSoon();
 }
+/* 01/01 (demande du responsable) : ENCART DES STATISTIQUES des deux cogneurs pendant le duel (bouton 📊 de l'arène, replié par défaut) : Vie, Force, Agilité, Vitesse, Magie (échelle ×10 comme la fiche) */
+const stpan = document.createElement('div'); stpan.className = 'stpan'; stpan.hidden = true;
+function statPanel(on){ const v = cv.parentElement; if (!v) return; if (stpan.parentElement !== v) v.appendChild(stpan); if (!on || !PTOG.s || fs.length < 2) { stpan.hidden = true; return; }
+  const col = s => { let e = null; try { e = s && s.f ? eff(s.f) : null; } catch (_) {} if (!e) return '<div class="sc"></div>'; const row = (ic, k) => '<div><span>' + ic + '</span><b>' + (k === 'hp' ? Math.round(e.hp) : sdv(k, e[k])) + '</b></div>'; return '<div class="sc"><h4>' + String(s.f.name || '').slice(0, 12) + '</h4>' + row('❤️', 'hp') + row('💪', 'str') + row('🐱', 'agi') + row('💨', 'spd') + row('🔮', 'mag') + '</div>'; };
+  stpan.innerHTML = col(fs[0]) + col(fs[1]); stpan.hidden = false; }
 // pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi de la semaine
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);
 function renderHeroPills(){
