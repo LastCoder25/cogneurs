@@ -424,6 +424,12 @@ async function playWT(e, A, D){
   cast(A, T.n, T.c); await wait(ranged ? 420 : 300);
   if (ranged) { // arc : on reste en place
     if (id === 'tirvise') { ring(D.x, chest(D), 70, T.c, 3, 520); ring(D.x, chest(D), 38, '#ffffff', 3, 520); text(D.x, chest(D) - 80, 'Visé…', T.c, 18, 700); await wait(380); }
+    else if (id === 'ouverture') { ring(D.x, chest(D), 60, T.c, 3, 460); text(D.x, chest(D) - 80, 'Ouverture…', T.c, 17, 600); await wait(300); }
+    else if (id === 'barrage') { for (let i = 0; i < 3; i++) { burst(handOf(A).x + dir*(10 + i*14), handOf(A).y, 6, 'spark', 5, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.3, max:300 }); await wait(70); } }
+    else if (id === 'perfor') { ring(handOf(A).x + dir*20, handOf(A).y, 22, '#ffffff', 3, 320); await wait(240); }
+    else if (id === 'jambes') { text(D.x, GY - 30, 'Tir bas', T.c, 16, 500); ring(D.x, GY - 6, 40, T.c, 3, 360); await wait(200); }
+    else if (id === 'vif') { for (let i = 0; i < 3; i++) { burst(handOf(A).x + dir*10, handOf(A).y, 5, 'spark', 6, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.15, max:200 }); await wait(45); } }
+    else if (id === 'etoiles') { for (let i = 0; i < 6; i++) { burst(A.x + (Math.random() - 0.5)*80, chest(A) - 150 - Math.random()*30, 3, 'spark', 3, 4, { max:420 }); } text(A.x, chest(A) - 150, 'Averse !', T.c, 18, 600); await wait(320); }
     else { burst(handOf(A).x, handOf(A).y, 14, 'tox', 2, 4, { max:700, up:0.4 }); await wait(160); }
     await shootArrow(A, D, h, e, id === 'fleche' ? 'tox' : 'aim'); flags(h);
     if (e.h2 && D.hp > 0) { await wait(130); text(A.x, chest(A) - 120, 'Seconde flèche !', T.c, 17, 700); await shootArrow(A, D, e.h2, e, id === 'fleche' ? 'tox' : 'aim'); }
@@ -459,6 +465,21 @@ async function playWT(e, A, D){
   else if (id === 'maillons') { for (let i = 0; i < 3; i++) { SLASH.push({ x:A.x + dir*(30 + i*22), y:chest(A) - 8 + (i - 1)*8, dir, c:'#c9d0da', life:0, max:220, r:34, w:7, rot:(i - 1)*0.5*dir }); await wait(70); } ring(D.x, chest(D), 40, '#c9d0da', 3, 300); }
   else if (id === 'enroule') { for (let i = 0; i < 3; i++) { ring(D.x, chest(D), 62 - i*16, '#e8d0a0', 3, 360); await wait(90); } }
   else if (id === 'brisebouc') { await tween(A, { arm:-2.5, lean:-0.25, jump:10 }, 150); tween(A, { jump:0 }, 100, 'in'); for (let i = 0; i < 14; i++) burst(D.x - dir*20, chest(D) - 10, 1, 'spark', 7, 3, { ang:Math.random()*6.28, spread:0.3, max:300 }); ring(D.x - dir*20, chest(D) - 10, 44, '#9aa3ae', 4, 360); }
+  /* 01/01 : GESTES PROPRES (lot 2) */
+  else if (id === 'furie') { for (let i = 0; i < 3; i++) { await tween(A, { arm:i % 2 ? -2.6 : -1.0, lean:-0.25 + i*0.1, sq:0.04*i }, 90); ring(A.x, chest(A) - 20, 30 + i*14, '#ff6a3a', 3, 260); } screenFlash('#7a1a0a', 0.18); }
+  else if (id === 'masse') { await tween(A, { arm:-2.4, lean:-0.2, jump:8 }, 130); tween(A, { jump:0 }, 90, 'in'); ring(D.x, chest(D), 38, '#c0c8d4', 5, 300); }
+  else if (id === 'cataclysme') { await tween(A, { arm:-2.95, lean:-0.4, jump:34, sq:0.1 }, 300); tween(A, { jump:0 }, 120, 'in'); screenFlash('#ffffff', 0.28); for (const r of [50, 90, 130]) { ring(D.x, GY - 4, r, '#ffd8a0', 6, 520); await wait(60); } burst(D.x, GY - 8, 18, 'dust', 6, 6, { max:520, up:0.6 }); }
+  else if (id === 'hampe') { await tween(A, { arm:-0.2, lean:-0.2 }, 100); await tween(A, { arm:1.2, lean:0.3 }, 60, 'in'); ring(D.x - dir*20, chest(D) + 6, 30, '#ffffff', 4, 260); burst(D.x - dir*20, chest(D) + 6, 8, 'spark', 5, 3, { ang:dir > 0 ? Math.PI : 0, spread:0.7, max:240 }); }
+  else if (id === 'allonge') { await tween(A, { x:A.x - dir*14, lean:-0.2, arm:-0.2 }, 110); for (let i = 0; i < 8; i++) burst(A.x + dir*(26 + i*20), chest(A) - 4, 2, 'spark', 7, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.06, max:240 }); }
+  else if (id === 'pique') { await tween(A, { arm:0.0, lean:-0.25 }, 90); for (let i = 0; i < 4; i++) burst(A.x + dir*(30 + i*18), chest(A) - 2, 2, 'spark', 6, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.08, max:200 }); }
+  else if (id === 'transperce') { await tween(A, { arm:-0.3, lean:-0.35, sq:0.08 }, 160); ring(A.x + dir*40, chest(A), 24, '#b0e0ff', 3, 320); for (let i = 0; i < 9; i++) burst(A.x + dir*(26 + i*22), chest(A) - 6, 2, 'spark', 8, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.05, max:300 }); screenFlash('#a0d8ff', 0.16); }
+  else if (id === 'piqure') { await tween(A, { arm:0.5, lean:0.15 }, 60); burst(sx, sy, 4, 'spark', 4, 2, { max:160 }); }
+  else if (id === 'lamevenin') { burst(handOf(A).x, handOf(A).y, 8, 'tox', 2, 4, { max:500, up:0.3 }); await tween(A, { arm:-0.9, lean:0.15 }, 110); burst(sx, sy, 8, 'tox', 3, 4, { max:420, up:0.3 }); }
+  else if (id === 'taille') { SLASH.push({ x:sx, y:sy - 4, dir, c:'#ffffff', life:0, max:260, r:48, w:10, rot:-0.3*dir }); await wait(60); }
+  else if (id === 'claque') { await tween(A, { arm:-2.2, lean:-0.2 }, 90); ring(sx, sy, 30, '#e8d0a0', 3, 200); text(sx, sy - 40, 'CLAC', '#ffe6a0', 16, 300); }
+  else if (id === 'serpent') { for (let i = 0; i < 3; i++) { SLASH.push({ x:A.x + dir*(34 + i*24), y:chest(A) - 6 + (i % 2 ? 12 : -12), dir:i % 2 ? -dir : dir, c:'#9adf8a', life:0, max:260, r:40, w:7, rot:(i % 2 ? 0.7 : -0.7)*dir }); await wait(80); } ring(D.x, chest(D), 50, '#9adf8a', 4, 420); }
+  else if (id === 'vorace') { await tween(A, { arm:-0.8, lean:0.2 }, 100); SLASH.push({ x:sx, y:sy, dir, c:'#ff7a9a', life:0, max:300, r:46, w:11, rot:-0.4*dir }); await wait(110); for (let i = 0; i < 6; i++) burst(D.x, chest(D), 1, 'spark', 6, 3, { ang:Math.atan2(chest(A) - chest(D), A.x - D.x), spread:0.2, max:380 }); }
+  else if (id === 'fracasse') { await tween(A, { arm:-2.3, lean:-0.2 }, 120); ring(D.x - dir*20, chest(D) - 6, 40, '#9aa3ae', 4, 340); for (let i = 0; i < 8; i++) burst(D.x - dir*20, chest(D) - 6, 1, 'spark', 6, 3, { ang:Math.random()*6.28, spread:0.3, max:280 }); }
   else { /* 31/12 : techniques sans mise en scène propre : un reflet de leur EFFET avant le coup (saignement : double entaille rouge ; choc : onde + poussière ; perforant : traits ; poison : gouttes ; affaiblissement : anneau ; critique : éclair blanc) */
     const ef = T.ef, c = T.c || '#ffffff';
     if (ef === 'bleed' || ef === 'drain' || ef === 'open') { SLASH.push({ x:sx, y:sy - 8, dir, c:ef === 'drain' ? '#ff7a9a' : '#ff9a8a', life:0, max:320, r:50, w:13, rot:-0.5*dir }); await wait(90); SLASH.push({ x:sx, y:sy + 6, dir:-dir, c:'#ffffff', life:0, max:300, r:46, w:9, rot:0.5*dir }); burst(sx, sy, 8, 'spark', 4, 3, { max:260 }); }
