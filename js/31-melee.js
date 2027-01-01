@@ -456,7 +456,7 @@ function simulateMelee(TA, TB){
         let w = weapon(a, kit[si]), charge = false;
         if (!si && !a.chg && both(a,'lance','premier') && wpool(a).includes('lance')) { a.chg = charge = true; w = a.cur = 'lance'; a.tempo = SK.lance.tempo; announce(a,'Charge'); }
         const W = w ? SK[w] : null; tsum += a.tempo; ns++;
-        if (!charge && tm0 && (wcls(w) === WCM[WT[tm0].fam] || (wlOn(a.f) && !wpool(a).some(x => wcls(x) === WCM[WT[tm0].fam])))) { // technique d'arme : la main de la famille frappe en technique
+        if (!charge && tm0 && (wtFits(w, tm0) || (wlOn(a.f) && !wpool(a).some(x => wtFits(x, tm0))))) { // technique d'arme : la main de la famille frappe en technique
           if (!WTX.old) wtUsed(a, tm0, WTX.cdM);
           const rs = wtBlow({ hit, poison, U, dv:DV, q:WTX.old ? 1 : WTX.qM, thru:(a0, d0, v) => splash(a0, d0, 1, 0.6, v) }, a, d, tm0, w), Ev = { ...E, k:'wt', w, tn:tm0, h:rs[0], h2:rs[1] || undefined, thr:!!(W && W.thr), hand:si, also:rs[0].al }; if (si) { Ev.follow = true; if (prev) prev.more = true; }
           push(Ev); prev = Ev; continue; }

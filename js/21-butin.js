@@ -140,7 +140,7 @@ function lootStore(b, d, auto){
   rec.how = lootPlace(b, d, true); return rec;
 }
 function lootEquipD(b, d, rec){
-  if (d.t === 'w') { const was = lootOwns(b, d.e.id); if (!lootEquipW(b, d.e)) return false; try { if (wlOn(b)) { const fm = wcls(d.e.id), ts = b.sk.filter(k => (WT[k] && WCM[WT[k].fam] === fm) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} if (rec) rec.note = was ? 'remplace l’arme portée' : ''; return true; }
+  if (d.t === 'w') { const was = lootOwns(b, d.e.id); if (!lootEquipW(b, d.e)) return false; try { if (wlOn(b)) { const fm = wcls(d.e.id), ts = b.sk.filter(k => (WT[k] && WT[k].rar > WTU.rmax && wtFits(d.e.id, k)) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} if (rec) rec.note = was ? 'remplace l’arme portée' : ''; return true; }
   const r = lootEquipG(b, d.it); if (r && rec) rec.sw = r; return !!r;
 }
 // la pièce remplacée rejoint le coffre (ou la file d'attente s'il est plein) : elle n'est jamais détruite
@@ -261,7 +261,7 @@ function lootPutBack(b, d, t){ const L = t.L === b.lp ? lootPend(b) : lootBin(b)
 function lootEquipBin(b, d, rec){
   const t = lootTake(b, d); if (!t) return false; let ok = false;
   if (d.t === 'g') ok = lootEquipD(b, d, rec);
-  else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && !fitsH(b, e.id)) { for (const w of wDispl(b, e)) wStash(b, w); } ok = lootEquipW(b, e); if (ok) { try { if (wlOn(b)) { const fm = wcls(e.id), ts = b.sk.filter(k => (WT[k] && WCM[WT[k].fam] === fm) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} } }
+  else { const e = d.e; if (!wqTarget(b, { t:'wq', id:e.id, q:e.q, l:e.l }) && !lootOwns(b, e.id) && !fitsH(b, e.id)) { for (const w of wDispl(b, e)) wStash(b, w); } ok = lootEquipW(b, e); if (ok) { try { if (wlOn(b)) { const fm = wcls(e.id), ts = b.sk.filter(k => (WT[k] && WT[k].rar > WTU.rmax && wtFits(e.id, k)) || (MSKF[k] && MSKF[k].includes(fm))); if (ts.length) setTimeout(() => toast(`⚔️ ${esc(b.name)} : +${ts.length} technique${ts.length > 1 ? 's' : ''} (${ts.map(k => (WT[k] || SK[k]).n).join(', ')})`), 300); } } catch (_) {} } }
   if (!ok) { lootPutBack(b, d, t); return false; }
   lootPump(b); return true;
 }
