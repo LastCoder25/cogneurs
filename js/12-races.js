@@ -1664,9 +1664,9 @@ const xcMagic = f => !!(f && f.__xc && XCMB[String(f.__xc).split(':')[0]]); // c
 const atwOf = (f, e) => isArc(f) ? e.mag*0.75 : xcMagic(f) ? e.mag*XCMB[String(f.__xc).split(':')[0]] : e.str;
 const atw = a => atwOf(a.f, a.s);
 /* 31/12 ÉTUDE (interrupteur, ÉTEINT) : chaque ARME a une STAT D'ATTAQUE (Force par défaut ; Agilité pour arcs/lancers ; Vitesse pour dagues et armes souples rapides ; Magie pour bâtons/orbes) : le coup d'arme, donc aussi les techniques et compétences martiales qui en dérivent, suit cette stat */
-const WSTAT = { on:true, k:{ agi:1.25, spd:1.25, mag:0.9 } }, WSC = new Map();
+const WSTAT = { on:true, k:{ agi:1.25, spd:1.25, mag:0.9 }, sd:0.6, dc:0.004, dcm:0.45, pr:0.3, cr:0.5 } /* 01/01 : Vitesse = coups en plus (chance = Vitesse affichée × dc, plafond dcm, 2ᵉ coup à 50 %) et peu de dégâts ; Agilité = précision (ignore pr de l'esquive) et critiques +cr */, WSC = new Map();
 const wStatOf = w => { if (!w) return 'str'; let c = WSC.get(w); if (c) return c; const n = ((SK[w] && SK[w].n) || w).toLowerCase(), r = String(typeof wRoot === 'function' ? wRoot(w) : w); c = /(arc|arbal|fronde|sarbacane|boomerang|shuriken|javelot|lance-pierre|couteaux de lancer|lanceur|chakram|sagaie)/.test(n) ? 'agi' : /(dague|nunchaku|fouet|cravache|lasso|kusarigama|kunai|griffe|rapi|couteau|stylet|kriss|poignard)/.test(n) || r === 'dague' ? 'spd' : /(b[aâ]ton|orbe|sceptre|baguette|grimoire|cristal)/.test(n) ? 'mag' : 'str'; WSC.set(w, c); return c; };
-const atwW = (a, w) => { if (!WSTAT.on || !w) return atw(a); const k = wStatOf(w); return k === 'str' ? atw(a) : a.s[k]*WSTAT.k[k]; };
+const atwW = (a, w) => { if (!WSTAT.on || !w) return atw(a); const k = wStatOf(w); return k === 'str' ? atw(a) : a.s[k]*WSTAT.k[k]*(k === 'spd' ? WSTAT.sd : 1); };
 const raceOf = b => (b && ((b.look && b.look.race) || b.race)) || 'humain';
 let DUNOK = false; // vrai seulement pendant un tirage de donjon
 const okRace = (r, id) => { const v = SK[id]; if (!v) return false; if (v.cls) return true; if (v.dun) return DUNOK; if (v.race) return v.race === r; return r === 'humain' || (!!RACEOK[r] && RACEOK[r].has(id)); };
