@@ -635,6 +635,36 @@ const RWEV = {
     g.beginPath(); g.moveTo(0,138); g.quadraticCurveTo(-8,118,-5,106); g.lineTo(5,106); g.quadraticCurveTo(8,118,0,138); g.closePath(); g.fillStyle = col('#e9d28a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(2.5,94); g.bezierCurveTo(32,94,38,124,18,130); g.bezierCurveTo(24,114,16,106,2.5,108); g.closePath(); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-2.5,98); g.lineTo(-16,100); g.lineTo(-9,108); g.lineTo(-2.5,106); g.closePath(); g.fillStyle = col('#e6b84a'); g.fill(); g.stroke(); rr(-4.5,90,9,6,2); g.fillStyle = col('#c9a34a'); g.fill(); g.stroke(); },
+  v_w_marteau1(col){ /* MAILLET DE GUERRE : gros maillet de bois cerclé de fer, manche long */
+    rr(-3.4,2,6.8,70,3); g.fillStyle = col('#7a4a1a'); g.fill(); g.stroke(); ell(0,3,5,5); g.fillStyle = col('#3b2a1f'); g.fill(); g.stroke();
+    rr(-24,54,48,32,5); g.fillStyle = col('#9a6a34'); g.fill(); g.stroke(); g.fillStyle = col('#7a828e'); for (const x of [-22,14]) { g.fillRect(x,54,8,32); g.strokeRect(x,54,8,32); }
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-10,60); g.lineTo(-10,80); g.moveTo(2,60); g.lineTo(2,80); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  v_w_marteau3(col){ /* MARTEAU DE LANCER : manche court, lourde tête ronde, boucle de corde */
+    rr(-2.8,18,5.6,48,2.6); g.fillStyle = col('#6a4a2c'); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0,14,6,8,0,0,7); g.lineWidth = 3.4; g.stroke(); g.strokeStyle = col('#c9b27a'); g.lineWidth = 1.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(-18,62); g.lineTo(18,62); g.lineTo(22,72); g.lineTo(18,82); g.lineTo(-18,82); g.lineTo(-22,72); g.closePath(); g.fillStyle = col('#8e97a4'); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-15,64,12,4); rr(-5,60,10,24,2); g.fillStyle = col('#5b606b'); g.fill(); g.stroke(); },
+  v_w_marteau4(col){ /* PIC DE GUERRE : petite masse carrée d'un côté, long pic recourbé de l'autre */
+    rr(-3,2,6,72,2.6); g.fillStyle = col('#4a3a2a'); g.fill(); g.stroke(); ell(0,3,4.6,4.6); g.fillStyle = col('#aeb6c2'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-6,54); g.lineTo(-16,54); g.lineTo(-16,72); g.lineTo(-6,72); g.closePath(); g.fillStyle = col('#7a7f8a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(6,56); g.quadraticCurveTo(26,56,40,74); g.quadraticCurveTo(22,68,6,68); g.closePath(); g.fillStyle = col('#cfd5de'); g.fill(); g.stroke();
+    rr(-6,52,12,22,2); g.fillStyle = col('#5b606b'); g.fill(); g.stroke(); },
+  v_w_halle1(col){ /* VOULGE : longue lame large et courbe sur hampe, rivets */
+    rr(-2.6,-12,5.2,104,2); g.fillStyle = col('#5a3a20'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(2.6,84); g.bezierCurveTo(30,84,36,122,14,138); g.lineTo(2.6,140); g.closePath(); g.fillStyle = col('#cfd5de'); g.fill(); g.stroke();
+    g.fillStyle = col('#7a7f8a'); for (const y of [92,104]) { ell(8,y,2,2); g.fill(); } rr(-5,80,10,8,2); g.fillStyle = col('#7a7f8a'); g.fill(); g.stroke(); },
+  v_w_halle4(col){ /* FAUCHARD : lame de faux recourbée, crochet au dos */
+    rr(-2.6,-12,5.2,108,2); g.fillStyle = col('#4a3a2a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(2.6,92); g.quadraticCurveTo(14,118,0,142); g.quadraticCurveTo(26,124,34,90); g.quadraticCurveTo(22,96,2.6,100); g.closePath(); g.fillStyle = col('#dfe4ec'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-2.6,98); g.quadraticCurveTo(-16,98,-14,110); g.lineTo(-9,104); g.lineTo(-2.6,106); g.closePath(); g.fillStyle = col('#9aa3ae'); g.fill(); g.stroke(); rr(-5,88,10,7,2); g.fillStyle = col('#7a7f8a'); g.fill(); g.stroke(); },
+  v_w_espa2(col){ /* LAME DES GÉANTS : énorme lame très large, garde massive, gorge centrale */
+    rr(-3,4,6,34,2.6); g.fillStyle = col('#3b2a1f'); g.fill(); g.stroke(); ell(0,4,6,6); g.fillStyle = col('#7a7f8a'); g.fill(); g.stroke();
+    rr(-22,38,44,9,3); g.fillStyle = col('#7a7f8a'); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-13,47); g.lineTo(13,47); g.lineTo(12,112); g.lineTo(0,132); g.lineTo(-12,112); g.closePath(); g.fillStyle = col('#d2d8e0'); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(110,120,135,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0,52); g.lineTo(0,112); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; },
+  v_w_espa4(col){ /* FLAMBERGE : lame ondulée en flamme, garde à anneaux */
+    rr(-2.6,2,5.2,34,2.4); g.fillStyle = col('#5a2f1a'); g.fill(); g.stroke(); ell(0,2,5,5); g.fillStyle = col('#c9a34a'); g.fill(); g.stroke();
+    rr(-19,38,38,6,3); g.fillStyle = col('#c9a34a'); g.fill(); g.stroke(); for (const sd of [-1,1]) { ell(sd*10,52,5,6); g.lineWidth = 2.2; g.stroke(); g.lineWidth = 2.5; }
+    g.beginPath(); g.moveTo(-5,46); g.quadraticCurveTo(-11,62,-5,76); g.quadraticCurveTo(-11,92,-4,106); g.lineTo(0,134); g.lineTo(4,106); g.quadraticCurveTo(11,92,5,76); g.quadraticCurveTo(11,62,5,46); g.closePath(); g.fillStyle = col('#e2e7ee'); g.fill(); g.stroke(); },
   v_w_fleau2(col){ /* ÉTOILE DU MATIN : manche court, courte chaîne, boule hérissée de pointes */
     rr(-3,6,6,50,2.6); g.fillStyle = col('#6b4524'); g.fill(); g.stroke(); rr(-4.4,52,8.8,6,2); g.fillStyle = col('#7a7a85'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(0,58); g.quadraticCurveTo(10,70,4,82); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#aeb6c2'); g.lineWidth = 2.2; g.setLineDash([3,2.4]); g.stroke(); g.setLineDash([]); g.strokeStyle = INK; g.lineWidth = 2.5;
@@ -690,7 +720,7 @@ const WZ = { epee:[[-20,46.5,20,100]], dague:[[-9,43.5,9,90]], hache:[[2.6,38,30
   r_clef:[[-14,58,14,92]], r_scie:[[-24,34,24,82]], r_pince:[[-16,54,16,94]], o_javelot:[[-10,92,10,124]], g_fronde:[[-12,76,12,94]], r_aiguille:[[-8,34,12,90]], r_fusil:[[-9,50,11,134]], r_taser:[[-12,58,12,100]], r_piqueur:[[-5,64,5,104]], r_canon:[[-8,30,10,98]],
   stylet:[[-3,42,3,112]], kriss:[[-14,46,13,112]], massarm:[[-14,70,14,104]], javeline:[[-12,92,12,128]], baguette:[[-8,92,8,110]],
   v_w_cloche4:[[-30,58,30,114]], v_w_hlancer:[[2.6,42,34,84]], v_w_espa1:[[-7,46,7,136]], v_w_espa3:[[-9,44,9,130]], v_w_trid2:[[-19,98,19,132]], v_w_marteau2:[[-28,54,38,84]], v_w_halle2:[[2.6,92,40,132],[-18,96,-2.6,110],[-7,104,7,140]],
-  v_w_fouet1:[[-90,64,90,170]], v_w_fouet2:[[-100,64,100,180]], v_w_fouet3:[[-90,64,90,170]], v_w_fouet4:[[-110,64,110,170]], v_w_poing1:[[-16,30,16,54]], v_w_poing2:[[-9,42,9,88]], v_w_poing3:[[-18,28,18,60]], v_w_poing4:[[-10,42,10,66]], v_w_arc4:[[-8,0,44,100]], v_w_boom1:[[-26,22,26,56]], v_w_boom3:[[-28,20,28,60]], v_w_boom4:[[-28,26,28,54]], v_w_shur1:[[-16,24,16,56]], v_w_shur3:[[-18,22,18,58]], v_w_shur4:[[-8,44,8,66]], v_w_trid1:[[-16,88,16,122]], v_w_trid3:[[-13,88,13,110]], v_w_trid4:[[-15,90,15,130]],
+  v_w_fouet1:[[-90,64,90,170]], v_w_fouet2:[[-100,64,100,180]], v_w_fouet3:[[-90,64,90,170]], v_w_fouet4:[[-110,64,110,170]], v_w_poing1:[[-16,30,16,54]], v_w_poing2:[[-9,42,9,88]], v_w_poing3:[[-18,28,18,60]], v_w_poing4:[[-10,42,10,66]], v_w_arc4:[[-8,0,44,100]], v_w_marteau1:[[-26,52,26,88]], v_w_marteau3:[[-24,60,24,84]], v_w_marteau4:[[-18,52,42,76]], v_w_halle1:[[2.6,84,34,142]], v_w_halle4:[[-2,88,36,144]], v_w_espa2:[[-14,46,14,134]], v_w_espa4:[[-6,44,6,136]], v_w_boom1:[[-26,22,26,56]], v_w_boom3:[[-28,20,28,60]], v_w_boom4:[[-28,26,28,54]], v_w_shur1:[[-16,24,16,56]], v_w_shur3:[[-18,22,18,58]], v_w_shur4:[[-8,44,8,66]], v_w_trid1:[[-16,88,16,122]], v_w_trid3:[[-13,88,13,110]], v_w_trid4:[[-15,90,15,130]],
   cimeterre:[[-10,46,26,110]], v_w_katana:[[-6,46,18,114]], v_w_duel:[[-5,48,5,120]], v_w_boom2:[[-40,12,40,100]], v_w_shur2:[[-9,44,9,100]], v_w_halle3:[[-20,88,40,136]], v_w_fleau2:[[-30,66,30,130]], serpe:[[-4,62,40,110]], pertuisane:[[-24,86,24,132]], sagaie:[[-9,122,9,154]], esponton:[[-18,88,18,136]], kusarigama:[[-4,68,42,112]], couteaux:[[-40,36,40,92]], s_sabre:[[-8,36,10,90]], s_faux:[[-1,70,36,100]], s_crane:[[-14,62,14,88]], o_massue:[[-18,58,18,102]], o_machette:[[-8,34,10,90]], o_hache:[[-36,44,36,94]], s_chaine:[[-12,82,12,104]], o_fouet:[[-6,44,20,104]], g_maillet:[[-22,60,22,90]], e_lame:[[-8,32,8,98]], g_bloc:[[-24,54,24,94]], g_pioche:[[-30,70,30,100]], g_cristal:[[-9,36,9,94]], e_orbe:[[-16,26,16,54]], e_sceptre:[[-10,58,10,94]] };
 function drawWeapon0(id, col){
   if (WZON) { let r = id; if (!RWDRAW[r] && !ART0.has(r) && SK[r]) r = artOf(r); const z = WZ[r]; if (z) { g.save(); g.beginPath(); for (const q of z) g.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); g.clip(); drawWeapon00(id, col); g.restore(); return; } }
