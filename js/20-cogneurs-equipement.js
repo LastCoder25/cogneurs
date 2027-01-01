@@ -218,7 +218,7 @@ function gearChips(it, cmp, rng, b){ const pt = x => x && b ? gearPts(x, b) : x 
   const head = GTK.map(k => `<b class="gth${R[k] ? ' on' : ''}" title="${GKEY[k]}">${GTL[k]}</b>`).join('');
   const v = GTK.map(k => { const r = R[k]; if (!r) return '<i class="gtv no">·</i>'; return `<i class="gtv ${r.p ? 'gp' : 'g2'}" title="${GKEY[k]} · ${r.p ? 'stat principale' : 'stat secondaire'}${r.r ? ' · fourchette ' + (r.pc ? r.r[0] + ' à ' + r.r[1] + ' %' : sdv(r.k, r.r[0]) + ' à ' + sdv(r.k, r.r[1])) : ''}${r.pc && b ? ' · ≈ +' + fp(c[k]) + ' pour ' + b.name : ''}">+${r.pc ? r.v : sdv(r.k, r.v)}${r.pc ? '<small>%</small>' : ''}</i>`; }).join('');
   const d = a ? GTK.map(k => { const x = (c[k] || 0) - (a[k] || 0), m = Math.round(Math.abs(x)*10) > 0; return m ? `<i class="gtd ${x > 0 ? 'up' : 'dn'}" title="${GKEY[k]} : ${x > 0 ? 'de plus' : 'de moins'} que la pièce portée">${x > 0 ? '▲' : '▼'}${sdv(k, Math.abs(x))}</i>` : '<i class="gtd z">·</i>'; }).join('').replace(/^(<i class="gtd z">·<\/i>)+$/, '') : '';
-  return `<span class="gtab${a ? ' gcm' : ''}" role="table" aria-label="Statistiques de la pièce${a ? ' et écart avec la pièce portée' : ''}">${head}${v}${d}</span>`; }
+  return `<span class="gtab${a ? ' gcm' : ''}" role="table" aria-label="Statistiques de la pièce${a ? ' et écart avec la pièce portée' : ''}">${head}${v}${d}</span>${fxeHtml(it)}`; }
 const gearHtml = it => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)} · ${gearTxt(it)}</span>${it.set ? gsBlock(it) : ''}`;
 const gearHead = (it, b, full) => `<span style="color:${GRAR[gQ(it)].c}"><b>${GTYPES[it.s][1]} ${esc(gearName(it))}</b></span> <span class="dim small">${esc(GRAR[gQ(it)].n)} · niv. ${it.set ? 'requis ' : ''}${gearLv(it)}</span>${it.set ? gsBlock(it, b, full) : ''}`;
 const GSYC = { bru:'#ff6a3d', rem:'#8f9bff', omb:'#22d3ee', arc:'#e879f9' };
@@ -261,6 +261,21 @@ function gearRoll(L, lvBoost = 0){
   const w0 = rarW(L), m = 1 + lvBoost, W = [w0[0], w0[1], w0[2]*m, L < 6 ? 0 : w0[3]*m, L < 12 ? 0 : w0[4]*m, gsetPool(L).length && !LT.noset ? (L < GSE ? GSW : 14) : 0]; /* pas d'épique avant le niveau 6 ni de légendaire avant le 12 */ let r = rnd()*W.reduce((a, v) => a + v, 0), q = 0;
   for (; q < W.length - 1; q++) { r -= W[q]; if (r <= 0) break; } return q;
 }
+/* 01/01 : EFFETS UNIQUES SUR PIÈCES (pilote, demande du responsable ; avis de 2 experts). Une pièce ÉPIQUE ou LÉGENDAIRE (hors panoplie) porte un effet tiré selon sa matière ; sa valeur est tirée dans une plage qui monte avec le niveau d'objet (plages voisines qui se chevauchent) et qui est un peu biaisée vers le bas ; le cumul de toutes les pièces est plafonné par effet. FXE.on=false éteint tout. */
+const FXE = { on:true, q0:3, leg:1.25, bias:1.25,
+  esq:{ n:'Esquive', ico:'💨', t:v => `+${fxp(v)} % d’esquive`, a:[0.02, 0.04], b:[0.10, 0.18], cap:0.18, m:['fuy', 'vit', 'rem'] },
+  crit:{ n:'Critique', ico:'🎯', t:v => `+${fxp(v)} % de critique`, a:[0.03, 0.05], b:[0.10, 0.20], cap:0.30, m:['fuy', 'vit'] },
+  ult:{ n:'Ultime', ico:'🌟', t:v => `Ultime chargé ${fxp(v)} % plus vite`, a:[0.08, 0.15], b:[0.25, 0.50], cap:0.5, m:['arc', 'vit', 'bru'] },
+  stun:{ n:'Choc', ico:'💫', t:v => `+${fxp(v)} % de chance d’étourdir (coups d’arme)`, a:[0.02, 0.04], b:[0.06, 0.12], cap:0.15, m:['bru', 'rem'] },
+  dot:{ n:'Braise et venin', ico:'🔥', t:v => `${fxp(v)} % de chance d’ajouter brûlure ou poison (coups d’arme)`, a:[0.08, 0.15], b:[0.20, 0.40], cap:0.4, m:['arc', 'fuy'] },
+  elan:{ n:'Élan', ico:'⚡', t:v => `Après une esquive, ton prochain coup fait +${fxp(v)} %`, a:[0.15, 0.30], b:[0.50, 0.90], cap:0.9, max:1, m:['bru', 'fuy', 'vit'] } };
+const fxp = v => String(Math.round(v*1000)/10).replace('.', ',');
+function fxeRoll(it, L){ if (!FXE.on || it.set || it.q < FXE.q0 || it.q > 4) return; const ks = Object.keys(FXE).filter(k => FXE[k] && FXE[k].m && FXE[k].m.includes(it.f)); if (!ks.length) return;
+  const k = pick(ks), E = FXE[k], t = Math.min(1, Math.max(0, (L - 1)/99)), m = it.q === 4 ? FXE.leg : 1, lo = (E.a[0] + (E.b[0] - E.a[0])*t)*m, hi = (E.a[1] + (E.b[1] - E.a[1])*t)*m, u = Math.pow(rnd(), FXE.bias);
+  it.fxe = { k, v:Math.round((lo + (hi - lo)*u)*200)/200, lo:Math.round(lo*200)/200, hi:Math.round(hi*200)/200 }; }
+// cumul des effets des pièces portées (plafonné par effet) ; calculé une fois par combattant
+function fxeOf(f){ const o = {}; if (!FXE.on || !f || !f.gear) return o; for (const it of gearOf(f)) { const e = it.fxe; if (!e || !FXE[e.k]) continue; o[e.k] = FXE[e.k].max ? Math.max(o[e.k] || 0, e.v) : (o[e.k] || 0) + e.v; } for (const k in o) o[k] = Math.min(FXE[k].cap, o[k]); return o; }
+const fxeHtml = it => { const e = it && it.fxe; if (!e || !FXE[e.k]) return ''; const E = FXE[e.k], pc = e.hi > e.lo ? Math.round(100*(e.v - e.lo)/(e.hi - e.lo)) : 100; return `<span class="fxe" title="${E.n} : valeur ${fxp(e.v)} % dans la plage de cette pièce ${fxp(e.lo)}–${fxp(e.hi)} %"><span class="fxi" aria-hidden="true">${E.ico}</span><span class="fxt">${E.t(e.v)}</span><span class="fxg" aria-hidden="true"><i style="width:${pc}%"></i></span></span>`; };
 function gearMake(b, L, q){
   const it = { s:pick(Object.keys(GTYPES)), f:pick(GMAT), q, l:L, id:Date.now().toString(36) + Math.floor(rnd()*1e5).toString(36) }; // stats tirées par gearFill (équipement v2) ; les pièces d'avant n'ont pas de it.g et gardent leurs anciennes stats
   if (q === GSET) { const ks = gsetPool(L); if (!ks.length) it.q = 4; else {
@@ -269,7 +284,7 @@ function gearMake(b, L, q){
     const af = gsAff(b), sw = k => { const y = GSETS[k].sty === 'omb' ? 'rem' : GSETS[k].sty; return (0.4 + 2*af[y])*(GSETS[k].lv === GSETS[ks[0]].lv ? 1.4 : 1)*(GSETS[k].max && L >= GSB ? GSBM : 1); }; let rr = rnd()*ks.reduce((t, k) => t + sw(k), 0), pk = ks[ks.length - 1]; for (const k of ks) { rr -= sw(k); if (rr <= 0) { pk = k; break; } }
     it.set = (have[best] && (have[best].size || 0) >= 2 && rnd() < 0.5) ? best : pk; it.f = GSETS[it.set].f; const G = GSETS[it.set]; it.l = G.max ? Math.max(G.lv, L) : G.lv;
     const own = G.types || Object.keys(GTYPES), miss = own.filter(k => !(have[it.set] && have[it.set].has(k))); it.s = (miss.length && rnd() < 0.75) ? pick(miss) : pick(own); } }
-  return gearFill(it, b);
+  const out = gearFill(it, b); fxeRoll(out, L); return out;
 }
 // message d'un butin de panoplie : style, effets des paliers 2/3/4 pièces, et adéquation avec le cogneur
 function gsDropMsg(it, b){
