@@ -282,7 +282,7 @@ function burst(x, y, n, kind, sp = 3, size = 5, o = {}){ if (reduce) n = Math.ce
 function ring(x, y, r1, color, w = 4, max = 380){ if (SPQ > 0) { r1 *= 1 + 0.12*SPQ; w *= 1 + 0.1*SPQ; } RINGS.push({ x, y, r1, color, w, life:0, max }); }
 function text(x, y, s, color, size = 22, max = 900, o = {}){
   size = Math.max(size, 16/K); // k : rang dans la pile des textes frais au même endroit (ex. « Critique ! » + « Étourdi »)
-  const k = Math.min(3, TXT.filter(t => t.life < t.max*0.6 && Math.abs(t.x - x) < 80 && Math.abs(t.y - y) < 60).length);
+  const k = Math.min(3, TXT.filter(t => t.life < t.max*0.75 && Math.abs(t.x - x) < 150 && Math.abs(t.y - y) < 80).length);
   TXT.push({ x:x + (rnd()-0.5)*14, y, s, color, size, life:0, max, k, pop:o.pop || 1.7, ink:o.ink || null, drift:o.drift == null ? 40 : o.drift }); }
 // avancement d'un tournoi au-dessus de l'arène : tours gagnés ✓, tour en cours ⚔️, tours à venir
 function setStep(title, steps, sub){

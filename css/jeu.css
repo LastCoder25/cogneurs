@@ -3128,3 +3128,4 @@ body.stw #ov{background:rgba(0,0,0,.88)}body.stw #ovc{background:#231509}
 @keyframes offrv{0%{transform:scale(.94);opacity:.3}60%{transform:scale(1.015);opacity:1}100%{transform:none}}
 .lvx .offer.rar3,.lvx .offer.rar4{animation:offrv .55s ease-out both}
 body.fxl .wstk.big,body.fxl .lvx .offer.rar3,body.fxl .lvx .offer.rar4{animation:none}
+.ohd.warnw{border-color:#ff6a6a!important;background:rgba(255,106,106,.16)!important;color:#ffc0c0!important;font-weight:800}

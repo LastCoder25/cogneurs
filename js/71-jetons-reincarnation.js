@@ -131,7 +131,7 @@ function resolveFight(b){
   if (b.lvl >= LVMAX) b.xp = 0;
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
     b.best = Math.max(b.best, b.lvl); milestones(b);
-    if (ups) { lvGrow(b, lvl0); if (b.stpa || apRun) stpAutoSpend(b); b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné ; les statistiques montent seules
+    if (ups) { let e0 = null; try { e0 = eff(b); } catch (_) {} lvGrow(b, lvl0); try { const e1 = eff(b); b.lvGain = e0 ? ['hp', 'str', 'agi', 'spd', 'mag'].map(k => [k, k === 'hp' ? Math.round(e1.hp - e0.hp) : sdv(k, e1[k]) - sdv(k, e0[k])]).filter(x => x[1] > 0) : null; } catch (_) { b.lvGain = null; } if (b.stpa || apRun) stpAutoSpend(b); b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné ; les statistiques montent seules
     if (foe.jure && b.rj) {
       if (win) { b.rj.w++; jr = { win:1, ren:addRen(3*lvl0, `victoire sur ${foe.name}`), w:b.rj.w, n:foe.name };
         if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.rj = null; st.jv = (st.jv || 0) + 1; } }
@@ -686,7 +686,7 @@ function hubShow(){
   const names = H.cards.length ? H.cards : b.last && b.last.n ? [b.last.n] : [];
   const HR = hubRar(H, b), rvc = q => q >= 3 ? ' rv' + Math.min(4, q) : '';
   const lvT = !lvOn ? '' : lvDone ? `<button type="button" class="ftile done" id="tlv" disabled><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${names.length ? esc(names.join(' · ')) : 'Choisie'}</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
-    : `<button type="button" class="ftile${rvc(HR.lv)}" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
+    : `<button type="button" class="ftile${rvc(HR.lv)}" id="tlv" data-autofocus><span class="rti" aria-hidden="true">🎉</span><span class="rtt"><b>Récompense de niveau</b><small>${H.ups > 1 ? `${H.ups} niveaux gagnés : ${H.ups} cartes à choisir` : `Niveau ${b.lvl} atteint${b.lvGain && b.lvGain.length ? ' · ' + b.lvGain.map(x => ({ hp:'❤️', str:'💪', agi:'🐱', spd:'💨', mag:'🔮' })[x[0]] + '+' + x[1]).join(' ') : ''} : choisis 1 carte`}</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
   const lootT = !lootOn ? '' : lkd ? `<button type="button" class="ftile lock" id="tlt" disabled><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>Choisis d’abord ta récompense</small></span><span class="rtc" aria-hidden="true">🔒</span></button>`
     : lootDone ? `<button type="button" class="ftile done" id="tlt"><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${esc(hubLootSum(H))} · revoir</small></span><span class="rtc" aria-hidden="true">✔</span></button>`
     : `<button type="button" class="ftile${rvc(HR.lt)}" id="tlt"${lvOn && !lvDone ? '' : ' data-autofocus'}><span class="rti" aria-hidden="true">🎁</span><span class="rtt"><b>Butin</b><small>${nL} objet${nL > 1 ? 's' : ''} : équiper, ranger ou recycler</small></span><span class="rtc" aria-hidden="true">›</span></button>`;
