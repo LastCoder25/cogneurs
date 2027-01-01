@@ -3131,3 +3131,7 @@ body.fxl .wstk.big,body.fxl .lvx .offer.rar3,body.fxl .lvx .offer.rar4{animation
 .ohd.warnw{border-color:#ff6a6a!important;background:rgba(255,106,106,.16)!important;color:#ffc0c0!important;font-weight:800}
 .trvwarn{display:inline-block;margin-bottom:4px;color:#ffc98a;font-size:14px}
 .rival .rm{overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+/* 01/01 (simulation n°4) : « Partir » de l'écran de classe rogné par la barre du bas à 326 px ; raison des boutons grisés du coffre */
+.ovc:has(.xcft){padding-bottom:84px}.xcft{flex-wrap:wrap;gap:8px;position:sticky;bottom:0;z-index:3;background:var(--panel);padding:8px 0 4px}
+.xcft .go{flex:1 1 120px;min-height:44px}
+small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-height:1.25;color:#ffb3a7;text-align:center}
