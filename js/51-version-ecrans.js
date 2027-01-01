@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1261', b:'01/01 06:38' };
+const APP_VER = { v:'v1.1262', b:'01/01 06:45' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -273,7 +273,7 @@ function sl(k, fam, w, t, pv){
   return false;
 }
 const WFAM = { epee:'blade', dague:'blade', hache:'axe', hallebarde:'axe', baton:'wood', gourdin:'wood', fleau:'chain', marteau:'hammer', lance:'pierce', trident:'pierce', fouet:'whip', shuriken:'throw', boomerang:'throw', poele:'cow', poireau:'chick' };
-for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = RWEV[r.id] || (col => drawWeapon(r.evo, col)); }
+for (const r of WEVO) { WFAM[r.id] = WFAM[r.evo]; RWDRAW[r.id] = RWEV[r.id] || (r.race || /_(lourd|vif)$/.test(r.id) ? (col => { const hv = /_lourd$/.test(r.id), vf = /_vif$/.test(r.id); if (!hv && !vf) { drawWeapon(r.evo, col); return; } g.save(); if (hv) { g.scale(1.3, 1.12); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 5; } else { g.scale(0.8, 1.1); g.shadowColor = 'rgba(120,230,255,.9)'; g.shadowBlur = 7; } try { drawWeapon(r.evo, col); } finally { g.restore(); } }) : (col => drawWeapon(r.evo, col))); }
 WFAM.espadon = 'blade'; WFAM.arc = 'throw';
 
 // Armes jumelles : une 2e arme du même type est un exemplaire à part (id + '#2'), avec son propre niveau, sa qualité, son jet, ses évolutions et ses maîtrises
