@@ -3135,3 +3135,4 @@ body.fxl .wstk.big,body.fxl .lvx .offer.rar3,body.fxl .lvx .offer.rar4{animation
 .ovc:has(.xcft){padding-bottom:84px}.xcft{flex-wrap:wrap;gap:8px;position:sticky;bottom:0;z-index:3;background:var(--panel);padding:8px 0 4px}
 .xcft .go{flex:1 1 120px;min-height:44px}
 small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-height:1.25;color:#ffb3a7;text-align:center}
+.idb .idk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.3}.idb .idk li{padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05)}

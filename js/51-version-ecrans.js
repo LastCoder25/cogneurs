@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1291', b:'01/01 13:48' };
+const APP_VER = { v:'v1.1292', b:'01/01 13:55' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -818,8 +818,15 @@ function identityHtml(b){
   if (on.length) T.push(`🔗 Combo${on.length > 1 ? 's' : ''} : ${on.slice(0, 2).map(c => c.n).join(', ')}${on.length > 2 ? ` +${on.length - 2}` : ''}`);
   const nr = near.slice(0, 2).map(c => `<strong>${esc(c.n)}</strong> (il manque ${esc(nm(S.includes(c.a) ? c.b : c.a))})`);
   try { Object.keys(b.xsx || {}).forEach(k => { const a = k.split(':'), S0 = (XSTY[a[0]] || []).find(y => y.id === a[1]), L = xsxOf(b, k); if (S0 && b.xsx[k] > 0) T.push(`🏅 ${XCLS[a[0]].n} · ${S0.n} niv. ${L.n}`); }); } catch (_) {}
+  let know = '';
+  try { const ow = actOwned(b), eq = actEquipped(b), ns = eq.filter(i => actKind(i) === 's').length, nm2 = eq.length - ns, dor = ow.filter(i => actDormant(b, i)), dst = dor.filter(i => !reqOk(b, i)), dwp = dor.length - dst.length;
+    const L = [`🔮 <b>${ns}</b> sort${ns > 1 ? 's' : ''} · ⚔️ <b>${nm2}</b> martiale${nm2 > 1 ? 's' : ''} équipée${eq.length > 1 ? 's' : ''}`];
+    if (dwp) L.push(`😴 ${dwp} carte${dwp > 1 ? 's' : ''} endormie${dwp > 1 ? 's' : ''} : il faut une arme de leur famille`);
+    if (dst.length) { const r = reqOf(dst[0], b) || {}, k = Object.keys(r)[0]; L.push(`🔒 ${dst.length} carte${dst.length > 1 ? 's' : ''} attend${dst.length > 1 ? 'ent' : ''} plus de stats${k && STATN[k] ? ` (ex. ${esc(nm(dst[0]))} : ${STATN[k]})` : ''}`); }
+    know = `<ul class="idk">${L.map(x => `<li>${x}</li>`).join('')}</ul>`; } catch (_) {}
   return `<div class="box idb"><h3 style="margin:0 0 6px">Son profil : <span style="color:var(--gold)">${styleOf(b)}</span></h3>
       <div class="chips">${T.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      ${know}
       ${nr.length ? `<p class="small dim" style="margin-top:6px">À une carte d’un combo : ${nr.join(' · ')}.</p>` : ''}</div>`;
 }
 function histHtml(b){
