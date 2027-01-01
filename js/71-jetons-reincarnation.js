@@ -132,7 +132,7 @@ function resolveFight(b){
     if (lvl0 < PROT && b.lvl >= PROT) b.streak = 0; // on entre dans la zone de retraite avec une série vierge
     b.best = Math.max(b.best, b.lvl); milestones(b);
     if (ups) { let e0 = null; try { e0 = eff(b); } catch (_) {} lvGrow(b, lvl0); try { const e1 = eff(b); b.lvGain = e0 ? ['hp', 'str', 'agi', 'spd', 'mag'].map(k => [k, k === 'hp' ? Math.round(e1.hp - e0.hp) : sdv(k, e1[k]) - sdv(k, e0[k])]).filter(x => x[1] > 0) : null; } catch (_) { b.lvGain = null; } if (b.stpa || apRun) stpAutoSpend(b); b.pending = levelChoices(b, st.cards); b.lvq = ups - 1; } // une récompense par niveau gagné ; les statistiques montent seules
-    if (foe.champ && win) { b.chD = today(); delete b.chF; st.chV = (st.chV || 0) + 1; }
+    if (foe.champ && win) { b.chD = today(); delete b.chF; b.sv = 0; b.pit = Math.max(b.pit | 0, LOOTPIT - 1); st.chV = (st.chV || 0) + 1; } else if (win && !foe.champ) b.sv = (b.sv || 0) + 1;
     if (foe.jure && b.rj) {
       if (win) { b.rj.w++; jr = { win:1, ren:addRen(3*lvl0, `victoire sur ${foe.name}`), w:b.rj.w, n:foe.name };
         if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.rj = null; st.jv = (st.jv || 0) + 1; } }

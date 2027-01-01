@@ -321,8 +321,8 @@ function jureFor(b){
   return Object.assign(JSON.parse(JSON.stringify(f)), { jure:1, jw:b.rj.w, jl:b.rj.l });
 }
 /* 02/01 : CHAMPION NOMMÉ : après 4 victoires d'affilée, un champion (niveau +2, un trait annoncé) se présente dans la liste, une fois par jour ; le battre = XP ×2 et 2 objets de butin en plus */
-const CHAMP = { on:true, ws:4, lv:2, T:[{ id:'rempart', n:'Le Rempart', d:'+40 % de Vie', k:'hp', m:1.4 }, { id:'eclair', n:'L’Éclair', d:'+35 % de Vitesse', k:'spd', m:1.35 }, { id:'brute', n:'La Brute', d:'+35 % de Force', k:'str', m:1.35 }, { id:'sorcier', n:'Le Sorcier', d:'+35 % de Magie', k:'mag', m:1.35 }, { id:'ombre', n:'L’Ombre', d:'+45 % d’Agilité', k:'agi', m:1.45 }] };
-const champElig = b => !!(CHAMP.on && b && st.roster.includes(b) && b.lvl >= 5 && (b.ws || 0) >= CHAMP.ws && b.chD !== today());
+const CHAMP = { on:true, ws:4, sv:8, lv:2, T:[{ id:'rempart', n:'Le Rempart', d:'+40 % de Vie', k:'hp', m:1.4 }, { id:'eclair', n:'L’Éclair', d:'+35 % de Vitesse', k:'spd', m:1.35 }, { id:'brute', n:'La Brute', d:'+35 % de Force', k:'str', m:1.35 }, { id:'sorcier', n:'Le Sorcier', d:'+35 % de Magie', k:'mag', m:1.35 }, { id:'ombre', n:'L’Ombre', d:'+45 % d’Agilité', k:'agi', m:1.45 }] };
+const champElig = b => !!(CHAMP.on && b && st.roster.includes(b) && b.lvl >= 5 && (((b.ws || 0) >= CHAMP.ws && b.chD !== today()) || (b.sv || 0) >= CHAMP.sv)); /* 02/01 (adrénaline, lot 2) : le champion est aussi un DUEL À ENJEU toutes les CHAMP.sv victoires (b.sv), sans limite quotidienne ; gagner = XP ×2, +2 objets et une pièce rare ou mieux */
 function champFor(b){
   if (!b.chF || b.chF.d !== today()) { const t = CHAMP.T[Math.abs([...(b.name + today())].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7)) % CHAMP.T.length], f = makeRival(b.lvl + CHAMP.lv, undefined, b.rc || 0); f[t.k] = Math.max(1, Math.round((f[t.k] == null ? 1 : f[t.k])*t.m)); b.chF = { d:today(), f, t:{ n:t.n, d:t.d, id:t.id } }; }
   return Object.assign(JSON.parse(JSON.stringify(b.chF.f)), { champ:b.chF.t });

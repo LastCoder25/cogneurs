@@ -66,6 +66,7 @@ function dunFoe(dk, lvl, boss, L){
   DUNOK = true; if (!dk.ult) take(DUNIDS.filter(id => dunOk(id) && SK[id].dunR === 'humain' && dk.f(id) && !SK[id].bst && !f.sk.includes(id) && !blocked(f, id)), boss ? DUNP.xb[L - 1] : L >= DUNP.xl ? DUNP.x : 0);
   if (boss && (dk.ult || L >= 4) && !f.sk.some(k => SK[k] && SK[k].ult)) take(ULTIDS.filter(k => okRace('humain', k) && !SK[k].ud && (!SK[k].needPet || f.sk.some(isPet)) && ultOk(f, k)), 1);
   DUNOK = false;
+  if (f.lvl < 8) { const ok = id => !(SK[id] && SK[id].k === 'Sort' && FUSD[id] && rarOf(id) >= 2); if (f.sk.some(id => !ok(id))) { const keep = f.sk.filter(ok); if (keep.length) f.sk = keep; } } /* 02/01 (retour du responsable : « one-shot par le 1er adversaire niveau 2 » au niv. 5) : un sort RARE ou mieux à un adversaire de niveau < 8 tapait jusqu'à 53 % des PV d'un cogneur niv. 5 (critique : presque un coup fatal) ; ces sorts sont retirés des salles de bas niveau */
   const m = (dk.ult ? DUNP.su : DUNP.sm)[L - 1]; // réglé pour qu'un cogneur au niveau requis réussisse environ une fois sur deux
   return m !== 1 ? scaleRival(f, m) : f;
 }
