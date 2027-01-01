@@ -3072,3 +3072,4 @@ body.stw .ptog,body.stw .pstrip{display:none!important}
 .ptbs{flex:0 0 52px}.stpan{position:absolute;left:8px;right:8px;bottom:46px;z-index:9;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.stpan[hidden]{display:none}
 .stpan .sc{min-width:92px;padding:6px 8px;border-radius:12px;background:rgba(20,12,28,.82);border:1.5px solid rgba(255,210,74,.55);color:#fff;font-size:12px;line-height:1.35;backdrop-filter:blur(2px)}.stpan h4{margin:0 0 3px;font-size:12px;font-weight:800;color:#ffd24a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stpan .sc div{display:flex;justify-content:space-between;gap:8px}.stpan .sc b{font-variant-numeric:tabular-nums}.stpan .sc:empty{display:none}
 .ptbs i{display:none}.ptbs{white-space:nowrap}
+.ostat{background:rgba(255,210,74,.14);border-color:rgba(255,210,74,.5)}.ostat.inl{display:inline-block;margin-right:4px}

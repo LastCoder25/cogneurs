@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1266', b:'01/01 07:30' };
+const APP_VER = { v:'v1.1267', b:'01/01 08:00' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -840,8 +840,8 @@ function skCalc(b, id){ const L = skCalc0(b, id), dv = ttkDiv((b && b.lvl) || 1)
 function skCalc0(b, id){
   const P = statParts(b), E = eff(b), S = atwOf(b, E), SP = spwOf(b, E), SPN = (RACES[raceOf(b)] || {}).sp === 'str' ? 'Force' : 'Magie', has = s => b.sk.includes(s), n = v => fr(v, 2), r = Math.round;
   const ars = arsenal(b), mt = has('maitre') ? upv(b, 'maitre') : 1, ws = [...new Set(weaponsOf(b))], U = k => upv(b, k), pc = v => `${fr(v*100)}\u00a0%`, lvl = lvOf(b, id);
-  const hl = hitLv(b.lvl || 1), hitD = w => (3 + S*1.2 + ars + (w ? wDmg(b, w)*mt : 0))*hl;
-  const hitTxt = w => `${hl > 1 ? '(' : ''}3 + ${S} Force × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${fr(wDmg(b, w), 1)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}${hl > 1 ? `) × ${fr(hl, 1)}` : ''}`;
+  const hl = hitLv(b.lvl || 1), WKN = { str:'Force', agi:'Agilité', spd:'Vitesse', mag:'Magie' }, wKey = w => { let k = 'str'; try { if (w && WSTAT.on) k = wStatOf(w); } catch (_) {} return k; }, SW = w => { const k = wKey(w); return k === 'str' ? S : (E[k] || 0)*((WSTAT.k && WSTAT.k[k]) || 1); }, hitD = w => (3 + SW(w)*1.2 + ars + (w ? wDmg(b, w)*mt : 0))*hl; /* 01/01 : le coup suit la stat de l'ARME (Agilité pour un arc, Vitesse pour une dague, Magie pour un bâton) */
+  const hitTxt = w => `${hl > 1 ? '(' : ''}3 + ${fr(SW(w), 1)} ${WKN[wKey(w)]} × 1,2${ars ? ` + ${ars} Arsenal` : ''}${w ? ` + ${fr(wDmg(b, w), 1)}${mt > 1 ? ' × 2' : ''} ${SK[w].n}` : ''}${hl > 1 ? `) × ${fr(hl, 1)}` : ''}`;
   const spell = (k, a, c) => { const m = U(k); return { t:`${a} + ${fr(SP, 1)} ${SPN} × ${n(c)}${m > 1 ? `, ×${n(m)} niveau ${lvOf(b, k)}` : ''}`, v:(a + SP*c)*m }; };
   const opts = ws.length ? [...ws] : [null];
   const range = f => { const v = opts.map(w => r(f(hitD(w)))); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? `≈ ${lo}` : `${lo} à ${hi}`; };
@@ -909,10 +909,10 @@ function skCalc0(b, id){
     case 'phenix': L.push(['Renaissance', `${E.hp} PV max × ${pc(U('phenix'))}`, `${r(E.hp*U('phenix'))} PV`]);
       if (has('feu')) L.push(['Renaissance ardente', `6 + ${fr(SP, 1)} ${SPN}, puis brûlure`, `≈ ${6 + SP}`]); break;
     default:
-      if (isWpn(id)) { const W = SK[id];
+      if (isWpn(id)) { const W = SK[id]; { const k = wKey(id); L.push(['Alimentée par', `${(WSI[k] || WSI.str)[0]} ${WKN[k]} : elle gonfle le coup, les techniques et les compétences de cette arme`, '']); }
         if (lvl > 1) L.push(['Bonus de l’arme', `${W.dmg}${wMid(b, id) ? ` + ${wMid(b, id)} (étape intermédiaire)` : ''} + 2 × ${fr(wlv(b, id))} (niveau ${lvl})`, `+${fr(wDmg(b, id), 1)}`]);
         L.push(['Dégâts par coup', hitTxt(id), `≈ ${r(hitD(id))}`], ['Rythme', `${tempoW(W.tempo)} (×${fr(W.tempo, 2)} sur le temps d’attaque)`, '']);
-        L.push(['Critique', `8 % + ${E.agi} Agilité × 1,2 %${E.agi > 25 ? ' (réduit au-delà de 25)' : ''}${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + critAg(E.agi) + (W.crit || 0))*100, 1)} %`]);
+        L.push(['Critique', `8 % + ${fr(E.agi, 1)} Agilité × 1,2 %${E.agi > 25 ? ' (réduit au-delà de 25)' : ''}${W.crit ? ` + ${fr(W.crit*100)} % ${W.n}` : ''}`, `${fr((0.08 + critAg(E.agi) + (W.crit || 0))*100, 1)} %`]);
         if (W.parry) L.push(['Parade en main', has('bouclier') ? '12 % + 22 % Bouclier' : '12 %', has('bouclier') ? '34 %' : '12 %']);
         if (W.stun) L.push(['Étourdir', 'à chaque coup qui touche', `${fr(W.stun*100)} %`]);
         if (W.acc) L.push(['Précision', 'esquive adverse réduite', `−${fr(W.acc*100)} %`]);
@@ -951,7 +951,7 @@ function rkNext(b, id){ // [niveau de cogneur requis, état] ou null si la chaî
   const off = gOff(b, id); if (off == null) return QEVO[id] ? (b.qevo && b.qevo[id] ? 30 : EVOMIN) : null; const ab = off + gPicks(b, id).length; return ab < 5 ? GRT[ab] : null;
 }
 const rkPips = (b, id) => { const M = rkMax(id); if (!M) return ''; const n = Math.min(M, rkSteps(b, id)); return `<span class="skr" title="Rang ${n} sur ${M}">${Array.from({ length:M }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`; };
-const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rdOf(bb, id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])), dorm = bb && (WT[id] ? !wtHas(bb, id) : actDormant(bb, id)); return `<button type="button" class="sktile${cb ? ' cbm' : ''}${dorm ? ' dorm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${dorm ? ` · endormie : il faut ${WT[id] ? WTFN[WT[id].fam] : mskNames(id)} en main` : ''}${cb ? ' · fait partie d’un combo actif' : ''}${im ? (im.x ? ` · enchantée ${ELEM[im.e].ic} rang ${im.l} : ${encTxt(im.e, im.l)}` : ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}`) : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
+const skBtn = (id, cb) => { if (!SK[id]) return ''; const bb = me(), R = RAR[wDyn(id) && bb ? wq(bb, id) : rdOf(bb, id)], im = bb && ((bb.imb && bb.imb[id]) || (bb.pimb && bb.pimb[id])), dorm = bb && (WT[id] ? !wtHas(bb, id) : actDormant(bb, id)); return `<button type="button" class="sktile${cb ? ' cbm' : ''}${dorm ? ' dorm' : ''}" style="--rc:${R.c}" data-skt="${id}" aria-expanded="false" title="${esc(isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)} · ${SK[id].k} · ${R.n}${isWpn(id) && SK[id].dmg ? ' · alimentée par ' + (WSI[wStatOf(id)] || WSI.str)[1] : ''}${dorm ? ` · endormie : il faut ${WT[id] ? WTFN[WT[id].fam] : mskNames(id)} en main` : ''}${cb ? ' · fait partie d’un combo actif' : ''}${im ? (im.x ? ` · enchantée ${ELEM[im.e].ic} rang ${im.l} : ${encTxt(im.e, im.l)}` : ` · imprégné de ${ELEM[im.e].n} : ${imbTxt(im.e, im.l, !!(bb.pimb && bb.pimb[id]))}`) : ''}"><span class="ski">${ICO[id] || '•'}${im ? `<sup>${ELEM[im.e].ic}</sup>` : ''}</span><span class="skn">${esc(bb && bb.timb && bb.timb[id] ? techName(id, bb.timb[id]) : bb && bb.pevo && bb.pevo[id] ? petName(id, bb.pevo[id]) : bb && bb.qevo && bb.qevo[id] ? qName(id, bb.qevo[id]) : isWpn(id) ? wN(id, wq(bb, id)) : SK[id].n)}</span>${hasLv(id) ? `<span class="skl">${lvB(bb, id, { c:1 })}</span>` : ''}${rkPips(bb, id)}</button>`; };
 let fv = 'stats'; // rubrique ouverte de la fiche
 const comboIds = b => { const o = new Set(); for (const c of COMBOS) if (b.sk.includes(c.a) && b.sk.includes(c.b)) { o.add(c.a); o.add(c.b); } for (const c of COMBOS3) if (st.combos[c.n] && c.s.every(k => b.sk.includes(k))) c.s.forEach(k => o.add(k)); return o; };
 /* 22/12 : panneau « Cartes actives » (plafond, inventaire, échanges) */

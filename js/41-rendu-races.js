@@ -1294,7 +1294,7 @@ const badgeBox = [0, 1].map(() => { const d = document.createElement('div'); d.c
 /* 26/12 : en duel, les passifs sortent de l'arène : bandeau sous l'arène (un encadré par camp), pour ne plus couvrir les familiers au sol ni en l'air */
 const pStrip = document.createElement('div'); pStrip.className = 'pstrip'; pStrip.hidden = true;
 /* 26/12 : panneaux de cartes actives / passifs repliés par défaut en duel ; deux boutons sous l'arène les ouvrent */
-const PTOG = { a: false, p: false, s: false };
+const PTOG = { a: true, p: true, s: true }; /* 01/01 (demande du responsable) : cartes actives, passifs et statistiques AFFICHÉS par défaut en duel (on peut les replier) */
 const ptog = document.createElement('div'); ptog.className = 'ptog'; ptog.hidden = true;
 ptog.innerHTML = '<button type="button" class="ptb" data-pt="a" aria-expanded="false">🃏 Actives <i>▾</i></button><button type="button" class="ptb" data-pt="p" aria-expanded="false">🛡️ Passifs <i>▾</i></button><button type="button" class="ptb ptbs" data-pt="s" aria-expanded="false" aria-label="Statistiques des cogneurs">📊 <i>▾</i></button>';
 ptog.addEventListener('click', ev => { const b = ev.target.closest('.ptb'); if (!b) return; PTOG[b.dataset.pt] = !PTOG[b.dataset.pt]; renderBadges(); if (typeof cdBadges === 'function') cdBadges(); });
@@ -1375,7 +1375,7 @@ function renderBadges(){
 const stpan = document.createElement('div'); stpan.className = 'stpan'; stpan.hidden = true;
 function statPanel(on){ const v = cv.parentElement; if (!v) return; if (stpan.parentElement !== v) v.appendChild(stpan); if (!on || !PTOG.s || fs.length < 2) { stpan.hidden = true; return; }
   const col = s => { let e = null; try { e = s && s.f ? eff(s.f) : null; } catch (_) {} if (!e) return '<div class="sc"></div>'; const row = (ic, k) => '<div><span>' + ic + '</span><b>' + (k === 'hp' ? Math.round(e.hp) : sdv(k, e[k])) + '</b></div>'; return '<div class="sc"><h4>' + String(s.f.name || '').slice(0, 12) + '</h4>' + row('❤️', 'hp') + row('💪', 'str') + row('🐱', 'agi') + row('💨', 'spd') + row('🔮', 'mag') + '</div>'; };
-  stpan.innerHTML = col(fs[0]) + col(fs[1]); stpan.hidden = false; }
+  stpan.innerHTML = col(fs[0]) + col(fs[1]); stpan.hidden = false; const place = () => { const ph = pStrip && !pStrip.hidden && PTOG.p ? pStrip.offsetHeight : 0, th = ptog.offsetHeight || 34; stpan.style.bottom = (6 + th + 6 + ph + (ph ? 6 : 0)) + 'px'; }; place(); requestAnimationFrame(place); }
 // pastilles d'état de ce cogneur, en haut à droite de l'encart : jetons (ou repos, ou récompense) et tournoi de la semaine
 const hpills = document.createElement('div'); hpills.className = 'hpills'; hpills.hidden = true; cv.parentElement.appendChild(hpills);
 function renderHeroPills(){
