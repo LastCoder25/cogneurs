@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1312', b:'01/01 21:15' };
+const APP_VER = { v:'v1.1313', b:'01/01 21:22' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1623,7 +1623,7 @@ function bindSide(R = bodyEl){
     Math.random = seeded(hash('cand:' + today() + ':' + (st.stats.created || 0) + ':' + pks.join('+') + ':' + n + ':' + mkRace));
     MKC = true;
     try { for (let k = 0; k < 40 && C.length < nC; k++) {
-      const c = bkStart(newFighter(n, sx, mkSeed, mkRace)); mkApply(c.look); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs); if (sw) swApply(c, sw.id, sw.shd);
+      const c = bkStart(newFighter(n, sx, mkSeed, mkRace)); mkApply(c.look); if (mkCs && !costumeWorn(mkCs)) costumeNew(c.look, mkRace, mkCs); if (sw) swApply(c, sw.id, sw.shd, C.length);
       if (pk) { c.sk = pks.slice(); if (isArc(c)) c.sk.unshift('e_orbe'); c.lv = {}; for (const q of pks) if (leg.lvl >= 10 && leg.lv && leg.lv[q] > 1) c.lv[q] = Math.min(2, leg.lv[q]); }
       const pot = potential(c);
       if (pot < 25 && k < 36) continue;
@@ -1644,7 +1644,9 @@ function bindSide(R = bodyEl){
 /* 31/12 (demande du responsable) : HUMAIN, ARME DE DÉPART CHOISIE À LA CRÉATION : une arme COMMUNE de chaque famille (tirée au hasard dans la famille, figée pour ce nom et ce jour), le cogneur commence avec elle (plus d'arme aléatoire à la 1re victoire) */
 const SWF = [['⚔️', 'Tranchante', 'Force', ['epee', 'cimeterre', 'serpe', 'hache', 'espadon']], ['🔨', 'Contondante', 'Force', ['gourdin', 'marteau', 'poingam', 'massarm']], ['🔱', 'Perforante', 'Force', ['lance', 'trident', 'hallebarde', 'pertuisane', 'esponton', 'javeline']], ['🏹', 'Distance', 'Agilité', ['arc', 'boomerang', 'shuriken', 'fronde', 'sarbacane', 'couteaux']], ['🗡️', 'Rapide', 'Vitesse', ['dague', 'stylet', 'kriss', 'nunchaku', 'fouet', 'cravache', 'lasso', 'kusarigama']], ['🪄', 'Magique', 'Magie', ['baton', 'baguette']]];
 /* 01/01 (responsable) : l'arme de départ se choisit AVANT les 3 candidats (donc avant leur carte de départ : on choisit en connaissance de cause) ; swApply équipe l'arme sur un cogneur */
-function swApply(b, id, shd){ try { lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 }); { const tf = wcls(id), tc = tf && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; if (tc && !b.sk.includes(tc)) { b.sk.push(tc); try { actGain(b, tc); } catch (_) {} } } if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} }
+function swApply(b, id, shd, ix){ try { const pIx = b.sk.length - 1; lootEquipW(b, { id, q:0, r:0.5, l:1 }); b.fw = 1; b.wq = Object.assign({}, b.wq, { [id]:0 });
+  { const tf = wcls(id); if (ix != null && tf && wStatOf(id) !== 'mag' && pIx >= 0) { const P = Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar <= 1 && !WT[k].race).sort(); if (P.length) { const tk = P[(ix + (hash(b.name) % P.length)) % P.length]; if (!b.sk.includes(tk)) { b.sk[pIx] = tk; try { actGain(b, tk); } catch (_) {} } } } } /* 02/01 (demande du responsable) : la carte de départ d'un candidat est une TECHNIQUE de la famille de l'arme choisie (une différente par candidat) au lieu d'un sort au hasard + d'une technique offerte ; arme de Magie : inchangé (sorts) */
+  { const tf = wcls(id), tc = tf && ix == null && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; if (tc && !b.sk.includes(tc)) { b.sk.push(tc); try { actGain(b, tc); } catch (_) {} } } if (shd && handsOf(id) === 1 && !b.sk.includes('bouclier') && SK.bouclier) b.sk.push('bouclier'); } catch (_) {} }
 function pickStartWeapon(b, noApply){
   if (!(WLOOT.on && raceOf(b) === 'humain') || (b.sk || []).some(k => SK[k] && SK[k].dmg)) return Promise.resolve();
   return new Promise(res => {
