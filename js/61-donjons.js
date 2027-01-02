@@ -59,7 +59,7 @@ function dunDraw(b, dk, L, taken){
     return singleStat(b);
   } finally { RB = 0; DUNOK = false; }
 }
-const DUNP = { c0:.45, c1:.04, c2:.03, bf:.75, bc:.04, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.95, 1.02, 1.0, .79, .55, .30, .093, .07, .125, .074], lf:[1, 1, 1, 1, 1, .98, 1, .93, 1, .88], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
+const DUNP = { c0:.45, c1:.04, c2:.03, bf:.75, bc:.04, x:1, xb:[1, 1, 1, 2, 2, 2, 3, 3, 3, 3], reg:.3, sm:[.95, 1.1, 1.3, .95, .85, .42, .125, .08, .07, .02], lf:[1, 1, 1, 1, 1, .98, .972, .95, 1, .78], su:[1.12, 1.68, 1.68, 1.97, 2.22, .99, .84, .81, .63, .81], xl:5, gr:.65 }; // réglage de la difficulté
 const dunFoeLv = (bl, k, n, L) => Math.max(1, Math.round(bl*(k === n - 1 ? Math.min(1, DUNP.bf + DUNP.bc*(L - 1)) : Math.min(.95, DUNP.c0 + DUNP.c1*k + DUNP.c2*(L - 1)))));
 function dunFoe(dk, lvl, boss, L){
   const f = makeRival(lvl), take = (P, n) => { for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + SK[k].w, 0), j = 0; for (; j < P.length - 1; j++) { q -= SK[P[j]].w; if (q <= 0) break; } f.sk.push(P[j]); P.splice(j, 1); } };
@@ -154,13 +154,10 @@ async function dunArmory(b, L){
 }
 function dunChest0(b, dk, L){
   if (!dk.grand) return dunChestOld(b, dk, L);
-  const taken = new Set(), offers = [], cats = shuf(DUNCAT.slice()), eq = b.sk.filter(id => SK[id] && DUNCAT.includes(SK[id].dun) && dunCanRep(b, id));
-  for (let i = 0; i < 3; i++) { const o = dunDrawG(b, L, taken, cats.slice(i % 5).concat(cats.slice(0, i % 5))); if (o.id) taken.add(o.id); if (o.t === 'sk') o.dunNew = 1; offers.push(o); }
-  const up = eq.filter(id => cardUp(id) && lvOf(b, id) < maxLv(id)); if (up.length && Math.random() < 0.3) offers[1] = { t:'up', id:up[(Math.random()*up.length) | 0], to:0 }, offers[1].to = lvOf(b, offers[1].id) + 1;
-  const sqc = eq.filter(id => sqOf(b, id) < 4 && dunQok(b, sqOf(b, id) + 1)); // amélioration de rareté d'une carte de donjon équipée : toujours proposée, +1 seulement
-  if (sqc.length) { const id = sqc[(Math.random()*sqc.length) | 0], c0 = sqOf(b, id); if (Math.random() < rarUpP(b, c0 + 1)) offers[2] = { t:'sq', id, q:c0 + 1, from:c0 }; }
-  if (hasHands(b) && !wlOn(b) && Math.random() < 0.35) { const ws = weaponsOf(b).filter(k => !SK[k].race && wq(b, k) < 4 && dunQok(b, wq(b, k) + 1)), w = ws.length ? ws[(Math.random()*ws.length) | 0] : null; if (w && Math.random() < rarUpP(b, wq(b, w) + 1)) offers[0] = { t:'wq', id:w, q:wq(b, w) + 1, from:wq(b, w) }; }
-  { const el = dbEligible(b); if (el.length && Math.random() < DBP) { /* renfort : le niveau du cogneur borne la rareté (comme partout), +1 seulement */ const id = el[(Math.random()*el.length) | 0], c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (dunQok(b, q) && Math.random() < rarUpP(b, q)) offers[1] = { t:'boost', id, q, from:c0 < 0 ? null : c0 }; } }
+  /* 02/01 (décision du responsable) : le Grand donjon n'offre plus de cartes autonomes : uniquement des RENFORTS (+5 à +25 % d'effet) de cartes que tu portes déjà (passifs, armes, familiers) ; sans carte éligible, une carte de statistique remplace le renfort */
+  const taken = new Set(), offers = [], eq = [], el = shuf(dbEligible(b).slice());
+  for (const id of el) { if (offers.length >= 3) break; const c0 = b.dboost && b.dboost[id] != null ? b.dboost[id] : -1, q = c0 + 1; if (!dunQok(b, q)) continue; offers.push({ t:'boost', id, q, from:c0 < 0 ? null : c0 }); }
+  while (offers.length < 3) offers.push(singleStat(b));
   if (L >= DUNULV && b.lvl >= DUNLU[0]) { b.dup = (b.dup || 0) + 1; if (Math.random() < DUNPUL || b.dup >= DUNPITY) { const u = dunDraw(b, DUNCATS.find(d => d.ult), L, taken); if (u && (u.t === 'ult' || u.t === 'sk' || u.t === 'up')) { offers[1] = u; b.dup = 0; } } }
   return dunChestUi(b, dk, L, offers, eq);
 }
