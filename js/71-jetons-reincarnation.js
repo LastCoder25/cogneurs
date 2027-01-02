@@ -520,7 +520,7 @@ function synHints(b, o, P){
   if (v.bst) { const n = ['w', 'wc', 'wt', 'wk'].includes(v.bst.t) ? weaponsOf(b).length : ['ge', 'gs', 'gb'].includes(v.bst.t) ? gearOf(b).length : v.bst.t === 'p' ? b.sk.filter(isPet).length : b.sk.filter(k => SK[k] && (SK[k].k === 'Sort' || isFus(k))).length, nm = { w:['arme', 'armes'], s:['sort', 'sorts'], p:['animal', 'animaux'], g:['pièce équipée', 'pièces équipées'] }[v.bst.t[0]]; S.push(n ? ['ok', (n > 1 ? `Renforce ses ${n} ${nm[1]}` : `Renforce son ${nm[0]}`)] : ['warn', `${'wg'.includes(v.bst.t[0]) ? 'Aucune' : 'Aucun'} ${nm[0]} : sans effet`]); }
   const spell = v.k === 'Sort' || (FUSD[id] && !v.alias && v.k !== 'Passif'); let sk = spell ? (rc.sp === 'str' ? 'str' : 'mag') : isWpn(id) && !(rc.no || []).includes('str') ? 'str' : null;
   if (sk === 'mag' && FUSD[id] && FUSD[id].ms) sk = msKey(b);
-  if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) {} else if (q <= 0.55) S.push(['warn', `Sa ${STATN[sk]} est faible : moins efficace`]); }
+  if (sk) { const mx = Math.max(P.str.total, P.agi.total, P.spd.total, P.mag.total) || 1, q = P[sk].total/mx; if (q >= 0.85) {} else if (q <= 0.55) S.push(['warn', `${sk === 'agi' ? 'Son' : 'Sa'} ${STATN[sk]} est faible : moins efficace`]); }
   return S;
 }
 function cardHints(b, o){
@@ -702,7 +702,9 @@ function hubShow(){
   const openLt = () => { if (b.pending || !H.loot) return; openLootScreen(b, H.loot, () => { H.lootDone = true; hubShow(); }, { label:H.lootDone ? 'Fermer ›' : 'Valider ›', back:true, head:hubTabsHtml('lt') + stpStripHtml(b), bind:hubTabsBind }); };
   const openSt = () => openStatsScreen(b, hubShow); H.fn = { lv:openLv, lt:openLt, st:openSt };
   const go = () => { if (lvOn && !lvDone) return openLv(); if (lootOn && !lootDone && !lkd) return openLt(); if (stOn && !stDone) return openSt(); const t = ovc.querySelector('#tnext'); if (t && !t.disabled) t.click(); };
-  openOv(`${H.top}<div class="ftiles">${lvT}${lootT}${stT}${stA}</div>${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
+  let nEq = 0; try { nEq = lootBin(b).filter(d => lootBetter(b, d)).length; } catch (_) {} /* 02/01 (simulation 11, 5 agents sur 6) : des pièces meilleures dormaient au coffre, rien ne le disait */
+  const eqB = nEq > 0 ? `<button type="button" class="ghost tleq" id="tleq">⚡ Équiper les ${nEq} meilleure${nEq > 1 ? 's' : ''} pièce${nEq > 1 ? 's' : ''} du coffre</button>` : '';
+  openOv(`${H.top}<div class="ftiles">${lvT}${lootT}${stT}${stA}</div>${eqB}${H.renH}${H.bkH}${H.achH}${btns}`, { esc:go });
   { const top = Math.max(!lvDone && lvOn ? HR.lv : -1, !lootDone && !lkd && lootOn ? HR.lt : -1); /* teaser une seule fois par écran de résultat */
     if (top >= 3 && !H.tz) { H.tz = 1; const leg = top === 4, setT = top >= 5, t = document.createElement('div'); /* 02/01 : le teaser suit la rareté EXACTE (épique, légendaire, panoplie) : une pièce de panoplie n'est pas un légendaire */
       const both = !lvDone && lvOn && HR.lv >= 3 && !lootDone && !lkd && lootOn && HR.lt >= 3, w2 = both ? 'tes récompenses et ton butin' : (!lvDone && lvOn && HR.lv >= 3) ? 'tes récompenses' : 'ton butin';
@@ -712,6 +714,7 @@ function hubShow(){
   if (!H.wsb && [3, 5, 10, 15, 20, 30, 50].includes(b.ws || 0) && lvDone !== undefined) { H.wsb = 1; try { if (!reduce) { sfx(b.ws >= 10 ? 'rare' : 'pick'); uiBurst('#ff8a3c', ['🔥', '✨'], b.ws >= 10 ? 16 : 8); } } catch (_) {} } /* série de victoires : petite gerbe aux paliers */
   if (H.bkH && !H.bks) { H.bks = 1; try { if (!reduce) sfx('pick'); } catch (_) {} } /* paliers de cartes franchis : petit son */
   const q = id => ovc.querySelector(id);
+  if (q('#tleq')) q('#tleq').addEventListener('click', () => { const n = lootAutoEq(b); if (n) { try { checkAch({ b }); } catch (_) {} toast(`⚡ ${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}`); } hubShow(); });
   if (q('#tlv') && !q('#tlv').disabled) q('#tlv').addEventListener('click', openLv);
   if (q('#tlt') && !q('#tlt').disabled) q('#tlt').addEventListener('click', openLt);
   if (q('#tst')) q('#tst').addEventListener('click', () => { H.stOn = true; openSt(); });

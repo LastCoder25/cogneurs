@@ -1385,7 +1385,7 @@ function renderHeroPills(){
   const mf = maxF(b), cd = b.fights < mf ? dur(nextMs(b)) : '', cs = cd ? `<span data-cd="${cur}">${cd}</span>` : '';
   const P = b.pending ? ['gift', '🎁', 'Récompense de niveau en attente', 'Récompense de niveau à choisir']
     : !b.fights ? ['rest', `😴 <small>${cs}</small>`, `Au repos : plus de jeton, prochain dans ${cd}`, `Prochain jeton dans ${cd}`]
-    : ['ok', `⚔ <b>${b.fights}/${mf}</b> <small>jetons</small>`, `Jetons : ${b.fights} sur ${mf}${cd ? `, prochain dans ${cd}` : ''}`, cd ? `Prochain jeton dans ${cd}` : 'Jetons au complet'];
+    : ['ok', `⚔ <b>${b.fights}<span class="mxf">/${mf}</span></b> <small>jetons</small>`, `Jetons : ${b.fights} sur ${mf}${cd ? `, prochain dans ${cd}` : ''}`, cd ? `Prochain jeton dans ${cd}` : 'Jetons au complet'];
   const todo = !b.pending && tourQueueAll().some(q => q[1] === cur), did = !b.pending && !todo && okL(b, 'jour') && tjDone(b);
   hpills.innerHTML = `<button type="button" class="hp ${P[0]}" data-hp="${esc(P[3])}" aria-label="${esc(P[2])}"><span class="hpi">${P[1]}</span></button>`
     + (lootCnt(b) ? `<button type="button" class="hp lt${lootNP(b) ? ' pend' : lootFull(b) ? ' full' : lootWarn(b) ? ' warn' : ''}" data-hp="loot" aria-label="Coffre : ${lootN(b)} objet${lootN(b) > 1 ? 's' : ''} sur ${LOOTCAP}${lootNP(b) ? `. Butin en attente : ${esc(lootNm(b.lp[0]))}. Ouvrir le coffre` : lootWarn(b) ? ' (presque plein)' : ''}"><span class="hpi">📦<b>${lootN(b)}</b>${lootNP(b) ? '<i class="hpw" aria-hidden="true">⏳</i>' : lootWarn(b) ? '<i class="hpw" aria-hidden="true">!</i>' : ''}</span></button>` : '')

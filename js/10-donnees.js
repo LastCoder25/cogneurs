@@ -149,7 +149,7 @@ const WT = {
     fa:{ n:'implacable', t:'Dégâts du coup +25 %.', dm:1.25 }, fb:{ n:'précoce', t:'Frappe dès 75 % de vie adverse.', ef:1.25 }, ap:'Second verdict' },
   tirvise:{ fam:'di', n:'Tir visé', ico:'🎯', c:'#9fe0a8', w:34, rar:1, u:[1.4, 1.65, 1.9], ef:'sure', d:'Projectile visé : impossible à esquiver ou parer, et +30 % de chance de critique.', lv:'imparable',
     fa:{ n:'précis', t:'Critiques bien plus fréquents (+45 %).', ef:1.5 }, fb:{ n:'puissant', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Seconde flèche' },
-  fleche:{ fam:'di', n:'Projectile empoisonnée', ico:'🐍', c:'#9be15d', w:15, rar:2, u:[1.2, 1.4, 1.6], ef:'pois', d:'Projectile enduit : le coup empoisonne l’adversaire pendant 4 tours.', lv:'poison',
+  fleche:{ fam:'di', n:'Projectile empoisonné', ico:'🐍', c:'#9be15d', w:15, rar:2, u:[1.2, 1.4, 1.6], ef:'pois', d:'Projectile enduit : le coup empoisonne l’adversaire pendant 4 tours.', lv:'poison',
     fa:{ n:'virulente', t:'Poison 60 % plus fort.', ef:1.6 }, fb:{ n:'lourde', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Flèche jumelle' },
   fracas:{ fam:'co', n:'Fracas', ico:'🔨', c:'#ffd070', w:34, rar:1, u:[1.35, 1.6, 1.85], ef:'stun', d:'Coup fracassant : 50 % de chance d’étourdir l’adversaire.', lv:'50 % d’étourdir',
     fa:{ n:'assommant', t:'Étourdit 70 % du temps.', ef:1.4 }, fb:{ n:'monumental', t:'Dégâts du coup +25 %.', dm:1.25 }, ap:'Fracas en écho' },
