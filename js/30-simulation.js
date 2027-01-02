@@ -308,7 +308,7 @@ function simulate(A, B){
     }
     const a = act, d = F[1 - a.i];
     if (has(d, 'pv_goutte') && !immun(a, 'tox')) { a.gtn = (a.gtn || 0) + 1; if (a.gtn >= U(d, 'pv_goutte')) { a.gtn = 0; poison(d, a, 1); announce(d, '☠️ Goutte à goutte'); } } /* archétype Venin : un marqueur toutes les N actions de l'adversaire */
-    const cost = 10/(a.s.spd + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
+    const cost = 10/(spdEff(a.s.spd, a.f.lvl) + 3) * (0.9 + rnd()*0.2); a.t += cost; a.tempo = 1; if (a.vuln > 0) a.vuln--; if (a.wk2n > 0) a.wk2n--;
     if (a.burn > 0) { a.burn--; push({ k:'burn', t:a.i, dmg:hurt(a, a.burnD), left:a.burn }); if (a.hp <= 0) break; }
     if (a.tox > 0) { const bl = !a.pois; a.tox--; if (!a.tox) a.pois = false; { const ow = a.poo, td = ow && has(ow, 'pv_conc') ? Math.round(a.toxD*(1 + U(ow, 'pv_conc')*(a.stV || 0))) : a.toxD, hv = hurt(a, td); if (ow && ow.hp > 0 && has(ow, 'pv_fest')) ow.hp = Math.min(ow.max, ow.hp + Math.round(hv*U(ow, 'pv_fest'))); push({ k:'tox', t:a.i, dmg:hv, left:a.tox, bl:bl || undefined }); }; /* 16/12 : bl = saignement (état « tox » sans poison) : affiché en rouge */ if (a.hp <= 0) break; }
     if (a.mg > 0) { a.mg--; push({ k:'burn', t:a.i, dmg:hurt(a, a.mgD), left:a.mg }); if (a.hp <= 0) break; }

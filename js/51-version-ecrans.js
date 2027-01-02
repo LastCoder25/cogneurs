@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1334', b:'02/01 16:21' };
+const APP_VER = { v:'v1.1335', b:'02/01 16:34' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -766,7 +766,7 @@ function identityHtml(b){
   const lst = (a, n = 2) => a.slice(0, n).map(nm).join(', ') + (a.length > n ? ` +${a.length - n}` : '');
   const T = [], top = [['💪 Frappe fort', e.str], ['🐟 Insaisissable', e.agi], ['👟 Vif', e.spd]].sort((x, y) => y[1] - x[1]);
   T.push(top[0][0]); if (top[1][1] >= top[0][1] - 1) T.push(top[1][0]);
-  const AS = AIST[aiStyle(b)]; if (AS) T.push(`${AS.i} Style : ${AS.n}`);
+  const AS = AIST[aiStyle(b)]; if (AS) T.push(`${AS.i} Tempérament : ${AS.n}`);
   const on = COMBOS.filter(c => S.includes(c.a) && S.includes(c.b)), near = COMBOS.filter(c => S.includes(c.a) !== S.includes(c.b));
   if (on.length) T.push(`🔗 Combo${on.length > 1 ? 's' : ''} : ${on.slice(0, 2).map(c => c.n).join(', ')}${on.length > 2 ? ` +${on.length - 2}` : ''}`);
   const nr = near.slice(0, 2).map(c => `<strong>${esc(c.n)}</strong> (il manque ${esc(nm(S.includes(c.a) ? c.b : c.a))})`);
@@ -1271,7 +1271,7 @@ function rulesHtml(){
       ${FXE.on ? '<li>🌟 Les pièces <b>épiques et légendaires</b> (hors panoplie) portent un <b>effet unique</b> : esquive, critique, ultime chargé plus vite, choc, brûlure/poison, élan. Sa valeur est tirée dans une <b>plage qui monte avec le niveau d’objet</b> : la jauge montre où tu te situes ; cherche le meilleur tirage, ou <b>relance-le à la Forge</b> (🎲, 4 fois au plus, de plus en plus cher). Le cumul de toutes tes pièces est plafonné. Le tri auto et « moins bons » ne recyclent jamais une pièce à effet.</li>' : ''}
       <li>🧥 <b>8 emplacements</b> : tête, torse, jambes, pieds, bras, cou, 2 anneaux.</li>
       <li>🔒 <b>Passifs à prérequis</b> : Acrobate, Œil aiguisé, Forme éthérée et Réconfort demandent de l’<b>Agilité</b>, Bon souffle, Cicatrisation et Régénération de la <b>Vie</b> (niveau modeste, relatif à ton niveau). Sans la stat, le passif attend en réserve, sans effet : mets des points dans cette stat pour l’activer.</li>
-      <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
+      <li>📊 Plus rare = plus de stats (1 en commun, 5 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>
       <li>🧥 <b>Pièces d’équipement</b> : aucune n’est équipée d’office (sauf si tu actives le 🤖 Tri auto) : la carte montre l’<b>écart</b> avec ta pièce portée (vert +, rouge −), les 🧩 panoplies et ✨ effets de la portée et de la nouvelle, et une ligne <b>Toi</b> : tes vraies stats avant → après. Seule une <b>arme</b> sur main libre est équipée d’office.</li>
       <li>★ <b>Conseillée</b> : sur un choix de niveau, un repère (pas un ordre) quand une carte se détache : technique adaptée à ton arme (✔ Ton arme / ✖ Pas ton arme) ou sort du même élément que tes sorts.</li>
