@@ -148,6 +148,7 @@ function render(now){
   const sh = reduce ? 0 : trauma*trauma*14;
   ctx.save();
   ctx.translate((rnd()-0.5)*2*sh, (rnd()-0.5)*2*sh);
+  if (CAM.a > 0.003 && !reduce) { const z = 1 + 0.2*CAM.a; ctx.translate(CAM.cx, CAM.cy); ctx.scale(z, z); ctx.translate(-CAM.cx, -CAM.cy); }
   ctx.drawImage(bgc, -20, -20, LW + 40, LH + 40);
   ctx.drawImage(bgc, 0, 0, LW, LH);
   ctx.translate(0, OY);
@@ -347,7 +348,7 @@ function frame(ts){
   if (hs > 0) { hs -= rdt*speed; dt = 0; }
   wt += dt; step(dt); updateFighters(dt, ts);
   { const w = isWaiting() ? 1 : 0; waitA = reduce ? w : waitA + (w - waitA)*Math.min(1, rdt*0.006); }
-  trauma = Math.max(0, trauma - rdt*0.0016);
+  trauma = Math.max(0, trauma - rdt*0.0016); CAM.a += (CAM.t - CAM.a)*Math.min(1, rdt*0.009); if (reduce || skipNow) { CAM.t = 0; CAM.a = 0; }
   if (homeOpen && !ovEl.hidden && !busy && ts - (frame.idle || 0) < 250) { /* page plein écran ouverte : l'arène derrière n'est pas visible */ } else if (busy || ts - (frame.r || 0) >= 30) { frame.idle = ts; frame.r = ts; render(ts); } /* 23/12 (audit perf) : hors combat le canvas est redessiné à ~30 fps au lieu de 60 (batterie) */
   requestAnimationFrame(frame);
 }

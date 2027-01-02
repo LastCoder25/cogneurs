@@ -255,6 +255,7 @@ const isWaiting = () => fs.length === 1 && isOwn(fs[0]);
 let waitSig = '';
 
 // ---------- temps, tweens, effets ----------
+const CAM = { a:0, t:0, cx:0, cy:0 }; /* 02/01 : zoom léger sur le coup final du duel (a = 0..1 lissé, t = cible) */
 let slowMs = 0, slowK = 1; function slowmo(ms, k){ if (reduce || skipNow || speed >= 4) return; slowMs = Math.max(slowMs, ms); slowK = k; }
 let speed = 1, hs = 0, wt = 0, last = 0, trauma = 0;
 const TORN_C = { none:['rgba(225,240,248,0.62)', 'rgba(120,150,170,0.55)', 'rgba(255,255,255,0.9)'], fire:['rgba(255,205,110,0.66)', 'rgba(215,70,25,0.6)', 'rgba(255,240,170,0.95)'], ice:['rgba(215,240,255,0.7)', 'rgba(110,170,225,0.6)', 'rgba(255,255,255,0.95)'], tox:['rgba(190,235,120,0.62)', 'rgba(70,140,40,0.62)', 'rgba(235,255,190,0.95)'], bolt:['rgba(165,150,210,0.62)', 'rgba(55,50,100,0.66)', 'rgba(230,220,255,0.95)'] };
