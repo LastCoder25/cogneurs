@@ -50,3 +50,8 @@ Agents : A guerrier 12,6 · B mage 13,0 (couverture courte) · C archer 13,9 · 
 Par aspect (moyenne ; écart vs n°9) : Jouabilité 14,17 (0) · Lisibilité 13,08 (−0,17) · Plaisir 12,33 (−0,34) · Adrénaline 11,67 (−0,41) · Progression 13,5 (+0,58) · Équilibre 12,33 (+0,25) · Variété 12,42 (+0,09) · Clarté 12,17 (−0,41) · Stabilité 16,67 (−0,5) · Rythme 12,58 (−0,5).
 Évolution : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → 13,54 → 13,61 → 13,28 → n°10 13,09. Rapports : gamers_notes10/A-F.md. 0 erreur JS bloquante (1 pageerror js/71:594 sur l'écouteur [data-cf], F).
 Contradiction tranchée : A, B, C, F « aucun passif à prérequis » contre D qui le prouve (Acrobate exige Agilité 54 à niv. 15 ; esquives subies 46 sans Acrobate, 43 avec prérequis non rempli, 537 sans prérequis) : les prérequis existent ; les cogneurs fabriqués par __B.player sans b.stp n'en ont pas (reqOk vrai), et les cartes ne leur ont simplement pas été offertes.
+
+## Simulation n°11 (v1.1336, 02/01) — 6 agents : moyenne 13,47
+Agents : A guerrier 13,8 · B mage 13,0 · C archer 13,75 · D dagues 13,6 · E tank 13,4 · F robot+orc 13,25.
+Par aspect (moyenne ; écart vs n°10) : Jouabilité 14,17 (0) · Lisibilité 13,58 (+0,5) · Plaisir 12,92 (+0,59) · Adrénaline 12,58 (+0,91) · Progression 13,58 (+0,08) · Équilibre 12,08 (−0,25) · Variété 12,25 (−0,17) · Clarté 12,58 (+0,41) · Stabilité 17,42 (+0,75) · Rythme 13,58 (+1,0).
+Évolution : … 13,28 → 13,09 → n°11 13,47. Rapports : gamers_notes11/A-F.md. 0 erreur JS. Serré gagné ≈ 52 % (A 12/15, B 13/23, C 15/36, D 29/49, E 11/25, F 21/35 environ) pour ≈ 60 % estimé.
