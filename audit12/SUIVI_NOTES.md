@@ -39,3 +39,8 @@ Par aspect (moyenne des 6 ; écart vs n°6) : Jouabilité 14,33 (+0,3) · Lisibi
 Agents : A guerrier 13,6 · B mage 13,9 · C archer 13,95 · D lames légères 13,55 · E soigneur 13,3 · F robot/orc 13,35.
 Par aspect (moyenne ; écart vs n°7) : Jouabilité 14,33 (0) · Lisibilité 13,25 (−0,25) · Plaisir 13,25 (+0,35) · Adrénaline 13,83 (+1,17) · Progression 13,92 (+0,58) · Équilibre 12,08 (−0,58) · Variété 12,83 (+0,17) · Clarté 12,33 (−0,5) · Stabilité 17,33 (0) · Rythme 12,92 (−0,25).
 Évolution : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → 13,54 → n°8 13,61. Rapports : gamers_notes8/A-F.md. Accords (6/6) : liste d'adversaires périmée après montée de niveau, « Stock de clés plein » dès la 1re victoire, choix de carte 2-2,5 cartes visibles sur 3 ; (3/6) champion périmé « +0 XP » ; classe Mage conseillée hors profil ; écran de stats coupe la 5e stat. Objectifs : Serré gagné 52-70 % ; cartes mortes 0-1 sur 3 ; 0 erreur JS.
+
+## Simulation n°9 (v1.1320, 02/01) — 6 agents : moyenne 13,28
+Agents : A guerrier 13,1 · B mage 13,7 · C archer 13,0 (création par code, couverture partielle) · D lames légères 13,3 · E soigneur 13,1 · F robot+orc 13,45.
+Par aspect (moyenne ; écart vs n°8) : Jouabilité 14,17 (−0,17) · Lisibilité 13,25 (0) · Plaisir 12,67 (−0,58) · Adrénaline 12,08 (−1,75) · Progression 12,92 (−1,0) · Équilibre 12,08 (0) · Variété 12,33 (−0,5) · Clarté 12,58 (+0,25) · Stabilité 17,17 (−0,17) · Rythme 13,08 (+0,17).
+Évolution : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → 13,54 → 13,61 → n°9 13,28. Rapports : gamers_notes9/A-F.md. 0 erreur JS. Serré gagné (cumul B,C,D,E,F) ≈ 58 % pour ≈ 60 % estimé.
