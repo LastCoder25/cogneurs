@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1328', b:'02/01 13:43' };
+const APP_VER = { v:'v1.1330', b:'02/01 13:52' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -761,7 +761,7 @@ function combatHtml2(b){
   const L = [];
   L.push(['Dégâts par coup', `${Math.round(baseD)} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
     [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
-  L.push(['Coups critiques', pc(0.08 + critAg(E.agi)), `8 % + Agilité × 0,12 % (deux fois moins au-delà de 250 d’Agilité), dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
+  L.push(['Coups critiques', pc(0.08 + critAg(E.agi)), `8 % + Agilité × 0,12 % (deux fois moins au-delà de 250 d’Agilité), plafonnés à 45 %, dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
   L.push(['Esquive', pc(0.06 + (has('acro') ? U('acro') : 0)), `face à un adversaire aussi agile : 6 %${has('acro') ? ` + ${pc(U('acro'))} Acrobate` : ''}, +2,5 % par point d’agilité d’avance`]);
   const par = (has('bouclier') ? U('bouclier') : 0), bat = ws.includes('baton');
   if (par || bat) L.push(['Parade', pc(par) + (bat ? ` (${pc(par + 0.12)} bâton en main)` : ''), [par ? `${pc(par)} Bouclier` : '', bat ? '+12 % Bâton en main' : ''].filter(Boolean).join(' ')]);

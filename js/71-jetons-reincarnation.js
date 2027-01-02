@@ -752,8 +752,8 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
     if (k === 'hp') fx = '';
     else if (k === 'str') { const w = weaponsOf(c).find(x => SK[x] && SK[x].dmg), ty = fmTyp(L), fm = x => FMF.on ? Math.max(FMF.lo, Math.min(FMF.hi, x/ty)) : 1, wd = w ? wDmg(c, w) : 0, dd = (ds*1.2 + wd*(fm(E.str + ds) - fm(E.str)))*hitLv(L)/dv; fx = `≈ +${f1(dd)} dégâts par coup d’arme, techniques comprises`; } /* 31/12 : le calcul tient compte du facteur de Force des armes (avant : « +1 dégât », sous-estimé) */
     else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
-    else if (k === 'agi') fx = `≈ +${f1(ds*2.5)} % d’esquive, +${f1(ds*1.2)} % de critique`;
-    else fx = 'tu agis un peu plus souvent';
+    else if (k === 'agi') { const cr0 = critAg(E.agi)*100, dcr = (critAg(E.agi + ds) - critAg(E.agi))*100; fx = `esquive +${f1(ds*2.5)} % (6 % à égalité d’Agilité) · critique ${Math.round(cr0)} % (+${dcr >= 1.5 ? Math.round(dcr) : dcr.toFixed(1).replace('.', ',')})`; }
+    else fx = `actions : ${Math.round(((E.spd + 3)/(fmTyp(L)*0.8 + 3) - 1)*100) >= 0 ? '+' : ''}${Math.round(((E.spd + 3)/(fmTyp(L)*0.8 + 3) - 1)*100)} % vs Vitesse typique · +${Math.max(1, Math.round(ds/(E.spd + 3)*100))} % d’actions par point`;
     return `+1 pt = <b>+${sdv(k, ds) < 1 && ds > 0 ? 1 : sdv(k, ds)}</b>${fx ? ' · ' + fx : ''}${k !== 'hp' && SPAL.on && palNext(T0[k]*SDS) ? `<span class="stpnx"><br>🎯 palier ${palNext(T0[k]*SDS)[0]} : +${Math.round(palNext(T0[k]*SDS)[1]*100)} %</span>` : ''}`; } catch (_) { return ''; } }
 const stpFx = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v)));
 function stpStripHtml(b){ return ''; /* 31/12 : plus de résumé de stats sur les écrans de cartes et de butin (retour du responsable) */ // résumé des stats actuelles, en tête des écrans de cartes et de butin

@@ -119,6 +119,7 @@ const FRZ = [0.6, 0.7, 0.8], MAXLV = 3;
 const canUp = id => !!UPG[id] || isWpn(id);
 const maxLv = id => MAXLV; // 19/12 : 3 niveaux pour toutes les armes (le nombre de niveaux ne dépend plus de la rareté ni des deux mains)
 // bonus de critiques de l'Agilité : linéaire jusqu'à 30 %, puis moitié moins vite (évite de saturer à 100 % vers 77 d'Agilité)
+const CRITCAP = 0.45; /* 02/01 : plafond de la chance de critique (un passif ne doit plus la porter à 60 %+) */
 const critAg = a => { const v = a*0.012; return v <= 0.3 ? v : 0.3 + (a - 25)*0.004; };
 const wlv = (f, w) => { const L = SK[w] && isWpn(w) ? (wEv(w) ? (wSrcLv(f, w) - 1)*wSc(f, w, true) + (lvOf(f, w) - 1)*wSc(f, w, false) : (lvOf(f, w) - 1)*wSc(f, w, false)) : wTot(f, w) - 1; return L + (f.rk && f.rk[w] && !SK[w].prof ? 0.35*mqM(f, w)*gCount(f, w, 'a') : 0); }; // 6 niveaux pour 3 : chaque niveau pèse 0,4 (même total au maximum)
 const hasHands = b => { const r = RACES[raceOf(b)]; return !(r && r.arc); }; // toutes les races ont deux mains, sauf l'élémentaire (pas de corps à corps)
