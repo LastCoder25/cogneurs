@@ -447,7 +447,7 @@ async function playWT(e, A, D){
   if (id === 'feinte') { await runTo(A, tx - dir*60); await tween(A, { x:tx - dir*20, lean:0.3 }, 110); text(A.x, chest(A) - 110, 'Feinte !', T.c, 20, 800); await tween(A, { x:tx - dir*70, lean:-0.25 }, 120); for (let i = 0; i < 3; i++) burst(A.x, chest(A), 4, 'spark', 2, 3, { max:260 }); await tween(A, { x:tx, lean:0.2 }, 90, 'in'); }
   else if (!(e.follow && Math.abs(A.x - tx) < 12)) {
     if (id === 'coupbas') { A.sq = 0.16; tween(A, { alpha:0.55 }, 160); }
-    await runTo(A, tx);
+    if (!(e.chain && Math.abs(A.x - tx) < 40)) await runTo(A, tx);
     if (id === 'coupbas') { tween(A, { alpha:1, sq:0 }, 120); }
   }
   const sx = D.x - dir*30, sy = chest(D);
@@ -515,7 +515,7 @@ async function playWT(e, A, D){
   }
   flags(h);
   if (e.h2 && D.hp > 0) { await wait(140); text(A.x + dir*10, chest(A) - 128, 'Et un second !', T.c, 17, 700); await strike(A, D, e.h2, true, e, e.w, hh); flags(e.h2); }
-  if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
+  if (e.more || e.stay) await wait(e.stay ? 60 : 110); else { await wait(160); await runTo(A, home, true); }
 }
 /* 17/12 : ULTIMES — animations propres (les événements produits par un ultime portent ux = id de l'ultime). Smash (Titan, Marée de sang et variantes) : une scène par style ; autres : une grande mise en place (aura, ondes, particules) avant l'animation du sort. */
 const ULTSTY = { u_h_uppercut:'upper', u_o_botte:'kick', u_o_sanglier:'ram', u_g_belier:'ram', u_r_verin:'punch', u_r_rail:'rail', u_s_crane:'skull', u_g_local:'quake', u_g_titan:'quake', u_s_liche:'quake' };
@@ -685,11 +685,11 @@ async function play0(e){
     else if (e.thr) { await throwStar(A, T, e.hits[0], e); await wait(e.more ? 70 : 160); }
     else {
       const gap = (W && W.reach ? 120 : e.w && e.w !== 'dague' ? 74 : 58)*(T.isPet ? 0.75 : 1);
-      if (!(e.follow && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
+      if (!((e.follow || e.chain) && Math.abs(A.x - (T.x - A.dir*gap)) < 12)) await runTo(A, T.x - A.dir*gap); // deuxième arme : on reste au contact et on enchaîne
       if (e.follow) { text(A.x + A.dir*10, chest(A) - 128, 'Et de l’autre main !', '#ffd36b', 15, 700); }
       for (const h of e.hits) { await strike(A, T, h, e.fast, e, e.w, hh); if (e.ux && ULW[e.ux] && h.r === 'hit') ring(T.x, chest(T), 34*T.k, SK[e.ux].c || '#fff', 3, 240); if (T.hp <= 0) break; if (e.fast) await wait(40); }
       if (e.c) { await wait(80); holdHand(D, e.cw, 0); /* 23/12 : la riposte est ANNONCÉE avant le coup (icône + nom, anneau doré, courte pause) */ text(D.x, Math.max(D.y - 168*D.k, HUD_END + 40 - OY) + 6, '↩️ Riposte !', '#ffd36b', 27, 1000); ring(D.x, D.y - 8, 70*D.k, '#ffd36b', 5, 420); sfx('swing'); await wait(kfastU() ? 120 : 380); await strike(D, A, e.c, false, e, e.cw); }
-      if (e.more) await wait(110); else { await wait(160); await runTo(A, home, true); }
+      if (e.more || e.stay) await wait(e.stay ? 60 : 110); else { await wait(160); await runTo(A, home, true); }
     }
     if (bare) { A.weapon = bare[0]; A.weapon2 = bare[1]; }
   } else if (e.k === 'pet') {
