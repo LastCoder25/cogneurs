@@ -3264,3 +3264,5 @@ body.fxl .fbn.ch,body.fxl .rival.champ{animation:none}@media (prefers-reduced-mo
 .gtme{gap:3px;padding:5px 5px}.gtme>b{font-size:10px;margin-right:0}.gtme>i{padding:2px 4px;font-size:11px;letter-spacing:-.2px}
 .gtme>i em{font-style:normal;opacity:.6;margin:0 1px}.gtme>i{padding:2px 4px}
 .gtme{gap:2px;padding:5px 3px}.gtme>b{font-size:9px}.gtme>i{padding:2px 3px;font-size:10.5px;gap:0}
+
+.opill .oi{position:relative}.oi .oib{position:absolute;right:-5px;bottom:-4px;font-style:normal;font-size:.5em;line-height:1;padding:1px;border-radius:50%;background:#1a0f08dd;border:1px solid #ffffff33}
