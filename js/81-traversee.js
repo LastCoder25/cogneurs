@@ -117,7 +117,7 @@ function trvMap(sd, d, rk){ const Wt = Object.assign({}, TRV.w), xw = trvMods(rk
 /* ---------- adversaires ---------- */
 const trvNc = (d, r, t) => Math.max(0, Math.round(TRV.nc0 + TRV.ncr*r + TRV.ncd*d + (t === 'x' ? TRV.ncx : t === 'b' ? TRV.ncb : 0)));
 function trvFoe(T, d, r, c, t){ const rk = trvRkOf(T), M = trvMods(rk), L = Math.max(1, Math.round(T.c.lvl*TRV.lv[d]*(t === 'x' ? TRV.lx : t === 'b' ? TRV.lb : 1))), f = expFoe0(T.sd + ':t' + d + ':' + r + ':' + c + (rk > 1 ? ':k' + rk : ''), 1, 0, L, trvNc(d, r, t) + M.nc + (t === 'x' ? M.xnc : 0) + (t === 'b' ? M.bnc : 0), d, 1);
-  trvFoeK(f, rk, t === 'b'); trvMast(f, T.c); if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
+  trvFoeK(f, rk, t === 'b'); trvMast(f, T.c); if (d === 0 && r === 0 && t !== 'b' && t !== 'x') for (const q of ['hp', 'str', 'mag']) if ((f[q] || 0) > 0) f[q] = Math.max(1, Math.round(f[q]*0.7)); /* 1er combat de la Traversée : −30 % (retour des agents : mort au 1er combat) */ if (t === 'b' || t === 'x') trvBoss(f, T, d, r, c, t); return f; }
 /* 20/12 : boss et élites à mécanique — choisi de façon reproductible (graine de la course, jour, case) ; mêmes dessin et nom à chaque fois */
 const trvBossId = (T, d, r, c, t) => { let h = 7; for (const ch of T.sd + ':' + d + ':' + r + ':' + c + t) h = (h*31 + ch.charCodeAt(0)) >>> 0; return t === 'b' ? BOSSL[(h + d) % BOSSL.length] : ELITEL[h % ELITEL.length]; };
 /* 20/12 : habillage commun (Traversée solo, à deux, expéditions) : mécanique (__bs), nom, taille, teinte, aura ; hpMul = false pour les modes en équipe (PV déjà réglés) */
@@ -185,7 +185,7 @@ function trvResume(){ const T = st.trv; if (!T) return; if (!trvRoster(T)) { trv
 }
 /* ---------- écran de la carte ---------- */
 function trvHead(T){ const mx = trvMax(T), p = Math.max(0, Math.min(1, T.hp/mx)), D = TRVD[T.d];
-  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Jour ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small>${trvClsTag(T.xc, raceOf(T.c))}</span></div>
+  return `<div class="trvh"><div class="trvt"><span class="trvd" aria-hidden="true">${D.ic}</span><span><b>Carte ${T.d + 1}/${TRV.days} · ${D.n}</b><small>${esc(T.c.name)} · niv. ${T.c.lvl} · ${trvCards(T)} cartes</small>${trvClsTag(T.xc, raceOf(T.c))}</span></div>
     <div class="trvst"><span class="trvhp" title="Points de vie"><i style="width:${Math.round(p*100)}%;background:${p > 0.5 ? 'var(--ok)' : p > 0.25 ? 'var(--gold)' : 'var(--hit)'}"></i><b>❤️ ${Math.round(T.hp)}/${mx}</b></span><span class="trvpl" title="Écus">🪙 ${T.ec}</span><span class="trvpl" title="Vies de Traversée">${'💗'.repeat(T.lv)}<span class="dim">${'·'.repeat(Math.max(0, trvLives(T.rk) - T.lv))}</span></span>${trvRkPill(T.rk)}</div>
     ${T.rel.length ? `<div class="trvrel">${T.rel.map(k => `<button type="button" class="trvri" data-trr="${k}" aria-label="${esc(TRVR[k].n)}">${TRVR[k].ic}</button>`).join('')}</div>` : ''}<div class="trvtip small" hidden></div></div>`; }
 const trvNext = T => T.r < 0 ? T.map[0].map((n, c) => n ? c : -1).filter(c => c >= 0) : T.r >= TRV.rows - 1 ? [] : T.map[T.r][T.col].nx.slice();
@@ -399,7 +399,7 @@ function trvDeathHtml(T, days, sh){ const k = T.kb, tn = TRVN[k.t] || TRVN.f; le
   if (k.h < 0.5) tip = 'Tu es entré dans ce combat avec moins de la moitié de tes PV : passe par un 🔥 bivouac ou une 🛒 échoppe (potion) avant un élite ou un gardien.';
   else if (k.t === 'b') tip = 'Le gardien a un pouvoir propre (annoncé en début de combat) : garde de l’armure ou des soins, et une carte de contrôle pour lui voler des tours.';
   else if (k.t === 'x') tip = 'Les élites frappent plus fort : prends des cartes défensives (armure, soin, épines) avant de les affronter, ou évite-les si tu es faible.';
-  else tip = 'Même un combat ordinaire peut tuer si les PV s’usent : regarde ta barre de vie et soigne-toi aux bivouacs.';
+  else tip = k.h >= 0.9 ? 'Tu étais à pleine forme : ce monstre était simplement plus fort que toi. Les cartes que tu gagnes et ta maîtrise de classe rendent les débuts plus faciles.' : 'Même un combat ordinaire peut tuer si les PV s’usent : regarde ta barre de vie et soigne-toi aux bivouacs.';
   const cl = String((T.c && T.c.__xc) || '').split(':')[0], CT = { tank:'Tank : cumule armure, épines et provocation, puis laisse-les user l’adversaire.', heal:'Soigneur : soigne avant que la vie passe sous 50 % et garde un sort de dégâts pour finir le combat.', melee:'Mêlée : frappe fort mais tombe vite : ajoute du vol de vie ou de l’armure.', dist:'Distance : garde tes distances : étourdis ou ralentis l’ennemi, tes PV sont bas.', mage:'Mage : fragile, enchaîne tes sorts puissants tôt et ajoute une armure.', pois:'Empoisonneur : le poison est lent : prends de l’armure et des malédictions pour tenir.' };
   if (CT[cl]) tip += ' <br>🎓 ' + CT[cl];
   return `<div class="trvdeath"><p>☠️ Tombé face à <b>${esc(k.n)}</b> (${tn[0]} ${tn[1]}, carte ${(k.d || 0) + 1})</p><p class="small">💡 ${tip}</p>${sh ? '' : `<p class="small dim">✨ Aucun éclat cette fois${days < 1 ? ' : il faut finir au moins une carte' : ''}. L’XP de classe des combats gagnés est conservée.</p>`}</div>`; }
@@ -417,7 +417,7 @@ function trvEnd(why){ const T = st.trv; if (!T) return; const b = trvRoster(T), 
   ovc.querySelector('#trvok').addEventListener('click', () => { closeOv(); try { openHome('donjons'); } catch (_) { refresh(); } }); ovc.querySelector('#trvok').focus(); if (why === 'win') { sfx('rare'); uiBurst('#ffb02e', ['🏔️', '✨', '🪙', '⭐', '🏆'], 22); } }
 /* ---------- encart dans l'écran Donjons ---------- */
 function trvHtml(){ trvPurge(); const T = st.trv;
-  const sum = T ? `Jour ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 cartes à la suite · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
+  const sum = T ? `Carte ${T.d + 1}/${TRV.days} · rang ${trvRkOf(T)} · ${esc(T.nm)} · ❤️ ${Math.round(T.hp)}/${trvMax(T)}` : `3 cartes à la suite · 🔥 rang ${trvRkTop()}/${TRKN} ouvert`;
   const P = st.roster.filter(b => b && !b.inDun), ok = atkAny('t');
   return `<details class="box dunbox" data-dk="trv" style="--ac:#c58bff"${DUNOPEN.has('trv') ? ' open' : ''}><summary><span class="dic" aria-hidden="true">🗺️</span><span class="dtx"><b>La Traversée</b><small>${sum}</small></span>${T && trvDayOpen(T) ? '<span class="dnb">!</span>' : ''}<span class="chev" aria-hidden="true">›</span></summary>
     <div class="trvin"><span>🌱 De zéro</span><span>🗺️ Choisis ta route</span><span>❤️ PV pleins chaque matin</span><span>🏺 Reliques</span><span>👑 Un gardien par jour</span></div>

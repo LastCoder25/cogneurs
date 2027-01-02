@@ -504,11 +504,14 @@ const RWDRAW = {
     rr(-3.4,8,6.8,28,3); g.fillStyle = col('#4a2b17'); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-1,12,1.6,20); ell(0,8,4,3.4); g.fillStyle = col('#c9a34a'); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(0,36); g.quadraticCurveTo(5,70,-3,104); g.lineWidth = 4.6; g.stroke(); g.strokeStyle = col('#2b2b33'); g.lineWidth = 2; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(-3,102); g.lineTo(-9,112); g.lineTo(-1,124); g.lineTo(5,112); g.closePath(); g.fillStyle = col('#8a5a2b'); g.fill(); g.stroke(); },
-  lasso(col){ /* LASSO : corde de chanvre qui pend sous la gravité (Verlet), œillet noué et grande boucle ouverte au bout */
-    const ch = flailChain({ N:8, lens:[6,6,6,6,6,6,6,6], piv:[0,8] }); g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); ch.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineWidth = 6; g.stroke(); g.strokeStyle = col('#c9a46a'); g.lineWidth = 3; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
-    const e = chainEnd(ch, 0), an = Math.atan2(e.dy, e.dx); g.save(); g.translate(e.x + e.dx*22, e.y + e.dy*22); g.rotate(an - Math.PI/2); g.beginPath(); g.ellipse(0,0,19,24,0,0,Math.PI*2); g.lineWidth = 6.6; g.stroke(); g.strokeStyle = col('#c9a46a'); g.lineWidth = 3.2; g.stroke(); g.strokeStyle = 'rgba(90,60,25,.55)'; g.lineWidth = 1.2; g.setLineDash([2,3]); g.stroke(); g.setLineDash([]); g.restore(); g.strokeStyle = INK; g.lineWidth = 2.5;
-    ell(e.x, e.y, 6, 5.2); g.fillStyle = col('#a8743c'); g.fill(); g.stroke(); g.lineCap = 'butt'; g.lineJoin = 'miter'; },
+  lasso(col){ /* CHAÎNE À CROCHETS (ex-lasso, id gardé) : manche court, chaîne de maillons qui pend sous la gravité (Verlet), grappin à trois crochets au bout */
+    rr(-3,0,6,30,3); g.fillStyle = col('#5b3a1a'); g.fill(); g.stroke(); g.fillStyle = col('#9aa3b0'); g.fillRect(-4,28,8,4);
+    const ch = flailChain({ N:7, lens:[7,7,7,7,7,7,7], piv:[0,34] }); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); ch.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineWidth = 5; g.stroke(); g.strokeStyle = col('#b9c1cc'); g.lineWidth = 2.4; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
+    const e = chainEnd(ch, 0), an = Math.atan2(e.dy, e.dx); g.save(); g.translate(e.x, e.y); g.rotate(an - Math.PI/2);
+    g.fillStyle = col('#9aa3b0'); g.beginPath(); g.arc(0, 2, 5, 0, Math.PI*2); g.fill(); g.stroke();
+    for (const a of [-0.9, 0, 0.9]) { g.save(); g.rotate(a); g.beginPath(); g.moveTo(0, 5); g.quadraticCurveTo(7, 16, 0, 26); g.lineWidth = 5.6; g.stroke(); g.strokeStyle = col('#c8d0dc'); g.lineWidth = 2.6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; g.restore(); }
+    g.restore(); g.lineCap = 'butt'; g.lineJoin = 'miter'; },
 };
 /* 30/12 : DESSINS PROPRES À QUELQUES ÉVOLUTIONS D'ARMES (RWEV, lu par la boucle WEVO de js/51 : sans entrée, l'évolution redessine son arme de base) */
 /* 31/12 : fouets — manche + lanière souple qui pend (même physique que le fouet de base : gravité donnée par l'angle du bras) */

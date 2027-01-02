@@ -560,6 +560,7 @@ function repair(x){
   blkMig(x);
   wlvMig(x);
   clvMig(x);
+  if (WLOOT.on) for (const f of x.roster || []) { try { if (f.ar && f.ar.length && hasHands(f)) { f.lt = Array.isArray(f.lt) ? f.lt : []; const rest = []; for (const e of f.ar) { if (e && SK[e.id] && f.lt.length < LOOTCAP) f.lt.push({ t:'w', e }); else rest.push(e); } if (rest.length) f.ar = rest; else delete f.ar; } } catch (_) {} } /* armes en butin : le râtelier rejoint le coffre (inventaire visible, recyclable) */
   return x;
 }
 /* 30/12 MIGRATION des niveaux de cartes actives (CLV, éteint tant que CLV.on est faux : au 1er chargement après l'allumage). Une carte avec blocs/niveau d'effet de l'ancien modèle (effet = UPG[niveau] × (0,7 + 0,1×blocs)) reçoit le PLUS PETIT niveau de carte dont l'effet est au moins égal : aucune baisse ; jamais sous le niveau « par défaut » du cogneur ; borné par le max de sa rareté. L'XP en cours est remise à 0. Données invalides de b.cl / b.cx nettoyées à chaque chargement. */

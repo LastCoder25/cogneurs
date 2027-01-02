@@ -436,7 +436,7 @@ async function playWT(e, A, D){
     else if (id === 'barrage') { for (let i = 0; i < 3; i++) { burst(handOf(A).x + dir*(10 + i*14), handOf(A).y, 6, 'spark', 5, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.3, max:300 }); await wait(70); } }
     else if (id === 'perfor') { ring(handOf(A).x + dir*20, handOf(A).y, 22, '#ffffff', 3, 320); await wait(240); }
     else if (id === 'jambes') { text(D.x, GY - 30, 'Tir bas', T.c, 16, 500); ring(D.x, GY - 6, 40, T.c, 3, 360); await wait(200); }
-    else if (id === 'vif') { for (let i = 0; i < 3; i++) { burst(handOf(A).x + dir*10, handOf(A).y, 5, 'spark', 6, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.15, max:200 }); await wait(45); } }
+    else if (id === 'tirvif') { for (let i = 0; i < 3; i++) { burst(handOf(A).x + dir*10, handOf(A).y, 5, 'spark', 6, 3, { ang:dir > 0 ? 0 : Math.PI, spread:0.15, max:200 }); await wait(45); } }
     else if (id === 'etoiles') { for (let i = 0; i < 6; i++) { burst(A.x + (Math.random() - 0.5)*80, chest(A) - 150 - Math.random()*30, 3, 'spark', 3, 4, { max:420 }); } text(A.x, chest(A) - 150, 'Averse !', T.c, 18, 600); await wait(320); }
     else { burst(handOf(A).x, handOf(A).y, 14, 'tox', 2, 4, { max:700, up:0.4 }); await wait(160); }
     await shootArrow(A, D, h, e, id === 'fleche' ? 'tox' : 'aim'); flags(h);

@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1320', b:'02/01 09:35' };
+const APP_VER = { v:'v1.1321', b:'02/01 12:01' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -644,7 +644,8 @@ function renderTop(){
 }
 function renderTabs(){ tabsEl.innerHTML = ''; tabsEl.hidden = true; } // plus de rangée Arène / Fiche : la Fiche s'ouvre depuis le héros (touche ou « Fiche › »), l'Arène revient par la barre du bas
 let btipSig = '';
-function refresh(){ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); renderPwr(); liveTitle(); fitRem(); worldSoon(); }
+let wDrawSig = '';
+function refresh(){ try { const bb = me(); if (bb && !busy && !tourOn && typeof setFighters === 'function' && !document.body.classList.contains('fighting')) { const sg2 = bb.name + '|' + (bb.sk || []).filter(k => SK[k] && SK[k].dmg).join(','); if (sg2 !== wDrawSig) { wDrawSig = sg2; setFighters(bb); } } } catch (_) {} /* arme équipée depuis la fiche : le personnage en haut se redessine */ { const sg = tab + '|' + cur + '|' + (special || ''); if (sg !== btipSig) { btipSig = sg; btip.hidden = true; } } applySpd(); refreshDay(); if (tickFights()) save(); document.body.classList.toggle('nob', !st.roster.length); document.body.classList.toggle('fich', tab === 'fiche' && !special && !!st.roster.length); document.body.classList.toggle('creating', (special === 'create' || (!st.roster.length && (tab === 'combat' || tab === 'fiche')))); document.body.classList.toggle('pick', !busy && !tourOn && tab === 'combat' && !special && !!me() && !me().pending && me().fights > 0); document.body.classList.toggle('calm', !busy && !tourOn && tab === 'combat' && !special && !!me()); renderTop(); renderTabs(); renderSide(); renderNav(); renderHeroCtl(); renderPwr(); liveTitle(); fitRem(); worldSoon(); }
 // Ligne d'emojis des adversaires : autant d'icônes qu'il en tient, le reste en « +N » (jamais coupé)
 function fitRem(){
   for (const r of document.querySelectorAll('.rem')) {
@@ -939,6 +940,7 @@ function skCalc0(b, id){
 }
 // infobulle d'un objet : niveaux (blocs) et palier suivant
 function skLvHtml(b, id, lv){
+  if (isWpn(id) && WLOOT.on && wlOn(b)) return '<p class="kfoot">Pas de niveau d’arme : rareté et niveau de drop fixent ses dégâts ; ta maîtrise de la famille la renforce.</p>';
   if (hasPot(id)) { const S = blkState(b, id, false), n = blkLv(S), top = blkLvMax(S);
     const row = k => `<span class="${k === n ? 'on' : k < n ? 'done' : ''}"><b>Niv. ${k}</b> ${70 + 10*Math.min(3, k)} % des stats${k >= 1 ? ' · ' + (lvText(id, Math.min(S.M, Math.max(1, k)), b) || '') : ''}</span>`;
     return `<div class="lvrow">${Array.from({ length:top + 1 }, (_, k) => row(k)).join('')}</div>${S.nx ? `<p class="kfoot">Elle progresse à l’usage : chaque ${blkWord(id, 1)} lui donne 1 XP (${S.X} / ${S.N}). Prochain palier : <b>${stepGain(b, id, false)}</b>.</p>` : '<p class="kfoot">Niveau maximum atteint : 100 % des stats.</p>'}`; }
@@ -1821,7 +1823,7 @@ const ACH = [
   ['fin','Finaliste','Atteindre la finale du tournoi de la semaine',0], ['tour','Coupe du jour','Remporter le tournoi de la semaine',1], ['t5','Habitué des podiums','Remporter 5 tournois',1], ['t20','Roi des tournois','Remporter 20 tournois',2],
   ['hebdo','Champion de la semaine','Remporter le tournoi de la semaine',1], ['equipe','Esprit d’équipe','Remporter le tournoi relais',1], ['solo','Seul contre tous','Au tournoi relais, éliminer à lui seul toute l’équipe adverse',1], ['champm','Champion du mois','Remporter un championnat du mois',2], ['boss','Le maître dépassé','Battre le vieux maître',2],
   ['melee','Mêlée générale','Remporter la grande mêlée',1], ['grand','Grand champion','Remporter le grand tournoi à 32',2],
-  ['wmax','Arme maîtrisée','Une arme avec ses 3 blocs et tous ses niveaux',1], ['wlin','Lignée d’arme accomplie','Une arme évoluée dont la source et l’évolution ont leurs 3 blocs et tous leurs niveaux',2], ['smax','Sort maîtrisé','Un sort avec ses 3 blocs et son niveau maximum',1], ['slin','Lignée de sort accomplie','Un sort évolué dont la base et l’évolution ont leurs 3 blocs et tous leurs niveaux',2]];
+  ['wmax','Arme maîtrisée','Une carte montée au niveau maximum de sa rareté',1], ['wlin','Lignée d’arme accomplie','Une arme évoluée dont la source et l’évolution ont leurs 3 blocs et tous leurs niveaux',2], ['smax','Sort maîtrisé','Un sort avec ses 3 blocs et son niveau maximum',1], ['slin','Lignée de sort accomplie','Un sort évolué dont la base et l’évolution ont leurs 3 blocs et tous leurs niveaux',2]];
 const ACHR = [25, 75, 200], ACHI = ['🥉', '🥈', '🥇'], ACHT = ['Bronze', 'Argent', 'Or'];
 let achNew = [];
 // ---------- défis du jour : 2 par jour, tirés de la date, sans pénalité. Récompense : +1 jeton ----------

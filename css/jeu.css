@@ -3059,7 +3059,7 @@ body.fighting .pstrip{background:none!important;border-color:transparent!importa
 .offer .dmgp .dmx-f{color:#ff7a6b}.offer .dmgp .dmx-a{color:#6fe08a}.offer .dmgp .dmx-v{color:#ffd24a}.offer .dmgp .dmx-m{color:#b88cff}.offer .dmgp .dmx-h{color:#ff7ad6}
 .stpv .stpp{display:block;font-size:11px;font-weight:700;color:#ffd24a;white-space:nowrap}
 
-.wst{display:inline-block;margin:0 6px 6px 0;padding:5px 9px;border-radius:999px;font:800 12px/1 inherit;font-style:normal;background:rgba(255,255,255,.07);border:2px solid currentColor}.wst-str{color:#ff7a6b}.wst-agi{color:#6fe08a}.wst-spd{color:#ffd24a}.wst-mag{color:#b88cff}
+.wsp{display:inline-block;margin:0 6px 6px 0;padding:5px 9px;border-radius:999px;font:800 12px/1 inherit;font-style:normal;background:rgba(255,255,255,.07);border:2px solid currentColor}.wsp-str{color:#ff7a6b}.wsp-agi{color:#6fe08a}.wsp-spd{color:#ffd24a}.wsp-mag{color:#b88cff}
 
 .xcb{position:relative}.xrec{position:absolute;top:-7px;left:-5px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f2b33d;color:#2b1a05;font:800 11px/1 inherit;font-style:normal;white-space:nowrap;box-shadow:0 0 0 2px #1d130c;z-index:2;pointer-events:none}
 .xrecl{margin:2px 0 6px}.xrecs{display:inline-block;padding:2px 8px;border-radius:999px;background:#f2b33d;color:#2b1a05;font-weight:800;font-size:11px;margin-right:4px}
@@ -3184,3 +3184,19 @@ small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-h
 .hubtz{top:3%!important;pointer-events:none;padding:8px 16px!important}.hubtz b{font-size:19px!important}.hubtz.leg b{font-size:21px!important}.hubtz span{font-size:12.5px!important}
 /* 02/01 : choix de carte ≤ 420 px : en-tête plus bas pour voir les 3 cartes */
 @media(max-width:420px){.lvh{margin-bottom:2px!important}.pityl{font-size:12px!important;margin:0 0 4px!important;line-height:1.2}.hubtabs{margin-bottom:4px!important}.hubtabs button,.hubtabs .htab{min-height:36px!important;padding-top:3px!important;padding-bottom:3px!important}}
+
+/* 02/01 : comparaison d'arme du butin ligne à ligne (vert mieux, rouge moins bien, gris identique) */
+.wcmp{display:grid;gap:3px;width:100%;margin:4px 0}.wcr{display:grid;grid-template-columns:1fr auto 14px auto 16px;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;background:#0003;font-size:14px;border-left:4px solid #6b5a4a}
+.wcr .wcl{opacity:.85}.wcr .wca{opacity:.7;text-align:right}.wcr .wcz{text-align:right}.wcr .wcd{font-size:12px;text-align:center}
+.wcr.up{border-left-color:#3ddc84;background:rgba(61,220,132,.12)}.wcr.up .wcz,.wcr.up .wcd{color:#6ff0a4}
+.wcr.dn{border-left-color:#ff6a5a;background:rgba(255,106,90,.13)}.wcr.dn .wcz,.wcr.dn .wcd{color:#ff8a7a}
+.wcr.eq .wcz{opacity:.75}
+@media(max-width:420px){.wcr{font-size:13px;gap:4px;padding:3px 6px}}
+.wsp{line-height:1.25;white-space:nowrap;vertical-align:middle}
+
+.fwn{font-size:12px;opacity:.9;margin-left:4px}
+
+/* 02/01 : écran de points de stats compact (pas de grand vide) */
+.stpspace{height:8px!important}.stpauto{margin:6px 0 4px!important}
+
+.stpamp{display:block;color:#9be8a8;font-size:11.5px;margin-top:1px}
