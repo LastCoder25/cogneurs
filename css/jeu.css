@@ -3219,3 +3219,20 @@ small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-h
 .stpbd{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:3px}
 .stpbd .bd{font-style:normal;font:700 11.5px/1.35 Nunito,sans-serif;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.07);color:#d8c8a8;white-space:nowrap}.stpbd .bd b{color:#fff;font-weight:900}
 .stpbd .bd.p{color:#a6e3a6;background:rgba(60,160,80,.16)}.stpbd .bd.e{color:#ffd76a;background:rgba(255,200,80,.14)}.stpbd .bd.l{color:#c9b6ff;background:rgba(150,120,255,.15)}
+/* 02/01 : bandeaux champion / rival juré dans la liste d'adversaires */
+.fbn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 5px;padding:3px 8px;border-radius:9px;font-weight:900;letter-spacing:.03em}
+.fbn b{font:400 14px/1.2 'Luckiest Guy',Nunito,sans-serif;letter-spacing:.04em}.fbn em{font-style:normal;font:800 11.5px/1 Nunito,sans-serif;opacity:.9}
+.fbn .fbr{margin-left:auto;display:inline-flex;gap:4px}.fbn .fbr i{font-style:normal;font-size:15px;line-height:1;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);white-space:nowrap}.fbn .fbr sup{font-size:9px;color:#ffe08a;margin-left:1px}
+.fbn.ch{background:linear-gradient(90deg,#ff7a1a,#ffb347 55%,#ff7a1a);background-size:200% 100%;animation:fbsh 3.2s linear infinite;color:#2a1200;box-shadow:0 0 14px rgba(255,154,61,.6);padding:5px 9px}
+.fbn.ch b{font-size:16px}.fbn.ch .fbr i{font-size:17px;background:rgba(40,16,0,.55);color:#fff}
+.fbn.ju{background:linear-gradient(90deg,rgba(242,179,61,.28),rgba(242,179,61,.1));color:var(--gold);box-shadow:inset 0 0 0 1px rgba(242,179,61,.5)}
+.fbpip{display:inline-flex;gap:3px}.fbpip u{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gold);background:transparent}.fbpip u.on{background:var(--gold)}
+.rival.champ{border-width:2px;animation:fbgl 2.4s ease-in-out infinite}
+@keyframes fbsh{to{background-position:-200% 0}}@keyframes fbgl{50%{box-shadow:0 0 0 1px rgba(255,154,61,.6) inset,0 0 22px rgba(255,154,61,.55)}}
+body.fxl .fbn.ch,body.fxl .rival.champ{animation:none}@media (prefers-reduced-motion:reduce){.fbn.ch,.rival.champ{animation:none}}
+.fbn .fbr{border:0;padding:0}.fbn .fbr i{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.fbn .fbr i small{font:800 9.5px/1 Nunito,sans-serif;opacity:.9}
+.fbn.ju{border:0;box-shadow:inset 0 0 0 2px rgba(242,179,61,.75);background:linear-gradient(90deg,rgba(242,179,61,.3),rgba(242,179,61,.12))}.fbn em{font-size:12.5px}
+.rival.jure{border-width:2px;box-shadow:0 0 12px rgba(242,179,61,.3),0 0 0 1px rgba(242,179,61,.35) inset}
+.fbn .fbr{margin-left:0;flex:1 1 100%;flex-wrap:nowrap;gap:4px}.fbn .fbr i{flex:1 1 0;min-width:0;padding:3px 2px}
+.fbn .fbr{display:flex!important;flex-direction:row!important;width:100%}.fbn .fbr i{width:auto!important}
+.fbpip u{display:inline-block}
