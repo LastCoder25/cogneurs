@@ -221,7 +221,7 @@ let apSkipAll = false; // « Passer la série » : les combats restants se jouen
 const aSkip = () => apSkipAll && !(typeof LIVEX !== 'undefined' && LIVEX), aCards = () => false; // options retirées : plus de saut complet ni de choix automatique
 // vitesse choisie (×1 / ×2 / ×4), plafonnée par le niveau d'entraîneur
 const spdMax = () => unl('spd3') ? 3 : 2; // ×2 dès le départ, ×3 au plafond (22/12 : plus de ×4)
-const spdVal = () => Math.min(spdMax(), [1, 2, 3].includes(st.spd) ? st.spd : st.spd > 3 ? 3 : 1);
+const spdVal = () => 2; /* 02/01 (responsable) : UNE SEULE vitesse de combat, le ×2 ; plus de sélecteur */
 const lockBtn = (k, lbl) => { const L = unlLv(k); return `<button type="button" class="lkb" data-lk="${L}" aria-label="${lbl}, se débloque au niveau ${L} d’entraîneur">🔒 ${lbl} · niv. ${L}</button>`; };
 const TITLES = [[1, 'Écurie de quartier'], [4, 'Écurie qui monte'], [6, 'Écurie réputée'], [9, 'Grande écurie'], [12, 'Écurie d’élite'], [16, 'Écurie de légende'], [20, 'Écurie mythique'], [26, 'Écurie immortelle'], [35, 'Écurie de légende vivante']];
 const ecuTitle = (n = tLv()) => TITLES.filter(t => n >= t[0]).at(-1)[1];

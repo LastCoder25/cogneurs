@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1332', b:'02/01 14:11' };
+const APP_VER = { v:'v1.1334', b:'02/01 16:21' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -102,6 +102,7 @@ const spdBtn = document.getElementById('spd');
 Object.defineProperty(skipBtn, 'disabled', { get(){ return this.hasAttribute('disabled'); }, set(v){ this.toggleAttribute('disabled', !!v && unl('skip')); } });
 function applySpd(){
   const v = spdVal(); baseSpeed = v;
+  spdBtn.hidden = true;
   spdBtn.textContent = '×' + v; spdBtn.setAttribute('aria-label', `Vitesse des combats ×${v}${spdMax() > 1 ? ', touche V pour changer' : ''}`);
   spdBtn.classList.toggle('lk', spdMax() < 2); skipBtn.classList.toggle('lk', !unl('skip'));
   if (!unl('skip')) skipBtn.removeAttribute('disabled');
@@ -1243,7 +1244,7 @@ function rulesHtml(){
       ${DEV() ? `<div class="seg" role="group" aria-label="Nombre de cartes"><button type="button" data-cards="2" aria-pressed="${n === 2}">2 cartes</button><button type="button" data-cards="3" aria-pressed="${n === 3}">3 cartes</button></div>` : ''}
       <p class="small dim">⚡ +N sur une carte = ce qu’elle ajoute à ta puissance (estimation).</p>`)}
     ${sec('🕳️', 'Grand donjon', `<ul class="rul2">
-      <li>🔑 <b>3 clés au plus</b> par cogneur (1 revient toutes les 24 h : on les stocke si on est absent). Les cartes de donjon s’ajoutent <b>sans limite</b>. ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
+      <li>🔑 <b>3 clés au plus</b> par cogneur (1 revient toutes les 24 h : on les stocke si on est absent). ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
       <li>⚙️ <b>Renforts</b> : le coffre propose <b>3 renforts</b> de cartes que tu portes déjà (passif, arme ou animal) : +5 % à +25 % d’effet selon la rareté, +1 rareté à la fois ; une carte de statistique remplace un renfort s’il te manque des cartes. Il s’affiche à côté de la carte, dans son arbre, et s’ajoute aux maîtrises. Le donjon n’offre plus de carte à lui.</li>
       <li>💀 Défaite : la clé seulement.</li>
@@ -1272,6 +1273,8 @@ function rulesHtml(){
       <li>🔒 <b>Passifs à prérequis</b> : Acrobate, Œil aiguisé, Forme éthérée et Réconfort demandent de l’<b>Agilité</b>, Bon souffle, Cicatrisation et Régénération de la <b>Vie</b> (niveau modeste, relatif à ton niveau). Sans la stat, le passif attend en réserve, sans effet : mets des points dans cette stat pour l’activer.</li>
       <li>📊 Plus rare = plus de stats (1 en commun, 4 en légendaire), tirées au hasard ; chaque pièce a une <b>matière</b> (brute = Force, fuyard = Agilité, coursier = Vitesse, arcaniste = Magie, rempart = Vie) qui oriente ses stats principales ; Force et Magie ne sont jamais deux principales ensemble. Épique et plus : 🔒 <b>prérequis de stat</b> (Force, Magie ou Agilité) : sans elle, la pièce reste au coffre. Niveau d’objet = niveau de l’adversaire ±2 (au plus 2 niveaux au-dessus de toi : toujours équipable tout de suite).</li>
       <li>🧩 <b>Petites panoplies</b> (butin de niv. 5 à 25) : 8 sets de 4 pièces, bonus à 2, 3, 4 pièces + un pouvoir unique à 4 (un par set). Deux sets d’un même style portent les mêmes pièces et ne se cumulent pas ; une seule petite panoplie peut dépasser 2 pièces : choisis ta voie. Dès le niveau 18, les grosses tombent aussi ; à partir du 26, elles seules.</li>
+      <li>🧥 <b>Pièces d’équipement</b> : aucune n’est équipée d’office (sauf si tu actives le 🤖 Tri auto) : la carte montre l’<b>écart</b> avec ta pièce portée (vert +, rouge −), les 🧩 panoplies et ✨ effets de la portée et de la nouvelle, et une ligne <b>Toi</b> : tes vraies stats avant → après. Seule une <b>arme</b> sur main libre est équipée d’office.</li>
+      <li>★ <b>Conseillée</b> : sur un choix de niveau, un repère (pas un ordre) quand une carte se détache : technique adaptée à ton arme (✔ Ton arme / ✖ Pas ton arme) ou sort du même élément que tes sorts.</li>
       <li>🧩 <b>Panoplies</b> (Set) : bonus à 2, 3, 4, 6, 8 pièces. Butin et coffre : pastille de couleur par style (🟠 Brute · 🔵 Défense · 🟢 Agilité · 🟣 Arcane), pièces portées n/4 ou n/8 et bonus gagnés ou perdus ; touche une pièce du mannequin pour voir les bonus débloqués. À 8 : effet unique (💥 Brute : 1 coup sur 3 ×2,5 · 🛡️ Défense : survit à un coup mortel · 🌀 Agilité : +10 % d’esquive, coup ×3 après une esquive · 🔮 Arcane : 1 sort sur 4 sans recharge).</li>
       <li>⭐ L’étoile marque ce qui <b>fait monter ta ⚡</b>.</li>
       </ul>`)}
