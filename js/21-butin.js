@@ -182,7 +182,7 @@ function lootGive(b, foe, n, pre){
   const out = []; if (!b || !st.roster.includes(b)) return out;
   if (WLOOT.on && hasHands(b) && !b.fw) { b.fw = 1; /* 1re victoire : une arme aléatoire tombe toujours et le cogneur commence avec (sauf s'il en a déjà une) */
     if (hasHands(b) && !weaponsOf(b).length && !(b.ar || []).length) { const L = Math.max(1, Math.min(Math.round((foe && foe.lvl) || b.lvl || 1), (b.lvl || 1) + 2)), e = weaponLoot(b, L), d = e ? { t:'w', e } : null, rec = d ? { d, how:'equip', b, free:1, first:1 } : null; if (rec && lootEquipD(b, d, rec)) out.push(rec); } }
-  const xw = n != null || pre ? 0 : lootXW(b); for (let i = 0, N = n != null ? n : pre ? pre.length : lootCount(b) + lootJack(foe) + xw; i < N; i++) {
+  const xw = n != null || pre ? 0 : lootXW(b); for (let i = 0, N = n != null ? n : pre ? pre.length : foe && foe.champ ? 1 : lootCount(b) + lootJack(foe) + xw; i < N; i++) {
     let rec;
     if (!lootCanTake(b)) rec = { d:null, how:'blocked', b }; // coffre ET file pleins : aucun tirage, aucun objet créé (donc rien de détruit) ; le joueur est prévenu
     else { const d = pre && pre[i] ? pre[i] : lootDrop(b, foe, true, xw && i >= N - xw); if (!d) continue; rec = lootStore(b, d, lootAutoOn(b));
@@ -382,10 +382,10 @@ function lootRetire(b){ delete b.lt; delete b.lp; }
 // DPS de toutes les armes tenues, avant / après avoir équipé ce butin (la paire compte : une arme à deux mains, deux armes à une main, arme + bouclier)
 function lootKit(b, d){ const e = d.e, cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)); try { return { n:kitDps(kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw)), o:kitDps(b) }; } catch (_) { return { n:wDps(b, e.id, e.q, e.lv || 1, e.l), o:null }; } }
 function lootWhyG(b, d){ /* raison d'une pièce non équipable : niveau, puis prérequis de stat (texte court), sinon '' */
-  try { if (!d || d.t !== 'g') return ''; const req = lootReq(d); if (b.lvl < req) return `Niveau ${req} requis (tu es niveau ${b.lvl})`; const it = d.it; if (it.req && b.stp && !reqMeet(reqTotNG(b), it.req)) { const T = reqTotNG(b), ks = Object.keys(it.req); return `Stat insuffisante : ${ks.map(k => `${GKEY[k]} ${it.req[k]} requis (tu as ${T[k] || 0})`).join(' + ')} · mets des points dans cette stat`; } } catch (_) {} return ''; }
+  try { if (!d || d.t !== 'g') return ''; const req = lootReq(d); if (b.lvl < req) return `Niveau ${req} requis (tu es niveau ${b.lvl})`; const it = d.it; if (it.req && b.stp && !reqMeet(reqTotNG(b), it.req)) { const T = reqTotNG(b), ks = Object.keys(it.req); return `Stat insuffisante : ${ks.map(k => `${GKEY[k]} ${sdv(k, it.req[k])} requis (tu as ${sdv(k, T[k] || 0)} hors équipement)`).join(' + ')} · monte cette stat (points, cartes) pour l’équiper`; } } catch (_) {} return ''; }
 function gearReqChip(b, it){ // D4 : prérequis de stat d'une pièce (✔ rempli / 🔒 manquant avec ce que tu as)
-  try { if (!it || !it.req || !b.stp) return ''; const T = reqTotNG(b), ks = Object.keys(it.req), ok = reqMeet(T, it.req), txt = ks.map(k => `${GKEY[k]} ${it.req[k]}`).join(' + ');
-    return `<span class="lts"><i class="greq ${ok ? 'ok' : 'no'}" title="Prérequis de stat (points + base, sans l’équipement) : une pièce non équipable reste au coffre">${ok ? '✔ Requiert ' : '🔒 Requiert '}${txt}${ok ? '' : ' (tu as ' + ks.map(k => T[k] || 0).join(' + ') + ')'}</i></span>`; } catch (_) { return ''; } }
+  try { if (!it || !it.req || !b.stp) return ''; const T = reqTotNG(b), ks = Object.keys(it.req), ok = reqMeet(T, it.req), txt = ks.map(k => `${GKEY[k]} ${sdv(k, it.req[k])}`).join(' + ');
+    return `<span class="lts"><i class="greq ${ok ? 'ok' : 'no'}" title="Prérequis de stat (points + base, sans l’équipement) : une pièce non équipable reste au coffre">${ok ? '✔ Requiert ' : '🔒 Requiert '}${txt}${ok ? '' : ' (tu as ' + ks.map(k => sdv(k, T[k] || 0)).join(' + ')+' hors équipement' + ')'}</i></span>`; } catch (_) { return ''; } }
 function wCmpHtml(b, d){ /* comparaison ligne à ligne de l'arme du butin avec l'arme portée : vert = mieux, rouge = moins bien, gris = identique */
   const e = d.e; if (!e || !SK[e.id] || !SK[e.id].dmg || SK[e.id].evo) return '';
   if (b.sk.includes(e.id) && (e.q || 0) === (wq(b, e.id) || 0) && (e.l || 1) === wIl(b, e.id)) return ''; /* c'est l'arme portée elle-même */

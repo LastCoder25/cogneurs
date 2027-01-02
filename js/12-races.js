@@ -519,7 +519,7 @@ const DUNBV = [0.03, 0.045, 0.065, 0.09, 0.125], DUNBI = { arme:['⚔️', 'w', 
 const DUNIDS = DUNX.map(r => r.id);
 /* 17/12 : l'effet exclusif des passifs du Donjon des compétences (×DUNXM) est appliqué DIRECTEMENT aux pourcentages affichés (pas aux seuils « sous 50 % de vie ») */
 const dunXd = t => t.replace(/(sous |moins de |plus de |au-dessus de )?(\d+(?:,\d+)?)(\s?)%/gi, (m, pre, n, sp) => pre ? m : `${+(parseFloat(n.replace(',', '.'))*DUNXM).toFixed(1)}`.replace('.', ',') + sp + '%').replace(/×(\d+(?:,\d+)?)/g, (m, n) => '×' + `${+(1 + (parseFloat(n.replace(',', '.')) - 1)*DUNXM).toFixed(2)}`.replace('.', ','));
-const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${n} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
+const bonTxt = (v, L) => Object.keys(v.bon).map(k => [Math.round(v.bon[k]*(1 + 0.5*((L || 1) - 1))*DUNSB), k]).filter(([n]) => n > 0).map(([n, k]) => `+${sdv(k, n)} ${STN[k]}`).join(', '); // les bonus arrondis à 0 ne sont pas affichés
 for (const r of DUNX) {
   const base = { n:r.n, w:r.w, c:r.col, dun:r.dk, dunR:r.dr, bon:r.bon, d:`🕳️ ${r.dk === 'comp' && r.alias ? dunXd(r.d) : r.d}${bonTxt({ bon:r.bon }, 1) ? ` Bonus : ${bonTxt({ bon:r.bon }, 1)}.` : ''}` };
   if (r.kind === 'b') { SK[r.id] = Object.assign(base, { k:'Passif', bst:{ t:r.ef || r.bt, v:r.bv, h:r.bh, m:r.bm } }); ICO[r.id] = r.ico; continue; }

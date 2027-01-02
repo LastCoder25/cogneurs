@@ -3200,3 +3200,4 @@ small.eqwhy{display:block;flex-basis:100%;margin-top:2px;font-size:11.5px;line-h
 .stpspace{height:8px!important}.stpauto{margin:6px 0 4px!important}
 
 .stpamp{display:block;color:#9be8a8;font-size:11.5px;margin-top:1px}
+.lcbt small.eqwhy{grid-column:1/-1;order:-1;margin:0 0 2px;padding:6px 8px;border-radius:8px;background:rgba(255,120,100,.12);text-align:left;font-size:12.5px;line-height:1.3}
