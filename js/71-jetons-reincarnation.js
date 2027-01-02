@@ -150,7 +150,7 @@ function resolveFight(b){
     if (foe.champ && win) { b.chD = today(); delete b.chF; b.sv = 0; b.pit = Math.max(b.pit | 0, LOOTPIT - 1); st.chV = (st.chV || 0) + 1; } else if (win && !foe.champ) b.sv = (b.sv || 0) + 1;
     if (foe.jure && b.rj) {
       if (win) { b.rj.w++; jr = { win:1, ren:addRen(3*lvl0, `victoire sur ${foe.name}`), w:b.rj.w, n:foe.name };
-        if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.rj = null; st.jv = (st.jv || 0) + 1; } }
+        if (b.rj.w >= JURE_WINS) { jr.done = 1; jr.ren += addRen(10*lvl0, `${foe.name} est vaincu pour de bon`); b.pit = Math.max(b.pit | 0, LOOTPIT - 1); /* prime : une pièce rare ou mieux garantie + 2 objets (lootJack) */ b.rj = null; st.jv = (st.jv || 0) + 1; } }
       else { b.rj.l++; jr = { win:0, w:b.rj.w, l:b.rj.l, n:foe.name }; }
     }
     rivalsBg(b, () => rvDone(b));
@@ -821,7 +821,7 @@ async function showToast(r){
   if (retired) msg = `${RETN} défaites d’affilée : <strong>${esc(b.name)}</strong> raccroche les gants et entre au Panthéon.<span class="career">Carrière : niveau ${b.lvl} · ${b.w} victoire${b.w > 1 ? 's' : ''} pour ${b.l} défaite${b.l > 1 ? 's' : ''}${b.bws ? ` · meilleure série ${b.bws}` : ''}${b.tro ? ` · ${b.tro} trophée${b.tro > 1 ? 's' : ''} 🏆` : ''}</span> Ton prochain cogneur pourra hériter d’une de ses compétences.`;
   else if (win) msg = '';
   else msg = `${saved ? ` <strong style="color:var(--gold)">${RETN} défaites d’affilée, mais ${esc(b.name)} ${b.lvl >= 50 ? 'trouve la montagne bien raide : la <b>réincarnation</b> est la voie pour repartir plus fort' : `est ${gx(b, 'protégé', 'protégée')} avant le niveau ${PROT}`} : la série repart à zéro.</strong>` : b.streak === RETN - 1 && retZ(b) ? ' <strong style="color:var(--hit)">Troisième défaite d’affilée : la prochaine sera la dernière.</strong>' : ''}`;
-  if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon !` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
+  if (jr) msg += jr.win ? ` <strong style="color:var(--gold)">⚔️ Rival juré : ${jr.done ? `${esc(jr.n)} est vaincu pour de bon ! 🎁 Prime : 2 objets en plus dont une pièce rare ou mieux.` : `manche ${jr.w} sur ${JURE_WINS}.`} +${jr.ren} Renommée.</strong>` : ` <strong>⚔️ ${esc(jr.n)} mène la rivalité ${jr.l} à ${jr.w}. Revanche quand tu veux.</strong>`;
   if (!win && !retired) { try { const pf = (typeof powerCached === 'function' ? powerCached(foe) : null) ?? foe.pwc, pm = powerShown(b); /* 28/12 : plus d'attente du calcul de ⚡ (plusieurs secondes) avant d'afficher le bilan : seulement les valeurs déjà connues */ if (pf != null && pm != null && pf > pm*1.3) msg += ` <strong>Il était nettement plus fort (⚡${pf} contre ⚡${pm}) : vise un adversaire plus faible.</strong>`; } catch (_) {} }
   if (!retired && !gain) msg += ' Adversaire trop faible : pas d’XP.';
   if (!retired) { const l0 = r.l0 || (b.lvl - (ups || 0)), x0 = Math.max(0, Math.min(r.xp0 || 0, xpNeed(l0) - 1)), pc = (x, l) => Math.max(0, Math.min(100, Math.round(100*x/xpNeed(l)))), st0 = pc(x0, l0), steps = []; for (let n = 0; n < (ups || 0); n++) steps.push(100, 0); steps.push(Math.max(3, pc(b.xp, b.lvl)));

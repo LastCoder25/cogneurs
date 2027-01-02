@@ -175,7 +175,7 @@ const lootMean = L => L < 20 ? 0.6 : L < 30 ? 0.6 + 0.065*(L - 20) : 1 + LT.two;
 const lootCount = b => { const m = lootMean(b ? b.lvl : 99), f = Math.floor(m); return f + (rnd() < m - f ? 1 : 0); };
 /* 28/12 (responsable) : cas RARES à plus de butin : une victoire a 4 % de chances de « butin exceptionnel » (+2 objets), 15 % contre un adversaire Risqué (≤ 35 % de chances) ; seulement les combats à jetons */
 const LTJ = { p:0.04, pr:0.15, n:2, m:0.3, mx:4 };
-const lootJack = foe => { if (foe && foe.champ) return 2; if (!(rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p))) return 0; let n = LTJ.n; while (n < LTJ.mx && rnd() < LTJ.m) n++; return n; }; /* 31/12 : le butin exceptionnel donne 2 objets en plus, 3 avec 30 %, 4 avec 9 % (3 au plus de plus) */
+const lootJack = foe => { if (foe && foe.champ) return 2; if (foe && foe.jure && (foe.jw | 0) + 1 >= JURE_WINS) return 2; /* 02/01 : prime de la 3e victoire sur le rival juré : 2 objets en plus */ if (!(rnd() < (foe && foe.__p != null && foe.__p <= 0.35 ? LTJ.pr : LTJ.p))) return 0; let n = LTJ.n; while (n < LTJ.mx && rnd() < LTJ.m) n++; return n; }; /* 31/12 : le butin exceptionnel donne 2 objets en plus, 3 avec 30 %, 4 avec 9 % (3 au plus de plus) */
 const lootXW = b => (WLOOT.on && b && hasHands(b) && rnd() < WLOOT.x) ? 1 : 0; /* tirage d'arme séparé (indépendant de l'équipement) */
 const lootCount2 = () => rnd() < LT.two ? 2 : 1; /* Tour, boss, expéditions : toujours 1 ou 2 */
 function lootGive(b, foe, n, pre){

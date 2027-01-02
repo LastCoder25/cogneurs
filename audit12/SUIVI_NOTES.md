@@ -34,3 +34,8 @@ Par aspect (A/B → moyenne ; écart vs n°5) : Jouabilité 14/14 → 14 (−0,5
 Agents (global) : A guerrier 14,2 · B mage 13,6 · C archer 13,4 · D dagues(fouet) 13,85 · E tank 13,2 (soigneur non joué) · F races non humaines 13,0 (couverture partielle).
 Par aspect (moyenne des 6 ; écart vs n°6) : Jouabilité 14,33 (+0,3) · Lisibilité 13,5 (+0,25) · Plaisir 12,9 (−0,35) · Adrénaline 12,67 (+0,4) · Progression 13,33 (−1,4) · Équilibre 12,67 (+0,4) · Variété 12,67 (−0,8) · Clarté 12,83 (+0,6) · Stabilité 17,33 (+0,6) · Rythme 13,17 (−0,6).
 Évolution globale : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → n°7 13,54. Rapports : gamers_notes7/A-F.md. Objectifs : cartes visibles sans défiler 2-2,4 sur 3 ; cartes mortes 0-1 sur 3 (≈ 7-11 %) ; Serré gagné 43-67 % ; 0 erreur JS.
+
+## Simulation n°8 (v1.1316, 02/01) — 6 agents : moyenne 13,61
+Agents : A guerrier 13,6 · B mage 13,9 · C archer 13,95 · D lames légères 13,55 · E soigneur 13,3 · F robot/orc 13,35.
+Par aspect (moyenne ; écart vs n°7) : Jouabilité 14,33 (0) · Lisibilité 13,25 (−0,25) · Plaisir 13,25 (+0,35) · Adrénaline 13,83 (+1,17) · Progression 13,92 (+0,58) · Équilibre 12,08 (−0,58) · Variété 12,83 (+0,17) · Clarté 12,33 (−0,5) · Stabilité 17,33 (0) · Rythme 12,92 (−0,25).
+Évolution : 13,1 → 13,8 → 13,55 → 13,1 → 13,6 → 13,6 → 13,54 → n°8 13,61. Rapports : gamers_notes8/A-F.md. Accords (6/6) : liste d'adversaires périmée après montée de niveau, « Stock de clés plein » dès la 1re victoire, choix de carte 2-2,5 cartes visibles sur 3 ; (3/6) champion périmé « +0 XP » ; classe Mage conseillée hors profil ; écran de stats coupe la 5e stat. Objectifs : Serré gagné 52-70 % ; cartes mortes 0-1 sur 3 ; 0 erreur JS.

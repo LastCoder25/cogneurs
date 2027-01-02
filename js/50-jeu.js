@@ -62,7 +62,7 @@ const maxF = b => FIGHTS + (b.sk.includes('regen') ? lvOf(b, 'regen') + 1 : 0);
 /* 17/12 : JETONS D'ACTIVITÉ PAR COGNEUR (« chaque cogneur a son expérience de vie ») : 🧭 expédition (duo, équipe 3v3/5v5) et 🗺️ Traversée (seul, à deux), 1 chacun, 1 revient toutes les 8 h, 1 de plus achetable à la Forge (b.atk). Les donjons gardent leurs clés ; les défis entre amis restent gratuits. */
 const ATK = { x:{ mx:1, bf:1, h:8, ic:'🧭', n:'expédition', l:'Jeton d’expédition' }, t:{ mx:1, bf:1, h:8, ic:'🗺️', n:'Traversée', l:'Jeton de Traversée' }, d:{ mx:3, bf:0, h:24, ic:'🔑', n:'Grand donjon', l:'Clé du Grand donjon' } };
 function atk(k, b){ const D = ATK[k], now = Date.now(), ms = D.h*3600e3; if (!b.atk || typeof b.atk !== 'object') b.atk = {}; let o = b.atk[k];
-  if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:D.mx, t:null };
+  if (!o || typeof o !== 'object' || !Number.isFinite(o.n)) o = b.atk[k] = { n:k === 'd' ? 1 : D.mx, t:null }; /* 02/01 : un cogneur neuf part avec UNE clé de donjon (3/3 dès la création : « stock plein » à chaque bilan) */
   o.n = clamp(Math.floor(o.n), 0, D.mx + D.bf); if (o.t != null && (!Number.isFinite(o.t) || o.t > now)) o.t = now;
   if (o.n >= D.mx) { o.t = null; return o; } if (!o.t) o.t = now; while (o.n < D.mx && now - o.t >= ms) { o.n++; o.t += ms; } if (o.n >= D.mx) o.t = null; return o; }
 /* 02/01 (idée du responsable) : CLÉS DU GRAND DONJON EN BUTIN : une victoire en combat à jetons peut faire tomber une clé (KEYD.p, KEYD.pr contre un adversaire « Risqué »), une clé garantie au plus tard toutes les KEYD.pity victoires sans clé (b.kp) ; stock plein (3) : la clé devient des éclats ✨ ; la recharge de 24 h reste (filet de sécurité) */
@@ -329,7 +329,7 @@ function jureFor(b){
 const CHAMP = { on:true, ws:4, sv:8, lv:2, T:[{ id:'rempart', n:'Le Rempart', d:'+40 % de Vie', k:'hp', m:1.4 }, { id:'eclair', n:'L’Éclair', d:'+35 % de Vitesse', k:'spd', m:1.35 }, { id:'brute', n:'La Brute', d:'+35 % de Force', k:'str', m:1.35 }, { id:'sorcier', n:'Le Sorcier', d:'+35 % de Magie', k:'mag', m:1.35 }, { id:'ombre', n:'L’Ombre', d:'+45 % d’Agilité', k:'agi', m:1.45 }] };
 const champElig = b => !!(CHAMP.on && b && st.roster.includes(b) && b.lvl >= 5 && (((b.ws || 0) >= CHAMP.ws && b.chD !== today()) || (b.sv || 0) >= CHAMP.sv)); /* 02/01 (adrénaline, lot 2) : le champion est aussi un DUEL À ENJEU toutes les CHAMP.sv victoires (b.sv), sans limite quotidienne ; gagner = XP ×2, +2 objets et une pièce rare ou mieux */
 function champFor(b){
-  if (!b.chF || b.chF.d !== today()) { const t = CHAMP.T[Math.abs([...(b.name + today())].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7)) % CHAMP.T.length], f = makeRival(b.lvl + CHAMP.lv, undefined, b.rc || 0); f[t.k] = Math.max(1, Math.round((f[t.k] == null ? 1 : f[t.k])*t.m)); b.chF = { d:today(), f, t:{ n:t.n, d:t.d, id:t.id } }; }
+  if (!b.chF || b.chF.d !== today() || (b.chF.f.lvl | 0) < b.lvl + CHAMP.lv - 1) { /* 02/01 : champion périmé après une montée de niveau (« XP ×2 » annoncé, +0 XP donné) : refait à ton niveau */ const t = CHAMP.T[Math.abs([...(b.name + today())].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7)) % CHAMP.T.length], f = makeRival(b.lvl + CHAMP.lv, undefined, b.rc || 0); f[t.k] = Math.max(1, Math.round((f[t.k] == null ? 1 : f[t.k])*t.m)); b.chF = { d:today(), f, t:{ n:t.n, d:t.d, id:t.id } }; }
   return Object.assign(JSON.parse(JSON.stringify(b.chF.f)), { champ:b.chF.t });
 }
 // « Qui envoyer ? » : le style de l'adversaire et ce qui change par rapport à ton cogneur
@@ -416,7 +416,7 @@ const rvSig = b => { try { return pwrKey(b) + '|' + (b.rc || 0) + '|' + (b.rj ? 
 function rivalsBg(b, done){
   const sg = rvSig(b);
   if (sg && b.rvs === sg && rivalsOk(b) && !b.rvDraft && b.rvv === RIV_VER) { if (done) done(); return; }
-  if (rivalsOk(b) && st.roster.includes(b) && b.rivals.filter(r => (r.lvl || 1) >= (b.lvl || 1)).length < 4) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} } /* 02/01 (retour du responsable : « je ne gagne qu'1 XP par adversaire ») : l'ancienne liste gardée pendant le recalcul est PÉRIMÉE après une montée de niveau (adversaires sous ton niveau : 0-1 XP) ; on la remplace tout de suite par une liste provisoire à ton niveau */
+  if (rivalsOk(b) && st.roster.includes(b) && b.rivals.filter(r => (r.lvl || 1) >= (b.lvl || 1)).length < 6) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} } /* 02/01 (retour du responsable : « je ne gagne qu'1 XP par adversaire ») : l'ancienne liste gardée pendant le recalcul est PÉRIMÉE après une montée de niveau (adversaires sous ton niveau : 0-1 XP) ; on la remplace tout de suite par une liste provisoire à ton niveau */
   if (rivalsOk(b) && st.roster.includes(b) && champElig(b) && !b.rivals.some(r => r && r.champ)) { try { b.rivals[4] = champFor(b); } catch (_) {} } /* 02/01 (simulation n°7 : champion jamais vu) : il prend sa place TOUT DE SUITE dans la liste en cours (avant : seulement après le recalcul complet de 7-13 s) */
   if (!rivalsOk(b) && st.roster.includes(b)) { try { b.rivals = rivalsDraft(b); b.rvDraft = 1; } catch (_) {} }
   const tok = {}, g = rivalsG(b, true); RVBG.set(b, tok);
