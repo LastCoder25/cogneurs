@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1331', b:'02/01 13:59' };
+const APP_VER = { v:'v1.1332', b:'02/01 14:11' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -754,62 +754,6 @@ function statTiles(b, detail){
     return `<div class="sdr"><b style="color:${SCOL[k]}">${STATN[k]} ${sdv(k, x.total)}</b><span class="dim">base ${sdv(k, x.base)}${src.length ? ' · ' + src.map(n => `${esc(n)} <span class="${by[n] > 0 ? 'win' : 'loss'}">${by[n] > 0 ? '+' : '−'}${Math.abs(sdv(k, by[n]))}</span>`).join(' · ') : ''}</span></div>`; }).join('');
   return `<div class="sxg" role="list" aria-label="Statistiques">${tiles}</div>${detail ? `<details class="sdet"><summary>Détail des statistiques</summary>${rows}</details>` : ''}`;
 }
-// Effets en combat qui ne passent pas par les statistiques
-function combatHtml2(b){
-  const E = eff(b), has = s => b.sk.includes(s), pc = v => `${fr(v*100)}\u00a0%`, ws = [...new Set(weaponsOf(b))], U = id => upv(b, id);
-  const baseD = 3 + atwOf(b, E)*1.2 + arsenal(b), dm = w => Math.round(baseD + wDmg(b, w)*(has('maitre') ? upv(b, 'maitre') : 1));
-  const L = [];
-  L.push(['Dégâts par coup', `${Math.round(baseD)} à mains nues${ws.length ? ' · ' + ws.map(w => `${esc(SK[w].n)} ${dm(w)}`).join(' · ') : ''}`,
-    [`3 + Force × 1,2`, arsenal(b) ? `+ ${arsenal(b)} Arsenal` : '', has('maitre') ? `bonus d’arme ×${fr(upv(b, 'maitre'), 2)} Fine lame` : ''].filter(Boolean).join(' ')]);
-  L.push(['Coups critiques', pc(0.08 + critAg(E.agi)), `8 % + Agilité × 0,12 % (deux fois moins au-delà de 250 d’Agilité), plafonnés à 45 %, dégâts ×1,8${ws.some(w => SK[w].crit) ? ' · plus avec ' + ws.filter(w => SK[w].crit).map(w => `${esc(SK[w].n)} (+${fr(SK[w].crit*100)} %)`).join(', ') : ''}`]);
-  L.push(['Esquive', pc(0.06 + (has('acro') ? U('acro') : 0)), `face à un adversaire aussi agile : 6 %${has('acro') ? ` + ${pc(U('acro'))} Acrobate` : ''}, +2,5 % par point d’agilité d’avance`]);
-  const par = (has('bouclier') ? U('bouclier') : 0), bat = ws.includes('baton');
-  if (par || bat) L.push(['Parade', pc(par) + (bat ? ` (${pc(par + 0.12)} bâton en main)` : ''), [par ? `${pc(par)} Bouclier` : '', bat ? '+12 % Bâton en main' : ''].filter(Boolean).join(' ')]);
-  if (has('pierre')) L.push(['Dégâts subis', `−${pc(1 - U('pierre'))}`, 'Peau de pierre']);
-  if (has('vampire')) L.push(['Vol de vie', has('rage') ? `${pc(U('vampire'))} (${pc(U('vampire')*2)} en rage)` : pc(U('vampire')), 'Vampirisme' + (has('rage') ? ' + Frénésie' : '')]);
-  if (has('premsec')) L.push(['Premiers secours', `${pc(U('premsec'))} de vie sous 50 %`, 'Premiers secours · recharge 6 actions']);
-  if (has('cmarque')) L.push(['Marque', `+${pc(U('cmarque'))} de dégâts sur la cible`, 'Marque du chasseur · 1 coup sur 3']);
-  if (has('repli')) L.push(['Tir de repli', `dégâts ×${fr(1 + 2*U('repli'), 2)} après une esquive`, 'Tir de repli']);
-  if (has('concentr')) L.push(['Concentration', `+${pc(U('concentr'))} de puissance des sorts`, 'Concentration arcanique']);
-  if (has('venin')) L.push(['Venin cumulé', `${pc(U('venin'))} d’empoisonner par coup`, 'Venin cumulé · 4 au plus']);
-  if (has('posture')) L.push(['Posture de défi', `adversaire −${pc(U('posture'))} de dégâts (3 actions)`, 'Posture de défi · tous les 2 coups reçus']);
-  if (has('epines')) L.push(['Épines', `renvoie ${pc(U('epines'))} des dégâts reçus`, 'Épines']);
-  if (has('hargne')) L.push(['Dégâts', `+${pc(U('hargne') - 1)} sur tous les coups`, 'Hargne']);
-  if (has('r_blind')) L.push(['Plaques', `${Math.round(U('r_blind'))} (50 % d’un coup chacune)`, 'Plaques · une se remet toutes les 4 actions']);
-  if (has('r_surcad')) L.push(['Surchauffe', `+${pc(U('r_surcad'))} de dégâts par action`, 'Surchauffe · 5 actions, puis un tour perdu']);
-  if (has('s_rancune')) L.push(['Dégâts', `jusqu’à +${pc(U('s_rancune'))} selon les PV perdus`, 'Rancœur']);
-  if (has('s_ossuaire')) L.push(['Dégâts', `+${pc(U('s_ossuaire'))} par compagnon debout (3 au plus)`, 'Chœur des os']);
-  if (has('e_ether')) L.push(['Esquive', `+${pc(U('e_ether'))} (intangible)`, 'Forme éthérée']);
-  if (has('e_flux')) L.push(['Dégâts', `+${pc(U('e_flux'))} par action (5 au plus)`, 'Flux']);
-  if (has('e_faille')) L.push(['Vulnérable', `${pc(U('e_faille'))} par action (+25 % subis)`, 'Faille arcanique']);
-  if (has('g_strate')) L.push(['Défense', `−${pc(U('g_strate'))} par coup reçu (5 au plus)`, 'Strates']);
-  if (has('g_secousse')) L.push(['Étourdir', `${pc(U('g_secousse'))} de chances par action`, 'Secousse']);
-  if (has('g_revanche')) L.push(['Dégâts', `+${pc(U('g_revanche'))} si tu as moins de vie que lui`, 'Revanche de pierre']);
-  if (has('o_frenesie')) L.push(['Dégâts', `+${pc(U('o_frenesie'))} par coup reçu (5 au plus)`, 'Frénésie']);
-  if (has('o_hurle')) L.push(['Terreur', `${pc(U('o_hurle'))} de chances par action`, 'Hurlement']);
-  if (has('o_fracas')) L.push(['Affaiblir', `${pc(U('o_fracas'))} de chances par coup`, 'Fracasseur']);
-  for (const id in RPX) if (has(id)) L.push([RPX[id].lab, RPX[id].t(U(id), pc), SK[id].n]);
-  if (has('s_miasme')) L.push(['Poison', `${pc(U('s_miasme'))} de chances par action`, 'Miasme']);
-  if (has('r_surt')) L.push(['Dégâts', `+${pc(U('r_surt'))} contre une cible immobilisée`, 'Surtension']);
-  if (has('r_gyro')) L.push(['Dégâts', `+${pc(U('r_gyro'))} au-dessus de 80 % de vie`, 'Gyroscope']);
-  if (has('r_cible')) L.push(['Dégâts', `+${pc(U('r_cible'))} contre une cible sous 50 % de vie`, 'Visée d’achèvement']);
-  if (has('r_analyse')) L.push(['Dégâts', `+${pc(U('r_analyse'))} par action sur la même cible (5 au plus)`, 'Analyse']);
-  if (has('r_cond')) L.push(['Puissance des sorts', `+${pc(U('r_cond'))}`, 'Condensateur']);
-  if (has('r_servo')) L.push(['Agilité et Vitesse', `+${U('r_servo')} chacune`, 'Servomoteurs']);
-  if (has('r_para')) L.push(['Parasites', `${pc(U('r_para'))} par action de lui faire perdre son tour`, 'Parasites']);
-  if (has('r_nano')) L.push(['Soin par tour', pc(U('r_nano')) + ' de la vie max sous 50 %', 'Nanobots']);
-  if (has('aiguise')) L.push(['Critique', `+${pc(U('aiguise'))} de chance`, 'Œil aiguisé']);
-  if (has('ph_cicatri')) L.push(['Soin par tour', pc(U('ph_cicatri')) + ' sous 50 % de vie', 'Cicatrisation']);
-  if (has('ph_reconfort')) L.push(['Soin à l’esquive', pc(U('ph_reconfort')) + ' de la vie max', 'Réconfort']);
-  if (has('ph_encaisse')) L.push(['Soin par coup reçu', pc(U('ph_encaisse')) + ' de la vie max', 'Encaissement']);
-  if (has('ph_siphon')) L.push(['Siphon', pc(U('ph_siphon')) + ' des dégâts de sort', 'Siphon']);
-  if (has('ph_triomphe')) L.push(['Soin par critique', pc(U('ph_triomphe')) + ' de la vie max', 'Ivresse du triomphe']);
-  if (has('souffle')) L.push(['Soin par tour', pc(U('souffle')) + ' de la vie max', 'Bon souffle']);
-  if (has('rage')) L.push(['Rage', `+${pc(U('rage') - 1)} de dégâts`, 'sous 40 % de vie']);
-  if (has('contre')) L.push(['Riposte', pc(U('contre')), 'après un coup reçu']);
-  L.push(['Tour de jeu', has('premier') ? 'joue en premier' : `vitesse ${sdv('spd', E.spd)}`, has('premier') ? 'Coup d’avance' : 'plus de vitesse = joue plus souvent']);
-  return `<div><h3>En combat</h3><div class="cb2">${L.map(([n, v, d]) => `<span>${n}</span><span class="num">${v}</span><span class="snote">${d}</span>`).join('')}</div></div>`;
-}
 // Identité d'un cogneur : son style, ses points forts, ses combos (sans note ni classement)
 /* 02/01 : bandeau de gains pour les adversaires à enjeu : le CHAMPION (grand, orange, pulsé) et le RIVAL JURÉ (doré, plus calme) ressortent de la liste avec des icônes de ce qu'ils rapportent */
 function foeBanner(r){ try {
@@ -843,16 +787,6 @@ function histHtml(b){
   const last = H.slice(0, 6), rest = H.slice(6);
   return `<div class="hist"><h3>Historique des tournois <span class="dim small">${n} joué${n > 1 ? 's' : ''} · ${w} gagné${w > 1 ? 's' : ''}</span></h3>
     <ul class="hsl">${last.map(h => histList(b, h)).join('')}</ul>${rest.length ? `<details><summary>Voir les ${rest.length} plus anciens</summary><ul class="hsl">${rest.map(h => histList(b, h)).join('')}</ul></details>` : ''}</div>`;
-}
-function recordHtml(b){
-  const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
-  return `<div class="rec">
-      <div><span class="rv win">${b.w}</span><span class="rl2">Victoires</span></div>
-      <div><span class="rv loss">${b.l}</span><span class="rl2">Défaites</span></div>
-      <div><span class="rv">${n ? pct + ' %' : '–'}</span><span class="rl2">Réussite</span></div>
-    </div>
-    ${n ? `<div class="meter rbar"><i style="width:${pct}%;background:var(--ok)"></i></div>` : ''}
-    <p class="small dim">${n ? `${n} combat${n > 1 ? 's' : ''} · série en cours : ${b.ws ? `<strong style="color:var(--ok)">${b.ws} victoire${b.ws > 1 ? 's' : ''}</strong>` : b.streak ? `<strong style="color:var(--hit)">${b.streak} défaite${b.streak > 1 ? 's' : ''}</strong>` : 'aucune'}${b.bws ? ` · meilleure série : ${b.bws} victoire${b.bws > 1 ? 's' : ''}` : ''}` : 'Pas encore de combat.'}</p>`;
 }
 // Détail chiffré d'une compétence pour CE cogneur : [libellé, calcul, résultat]
 /* 16/12 : les dégâts d'un combat sont divisés par ttkDiv(niveau) (combats qui durent à haut niveau) : la fiche affiche les dégâts RÉELS en combat (valeur divisée, formule « ÷ N (niveau) ») */
@@ -1060,11 +994,6 @@ function statusHtml(b){
     <div class="fbr">${l1 ? `<span class="fbl">${l1}</span>` : ''}<span class="fbs">${n ? `<b class="win">${b.w}</b> V · <b class="loss">${b.l}</b> D · <b>${pct} %</b>` : 'Pas encore de combat'}</span><span class="fbs dim">${rc !== 'humain' ? RACES[rc].i + ' ' + RACES[rc].n + ' · ' : ''}${styleOf(b)}${ser || b.bws ? ' · ' + [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : ''}</span><span class="ffl">${formDots(b)}</span></div>
     ${overRate(b) >= 0.6 ? '<div class="fovr" title="Il bat plus d’un adversaire sur deux de référence deux niveaux au-dessus du sien">💪 Surclasse son niveau</div>' : ''}</div>`;
 }
-function recordCompact(b){
-  const n = b.w + b.l, pct = n ? Math.round(b.w/n*100) : 0;
-  const ser = b.ws ? `<b class="win">${b.ws} victoire${b.ws > 1 ? 's' : ''} d’affilée</b>` : b.streak ? `<b class="loss">${b.streak} défaite${b.streak > 1 ? 's' : ''} d’affilée</b>` : '';
-  return `<div class="frecl"><span><b class="win">${b.w}</b> V</span><span><b class="loss">${b.l}</b> D</span><span><b>${n ? pct + ' %' : '–'}</b></span></div><div class="fser small dim">${n ? [ser, b.bws ? `record ${b.bws}` : ''].filter(Boolean).join(' · ') : 'Pas encore de combat.'}</div>`;
-}
 function histOverlay(b){
   openOv(`<div class="row hpg"><button type="button" id="hclose">← Retour</button><h2 id="ovt" style="margin:0">🕘 Historique ${de(b.name)}${esc(b.name)}</h2></div>${fightLogHtml(b)}${histHtml(b)}`, { esc:() => closeOv() });
   ovc.classList.add('wide'); ovc.querySelector('#hclose').addEventListener('click', () => closeOv());
@@ -1087,7 +1016,7 @@ function ficheHtml(){
     ${(() => { const QP = qParts(); return `<div class="fdef">${QP.btn}</div>${QP.body}`; })()}
 `}
     ${fTab === 'equip' ? '' : `
-    ${stpChipHtml(b)}${slotsHtml(b)}
+    ${st.roster.includes(b) ? identityHtml(b) : ''}${stpChipHtml(b)}${slotsHtml(b)}
     <div class="skwrap"><p class="small dim fl1">${new Set(b.sk).size} cartes sur ${IDS.filter(id => okRace(raceOf(b), id)).length} possibles${(() => { const n = activeCombos(b).length; return n ? ` · ✦ ${n} combo${n > 1 ? 's' : ''} actif${n > 1 ? 's' : ''}` : ''; })()}${(() => { const u = [...new Set(b.sk)].filter(k => canUp(k) && lvOf(b, k) >= maxLv(k)).length, r = [...new Set(b.sk)].reduce((a, k) => a + (rkMax(k) ? Math.min(5, rkSteps(b, k)) : 0), 0); return `${u ? ` · ${u} au niveau max` : ''}${r ? ` · ${r} rang${r > 1 ? 's' : ''}` : ''}`; })()}</p><div class="sktiles">${skTilesHtml(b)}</div></div>
     <details class="fdet"><summary>Armes et combos</summary><div><h3>Armes</h3>${weaponsOf(b).length ? `<p class="miss" style="margin-top:4px">${hasHands(b) ? '✋ ' + handRule(b) : 'À chaque attaque, ton cogneur prend une de ses armes au hasard.'}${arsenal(b) ? ` <strong>Arsenal : +${arsenal(b)} dégât${arsenal(b) > 1 ? 's' : ''}</strong> sur tous ses coups.` : ''}</p>${weaponsOf(b).map(w => `<p class="miss" style="margin-top:4px"><strong>${esc(SK[w].n)}</strong> : ${wLine(w)}. ${esc(SK[w].d)}</p>`).join('')}` : `<p class="miss" style="margin-top:4px">Aucune : ${gx(b,'il','elle')} se bat à mains nues.</p>`}</div>
     ${combos.length ? `<div><h3>Combos actifs</h3><div class="chips" style="margin-top:6px">${combos.map(c => `<span class="chip combo">${esc(c.n)}</span>`).join('')}</div>${combos.map(c => `<p class="miss" style="margin-top:4px"><strong>${esc(c.n)}</strong> : ${esc(c.d)}</p>`).join('')}</div>` : ''}
@@ -1874,7 +1803,6 @@ function questProgress(c){
     if (q.n >= (q.g || def[2])) { q.done = 1; stat('quests'); if (b && st.roster.includes(b)) { b.fights = Math.min(maxF(b) + 1, b.fights + 1); } questNew.push(`${qLabel(q, def)} : +1 jeton${b ? ' pour ' + b.name : ''}`);  qStreak(b); }
   }
 }
-function questBox(){ return questStrip(); }
 let qOpen = false, modeOpen = false;
 function qParts(){
   const Q = quests();

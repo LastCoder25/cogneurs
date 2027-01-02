@@ -1,6 +1,5 @@
 // ---------- Tournois et défis : blocs sous la liste d'adversaires ----------
 const weekKey = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const nextWeekTxt = () => { const n = (8 - new Date().getDay()) % 7 || 7; return n === 1 ? 'demain' : `dans ${n} jours`; };
 // Règle du jour du tournoi quotidien (la même pour tout le monde, tirée de la date)
 const TRULES = [
   { k:'classic', n:'Classique', d:'les règles habituelles' },
@@ -74,13 +73,6 @@ const fxLog = (e, d) => `${e.fz ? `, ${d} est gelé` : ''}${e.bn ? `, ${d} prend
 const tbTitle = k => 'Tombeur : ' + TWBOSS[(k - 1) % 10] + (k > 10 ? ' ' + ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(9, Math.floor((k - 1)/10))] : '');
 const LVT = [[100, 'Légende vivante'], [90, 'Champion'], [70, 'Grand maître'], [50, 'Maître'], [30, 'Vétéran']], lvTitle = h => { const L = Math.max(h.best || 0, h.lvl || 0), t = LVT.find(x => L >= x[0]); return t ? '🎖️ ' + t[1] : ''; };
 const troTxt = h => [h.troC && h.troC.length ? `👑 champion${h.look && h.look.fem ? 'ne' : ''} ${h.troC.join(', ')}` : '', h.tro ? `🏆 ${h.tro} du jour` : '', h.troW ? `🥇 ${h.troW} de la semaine` : '', h.troE ? `🔗 ${h.troE} d’écurie` : '', h.tw && h.tw.best ? `🗼 Tour : étage ${h.tw.best}` : '', h.tw && h.tw.boss ? `🏅 ${tbTitle(h.tw.boss)}` : '', lvTitle(h)].filter(Boolean).join(' · ');
-function friendHtml(){
-  const can = !busy && me() && !me().pending;
-  return `<details class="box"><summary>Défier le cogneur d’un ami</summary>
-      <p class="small dim" style="margin:6px 0">Colle le code de son cogneur (Fiche › Plus › Partager). Exhibition, sans enjeu.</p>
-      <textarea id="chal" placeholder="CGB1…" aria-label="Code du cogneur à défier"></textarea>
-      <button type="button" id="chalgo" style="margin-top:6px" ${can ? '' : 'disabled'}>Lancer le défi</button><p class="small" id="chalm"></p></details>`;
-}
 // multiplicateur commun d'un tableau : 65 % d'après un cogneur de référence du même niveau, 35 % d'après le cogneur réel (comme l'arène)
 function fieldMult(b, pr, p){ if (TFM.pure) return clamp(calibrate(b, pr, p).hp/pr.hp, TFM.lo, TFM.hi); const c = blendRival(calibrateRef(refMates(b.lvl, b.rc || 0), pr, p), calibrate(b, pr, p), calRamp(b)); return clamp(c.hp/pr.hp, TFM.lo, TFM.hi); }
 const TFM = { lo:0.2, hi:4, L:5, pure:true, pr:0.65, pm:0.65, tm:true }; /* v1.528 : pure = tableau calibré sur le cogneur seul (tournoi de la semaine : champion 41/44/41/31/28 % aux niv. 10-90, contre 31-72 % avec le mélange de références) ; hi 1,9 → 4 */ /* v1.527 : tableau calibré dès le niv. 5 (avant 20 : niv. 10 champion 13 %) ; plancher 0,7 → 0,5 (niv. 90 : le multiplicateur butait sur 0,7) */

@@ -293,8 +293,7 @@ const WT = {
 
 };for (const id in WT) { const T = WT[id]; SK[id] = Object.assign({ n:T.n, k:'Technique', w:T.w, rar:T.rar, c:T.c, d:T.d, wt:true }, T.race ? { race:T.race } : {}); }
 const wfam = id => { const r = typeof wRoot === 'function' ? wRoot(id) : id, v = SK[r]; return WTFAM[r] || (v && v.wst && WTGEN[v.wst]) || null; }; // famille d'une arme (épée, hache, arc, marteau, dague, lance) ou null
-const wfOwn = (b, fm) => false; /* 31/12 (retour joueur) : une technique ne se réveille PLUS par une arme du coffre/râtelier : seule l'arme en main compte (ancien corps ci-dessous, désactivé) */
-const wfOwnOld = (b, fm) => { try { if ((b.ar || []).some(x => wcls(x.id) === fm)) return true; return (b.lt || []).some(d => d && d.t === 'w' && d.e && wcls(d.e.id) === fm); } catch (_) { return false; } }; /* 31/12 : une arme de la famille au coffre ou au râtelier réveille aussi ses cartes */
+const wfOwn = (b, fm) => false; /* 31/12 : une arme de la famille au coffre ou au râtelier réveille aussi ses cartes */
 /* 02/01 (demande du joueur : trop de techniques endormies) : une technique marche avec une arme de SA famille, OU de la même STAT (Force : tranchantes/contondantes/perforantes ; Agilité : distance ; Vitesse : lames légères/souples), OU si elle est commune/peu commune (rar <= 1 : universelle). Mesuré : 17 % -> 39 % des techniques jouables (rmax 0 : seulement les communes ; rmax 1 donnait 51 % mais armes2 +20 pts) en moyenne. WTU.on=false = ancien comportement. */
 const WTU = { on:true, rmax:-1, off:0.8, fs:{ tr:'str', co:'str', pe:'str', di:'agi', lg:'spd', sp:'spd' } };
 const wtFits = (w, id) => { const T = WT[id]; if (!T || !w) return false; const f = WCM[T.fam]; if (wcls(w) === f) return true; if (!WTU.on) return false; if (T.rar <= WTU.rmax) return true; let s = null; try { s = wStatOf(w); } catch (_) {} return !!s && s === WTU.fs[f]; };
@@ -393,8 +392,7 @@ const petOffer = b => { if (b.lvl < EVOMIN) return null; for (const id of b.sk) 
   if (k === 's') return ['a', 'b'].map(v => ({ t:'pev', id, step:k, v, pe:T })); return [{ t:'pev', id, step:k, v:1, pe:T }]; } return null; };
 // ---------- Familiers : emplacements (Chenil), réserve, remplacement ----------
 const petCap = b => { const L = st.roster && st.roster.includes(b) ? domLv('che') : 3; return L >= 3 ? 3 : L >= 1 ? 2 : 1; };
-const petsOf = b => b.sk.filter(isPet);
-const petStart = b => (st.roster && st.roster.includes(b) && domLv('che') >= 2) ? 3 : 2; // niveau d'arrivée d'un nouveau familier : le Chenil aide à rattraper
+const petsOf = b => b.sk.filter(isPet); // niveau d'arrivée d'un nouveau familier : le Chenil aide à rattraper
 function petStash(b, id){ if (!b.sk.includes(id)) return; b.kn = (b.kn || []).filter(x => x.id !== id); b.kn.push({ id, lv:lvOf(b, id), pevo:b.pevo && b.pevo[id], pimb:b.pimb && b.pimb[id], pq:b.pq && b.pq[id], pu:b.wp && b.wp[id], pfu:b.pfu && b.pfu[id] }); if (b.kn.length > 40) b.kn.shift();
   b.sk = b.sk.filter(k => k !== id); for (const f of ['lv', 'pevo', 'pimb', 'pq', 'wp', 'pfu']) if (b[f] && b[f][id] !== undefined) { b[f] = Object.assign({}, b[f]); delete b[f][id]; } }
 function petRestore(b, i){ const p = (b.kn || [])[i]; if (!p) return; b.kn = b.kn.filter((_, j) => j !== i); b.sk.push(p.id);
@@ -429,26 +427,9 @@ function petPick(b, titre, note, storeLbl, nid, nq){
     box.querySelectorAll('[data-po]').forEach(bt => bt.addEventListener('click', () => { box.remove(); res(bt.dataset.po || null); }));
   });
 }
-function petPanel(b){
-  const cap = petCap(b), ps = petsOf(b), kn = b.kn || [];
-  const row = (id, lv, pe, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🐾'}</span><b>${esc(petName(id, pe))}</b>${lv}<span class="dim small">${esc(ROLEN[PETROLE[id]] || '')}</span>${act}</div>`;
-  return `<div class="box" id="petpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🐾 Familiers <span class="dim small">${ps.length}/${cap} actif${cap > 1 ? 's' : ''}</span></h3>
-    ${ps.map(id => row(id, lvB(b, id), b.pevo && b.pevo[id], `<button type="button" data-pst="${id}">Mettre au Chenil</button>`)).join('') || '<p class="small dim" style="margin:0">Aucun familier actif. Ils viennent des récompenses de niveau.</p>'}
-    ${kn.length ? `<h4 class="skg" style="margin-top:8px">Au Chenil <span class="dim">${kn.length}</span></h4>${kn.map((x, i) => row(x.id, lvBs(x), x.pevo, `<button type="button" data-pre="${i}">${ps.length < cap ? 'Activer' : 'Échanger'}</button>`)).join('')}` : ''}
-    <p class="small dim" style="margin:6px 0 0">Emplacements : 1, +1 au niveau 1 du Chenil, +1 au niveau 3. Un familier mis de côté garde son niveau et ses évolutions.</p></div>`;
-}
 function petPanelBind(b, again){
   ovc.querySelectorAll('[data-pst]').forEach(bt => bt.addEventListener('click', () => { petStash(b, bt.dataset.pst); save(); again(); }));
   ovc.querySelectorAll('[data-pre]').forEach(bt => bt.addEventListener('click', async () => { const i = +bt.dataset.pre, id = (b.kn || [])[i] && b.kn[i].id; if (!id) return; if (petsOf(b).length >= petCap(b)) { const out = await petPick(b, 'Échanger avec quel familier ?', 'Le familier choisi part au Chenil, avec son niveau et ses évolutions.'); if (!out) return; petStash(b, out); } petRestore(b, b.kn.findIndex(x => x.id === id)); save(); again(); }));
-}
-function weaponPanel(b){
-  if (!hasHands(b)) return '';
-  const eq = weaponsEq(b), ar = b.ar || [], hs = handsUsed(b), qn = q => (RAR[q || 0] || RAR[0]).n;
-  const row = (id, lvx, q, act) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:wrap;align-items:center"><span aria-hidden="true">${ICO[id] || '🗡️'}</span><b>${esc(wN(id, q || 0))}</b>${lvx}<span class="dim small">${esc(qn(q))}${wQs(id, q || 0) ? ' · ' + esc(wQs(id, q || 0)) : ''} · ${handsOf(id) > 1 ? '2 mains' : '1 main'}</span>${act}</div>`;
-  return `<div class="box" id="wpanel" style="margin-top:12px"><h3 style="margin:0 0 4px">🗡️ Armes <span class="dim small">mains ${hs}/2</span></h3>${wUpgrades(b).length ? `<button type="button" class="btn-src" data-wup="1" style="width:100%;margin:6px 0;border-color:var(--gold);color:var(--gold)">⬆️ Meilleure pièce au coffre (${wUpgrades(b).length})</button>` : ''}
-    ${eq.map(id => row(id, lvB(b, id), wq(b, id), `<button type="button" data-wst="${id}">Ranger</button>`)).join('') || '<p class="small dim" style="margin:0">Aucune arme en main : il se bat à mains nues.</p>'}
-    ${ar.length ? `<h4 class="skg" style="margin-top:8px">Au râtelier <span class="dim">${ar.length}</span></h4>${ar.map((x, i) => row(x.id, lvBs(x), x.wq, `<button type="button" data-wre="${i}">${hs + handsOf(x.id) <= 2 ? 'Équiper' : 'Échanger'}</button>`)).join('')}` : ''}
-    <p class="small dim" style="margin:6px 0 0">✋✋ Une arme à 2 mains (1 coup ×${W2KT}) ou 2 armes à 1 main (2 coups). Mains pleines : +10 % de dégâts. 🛡️ Le bouclier prend une main : il pare. Une arme rangée garde son niveau.</p></div>`;
 }
 // ---- Armes à jet variable : coffre partagé et remplacement de la « source » ----
 const wRoot = id => { let n = 0; while (SK[id] && SK[id].evo && SK[SK[id].evo] && n++ < 5) id = SK[id].evo; return SK[id] && SK[id].dup || id; };
@@ -547,7 +528,6 @@ function stepGain(b, id, src){ const s = blkState(b, id, src); if (!s.nx) return
 /* gain CHIFFRÉ du palier suivant (15/12) : mêmes calculs que la fiche de l'objet (skCalc), sur une copie du cogneur avec le palier acquis ; seules les lignes qui changent, 2 au plus */
 function stepNums(b, id, s){ try { if (typeof skCalc !== 'function' || !s || !s.nx) return ''; const c = Object.assign({}, b, { lv:Object.assign({}, b.lv, { [id]:s.nx.L }) }); if (s.pot) c.wp = Object.assign({}, b.wp, { [id]:s.nx.bk });
   const A = skCalc(b, id), B = skCalc(c, id), out = []; for (let i = 0; i < Math.min(A.length, B.length) && out.length < 2; i++) if (A[i][0] === B[i][0] && A[i][2] !== B[i][2] && /\d/.test(A[i][2])) { const x = String(A[i][2]).replace(/^≈\s*/, ''), y = String(B[i][2]).replace(/^≈\s*/, ''), u = (x.match(/[^\d\s,.%]+.*$/) || [''])[0]; out.push(`${A[i][0]} ${u && y.endsWith(u) ? x.slice(0, -u.length).trim() : x} → ${y}`); } return out.join(', '); } catch (_) { return ''; } }
-const blkMsg = e => [e.du ? '+10 % de stats' : '', e.lup ? 'niveau ' + e.L : ''].filter(Boolean).join(' · ');
 let TOURBLK = []; // paliers franchis pendant un tournoi, un donjon, un boss ou la Tour : affichés sur l'écran de fin existant (par cogneur)
 function useXp(b, evs){ // donjons, Tour, boss, tournois : les coups et sorts du combat font aussi progresser les objets
   try { if (!b || !st.roster.includes(b) || !Array.isArray(evs)) return; const wu = gainUse(b, usageOf(evs, b)); if (wu.length) { TOURBLK.push({ who:b.name, evs:wu }); if (TOURBLK.length > 60) TOURBLK.shift(); } save(); checkAch({ b }); } catch (_) {}
@@ -655,7 +635,6 @@ function wqSwap(b, o){ const id = wqTarget(b, o); if (!id) return false; b.wq = 
 const wReq = e => e && e.l ? Math.max(1, e.l - 2) : 0, // niveau requis = niveau d'objet − 2 (comme l'équipement)
    wReqTag = (b, e) => { const n = wReq(e); return n > 1 && n >= b.lvl ? `<span class="wreq${b.lvl < n ? ' bad' : ''}">niv. ${n} requis</span>` : ''; };
 const wJet = r => Math.round(r*100), wJetCol = r => r >= 0.8 ? '#ffb020' : r >= 0.5 ? '#5fd068' : r >= 0.25 ? '#c9bcc4' : '#e07a7a';
-function wJetBar(r){ return ''; }
 
 // 17/12 renfort de donjon : pastille posée juste à côté de la carte source (arbres d'armes et de familiers, fiche d'une compétence)
 const dbPill = (b, id) => { if (!b || !b.dboost || b.dboost[id] == null) return ''; const q = b.dboost[id], R = RAR[q]; return `<span class="dbr" style="--rc:${R.c}" title="Renfort de donjon (${R.n}) : l’effet de cette carte monte de ${dbPct(id, q)} %"><span class="dbi" aria-hidden="true">⚙️</span><span class="dbt"><b>Renfort</b><small>${R.n} · +${dbPct(id, q)} %</small></span></span>`; };

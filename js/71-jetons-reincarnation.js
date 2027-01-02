@@ -494,14 +494,6 @@ function cardEffect(b, o){
   const d = ['hp','str','agi','spd','mag'].filter(k => P1[k].total !== P0[k].total).map(k => `${STATN[k]} ${sdv(k, P0[k].total)} → <b class="${P1[k].total > P0[k].total ? 'up' : 'down'}">${sdv(k, P1[k].total)}</b>`);
   return d.length ? `<span class="eff">${d.join(' · ')}</span>` : '';
 }
-// mini-fiche affichée au moment de choisir sa récompense
-function lvFiche(b){
-  const P = statParts(b), sum = ['hp','str','agi','spd','mag'].map(k => `${STATN[k]} <b>${sdv(k, P[k].total)}</b>`).join(' · ');
-  return `<details class="lvf"><summary><span>Fiche ${de(b.name)}${esc(b.name)}</span><span class="dim small">${sum} · ${b.sk.length} compétence${b.sk.length > 1 ? 's' : ''}</span></summary>
-    <div class="lvfb">${statTiles(b)}
-    <div class="chips">${b.sk.map(id => chip(id, lvOf(b, id), b)).join('')}</div>
-    ${activeCombos(b).length ? `<div class="chips">${activeCombos(b).map(x => `<span class="chip combo">Combo : ${esc(x.n)}</span>`).join('')}</div>` : ''}</div></details>`;
-}
 // indices factuels sur une carte : ils éclairent le choix sans le faire à la place du joueur
 const DEF = ['pierre','bouclier','acro','contre'];
 // synergies : thèmes d'une carte (feu, givre, foudre, poison, critique, vol de vie, esquive)
@@ -562,7 +554,6 @@ function cardPw(b, o){ const c = potClone(b); if (o.t === 'gear') gearPreview(c,
 // capacités qui MULTIPLIENT une stat : leur gain suit la stat (% de puissance à peu près constant), donc « investissement » ; les cartes de donjon en % idem
 const MULTID = new Set(['hercule', 'arcane', 'felin', 'vif', 'colosse', 'gaillard', 'immortel', 'maitre']);
 const isMult = o => !!o && (o.t === 'grk' || ((o.t === 'sk' || o.t === 'up') && !!o.id && !!SK[o.id] && !isWpn(o.id) && !isPet(o.id) && (MULTID.has(o.id) || !!SK[o.id].bst)));
-const isFlat = o => !!o && (o.t === 'st' || o.t === 'st2');
 // passif conditionnel (Pyromane…) : ce qui manque pour qu'il serve, avec le gain dans ce cas (« +8 ⚡ avec un sort de feu »)
 const condOf = (b, o) => { if (!o || o.t !== 'sk' || !SK[o.id] || SK[o.id].k !== 'Passif') return null; const al = x => (SK[x] && SK[x].alias) || x, e = ELB[al(o.id)]; if (!e || !SK[e] || b.sk.some(x => x !== o.id && (ELB[al(x)] === e || synTags(x).includes(e === 'eclair' ? 'foudre' : e)))) return null; return e; };
 const condHtml = (b, o) => { const e = condOf(b, o); if (!e) return ''; const c = potClone(b); c.sk.push(e); const d = power((() => { const x = potClone(c); apply(x, o); return x; })()) - power(c); return `<span class="rxp cnd" title="Gain de puissance si ${esc(b.name)} avait aussi ce sort (mesuré par simulation)">${ELEM[e].ic} Avec un sort de ${ELEM[e].n} : ${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} ⚡</span>`; };
@@ -596,7 +587,6 @@ function bindOffers(root){ root.querySelectorAll('[data-o]:not([data-b])').forEa
   const h = root.querySelector('.p3hint'), L = root.querySelectorAll('.offer');
   if (h && L.length > 1 && window.IntersectionObserver) new IntersectionObserver(([e]) => { h.hidden = e.intersectionRatio > 0.97; }, { threshold:[0, 0.5, 0.98, 1] }).observe(L[L.length - 1]); }
 const statStrip0 = b => { const e = eff(b), rc = RACES[raceOf(b)]; return `<div class="lvst" aria-label="Statistiques actuelles ${de(b.name)}${esc(b.name)}"><span class="lvn">${rc && raceOf(b) !== 'humain' ? rc.i + ' ' : ''}${esc(b.name)} niv. ${b.lvl}</span>${[['Vie', e.hp, 'hp'], ['Force', e.str, 'str'], ['Agilité', e.agi, 'agi'], ['Vitesse', e.spd, 'spd'], ['Magie', e.mag, 'mag']].map(([l, v, k]) => `<span class="lvc"><span>${l}</span><b>${sdv(k, v)}</b></span>`).join('')}</div>`; };
-const ownThemes = b => { const t = new Set(); for (const id of b.sk) synTags(id).forEach(x => t.add(x)); return [...t]; };
 const KIC = { Sort:'✨', Technique:'🥋', Passif:'🛡️', Booster:'💪', Arme:'⚔️', Animal:'🐾', Ultime:'💥' };
 const cardsBox = b => { const L = b.sk.filter(id => SK[id] && !SK[id].inn).sort((x, y) => (KORD.indexOf(kindShown(x)) + 99) % 99 - (KORD.indexOf(kindShown(y)) + 99) % 99), ks = [...new Set(L.map(id => kindShown(id)))], many = L.length > 10 && ks.length > 1; let last = '';
   const chips = many ? `<div class="cbf" role="group" aria-label="Filtrer les cartes"><button type="button" class="on" data-cf="">Tout <b>${L.length}</b></button>${ks.map(k => `<button type="button" data-cf="${k}">${KIC[k] || ''} ${KPL[k] || k} <b>${L.filter(id => kindShown(id) === k).length}</b></button>`).join('')}</div>` : '';
@@ -604,7 +594,6 @@ const cardsBox = b => { const L = b.sk.filter(id => SK[id] && !SK[id].inn).sort(
 document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cf]'); if (!c) return; const w = c.closest('.cbf'), box = w.nextElementSibling, f = c.dataset.cf;
   w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === c));
   box.querySelectorAll('.ci').forEach(x => { x.hidden = !!f && x.dataset.k !== f; }); box.querySelectorAll('.cgp').forEach(x => { x.hidden = !!f && x.dataset.gk !== f; }); const d = box.nextElementSibling; if (d) d.hidden = true; box.querySelectorAll('.ci.on').forEach(x => x.classList.remove('on')); });
-const statStrip = b => statStrip0(b) + cardsBox(b);
 function offersHtml(b){ const C = b.pending.map((o,i) => cardHtml(b, o, i)); return `<div class="lvx">${statStrip0(b)}<details class="lvdet"${innerWidth > 700 ? ' open' : ''}><summary class="small dim">🃏 Mes cartes (${b.sk.filter(id => SK[id] && !SK[id].inn).length})</summary>${cardsBox(b)}</details>${C.some(c => c.includes('class="pdl')) ? '<p class="small dim pgl">⚡ = effet de la carte sur ta puissance.</p>' : ''}<div class="offers">${C.join('')}</div>${sageHtml(b)}</div>`; }
 let ovEsc = null;
 const BG = () => document.querySelectorAll('.top,.stage,.side');
@@ -750,12 +739,11 @@ function stpMarg(b, draft, k){ // 31/12 : ce que rapporte le PROCHAIN point dans
   try { const T0 = stpTot(b, draft, 1), d2 = Object.assign({}, draft, { [k]:(draft[k] || 0) + 1 }), T1 = stpTot(b, d2, 1), ds = T1[k] - T0[k], L = b.lvl || 1, dv = ttkDiv(L), f1 = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v))); /* 31/12 : jamais de décimales à l'écran de stats */
     const c = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { stp:draft }), E = eff(c), a = { f:c, s:E }; let fx = '';
     if (k === 'hp') fx = '';
-    else if (k === 'str') { const w = weaponsOf(c).find(x => SK[x] && SK[x].dmg), ty = fmTyp(L), fm = x => FMF.on ? Math.max(FMF.lo, Math.min(FMF.hi, x/ty)) : 1, wd = w ? wDmg(c, w) : 0, dd = (ds*1.2 + wd*(fm(E.str + ds) - fm(E.str)))*hitLv(L)/dv; fx = `≈ +${f1(dd)} dégâts par coup d’arme, techniques comprises`; } /* 31/12 : le calcul tient compte du facteur de Force des armes (avant : « +1 dégât », sous-estimé) */
+    else if (k === 'str') { const w = weaponsOf(c).find(x => SK[x] && SK[x].dmg), ty = fmTyp(L), fm = x => Math.max(FMF.lo, Math.min(FMF.hi, x/ty)), wd = w ? wDmg(c, w) : 0, dd = (ds*1.2 + wd*(fm(E.str + ds) - fm(E.str)))*hitLv(L)/dv; fx = `≈ +${f1(dd)} dégâts par coup d’arme, techniques comprises`; } /* 31/12 : le calcul tient compte du facteur de Force des armes (avant : « +1 dégât », sous-estimé) */
     else if (k === 'mag') { const sp = actEquipped(c).filter(id => actKind(id) === 's' && FUSD[id]); if (!sp.length) fx = 'aucun sort équipé'; else { const kk = sp.reduce((n, id) => n + FUSD[id].k*upv(c, id)*elRamp(FUSD[id], a), 0)/sp.length, d = (spwOf(c, Object.assign({}, E, { mag:E.mag + ds })) - spwOf(c, E))*kk*spx(a)/dv; fx = `≈ +${f1(d)} dégâts par sort`; } }
     else if (k === 'agi') { const cr0 = critAg(E.agi)*100, dcr = (critAg(E.agi + ds) - critAg(E.agi))*100; fx = `esquive +${f1(ds*2.5)} % (6 % à égalité d’Agilité) · critique ${Math.round(cr0)} % (+${dcr >= 1.5 ? Math.round(dcr) : dcr.toFixed(1).replace('.', ',')})`; }
     else fx = `actions : ${Math.round(((E.spd + 3)/(fmTyp(L)*0.8 + 3) - 1)*100) >= 0 ? '+' : ''}${Math.round(((E.spd + 3)/(fmTyp(L)*0.8 + 3) - 1)*100)} % vs Vitesse typique · +${Math.max(1, Math.round(ds/(E.spd + 3)*100))} % d’actions par point`;
     return `+1 pt = <b>+${sdv(k, ds) < 1 && ds > 0 ? 1 : sdv(k, ds)}</b>${fx ? ' · ' + fx : ''}${k !== 'hp' && SPAL.on && palNext(T0[k]*SDS) ? `<span class="stpnx"><br>🎯 palier ${palNext(T0[k]*SDS)[0]} : +${Math.round(palNext(T0[k]*SDS)[1]*100)} %</span>` : ''}`; } catch (_) { return ''; } }
-const stpFx = v => String(Math.max(v > 0 ? 1 : 0, Math.round(v)));
 function stpStripHtml(b){ return ''; /* 31/12 : plus de résumé de stats sur les écrans de cartes et de butin (retour du responsable) */ // résumé des stats actuelles, en tête des écrans de cartes et de butin
   const T = stpTot(b, b.stp || {}), p = stpPend(b);
   return `<div class="stpstrip" role="note" aria-label="Statistiques de ${esc(b.name)}">${STP.K.map(k => `<span class="stpc"><i aria-hidden="true">${STPN[k][0]}</i><b>${sdv(k, T[k])}</b></span>`).join('')}</div>`;

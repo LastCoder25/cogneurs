@@ -1676,7 +1676,6 @@ function racePChance(id){ const L = racePool(SK[id].race), t = rarOf(id); return
 const immun = (x, k) => { if (k === 'tox' && x.f && x.f.__fo) return false; /* monstres d'expédition/Traversée : le poison les atteint (sinon l'Empoisonneur est inutile) */ const r = RACES[raceOf(x.f)]; return !!(r && r.imm && r.imm.includes(k)); };
 // Copie du combattant où chaque carte de race s'ajoute à son mécanisme d'origine (alias) : le moteur de combat ne voit que des cartes connues
 const rAl = f => { if (PCAP.on && !f.__xp) { const pe = pasEquipped(f), po = pasOwned(f); if (pe.length < po.length) f = Object.assign({}, f, { sk:f.sk.filter(k => !po.includes(k) || pe.includes(k)) }); } /* passifs au-delà du plafond : inventaire */ if (f.stp && f.sk.some(k => reqOf(k, f) && !reqOk(f, k))) f = Object.assign({}, f, { sk:f.sk.filter(k => reqOk(f, k)) }); /* prérequis de stats non remplis : carte sans effet */ if (hasHands(f) && f.sk.some(isShield) && handsUsed(f) > 2) f = fixHands(Object.assign({}, f, { sk:f.sk.slice() })); /* plus de deux mains (arme à deux mains, ou deux armes à une main, + bouclier) : pas de bouclier en combat (parade, coup de bouclier) */ if (!f.sk.some(k => SK[k] && SK[k].alias)) return f; const lv = Object.assign({}, f.lv || {}), sk = f.sk.slice(); for (const k of f.sk) { const a = SK[k] && SK[k].alias; if (a && !sk.includes(a)) { sk.push(a); if (lv[k]) lv[a] = lv[k]; } } return Object.assign({}, f, { sk, lv }); };
-const KINDS = ['Sort','Technique','Passif','Booster','Arme','Animal','Ultime'];
 const COMBOS = [
   { a:'givre', b:'eclair', n:'Supraconducteur', d:'L’éclair inflige ×2,5 à un adversaire gelé.' },
   { a:'feu', b:'givre', n:'Fonte', d:'Le feu sur un adversaire gelé fait fondre la glace : dégâts doublés.' },
@@ -1715,8 +1714,6 @@ const SKINS = ['#f2c9a0','#e0a878','#c68650','#9a6338','#6e4528','#f5d6b8'];
 const HAIRS = ['#2b1d14','#5a3a1e','#a0522d','#d9a441','#e8e0d0','#b8342a','#3b3b46'];
 const CLOTH = ['#c0392b','#2e6fb3','#3d8b40','#8e44ad','#d68910','#16717a','#b03a6f'];
 const PANTS = ['#4a3426','#33415c','#3f3a2e','#5b2b2b','#2f4a3a'];
-const SYL1 = ['Gro','Bal','Tor','Mak','Zul','Bru','Kra','Dor','Fen','Rok','Vil','Bar','Gna','Mor','Tag','Pil'];
-const SYL2 = ['nak','tor','gus','mir','dek','bo','zar','lin','ok','rus','ouf','ac','ard','eux','ine'];
 // Noms au hasard, accordés au personnage
 const NM_A = ['Gro','Bal','Tor','Mak','Zul','Bru','Kra','Dor','Fen','Rok','Vil','Bar','Gna','Mor','Tag','Pil','Bou','Gar','Ska','Tro','Gru','Zor','Ram','Ost','Kor','Dra','Fla','Bri','Tam','Vor','Ruk','Bok','Ale','Ber','Cla','Dam','Eri','Fab','Gil','Hec','Ivo','Jul','Léo','Mar','Nic','Oli','Pas','Rém','Sam','Tib','Val','Yan','Amé','Béa','Cél','Dia','Éli','Flo','Gis','Hél','Iris','Jos','Lou','Mél','Nad','Oph','Rap','Sév','Thé'];
 const NM_M = ['nak','tor','gus','dek','bo','zar','ok','rus','ouf','ard','ax','on','ul','rik','bert','mir','dan','ouk','ec','os','ien','ric','mond','ald','ime','ois','ard','eau','ain','as','iel','ard','ot','in'];

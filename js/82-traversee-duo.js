@@ -11,7 +11,6 @@ const TWM = { g:1.04, ga:0.2, cl:1, fh:{ 2:0.85, 3:0.7, 4:0.6 }, mh:0.6, f:{ 2:0
 const TWMON = { squelette:['Squelette pillard', 'Os-sec', 'Crâne hurleur', 'Squelette errant'], orc:['Orc maraudeur', 'Brute des collines', 'Pillard orc', 'Cogneur orc'], golem:['Golem de mousse', 'Roc errant', 'Colosse de pierre', 'Tas de cailloux'], elem:['Feu follet', 'Esprit des brumes', 'Âme errante', 'Souffle glacé'], robot:['Automate rouillé', 'Sentinelle de cuivre', 'Rouage fou', 'Drone détraqué'] };
 const TWBIO = [['squelette', 'orc', 'elem', 'robot'], ['golem', 'orc', 'squelette', 'robot'], ['elem', 'golem', 'robot']];
 const TWPOW = [['rage', '🔥', 'Enragé'], ['vampire', '🩸', 'Vampire'], ['colosse', '🗿', 'Colosse'], ['pierre', '🪨', 'Cuirassé'], ['phenix', '🔆', 'Immortel'], ['contre', '🔁', 'Riposteur']].filter(p => SK[p[0]]);
-const twName = (p, R) => p === R.me ? 'Toi' : R.pn;
 /* ---------- monstres ---------- */
 function twMob(tag, race, L, nc, nm){ return expSeed(tag, '', () => { const sx = Math.random() < 0.4 ? 'f' : 'm', f0 = newFighter(nm, sx, undefined, race), b = expBlank(nm, Object.assign({}, f0.look, { race }), L, 1), th = EXPTH[Math.floor(Math.random()*EXPTH.length)];
   b.__th = th.k; b.__fo = 2; for (let t = 0; t < nc; t++) { const of = expOffs(b); if (!of.length) break; expAp(b, expThPick(b, of, th)); } b.hp = Math.max(1, Math.round(b.hp*Math.max(TWM.hlo, Math.min(TWM.hhi, TWM.h0 + TWM.hk*L)))); return b; }); }

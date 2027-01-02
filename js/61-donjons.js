@@ -81,18 +81,7 @@ function dunFoes(dk, b, L){
   return foes;
 }
 // chances de réussir tout le donjon : on le rejoue en simulation, vie conservée d'une salle à l'autre
-const DUNEST = new Map(), DUNESTN = 24, DUNOPEN = new Set(), DUNSELF = { i:-1 }; // DUNOPEN : donjons dépliés dans l'écran
-function dunEst(dk, b, L){
-  const key = JSON.stringify([today(), dk.k, L, b.name, b.lvl, b.sk, b.lv || 0, b.hp, b.str, b.agi, b.spd, b.mag, b.imb || 0, b.pimb || 0, b.fus || 0]);
-  if (DUNEST.has(key)) return DUNEST.get(key);
-  if (DUNEST.size > 200) DUNEST.clear();
-  const foes = dunFoes(dk, b, L), mx = maxHp(b), orig = Math.random; let w = 0;
-  try { for (let t = 0; t < DUNESTN; t++) { Math.random = seeded(hash('dest' + dk.k + b.name + ':' + t)); let hp = mx, ok = true;
-    let uc0 = 0; for (const f of foes) { const e = simulate(Object.assign({}, b, { hpNow:hp, ucNow:uc0 }), f).at(-1); if (e.win !== 0) { ok = false; break; } uc0 = e.uc && e.uc[0] > 0 ? e.uc[0] : 0; hp = Math.max(1, Math.min(mx, Math.round(e.hp[0] + (DUNP.reg + 0.05*(st.roster.includes(b) ? domLv('inf') : 0))*mx))); }
-    if (ok) w++; } } finally { Math.random = orig; }
-  const p = w/DUNESTN, v = { p, t:p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0, n:['Très risqué', 'Risqué', 'Serré', 'Favorable'][p >= 0.8 ? 3 : p >= 0.55 ? 2 : p >= 0.3 ? 1 : 0] };
-  DUNEST.set(key, v); return v;
-}
+const DUNEST = new Map(), DUNESTN = 24, DUNOPEN = new Set(), DUNSELF = { i:-1 };
 // puissance requise d'un donjon : celle de son gardien (le plus fort adversaire), à comparer à la puissance du cogneur ; calculée à la demande, une salle à la fois
 const DPW = new Map(), dpKey = (dk, b, L) => JSON.stringify([today(), dk.k, L, b.name, b.lvl]);
 function dunPowV(dk, b, L){ const key = dpKey(dk, b, L); if (!DPW.has(key)) { const foes = dunFoes(dk, b, L); DPW.set(key, power(foes[foes.length - 1])); } return DPW.get(key); }
@@ -133,9 +122,7 @@ function curBox(b, rep){
   const R = RAR[rarOf(rep)];
   return `<div class="lvcur big" style="--rc:${R.c}"><span class="lvch">📌 Ta carte de donjon équipée</span><b class="lvcn" style="color:${R.c}">${ICO[rep] || '✨'} ${esc(SK[rep].n)}${L > 1 ? ` <span class="dim">niv. ${L}</span>` : ''}</b><span class="small lvce">${isWpn(rep) ? esc(wLine(rep)) + '. ' : ''}${esc(SK[rep].d)}${lt ? ` <b>${esc(lt)}.</b>` : ''}</span>${H.map(([c, t]) => `<span class="hn h-${c}">${c === 'warn' ? '⚠' : c === 'ok' ? '✔' : 'ℹ'} ${esc(t)}</span>`).join('')}${H.length ? '' : '<span class="hn h-info">ℹ Aucune synergie particulière</span>'}</div>`;
 }
-const DUNUP = 0.08; // chance qu’un coffre de l’Abîme propose de monter l’ultime déjà possédé
-// Donjon des armes (humain) : le coffre propose de faire monter l'arme équipée. Une arme à deux mains gagne deux niveaux (elle en demande six), une arme à une main un niveau (elle en demande trois) : même progression par main.
-const dunRepOf = (b, id) => { const c = id && SK[id] && SK[id].dun, cur = c && b.dunC && b.dunC[c]; return dunCanRep(b, cur) ? cur : null; };
+const DUNUP = 0.08;
 /* 17/12 (retour du responsable) : une amélioration de rareté n'est PAS garantie : elle suit la rareté de la cible au niveau du cogneur, comme un tirage de carte (chance d'avoir au moins 1 carte de cette rareté parmi 3 tirages) ; niv. 12 : épique ≈ 13 %, légendaire ≈ 6 % ; niv. 30 : 26 % et 12 % */
 const rarUpP = (b, q) => { const W = rarWc(b.lvl || 1), t = W.reduce((a, v) => a + v, 0), sh = W[Math.max(0, Math.min(4, q))]/t; return 1 - Math.pow(1 - sh, 3); };
 const dunQok = (b, q) => !((q === 4 && (b.lvl || 1) < 30) || (q === 3 && (b.lvl || 1) < 6)); // carte (sans niveau d'objet) : légendaire dès le niv. 30, épique dès le 6 // la rareté suit le niveau du cogneur (épique dès le niv. 6, légendaire dès le niv. 12), comme partout
@@ -316,15 +303,6 @@ function towerFoe(b, F){
     m.tw = F;
   } finally { Math.random = orig; }
   return m;
-}
-function twAsk(b, F, ren, xp, foe, gift){
-  return new Promise(res => {
-    openOv(`<div class="row sp"><span class="res win" id="ovt">Étage ${F} franchi !</span><span class="dim small">🗼 La Tour</span></div>
-      <p class="msg"><strong>${esc(b.name)}</strong> a battu ${esc(foe.name)}${twBoss(F) ? ' <b>(boss)</b>' : ''}. ${ren || xp ? `<b>${ren ? '+' + ren + ' Renommée' : ''}${ren && xp ? ' · ' : ''}${xp ? '+' + xp + ' XP' : ''}</b>` : '<span class="dim">Étage déjà franchi : rien à gagner.</span>'}${gift ? `<br>🎁 <b>Palier ${F} :</b> une pièce ${esc(RAR[gift.q] ? RAR[gift.q].n.toLowerCase() : '')} au coffre.` : ''}${twBoss(F) ? `<br>🚩 Palier franchi : tu repartiras de l’étage ${F + 1}.` : ''}<br>Prochain étage : le ${F + 1}ᵉ${twBoss(F + 1) ? ' <b>(boss)</b>' : ''}.</p>
-      <div class="row tsticky"><button class="go" type="button" id="twgo">⬆️ Monter à l’étage ${F + 1}</button><button type="button" id="twstop">🚪 S’arrêter ici</button></div>`, { esc:() => { closeOv(); res(false); } });
-    ovc.querySelector('#twgo').addEventListener('click', () => { closeOv(); res(true); });
-    ovc.querySelector('#twstop').addEventListener('click', () => { closeOv(); res(false); });
-  });
 }
 /* 17/12 (retour joueur : niv. 17 arrivé à l'étage 30+) : un rival « brut » de niveau F est bien plus faible qu'un cogneur optimisé de niveau F ; chaque étage est donc recalé sur le cogneur (jamais plus faible que le rival brut) : chance visée 1,02 − 0,04·(F − niveau + 6) (plafond 0,95, plancher 0,08), boss ×0,85 ; étages ≤ niveau − 6 : brut. Résultat : on s’arrête vers niveau + 2 à + 5 selon le build. */
 const twTarget = (b, F) => Math.max(0.08, Math.min(0.95, 1.02 - 0.04*(F - (b.lvl || 1) + 6))*(twBoss(F) ? 0.85 : 1));
@@ -786,10 +764,6 @@ function power(b){
   if (PWQ) throw new PwNeed(b); // calcul différé en cours : on réclame la valeur, pdRun la calcule par tranches puis rejoue la tâche
   const g = powerG(b); let r; while (!(r = g.next()).done); return r.value;
 }
-async function powerAsync(b){ /* ⚡ sans bloquer l'écran (tranches de 10 ms) */
-  if (powerCached(b) == null) { const g = powerG(b); let r; do { const t0 = performance.now(); do { r = g.next(); } while (!r.done && performance.now() - t0 < 10); if (!r.done) await new Promise(res => setTimeout(res, 0)); } while (!r.done); }
-  return power(b);
-}
 // puissance AFFICHÉE du joueur : elle ne baisse pas quand le cogneur s'est renforcé (niveau, cartes, améliorations, statistiques) ; la mesure par simulation peut varier de quelques points, on garde la meilleure valeur tant que l'investissement augmente
 const invOf = b => Math.round(b.lvl*100 + Object.values(b.lv || {}).reduce((a, v) => a + (+v || 0), 0)*10 + b.sk.length*10 + (b.hp || 0)/3 + (b.str || 0) + (b.agi || 0) + (b.spd || 0) + (b.mag || 0) + Object.values(b.wq || {}).reduce((a, v) => a + (+v || 0), 0)*5);
 // k = clé de puissance au moment du calcul : même état = même valeur affichée (avant, le garde-fou ne tenait qu'un appel : 625 puis 623 sans rien changer)
@@ -832,7 +806,6 @@ const pwTag = (b, r, i) => { let pr = powerCached(r);
 function fillPw(){ /* 28/12 : plus de mesure automatique du ⚡ des adversaires (4 à 20 s chacun) ; on remplace seulement les « … » par l'estimation « ≈ N » dès que TON ⚡ est connu */
   const b = me(); if (!b || !b.rivals) return;
   document.querySelectorAll('.pwq').forEach(el => { const i = +el.dataset.pwi, r = b.rivals[i]; if (!r) return; const t = pwTag(b, r, i); if (t.indexOf('…') < 0) el.outerHTML = t; }); }
-const potCol = v => v >= 75 ? '#ffb020' : v >= 60 ? '#5fd068' : v >= 45 ? '#4ea8ff' : '#cfb898';
 const fullTxt = () => { const nx = nextSlot(), ov = st.roster.length > slots(); return `${ov ? `Tu as plus de cogneurs que tes ${slots()} places actuelles : tu les gardes tous. ` : ''}${nx ? `${ov ? 'Tu pourras en créer un nouveau' : 'Prochaine place'} (${esc(RACES[nx[1]].n)}) au <b>niveau d’entraîneur ${nx[0]}</b>. ` : ''}Un cogneur ne quitte l’écurie que si tu le supprimes ; à partir du niveau 50, il peut aussi se réincarner.`; };
 // ⚡ de chaque cogneur sur sa tuile : valeur déjà connue tout de suite, sinon calcul différé (un cogneur à la fois, sans bloquer l'affichage) ; le tri par puissance se réordonne une fois les calculs finis
 const pwOrd = b => powerCached(b) != null ? powerShown(b) : (b.pwS ? b.pwS.v : -1);

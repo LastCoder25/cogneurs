@@ -227,13 +227,10 @@ function lootVerdict(b, d, dl, id){
   const c = dom ? 'up' : Math.abs(dl) <= LVQ ? 'eq' : dl > 0 ? 'up' : 'dn';
   return `<span class="lcvd ${c}"${ia}${tip}>${c === 'eq' ? '＝ Équivalent' : c === 'up' ? '▲ Mieux' : '▼ Moins bien'}${num ? ' ' + num : ''}${c === 'up' ? ' <em class="lcad">· équipe-le</em>' : c === 'dn' ? ' <em class="lcad">· garde la tienne</em>' : ''}</span>`;
 }
-const lootPwBadge = (d, pm, b, it) => b && it ? lootVerdict(b, it, d) : (d == null || !d ? '' : `<span class="ltb${d < 0 ? ' dn' : ''}${Math.abs(d) < PWF ? ' sm' : ''}">${d > 0 ? '▲ ⚡ +' : '▼ ⚡ −'}${Math.abs(d)}</span>`);
 // ligne discrète de fin de combat (aucune fenêtre) : « 📦 Butin : Épée rare niv. 9 · ⚡ +6 »
 let TOURLOOT = []; // butins gagnés pendant un tournoi, un donjon, un boss ou la Tour : cartes de butin de l'écran de fin
 const lootFoe = (b, foe) => { try { const r = lootGive(b, foe, lootCount2()); TOURLOOT.push(...r); return r; } catch (err) { console.error(err); return []; } }; // un adversaire vaincu = un tirage (1 ou 2 objets)
-const LOOT_DUN = false; /* 17/12 (responsable) : plus de butin d'équipement dans les donjons ni les tournois (donjon = la compétence à faire évoluer ; tournoi = Renommée, XP et trophée) ; combats à jetons, boss, Tour, expéditions : inchangés */
-/* 17/12 (responsable) : tournois = UNE pièce d'équipement par cogneur et par tournoi, à son niveau, rareté fixée par le tournoi (Q) et le parcours : champion Q, demi-finaliste Q−1, éliminé plus tôt Q−2 (plancher commun ; épique dès le niv. 6, légendaire dès le niv. 12). Rien d'autre n'est tiré pendant le tournoi. */
-const tourQ = (b, Q) => { let q = Q; if (q >= 4 && (b.lvl || 1) < 12) q = 3; if (q >= 3 && (b.lvl || 1) < 6) q = 2; return q; };
+const LOOT_DUN = false;
 const lootBeat = (xs, res, Q) => { if (!Q) return; for (const x of [].concat(xs)) { try {
   if (!res.champ || !x || !st.roster.includes(x) || !lootCanTake(x)) continue; /* 17/12 : prix au champion seulement */
   const q = prizeQ(x, ({ 2:10, 3:10, 4:15 }[Q] || 0)*(res.champ ? 1 : res.reached >= 2 ? 0.5 : 0), res.champ ? Math.max(0, Q - 2) : 0), d = { t:'g', it:gearMake(x, Math.max(1, x.lvl || 1), q) };
@@ -398,7 +395,7 @@ function wCmpHtml(b, d){ /* comparaison ligne à ligne de l'arme du butin avec l
   return `<span class="wcmp" aria-label="Comparaison avec ton arme portée">${rows.join('')}</span>`;
 }
 function lootStatChips(b, d){
-  if (d.t === 'w') { const e = d.e; const wsb = (WSB.on && SK[e.id].dmg && !SK[e.id].evo) ? Object.entries(wStatBon(e.id, e.q, e.l)).map(([k, v]) => `<i class="wsb" title="Bonus de stat de l’arme (rareté et niveau de drop)">+${sdv(k, v)} ${GKEY[k] || STATN[k]}</i>`).join('') : ''; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
+  if (d.t === 'w') { const e = d.e; const wsb = (SK[e.id].dmg && !SK[e.id].evo) ? Object.entries(wStatBon(e.id, e.q, e.l)).map(([k, v]) => `<i class="wsb" title="Bonus de stat de l’arme (rareté et niveau de drop)">+${sdv(k, v)} ${GKEY[k] || STATN[k]}</i>`).join('') : ''; if (!SK[e.id].dmg || SK[e.id].evo) return `<span class="lts"><i>${SK[e.id].dmg ? 'évolution d’arme' : 'évolution de sort'}</i></span>`;
     const kk = lootKit(b, d), n = kk.n, ex = wBon(b, e.id), isEq = b.sk.includes(e.id), o = isEq ? null : kk.o; /* 29/12 : arme déjà équipée (auto-équipée) : pas de comparaison avec elle-même */ // même écart ▲ / ▼ que le râtelier : DPS de toutes tes armes si tu l'équipes
     let hit = '', spd = ''; try { const cw = b.sk.find(k => isWpn(k) && wRoot(k) === wRoot(e.id)) || weaponsEq(b)[0], c = kitWith(b, { id:e.id, wq:e.q, lv:e.lv || 1, wl:e.l }, cw), r = wStrikeAvg(c, e.id), r0 = cw && SK[cw] ? wStrikeAvg(b, cw) : null, ok0 = !isEq && r0 && Number.isFinite(r0.h) && Number.isFinite(r0.t), f1 = (x, n = 1) => String(+x.toFixed(n)).replace('.', ','), dl1 = (d, n) => Math.abs(d) < Math.pow(10, -n)/2 ? '<i class="wdl eq">＝</i>' : `<i class="wdl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${f1(Math.abs(d), n)}</i>`;
       hit = `<span class="lpr" title="Dégâts moyens par coup (critiques comprises, sans esquive)">⚔️ <b>${f1(r.h)}</b> / coup${ok0 ? dl1(r.h - r0.h, 1) : ''}</span>`; spd = `<span class="lpr" title="Coups par seconde de jeu : plus c’est haut, plus l’arme frappe vite">⏱ <b>${f1(1/r.t, 2)}</b> /s${ok0 ? dl1(1/r.t - 1/r0.t, 2) : ''}</span>`; } catch (_) {}
@@ -565,7 +562,7 @@ function statParts(b){
     for (const it of gearOf(b)) { gearClean(it); const g = gearStats(it);
       for (const k in g) { if (!P[k]) continue; if (!it.g || it.fx) { if (it.fx) { cum[k] = (cum[k] || 0) + g[k]*T; const r2 = k === 'hp' ? Math.round(cum[k]) : Math.round(cum[k]*10)/10; add(k, 'g:' + it.s, Math.round((r2 - (prv[k] || 0))*10)/10); prv[k] = r2; } else add(k, 'g:' + it.s, Math.round(g[k]*T)); continue; } cum[k] = (cum[k] || 0) + g[k]/100*P[k].base*T; const r = Math.max(cum[k] > 0 ? 1 : 0, Math.round(cum[k])); add(k, 'g:' + it.s, r - (prv[k] || 0)); prv[k] = r; } } }
   for (const g of gearSets(b)) { const o = GSETS[g.k].b[g.tier - 1]; for (const k in o) if (P[k]) add(k, 'g:set', Math.max(1, Math.round(o[k]*(1 + gMulS(b))))); }
-  if (WSB.on && (!b.__xp || b.__rl)) for (const id of b.sk) { if (!isWpn(id) || isShield(id) || !SK[id].dmg) continue; const wb = wStatBon(id, wq(b, id), wIl(b, id)); for (const k in wb) if (P[k]) add(k, 'w:' + id, wb[k]); } /* 31/12 : stats des armes (butin) */
+  if (!b.__xp || b.__rl) for (const id of b.sk) { if (!isWpn(id) || isShield(id) || !SK[id].dmg) continue; const wb = wStatBon(id, wq(b, id), wIl(b, id)); for (const k in wb) if (P[k]) add(k, 'w:' + id, wb[k]); } /* 31/12 : stats des armes (butin) */
   if (SPAL.on && (!b.__xp || b.__rl)) for (const k of SPAL.K) { const f = palBonus(P[k].total*SDS); if (f > 0) add(k, 'pal', Math.round(P[k].total*f*10)/10); } /* 31/12 : paliers de stats (affichage ×10 : 25/50/100/150 → +5/+8/+12/+15 %) */
   return P;
 }
@@ -702,10 +699,10 @@ function levelChoices0(b, n = 2, dep = 0){
     if (!WL && ows.length && rnd() < 0.14) { const w = pick(ows), q = wRoll(Math.max(wq(b, w) + 1, mn)), i = out.findIndex(o => isSt(o)), j = i >= 0 ? i : out.findIndex(o => o.t === 'sk' && !isWpn(o.id)); if (q > wq(b, w) && upOk(q) && !(q === 4 && RL < 12) && !(q === 3 && RL < 6) && j >= 0) out[j] = { t:'wq', id:w, q, from:wq(b, w) }; }
   }
   { /* rareté par exemplaire des sorts (toutes les races : les sorts et techniques communs à plusieurs races ont la même courbe) et techniques : tirée à l'offre (courbe du niveau du cogneur) ; parfois, un sort déjà possédé dans une rareté supérieure */
-    for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = RARU.on ? rarOf(o.id) : wRoll(rarOf(o.id)); /* jamais sous la rareté de la carte (Frappe de l’ombre = épique, pas commune) */
+    for (const o of out) if (o.t === 'sk' && SQS.has(o.id) && o.q == null) o.q = rarOf(o.id); /* jamais sous la rareté de la carte (Frappe de l’ombre = épique, pas commune) */
     /* candidats : sort actif (rareté libre) ; évolution maxée (jusqu'à la rareté du sort d'origine) ; sort d'ORIGINE d'une évolution (mémorisé : il monte pour permettre ensuite une évolution plus rare) */
     const cand = []; for (const k of b.sk) { if (SQS.has(k) && sqOf(b, k) < clsCap(k)) cand.push({ id:k, cur:sqOf(b, k), cap:clsCap(k) }); else if (sEv(k)) { if (blkFull(b, k) && sqOf(b, k) < srcQ(b, k)) cand.push({ id:k, cur:sqOf(b, k), cap:srcQ(b, k) }); if (srcQ(b, k) < 4) cand.push({ id:SK[k].evo, ev:k, dorm:true, cur:srcQ(b, k), cap:4 }); } }
-    if (!RARU.on && cand.length && rnd() < 0.14) { const c = pick(cand), q = wRoll(c.cur + 1, c.cap), i = out.findIndex(o => isSt(o)); if (q > c.cur && q <= c.cap && upOk(q) && i >= 0) out[i] = c.dorm ? { t:'sq', id:c.id, ev:c.ev, dorm:true, q, from:c.cur } : { t:'sq', id:c.id, q, from:c.cur }; } }
+    }
   if (rnd() < 0.12) { /* passif possédé : le même passif dans une rareté supérieure le remplace (niveau, maîtrises et évolution gardés) */
     const own = b.sk.filter(k => SK[k] && SK[k].k === 'Passif' && !SK[k].dun), ps = pick(own.length ? own : [null]);
     if (ps) { const al = offFx(ps), cur = rarOf(ps), want = wRoll(cur + 1), W = Object.keys(SK).filter(x => SK[x].k === 'Passif' && !SK[x].dun && offFx(x) === al && rarOf(x) > cur && okRace(rc, x) && !b.sk.includes(x)), r2 = W.map(rarOf).filter(r => r >= want).sort()[0], V = W.filter(x => rarOf(x) === r2), i = out.findIndex(o => isSt(o));
@@ -799,12 +796,6 @@ function cardInfo(o){
 { const ci = cardInfo; cardInfo = o => { const r = ci(o); if (o && o.t === 'sk' && SK[o.id] && o.dunRep && SK[o.rep]) r.d = `↔ Remplace ${SK[o.rep].n}. ` + r.d; if (o && o.t === 'sk' && SK[o.id] && SK[o.id].dun && r.d) r.d = r.d.replace(/\s*Double du niv\. 30 au niv\. 90\.?/g, '').replace(/^[✚↔][^.]*\.\s*/, ''); return r; }; } // coffre de donjon : on dit si la carte remplace celle de sa catégorie ou occupe une case libre
 function comboFor(b, id){ return COMBOS.filter(c => (c.a === id && hasS(b.sk, c.b)) || (c.b === id && hasS(b.sk, c.a))); }
 function activeCombos(b){ return COMBOS.filter(c => hasS(b.sk, c.a) && hasS(b.sk, c.b)).concat(COMBOS3.filter(c => st.combos[c.n] && c.s.every(k => hasS(b.sk, k)))); }
-/* 17/12 : un adversaire choisit ses cartes COMME UN JOUEUR qui joue bien (retour : un rival brut de niveau N valait ≈ la moitié d'un cogneur optimisé) : passifs et maîtrises d'abord, puis évolutions et améliorations, puis le reste ; tirage pondéré (pas de choix déterministe) */
-const RIVP = { on:false, w:{ sk:1.5, grk:3.2, up:2, qev:2.6, pev:2.4, tev:2.4, sq:1.8, pa:2.2, pq:1.8, wq:1.6, wev:2, st:1, st2:1.1 }, pas:3.2 };
-function rivalPickCard(b, c){
-  const ws = c.map(o => { let w = RIVP.w[o.t] || 1; if (o.t === 'sk' && SK[o.id]) { const k = SK[o.id].k; if (k === 'Passif' || PASSK[o.id]) w = RIVP.pas; else if (isPet(o.id)) w = 1.8; else if (isWpn(o.id)) w = (SK[o.id].dmg || 0) > ((b.sk.filter(isWpn).map(x => SK[x].dmg || 0).sort((x, y) => y - x)[0]) || 0) ? 1.8 : 0.4; } return w*(1 + 0.15*(o.q || 0)); });
-  let q = rnd()*ws.reduce((a, x) => a + x, 0); for (let i = 0; i < c.length; i++) { q -= ws[i]; if (q <= 0) return c[i]; } return c[0];
-}
 /* 17/12 : un adversaire est « un vrai cogneur » : rangs de maîtrise et évolutions (RIVD), renforts de donjon sur ses cartes et un 2ᵉ jeu de passifs de donjon (mesuré : ⚡ brut d'un rival niv. 12/24/40 = 135/250/437 → 157/311/488, au niveau d'un cogneur de banc « hasard » 167/285/494) */
 const RIVB = { on:true };
 function rivalBoost(b){
@@ -818,12 +809,12 @@ function rivalArch(b){ if (!RIVA.on || typeof ARCH === 'undefined') return; cons
 function accLv(rc){ try { const cl = ['pois', 'mage', 'melee', 'tank', 'heal', 'dist'].map(k => xcxOfR(k, rc || 'humain').n); return Math.max(1, Math.round(cl.reduce((a, x) => a + x, 0)/cl.length)); } catch (_) { return 1; } }
 function rivalArchCard(b){ const A = ARCH[b.ra]; if (!A || rnd() >= ((RIVA.all || b.__adv) ? RIVA.p : RIVA.pj)) return null; const L = accLv(b.race || raceOf(b)) + (b.__al || 0), seenN = new Set(b.sk.map(k => SK[k] && SK[k].n));
   const P = A.cards.filter(([id, lc]) => SK[id] && !b.sk.includes(id) && lc <= L && !seenN.has(SK[id].n) && !(SK[id].alias && b.sk.some(k => SK[k] && SK[k].alias === SK[id].alias))); if (!P.length) return null;
-  const id = pick(P)[0]; return { t:'sk', id, q:SQS.has(id) ? (RARU.on ? rarOf(id) : wRoll(rarOf(id), typeof clsCap === 'function' ? clsCap(id) : 4)) : undefined }; }
+  const id = pick(P)[0]; return { t:'sk', id, q:SQS.has(id) ? rarOf(id) : undefined }; }
 function makeRival(lvl, race, prc){
   const sx = rnd() < 0.4 ? 'f' : 'm', b = newFighter(randName(sx, race).split(' ')[0], sx, undefined, race);
   rivalArch(b); // 28/12 : un rival joue un style de sa race (cartes de la Traversée débloquées selon le niveau de classe moyen du compte)
   for (let i = 1; i < lvl; i++) { b.lvl = i + 1; const c = levelChoices(b, 2); // le niveau atteint compte (paliers de 5, armes améliorables…), comme pour un cogneur du joueur
-    { const ac = b.ra ? rivalArchCard(b) : null; apply(b, ac || (RIVP.on ? rivalPickCard(b, c) : c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c))); } }
+    { const ac = b.ra ? rivalArchCard(b) : null; apply(b, ac || (c.find(o => o.t === 'sk') && rnd() < 0.7 ? c.find(o => o.t === 'sk') : pick(c))); } }
   if (lvl >= EVOMIN) for (const base of b.sk.filter(k => isWpn(k) && SK[k].dmg && !SK[k].evo)) { // les évolutions d'armes ne sont plus des cartes : on évolue les armes des rivaux comme avant (≈ 19 % des armes à 10, 28 % à 20, 32 % dès 30 ; une branche)
     if (rnd() >= Math.min(0.9, 0.3 + 0.0075*lvl)) continue; const c = WEVO.filter(r => r.evo === base && (raceOf(b) === 'humain' || SK[base].race === raceOf(b)));
     if (c.length) apply(b, { t:'sk', id:pick(c).id, rep:base }); }
@@ -868,10 +859,7 @@ function rivalDun(b){
   try { const P = DUNIDS.filter(id => dunOk(id) && SK[id].dunR === r && !SK[id].bst && !SK[id].ult && !b.sk.includes(id) && !blocked(b, id));
     for (let i = 0; i < n && P.length; i++) { let q = rnd()*P.reduce((a, k) => a + (SK[k].w || 1), 0), j = 0; for (; j < P.length - 1; j++) { q -= (SK[P[j]].w || 1); if (q <= 0) break; } b.sk.push(P[j]); P.splice(j, 1); } }
   finally { DUNOK = false; }
-}
-// À partir du niveau 50, on croise de plus en plus d'adversaires déjà réincarnés (statistiques renforcées, comme un cogneur du joueur) :
-// les cogneurs de référence le sont aussi, donc tout le niveau de difficulté monte et la réincarnation devient la réponse.
-const RVL = 30; // niveau dès lequel les rivaux d'un cogneur réincarné portent le bonus de leurs vies (avant : 50)
+} // niveau dès lequel les rivaux d'un cogneur réincarné portent le bonus de leurs vies (avant : 50)
 function rivalReinc(b, prc){
   if (prc != null) { // adversaire d'un cogneur précis (14/12, décision) : TOUJOURS le même nombre de vies que le cogneur, et le bonus des vies dès le niveau 1 (avant : une vie de moins avant 30, de plus après 50 : trop facile puis trop dur)
     const L = b.lvl, rc = prc; if (rc <= 0) return;
@@ -972,8 +960,6 @@ function atbPlan(b, k){ const D = ATK[k], o = atbDay(b), n = o[atbKey(k)] || 0, 
   return { cost, n, have, can:(st.sh || 0) >= cost }; }
 function atbBuy(b, k){ const p = atbPlan(b, k); if (p.no || !p.can) return null; const o = atbDay(b), a = atk(k, b);
   st.sh -= p.cost; if (!st.sh) delete st.sh; o[atbKey(k)] = (o[atbKey(k)] || 0) + 1; a.n++; if (a.n >= ATK[k].mx) a.t = null; save(); return p; }
-function atbHtml(b){ return ['x'].map(k => { const D = ATK[k], p = atbPlan(b, k), left = ATB.day - p.n, pips = Array.from({ length:ATB.day }, (_, i) => `<i class="${i < p.n ? 'on' : ''}"></i>`).join('');
-  return `<div class="atbc${p.no ? ' off' : ''}"><span class="atbi" aria-hidden="true">${D.ic}</span><span class="fgt"><b>Jeton ${D.n === 'Traversée' ? 'de Traversée' : 'd’expédition'}</b><small>${p.have > D.mx ? `${p.have} en réserve (+${p.have - D.mx})` : `${p.have}/${D.mx} en réserve`}${p.no ? ' · ' + esc(p.no) : ` · ${left} achat${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''} aujourd’hui`}</small><span class="atbp" aria-hidden="true">${pips}</span></span>${p.no ? '' : `<button type="button" class="${p.can ? 'go' : ''}" data-atb="${k}"${p.can ? '' : ' disabled'} aria-label="Acheter un jeton ${D.n} pour ${p.cost} éclats">✨ ${p.cost}${p.can ? '' : `<small>il manque ${p.cost - (st.sh || 0)}</small>`}</button>`}</div>`; }).join(''); }
 // ---- 🎨 Atelier de prestige (18/12) : 2ᵉ puits d'éclats, purement cosmétique. b.cos = { own:{id:1}, frame:id|null, title:id|null } ; achat unique par cogneur, éclats détruits, +15 % par achat successif. ----
 const COSF = [['bronze', 'Bronze', '#cd7f32', 300], ['argent', 'Argent', '#cfd6dd', 600], ['or', 'Or', '#ffc93c', 1200], ['rubis', 'Rubis', '#e0314b', 2400], ['prisme', 'Prisme', '#b57bff', 4800]];
 const COST = [['t_app', 'Apprenti brutal', 400], ['t_gueule', 'Gueule cassée', 500], ['t_poing', 'Poing d’acier', 650], ['t_terreur', 'Terreur du ring', 800], ['t_briseur', 'Briseur d’os', 1000], ['t_tete', 'Tête dure', 1250], ['t_pitie', 'Sans pitié', 1500], ['t_ecum', 'Écumeur d’arènes', 1800], ['t_maitre', 'Maître cogneur', 2100], ['t_legende', 'Légende vivante', 2400], ['t_fleau', 'Fléau des champions', 2700], ['t_roi', 'Roi de la baston', 3000]];

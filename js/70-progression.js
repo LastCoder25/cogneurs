@@ -92,14 +92,7 @@ function achPage(){
     ${(() => { const card = ([k, n, d, t]) => `<div class="ach t${t}${st.ach[k] ? ' on' : ''}"><b>${st.ach[k] ? ACHI[t] : '🔒'} ${esc(n)}</b><span class="atier">${ACHT[t]} · +${ACHR[t]}</span><span class="ad">${esc(d)}</span></div>`, G = ACH.filter(a => st.ach[a[0]]), T = ACH.filter(a => !st.ach[a[0]]);
       return `${G.length ? `<div class="achs">${G.map(card).join('')}</div>` : ''}${T.length ? `<h3 class="kd">À obtenir <span class="small dim">${T.length}</span></h3><div class="achs">${T.slice(0, 8).map(card).join('')}</div>${T.length > 8 ? `<details><summary class="small">Voir les ${T.length - 8} autres</summary><div class="achs" style="margin-top:6px">${T.slice(8).map(card).join('')}</div></details>` : ''}` : ''}`; })()}`;
 }
-const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_') || (!SK[id].dup && !id.endsWith(DUPW)))])].filter(id => SK[id] && !id.endsWith(DUPW)); /* tout le jeu, sauf les jumeaux « #2 » (évolutions de sorts et d'armes comprises) */
-function cxAll(tile){
-  const rn = k => k && RACES[k] ? `${RACES[k].i} ${RACES[k].n}` : 'Général', det = (ic, ttl, L, body, ac) => { const g = L.filter(id => st.got[id]).length; return `<details class="cxd" style="--ac:${ac}"><summary><span class="cxdi">${ic}</span><span class="cxdt"><b>${ttl}</b><small>${g} / ${L.length}</small></span><span class="cxdp">${Math.round(100 * g / (L.length || 1))} %</span></summary><div class="cxdb">${body}</div></details>`; };
-  const D = DUNCATS.map(d => { const L = DUNX.filter(r => r.dk === d.k).map(r => r.id).filter(id => SK[id]), rs = [...new Set(L.map(id => DUNX.find(r => r.id === id).dr || ''))];
-    return det(d.i, d.n, L, rs.map(r => { const M = L.filter(id => (DUNX.find(x => x.id === id).dr || '') === r); return `<h4 class="skg">${rn(r)} <span class="dim">${M.filter(id => st.got[id]).length}/${M.length}</span></h4><div class="cdx">${M.map(tile).join('')}</div>`; }).join(''), d.k === 'ult' ? '#e06a4a' : '#c9a227'); }).join('');
-  const F = Object.keys(SK).filter(id => id.startsWith('f_'));
-  return `<h3 class="kd">🕳️ Cartes de donjon <span class="small dim">${DUNIDS.filter(id => st.got[id]).length}/${DUNIDS.length}</span></h3>${D}${F.length ? `<h3 class="kd">🔥 Fusions et imprégnations <span class="small dim">${F.filter(id => st.got[id]).length}/${F.length}</span></h3><div class="cdx">${F.map(tile).join('')}</div>` : ''}`;
-}
+const cxUniverse = () => [...new Set([...IDS, ...RSKL, ...DUNIDS, ...Object.keys(SK).filter(id => id.startsWith('f_') || (!SK[id].dup && !id.endsWith(DUPW)))])].filter(id => SK[id] && !id.endsWith(DUPW));
 function statsPage(){
   const A = [...st.roster, ...st.pantheon], S = st.stats, g = k => S[k] || 0, W = A.reduce((t, b) => t + (b.w || 0), 0), L = A.reduce((t, b) => t + (b.l || 0), 0), N = W + L;
   const best = A.reduce((m, b) => Math.max(m, b.bws || b.ws || 0), 0), top = Math.max(0, ...A.map(b => Math.max(b.lvl || 0, st.pantheon.includes(b) ? b.best || 0 : 0))), U = cxUniverse(), got = U.filter(id => st.got[id]).length;
@@ -122,8 +115,7 @@ function glFam(id){
   if (v.evo) return isWpn(id) ? 'evo' : 'evo'; if (isWpn(id) || id === 'bouclier' || v.alias === 'bouclier') return 'arme'; if (isPet(id) || v.k === 'Animal' || v.k === 'Compagnon' || v.k === 'Drone') return 'pet';
   return { Sort:'sort', Technique:'tech', Passif:'passif', Booster:'boost', Ultime:'ult' }[v.k] || 'passif';
 }
-const glVar = id => { const f = glFam(id); return (f === 'arme' && id !== 'bouclier') || f === 'evo' || f === 'pet' || SQS.has(id); }; /* cartes qui existent en plusieurs raretés : 5 pastilles */
-const glName = id => SK[id].alias && SK[SK[id].alias] && !isWpn(id) ? SK[id].n : SK[id].n;
+const glVar = id => { const f = glFam(id); return (f === 'arme' && id !== 'bouclier') || f === 'evo' || f === 'pet' || SQS.has(id); };
 function glItems(){
   const L = []; const q = GL.q.trim().toLowerCase();
   if (GL.fam !== 'set') for (const id of cxUniverse()) L.push({ id });

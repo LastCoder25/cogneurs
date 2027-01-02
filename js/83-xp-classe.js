@@ -48,7 +48,6 @@ function xcxGive(keys, g, keep, race, rk){ g = Math.max(0, Math.round(g)); const
   for (const k of [...new Set(keys)]) { if (!XCLS[k]) continue; const a = xcxLv(M[k] || 0); { let nv = (M[k] || 0) + g; if (rk) { const L = xcxRkCap(rk); if (L < XCX.max) { const mx = xcxStart(L + 1) - 1; if (nv > mx) { nv = Math.max(M[k] || 0, mx); try { toast(`Rang ${rk} : niveau de classe plafonné à ${L}. Monte de rang pour progresser.`); } catch (_) {} } } } M[k] = Math.min(XCX.cap, nv); } out.push({ k, g, a, b:xcxLv(M[k]) }); }
   if (out.length && g) { try { checkAchX(); } catch (_) {} save(); } return out; }
 const xcxKeyOf = x => typeof x === 'string' && x !== '-' && XCLS[xcK(x)] ? xcK(x) : null;
-const xcxExpG = (won, xt) => Math.round((won > 0 ? won*XCX.ew : XCX.e0) + (won >= EXPN ? XCX.eb : 0))*(1 + XCX.xp*(xt || 0));
 const XCXDAY = 1e9; /* 27/12 : PLUS de plafond d'XP de classe journalier (demande du responsable : pas de pression à jouer chaque jour) ; la constante reste pour le code qui la lit */
 const xcxLeft = k => { const t = today(); const u = st.xcxd && st.xcxd.d === t ? Math.max(0, st.xcxd[k] | 0) : 0; return Math.max(0, XCXDAY - u); }; /* 23/12 : XP de classe restante aujourd'hui */
 const xcxDayCap = (k, g) => { const t = today(); if (!st.xcxd || st.xcxd.d !== t) st.xcxd = { d:t }; const used = Math.max(0, st.xcxd[k] | 0), r = Math.max(0, Math.min(g, XCXDAY - used)); st.xcxd[k] = used + r; return r; };

@@ -28,7 +28,6 @@ function seasonLine(){
   if (!st.season) return ''; seasonRoll(); const SE = st.season, nxt = seat().find(t => SE.pts < t[0]), cur = seat().filter(t => SE.pts >= t[0]).pop(), endIn = Math.max(0, Math.ceil((new Date(new Date(SE.wk + 'T00:00').getTime() + 7 * 864e5) - Date.now()) / 864e5));
   return `<span class="tmrs" title="Les points de saison se gagnent en jouant ; la Renommée du palier est versée à la fin de la semaine.">🌟 Saison : <b>${SE.pts}</b> pts · ${nxt ? `prochain palier ${nxt[1]} à ${nxt[0]} pts` : `palier max (${cur[1]})`} · encore ${endIn} j</span>`;
 }
-function homeBand(){ const t = fullMs() ? tomorrowHtml() : '', se = seasonLine(); if (!t) return se ? `<p class="small tmr">${se}</p>` : ''; return se ? t.replace('</p>', `<br>${se}</p>`) : t; }
 function tomorrowHtml(lean){
   const E = EVW[(dow() + 1) % 7], ms = fullMs(), ev = unl(E.u) ? `<b>${E.i} ${E.n}</b>` : '';
   const nx = st.roster.filter(b => b.fights < maxF(b)).map(nextMs).filter(v => v > 0), first = nx.length ? Math.min(...nx) : 0, none = st.roster.length && st.roster.every(b => b.fights <= 0);
@@ -82,7 +81,6 @@ const atkNo = (k, b) => { const nx = atkNext(k, b); return b ? `${esc(b.name)} n
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fresh = () => ({ v:2, bkv:1, epoch:RESET_EPOCH, day:today(), tickets:2, cards:3, test:false, lifo:true, roster:[], pantheon:[], legacy:[], stats:{}, tips:{}, ach:{}, combos:{}, got:{}, ren:null, cur:0 });
 let st = fresh(), cur = 0, busy = false, demo = 0, baseSpeed = 2.5, tab = 'combat', special = null, LOG = [], tourOn = false;
-const TABS = [['combat','Arène'],['fiche','Fiche']];
 const PROT = 5; // pas de retraite avant ce niveau
 const RETN = 4; // défaites d'affilée qui envoient à la retraite
 const retZ = b => false; // la retraite forcée n'existe plus : on se réincarne (ou on supprime son cogneur)
@@ -178,7 +176,6 @@ const domSpent = () => DOM.reduce((a, d) => { let c = 0; for (let n = 1; n <= ((
 const domTot = () => Math.max(0, tLv() - 4) + 2*chapDone();
 const domPts = () => domTot() - domSpent();
 const domCan = () => domPts() > 0 && DOM.some(d => { const l = (st.dom && st.dom[d.k]) || 0; return l < domMaxOf(d) && domPts() >= domCost(l + 1); });
-const domWpick = (test, minT, race) => { for (let i = 0; i < 40; i++) { const id = wpick(minT, race); if (test(id)) return id; } return null; };
 // garde-fou : un mode d'équipe ne se débloque jamais avant d'avoir assez de places (taille de l'équipe + 2 de marge)
 for (const [k, n] of [['equipe', 3], ['relais5', 5]]) { const L = UNL.find(u => u[1] === k)[0], pl = SLOTL.filter(x => L >= x[0]).at(-1)[1]; if (pl < n) console.warn(`places insuffisantes pour ${k} au niveau ${L} : ${pl}`); }
 const unl = k => { const u = UNL.find(x => x[1] === k); return !!u && (!!st.test || tLv() >= u[0]); };
@@ -298,7 +295,6 @@ function* quickPG(b, r, n){
   for (let k = 0; k < n; k++) { const orig = Math.random; try { Math.random = seeded(hash('q' + r.name + ':' + r.hp + ':' + k)); if (simulate(b, r).at(-1).win === 0) w++; } finally { Math.random = orig; } yield; }
   return w/n;
 }
-const quickP = (b, r, n) => drive(quickPG(b, r, n));
 function scaleRival(base, m){
   const r = JSON.parse(JSON.stringify(base));
   for (const k of ['str','agi','spd']) r[k] = Math.max(1, Math.round(base[k]*m));
