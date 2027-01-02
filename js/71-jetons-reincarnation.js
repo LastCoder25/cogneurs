@@ -722,7 +722,7 @@ function hubShow(){
     if (top >= 3 && !H.tz) { H.tz = 1; const leg = top === 4, setT = top >= 5, t = document.createElement('div'); /* 02/01 : le teaser suit la rareté EXACTE (épique, légendaire, panoplie) : une pièce de panoplie n'est pas un légendaire */
       const both = !lvDone && lvOn && HR.lv >= 3 && !lootDone && !lkd && lootOn && HR.lt >= 3, w2 = both ? 'tes récompenses et ton butin' : (!lvDone && lvOn && HR.lv >= 3) ? 'tes récompenses' : 'ton butin';
       t.className = 'hubtz' + (leg ? ' leg' : setT ? ' setp' : ''); t.setAttribute('role', 'status'); t.innerHTML = `<b>${leg ? '🌟 Légendaire !' : setT ? '🧩 Panoplie !' : '💎 Épique !'}</b><span>Il y a ${leg ? 'du légendaire' : setT ? 'une pièce de panoplie' : 'de l’épique'} dans ${w2}</span>`; ovc.appendChild(t);
-      t.addEventListener('click', () => t.remove()); setTimeout(() => { try { t.remove(); } catch (_) {} }, leg ? 3200 : 2600);
+      t.addEventListener('click', () => t.remove()); setTimeout(() => { try { t.remove(); } catch (_) {} }, leg ? 2400 : 1800);
       try { if (!reduce) { sfx(leg ? 'rare' : 'pick'); if (leg) sfx('level'); const R = RAR[top]; screenFlash(R.c, leg ? 0.45 : 0.25); } } catch (_) {} } }
   if (!H.wsb && [3, 5, 10, 15, 20, 30, 50].includes(b.ws || 0) && lvDone !== undefined) { H.wsb = 1; try { if (!reduce) { sfx(b.ws >= 10 ? 'rare' : 'pick'); uiBurst('#ff8a3c', ['🔥', '✨'], b.ws >= 10 ? 16 : 8); } } catch (_) {} } /* série de victoires : petite gerbe aux paliers */
   if (H.bkH && !H.bks) { H.bks = 1; try { if (!reduce) sfx('pick'); } catch (_) {} } /* paliers de cartes franchis : petit son */
