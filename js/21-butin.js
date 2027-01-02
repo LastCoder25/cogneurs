@@ -636,7 +636,9 @@ function statPick(b, not){
   const w = Object.assign({ hp:1, str:1, agi:1, spd:1, mag:1 }, (b && (RACES[raceOf(b)] || {}).sw) || {}), ks = STATK.filter(k => k !== not && w[k] > 0);
   let q = rnd()*ks.reduce((a, k) => a + w[k], 0); for (const k of ks) { q -= w[k]; if (q <= 0) return k; } return ks[ks.length - 1];
 }
-function singleStat(b){ const s = statPick(b); return { t:'st', s, v:statV(s, Math.max(2, Math.round(((b && b.lvl) || 1)/14))) }; } // la carte de statistique grandit avec le niveau (+2 jusqu'au niveau 34, +4 au 56, +7 au 98)
+function singleStat(b){ const s = statPick(b); /* 02/01 (retour du responsable : « +20 points de stat, c'est énorme ») : pour un cogneur du JOUEUR la carte vaut ≈ 8 % de sa stat actuelle (au moins +3 affiché, 12 PV) au lieu d'un +2 fixe qui valait +55 % de la Force au niveau 5 ; les rivaux gardent l'ancienne valeur (non remesurée) */
+  if (b && st.roster && st.roster.includes(b)) { try { const T = statParts(b)[s].total; return { t:'st', s, v: s === 'hp' ? Math.max(12, Math.round(T*0.08)) : Math.max(0.3, Math.round(T*0.08*10)/10) }; } catch (_) {} }
+  return { t:'st', s, v:statV(s, Math.max(2, Math.round(((b && b.lvl) || 1)/14))) }; }
 function doubleStat(f){ const a = statPick(f), b = statPick(f, a); return { t:'st2', s:[a,b], v:[statV(a,1), statV(b,1)] }; }
 /* variété : on retient les cartes proposées aux 3 derniers niveaux (b.rcent) et le tirage évite de les reproposer quand il a une autre option */
 const tmpNo = x => x && (x.t === 'sk' || x.t === 'up') && SK[x.id] && (SK[x.id].alias || x.id) === 'regen'; // 16/12 : jetons : sans objet pour un double temporaire (expédition, Traversée)
