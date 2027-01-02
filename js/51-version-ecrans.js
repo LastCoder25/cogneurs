@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1335', b:'02/01 16:34' };
+const APP_VER = { v:'v1.1336', b:'02/01 16:42' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -928,7 +928,7 @@ let ACTSEL = null;
 /* 31/12 : PASSIFS ÉQUIPÉS (plafond PCAP.n) et réserve ; toucher un passif de la réserve puis un passif équipé pour les échanger (f.pq) */
 let PSEL = null;
 function pasPanelHtml(b){ if (!PCAP.on || !st.roster.includes(b)) return ''; const all = pasOwned(b); if (all.length <= pasCap(b) && !PSEL) { return all.length ? `<details class="actp"><summary><span>🛡️ Passifs</span><b>${all.length}/${pasCap(b)}</b></summary><p class="small dim actn">Tu peux porter ${pasCap(b)} passifs en même temps ; les suivants vont en réserve.</p></details>` : ''; }
-  const eq = pasEquipped(b), es = new Set(eq), res = all.filter(x => !es.has(x)), chip = (id, on) => { const v = SK[id]; return `<button type="button" class="acc${on ? ' on' : ''}${PSEL === id ? ' sel' : ''}" data-pas="${id}" aria-label="${esc(v.n)}${on ? ' (équipé)' : ' (réserve)'}" style="--rc:${RAR[rdOf(b, id)].c}"><i aria-hidden="true">${ICO[id] || '•'}</i><b>${esc(v.n)}</b></button>`; };
+  const eq = pasEquipped(b), es = new Set(eq), res = all.filter(x => !es.has(x)), chip = (id, on) => { const v = SK[id], dz = on && !reqOk(b, id); return `<button type="button" class="acc${on ? ' on' : ''}${dz ? ' dorm' : ''}${PSEL === id ? ' sel' : ''}" data-pas="${id}" title="${dz ? 'Endormi : il manque des stats pour son prérequis' : ''}" aria-label="${esc(v.n)}${on ? (dz ? ' (équipé mais endormi : stats insuffisantes)' : ' (équipé)') : ' (réserve)'}" style="--rc:${RAR[rdOf(b, id)].c}"><i aria-hidden="true">${ICO[id] || '•'}</i><b>${esc(v.n)}</b>${dz ? '<em aria-hidden="true">🔒</em>' : ''}</button>`; };
   return `<details class="actp" open><summary><span>🛡️ Passifs équipés</span><b class="${eq.length >= pasCap(b) ? 'full' : ''}">${eq.length}/${pasCap(b)}</b></summary><div class="accl">${eq.map(id => chip(id, true)).join('')}</div><p class="small dim actn">${PSEL ? `<b>Touche le passif équipé à remplacer par ${esc(SK[PSEL].n)}</b>` : 'Touche un passif de la réserve puis le passif équipé à remplacer.'}</p></details>
   <details class="actp inv"${res.length <= 6 ? ' open' : ''}><summary><span>🎒 Passifs en réserve</span><b>${res.length}</b></summary><div class="accl">${res.map(id => chip(id, false)).join('') || '<small class="dim">Aucun.</small>'}</div></details>`; }
 function actPanelHtml(b){ if (!ACTCAP.on || !st.roster.includes(b)) return ''; const all = actOwned(b), N = actCap(b), eq = actEquipped(b), es = new Set(eq), inv = all.filter(x => !es.has(x)), fl = actFloor(b);
@@ -1246,7 +1246,7 @@ function rulesHtml(){
     ${sec('🕳️', 'Grand donjon', `<ul class="rul2">
       <li>🔑 <b>3 clés au plus</b> par cogneur (1 revient toutes les 24 h : on les stocke si on est absent). ${DUNLV.length} niveaux (niv. requis ${DUNLV[0]} à ${DUNLV[DUNLV.length - 1]}).</li>
       <li>🎲 Au niveau requis : <b>~1 chance sur 2</b>. Plus haut = plus sûr.</li>
-      <li>⚙️ <b>Renforts</b> : le coffre propose <b>3 renforts</b> de cartes que tu portes déjà (passif, arme ou animal) : +5 % à +25 % d’effet selon la rareté, +1 rareté à la fois ; une carte de statistique remplace un renfort s’il te manque des cartes. Il s’affiche à côté de la carte, dans son arbre, et s’ajoute aux maîtrises. Le donjon n’offre plus de carte à lui.</li>
+      <li>⚙️ <b>Renforts</b> : le coffre propose <b>3 renforts</b> de cartes que tu portes déjà (passif, arme ou animal) : +7 % à +35 % d’effet selon la rareté, +1 rareté à la fois ; une carte de statistique remplace un renfort s’il te manque des cartes. Il s’affiche à côté de la carte, dans son arbre, et s’ajoute aux maîtrises. Le donjon n’offre plus de carte à lui.</li>
       <li>💀 Défaite : la clé seulement.</li>
       <li>🌋 <b>Ultimes</b> : un coffre peut en offrir un (≈ 1 sur 10, garanti au 10ᵉ coffre sans ultime, dès le niveau 10), plus fort qu’un ultime de base.</li>
       <li>💥 Chaque <b>ultime</b> a sa propre animation (Uppercut par-dessous, charge, séisme…). Barre pleine : il part, puis la barre repart de zéro.</li>
@@ -1594,13 +1594,14 @@ function pickStartWeapon(b, noApply){
   return new Promise(res => {
     const rg = seeded(hash('sw:' + b.name + ':' + today())), T = SWF.map(f => { const ids = f[3].filter(k => SK[k]); return { f, id:ids[Math.floor(rg()*ids.length)] }; }).filter(t => t.id);
     { /* 30/12 (agents) : au moins 3 tuiles à UNE main (sinon 5 armes sur 6 étaient à deux mains) */ let n1 = T.filter(t => handsOf(t.id) === 1).length; for (const t of T) { if (n1 >= 3) break; if (handsOf(t.id) !== 1) { const alt = t.f[3].filter(k => SK[k] && handsOf(k) === 1); if (alt.length) { t.id = alt[Math.floor(rg()*alt.length)]; n1++; } } } }
+    const tileIn = t => `<span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small>${techOf(t.id) ? `<small class="dim">+ ${esc(WT[techOf(t.id)].n)}</small>` : ''}${t.f[3].filter(k => SK[k]).length > 1 ? '<span class="swn" role="button" tabindex="0" aria-label="Voir une autre arme de cette famille">↻ autre arme</span>' : ''}`;
     const techOf = id => { const tf = wcls(id); return tf && wStatOf(id) !== 'mag' ? Object.keys(WT).filter(k => WCM[WT[k].fam] === tf && WT[k].rar === 0).sort()[0] : null; };
     let gone = false, shd = false; const done = id => { if (gone) return; gone = true; document.body.classList.remove('stw'); closeOv(); if (noApply) return res({ id, shd }); swApply(b, id, shd); res(); };
     document.body.classList.add('stw');
     openOv(`<h2 id="ovt">Choisis ton arme de départ</h2><p class="small dim" style="margin:-4px 0 8px">Une arme commune par famille. Seule : +25 % ; avec bouclier : +10 % et parade.</p>
-      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}"><span class="swi">${icoH ? icoH(t.id) : (ICO[t.id] || t.f[0])}</span><b>${esc(SK[t.id].n)}</b><small>${t.f[0]} ${t.f[1]} · ${t.f[2]}</small><small>${handsOf(t.id) === 2 ? '✋✋ 2 mains' : '✋ 1 main'}</small>${techOf(t.id) ? `<small class="dim">+ ${esc(WT[techOf(t.id)].n)}</small>` : ''}</button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
+      <div class="swgrid">${T.map((t, i) => `<button type="button" class="swt" data-sw="${i}">${tileIn(t)}</button>`).join('')}</div><button type="button" class="swsh" id="swsh" aria-pressed="false" style="margin:10px 0 0;width:100%;min-height:44px">🛡️ Ajouter un bouclier (si l'arme est à 1 main) : <b>non</b></button>`, { esc:() => done(T[0].id) });
     const sb = ovc.querySelector('#swsh'); if (sb) sb.addEventListener('click', () => { shd = !shd; sb.setAttribute('aria-pressed', shd); sb.querySelector('b').textContent = shd ? 'oui' : 'non'; });
-    ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', () => { sfx('pick'); done(T[+btn.dataset.sw].id); }));
+    ovc.querySelectorAll('[data-sw]').forEach(btn => btn.addEventListener('click', e => { const t = T[+btn.dataset.sw]; if (e.target.closest && e.target.closest('.swn')) { const ids = t.f[3].filter(k => SK[k]), j = ids.indexOf(t.id); t.id = ids[(j + 1) % ids.length]; btn.innerHTML = tileIn(t); sfx('pick'); return; } sfx('pick'); done(t.id); })); /* 02/01 : « ↻ autre arme » fait défiler les armes de la famille (dague, stylet… étaient inatteignables) */
   });
 }
 // Fenêtre « choisis ton cogneur » : 3 candidats ; Échap ou Annuler ne coûte rien

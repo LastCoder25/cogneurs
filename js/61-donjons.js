@@ -13,7 +13,7 @@ const DUNCATS = [
 ];
 const DUNCAT = ['arme', 'comp', 'sort', 'bete', 'equip'], DUNCATD = Object.fromEntries(DUNCATS.map(d => [d.k, d]));
 // 17/12 (responsable, option B) : UN SEUL Grand donjon (les 5 anciens donjons deviennent des catégories de cartes dans son coffre ; l'Abîme des ultimes est intégré : ultime rare dans le coffre, garanti après DUNPITY coffres)
-const DUN = [{ k:'grand', ac:'#f2b33d', sh:'Renforts et ultimes', i:'🕳️', n:'Grand donjon', d:'Jusqu’à 3 clés par cogneur, 1 revient toutes les 24 h. Coffre : 3 renforts (+5 à +25 % d’effet) pour tes passifs, armes et familiers… et, parfois, un ultime.', f:id => true, grand:true }];
+const DUN = [{ k:'grand', ac:'#f2b33d', sh:'Renforts et ultimes', i:'🕳️', n:'Grand donjon', d:'Jusqu’à 3 clés par cogneur, 1 revient toutes les 24 h. Coffre : 3 renforts (+7 à +35 % d’effet) pour tes passifs, armes et familiers… et, parfois, un ultime.', f:id => true, grand:true }];
 const DBP = 0.4, DUNPUL = 0.10, DUNPITY = 10, DUNULV = 2; /* 19/12 : 0,055/20/3 → 0,10/10/2 : 1er ultime en moyenne ≈ niv. 16 (avant ≈ 25) */ // chance d'un ultime par coffre (niveau de donjon ≥ DUNULV), garanti au DUNPITY-ième coffre sans ultime
 
 const dunUsed = (b, dk) => !st.test && !atkN('d', b); // 1 clé par cogneur, qui revient en 24 h
