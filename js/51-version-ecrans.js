@@ -1,5 +1,5 @@
 // ---------- Version et mise à jour : on compare la version affichée à version.json (publié avec chaque nouvelle version) ----------
-const APP_VER = { v:'v1.1317', b:'02/01 01:57' };
+const APP_VER = { v:'v1.1318', b:'02/01 09:16' };
 const verTxt = x => x.v; // seulement le numéro de version, sans date
 let updInfo = null; // dernière version distante connue
 async function checkUpdate(){
@@ -1787,7 +1787,7 @@ function fightSummary(evs, A, B){
 }
 const sumHtml = L => `<ul class="fsum">${L.map(l => `<li>${l}</li>`).join('')}</ul>`;
 const TIPS = [
-  ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon.'],
+  ['bat', 'L’adversaire marqué <b>⚔️</b> est ton <b>Rival juré</b> : le battre <b>3 fois</b> le vainc pour de bon : <b>prime</b> de 2 objets en plus dont une pièce rare ou mieux.'],
   ['xp', 'L’XP fait monter de niveau, et chaque niveau donne une <b>carte récompense</b> : sort, technique, '+(WLOOT.on ? '' : 'arme, ')+'passif ou familier.'],
   ['ret', `À partir du niveau 50, ton cogneur peut <b>se réincarner</b> : il repart plus fort, et ses adversaires ont autant de vies que lui.`],
   ['int', 'Au-dessus d’un cogneur, l’icône montre sa <b>prochaine action</b> et les dégâts prévus ; l’aura dorée annonce un <b>ultime</b>.'],

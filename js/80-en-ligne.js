@@ -797,10 +797,10 @@ function xcRec(b){ const r = raceOf(b), ok = q => !!XCLS[q] && xcOk(r, q); let s
   try { const f = (typeof stpFrac === 'function' ? stpFrac(b) : {}) || {}, hp = f.hp || 0;
     const ws = (typeof weaponsEq === 'function' ? weaponsEq(b) : []).filter(w => SK[w] && SK[w].dmg), ks = ws.map(w => wStatOf(w));
     const kn = k => ks.filter(x => x === k).length;
-    sc.melee += kn('str')*2 + kn('spd')*2.2 + (f.str || 0)*3 + (f.spd || 0)*2; sc.tank += (f.str || 0)*1.5 + hp*4 + ((b.sk || []).includes('bouclier') ? 2 : 0) + (b.sk || []).filter(k => SK[k] && SK[k].alias === 'epines').length;
-    sc.dist += kn('agi')*3 + (f.agi || 0)*3; sc.mage += kn('mag')*2.5 + (f.mag || 0)*3; sc.heal += hp*1.5 + (f.mag || 0)*1.5;
+    const wm = ws.length ? 0.35 : 1; /* 02/01 : avec une arme, la Magie des points pèse moins que la stat de l'arme */ sc.melee += kn('str')*2 + kn('spd')*2.2 + (f.str || 0)*3 + (f.spd || 0)*2; sc.tank += (f.str || 0)*1.5 + hp*4 + ((b.sk || []).includes('bouclier') ? 2 : 0) + (b.sk || []).filter(k => SK[k] && SK[k].alias === 'epines').length;
+    sc.dist += kn('agi')*4 + (f.agi || 0)*3; sc.mage += kn('mag')*2.5 + (f.mag || 0)*3*wm; sc.heal += hp*1.5 + (f.mag || 0)*1.5*wm;
     const sp = (b.sk || []).filter(k => SK[k] && !isWpn(k) && !isPet(k) && typeof actKind === 'function' && isAct(k) && actKind(k) === 's'), po = sp.filter(k => { try { return spElOf(k) === 'tox'; } catch (_) { return false; } }).length;
-    sc.pois += po*1.6; sc.mage += (sp.length - po)*0.8 + po*0.4; if (!ws.length) sc.mage += 1;
+    sc.pois += po*1.6; sc.mage += ((sp.length - po)*0.8 + po*0.4)*(ws.length ? 0.6 : 1); if (!ws.length) sc.mage += 1;
   } catch (_) {}
   return Object.keys(sc).filter(ok).sort((a, c) => sc[c] - sc[a])[0] || 'melee'; }
 function expClsPick(P, cb, onCancel, sub, def, alt, real){
